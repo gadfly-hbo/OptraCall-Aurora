@@ -255,7 +255,7 @@ export function marketStore(db:DatabaseSync,p:Port){
   const v=c.view(w,id);
   await p.deliveries.receive({workspaceId:w,taskId:id,operationId:localId,expectedRevision:v.item.revision,expectedCollaborationRevision:v.revision,
    title:info.title,kind:info.kind,summary:info.summary,done:'',notDone:'',limits:'',evidence:'GitHub '+row.sha,source:{author:row.login+' (#'+row.actor+')',occurredAt:row.at},
-   basis:{kind:'handoff',handoffId:row.event.handoff},materials,replaces:null},intake?{beforeCommit}:undefined);
+   basis:{kind:'handoff',handoffId:row.event.handoff},materials,replaces:null},intake?{beforeCommit,channelReceipt:true}:{channelReceipt:true});
   return view(id);
  }
  async function collect(ch:Channel,id:string){

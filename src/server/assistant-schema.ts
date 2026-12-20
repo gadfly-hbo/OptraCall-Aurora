@@ -16,3 +16,12 @@ CREATE TABLE assistant_turns (
 ) STRICT;
 CREATE INDEX assistant_history ON assistant_turns(conversation,sequence);
 `;
+export const ASSISTANCE_SCHEMA=`
+ CREATE TABLE assistant_preferences (
+  workspace_id TEXT NOT NULL, actor_id TEXT NOT NULL, settings TEXT NOT NULL CHECK(json_valid(settings)),
+  PRIMARY KEY(workspace_id,actor_id)
+ ) STRICT;
+ CREATE TABLE assistant_usage (
+  id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, actor_id TEXT NOT NULL, payload TEXT NOT NULL CHECK(json_valid(payload))
+ ) STRICT;
+`;

@@ -55,8 +55,8 @@ export function restrictedAccess(active:()=>Active|null,authority:HostGrant<Gran
  }
  function visible(asset:Asset){
   const {commands,workspace}=read();
-  const {state,item}=commands.knowledge.management.view(workspace,asset.id);
-  if(state.retired||state.archived||state.outboundBlocked||item.currentVersion!==asset.version||item.revision!==asset.revision)return;
+  const {state,item,restricted}=commands.knowledge.management.view(workspace,asset.id);
+  if(restricted||state.retired||state.archived||state.outboundBlocked||item.currentVersion!==asset.version||item.revision!==asset.revision)return;
   const {version}=commands.knowledge.version(workspace,asset.id,asset.version);
   if(version.fingerprint!==asset.fingerprint)return;
   return {id:asset.id,version:asset.version,title:version.snapshot.name};

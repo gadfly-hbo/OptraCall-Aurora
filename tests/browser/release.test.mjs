@@ -82,7 +82,8 @@ test('RELEASE offline restart keeps the original goal and exact knowledge in a s
   assert(stamp.includes(expected),stamp);
   assert(await reader.evaluate(d=>d.scrollWidth<=d.clientWidth+1));
   await p.keyboard.press('Escape');
-  await p.locator('.ai-fab').waitFor();
+  await reader.waitFor({state:'hidden'});
+  assert.equal(await p.locator('.ai-fab').count(),0);
   assert.deepEqual(errors,[]);assert.deepEqual(outside,[]);
   await p.close();
  }

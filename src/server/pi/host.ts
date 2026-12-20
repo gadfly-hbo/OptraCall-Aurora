@@ -22,7 +22,19 @@ export function createPiHost(dataDir:string,workspaceId:string,actorId:string,se
   return {provider,model,revision,connection,credential:connection.credential.read(provider,connection.baseUrl)};
  }
  const management=createManagementSessions(dataDir,workspaceId,actorId,capture);
- const assistant=commands&&assistantHandler(commands,workspaceId,actorId,management);
+ const assistant=commands&&assistantHandler({...commands,location(){
+  const saved=settings.read(),r=routes.find(x=>x.route===saved?.route&&x.provider===saved.provider);
+  if(!r)return '处理位置待配置';
+  const url=new URL(r.baseUrl);
+  return (['127.0.0.1','localhost','[::1]'].includes(url.hostname)?'本机服务 · ':'网络服务 · ')+url.host;
+ },processor(){
+  const saved=settings.read();
+  if(!saved)return '';
+  const route=routes.find(r=>r.provider===saved.provider&&r.route===saved.route);
+  if(!route)return '';
+  // Only the digest enters the scope. A custom endpoint may change across restarts.
+  return JSON.stringify([dataDir,saved.route,saved.provider,saved.model,saved.revision,route?.baseUrl]);
+ }},workspaceId,actorId,management);
  const checks=createDomain<string,BoundModel>({key:x=>x,capture,open:(_owner,config,ctx)=>openRuntime(config,ctx)});
  const ref=checks.ref(JSON.stringify([workspaceId,actorId]));
  let verified:string|undefined;
@@ -88,7 +100,7 @@ export function createPiHost(dataDir:string,workspaceId:string,actorId:string,se
   }
   return true;
  }
- return {handle,management,backup:{sessionKey,async validate(dir:string,id:string,file:string){await nativeManager(dir,id,file);}},async close(){
+ return {handle,management,received:assistant?.received,backup:{sessionKey,async validate(dir:string,id:string,file:string){await nativeManager(dir,id,file);}},async close(){
   const result=await Promise.allSettled([checks.close(),management.close()]);
   if(result.some(r=>r.status==='rejected'))throw Error('CLEANUP_FAILED');
  },get connected(){

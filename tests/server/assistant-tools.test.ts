@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {randomUUID} from 'node:crypto';
+import {createHash,randomUUID} from 'node:crypto';
 import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -130,4 +130,85 @@ test('A03 withdrawal while resolving a supplemental goal prevents returning earl
  api.knowledge.management.write({...base(),id,action:'restrict',expectedRevision:1,expectedVersion:1,baseVersion:1,text:''});
  await assert.rejects(inflight,{code:'REVISION_CONFLICT'});
  assert.equal(api.assistant.turns(c)[0]!.sources.length,0);
+ // Local ownership does not confer discovery or model access. The exact key, title and
+ // counts must not survive in the assistant's metadata index or the workspace digest.
+ const blocked=await collectSources(api,w,thread);
+ assert.equal(api.knowledge.version(w,id,1).version.snapshot.name,'口径');
+ assert(!blocked.eligible.some(s=>s.key.includes(id)));
+ const menu=turnTools(api,w,thread,op,blocked).find(x=>x.name==='aurora_search_sources')!;
+ const result=JSON.parse(await menu.run({query:'口径',offset:'0'}));
+ assert.equal(result.total,blocked.eligible.filter(s=>s.title.includes('口径')||s.text.includes('口径')).length);
+ assert(!JSON.stringify(result).includes(id));
+ const miss=JSON.parse(await menu.run({query:'knowledge:'+id+':1',offset:'0'}));
+ assert.deepEqual(miss,{total:0,start:0,items:[]});
+ const home=api.assistant.create(randomUUID(),{kind:'workspace',object:w,version:1});
+ assert(!(await collectSources(api,w,home)).eligible.some(s=>s.title.includes('口径')||s.key.includes(id)));
+ api.knowledge.management.write({...base(),id,action:'unrestrict',expectedRevision:2,expectedVersion:1,baseVersion:1,text:''});
+ assert.throws(context.verifyAccess,{code:'REVISION_CONFLICT'});
+ await assert.rejects(tool.run({query:'',offset:'0'}),{code:'REVISION_CONFLICT'});
+ const restored=await collectSources(api,w,thread);
+ assert.notEqual(restored.digest,context.digest);
+ assert(restored.eligible.some(s=>s.key.includes(id)));
+ const live=turnTools(api,w,thread,op,restored).find(x=>x.name==='aurora_search_sources')!;
+ api.modelSettings.save({...base(),actorId:actor.id,expectedRevision:1,model:'different',provider:'openai',route:'official'});
+ await assert.rejects(live.run({query:'',offset:'0'}),{code:'REVISION_CONFLICT'});
+});
+
+test('W1 a knowledge-backed suggestion cannot become an untracked draft and re-enter through another window',async t=>{
+ const dir=mkdtempSync(join(tmpdir(),'aurora-derivative-')),store=openWorkspaceStore(dir);
+ t.after(()=>{store.close();rmSync(dir,{recursive:true,force:true});});
+ const actor={kind:'local' as const,id:'local:118',name:'本人'},w=store.workspace.id;
+ const api=store.forActor(actor),base=()=>({workspaceId:w,operationId:randomUUID()});
+ const model=api.modelSettings.save({...base(),actorId:actor.id,expectedRevision:0,model:'sample',provider:'openai',route:'official'});
+ const id=randomUUID(),c=randomUUID(),op=randomUUID(),key='knowledge:'+id+':1';
+ const k=await api.knowledge.confirm({...base(),id,baseVersion:0,expectedRevision:0,expectedVersion:0,
+  snapshot:{...emptyKnowledgeSnapshot(),name:'合成口径',body:'仅限获准范围',source:'合成'},reason:''});
+ const task=api.createTask({...base(),name:'核对',initialBrief:{body:'原稿',providedBy:'',references:[]}});
+ const target={kind:'task' as const,object:task.id,version:task.revision};
+ const first=api.assistant.create(c,target);
+ const thread=api.assistant.edit(c,1,{input:'准备稿件',scope:{...first.scope,include:[key]}});
+ const context=await collectSources(api,w,thread);
+ api.assistant.begin(c,thread.revision,op,model,context.digest);
+ const tools=turnTools(api,w,thread,op,context);
+ const result=JSON.parse(await tools[0]!.run({query:key,offset:'0'}));
+ const text=JSON.parse(result.text).body;
+ await tools[1]!.run({kind:'brief',title:'候选',text});
+ api.assistant.finish(c,op,'done');
+ const item=api.assistant.turns(c)[0]!.suggestions[0]!;
+ await assert.rejects(applyBrief(api,w,c,op,item.id,text),{code:'FORBIDDEN'});
+ assert.equal(api.briefs.view(w,task.id).draft,null);
+ const edited=await api.briefs.saveMaterialDraft({...base(),id:task.id,baseVersion:1,expectedDraftRevision:0,
+  baseTaskRevision:task.revision,body:text,providedBy:'',references:[],reason:'',
+  materials:[{reference:{kind:'knowledge',workspaceId:w,id,version:1,fingerprint:k.version.fingerprint},range:{kind:'full'}}]});
+ const draft=api.assistant.create(randomUUID(),{...target,part:'draft',revision:edited.draft!.revision,version:1});
+ assert((await collectSources(api,w,draft)).eligible.some(x=>x.key.startsWith('brief:')));
+ api.knowledge.management.write({...base(),id,action:'restrict',expectedRevision:1,expectedVersion:1,baseVersion:1,text:''});
+ const blocked=await collectSources(api,w,draft);
+ assert(!blocked.eligible.some(x=>x.text.includes(text)||x.title.includes('合成口径')));
+ assert.equal(api.briefs.view(w,task.id).draft!.body,text);
+ api.knowledge.management.write({...base(),id,action:'unrestrict',expectedRevision:2,expectedVersion:1,baseVersion:1,text:''});
+ // The handoff lists the full provenance but carries no extra attachment.
+ const saved=await api.briefs.saveMaterialVersion({...base(),id:task.id,expectedRevision:task.revision,expectedVersion:1,draftRevision:edited.draft!.revision});
+ const h=(await api.collaboration.prepare({...base(),id:task.id,expectedRevision:saved.item.revision,expectedCollaborationRevision:0,
+  expectedBriefVersion:2,kind:'initial',predecessorId:null,recipient:'合成离线',visibility:'restricted',publicSummary:'',
+  referenceKeys:[],contentIds:[],requirementsConfirmed:true,note:''})).handoff!;
+ assert.equal(h.snapshot.brief.materialManifest?.length,1);assert(!h.snapshot.materials?.length);
+ for(const kind of ['sent','accepted','started'] as const){
+  const current=api.collaboration.view(w,task.id);
+  await api.collaboration.fact({...base(),id:task.id,expectedRevision:current.item.revision,expectedCollaborationRevision:current.revision,
+   handoffId:h.id,kind,evidence:'合成人工回执',occurredAt:null,materialsProvided:true,rightsDisposition:'',priorStateBasis:''});
+ }
+ const bytes=Buffer.from('合成交付');
+ const file=await store.contentsForActor(actor).save({...base(),name:'合成.md',sizeBytes:bytes.length,
+  sha256:createHash('sha256').update(bytes).digest('hex'),mediaType:'text/markdown',representation:{kind:'text',coverage:'full'}},bytes);
+ const current=api.collaboration.view(w,task.id);
+ const {delivery}=await api.deliveries.receive({...base(),taskId:task.id,expectedRevision:current.item.revision,expectedCollaborationRevision:current.revision,
+  title:'阶段成果',kind:'stage',summary:'',done:'',notDone:'',evidence:'',limits:'',source:{author:null,occurredAt:null},basis:{kind:'handoff',handoffId:h.id},
+  materials:[{kind:'body',contentId:file.content.id,required:true}],replaces:null});
+ const copies=[api.assistant.create(randomUUID(),{...target,part:'handoff',record:h.id,version:h.sequence}),
+  api.assistant.create(randomUUID(),{...target,part:'delivery',record:delivery.id,version:delivery.version})];
+ for(const copy of copies)assert((await collectSources(api,w,copy)).eligible.some(s=>s.text.includes(text)));
+ api.knowledge.management.write({...base(),id,action:'restrict',expectedRevision:3,expectedVersion:1,baseVersion:1,text:''});
+ for(const copy of copies)assert(!(await collectSources(api,w,copy)).eligible.some(s=>s.text.includes(text)),copy.target.part);
+ assert.equal(api.collaboration.handoff(w,task.id,h.id).handoff.snapshot.brief.body,text);
 });

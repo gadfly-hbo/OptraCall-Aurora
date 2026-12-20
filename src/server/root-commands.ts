@@ -191,7 +191,7 @@ export interface RootCommands {
   readonly materials:MaterialCommands;
   readonly knowledge:KnowledgeCommands;
   readonly acceptance:ReturnType<typeof createAcceptanceCommands>;
-  readonly deliveries:DeliveryCommands;
+  readonly deliveries:ReturnType<typeof createDeliveryCommands>;
   decisionMap(workspaceId:string):DecisionMap;
   readonly selfCompletions:SelfCompletionCommands;
   readonly strategies:CaseStrategyCommands;
@@ -412,7 +412,7 @@ function assembleBusiness(db:DatabaseSync,workspaceId:string,suppliedActor:Local
   }),knowledge:()=>knowledge,workspaceId,scope,uuid,text,fail,goals:()=>goals,cases:()=>repos.case.list(),tasks:()=>repos.task.list(),strategies:()=>strategies,records:()=>caseRecords,planning:()=>casePlanning,briefs:()=>briefCommands});
   const business:BusinessCommands={
     workspaceHub(space){scope(space);return readWorkspaceHub(db,workspaceId,actor,{cases:()=>repos.case.list(),tasks:()=>repos.task.list(),collaboration,deliveries,acceptance,fail});},
-    mailbox(space){scope(space);return readMailbox({list:(_kind,space)=>{scope(space);return repos.task.list();},fail,tasks:taskManagement,deliveries,collaboration,workspaceHub:space=>{scope(space);return readWorkspaceHub(db,workspaceId,actor,{cases:()=>repos.case.list(),tasks:()=>repos.task.list(),collaboration,deliveries,acceptance,fail});}},createWorkspaceSettings(db,{workspaceId,scope,uuid,text,fail,operation}).read(space).workspace,actor,db);},
+    mailbox(space){scope(space);return readMailbox({briefs:briefCommands,acceptance,list:(_kind,space)=>{scope(space);return repos.task.list();},fail,tasks:taskManagement,deliveries,collaboration,workspaceHub:space=>{scope(space);return readWorkspaceHub(db,workspaceId,actor,{cases:()=>repos.case.list(),tasks:()=>repos.task.list(),collaboration,deliveries,acceptance,fail});}},createWorkspaceSettings(db,{workspaceId,scope,uuid,text,fail,operation}).read(space).workspace,actor,db);},
     workspaceSearch(space,query){scope(space);return readWorkspaceSearch(db,workspaceId,query,fail);},
     workspaceSettings:createWorkspaceSettings(db,{workspaceId,scope,uuid,text,fail,operation}),
     caseMaterials,materials,knowledge,acceptance,deliveries,

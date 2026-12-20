@@ -10,6 +10,7 @@ export interface BoundModel extends ModelSnapshot {connection:Route;credential:s
 type Pi=typeof import('@earendil-works/pi-coding-agent');
 type Tools=NonNullable<Parameters<Pi['createAgentSession']>[0]>['customTools'];
 export interface NativeSession {
+ verify?():void;before?(payload:unknown):void;after?(status:number):void;
  manager:ReturnType<Pi['SessionManager']['create']>;
  systemPrompt:string;
  tools?:Tools;
@@ -92,8 +93,13 @@ export async function openRuntime(config:BoundModel,ctx:Context,native?:NativeSe
      providerFailure=failure(status,message.errorMessage);
      return {message:{...message,errorMessage:providerFailure.message}};
     });
-    api.on('after_provider_response',event=>{status=event.status;});
+    api.on('after_provider_response',event=>{status=event.status;native?.after?.(status);});
     api.on('before_provider_request',event=>{
+     // Recheck every native provider round, including follow-up after a tool.
+     // Extension errors alone need not abort dispatch. Cancel the owner as well.
+     if(native?.verify){
+      try{native.verify();native.before?.(event.payload);}catch{ctx.cancel();return {};}
+     }
      if(model.api==='openai-responses'&&event.payload&&typeof event.payload==='object')
       return {...event.payload,max_output_tokens:native?1536:160,store:false};
      return event.payload;
@@ -116,6 +122,7 @@ export async function openRuntime(config:BoundModel,ctx:Context,native?:NativeSe
   ctx.signal.addEventListener('abort',abort,{once:true});ctx.signal.throwIfAborted();
   return {close,async turn(text):Promise<TurnResult>{
    if(!session||!ctx.isCurrent())throw Error('CANCELLED');
+   native?.verify?.();
    status=0;providerFailure=undefined;
    const before=session.messages.at(-1);
    try{await session.prompt(text,{expandPromptTemplates:false});await session.waitForIdle();}

@@ -1,0 +1,62 @@
+.aw-editor.brief-editor-layout{grid-template-columns:minmax(0,1fr);gap:16px}
+.aw-editor .brief-editor-main{min-width:0}
+.aw-editor .brief-document-header{align-items:center;flex-wrap:wrap;gap:12px;padding:18px 24px}
+.aw-editor .brief-editor-body textarea,.aw-changes{box-sizing:border-box;width:100%;min-height:340px;padding:20px;line-height:1.85;font-size:15px}
+.aw-form,.aw-settings{display:grid;gap:14px;min-width:0}
+.aw-settings{padding:24px}
+.aw-settings h2,.aw-settings p,.aw-tools p{margin:0}
+.aw-settings h2{font-size:17px}
+.aw-form label{display:flex;align-items:center;gap:9px}
+.aw-form :is(input:not([type]),select,textarea),.aw-tools input{min-width:0;max-width:100%;padding:10px;border:1px solid #d4deed;border-radius:8px;background:white;font:inherit}
+.aw-tools input{flex:1 1 260px}
+.aw-form pre,.aw-answer,.aw-changes{white-space:pre-wrap;overflow-wrap:anywhere}
+.aw-answer{max-height:14rem;overflow:auto}
+.aw-tools{display:grid;gap:10px;justify-items:start;font-size:14px}
+.aw-tools>.brief-actions{width:100%}
+.aw-more summary,.aw-form summary{cursor:pointer}
+.aw-more summary,.aw-existing{padding:10px 24px;color:#52657a}
+.aw-editor .brief-actions,.aw-settings .brief-actions{max-width:none}
+.aw-editor .brief-actions .btn,.aw-settings .brief-actions .btn{font-size:13px;padding:6px 12px;min-height:32px}
+.aw-tools .brief-actions,.aw-settings .brief-actions,.aw-editor .aw-existing{justify-content:flex-start}
+.aw-editor .brief-editor-reference{position:static;width:auto;max-height:none}
+.aw-editor .brief-editor-reference>summary{padding:16px 22px;cursor:pointer;font-weight:600}
+.aw-editor .aw-tools:empty{display:none}
+.aw-changes{border-radius:8px;border:1px solid #dce4ef;max-height:55vh;overflow:auto}
+.aw-changes del{color:#963d32;background:#fce6e4}
+.aw-changes ins{background:#e0f5e8;color:#136243;text-decoration:none}
+@media(max-width:760px){.aw-editor .brief-document-header,.aw-settings{padding:16px}.aw-form input,.aw-form select{width:auto}.aw-editor .brief-editor-body textarea{min-height:260px}}
+main:has(.aw-editor) :is(.wh-intro,.task-local-external,.breadcrumbs,.task-detail-heading .task-summary,.task-detail-heading p.small),
+.brief-inline .task-detail-tabs+.callout:not(.warning),.brief-inline .brief-draft-notice:not(.warning){display:none}
+main:has(.aw-editor) .task-detail-heading{margin:8px 0;align-items:center;flex-wrap:wrap}
+main:has(.aw-editor) .task-detail-heading>div:first-child{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+main:has(.aw-editor) .task-detail-heading :is(h1,.detail-labels,.task-header-links){margin:0}
+main:has(.aw-editor) .task-detail-heading h1{font-size:20px}
+main:has(.aw-editor) .task-main-column{gap:12px}
+.aw-editor .brief-document-header small{color:var(--muted)}
+.aw-editor .brief-editor-main .brief-editor-body textarea{min-height:clamp(300px,38vh,530px)}
+.aw-form :is(input:not([type]),select,textarea),.aw-tools input{background:var(--surface);color:var(--ink);border-color:var(--strong)}
+.aw-editor .brief-save-footer{padding:10px 20px;align-items:center;border-bottom:1px solid var(--strong);flex-wrap:wrap}
+.aw-editor .brief-save-footer>div{flex-wrap:wrap;min-width:0}
+.aw-editor .brief-save-footer span{display:none}
+.aw-editor .brief-save-footer .btn{min-height:32px;font-size:13px}
+.aw-settings.aw-form{display:flex;flex-wrap:wrap;align-items:center}
+.aw-settings.aw-form small{width:100%}
+.aw-settings h2{margin:0}
+.aw-settings.aw-form label{flex:0 1 auto}
+.aw-editor .aw-tools .callout{width:100%}
+.aw-editor .aw-tools blockquote{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:760px){
+
+ .aw-editor .brief-save-footer{padding:12px}
+ .aw-editor .brief-save-footer>div:last-child{display:flex;gap:6px}
+ .aw-editor .brief-save-footer .btn{padding:6px 8px}
+}
+
+.aw-background,.aw-editor .brief-editor-reference>.text-link{margin:12px 24px}
+.aw-options summary{cursor:pointer;font-weight:550}
+.aw-editor .brief-save-footer{padding:10px 20px;flex-direction:row;justify-content:space-between}.aw-editor .brief-save-footer strong{font-size:12px}
+.aw-editor .brief-save-footer>div:last-child{display:flex;align-items:center;gap:8px}
+.aw-editor .brief-editor-reference .brief-reference-list{max-height:none}
+.aw-editor .brief-editor-main,.aw-settings{overflow-wrap:anywhere}
+.aw-form select{max-width:100%;min-width:0}
+.aw-form{grid-template-columns:minmax(0,1fr)}

@@ -22,15 +22,27 @@ async function fixture(t){
  return {page,button,origin:host.origin};
 }
 
+// Simulate the exact pre-retirement pending record without bringing back a writable name field.
+async function legacy(page,assistant,local=false){
+ const {workspaceId,actorId,revision,recipient,channel}=await (await page.request.get(new URL('/api/workspace/local-settings',page.url()).href)).json();
+ await page.evaluate(({workspaceId,actorId,revision,recipient,channel,assistant,local})=>{
+  const key='aurora.settings.'+workspaceId+'.'+actorId,operationId=crypto.randomUUID();
+  const fields={assistant,recipient,channel,changedAssistant:true,changedRecipient:false,changedChannel:false};
+  if(local)sessionStorage.setItem(key+'.draft',JSON.stringify({...fields,revision}));
+  else localStorage.setItem(key+'.pending.'+operationId,JSON.stringify({...fields,actorId,workspaceId,expectedRevision:revision,operationId}));
+ },{workspaceId,actorId,revision,recipient,channel,assistant,local});
+ await page.reload();
+ await page.getByText('旧版偏好输入',{exact:false}).waitFor();
+}
 test('O01/03 initial handoff uses personal hints once, preserves intentionally cleared draft and returns to Task',async t=>{
  const {page,button,origin}=await fixture(t);
  assert.equal(await button('AI 辅助').getAttribute('aria-current'),'page');
- await page.getByLabel('助手显示名').fill('晴空');await button('保存助手名称').click();
- await page.getByText(/已保存到本地 ·/).waitFor();
+ assert.equal(await page.getByLabel('助手显示名').count(),0);
+
  await button('外部协作').click();await page.getByLabel('默认协作者提示').fill('资料组');
  await page.getByLabel('默认交接方式').selectOption('manual');
  await button('保存协作偏好').click();await page.getByText(/已保存到本地 ·/).waitFor();
- await page.reload();assert.equal(await page.getByLabel('助手显示名').inputValue(),'晴空');
+ await page.reload();await button('外部协作').click();assert.equal(await page.getByLabel('默认协作者提示').inputValue(),'资料组');
  await button('返回上个位置').click();await page.waitForURL(origin+'/tasks');
  const m=await page.request.get(origin+'/api/management').then(r=>r.json());
  const task=await page.request.post(origin+'/api/tasks',{headers:{Origin:origin,'X-Aurora-Request':'1'},data:{
@@ -48,27 +60,28 @@ test('O01/03 initial handoff uses personal hints once, preserves intentionally c
 
 test('O06 unknown result survives reopen and checks original, conflict and storage failure keep editable input',async t=>{
  const {page,button,origin}=await fixture(t);
- const url='**/api/workspace/local-settings',input=page.getByLabel('助手显示名');
+ await button('外部协作').click();
+ const url='**/api/workspace/local-settings',input=page.getByLabel('默认协作者提示');
  let sent=0;
  await page.route(url,async route=>{
   if(route.request().method()==='POST'){sent++;await route.fetch();return route.abort();}
   return route.continue();
  });
- await input.fill('已提交待核');await button('保存助手名称').click();await button('核对原保存结果').waitFor();
- await page.reload();await button('核对原保存结果').click();await page.getByText(/已保存到本地 ·/).waitFor();
+ await input.fill('已提交待核');await button('保存协作偏好').click();await button('核对原保存结果').waitFor();
+ await page.reload();await button('外部协作').click();await button('核对原保存结果').click();await page.getByText(/已保存到本地 ·/).waitFor();
  assert.equal(sent,1);assert.equal(await input.inputValue(),'已提交待核');
  await page.unroute(url);
  const prefs=await page.request.get(origin+'/api/workspace/local-settings').then(r=>r.json());
  const {actorId,workspaceId,recipient,channel}=prefs;
- const other=await page.request.post(origin+'/api/workspace/local-settings',{headers:{Origin:origin,'X-Aurora-Request':'1'},data:{actorId,workspaceId,recipient,channel,assistant:'另一窗口',expectedRevision:prefs.revision,operationId:crypto.randomUUID()}});
- assert.ok(other.ok());await input.fill('仍在编辑');await button('保存助手名称').click();
+ const other=await page.request.post(origin+'/api/workspace/local-settings',{headers:{Origin:origin,'X-Aurora-Request':'1'},data:{actorId,workspaceId,recipient:'另一窗口',channel,assistant:prefs.assistant,expectedRevision:prefs.revision,operationId:crypto.randomUUID()}});
+ assert.ok(other.ok());await input.fill('仍在编辑');await button('保存协作偏好').click();
  await page.getByText(/另一窗口/).first().waitFor();assert.equal(await input.inputValue(),'仍在编辑');
  await button('保留输入并按最新版本编辑').click();
  await page.route(url,route=>route.fulfill({status:403,json:{error:{code:'FORBIDDEN'}}}));
- await button('保存助手名称').click();await button('导出当前输入').waitFor();
+ await button('保存协作偏好').click();await button('导出当前输入').waitFor();
  assert.equal(await input.inputValue(),'仍在编辑');
  const file=page.waitForEvent('download');await button('导出当前输入').click();assert.match((await file).suggestedFilename(),/\.txt$/);
- await page.unroute(url);await button('保存助手名称').click();await page.getByText(/已保存到本地 ·/).waitFor();
+ await page.unroute(url);await button('保存协作偏好').click();await page.getByText(/已保存到本地 ·/).waitFor();
  await page.setViewportSize({width:390,height:844});
  for(const section of ['知识云连接','本地数据','外部协作','AI 辅助']){
   await button(section).click();assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
@@ -114,13 +127,15 @@ test('O06 a closed tab cannot lose a missing receipt, recheck before retrying or
   if(route.request().method()==='POST'){initial=route.request().postDataJSON();return route.abort();}
   return route.continue();
  });
- await page.getByLabel('助手显示名').fill('重开后原稿');
- await button('保存助手名称').click();await button('核对原保存结果').waitFor();
+ await button('外部协作').click();
+ await page.getByLabel('默认协作者提示').fill('重开后原稿');
+ await button('保存协作偏好').click();await button('核对原保存结果').waitFor();
  const next=await page.context().newPage();next.setDefaultTimeout(5000);await page.close();
  await next.goto(origin+'/settings');
  const b=name=>next.getByRole('button',{name,exact:true});
  await b('核对原保存结果').click();
- assert.equal(await next.getByLabel('助手显示名').inputValue(),'重开后原稿');
+ await b('外部协作').click();
+ assert.equal(await next.getByLabel('默认协作者提示').inputValue(),'重开后原稿');
  const req=next.waitForRequest(r=>r.method()==='POST'&&r.url().endsWith('/api/workspace/local-settings'));
  await b('重试原保存').click();assert.deepEqual((await req).postDataJSON(),initial);
  await next.getByText(/已保存到本地 ·/).waitFor();
@@ -151,17 +166,19 @@ test('O06 a late committed response from a previous Settings page cannot erase t
   if(route.request().method()!=='POST')return route.continue();
   const response=await route.fetch();committed();await gate;await route.fulfill({response});
  });
- const input=page.getByLabel('助手显示名');
+ await button('外部协作').click();
+ const input=page.getByLabel('默认协作者提示');
  const late=page.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/api/workspace/local-settings'));
  try{
-  await input.fill('第一稿');await button('保存助手名称').click();await saved;
+  await input.fill('第一稿');await button('保存协作偏好').click();await saved;
   await button('返回上个位置').click();await button('设置').click();
+ await button('外部协作').click();
   await button('核对原保存结果').click();await page.getByText(/已保存到本地 ·/).waitFor();
   await input.fill('第二稿');
  }finally{release();}
  await (await late).finished();
  await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
- await page.reload();assert.equal(await input.inputValue(),'第二稿');
+ await page.reload();await button('外部协作').click();assert.equal(await input.inputValue(),'第二稿');
 });
 
 test('O06 reopened undelivered save retains only its edited fields across retry conflict and navigation',async t=>{
@@ -172,23 +189,24 @@ test('O06 reopened undelivered save retains only its edited fields across retry 
   assert.ok(r.ok());
  };
  await other(0,'原组','copy');await page.reload();
- await page.route(url,r=>r.request().method()==='POST'?r.abort():r.continue());
- await page.getByLabel('助手显示名').fill('未送达的名字');
- await button('保存助手名称').click();await button('核对原保存结果').waitFor();await page.close();
+
+ await legacy(page,'未送达的名字');
+ await button('核对原保存结果').waitFor();await page.close();
  await other(1,'新组','manual');
  const q=await context.newPage();q.setDefaultTimeout(5000);
  const b=name=>q.getByRole('button',{name,exact:true});
  await q.goto(origin+'/settings');await b('核对原保存结果').click();await b('重试原保存').click();
  await b('保留输入并按最新版本编辑').waitFor();
  await b('返回上个位置').click();await b('设置').click();
- assert.equal(await q.getByLabel('助手显示名').inputValue(),'未送达的名字');
+ await q.getByText(/旧版偏好输入 · 未送达的名字/).waitFor();
  await b('外部协作').click();assert.equal(await q.getByLabel('默认协作者提示').inputValue(),'新组');
  assert.equal(await q.getByLabel('默认交接方式').inputValue(),'manual');
 });
 
 test('O06 restoring browser storage saves the most recent in-memory input before reading an older draft',async t=>{
  const {page,button}=await fixture(t);
- const input=page.getByLabel('助手显示名');
+ await button('外部协作').click();
+ const input=page.getByLabel('默认协作者提示');
  await input.fill('此前本地输入');
  await page.evaluate(()=>{
   const write=Storage.prototype.setItem;
@@ -202,8 +220,8 @@ test('O06 restoring browser storage saves the most recent in-memory input before
  await button('重新读取本地偏好').waitFor();await page.evaluate(()=>window.restoreWrite());
  await button('重新读取本地偏好').click();await button('重新读取本地偏好').waitFor({state:'hidden'});
  assert.equal(await input.inputValue(),'最近输入');
- await page.reload();assert.equal(await input.inputValue(),'最近输入');
- await button('保存助手名称').click();await page.getByText(/已保存到本地 ·/).waitFor();
+ await page.reload();await button('外部协作').click();assert.equal(await input.inputValue(),'最近输入');
+ await button('保存协作偏好').click();await page.getByText(/已保存到本地 ·/).waitFor();
 });
 
 test('O06 original save and another tab’s draft retain distinct edits and require a choice for competing names',async t=>{
@@ -214,27 +232,27 @@ test('O06 original save and another tab’s draft retain distinct edits and requ
   const q=await context.newPage();q.setDefaultTimeout(5000);
   const b=name=>q.getByRole('button',{name,exact:true});
   await q.goto(origin+'/settings');
-  if(collision)await q.getByLabel('助手显示名').fill('乙的助手');
+  if(collision)await legacy(q,'乙的助手',true);
   await b('外部协作').click();await q.getByLabel('默认协作者提示').fill('乙的协作者');
   await b('返回上个位置').click();
   const p=collision?await context.newPage():page;
   if(collision)await p.goto(origin+'/settings');
-  await p.route(url,r=>r.request().method()==='POST'?r.abort():r.continue());
-  await p.getByLabel('助手显示名').fill('甲的助手');
-  await p.getByRole('button',{name:'保存助手名称'}).click();
+
+  await legacy(p,'甲的助手');
+
   await p.getByRole('button',{name:'核对原保存结果'}).waitFor();await p.close();
   const r=await context.request.post(url,{headers:{Origin:origin,'X-Aurora-Request':'1'},data:{workspaceId,actorId,expectedRevision:Number(collision),recipient:'新协作者',channel:collision?'copy':'manual',assistant:'已保存名字',operationId:crypto.randomUUID()}});
   assert.ok(r.ok());
   await q.goto(origin+'/settings');await b('核对原保存结果').click();await b('重试原保存').click();
   if(collision){
    await b('使用原操作的冲突字段').waitFor();
-   assert.equal(await q.getByLabel('助手显示名').inputValue(),'乙的助手');
+   await q.getByText(/旧版偏好输入 · 乙的助手/).waitFor();
    const download=q.waitForEvent('download');await b('导出原操作输入').click();await download;
    await b('使用原操作的冲突字段').click();
   }
   await b('保留输入并按最新版本编辑').waitFor();
   await b('返回上个位置').click();await b('设置').click();
-  assert.equal(await q.getByLabel('助手显示名').inputValue(),'甲的助手');
+  await q.getByText(/旧版偏好输入 · 甲的助手/).waitFor();
   await b('外部协作').click();assert.equal(await q.getByLabel('默认协作者提示').inputValue(),'乙的协作者');
   assert.equal(await q.getByLabel('默认交接方式').inputValue(),collision?'copy':'manual');
   await q.close();
@@ -247,12 +265,12 @@ test('O06 successful retry from a second tab leaves its other draft intact and s
  const b=name=>q.getByRole('button',{name,exact:true});
  await q.goto(origin+'/settings');await b('外部协作').click();
  await q.getByLabel('默认协作者提示').fill('乙未保存的协作者');await b('返回上个位置').click();
- await page.route('**/api/workspace/local-settings',r=>r.request().method()==='POST'?r.abort():r.continue());
- await page.getByLabel('助手显示名').fill('甲助手');await button('保存助手名称').click();await button('核对原保存结果').waitFor();await page.close();
+
+ await legacy(page,'甲助手');await button('核对原保存结果').waitFor();await page.close();
  await q.goto(origin+'/settings');await b('核对原保存结果').click();await b('重试原保存').click();
  await b('核对原保存结果').waitFor({state:'hidden'});
- assert.equal(await q.getByLabel('助手显示名').inputValue(),'甲助手');
- assert.ok(await b('保存助手名称').isDisabled());
+ assert.equal((await (await q.request.get(origin+'/api/workspace/local-settings')).json()).assistant,'甲助手');
+ assert.equal(await b('保存助手名称').count(),0);
  await q.reload();await b('外部协作').click();
  assert.equal(await q.getByLabel('默认协作者提示').inputValue(),'乙未保存的协作者');
 });
@@ -268,15 +286,15 @@ test('BACKUP 04 download, inspect, cancel, replace, preserve device and continue
  const path=await (await download).path();
  assert.ok(path);
  const stale=await page.context().newPage();await stale.goto(origin+'/settings');
- await button('AI 辅助').click();await page.getByLabel('助手显示名称').fill('仅当前');
+ await button('外部协作').click();await page.getByLabel('默认协作者提示').fill('仅当前');
  await button('本地数据').click();assert.ok(await file.isDisabled());
- await button('AI 辅助').click();assert.equal(await page.getByLabel('助手显示名称').inputValue(),'仅当前');
- await button('保存助手名称').click();await page.getByText(/已保存到本地 ·/).waitFor();
+ await button('外部协作').click();assert.equal(await page.getByLabel('默认协作者提示').inputValue(),'仅当前');
+ await button('保存协作偏好').click();await page.getByText(/已保存到本地 ·/).waitFor();
  await button('本地数据').click();await file.setInputFiles(path);
  const dialog=page.getByRole('dialog',{name:'恢复本地业务备份'});
  await dialog.waitFor();assert.ok(await button('确认恢复本地快照').isDisabled());
  await page.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
- await button('AI 辅助').click();assert.equal(await page.getByLabel('助手显示名称').inputValue(),'仅当前');
+ await button('外部协作').click();assert.equal(await page.getByLabel('默认协作者提示').inputValue(),'仅当前');
  await page.setViewportSize({width:390,height:844});
  await button('本地数据').click();await file.setInputFiles(path);await dialog.waitFor();
  await dialog.locator('summary').click();
@@ -284,12 +302,13 @@ test('BACKUP 04 download, inspect, cancel, replace, preserve device and continue
  await dialog.getByRole('checkbox').check();
  await page.evaluate(()=>localStorage.setItem('aurora.device',JSON.stringify({theme:'dark'})));
  await Promise.all([page.waitForNavigation(),button('确认恢复本地快照').click()]);
- assert.equal(await page.getByLabel('助手显示名称').inputValue(),'');
+ await button('外部协作').click();
+ assert.equal(await page.getByLabel('默认协作者提示').inputValue(),'');
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('aurora.device')).theme),'dark');
  assert.equal(await stale.evaluate(async()=>(await fetch('/api/workspace/backup/export',{method:'POST'})).status),409);
- await page.getByLabel('助手显示名称').fill('恢复后');
- await button('保存助手名称').click();await page.getByText(/已保存到本地 ·/).waitFor();
- await page.reload();assert.equal(await page.getByLabel('助手显示名称').inputValue(),'恢复后');
+ await page.getByLabel('默认协作者提示').fill('恢复后');
+ await button('保存协作偏好').click();await page.getByText(/已保存到本地 ·/).waitFor();
+ await page.reload();await button('外部协作').click();assert.equal(await page.getByLabel('默认协作者提示').inputValue(),'恢复后');
 });
 
 test('BACKUP lost confirmation and failed status survive switching section and reload without a second restore',async t=>{
@@ -321,27 +340,28 @@ test('R7 O02 cancel only current preferences, keep the other section and never c
  const {page,button,origin}=await fixture(t);
  const writes=[];
  page.on('request',r=>{if(r.method()==='POST'&&r.url().includes('/model/'))writes.push(r.url());});
- const assistant=page.getByLabel('助手显示名称'),recipient=page.getByLabel('默认协作者提示');
- await assistant.fill('本次试用');
- assert.equal(await button('取消名称修改').count(),1);
+ await legacy(page,'本次试用',true);const recipient=page.getByLabel('默认协作者提示');
+
+ assert.equal(await button('放弃旧版输入').count(),1);
  await button('外部协作').click();
  await recipient.fill('待保存的协作者');await page.getByLabel('默认交接方式').selectOption('manual');
- await button('AI 辅助').click();await button('取消名称修改').click();
- await page.reload();await assistant.waitFor();assert.equal(await assistant.inputValue(),'');
+ await button('AI 辅助').click();await button('放弃旧版输入').click();
+ await page.reload();await page.getByRole('combobox',{name:'模型提供方'}).waitFor();assert.equal(await button('放弃旧版输入').count(),0);
  await button('外部协作').click();assert.equal(await recipient.inputValue(),'待保存的协作者');
  await button('取消协作修改').click();assert.equal(await recipient.inputValue(),'');
  assert.equal(await page.getByLabel('默认交接方式').inputValue(),'copy');
- await button('AI 辅助').click();await assistant.fill('门店助理');
- await button('保存助手名称').click();await page.getByText(/已保存到本地 ·/).waitFor();
- await assistant.fill('仍未保存');await button('取消名称修改').click();
- await page.reload();await assistant.waitFor();assert.equal(await assistant.inputValue(),'门店助理');
+ await recipient.fill('门店助理');
+ await button('保存协作偏好').click();await page.getByText(/已保存到本地 ·/).waitFor();
+ await recipient.fill('仍未保存');await button('取消协作修改').click();
+ await page.reload();await button('外部协作').click();assert.equal(await recipient.inputValue(),'门店助理');
  assert.equal((await (await page.request.get(origin+'/api/workspace/model')).json()).saved,null);
  assert.deepEqual(writes,[]);
 });
 
 test('R7 O02 failed cancellation keeps the visible draft for storage recovery',async t=>{
  const {page,button}=await fixture(t);
- const assistant=page.getByLabel('助手显示名称');
+ await button('外部协作').click();
+ const assistant=page.getByLabel('默认协作者提示');
  await assistant.fill('保留输入');
  await page.evaluate(()=>{
   const remove=Storage.prototype.removeItem;
@@ -350,10 +370,10 @@ test('R7 O02 failed cancellation keeps the visible draft for storage recovery',a
    return remove.call(this,key);
   };
  });
- await button('取消名称修改').click();
+ await button('取消协作修改').click();
  await page.getByRole('alert').first().waitFor();
  assert.equal(await assistant.inputValue(),'保留输入');
- await page.reload();await assistant.waitFor();
+ await page.reload();await button('外部协作').click();await assistant.waitFor();
  assert.equal(await assistant.inputValue(),'保留输入');
 });
 

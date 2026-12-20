@@ -31,7 +31,7 @@ function fieldRecord(value: unknown): value is Fields {
 }
 
 export function ManagementForm({ request, directory, onClose, onSaved }: {
-  request: FormRequest; directory: ManagementDirectory; onClose(): void; onSaved(item: CaseRoot | ProjectRoot, notice?: string): void;
+  request: FormRequest; directory: ManagementDirectory; onClose(): void; onSaved(item: CaseRoot | ProjectRoot, notice?: string,plan?:boolean): void;
 }) {
   const { mode, kind, item } = request;const navigate=useContext(ProductNavigation);
   const baseKey = `aurora.draft.${directory.workspace.id}.${kind}.${mode}.${item?.id ?? request.parent?.id ?? 'new'}${request.goalOrigin?`.goal.${request.goalOrigin.goalId}.v${request.goalOrigin.version}`:''}`;
@@ -123,7 +123,7 @@ export function ManagementForm({ request, directory, onClose, onSaved }: {
       if (result.item.workspaceId !== directory.workspace.id || result.item.kind !== kind || (item && result.item.id !== item.id)) throw new ManagementClientError('OUTCOME_UNKNOWN');
       clearPending(operation);
       try{const raw=localStorage.getItem(initial.sourceKey);if(kind==='case'){if(raw&&JSON.parse(raw).pending?.payload.operationId===operation.payload.operationId)localStorage.removeItem(initial.sourceKey);localStorage.removeItem(copyKey);}else if(initial.sourceKey===baseKey&&raw===initial.rawSource)localStorage.removeItem(initial.sourceKey);}catch{/* Retired ordinary drafts and any newer original remain untouched. */}
-      onSaved(result.item, priorRound ? '已核对此前轮次的原结果，未重提当前轮次。' : undefined);
+      onSaved(result.item, priorRound ? '已核对此前轮次的原结果，未重提当前轮次。' : undefined,!unknown&&(event?.nativeEvent as SubmitEvent|undefined)?.submitter?.getAttribute('data-action')==='plan');
     } catch (error) {
       const problem = error instanceof ManagementClientError ? error : new ManagementClientError('OUTCOME_UNKNOWN');
       const keepUnknown=kind==='project'||problem.code==='OUTCOME_UNKNOWN'||unknown&&!problem.knownUnapplied;setFailure(problem);setUnknown(keepUnknown);
@@ -140,10 +140,10 @@ export function ManagementForm({ request, directory, onClose, onSaved }: {
     ? <textarea aria-label={label} name={name} value={values[name]} onChange={event => change(name, event.target.value)} required={required} maxLength={name === 'reason' ? 5000 : 20000}/>
     : <input name={name} value={values[name]} onChange={event => change(name, event.target.value)} type={name === 'dueDate' ? 'date' : 'text'} required={required} maxLength={200} placeholder={name === 'name' && mode === 'create' ? '先用一句话说明值得推进的事' : name === 'owner' ? '可留空，稍后指定' : undefined}/>}</label>;
   if(kind==='project')return <Dialog title="原Project操作 · 历史核对" onClose={onClose}><div className="dialog-body"><p>Project模块已退役。原输入保留；仅核对原请求结果，不创建或改写Project。</p><dl className="task-exact-meta">{(['name','scope','expectedDelivery','owner','dueDate','reason'] as const).map(k=><div key={k}><dt>{{name:'原输入名称',scope:'原输入范围',expectedDelivery:'原输入预期交付',owner:'原输入负责人',dueDate:'原输入日期',reason:'原输入说明'}[k]}</dt><dd className="body-copy">{values[k]||'原输入为空'}</dd></div>)}</dl>{failure&&<p role="alert">{errorText[failure.code]??failure.code}</p>}{pending&&<button className="btn secondary" disabled={busy} onClick={()=>{void submit();}}>核对原操作结果</button>}</div></Dialog>;
-  return <Dialog title={title} description={mode === 'create' ? kind === 'case' ? '先把事项记下来，其余信息可以逐步补充。' : '为需要共同协调的一组工作明确交付边界。仅项目名称必填。'
+  return <Dialog title={title} description={mode === 'create' ? kind === 'case' ? '只填名称即可创建。拆解前先保存事项，再准备待选任务。' : '为需要共同协调的一组工作明确交付边界。仅项目名称必填。'
     : mode === 'close' ? `记录第 ${item!.round} 轮的业务结束判断。任务完成数不代替业务结果。`
       : mode === 'reopen' ? `保留原结束依据，重开后进入第 ${item!.round + 1} 轮。` : undefined}
-    busy={busy} wide={mode === 'create' || mode === 'close' || mode === 'reopen'} onClose={onClose}>
+    busy={busy} wide={mode === 'close' || mode === 'reopen'} onClose={onClose}>
     <form onSubmit={event => { void submit(event); }}>
       <div className="dialog-body">{mode==='edit'&&<p className="callout">本地属性修订不会追改说明书、交接材料或任务日期。背景、范围或预期变化后，请核对本事项的在途任务，再决定是否修订并明确交接新版要求。</p>}
         {request.goalOrigin&&<p className="form-hint">从所看目标准确 v{request.goalOrigin.version} 准备原 Case 稿；尚未创建，可不关联主目标。新定义不会自动换版，策略与任务在 Case 原入口另行明确。</p>}{otherDrafts.length>0&&<details><summary>保留的其他 Case 稿 · {otherDrafts.length}</summary>{otherDrafts.map(d=><p key={d.key}>{d.values.name||'未命名草稿'} <button type="button" disabled={busy||unknown||initial.unreadable} onClick={()=>{setValues(d.values);setRevision(d.revision);}}>继续这份 Case 稿</button></p>)}</details>}
@@ -158,9 +158,10 @@ export function ManagementForm({ request, directory, onClose, onSaved }: {
           {mode === 'close' ? <label className="field"><span>结束结果</span><select name="outcome" value={values.outcome} onChange={event => change('outcome', event.target.value)}><option value="completed">完成 · 已达到本轮结束条件</option><option value="terminated">终止 · 明确停止继续推进</option></select></label> : null}
           {mode === 'close' || mode === 'reopen' ? field('reason', mode === 'close' ? '结束判断与依据' : '重开原因', true, true) : <>
             {field('name', kind === 'case' ? 'Case 名称' : '项目名称', false, true)}
+            {mode==='create'&&field('background','这件事需要解决什么？（可选）',true)}
+            {mode === 'correct' ? field('reason', '纠错原因', true, true) : <details open={mode==='edit'||!!values.mainGoal||!!goalOptions.length}><summary>{mode==='create'?'目标、负责人及更多信息':kind === 'case' ? '补充背景、预期和责任（可选）' : '补充范围、交付与责任（可选）'}</summary><div className="form-extra">
             {kind==='case'&&mode==='create'&&<><label className="field"><span>G · 主目标（可选）</span><select aria-label="G · 主目标（可选）" value={values.mainGoal??''} onChange={e=>change('mainGoal',e.target.value)}><option value="">稍后补充</option>{values.mainGoal&&!goalOptions.some(g=>`${g.id}:${g.version}`===values.mainGoal)&&<option value={values.mainGoal}>原准确目标 · {values.mainGoal} · 待读</option>}{goalOptions.map(g=><option key={`${g.id}:${g.version}`} value={`${g.id}:${g.version}`}>{g.name} · v{g.version} · {g.code}</option>)}</select></label><p className="form-hint">保存才创建 Case 和所选准确主目标关系；不自动关联新版本。其他背景与策略可继续补充。</p>{goalsError&&<p role="alert">目标选择暂不可读，原选择保留。可重读或明确选择稍后补充。<button type="button" onClick={()=>setGoalRetry(n=>n+1)}>重读目标准确版</button></p>}</>}
-            {mode === 'correct' ? field('reason', '纠错原因', true, true) : <details open={mode === 'edit'}><summary>{kind === 'case' ? '补充背景、预期和责任（可选）' : '补充范围、交付与责任（可选）'}</summary><div className="form-extra">
-              {kind === 'case' ? <>{field('background', '业务背景', true)}{field('expectedOutcome', '预期结果', true)}</> : <>{field('scope', '共同交付的范围', true)}{field('expectedDelivery', '预期交付', true)}{field('dueDate', '期望交付日期')}</>}
+              {kind === 'case' ? <>{mode!=='create'&&field('background', '业务背景', true)}{field('expectedOutcome', '预期结果', true)}</> : <>{field('scope', '共同交付的范围', true)}{field('expectedDelivery', '预期交付', true)}{field('dueDate', '期望交付日期')}</>}
               {field('owner', '负责人')}{kind === 'case' && <label className="field"><span>业务优先级</span><select name="priority" value={values.priority} onChange={event => change('priority', event.target.value)}><option value="high">高</option><option value="normal">普通</option><option value="low">低</option></select></label>}
             </div></details>}
           </>}
@@ -171,7 +172,7 @@ export function ManagementForm({ request, directory, onClose, onSaved }: {
         {mode !== 'close' && mode !== 'reopen' && <p className="form-hint">项目、目标和模型不构成创建门槛；操作者与业务负责人分别记录。</p>}
         {mode !== 'close' && mode !== 'reopen' && duplicateName && <p className="form-hint" role="status">{kind === 'case' ? '已有同名事项，请核对是否重复；不同事项仍可使用相同名称。' : '已有同名项目，请核对是否重复；不同交付仍可同名。'}</p>}
       </div>
-      <footer className="dialog-footer"><button type="button" className="btn secondary" disabled={busy} onClick={onClose}>取消</button><button className="btn primary" type="submit" disabled={busy||initial.unreadable||(priorRound&&!unknown)||!unknown&&mode==='create'&&!!values.mainGoal&&(!goalsRead||!goalOptions.some(g=>`${g.id}:${g.version}`===values.mainGoal))}>{busy ? '正在核对保存…' : unknown ? '核对原结果并重试' : mode === 'create' ? kind === 'case' ? '创建 Case' : '创建项目' : mode === 'close' ? '确认结束' : mode === 'reopen' ? '确认重开新一轮' : '保存修改'}</button></footer>
+      <footer className="dialog-footer"><button type="button" className="btn secondary" disabled={busy} onClick={onClose}>取消</button><button className={mode==='create'&&!unknown?'btn secondary':'btn primary'} type="submit" disabled={busy||initial.unreadable||(priorRound&&!unknown)||!unknown&&mode==='create'&&!!values.mainGoal&&(!goalsRead||!goalOptions.some(g=>`${g.id}:${g.version}`===values.mainGoal))}>{busy ? '正在核对保存…' : unknown ? '核对原结果并重试' : mode === 'create' ? kind === 'case' ? '创建 Case' : '创建项目' : mode === 'close' ? '确认结束' : mode === 'reopen' ? '确认重开新一轮' : '保存修改'}</button>{kind==='case'&&mode==='create'&&!unknown&&<button type="submit" className="btn primary" data-action="plan" disabled={busy||initial.unreadable||priorRound||!!values.mainGoal&&!goalsRead}>✦ 创建并拆解</button>}</footer>
     </form>
   </Dialog>;
 }

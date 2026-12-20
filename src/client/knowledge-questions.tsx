@@ -1,0 +1,154 @@
+import {useEffect,useRef,useState} from 'react';
+import {KnowledgeComparisonReader} from './knowledge-tools.tsx';
+import {useHub} from './workspace-hub-state.ts';
+import {usePreparation} from './preparation.tsx';
+import {assistantClient} from './assistant-api.ts';
+import {createKnowledgeClient} from './knowledge-api.ts';
+import type {KnowledgeImpact} from '../shared/knowledge-impact.ts';
+import type {KnowledgeDetail,KnowledgeQuery,KnowledgeDirectory} from '../shared/knowledge-contracts.ts';
+import type {Source} from '../shared/assistant.ts';
+
+type Hit={id:string;version:number};
+const key=(x:Hit)=>'knowledge:'+x.id+':'+x.version;
+const recentKey=(w:string,a:string)=>'aurora.recent.knowledge.'+w+'.'+a;
+function recent(w:string,a:string):Hit[]{
+ const value=JSON.parse(localStorage.getItem(recentKey(w,a))??'[]');
+ return value.filter((r:Hit)=>/^[a-f0-9-]{36}$/u.test(r.id)&&Number.isSafeInteger(r.version)).slice(0,12);
+}
+export function RecentKnowledge({w,open}:{w:string;open(id:string,v:number):void}){
+ const actor=useHub()?.data?.actor.id;
+ const [items,set]=useState<KnowledgeDetail[]>(),[error,fail]=useState(false);
+ useEffect(()=>{
+  if(!actor)return;
+  const c=new AbortController();
+  async function read(){
+   const api=createKnowledgeClient();
+   const values=await Promise.all(recent(w,actor!).map(x=>api.version(w,x.id,x.version,c.signal).catch(()=>null)));
+   if(!c.signal.aborted){set(values.filter(x=>x!==null));fail(values.includes(null));}
+  }
+  void read().catch(()=>fail(true));return()=>c.abort();
+ },[actor,w]);
+ return <div className="kw-work">{items?.map(({version:v})=><button className="text-link" key={v.fingerprint} onClick={()=>open(v.id,v.version)}>{v.snapshot.name} · v{v.version}</button>)}
+ {error?'部分记录暂不可读。':!items?'正在核对最近使用…':!items.length?'还没有打开过确认版。':''}</div>;
+}
+export function useImpact(w:string,ids:string[],refresh=0){
+ const actor=useHub()?.data?.actor.id,group=ids.join(',');
+ const [result,set]=useState<KnowledgeImpact[]>(),[error,fail]=useState(false);
+ useEffect(()=>{
+  if(!actor||!group)return;
+  let live=true;
+  function read(){
+   set(undefined);fail(false);
+   void assistantClient(w,actor!).impact(group.split(',')).then(r=>{if(live)set(r);}).catch(()=>{if(live)fail(true);});
+  }
+  read();window.addEventListener('aurora-policy',read);
+  return ()=>{live=false;window.removeEventListener('aurora-policy',read);};
+ },[w,actor,group,refresh]);
+ return {result,error};
+}
+export function summary(row?:KnowledgeImpact){
+ if(!row)return '';
+ return [row.scope,'当前引用 '+new Set(row.references.filter(r=>r.current).map(r=>r.task)).size+' 项任务',
+  row.restricted?'受来源限制':''].filter(Boolean).join(' · ');
+}
+type Response={text:string;resume:string;epoch:number;sources:Source[];keys:string[]};
+function Answer({result}:{result:Response}){
+ return <div className="kw-work"><div className="body-copy">{result.text}</div><div className="kw-line">实际读取
+  {result.sources.map(x=><a className="text-link" href={x.link} key={x.key}>{x.title}{x.level==='excerpt'?' · 节选':''}</a>)}</div>
+  {result.keys.length>result.sources.length&&<small>其余命中未读取，不作为回答依据。</small>}</div>;
+}
+export function useLibrary(w:string,text:string,query:KnowledgeQuery|undefined,hits:Hit[]|null,data:KnowledgeDirectory|null){
+ const actor=useHub()?.data?.actor.id??'',ai=usePreparation(w,actor);
+ const [result,set]=useState<Response>(),[note,say]=useState('');
+ const scope=JSON.stringify([query,hits]),current=useRef('');current.current=scope+text;
+ const last=useRef(scope),requested=useRef('');
+ useEffect(()=>{
+  if(!actor||!requested.current||query?.q!==requested.current)return;
+  const page=hits??(data?.query.q===requested.current?data.items.map(i=>({id:i.id,version:i.currentVersion})):[]);
+  if(!page.length)return;
+  requested.current='';void ai.api.hits(page.map(key)).catch(()=>say('本次命中未能记入统计。'));
+ },[hits,actor,query,ai.api,data]);
+ useEffect(()=>{if(last.current!==scope){last.current=scope;set(undefined);say('');}},[scope]);
+ const active=result&&result.epoch===ai.policy?.epoch?result:undefined;
+ async function ask(){
+  if(!actor||!text.trim()||!query)return;
+  say('');
+  const before=current.current;
+  let keys=active?.keys??hits?.map(key);
+  try{
+   if(!keys){
+    const api=createKnowledgeClient();
+    const terms=Array.from(new Intl.Segmenter('zh',{granularity:'word'}).segment(text),x=>x.segment).filter(t=>t.length>=2);
+    const candidates=new Set<string>();
+    for(const q of [...new Set([text,...terms])].slice(0,7)){
+     const page=await api.directory(w,{...query,q,offset:0,body:true});
+     if(before!==current.current)return;
+     for(const i of page.items)if(!i.management.retired)candidates.add(key({id:i.id,version:i.currentVersion}));
+     if(candidates.size)break;
+    }
+    keys=[...candidates].slice(0,12);
+   }
+   if(!keys.length){say('没有匹配的可读版本，请先调整搜索词或筛选范围。');return;}
+   const selected=keys;
+   await ai.start({topic:{kind:'workspace',part:'library',object:w,version:1},include:selected,resume:active?.resume,
+    question:text,current:()=>current.current===before,complete:({turn,answer,view,epoch})=>set({text:answer,epoch,
+     sources:turn.sources.filter(x=>selected.includes(x.key)&&['full','excerpt'].includes(x.level)),keys:selected,resume:view.thread.conversation})});
+  }catch{say('本地查找暂不可用，请重试。');}
+ }
+ return {actor,ask,reset:(term:string)=>{requested.current=term;set(undefined);say('');},loading:ai.loading,view:<>{ai.control}{note&&<p role="status">{note}</p>}
+  {active&&<><Answer result={active}/><button className="text-link" onClick={()=>set(undefined)}>结束追问，重新查找</button></>}</>};
+}
+export function MethodUpdates({w,items,closed}:{w:string;items:{id:string;version:number}[];closed:boolean}){
+ const {result}=useImpact(w,[...new Set(items.map(i=>i.id))]);
+ const [pair,compare]=useState<{id:string;left:number;right:number}>();
+ const changes=result?.filter(x=>items.some(i=>i.id===x.id&&(!closed&&x.current>i.version||x.alerts.some(a=>a.kind!=='重大纠错'||a.version>i.version))));
+ if(!changes?.length)return null;
+ return <details className="kw-work"><summary>知识依据有变化 · {changes.length} 项，原约定保持</summary>
+ {changes.map(x=><div key={x.id} className="kw-line">
+ {x.alerts.filter(a=>a.kind!=='重大纠错'||items.some(i=>i.id===x.id&&a.version>i.version)).map(a=><strong key={a.kind+a.version}>{a.kind} · v{a.version}，请复核</strong>)}
+ {[...new Set(items.filter(i=>i.id===x.id).map(i=>i.version))].map(v=><span key={v}>
+ <a className="text-link" href={'/knowledge?asset='+x.id+'&version='+v}>原依据 v{v}</a>
+ {x.current>v&&<button type="button" className="text-link" onClick={()=>compare({id:x.id,left:v,right:x.current})}>对照新版 v{x.current}</button>}
+ </span>)}</div>)}
+ {pair&&<KnowledgeComparisonReader workspaceId={w} {...pair} onClose={()=>compare(undefined)}
+  onHistory={()=>location.assign('/knowledge?asset='+pair.id+'&version='+pair.right+'&history=1')}
+  onVersion={v=>location.assign('/knowledge?asset='+pair.id+'&version='+v)}/>}
+ </details>;
+}
+export function Reading({detail}:{detail:KnowledgeDetail}){
+ const actor=useHub()?.data?.actor.id;
+ return actor?<Version detail={detail} actor={actor}/>:null;
+}
+function Version({detail,actor}:{detail:KnowledgeDetail;actor:string}){
+ const {id,version,workspaceId:w,snapshot}=detail.version;
+ const ai=usePreparation(w,actor),[result,set]=useState<Response>(),[question,ask]=useState('');
+ const {result:rows,error}=useImpact(w,[id],result?.sources.length),row=rows?.[0];
+ useEffect(()=>{
+  try{localStorage.setItem(recentKey(w,actor),JSON.stringify([{id,version},...recent(w,actor).filter(x=>x.id!==id||x.version!==version)].slice(0,12)));}catch{/* Reading remains available without preferences. */}
+ },[w,id,version,actor]);
+ const active=result&&result.epoch===ai.policy?.epoch?result:undefined;
+ function interpret(){
+  void ai.start({topic:{kind:'knowledge',object:id,version,part:'interpret'},resume:active?.resume,
+   question:question||'解读此版本的要点、适用条件、例外与不确定处。',current:()=>true,
+   complete:({answer,turn,view,epoch})=>{set({text:answer,epoch,resume:view.thread.conversation,keys:[key({id,version})],sources:turn.sources.filter(x=>x.key===key({id,version}))});ask('');}});
+ }
+ return <>
+  <section className="kw-work">
+   <div className="kw-line"><input aria-label="就此版本提问" placeholder="只依据本版确认正文提问" value={question} onChange={e=>ask(e.target.value)}/>
+   <button className="btn secondary small" disabled={ai.loading} onClick={interpret}>{active?'继续追问':'解读此版本'}</button></div>
+   {ai.control}{active&&<Answer result={active}/>}
+   {snapshot.outcomes?.map(o=><a className="text-link" key={o.record} href={'/tasks/'+o.taskId+(o.kind==='delivery'?'?tab=delivery&delivery='+o.record+'&version='+o.version:'?completion='+o.record)}>{o.kind==='self'?'自办完成':'验收交付'} · v{o.version}</a>)}
+  </section>
+  <details className="knowledge-detail-section"><summary>查看影响 · {error?'暂不可核对':summary(row)}</summary>
+  {row&&<>
+   <p>当前确认 v{row.current}。新版本不替换原任务依据或既有交接。</p>
+   {row.alerts.map(a=><p key={a.kind+a.version}>{a.kind} · v{a.version} · 关联 {new Set(row.references.filter(x=>a.kind!=='重大纠错'||x.version<a.version).map(x=>x.task)).size} 项任务</p>)}
+   {[true,false].map(now=><div key={String(now)}><strong>{now?'当前引用':'历史快照'}</strong>
+    {row.references.filter(x=>x.current===now).map(x=><p key={x.task+':'+x.version}>
+     <a className="text-link" href={'/tasks/'+x.task}>{x.name}</a> · 说明书 v{x.brief} · 知识 v{x.version} · {x.range==='full'?'全文':'节选'}{now&&x.version!==row.current?' · 可对照新版':''}</p>)}</div>)}
+   {row.handoffs.map(x=><p key={x.task+':'+x.sequence+':'+x.version}>{x.name} · 第 {x.sequence} 轮 · v{x.version} · {x.sent?x.provided?'已登记提供':'已传达，未附此版':'交接快照，未核实发送'}</p>)}
+   {(['本机检索','辅助使用'] as const).map(kind=><p key={kind}>{kind} · v{version} 共 {row.usage.filter(x=>x.version===version&&x.kind===kind).length} 次</p>)}
+   {!!row.usage.length&&<details><summary>各工作使用记录</summary>{row.usage.map((u,i)=><p key={i}>{u.work} · v{u.version} · {u.kind} · {u.purpose} · {new Date(u.at).toLocaleString()}</p>)}</details>}
+  </>}</details>
+ </>;
+}

@@ -16,7 +16,7 @@ function Counts({value}:{value:BackupCounts}){
   <div key={k}><dt>{labels[k]}</dt><dd>{value[k].toLocaleString()}</dd></div>)}</dl>;
 }
 type Review=BackupPreview&{file:File;personal:WorkspacePersonal};
-const omitted='不含凭据、设备外观、浏览器未提交的输入和派生索引。只收录已保存的 Pi 原生记录，未落盘的会话内容无法还原。';
+const omitted='含已保存业务版本、说明书编辑稿、本人已存输入、建议、授权记录和可读取的 Pi 原生历史。未提交的窗口输入、凭据、设备外观和派生索引不在备份中。未落盘的会话内容无法还原。';
 async function request(action:string,data:File|WorkspacePersonal,headers:Record<string,string>={}){
  const response=await fetch(backupBase+action,{method:'POST',headers:{'X-Aurora-Request':'1',
   'Content-Type':data instanceof File?'application/octet-stream':'application/json',...headers},body:data instanceof File?data:JSON.stringify(data)});
@@ -44,7 +44,7 @@ export function WorkspaceBackup({w,a,blocked}:{w:string;a:string;blocked:boolean
   catch(e){
    const code=e instanceof Error?e.message:'';
    setError(code==='SESSION_VALIDATOR_REQUIRED'?'缺少助手会话校验组件。请保留原备份，在本机兼容的 Aurora 独立端核验后再恢复。':
-    code==='OPERATIONS_CHANGED'?'有不同的外部记录或待核操作。请先按原操作核对，当前资料已保留。':
+    code==='OPERATIONS_CHANGED'?'备份与当前成果、已存稿、授权或操作记录不一致。当前资料已保留，请先备份当前空间并核对版本。':
     code==='STALE'?'资料、文件或预览已变化，请重新选择备份。':
     code==='BUSY'?'本机还有操作正在进行，完成后请重试。':
     code==='HOLD'?'无法保留恢复操作标识，尚未提交。请检查浏览器存储后重试。':
@@ -112,7 +112,7 @@ export function WorkspaceBackup({w,a,blocked}:{w:string;a:string;blocked:boolean
  });}
  return <Card title="本地业务备份" intro="本机实际导出，恢复前先检查和预览。">
   <div className="backup-actions">
-   {generation&&<p className="callout">当前空间已从本地备份恢复。原操作和授权请在对应服务核对。</p>}
+   {generation&&<p className="callout">当前空间已从本地备份恢复。授权待核对。请先核对当前版本、模型处理方和未完回执，不会自动重发。</p>}
    <p>包括业务记录、准确版本和关系、实际文件、个人设置及本浏览器的关注与提醒。备份未加密，上限 2 GiB，请妥善保管。不会上传知识云。</p>
    <button className="btn primary" disabled={busy||!!unknown} onClick={download}>下载本地业务备份</button>
    {last&&<details><summary>查看本次备份范围</summary><Counts value={last}/></details>}
@@ -135,7 +135,7 @@ export function WorkspaceBackup({w,a,blocked}:{w:string;a:string;blocked:boolean
     {review.current.damaged>0&&<p role="alert">当前有 {review.current.damaged} 份文件缺失或损坏，已从当前可读文件数扣除。</p>}
     <h3>将恢复的范围</h3><Counts value={review.incoming}/>
     <details><summary>查看当前本地范围</summary><Counts value={review.current}/></details>
-    <p className="callout warning">本地业务快照将被替换。备份后新增的记录与已保存草稿将不再显示，不做合并。请先下载当前资料。</p>
+    <p className="callout warning">本地业务快照将被替换。不会合并记录。目录和偏好将回到备份时的状态，请先下载当前资料。</p>
     <h3>未覆盖及需另行核对</h3><p>{omitted}</p>
     <p className="callout warning">发送、发布与授权回执只作历史。不会自动重发或恢复权限，请按原操作核对远端状态。其他页面需刷新。</p>
     <label><input type="checkbox" checked={agreed} disabled={busy} onChange={event=>setAgreed(event.target.checked)}/> 已核对范围，明确恢复此本地快照，远端状态另行核对。</label>

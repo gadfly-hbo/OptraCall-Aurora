@@ -1,3 +1,5 @@
+import {restrictedMethod} from '../knowledge-impact.ts';
+import {readPolicy} from '../assistant-policy.ts';
 import type {DatabaseSync} from 'node:sqlite';
 import type {CloudRoute} from '../../shared/cloud.ts';
 import type {KnowledgeCommands} from '../../shared/knowledge-contracts.ts';
@@ -44,7 +46,7 @@ export function provisionStore(db:DatabaseSync,p:Port){
   const {version:v}=p.knowledge.version(w,asset,s.version);
   if(v.fingerprint!==s.fingerprint)p.fail('REVISION_CONFLICT');
   const policy=p.knowledge.management.view(w,asset).state;
-  if(policy.retired||policy.outboundBlocked)p.fail('FORBIDDEN');
+  if(policy.retired||restrictedMethod(db,w,a,asset,s.version,readPolicy(db,w,a).limits))p.fail('FORBIDDEN');
   const k=v.snapshot;
   // No implied permission to redistribute linked files, third-party declarations or handoff originals.
   if((k.originals.length||k.source.trim()||k.sources?.length||k.materials?.length)&&!checked(route,s))p.fail('FORBIDDEN');

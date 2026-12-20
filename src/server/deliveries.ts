@@ -21,7 +21,8 @@ interface Port {
  tasks():TaskRoot[];strategies:CaseStrategyCommands;sourceHistory(ref:TaskReference):TaskSourceRecord[];briefs:BriefCommands;collaboration:CollaborationCommands;contents?:ContentCommands;
  operation<T extends RootStoredResult>(id:string,input:object,write:()=>T):T;
 }
-export function createDeliveryCommands(db:DatabaseSync,p:Port):DeliveryCommands {
+export function createDeliveryCommands(db:DatabaseSync,p:Port):DeliveryCommands & {observeReceipts(callback:(r:DeliveryReceipt)=>void):void} {
+ let received:((r:DeliveryReceipt)=>void)|undefined;
  const w=p.workspaceId;
  function keys(v:unknown,allowed:string[]){if(!v||typeof v!=='object'||Array.isArray(v)||Object.keys(v).some(k=>!allowed.includes(k)))p.fail('INVALID_INPUT');}
  function integer(v:unknown,min=1){if(!Number.isSafeInteger(v)||Number(v)<min)p.fail('INVALID_INPUT');return Number(v);}
@@ -87,6 +88,7 @@ export function createDeliveryCommands(db:DatabaseSync,p:Port):DeliveryCommands 
  }
  function event(before:TaskRoot,after:TaskRoot,operationId:string,action:'delivery_received'|'delivery_repaired',identity:{deliveryId:string;version:number;materialId?:string},reason:string){db.prepare('INSERT INTO delivery_events VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(randomUUID(),w,'task',after.id,before.caseId,before.projectId,after.id,after.revision,action,p.actor.id,p.actor.name,operationId,JSON.stringify({status:{before:before.status,after:after.status},delivery:{before:null,after:identity}}),after.updatedAt,reason);}
  return {
+  observeReceipts(callback){received=callback;},
   selectedMaterial,
   async readSelectedMaterial(space,taskId,id,n,materialId,signal){
    checkContentSignal(signal);const before=selectedMaterial(space,taskId,id,n,materialId);if(!p.contents)p.fail('INVALID_STATE');
@@ -110,7 +112,7 @@ export function createDeliveryCommands(db:DatabaseSync,p:Port):DeliveryCommands 
    for(const input of i.materials){checkContentSignal(options.signal);if(input.kind==='body'||input.kind==='file'){const c=getContent(input.contentId);if(input.kind==='body'&&c.representation.kind!=='text')p.fail('INVALID_INPUT');prepared.set(c.id,c);const m:DeliveryMaterial={id:randomUUID(),kind:input.kind,name:c.name,required:input.required,url:null,originalContentId:c.id,expected:{sha256:c.sha256,sizeBytes:c.sizeBytes}},read=await readMaterial(m,c.id,options.signal);if(read.state.state==='forbidden')p.fail('FORBIDDEN');if(read.state.state==='ready')readable++;materials.push(m);}
     else materials.push({id:randomUUID(),kind:input.kind,name:input.name.trim(),required:input.required,url:input.kind==='link'?input.url:null,originalContentId:null,expected:input.kind==='missing'?input.expected:null});}
    if(!readable)p.fail('INVALID_STATE');checkContentSignal(options.signal);
-   return p.operation(i.operationId,{action:'delivery-receive',input:i},()=>{
+   const receipt=p.operation<DeliveryReceipt>(i.operationId,{action:'delivery-receive',input:i},()=>{
     options.beforeCommit?.();
     const current=baseline(i,i.expectedCollaborationRevision);if(i.respondsTo!==undefined)p.validateResponse(current.id,i.respondsTo,frozen,i.replaces);if(p.canonical(basis(current,i.basis))!==p.canonical(frozen))p.fail('REVISION_CONFLICT',current);for(const [id,metadata] of prepared)if(p.canonical(getContent(id))!==p.canonical(metadata))p.fail('REVISION_CONFLICT',current);
     let id:string=randomUUID(),n=1;if(i.replaces){const old=version(current.id,i.replaces.deliveryId,i.replaces.version),latest=Number(db.prepare('SELECT max(version) n FROM delivery_versions WHERE workspace_id=? AND task_id=? AND delivery_id=?').get(w,current.id,old.id)!.n);if(latest!==old.version)p.fail('REVISION_CONFLICT',current);id=old.id;n=integer(latest+1);}else db.prepare('INSERT INTO deliveries VALUES(?,?,?,?)').run(id,w,current.id,new Date().toISOString());
@@ -120,6 +122,11 @@ export function createDeliveryCommands(db:DatabaseSync,p:Port):DeliveryCommands 
     if(i.respondsTo!==undefined)p.receivedResponse(current.id,i.respondsTo,id,n,i.operationId);
     event(current,after,i.operationId,'delivery_received',{deliveryId:id,version:n},'接收并核对本地交付材料，验收结论另记');return {contract:'aurora.delivery-mutation/1',workspaceId:w,operationId:i.operationId,taskId:after.id,item:after,action:'receive',response:i.respondsTo?{gapId:i.respondsTo}:null,repair:null,delivery:version(after.id,id,n),changed:true};
    });
+   // Not on replay, repair, ordinary import, polling or restore. A failed model
+   // request cannot roll back the receipt or turn it into an unknown write.
+   if(options.channelReceipt&&receipt.delivery.basis.adoptionFactId&&receipt.delivery.actor.id===p.actor.id)
+    received?.(receipt);
+   return receipt;
   },
   async repair(value,options={}){
    keys(value,['workspaceId','operationId','taskId','expectedRevision','deliveryId','version','materialId','contentId','reason']);p.scope(value.workspaceId);for(const id of [value.operationId,value.taskId,value.deliveryId,value.materialId,value.contentId])p.uuid(id);integer(value.expectedRevision);integer(value.version);p.text(value.reason,5000);const i=structuredClone(value),original=replay(i,'repair');if(original)return original;

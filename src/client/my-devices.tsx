@@ -1,3 +1,6 @@
+import {createMaterialsClient} from './material-api.ts';
+import type {MaterialReference} from '../shared/material-contracts.ts';
+import {handoffBody} from '../shared/handoff-body.ts';
 import {useEffect,useRef,useState} from 'react';
 import {agentNames,type Agent,type DeviceView,type DeviceFile} from '../shared/devices.ts';
 import type {BriefVersion} from '../shared/brief-contracts.ts';
@@ -104,9 +107,25 @@ async function read(file:File):Promise<DeviceFile>{
  let text='';for(const n of bytes)text+=String.fromCharCode(n);
  return {name:file.name,sizeBytes:file.size,base64:btoa(text),sha256};
 }
+function DeviceMaterial({value:m}:{value:MaterialReference}){
+ const [text,set]=useState('正在核对原件…');
+ useEffect(()=>{
+  const ctl=new AbortController();
+  void createMaterialsClient().read(m.reference.workspaceId,{reference:m.reference,range:m.range},ctl.signal).then(({snapshot:s})=>{
+   if(!s.body||s.bodySha256!==m.bodySha256||s.sourceBodySha256!==m.sourceBodySha256||s.sourceFingerprint!==m.sourceFingerprint)throw Error();
+   if(!ctl.signal.aborted)set(s.body);
+  }).catch(()=>{if(!ctl.signal.aborted)set('无法核对当前选材，请先移除或重选。');});
+  return ()=>ctl.abort();
+ },[m]);
+ return <details><summary>{m.title}.txt · 查看本次提供内容</summary><pre className="body-copy">{text}</pre></details>;
+}
+
 export function SendDevice({d,v,brief,onClose,external,done,follow}:{d:Controller;v:{item:Pick<CollaborationView['item'],'id'|'name'|'revision'>;revision:number};brief:Pick<BriefVersion,'version'|'body'|'materials'>;follow?:{target:string;note:string;gap:string;job:string;names:string[]};onClose:()=>void;external:()=>void;done:()=>void}){
  const targets=(d.data?.peers??[]).filter(a=>!a.receiver).flatMap(a=>a.agents.map(tool=>({peer:a,tool,value:a.key+tool})));
  const [choice,select]=useState(follow?.target??(targets.length===1?targets[0]!.value:'')),[files,attach]=useState<DeviceFile[]>([]);
+ const preview=handoffBody(brief.body);
+ const [omit,confirmOmission]=useState(false);
+ const needsReview=!follow&&!!preview.removed.length&&(!omit||!preview.body);
  const [hours,start]=useState(24),[runMinutes,duration]=useState(120),[materials,pick]=useState<string[]>([]);
  const [error,fail]=useState(''),[loading,wait]=useState(false);
  const selected=targets.find(a=>a.value===choice),peer=selected?.peer;
@@ -119,29 +138,33 @@ export function SendDevice({d,v,brief,onClose,external,done,follow}:{d:Controlle
     if(next.some(x=>x.name.normalize().toLowerCase()===f.name.normalize().toLowerCase()))throw Error(f.name+' 文件名重复。');
     next.push(await read(f));
    }
-   attach(next);
+   confirmOmission(false);attach(next);
   }catch(e){fail((e as Error).message);}finally{wait(false);}
  }
  return <Dialog title="外发任务" description={v.item.name} wide className="collaboration-dialog" busy={d.busy} onClose={onClose}>
   <form onSubmit={e=>{
    e.preventDefault();
-   if(!selected||loading||d.busy||peer?.paused)return;
-   const order={task:v.item.id,revision:v.item.revision,collaboration:v.revision,version:brief.version,files,materials,
+   if(needsReview||!selected||loading||d.busy||peer?.paused)return;
+   const order={...(omit?{omitBackground:true}:{}),task:v.item.id,revision:v.item.revision,collaboration:v.revision,version:brief.version,files,materials,
     tool:selected.tool,schedule:{hours,runMinutes},confirmed:true};
    void d.run(follow?'follow':'send',{peer:selected.peer.key,job:follow?.job,gap:follow?.gap,order}).then(ok=>{if(ok)done();});
   }}>
    <div className="dialog-body dv">
    {follow?<p>补充要求 · {follow.note}。原交付保留，请重新选择本轮材料。</p>:<ModeSwitch direct change={x=>{if(!x&&!d.busy)external();}}/>}
-   <label>交给谁<select value={choice} disabled={loading||!!follow} onChange={e=>{select(e.target.value);attach([]);pick([]);fail('');}}>
+   <label>交给谁<select value={choice} disabled={loading||!!follow} onChange={e=>{confirmOmission(false);select(e.target.value);attach([]);pick([]);fail('');}}>
     <option value="">选择设备与 Agent</option>{targets.map(t=><option value={t.value} key={t.value}>{t.peer.name} · {agentNames[t.tool]}{t.peer.paused?' · 暂停接新':t.peer.online?'':' · 离线'}</option>)}
    </select></label>
    {!targets.length&&<p>请先在设置 → 我的设备，添加一台接单 Mac。</p>}
-   <div className="dv-card"><small>已保存</small><strong>任务说明书 · v{brief.version}</strong><div className="dv-brief">{brief.body}</div></div>
+   <div className="dv-card"><small>已保存</small><strong>任务说明书 · v{brief.version}</strong><div className="dv-brief">{follow?brief.body:preview.body}</div></div>
+   {!follow&&!!preview.removed.length&&<details><summary>对照已排除的内部背景 · 仅本人</summary><pre className="body-copy">{preview.removed.join('\n')}</pre></details>}
+   {!follow&&!!preview.removed.length&&<label><input type="checkbox" checked={omit} onChange={e=>confirmOmission(e.target.checked)}/>仅本轮移除 {preview.removed.length} 行内部背景，已核实不改变要求</label>}
+   <small>本人备注不提供。变更要求请返回说明书保存新版。</small>
    <div className="dv-actions"><strong>随单材料</strong><label className="text-link">添加文件<input type="file" aria-label="添加文件" multiple accept=".txt,.md,.csv" disabled={loading||!selected} onChange={e=>{void add(Array.from(e.target.files??[]));e.target.value='';}}/></label></div>
    <small>UTF-8 文本、Markdown 或 CSV。每件 1–100,000 字节，最多 20 件、合计 400,000 字节。</small>
    {follow?.names.map(name=><label key={name}><input type="checkbox" checked={materials.includes(name)} onChange={e=>pick(e.target.checked?[...materials,name]:materials.filter(k=>k!==name))}/>{name} · 原轮材料</label>)}
-   {brief.materials?.map(m=><label key={m.key}><input type="checkbox" disabled={!selected||m.range.kind==='metadata'} checked={materials.includes(m.key)} onChange={e=>pick(e.target.checked?[...materials,m.key]:materials.filter(k=>k!==m.key))}/>{m.title} · {m.versionLabel} · {m.range.kind==='metadata'?'仅元数据，无法发送':m.range.kind==='summary'?'摘要':m.range.kind==='excerpt'?'选段':'全文'}</label>)}
-   {files.map(f=><div key={f.name} className="dv-file"><div>{f.name}<br/><small>{f.sizeBytes.toLocaleString()} 字节</small></div><button type="button" className="text-link" onClick={()=>attach(files.filter(x=>x!==f))}>移除</button></div>)}
+   {brief.materials?.map(m=><label key={m.key}><input type="checkbox" disabled={!selected||m.range.kind==='metadata'} checked={materials.includes(m.key)} onChange={e=>{confirmOmission(false);pick(e.target.checked?[...materials,m.key]:materials.filter(k=>k!==m.key));}}/>{m.title} · {m.versionLabel} · {m.range.kind==='metadata'?'仅元数据，无法发送':m.range.kind==='summary'?'摘要':m.range.kind==='excerpt'?'选段':'全文'}</label>)}
+   {brief.materials?.filter(m=>materials.includes(m.key)).map(m=><DeviceMaterial key={m.key} value={m}/>)}
+   {files.map(f=><div key={f.name} className="dv-file"><div>{f.name}<br/><small>{f.sizeBytes.toLocaleString()} 字节</small><details><summary>查看文件内容</summary><pre className="body-copy">{new TextDecoder().decode(Uint8Array.from(atob(f.base64),c=>c.charCodeAt(0)))}</pre></details></div><button type="button" className="text-link" onClick={()=>{confirmOmission(false);attach(files.filter(x=>x!==f));}}>移除</button></div>)}
    <div className="callout"><strong>{selected?agentNames[selected.tool]:'所选 Agent'} 使用的模型可读本次说明和材料。</strong><p>仅在独立空间处理，CSV 可用隔离计算。结果只发回此任务，不发布到市场或邮箱。</p></div>
    {peer&&!peer.online&&<p>双方再次同时在线才会送达。收到确认前请勿合盖。</p>}
    <details><summary>更多执行设置</summary><div className="dv-actions"><label>启动有效期<select value={hours} onChange={e=>start(+e.target.value)}>{[2,12,24].map(h=><option key={h} value={h}>{h} 小时</option>)}</select></label>
@@ -149,7 +172,7 @@ export function SendDevice({d,v,brief,onClose,external,done,follow}:{d:Controlle
    {(error||d.error)&&<p role="alert">{error||d.error}</p>}
    </div>
    <footer className="dialog-footer"><button type="button" className="btn secondary" disabled={d.busy} onClick={onClose}>取消</button>
-    <button className="btn primary" disabled={!selected||peer?.paused||d.busy||loading}><Icon name="send"/>{peer&&!peer.online?'上线后发送并执行':'发送并执行'}</button></footer>
+    <button className="btn primary" disabled={needsReview||!selected||peer?.paused||d.busy||loading}><Icon name="send"/>{peer&&!peer.online?'上线后发送并执行':'发送并执行'}</button></footer>
   </form>
  </Dialog>;
 }

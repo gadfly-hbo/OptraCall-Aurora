@@ -4,7 +4,7 @@ export interface Topic {
  kind:'workspace'|'case'|'task'|'goal'|'knowledge';
  object:string;
  version:number;
- part?:'brief'|'draft'|'strategy'|'delivery'|'handoff';
+ part?:'extract'|'reflection'|'library'|'interpret'|'check'|'writing'|'brief'|'draft'|'strategy'|'delivery'|'handoff'|'personal'|'plan'|'compose'|'goalDraft'|'portfolio'|'daily';
  record?:string;
  revision?:number;
 }
@@ -14,13 +14,20 @@ export interface Thread {
 }
 export interface Source {key:string;title:string;level:'metadata'|'full'|'excerpt'|'summary'|'missing'|'denied'|'unavailable';digest:string;link:string}
 export interface Suggestion {
- id:string;kind:'brief'|'selection'|'task'|'decision'|'feedback'|'agreement'|'milestone'|'strategy'|'goal'|'knowledge'|'review'|'reviewTask'|'case';
+ method?:{summary:string;tags:string[];scope:string;conditions:string};
+ conflict?:{key:string;quote:string;internal:boolean};citations?:string[];id:string;kind:'brief'|'selection'|'task'|'decision'|'feedback'|'agreement'|'milestone'|'strategy'|'goal'|'knowledge'|'review'|'reviewTask'|'case';
  title:string;text:string;state:'pending'|'prepared'|'discarded'|'applied'|'unknown';baseline:string;reviewedBaseline?:string;operationId?:string;selection?:TextSelection;appliedDigest?:string;
 }
 export interface Activity {
  label:string;state:string;field?:'name'|'priority'|'dueDate';operationId?:string;before?:string;after?:string;at:string;
 }
+export interface PlanChange {
+ row:string;name?:string;summary?:string;purpose?:string;owner?:string;dueDate?:string;priority?:'normal'|'high'|'low';
+ selected?:boolean;notes?:string;body?:string;
+}
 export interface Turn {
+ daily?:{task:string;action:string;reason:string}[];
+ plans?:PlanChange[];
  operationId:string;revision:number;model:ModelSelection&{revision:number};
  startedAt:string;finishedAt:string|null;state:'unknown'|'cancelled'|'failed'|'done';
  error:string;range:string;sources:Source[];suggestions:Suggestion[];activity:Activity[];
@@ -33,5 +40,33 @@ export interface AssistantView {
  contract:'aurora.assistant/1';thread:Thread;title:string;stale:boolean;
  model:(ModelSelection&{revision:number})|null;
  range:string;catalog:Source[];authorized:string[];turns:Turn[];exchanges:Exchange[];
- active:string|null;historyUnavailable:boolean;
+ active:string|null;historyUnavailable:boolean;manualOnly?:boolean;
+}
+export type Limit={mode:'inherit'|'current'|'local';outbound:boolean};
+export type Grant={excluded?:string[];source?:'attached'|'space';caseId?:string;excerpt?:string;mode:'case'|'workspace'|'work'|'custom'|'once';future:boolean;knowledge:boolean;business:boolean};
+export interface CheckOptions {first:boolean;follow:boolean;draft:boolean;requests:number}
+export interface Policy {
+ experiences?:Record<string,{text:string;ignored:boolean}>;
+ checks?:CheckOptions&{id:string;processor:string};
+ revision:number;epoch:number;state:'off'|'active'|'paused'|'revoked';
+ tips:boolean;auto:boolean;discovery:boolean;
+ notes:Record<string,string>;limits:Record<string,Limit>;
+ grant?:Grant&{object:string;operation:string;processor:string;at:string;keys:string[]};
+}
+export type PolicyChange=
+ |({type:'checks'}&CheckOptions)
+ |{type:'experience';origin:import('./knowledge-contracts.ts').Outcome;text:string;ignored:boolean}
+ |{type:'note';task:string;text:string}
+ |{type:'limit';key:string;limit:Limit}
+ |{type:'tips'|'auto'|'discovery';value:boolean}
+ |{type:'pause'|'resume'|'revoke'}
+ |{type:'grant';grant:Grant;operation:string;range:string;modelRevision:number};
+export interface Usage {
+ at:string;object:string;operation:string;recipient:string;purpose:string;
+ grantId?:string;exception?:boolean;sources?:string[];epoch?:number;processor?:string;state:'正式引用保存'|'交接已登记发送'|'准备交接'|'本人稿采用'|'本机检索'|'提交待核对'|'确认接收'|'服务返回错误'|'权限变更';
+ passages:string[];
+}
+export interface PolicyView extends Policy{
+ valid:boolean;workspace:string;model:string;
+ objects:{key:string;name:string;parent?:string;version?:number}[];
 }

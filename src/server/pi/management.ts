@@ -7,7 +7,7 @@ import {createDomain} from './domain.ts';
 import {contextTool,managementTool,nativeManager,openRuntime,type BoundModel} from './sdk.ts';
 
 interface Identity {conversation:string;kind:'case'|'task'|'knowledge'|'goal'|'workspace';object:string;version:number}
-interface Scope {systemPrompt:string;range?:string;tools?:ManagementTool[];readContext?():Promise<string>}
+interface Scope {before?(payload:unknown):void;after?(status:number):void;restart?:boolean;verify?():void;systemPrompt:string;range?:string;tools?:ManagementTool[];readContext?():Promise<string>}
 interface Binding {key:string;conversation:string;resume:boolean;scope:Scope}
 function privateDirectory(path:string,create:boolean){
  if(create)mkdirSync(path,{mode:0o700,recursive:true});
@@ -96,13 +96,13 @@ export function createManagementSessions(dataDir:string,workspaceId:string,actor
      const prior=manager.getEntries().findLast(e=>e.type==='custom'&&e.customType==='aurora.request');
      // Preserve the complete local history. Previous messages, summaries and tool results
      // cannot cross a change in authorized source scope or provider.
-     if(prior?.type==='custom'&&(prior.data as {range?:string})?.range!==range)manager.resetLeaf();
+     if(owner.scope.restart||prior?.type==='custom'&&(prior.data as {range?:string})?.range!==range)manager.resetLeaf();
     }
     manager.appendCustomEntry('aurora.request',{operation:ctx.requestId,range,provider:config.provider,
      model:config.model,revision:config.revision,route:config.connection.route});
     const tools=(owner.scope.tools??[]).map(tool=>managementTool(tool,ctx));
     if(readContext)tools.push(contextTool(readContext,ctx));
-    const runtime=await openRuntime(config,ctx,{manager,systemPrompt,tools});
+    const runtime=await openRuntime(config,ctx,{manager,systemPrompt,tools,...(owner.scope.before?{before:owner.scope.before}:{}),...(owner.scope.after?{after:owner.scope.after}:{}),...(owner.scope.verify?{verify:owner.scope.verify}:{})});
     return {turn:runtime.turn,async close(){await runtime.close();releaseEmpty();}};
    }catch(error){releaseEmpty();throw error;}
   }});

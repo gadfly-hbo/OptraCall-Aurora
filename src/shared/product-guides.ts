@@ -11,4 +11,8 @@ export const productGuides:ProductGuide[]=[
  {id:'guide-recovery',version:'1.0',title:'读取失败、冲突与原结果核对',summary:'保留原件和原稿，核对原操作。',route:'/mail',steps:[{title:'读取与保存分开',text:'读取失败时已有内容、原筛选和定位保留，重试原读取；数量未知不当成零。并发基准变化时核对原稿与当前值，不自动覆盖另一窗口。'},{title:'结果未知时保留身份',text:'保存结果待核时使用原结果核对入口，不另建操作或盲目重复外发、接收、验收。浏览器存储失败时保留可见原稿，恢复存储后继续。实际外部结果未知仍保持未知。'}],related:['guide-task-dispatch','guide-inbox','guide-knowledge']},
  {id:'guide-settings',version:'1.0',title:'设置本地偏好',summary:'管理助手名称、交接提示和设备外观。',route:'/settings',steps:[{title:'按需配置',text:'助手名称和模型连接分开。未连接时仍能管理任务和知识。外观在本地数据中调整。'},{title:'准备交接',text:'协作偏好仅预填新稿。核对接收对象和分享范围后再手工交接。已保存的交接不会追改。'},{title:'核对保存',text:'本地保存结果待核时，回到设置核对原操作。导出当前输入只包含偏好文字。'}],related:['guide-task-dispatch','guide-knowledge']},
 ];
+// Keep v1.0 immutable for previously bound source digests and precise guide links.
+export const currentSettings='模型在 AI 辅助中配置，交接偏好在外部协作中设置。旧助手记录从工作空间搜索找回，不再设置助手名称。';
+export const currentGuides=productGuides.map(g=>g.id!=='guide-settings'?g:{...g,version:'1.1',
+ summary:'配置模型、交接提示和设备外观。',steps:[{title:'按需配置',text:currentSettings+'外观在本地数据中调整。'},...g.steps.slice(1)]});
 export function contextGuide(path:string):string {return path==='/settings'?'guide-settings':path.startsWith('/tasks')?'guide-task-brief':path.startsWith('/cases')||path.startsWith('/projects')?'guide-case':path.startsWith('/goals')?'guide-goals':path.startsWith('/knowledge')?'guide-knowledge':path.startsWith('/starmap')?'guide-concepts':'guide-inbox';}

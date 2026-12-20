@@ -8,7 +8,9 @@ import type {StoreContentInput,StoredContent} from '../shared/content-contracts.
 import {storedContent} from './content-api.ts';
 import type {KnowledgeSourceRef} from '../shared/knowledge-source-contracts.ts';
 export interface KnowledgeFileDraft {input:StoreContentInput;content:StoredContent|null}
-export interface KnowledgeDraftState {workspaceId:string;id:string;expectedRevision:number;expectedVersion:number;baseVersion:number;snapshot:KnowledgeDraftSnapshot;reason:string;files:KnowledgeFileDraft[];pendingOperation:string|null;sourceNames?:{reference:KnowledgeSourceRef;name:string}[]}
+export interface KnowledgeDraftState {
+ method?:{actor:string;id:string;origin:import('../shared/knowledge-contracts.ts').Outcome;related:string[]};
+ workspaceId:string;id:string;expectedRevision:number;expectedVersion:number;baseVersion:number;snapshot:KnowledgeDraftSnapshot;reason:string;files:KnowledgeFileDraft[];pendingOperation:string|null;sourceNames?:{reference:KnowledgeSourceRef;name:string}[]}
 export interface KnowledgePending {input:KnowledgeWriteInput;draftKey:string;draftRaw:string}
 export const knowledgePendingPrefix=(w:string)=>`aurora.knowledge.pending.${w}.`;
 export const knowledgeDraftPrefix=(w:string)=>`aurora.knowledge.draft.${w}.`;
@@ -21,6 +23,11 @@ export function knowledgeWindow(){if(windowId)return windowId;const key='aurora.
 export function validKnowledgeDraft(x:unknown,w:string):x is KnowledgeDraftState{
  try{
   if(!knowledgeObject(x)||x.workspaceId!==w||!knowledgeId(x.id)||!knowledgeInteger(x.expectedRevision)||!knowledgeInteger(x.expectedVersion)||!knowledgeInteger(x.baseVersion)||!knowledgeObject(x.snapshot)||typeof x.snapshot.name!=='string'||typeof x.snapshot.body!=='string'||typeof x.reason!=='string'||x.reason.length>5000||x.pendingOperation!==null&&!knowledgeId(x.pendingOperation)||!Array.isArray(x.files)||x.files.length>64)return false;
+  if(x.method!==undefined){
+   const m=x.method;
+   if(!knowledgeObject(m)||!knowledgeId(m.id)||typeof m.actor!=='string'||!Array.isArray(m.related)||!m.related.every(knowledgeId)||
+    !Array.isArray(x.snapshot.outcomes)||!x.snapshot.outcomes.some(o=>canonicalJson(o)===canonicalJson(m.origin)))return false;
+  }
   if(knowledgeTextLength(x.snapshot.name)>200||x.snapshot.body.length>200000||!knowledgeObject(x.snapshot.semantics)||(x.snapshot.semantics.rawJson!==null&&(typeof x.snapshot.semantics.rawJson!=='string'||x.snapshot.semantics.rawJson.length>262144)))return false;
   // Unfinished optional JSON is a draft, not an already valid formal declaration.
   const snapshot=x.snapshot;

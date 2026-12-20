@@ -21,8 +21,8 @@ async function fixture(t){
  };
  const route=(await (await page.request.get(origin+'/api/workspace/model')).json()).routes[0];
  await post('/api/workspace/model/save',{operationId:crypto.randomUUID(),expectedRevision:0,provider:route.provider,route:route.route,model:route.models[0].id});
- const button=name=>page.getByRole('button',{name,exact:true}),box=page.getByLabel('向管理助手提问');
- const open=async path=>{await page.goto(origin+path);await page.locator('.ai-fab').click();await box.waitFor();};
+ const button=name=>page.getByRole('button',{name,exact:true}),box=page.getByLabel('本项要求');
+ const open=async path=>{await page.goto(origin+path);await button('梳理任务进展').click();await box.waitFor();};
  return {page,open,button,box,post,task,reference};
 }
 
@@ -53,7 +53,7 @@ test('A03 exact historical knowledge and goal can be picked independently, retai
  assert(g&&g.level==='summary'&&v.authorized.includes(g.key));
  assert(!v.authorized.includes('knowledge:'+reference.id+':2'));
  assert(!v.authorized.some(key=>key.startsWith('goal:')&&key.endsWith(':2')));
- await page.reload();await page.locator('.ai-fab').click();await button('资料与范围').click();
+ await page.reload();await button('梳理任务进展').click();await button('资料与范围').click();
  assert(await page.getByRole('checkbox',{name:/首次体验口径.*v1.*K-.*全文/}).isChecked());
  await page.getByRole('checkbox',{name:/提升新客首次体验.*v1/}).uncheck();
  await button('保存范围').click();await q.waitFor({state:'hidden'});
@@ -71,7 +71,7 @@ for(const stage of ['edit','send'])test('A05 A07 '+stage+' interruption retains 
  const status=page.locator('.aa-panel > .aa-warning');
  await status.waitFor();await button('重新读取').click();
  await page.getByText(/未找到本轮提交记录|输入尚未提交/).first().waitFor();
- await page.reload();await page.locator('.ai-fab').click();await box.waitFor();
+ await page.reload();await button('梳理任务进展').click();await box.waitFor();
  assert.equal(await box.inputValue(),input);
  assert.equal(attempts,1);
  const thread=(await post('/api/assistant/list',{conversation:''})).threads[0];
