@@ -40,6 +40,11 @@ test('WB2-A package setup, handshake, three independent starts, backup and recon
  const wait=(p,text)=>p.getByText(text,{exact:true}).first().waitFor();
  await wait(page,'为 WorkBuddy 添加 Aurora');
  await shot('install');
+ const brand=page.locator('.setup .product-brand');
+ assert.equal(await brand.count(),1);
+ assert.equal(await brand.locator('strong').textContent(),'OptraCall Aurora');
+ assert.equal(await brand.locator('small').textContent(),'持续做出更好的决策');
+ const identity=await brand.innerHTML();
  await button(page,'安装并连接 WorkBuddy').click();
  await wait(page,'等待连接');
  await page.getByText(/已安装配套技能/).waitFor();
@@ -103,6 +108,8 @@ test('WB2-A package setup, handshake, three independent starts, backup and recon
  await wait(f,'在 WorkBuddy 里使用 Aurora');await shot('first');
  await button(f,'进入任务信箱').click();await f.locator('dialog').waitFor({state:'hidden'});
  await shot('empty');
+ assert.equal(await f.locator('header .product-brand').innerHTML(),identity);
+ assert.equal(await f.locator('header svg.logo').count(),0);
  for(const [tab,name] of [['任务信箱','预约看店'],['Case 总览','南京开店'],['知识资产','进店口径']]){
   await button(f,tab).click();await f.locator('#new').click();await f.locator('#name').fill(name);
   if(tab==='知识资产')await f.locator('#note').fill('分别统计进店和路过');
