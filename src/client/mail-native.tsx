@@ -5,7 +5,7 @@ import {requiredMailItems} from '../shared/agent-mail.ts';
 
 import './my-devices.css';
 
-export function useNative(w?:string,task?:string){
+export function useNative(w?:string,task?:string,choosing=false){
  const [data,set]=useState<NativeView>(),[error,fail]=useState(''),[busy,lock]=useState(false);
  const seq=useRef(0),writing=useRef(false);
  async function run(action='view',params:object={}){
@@ -29,13 +29,13 @@ export function useNative(w?:string,task?:string){
   const refresh=()=>{if(!document.hidden)void run();};
   window.addEventListener('focus',refresh);
   document.addEventListener('visibilitychange',refresh);
-  const timer=data?.peers.length?setInterval(refresh,5000):undefined;
+  const timer=choosing||data?.peers.length?setInterval(refresh,5000):undefined;
   return ()=>{
    clearInterval(timer);
    window.removeEventListener('focus',refresh);
    document.removeEventListener('visibilitychange',refresh);
   };
- },[w,task,busy,data?.peers.length]);
+ },[w,task,busy,choosing,data?.peers.length]);
  return {data,error,busy,run};
 }
 type Controller=ReturnType<typeof useNative>;

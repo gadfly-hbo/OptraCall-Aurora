@@ -59,8 +59,7 @@ test('MM02–06/11 AM01/02/10 explicit mail trust, required file, keyboard, resp
  await post('sync');
  assert((await post('sync')).peers.every(x=>x.ready));
  await settings.close();await initial.bringToFront();
- await initial.evaluate(()=>window.dispatchEvent(new Event('focus')));
- await initial.getByRole('button',{name:'Mac mini · Codex'}).waitFor();
+ await initial.getByRole('button',{name:'Mac mini · Codex'}).waitFor({timeout:9000});
  assert(await initial.getByRole('button',{name:'发送并执行'}).isDisabled());
  await initial.close();
  for(const width of [1440,1024,390]){

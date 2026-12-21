@@ -45,7 +45,8 @@ function baseline(c:CollaborationController){const v=c.view!;return {workspaceId
 function Message({code}:{code:string|null}){return code?<p className="callout warning" role="alert">{errorText[code]??'本次操作未完成，准确记录和当前输入保留，请核对原结果。'}</p>:null;}
 export function CollaborationPanel({c,b,canNew,recoveryId,onReadBrief,onEditBrief,target}:{target?:{request:string|null;fact:string|null}|undefined;c:CollaborationController;b:BriefController;canNew:boolean;recoveryId?:string;onReadBrief(n:number):void;onEditBrief():void}){
  const v=c.view,[preparing,setPreparing]=useState<{kind:PrepareHandoffInput['kind'];predecessor:HandoffSummary|null}|null>(null),[reader,setReader]=useState<string|null>(null),[fact,setFact]=useState<{h:HandoffSummary;kind:ManualFactKind}|null>(null),[request,setRequest]=useState<{h:HandoffSummary;kind:CollaborationRequestInput['kind']}|null>(null),[update,setUpdate]=useState<CollaborationRequest|null>(null),[manualSelection,setSelection]=useState<string|null>(null);
- const native=useNative(v?.item.workspaceId,v?.item.id),[auto,autonomous]=useState(false),[direct,viaMail]=useState(false);
+ const [auto,autonomous]=useState(false),[direct,viaMail]=useState(false);
+ const native=useNative(v?.item.workspaceId,v?.item.id,auto);
  const job=native.data?.jobs[0];
  const reloadCollaboration=()=>{if(v)void createCollaborationClient().view(v.item.workspaceId,v.item.id).then(c.acceptMarket,c.refresh);};
  useEffect(()=>{if(native.data?.jobs.length)reloadCollaboration();},[native.data?.jobs[0]?.updated]);

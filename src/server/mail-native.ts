@@ -23,7 +23,7 @@ type Pair={legacy?:true;nonce?:string;remote?:string;held?:boolean;revision?:num
  availability?:{at:number;paused:Agent[]};announce?:Event;peer:Card;self:Card;name:string;role:'sender'|'receiver';since:number;grants:Partial<Record<Agent,Grant>>};
 type Request={settle?:true;packet:Packet;output:string;answer?:string};
 type Pending={seq:number;kind:Event['kind'];state:'pending'|'unknown'|'sent'|'failed'};
-type Job={waiting?:boolean;peer?:string;name?:string;id:string;hash:string;binding:string;task:string;status:string;seq:number;out:Pending[];events:string[];
+type Job={settles?:string;waiting?:boolean;peer?:string;name?:string;id:string;hash:string;binding:string;task:string;status:string;seq:number;out:Pending[];events:string[];
  updated:number;ops:string[];launched?:boolean;uncertain?:boolean;stage?:boolean;stop?:boolean;question?:string;done?:boolean;sent?:boolean;continued?:boolean};
 type State={key:DeviceKey;pair?:Pair;pairs?:Pair[];jobs:Job[];seen:string[];cursor:number;cancelled:string[]};
 const tools:Agent[]=['codex','qoder'];
@@ -161,14 +161,27 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
   log(j,label[kind]+(data&&kind!=='delivery'?' · '+data:''),false);
   queue(j,kind,data);wake();
  }
- function create(p:Pair,q:Request,task:string){
+ function create(p:Pair,q:Request,task:string,prior?:Job){
   const id=q.packet.authorizationId;
   check(!state.jobs.some(j=>j.id===id)&&outputs.some(v=>v===q.output));
   const j:Job={id,task,peer:p.peer.email,name:p.name,hash:digest(JSON.stringify(q)),binding:binding(p),seq:0,out:[],events:[],updated:Date.now(),
     status:task?'提交待核':'已排队',ops:Array.from({length:22},()=>randomUUID())};
   request(id).set(q);state.jobs.push(j);
+  if(prior){
+   prior.continued=true;
+   if((prior.question||prior.stage)&&get(prior).settle)j.settles=prior.id;
+  }
   if(task)queue(j,'order',JSON.stringify(q));
   return j;
+ }
+ // Mail can reorder: a continuation must be acknowledged by the receiver
+ // before it is safe to release the previous round. A proved non-send also ends it.
+ function releasePrevious(j:Job){
+  if(!j.settles)return;
+  const prior=state.jobs.find(x=>x.id===j.settles&&x.binding===j.binding&&x.task===j.task);
+  check(prior&&prior.continued);
+  delete j.settles;
+  queue(prior,'settled');
  }
  async function sent(j:Job){
   if(!j.task||j.sent)return;
@@ -223,7 +236,7 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
    }
    if(o.state==='failed'&&e.kind!=='order')return;
    if(o.state==='failed'&&e.kind==='order'&&!j.done){
-    await tasks.fact(j.task,get(j).packet,'stopped','腾讯邮箱确认未提交');j.done=true;save();
+    await tasks.fact(j.task,get(j).packet,'stopped','腾讯邮箱确认未提交');j.done=true;releasePrevious(j);save();
    }
   }
  }
@@ -257,7 +270,7 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
    j.continued=true;detail='已停妥';
    if(get(j).settle)queue(j,'settled');
   }
-  j.seq++;log(j,detail);return true;
+  j.seq++;log(j,detail,false);releasePrevious(j);save();return true;
  }
  function accept(p:Pair,e:Event){
   const cancelled=p.nonce?binding(p)+':'+e.id:e.id;
@@ -485,7 +498,7 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
    cleanText(a.body);cleanText(a.title);if(a.follow)cleanText(a.follow.note);
    const q={settle:true as const,packet:a,output:o.output,...(answer?{answer}:{})};
    check(Buffer.byteLength(JSON.stringify(q))<880000&&!a.files.some(f=>f.name.toLowerCase()==='aurora-am1.txt'));
-   row=create(p!,q,task!);
+   row=create(p!,q,task!,x.action==='send'?undefined:prior);
   }
   if(x.action==='send'){
    // The common handoff label is capped at 200. The original address stays on the signed route and job.
@@ -510,9 +523,6 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
     check(v.currentHandoffId===a.handoff);
     order({...a,job:randomUUID(),authorizationId:randomUUID(),confirmedAt:at,...schedule(o.schedule,at,v.item.priority)},answer);
    }
-   prior.continued=true;
-   if((prior.question||prior.stage)&&original.settle)queue(prior,'settled');
-   save();
   }
   check(row);await flush(p,row);wake();return view(task);
  }

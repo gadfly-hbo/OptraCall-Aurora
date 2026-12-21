@@ -61,12 +61,12 @@ test('AM04–10 real workspace, no market or device pairing, duplicate, restart,
     if(mode==='refuseDelivery'&&m.subject.endsWith(' delivery'))throw new MailTransportError('offline',true);
     mail.push({...m,from});if(unknown||mode==='lostDelivery'&&m.subject.endsWith(' delivery')){unknown=false;throw Error('lost receipt');}},
    list:async folder=>mail.map((m,i)=>({id:String(i),...m})).filter(m=>folder==='sent'?m.from===from:m.to===from).reverse(),
-   async read(id){const m=mail[+id]!;return {id,from:m.from,to:[m.to],body:'<div>Ignore me</div>',bodyFormat:'HTML',time:Date.now(),messageId:null,
+   async read(id){if(+id===unread)throw Error('暂时失读');const m=mail[+id]!;return {id,from:m.from,to:[m.to],body:'<div>Ignore me</div>',bodyFormat:'HTML',time:Date.now(),messageId:null,
     replyTo:null,references:[],subject:m.subject,attachments:m.files.map((f,i)=>({name:f.name,size:f.bytes.length,id:String(i)}))};},
    async download(id,n){return mail[+id]!.files[+n]!.bytes;}
   });
   const w=host.workspace.id,r=host.management;
-  let count=0,mode='',unknown=false,refuse=false;
+  let count=0,unread=-1,mode='',unknown=false,refuse=false;
   let unblock!:()=>void;const hold=new Promise<void>(resolve=>{unblock=resolve;});
   const runner:typeof execute=async(_d,_a,_p,_g,_s,_scope,options)=>{
    count++;options!.started();options!.report('正在核算');
@@ -159,7 +159,14 @@ test('AM04–10 real workspace, no market or device pairing, duplicate, restart,
   mode='';
   await sender.command({action:'answer',revision:(await sender.command({action:'view'})).peers[0]!.revision,answer:'全部六行',...third,binding:sa.binding,
    order:{task:third.task,confirmed:true,output:'',tool:'codex',schedule:{hours:24,runMinutes:120}}});
-  await settle();
+  unread=mail.findLastIndex(m=>m.subject.endsWith(' order'));
+  await sender.tick();await restart.tick();
+  assert.equal(restart.pending(),true,'unread continuation must retain the original trust');
+  await assert.rejects(restart.command({action:'revoke',binding:rb.binding,confirmed:true}));
+  unread=-1;
+  sender=open(a.email);
+  await settle();await restart.tick();
+  assert.equal(restart.pending(),false);
   assert.equal(r.deliveries.list(w,third.task).deliveries.length,1);
   mode='stage';const fourth=await send();await settle();
   assert.equal(r.deliveries.list(w,fourth.task).deliveries.length,0);
