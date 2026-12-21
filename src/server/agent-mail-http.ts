@@ -275,5 +275,5 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
    }
   });
  }
- return {handle,tick,mailNext:device.mailNext,setDirect:device.setDirect,authorizeSeal:device.authorizeSeal,connect:device.connect,monitorEnabled:device.monitorEnabled,close:device.close,publish:(...args:Parameters<typeof device.publish>)=>exclusive(()=>device.publish(...args))};
+ return {handle,tick,busy:()=>busy,unsettled:device.unsettled,mailNext:device.mailNext,setDirect:device.setDirect,authorizeSeal:device.authorizeSeal,connect:device.connect,monitorEnabled:device.monitorEnabled,close:device.close,publish:(...args:Parameters<typeof device.publish>)=>exclusive(()=>device.publish(...args))};
 }

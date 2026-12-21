@@ -1,3 +1,4 @@
+import {AssistanceSettings} from './assistant-policy.tsx';
 import {DeviceSettings} from './my-devices.tsx';
 import {MailDeviceSettings} from './agent-mail-device.tsx';
 import {MailSettings,useAgentMail} from './agent-mail.tsx';
@@ -5,7 +6,6 @@ import {WorkspaceBackup,HistoryBoundary} from './workspace-backup.tsx';
 import {MarketSettings,useChannel} from './task-market.tsx';
 import {Card,Row} from './settings-card.tsx';
 import {CloudSettings} from './cloud-settings.tsx';
-import {AssistantEntry} from './assistant.tsx';
 import {ModelSettings} from './model-settings.tsx';
 import {SemanticStatus} from './semantic-search.tsx';
 import {useEffect,useRef,useState} from 'react';
@@ -33,7 +33,7 @@ const channels={manual:'人工交接',copy:'复制任务说明书 / 本地导出
 const date=(s:string)=>new Intl.DateTimeFormat('zh-CN',{dateStyle:'long',timeStyle:'long'}).format(new Date(s));
 type Props={workspace:{id:string;name:string};actor:{id:string;name:string};theme:Theme;appearance():void};
 function exportText(values:LocalValues){
- const text=['当前偏好输入 · 仅供本人留存','助手显示名称：'+values.assistant,'默认协作者提示：'+values.recipient,'默认交接方式：'+channels[values.channel]].join('\n');
+ const text=['当前偏好输入 · 仅供本人留存','旧版偏好：'+values.assistant,'默认协作者提示：'+values.recipient,'默认交接方式：'+channels[values.channel]].join('\n');
  const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
  const a=document.createElement('a');a.href=url;a.download='本地偏好输入.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
@@ -122,8 +122,8 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
  async function save(mode:'save'|'check'|'retry'){
   if(!base||busy||conflict||choice||mode==='save'&&(pending||storageError))return;
   const input=pending?requestOf(pending):{workspaceId:w,actorId:a,operationId:crypto.randomUUID(),expectedRevision:base.revision,
-   assistant:section===0?draft.assistant.trim():base.assistant,recipient:section===1?draft.recipient.trim():base.recipient,channel:section===1?draft.channel:base.channel};
-  if(!validValues(input)){fail('请检查显示名称或协作者提示，使用不含控制字符的单行文字。');return;}
+   assistant:base.assistant,recipient:draft.recipient.trim(),channel:draft.channel};
+  if(!validValues(input)){fail('请检查协作者提示，使用不含控制字符的单行文字。');return;}
   const entry=pending??{...input,...changes(input,base)};
   try{
    const item=prefix+input.operationId,stored=localStorage.getItem(item);
@@ -166,31 +166,31 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
   }finally{if(active.current)working(false);}
  }
  const disabled=rereading||busy||!!pending||!base;
- const dirty=base&&(section===0?draft.assistant!==base.assistant:draft.recipient!==base.recipient||draft.channel!==base.channel);
+ const dirty=base&&(draft.recipient!==base.recipient||draft.channel!==base.channel);
  const status=busy?'正在保存或核对…':pending?'保存结果待核对':conflict?'当前输入待核对':dirty?'当前输入尚未保存':base?.savedAt?'已保存到本地 · '+date(base.savedAt):'尚未保存个人偏好';
  const locked=disabled||!!conflict||storageError;
  const actions=<div className="ol-actions">
-  <button type="submit" className="btn primary" disabled={locked||!dirty}>{section===0?'保存助手名称':'保存协作偏好'}</button>
+  <button type="submit" className="btn primary" disabled={locked||!dirty}>保存协作偏好</button>
   {dirty&&<button type="button" className="btn secondary" disabled={locked} onClick={()=>{
    if(!base)return;
-   const next=section===0?{...draft,assistant:base.assistant}:{...draft,recipient:base.recipient,channel:base.channel};
+   const next={...draft,recipient:base.recipient,channel:base.channel};
    if(remember(next,base))fail('');
    else edit(draft);
-  }}>{section===0?'取消名称修改':'取消协作修改'}</button>}
+  }}>取消协作修改</button>}
   <span role="status">{status}</span>
  </div>;
  const recovery=(error||pending||conflict||storageError)&&<div className="callout warning ol-recovery" role="alert">
   {error&&<p>{error}</p>}
   {!base&&error&&<button className="text-link" onClick={()=>retry(n=>n+1)}>重试读取</button>}
   {storageError&&<p>当前标签页的偏好草稿或待核记录不可用。当前输入可导出。恢复浏览器存储后重试。<button className="text-link" disabled={rereading||busy} onClick={recoverStorage}>重新读取本地偏好</button></p>}
-  {conflict&&<><p>已保存偏好与原稿的基准不同。请核对最新内容后继续。助手显示名称为「{conflict.assistant||'空'}」，协作者提示为「{conflict.recipient||'空'}」，交接方式为「{channels[conflict.channel]}」。</p>
+  {conflict&&<><p>已保存偏好与原稿的基准不同。请核对最新内容后继续。协作者提示为「{conflict.recipient||'空'}」，交接方式为「{channels[conflict.channel]}」。</p>
    <button className="text-link" onClick={()=>{
     if(!base)return;
     const next=restore({...draft,...changes(draft,base)},conflict);
     setBase(conflict);remember(next,conflict);compare(null);fail('');
    }}>保留输入并按最新版本编辑</button>
    <button className="text-link" onClick={()=>{setBase(conflict);remember(conflict,conflict);compare(null);fail('');}}>放弃输入并采用最新值</button></>}
-  {pending&&!busy&&<><p>原偏好保存待核对 · 助手「{pending.assistant||'空'}」 · 协作者「{pending.recipient||'空'}」 · {channels[pending.channel]}</p>
+  {pending&&!busy&&<><p>原偏好保存待核对 · 协作者「{pending.recipient||'空'}」 · {channels[pending.channel]}</p>
    {choice?<><p>本窗口与原操作编辑了相同字段，内容不同。请先核对并选择要保留的输入。选择后仍需另行保存。</p>
     <button className="text-link" onClick={()=>exportText(pending)}>导出原操作输入</button>
     <button className="text-link" onClick={()=>resolveDraft(false)}>保留本窗口的冲突字段</button>
@@ -203,18 +203,15 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
   <header><p className="eyebrow">WORKSPACE SETTINGS</p><h1>设置</h1><p>配置辅助环境、交接偏好与知识云连接，管理本地资料。</p></header>
   <div className="ol-layout"><nav aria-label="设置分区">{sections.map((name,n)=><button key={name} aria-current={section===n?'page':undefined} onClick={()=>select(n)}><Icon name={icons[n]!}/>{name}</button>)}</nav>
    <div className="ol-body">{recovery}
+   {base&&draft.assistant!==base.assistant&&<div className="callout">旧版偏好输入 · {draft.assistant||'空白'}。此项已停用，不随协作偏好提交。
+    <button className="text-link" onClick={()=>exportText(draft)}>导出旧版输入</button>
+    <button className="text-link" disabled={locked} onClick={()=>remember({...draft,assistant:base.assistant},base)}>放弃旧版输入</button></div>}
    {!base&&!error&&<p role="status">正在读取本地偏好…</p>}
    {section===0&&<>
+    <AssistanceSettings w={w} a={a}/>
     <Card title="管理辅助配置" intro="个人默认配置用于下一次请求，在途请求保留原配置。">
-     {base&&<form onSubmit={e=>{e.preventDefault();void save('save');}}>
-      <ModelSettings w={w} a={a} nameActions={dirty||base.savedAt?actions:null}>
-       <label className="field"><span>助手显示名称</span><input value={draft.assistant} disabled={disabled} maxLength={80} placeholder="管理助手" onChange={e=>change({assistant:e.target.value})}/><small>选填。名称单独保存，切换页面会保留草稿。</small></label>
-      </ModelSettings>
-     </form>}
-    </Card>
-    <Card title="同一个管理助手" intro="本地任务和知识管理无需先配置模型。" status="管理辅助">
-     <AssistantEntry target={{kind:'workspace',object:workspace.id,version:1}}>打开管理助手</AssistantEntry>
-     <p>管理助手用于梳理背景、写清要求和准备草稿。研究、分析与交付由外部协作者完成。</p>
+     {base&&<ModelSettings w={w} a={a}/>}
+     <p>模型只用于业务中的智能操作。未配置时仍可手工办理。</p>
     </Card></>}
    {section===1&&<>
     <Card title="外部协作偏好" intro="协作者自选执行工具，Aurora 管理交接、交付与验收。">
@@ -249,9 +246,8 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
      <Row name="设备外观" text={'当前主题 · '+({system:'跟随系统',light:'浅色',dark:'深色'})[theme]+'。仅保存在当前浏览器。'} state={<button className="btn secondary small" onClick={appearance}>调整外观</button>}/>
     </Card>
     <WorkspaceBackup w={w} a={a} blocked={disabled||!!conflict||!!(base&&Object.values(changes(draft,base)).some(Boolean))}/>
-    <Card title="助手历史与数据边界" intro="会话沿用统一管理助手。">
+    <Card title="辅助历史与数据边界" intro="从搜索工作空间的旧助手记录按原身份查看或清理。">
      <HistoryBoundary/>
-     <AssistantEntry target={{kind:'workspace',object:w,version:1}}>查看统一管理助手</AssistantEntry>
     </Card></>}
    </div>
   </div>

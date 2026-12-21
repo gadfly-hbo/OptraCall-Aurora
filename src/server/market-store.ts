@@ -1,6 +1,6 @@
 import type {DatabaseSync} from 'node:sqlite';
 import type {LocalActor} from '../shared/root-contracts.ts';
-import type {Handoff,HandoffSnapshot,PrepareHandoffInput} from '../shared/collaboration-contracts.ts';
+import type {Handoff,PrepareHandoffInput} from '../shared/collaboration-contracts.ts';
 import type {ContentCommands} from '../shared/content-contracts.ts';
 import type {DeliveryCommands,DeliveryMaterialInput} from '../shared/delivery-contracts.ts';
 import type {createCollaborationCommands} from './collaboration-commands.ts';
@@ -9,52 +9,20 @@ import {contract,digest,ensure,replayMarket,uuid,validateEvent,type MarketEvent,
 import {canonical,runTransaction} from './reliable-operations.ts';
 import {parseStrictJson} from './json-input.ts';
 
+import {marketPackageData,validateMarketSeal,type Seal} from './market-records.ts';
+export {marketPackageData,validateMarketSeal};
+
 type Port={workspaceId:string;actor:LocalActor;collaboration:ReturnType<typeof createCollaborationCommands>;deliveries:DeliveryCommands;
  contents:ContentCommands|undefined;fail(code:'INVALID_INPUT'|'OPERATION_CONFLICT'|'STORAGE_UNKNOWN'):never};
 type Intent={checked_at:string|null;actor_id:string;task_id:string;operation:string;connection:string;request_hash:string;parent:string;event:string;state:string};
 export type MarketMail={seal:(h:Handoff,base:string,event:MarketEvent,parent:string)=>string};
 type AuthorizeSeal=(authorization:Record<string,unknown>)=>boolean;
 type Intake={head:string;valid:()=>boolean};
-import {validWindow,validPlan} from './agent-mail-schedule.ts';
-type Seal={key:string;task:string;mailAuthorization:Record<string,unknown>};
-
-// Storage checks the exact signed envelope. The paired recipient verifies the device signature.
-export function validateMarketSeal(value:unknown,event:MarketEvent,parent:string,route:MarketConnection){
- const seal=value as Seal;
- ensure(seal&&Object.keys(seal).sort().join(',')==='key,mailAuthorization,task'&&
-  seal.key===event.operation&&seal.task===event.job&&['publish','replace'].includes(event.kind)&&event.target!==null);
- const a=seal.mailAuthorization;
- const keys='authorizationId,confirmedAt,device,digest,expiresAt,handoff,issuer,job,operation,parent,publisher,repositoryId,root,signature,target,tool,v';
- ensure(a&&(a.v===1||validPlan(a.plan)&&a.v===(a.plan.access?3:2))&&Object.keys(a).sort().join(',')===(a.v===1?keys:keys.replace('parent,','parent,plan,')));
- const plan=a.v!==1&&validPlan(a.plan)?Object.freeze({...a.plan}):undefined;
- ensure(a.root===route.anchor&&a.repositoryId===route.repositoryId&&a.publisher===route.publisher&&
-  a.target===event.target&&a.job===event.job&&a.handoff===event.handoff&&a.operation===event.operation&&a.parent===parent);
- ensure(uuid(a.authorizationId)&&(a.tool==='codex'||a.tool==='qoder')&&
-  [a.digest,a.device,a.issuer].every(s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s)));
- ensure(typeof a.signature==='string'&&/^[\w-]{86}$/.test(a.signature)&&Buffer.from(a.signature,'base64url').toString('base64url')===a.signature);
- ensure(typeof a.confirmedAt==='number'&&Number.isSafeInteger(a.confirmedAt)&&a.confirmedAt>0&&
-  validWindow(a.confirmedAt,a.expiresAt,plan));
- return {mailAuthorization:a,confirmedAt:a.confirmedAt,expiresAt:a.expiresAt,...(plan?{plan}:{})};
-}
-
 function sealedData(data:string,seal:ReturnType<typeof validateMarketSeal>){
  ensure(seal.mailAuthorization.digest===digest(data));
  const packet=JSON.stringify({...JSON.parse(data),mailAuthorization:seal.mailAuthorization});
  ensure(Buffer.byteLength(packet)<980000);
  return packet;
-}
-
-export async function marketPackageData(w:string,contents:ContentCommands|undefined,snapshot:HandoffSnapshot){
- const files=[];
- let total=0;
- for(const item of snapshot.contents){
-  total+=item.sizeBytes;ensure(total<=700000&&contents);
-  const {bytes}=await contents.read(w,item.id);ensure(digest(bytes)===item.sha256);
-  files.push({name:item.name,sha256:item.sha256,sizeBytes:item.sizeBytes,base64:Buffer.from(bytes).toString('base64')});
- }
- const data=JSON.stringify({title:snapshot.task.name,version:snapshot.brief.version,body:snapshot.brief.body,
-  references:snapshot.references,materials:(snapshot.materials??[]).map(({title,versionLabel,range,sourceFingerprint,body,bodySha256})=>({title,versionLabel,range,sourceFingerprint,body,bodySha256})),files});
- ensure(Buffer.byteLength(data)<980000);return data;
 }
 
 export type MarketAction='stop'|'withdraw'|'resend'|'clarify'|'reply';
@@ -287,7 +255,7 @@ export function marketStore(db:DatabaseSync,p:Port){
   const v=c.view(w,id);
   await p.deliveries.receive({workspaceId:w,taskId:id,operationId:localId,expectedRevision:v.item.revision,expectedCollaborationRevision:v.revision,
    title:info.title,kind:info.kind,summary:info.summary,done:'',notDone:'',limits:'',evidence:'GitHub '+row.sha,source:{author:row.login+' (#'+row.actor+')',occurredAt:row.at},
-   basis:{kind:'handoff',handoffId:row.event.handoff},materials,replaces:null},intake?{beforeCommit}:undefined);
+   basis:{kind:'handoff',handoffId:row.event.handoff},materials,replaces:null},intake?{beforeCommit,channelReceipt:true}:{channelReceipt:true});
   return view(id);
  }
  async function collect(ch:Channel,id:string){

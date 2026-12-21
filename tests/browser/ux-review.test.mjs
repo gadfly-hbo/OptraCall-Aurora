@@ -169,7 +169,7 @@ async function prepare(t,draft=false){
  if(draft){
   await button('编辑正文').click();
   await page.locator('[name=briefBody]').fill('重新确认回访范围');
-  await page.locator('[name=briefReason]').fill('补充依据');
+  await page.locator('.aw-more > summary').filter({hasText:'更多信息'}).click();await page.locator('[name=briefReason]').fill('补充依据');
   await page.getByText('编辑稿自动保留，尚未保存为新版本',{exact:true}).waitFor();
   await button('退出编辑，保留稿').click();
  }

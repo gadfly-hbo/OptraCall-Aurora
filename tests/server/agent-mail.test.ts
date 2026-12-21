@@ -1,3 +1,4 @@
+import {openCoreStore} from '../../src/server/core-storage.ts';
 import assert from 'node:assert/strict';
 import {test,type TestContext} from 'node:test';
 import {randomUUID,createHash} from 'node:crypto';
@@ -31,7 +32,7 @@ async function fixture(t:TestContext,prefix=''){
   return draft;
  }
  const receive=(body:string,files=false)=>inbox.push({id:randomUUID(),messageId:randomUUID(),from:to,to:[from],subject:'Re: '+out[0]!.subject,body,time:Date.now(),attachments:files?[{id:'file',name:'明细.csv',size:9}]:[],references:[],replyTo:null});
- return {get app(){return app;},call,w,id,out,to,from,transport,inbox,receive,value,init,async reopen(){await app.close();app=await startLocalHost(opts);}};
+ return {dataDir,get app(){return app;},call,w,id,out,to,from,transport,inbox,receive,value,init,async reopen(){await app.close();app=await startLocalHost(opts);}};
 }
 
 test('C01–04/M01 invitation has no task data, attachments or automatic handoff',async t=>{
@@ -261,4 +262,28 @@ test('EM06/08 progress 80 ms before acceptance cannot advance the thread after r
  const v=(await f.call()).threads[0]!;
  assert.equal(v.entries.at(-1)!.status,'check');assert.equal(v.status,'已承接 · 待开始');
  assert.equal(f.app.management.collaboration.view(f.w,f.id).item.status,'queued');
+});
+
+test('B05 an uncertain mail submission cannot be reassigned, recorded as sent or retried offline',async t=>{
+ const f=await fixture(t),draft=await f.init();
+ const {token}=await f.call<MailPreview>({action:'preview',draft});
+ f.transport.send=async item=>{f.out.push(item);throw Error('lost');};
+ const before=await f.call({action:'send',draft,token});
+ assert.equal(before.threads[0]!.entries[0]!.status,'unknown');
+ const actor=f.app.management.collaboration.view(f.w,f.id).actor;
+ await f.app.close();
+ const core=openCoreStore(f.dataDir);
+ try{
+  const r=core.forActor(actor),v=r.collaboration.view(f.w,f.id);
+  const op={workspaceId:f.w,id:f.id,operationId:randomUUID(),expectedRevision:v.item.revision,expectedCollaborationRevision:v.revision};
+  const handoffId=v.handoffs[0]!.id;
+  await assert.rejects(r.collaboration.prepare({...draft.input!,...op,kind:'reassign',predecessorId:handoffId,recipient:'another'}),/MAIL_IN_FLIGHT/);
+  await assert.rejects(r.collaboration.fact({...op,handoffId,kind:'sent',evidence:'人工',occurredAt:null,materialsProvided:true,rightsDisposition:'',priorStateBasis:''}),/MAIL_IN_FLIGHT/);
+  assert.equal(r.operationResult(f.w,op.operationId),null);
+  assert.deepEqual(r.collaboration.view(f.w,f.id),v);
+ }finally{core.close();}
+ await f.reopen();
+ const after=await f.call();
+ assert.equal(after.threads[0]!.entries[0]!.status,'unknown');
+ assert.equal(f.out.length,1);
 });

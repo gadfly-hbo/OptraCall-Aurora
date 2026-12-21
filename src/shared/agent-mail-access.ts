@@ -7,7 +7,7 @@ export type Compute={engine:'python'|'node'|'shell';local:boolean;visibility:'mo
 export type Access={development?:Development;compute?:Compute;mode:'research'|'custom'|'analysis'|'development';serial:number;resources:string[];query:string;share:boolean;confirmed:true};
 export type Extra={title?:string;tool?:string;share?:boolean;sequence:number;job:string;notice:string;request:string;resource:string;reason:string;until:number;serial:number};
 export type LocalReport={id:string;at:string;name:string;sha:string;size:number;stage:boolean;source?:string;releasable?:boolean};
-export type ProjectUpdate={id:string;proof:string;phase:ProjectReceipt['phase'];message:string;at:number};
+export type ProjectUpdate={job?:string;id:string;proof:string;phase:ProjectReceipt['phase'];message:string;at:number};
 export type AccessView={updates?:ProjectUpdate[];projects?:ProjectReceipt[];releases?:FileRelease[];reports?:LocalReport[];ready:boolean;requested:boolean;catalog:Catalog;pending:Extra[];message:string;history:string[]};
 export const kinds={project:'私有工程仓 · Python',mdn:'MDN 公开搜索',wiki:'英文维基百科搜索',web:'指定公开网页',file:'只读文本',folder:'只读目录',output:'新建成果目录',dataset:'本地明细 · 可核准固定汇总',privateData:'本地明细 · 禁止汇总外发',guest:'隔离终端 · Alpine 3.25.1'};
 export function available(c:Catalog,choice:Access){

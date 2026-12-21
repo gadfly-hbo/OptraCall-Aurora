@@ -35,6 +35,9 @@ test('A02/07 precise current task, excluded saved version, missing reference and
  assert(next.allowed.some(x=>x.level==='missing'));
  assert(!JSON.stringify(next.catalog).includes('保存版唯一文本'));
  assert(!JSON.stringify(next.catalog).includes('仅本对话'));
+ const parentOff=await collectSources(api,w,{...thread,scope:{exclude:['task:'+task.id],include:[],temporary:'仅本次'}});
+ assert(parentOff.eligible.some(s=>s.key==='temporary'));
+ assert(!parentOff.eligible.some(s=>s.key.includes(task.id)||s.text.includes('保存版唯一文本')));
  const newly=api.tasks.update({...base(),id:task.id,expectedRevision:task.revision,name:'另一窗口改了标题'});
  assert(newly.revision>task.revision);
  const after=await collectSources(api,w,thread);

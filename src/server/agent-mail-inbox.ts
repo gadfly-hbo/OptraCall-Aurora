@@ -154,7 +154,7 @@ export function mailInbox(w:string,r:RootCommands,contents:ContentCommands,recor
    const stage=e.kind==='阶段交付';
    const {handoffId:_,id:__,...input}=base(t,key);
    const result=await r.deliveries.receive({...input,taskId:t.task,title:'邮件'+e.kind+' · '+t.code,kind:stage?'stage':'final',summary:body.slice(0,18000),done:'',notDone:'',limits:'',evidence:why,source:{author:e.from,occurredAt:e.at||null},
-    basis:{kind:'handoff',handoffId:t.handoffId!},materials,replaces:orig?{deliveryId:orig.deliveryId!,version:orig.version!}:null,...(req?{respondsTo:req.gap!}:{})});
+    basis:{kind:'handoff',handoffId:t.handoffId!},materials,replaces:orig?{deliveryId:orig.deliveryId!,version:orig.version!}:null,...(req?{respondsTo:req.gap!}:{})},{channelReceipt:true});
    if(req)e.gap=req.gap!;
    e.deliveryId=result.delivery.id;e.version=result.delivery.version;t.status=stage?'阶段成果已收':'待验收';
   }

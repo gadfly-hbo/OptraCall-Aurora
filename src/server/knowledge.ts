@@ -1,3 +1,5 @@
+import {outcomeFact} from './knowledge-impact.ts';
+import {outcomeKey} from '../shared/knowledge-impact.ts';
 import {readBusinessMaterials,saveBusinessMaterials,materialField} from './business-material-relations.ts';
 import {qualifyMaterialSelections} from './material-consumers.ts';
 import type {MaterialWritePort} from './material-source-types.ts';
@@ -20,9 +22,9 @@ const versionBytes='CAST(body AS BLOB) body_bytes,CAST(reason AS BLOB) reason_by
 const hash=(s:string)=>createHash('sha256').update(s,'utf8').digest('hex');
 /** Formal local identity is separate from future external producer identity/mapping. */
 export function knowledgeFingerprint(workspaceId:string,id:string,version:number,snapshot:KnowledgeSnapshot):string{return hash(canonicalJson({namespace:`aurora.local:${workspaceId}`,item_id:id,item_version:version,snapshot}));}
-export function createKnowledgeCommands(db:DatabaseSync,p:Port):KnowledgeCommands{
+// Active commands and read-only backup inspection decode and validate the same exact version.
+export function knowledgeReader(db:DatabaseSync,p:Pick<Port,'workspaceId'|'scope'|'uuid'|'fail'>){
  const w=p.workspaceId;
- function parse<T>(fn:()=>T):T{try{return fn();}catch(e){if(e instanceof KnowledgeInputError)p.fail('INVALID_INPUT');throw e;}}
  function asset(row:Row):KnowledgeAsset{return {id:String(row.id),workspaceId:String(row.workspace_id),revision:Number(row.revision),currentVersion:Number(row.current_version),createdAt:String(row.created_at),updatedAt:String(row.updated_at)};}
  function find(id:string){const row=db.prepare('SELECT * FROM knowledge_assets WHERE workspace_id=? AND id=?').get(w,p.uuid(id));return row?asset(row):null;}
  function get(space:string,id:string){p.scope(space);return find(id)??p.fail('NOT_FOUND');}
@@ -34,6 +36,13 @@ export function createKnowledgeCommands(db:DatabaseSync,p:Port):KnowledgeCommand
   return {contract:'aurora.knowledge-version/1' as const,item,version:v};
  }
  function read<T>(fn:()=>T):T{const own=!db.isTransaction;if(own)db.exec('BEGIN');try{const result=fn();if(own)db.exec('COMMIT');return result;}catch(e){if(own&&db.isTransaction)try{db.exec('ROLLBACK');}catch{try{db.close();}catch{}p.fail('STORAGE_UNKNOWN');}throw e;}}
+ return {find,get,version,read};
+}
+
+export function createKnowledgeCommands(db:DatabaseSync,p:Port):KnowledgeCommands{
+ const w=p.workspaceId;
+ function parse<T>(fn:()=>T):T{try{return fn();}catch(e){if(e instanceof KnowledgeInputError)p.fail('INVALID_INPUT');throw e;}}
+ const {find,get,version,read}=knowledgeReader(db,p);
  return {
   management:p.management,
   sources:p.sources,
@@ -51,6 +60,19 @@ export function createKnowledgeCommands(db:DatabaseSync,p:Port):KnowledgeCommand
    const snapshot:KnowledgeSnapshot={...fields,originals,...materialField(qualifiedMaterials.materials),...(sources.length?{sources}:{})},snapshotHash=hash(canonicalJson(snapshot));
    return p.operation(input.operationId,request,()=>{
     signal?.throwIfAborted();qualifiedMaterials.verify();const before=baseline();for(const source of sources)p.sources.verify(w,source);for(const c of originals){if(!p.contents||canonicalJson(p.contents.get(w,c.id))!==canonicalJson(c))p.fail('REVISION_CONFLICT');}
+    const outcomes=snapshot.outcomes??[];
+    if(outcomes.length&&!snapshot.scope.trim())p.fail('INVALID_INPUT');
+    if(before&&version(w,input.id,before.currentVersion).version.snapshot.outcomes?.some(o=>!outcomes.some(n=>outcomeKey(n)===outcomeKey(o))))p.fail('INVALID_INPUT');
+    if(before&&outcomes.length){
+     const prior=version(w,input.id,before.currentVersion).version.snapshot;
+     if(prior.sources?.some(s=>!sources.some(x=>canonicalJson(s.reference)===canonicalJson(x.reference)))||
+        prior.materials?.some(m=>!snapshot.materials?.some(x=>m.key===x.key)))p.fail('INVALID_INPUT');
+    }
+    for(const o of outcomes){
+     if(!outcomeFact(db,w,p.actor.id,o))p.fail('REVISION_CONFLICT');
+     if(o.kind==='delivery'&&!sources.some(({reference:r})=>r.kind==='delivery'&&r.taskId===o.taskId&&r.deliveryId===o.record&&r.version===o.version&&
+       db.prepare("SELECT 1 FROM delivery_materials WHERE workspace_id=? AND id=? AND kind='body'").get(w,r.materialId)))p.fail('INVALID_INPUT');
+    }
     if(before&&version(w,input.id,before.currentVersion).version.snapshotHash===snapshotHash)return {contract:'aurora.knowledge-receipt/1',workspaceId:w,operationId:input.operationId,id:input.id,action:'confirm',expectedRevision:input.expectedRevision,expectedVersion:input.expectedVersion,baseVersion:input.baseVersion,changed:false,item:before,version:version(w,input.id,before.currentVersion).version};
     if(before&&!input.reason.trim())p.fail('INVALID_INPUT');
     const n=(before?.currentVersion??0)+1,at=new Date().toISOString(),revision=(before?.revision??0)+1;

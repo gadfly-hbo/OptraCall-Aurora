@@ -8,7 +8,7 @@ import {digest,ensure} from './market-protocol.ts';
 import {schedule} from './agent-mail-schedule.ts';
 import {checkedFiles,deviceResult,packet,type Packet} from './device-transfer.ts';
 
-export type Order={task:string;revision:number;collaboration:number;version:number;tool:Agent;files:DeviceFile[];materials:string[];schedule:unknown;confirmed:boolean};
+export type Order={omitBackground?:boolean;task:string;revision:number;collaboration:number;version:number;tool:Agent;files:DeviceFile[];materials:string[];schedule:unknown;confirmed:boolean};
 export function deviceTask(w:string,r:RootCommands,contents:ContentCommands){
  const c=r.collaboration;
  async function save(name:string,b:Buffer,operationId:string,body=false){
@@ -26,7 +26,7 @@ export function deviceTask(w:string,r:RootCommands,contents:ContentCommands){
   for(const [i,b] of bytes.entries())contentIds.push(await save(o.files[i]!.name,b,randomUUID()));
   const input:PrepareHandoffInput={workspaceId:w,operationId:randomUUID(),id:o.task,expectedRevision:o.revision,
    expectedCollaborationRevision:o.collaboration,expectedBriefVersion:o.version,kind:prior?'reassign':'initial',predecessorId:prior?.id??null,
-   recipient:name+' · '+agentNames[o.tool],visibility:'restricted',publicSummary:'',referenceKeys:o.materials,contentIds,
+   ...(o.omitBackground?{omitBackground:true}:{}),recipient:name+' · '+agentNames[o.tool],visibility:'restricted',publicSummary:'',referenceKeys:o.materials,contentIds,
    requirementsConfirmed:true,note:'我的设备 · 仅随单材料与隔离计算 · 只回原任务'};
   await r.mailCollaboration.prepareDirect(input,h=>{
    const files=o.files.slice();
@@ -89,7 +89,7 @@ export function deviceTask(w:string,r:RootCommands,contents:ContentCommands){
   const b=base(id);
   await d.receive({workspaceId:w,taskId:id,expectedRevision:b.expectedRevision,expectedCollaborationRevision:b.expectedCollaborationRevision,
     operationId:ops[0]!,title:out.title,kind:out.kind,summary:out.summary,done:'',notDone:'',limits:'',source:{author,occurredAt:null},
-    evidence:'我的设备 · 已核对本轮回传正文与原件',basis:{kind:'handoff',handoffId:p.handoff},materials,...(p.follow?{respondsTo:p.follow.gap,replaces:{deliveryId:p.follow.deliveryId,version:p.follow.version}}:{replaces:null})});
+    evidence:'我的设备 · 已核对本轮回传正文与原件',basis:{kind:'handoff',handoffId:p.handoff},materials,...(p.follow?{respondsTo:p.follow.gap,replaces:{deliveryId:p.follow.deliveryId,version:p.follow.version}}:{replaces:null})},{channelReceipt:true});
  }
  return {send,verify,fact,deliver,gap,follow};
 }

@@ -1,3 +1,4 @@
+import {handoffBody} from '../shared/handoff-body.ts';
 import type {DatabaseSync} from 'node:sqlite';
 import {isDeepStrictEqual as equal} from 'node:util';
 import type {LocalActor} from '../shared/root-contracts.ts';
@@ -7,8 +8,7 @@ import type {Entry,Thread} from './agent-mail-store.ts';
 import {address,mailSubject,containsResult,bundle,classify,contact,file,invitation,requireMail as ensure,safeName,same} from './agent-mail-message.ts';
 import {createContentCommands} from './content-commands.ts';
 import {parseStrictJson} from './json-input.ts';
-import {marketPackageData,validateMarketSeal} from './market-store.ts';
-import {connectionFrom,type MarketConnection} from './market-github.ts';
+import {marketPackageData,validateMarketSeal,parseMarketConnection,type MarketConnection} from './market-records.ts';
 import {digest,uuid,validateEvent,type MarketEvent} from './market-protocol.ts';
 
 const parse=(raw:unknown)=>parseStrictJson(Buffer.from(String(raw)));
@@ -133,7 +133,7 @@ export function verifyMailRecords(db:DatabaseSync,w:string,actor:LocalActor){
    ensure(intent);
    const {cancelling,...event}=parse(intent.event) as MarketEvent&{cancelling?:number};
    ensure((cancelling===undefined||cancelling===1)&&validateEvent(event)&&event.handoff===intent.handoff_id);
-   const route=connectionFrom({AURORA_MARKET_CONNECTION:String(intent.connection)});
+   const route=parseMarketConnection(String(intent.connection));
    ensure(route&&/^[0-9a-f]{40}$/.test(String(intent.parent)));
    validateMarketSeal(record,event,String(intent.parent),route);
    continue;
@@ -163,7 +163,7 @@ export function verifyMailRecords(db:DatabaseSync,w:string,actor:LocalActor){
    const h=handoff.get(w,actor.id,t.task,t.handoffId,t.contact.email,t.version);
    ensure(h&&first.kind==='邮件委托'&&first.subject==='【任务委托 · '+t.code+' · v'+t.version+'】'&&first.files.length>0);
    const s=parse(h.snapshot_json) as HandoffSnapshot;
-   ensure(s.task.id===t.task&&s.brief.version===t.version&&s.brief.body===h.body&&s.brief.taskId===t.task);
+   ensure(s.task.id===t.task&&s.brief.version===t.version&&(s.brief.body===h.body||s.brief.body===handoffBody(String(h.body)).body)&&s.brief.taskId===t.task);
    if(first.recorded&&first.status==='sent')ensure(db.prepare(
     "SELECT 1 FROM collaboration_facts WHERE workspace_id=? AND task_id=? AND handoff_id=? AND operation_id=? AND kind='sent'")
     .get(w,t.task,t.handoffId,first.key));

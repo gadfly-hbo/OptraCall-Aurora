@@ -5,6 +5,7 @@ import type {WorkspaceInfo} from './contracts.ts';
 export const mailFolders = ['inbox','drafts','sent','all','archive'] as const;
 export type MailFolder = typeof mailFolders[number];
 export interface MailThread {
+ daily?:import('./daily.ts').DailyFacts;
  attention?:{state:'ready'|'partial';allIds:string[];mineIds:string[];visibleMineIds?:string[]};
  task:TaskDetail;
  collaboration:'ready'|'unknown'|'unavailable';

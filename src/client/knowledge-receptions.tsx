@@ -1,3 +1,4 @@
+import {operationScope} from './management-api.ts';
 import {KnowledgeInputError} from '../shared/knowledge-input.ts';
 import {parseKnowledgeReception} from '../shared/knowledge-reception-input.ts';
 import {ReceptionMetadataComparison} from './knowledge-reception-metadata.tsx';
@@ -178,6 +179,7 @@ if(alive.current)setBusy(false);
 }
 }
  function accepted(p:ReceptionPending,id:string){
+operationScope(workspaceId,id).finish();
 try{
 if(!settleReception(p))setMessage('其他窗口原标记保持，实际回执已保存。');
 }catch{
@@ -209,10 +211,19 @@ held=holdReception(input);
 setPending(held);
 if(editor.current)editor.current=saveReceptionEditor({...editor.current.value,
 submitted:true},editor.current.raw);
+const scope=operationScope(workspaceId,input.operationId);
+if(resolve&&!scope.current()){
+ const found=await api.operation(workspaceId,input.operationId,abort.current.signal);
+ if(canonicalJson(found.input)!==canonicalJson(input))throw Error('Original reception differs');
+ if(found.receipt)accepted(held,found.operationId);
+ else if(alive.current)setMessage('原知识接收尚未完成，成功项保持。核对后可续办原知识接收。');
+ return;
+}
 let r;
 if(resolve||dispatched.current)r=await api.resume(input,abort.current.signal,files);
 else{
 dispatched.current=true;
+scope.start();
 r=await api.receive(input,files,abort.current.signal);
 }accepted(held,r.operationId);
 }catch(e){

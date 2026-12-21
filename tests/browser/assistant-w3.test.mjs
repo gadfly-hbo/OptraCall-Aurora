@@ -1,0 +1,127 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {realpathSync,mkdtempSync,rmSync,writeFileSync} from 'node:fs';
+import {randomUUID} from 'node:crypto';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {createServer} from 'node:http';
+import {chromium} from 'playwright';
+import {mailHost} from './mail-host.mjs';
+
+test('W3 plan, protect edits, unknown receipt, partial creation, recovery and personal draft',async t=>{
+ const dir=realpathSync(mkdtempSync(join(tmpdir(),'aurora-pia-'))),path=join(dir,'ref'),seen=[];
+ writeFileSync(path,randomUUID(),{mode:0o600});
+
+ let hold,queue=[],answer='已按要求整理。';
+ const provider=createServer(async(req,res)=>{
+  const parts=[];for await(const p of req)parts.push(p);
+  seen.push(Buffer.concat(parts).toString());
+  res.writeHead(200,{'Content-Type':'text/event-stream'});
+  if(hold)await hold;
+  const calls=queue.splice(0);
+  const delta=calls.length?{tool_calls:calls.map(([name,args],index)=>({index,id:'call_'+seen.length+'_'+index,type:'function',function:{name,arguments:JSON.stringify(args)}}))}:{content:answer};
+  for(const [chunk,finish_reason] of [[{role:'assistant',...delta},null],[{},calls.length?'tool_calls':'stop']])
+   res.write('data: '+JSON.stringify({id:'message',object:'chat.completion.chunk',model:'sample',choices:[{index:0,delta:chunk,finish_reason}]})+'\n\n');
+  res.end('data: [DONE]\n\n');
+ });
+ await new Promise(resolve=>provider.listen(0,'127.0.0.1',resolve));
+ Object.assign(process.env,{AURORA_COMPATIBLE_BASE_URL:'http://127.0.0.1:'+provider.address().port+'/v1',AURORA_COMPATIBLE_MODEL:'sample',AURORA_COMPATIBLE_CREDENTIAL_FILE:path});
+ delete process.env.AURORA_OPENAI_CREDENTIAL_FILE;
+ const host=await mailHost(join(dir,'workspace'));
+ const browser=await chromium.launch({executablePath:process.env.AURORA_BROWSER_EXECUTABLE,headless:true});
+ t.after(async()=>{await browser.close();await host.close();provider.closeAllConnections();provider.close();rmSync(dir,{recursive:true,force:true});});
+ const page=await browser.newPage({viewport:{width:1440,height:940}});page.setDefaultTimeout(5000);
+ const {workspace,actor}=await (await page.request.get(host.origin+'/api/management')).json();
+ const post=async(path,data)=>{
+  const r=await page.request.post(host.origin+path,{headers:{Origin:host.origin,'X-Aurora-Request':'1'},data:{workspaceId:workspace.id,operationId:randomUUID(),...data}});
+  assert(r.ok(),await r.text());return r.json();
+ };
+ const {provider:providerId,route}=(await (await page.request.get(host.origin+'/api/workspace/model')).json()).routes[1];
+ await post('/api/workspace/model/save',{actorId:actor.id,expectedRevision:0,provider:providerId,model:'sample',route});
+ const click=name=>page.getByRole('button',{name,exact:true}).first().click();
+ const errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ const get=async path=>(await page.request.get(host.origin+path)).json();
+ const patch=(row,p)=>queue.push(['aurora_plan_task',{row,patch:JSON.stringify(p)}]);
+ const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.startsWith('aurora.plan.')))));
+ const field=label=>page.getByLabel(label,{exact:true}).first();
+ const waitText=text=>page.getByText(text,{exact:false}).first().waitFor();
+ await page.goto(host.origin+'/cases');await click('新建 Case');
+ await page.locator('dialog [name=name]').fill('南京河西新店选址');
+ await page.locator('dialog [name=background]').fill('明天下午投资评审，核对客流、租金和投资。');
+ await click('取消');await click('新建 Case');
+ assert.equal(await page.locator('dialog [name=name]').inputValue(),'南京河西新店选址');
+ patch('new',{name:'复核有效客流',owner:'陈可',summary:'区分路过与进店',purpose:'客流口径表',notes:'已有客流报告',priority:'high'});
+ patch('new',{name:'核实物业租赁条件',summary:'核对租金、押金和免租期'});
+ patch('new',{name:'投资回报测算',summary:'对比基准与低客流情景'});
+ patch('new',{name:'供应链配送能力评估',summary:'核实配送覆盖'});
+ await click('✦ 创建并拆解');await click('确认范围');
+ await click('稍后处理');await page.reload();await click('继续处理 4 项');
+ const plan=await read();assert.equal(plan.rows.length,4);
+ assert.equal((await get('/api/tasks')).tasks.length,0);
+ // Stop while preparing a request. A late edit receipt must never start inference.
+ const before=seen.length;
+ let release;
+ const gate=new Promise(r=>{release=r;});
+ await page.route('**/assistant/edit',async route=>{await gate;await route.continue();},{times:1});
+ const editing=page.waitForRequest('**/assistant/edit');
+ await field('拆解要求').fill('取消这轮');await click('发送要求');await editing;
+ await click('停止');release();await waitText('本轮已停止');
+ assert.equal(seen.length,before);
+ await field('候选负责人').fill('林悦');
+ patch(plan.rows[0].row,{owner:'陈可',dueDate:'2027-01-20'});
+ patch(plan.rows[3].row,{selected:false});
+ await field('拆解要求').fill('调整客流负责人为陈可，配送先不做。');await click('发送要求');
+ await waitText('负责人已由你修改');
+ assert.equal(await field('候选负责人').inputValue(),'林悦');
+ assert.equal(await field('候选期望日期').inputValue(),'2027-01-20');
+ patch(plan.rows[0].row,{body:'按去重口径核对客流。'});
+ patch(plan.rows[1].row,{body:'物业租金口径待确认。'});
+ await click('为所选起草说明书');await field('确认全文随任务保存为 V1').check();
+ await field('候选负责人').fill('林月');
+ assert.equal(await field('确认全文随任务保存为 V1').isChecked(),false);
+ await field('确认全文随任务保存为 V1').check();
+ let writes=0;
+ await page.route('**/api/tasks',async route=>{
+  if(route.request().method()!=='POST')return route.continue();
+  writes++;
+  if(writes===1){const r=await route.fetch();assert(r.ok());return route.abort();}
+  if(writes===2)return route.fulfill({status:400,json:{error:{code:'INVALID_INPUT'}}});
+  return route.continue();
+ });
+ await click('创建 3 项任务');
+ await waitText('已建 1 项，未建 1 项，待核对 1 项');
+ await page.reload();await click('核对原结果 · 1 项');
+ await waitText('已建 1 项，未建 0 项，待核对 0 项');
+ assert.equal(writes,3);await click('创建 1 项任务');
+ await waitText('待创建 · 1 项');assert.equal(writes,4);
+ const all=(await get('/api/tasks')).tasks;
+ assert.equal(all.length,3);
+ for(const {item,externalHistory} of all){
+  assert.equal(externalHistory,'never');
+  const b=await get('/api/tasks/'+item.id+'/brief');
+  assert.equal(b.current.version,1);
+  assert.equal(b.current.body,item.name==='复核有效客流'?'按去重口径核对客流。':'');
+  if(item.name==='核实物业租赁条件')assert.equal(b.draft.body,'物业租金口径待确认。');
+ }
+ const previous=seen.length;
+ await field('仅按本次重做，不沿用此前对话').check();
+ await field('拆解要求').fill('仅按本次准备清单');
+ answer='本次重新整理';await click('发送要求');await waitText(answer);
+ assert.equal(seen.length,previous+1);
+ assert(!seen[previous].includes('供应链配送能力评估'));
+ await click('＋ 添加一项');
+ await page.getByLabel('候选任务名称',{exact:true}).last().fill('投资回报测算');
+ await waitText('已有同名工作');
+ assert.equal((await read()).rows.at(-1).selected,false);
+ await page.goto(host.origin+'/mail');await click('撰写任务');
+ await page.locator('dialog [name=name]').fill('独立事项');
+ await page.locator('dialog [name=initialBriefBody]').fill('待整理');
+ answer='个人稿建议全文';
+ await click('✦ 梳理要求');await click('带入个人稿');await click('创建任务');await click('只建任务');
+ await page.waitForURL(/task=/);
+ const id=new URL(page.url()).searchParams.get('task');
+ const b=await get('/api/tasks/'+id+'/brief');
+ assert.equal(b.current.body,'');assert.equal(b.draft.body,'个人稿建议全文');
+ assert.deepEqual(errors,[]);
+});

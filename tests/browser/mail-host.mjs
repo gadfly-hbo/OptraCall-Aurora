@@ -1,9 +1,9 @@
 import {spawn} from 'node:child_process';
 import {startLocalHost} from '../../src/server/local-host.ts';
 
-export async function mailHost(dataDir){
- if(process.env.AURORA_BROWSER_BUNDLED!=='1')return startLocalHost({dataDir,port:0});
- const child=spawn(process.execPath,['dist/server/main.mjs'],{env:{...process.env,AURORA_DATA_DIR:dataDir,AURORA_PORT:'0'},stdio:['ignore','pipe','pipe']});
+export async function mailHost(dataDir,port=0){
+ if(process.env.AURORA_BROWSER_BUNDLED!=='1')return startLocalHost({dataDir,port});
+ const child=spawn(process.execPath,['dist/server/main.mjs'],{env:{...process.env,AURORA_DATA_DIR:dataDir,AURORA_PORT:String(port)},stdio:['ignore','pipe','pipe']});
  const exited=new Promise(resolve=>child.once('exit',resolve));
  let output='',errors='';
  const origin=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>{child.kill('SIGKILL');reject(Error('MAIL built Host readiness timeout'));},10000);

@@ -1,3 +1,4 @@
+import {openCoreStore} from '../../src/server/core-storage.ts';
 import {useLegacyPreferences} from './pre-market-preferences.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
@@ -72,7 +73,7 @@ function fixture(t:TestContext){
  const channel:Channel={connection,async verify(){},async lookup(){return 2;},async read(){return structuredClone(rows);},
   async append(e,h,data){assert.equal(h,rows.at(-1)?.sha??base);if(data)payload.set(e.operation,data);return push(e,1);},
   async download(row){return payload.get(row.event.operation)!;}};
- return {channel,input,r,rows,payload,push,dir,reopen(){store.close();store=openWorkspaceStore(dir);return store.forActor(actor);}};
+ return {channel,input,r,rows,payload,push,dir,actor,close:()=>store.close(),reopen(){store.close();store=openWorkspaceStore(dir);return store.forActor(actor);}};
 }
 test('market unknown persists an exact publication, recovers by reading original, preserves delivery and single worker',async t=>{
  const f=fixture(t),id=f.input.id,m=f.r.market;
@@ -516,4 +517,46 @@ test('A12 a stage delivered under a signed mail grant cannot pass acceptance',as
  assert.equal(typeof deliveryId,'string');
  const ctx=await f.r.acceptance.context(w,id,String(deliveryId),1);
  assert.equal(ctx.canAccept,false);
+});
+
+for(const mode of ['standalone','offline'] as const)test('B05 '+mode+' prepares a reassignment without activating it during an uncertain or running publication',async t=>{
+ const f=fixture(t),{workspaceId,id}=f.input,append=f.channel.append;
+ f.channel.append=async(...a)=>{await append(...a);throw Error('lost');};
+ assert.equal((await f.r.market.publish(f.channel,f.input,'directed')).intent?.state,'unknown');
+ const handoffId=f.rows[0]!.event.handoff;
+ for(const claimed of [false,true]){
+  f.close();
+  const store=mode==='offline'?openCoreStore(f.dir):openWorkspaceStore(f.dir);
+  try{
+   const r=store.forActor(f.actor),c=r.collaboration;
+   const read=()=>c.view(workspaceId,id),before=read();
+   const op=()=>({workspaceId,id,operationId:randomUUID(),expectedRevision:read().item.revision,expectedCollaborationRevision:read().revision});
+   const input={...f.input,...op(),kind:'reassign' as const,predecessorId:handoffId,recipient:'other'};
+   const draft=(await c.prepare(input)).handoff!;
+   assert.equal((await c.prepare(input)).handoff!.id,draft.id);
+   const prepared=read();
+   assert.equal(prepared.handoffs.length,before.handoffs.length+1);
+   assert.equal(prepared.handoffs.find(h=>h.id===draft.id)!.state.send,'unrecorded');
+   assert.equal(prepared.currentHandoffId,before.currentHandoffId);
+   assert.equal(prepared.adoptedHandoffId,before.adoptedHandoffId);
+   assert.equal(prepared.item.status,before.item.status);
+   for(const kind of ['sent','accepted','stopped'] as const){
+    const attempt={...op(),handoffId:kind==='sent'?draft.id:handoffId,kind,evidence:'人工',occurredAt:null,materialsProvided:true,rightsDisposition:'已核',priorStateBasis:''};
+    await assert.rejects(c.fact(attempt),{code:claimed&&kind==='sent'?'ACTIVE_EXECUTOR':'HANDOFF_CONFLICT'});
+    assert.equal(r.operationResult(workspaceId,attempt.operationId),null);
+   }
+   assert.deepEqual(read(),prepared);
+   assert.equal(f.rows.length,claimed?3:1);
+  }finally{store.close();}
+  const original=f.reopen();
+  if(!claimed){
+   for(const kind of ['claim','start'] as const)f.push({...make(kind,2,handoffId,1).event,job:id});
+  }
+  await original.market.refresh(f.channel,id);
+  const restored=original.collaboration.view(workspaceId,id);
+  assert.equal(restored.item.status,'running');
+  assert.equal(restored.adoptedHandoffId,handoffId);
+  assert.equal(restored.currentHandoffId,handoffId);
+  assert.equal(f.rows.length,3);
+ }
 });

@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState,type ReactNode} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {createManagementClient,ManagementClientError,managementValidation as v} from './management-api.ts';
 import type {CheckState,ModelAttempt,ModelOperation,ModelView,SavedModel,SaveModel} from '../shared/model-settings.ts';
 
@@ -32,8 +32,8 @@ async function original(input:SaveModel){
   (x.state==='not_found'&&x.item===null||x.state==='committed'&&matches(x.item,input)));
  return row.item;
 }
-type Props={w:string;a:string;children:ReactNode;nameActions:ReactNode};
-export function ModelSettings({w,a,children,nameActions}:Props){
+type Props={w:string;a:string};
+export function ModelSettings({w,a}:Props){
  const [data,setData]=useState<ModelView>(),[error,fail]=useState('');
  const [draft,edit]=useState<{route:string;model:string;revision:number}>();
  const [pending,remember]=useState<SaveModel>(),[saving,saveBusy]=useState(false);
@@ -107,7 +107,6 @@ export function ModelSettings({w,a,children,nameActions}:Props){
   last?.state==='verified'&&!savedRoute?.available?'凭据不可用':last?labels[last.state]:current?'已保存，尚未校验':data?'未配置':'正在读取模型配置…';
  return <>
   <div className="ol-grid">
-   {children}
    <label className="field"><span>模型提供方</span><select aria-label="模型提供方" value={route} disabled={disabled}
     onChange={e=>edit({route:e.target.value,model:'',revision:draft?.revision??revision})}>
     <option value="">请选择提供方</option>
@@ -126,7 +125,6 @@ export function ModelSettings({w,a,children,nameActions}:Props){
    <label className="field"><span>服务地址</span><input readOnly value={selected?.baseUrl??''} placeholder="选择提供方后显示"/><small>自定义兼容地址与专用凭据由本机服务绑定。</small></label>
    <label className="field"><span>处理位置</span><input readOnly value={!selected?'未选择':selected.baseUrl.startsWith('http://127.0.0.1:')?'本机服务':'远端服务'}/><small>校验仅发送简短测试指令，不含业务资料。</small></label>
   </div></details>
-  {nameActions}
   {conflict&&<div role="alert" className="callout warning ol-recovery"><p>另一窗口已保存 {current?.provider} / {current?.model}。请核对当前选择。</p>
    <button className="text-link" type="button" onClick={()=>edit({...draft,revision})}>保留选择并按最新版本编辑</button>
    <button className="text-link" type="button" onClick={()=>edit(undefined)}>采用最新配置</button></div>}

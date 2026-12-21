@@ -52,6 +52,9 @@
 .aa-composer textarea{width:100%;padding:0;border:0;border-radius:0;box-shadow:none;outline:none;resize:none;font:inherit;background:transparent;min-height:40px;color:inherit}
 .aa-composer .aa-actions>.btn{margin-left:auto}
 .aa-composer small{margin-top:7px}
+.aa-composer .aa-compare{max-height:23dvh;overflow:auto;overflow-wrap:anywhere;margin-bottom:8px}
+.aa-compare p{white-space:pre-wrap}
+.aa-composer>label{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;font-size:12px;margin-bottom:7px}
 .aa-form{padding:18px 22px;display:grid;gap:12px;overflow:auto;text-align:left}
 .aa-form p{margin:0;font-size:13px}
 .aa-form label:not(.field){display:flex;gap:8px;align-items:center}
@@ -62,6 +65,22 @@
 .aa-form .aa-line:has(input){flex-wrap:wrap}
 .aa-form .aa-actions{justify-content:flex-end}
 .aa-form .aa-line input{min-width:0;flex:1}
-@media(max-width:760px){.mail-app:not(.sg-is-open) .ai-fab.aa-open{display:flex;bottom:70px}}
+
 @media(max-width:600px){.aa-panel{inset:8px;width:calc(100vw - 16px);height:calc(100dvh - 16px);border-radius:12px}.aa-header{padding:12px 13px}.aa-scroll-region{padding:15px 13px}.aa-composer{padding:10px 12px 8px}.aa-context{padding:8px 13px 0}.aa-empty{padding-top:4px}}
 @media(max-height:600px){.aa-panel{height:calc(100dvh - 16px);bottom:8px}.aa-header,.aa-composer{padding-block:6px}.aa-context{max-height:25%}}
+
+.wh-old{overflow-wrap:anywhere;min-width:0;padding:16px 24px 24px;min-height:0;overflow:auto}
+.wh-old :is(h3,h4,p){margin:0}
+.wh-old h4{font-size:14px}
+.wh-old section{display:grid;gap:10px}
+.wh-old .text-link{min-height:32px;text-align:left}
+.wh-old .wh-old-row{white-space:normal;cursor:pointer;min-width:0}
+.wh-old summary{font-size:13px;color:var(--accent);cursor:pointer;padding-block:6px}
+.wh-old details{font-size:13px}
+.wh-old .callout .aa-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+@media(max-width:600px){.wh-old{padding:12px 16px 18px}}
+.wh-old .text-link{justify-self:start}
+.wh-old-row,.wh-old-turn{display:grid;gap:8px;text-align:left;background:var(--surface);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:16px}
+.wh-old-row:hover{border-color:var(--accent);background:var(--accent-soft)}
+.wh-old small{color:var(--muted)}
+.wh-old-text{white-space:pre-wrap;line-height:1.7;user-select:text}

@@ -1,3 +1,5 @@
+import {restrictedMethod} from '../knowledge-impact.ts';
+import {readPolicy} from '../assistant-policy.ts';
 import type {DatabaseSync} from 'node:sqlite';
 import type {CloudRoute} from '../../shared/cloud.ts';
 import type {KnowledgeCommands} from '../../shared/knowledge-contracts.ts';
@@ -7,12 +9,6 @@ import type {RootErrorCode} from '../root-commands.ts';
 import {affected,affects,validChange,type CloudAck,type CloudCatalogue,type CloudChange,type Enqueued,type Plan,
  type ProvisionOperation,type ProvisionPhase,type ReleasedItem,type Selection} from '../../shared/cloud-knowledge.ts';
 import {checksum} from './publications.ts';
-
-export const PROVISION_SCHEMA='CREATE TABLE cloud_catalogues(workspace_id TEXT,actor_id TEXT,route TEXT,catalogue TEXT NOT NULL,PRIMARY KEY(workspace_id,actor_id,route)) STRICT;'+
- 'CREATE TABLE cloud_knowledge(operation_id TEXT PRIMARY KEY REFERENCES root_operations(id) DEFERRABLE INITIALLY DEFERRED,'+
- 'workspace_id TEXT NOT NULL,actor_id TEXT NOT NULL,route TEXT NOT NULL,asset_id TEXT NOT NULL,selection TEXT NOT NULL,'+
- 'destination TEXT NOT NULL,payload TEXT NOT NULL,phase TEXT NOT NULL,reason TEXT NOT NULL,updated_at TEXT NOT NULL,receipt TEXT) STRICT;'+
- 'CREATE INDEX cloud_knowledge_owner ON cloud_knowledge(workspace_id,actor_id,route,asset_id);';
 
 export type CheckRelease=(route:string,s:Extract<Selection,{action:'publish'}>)=>boolean;
 interface Port {
@@ -50,7 +46,7 @@ export function provisionStore(db:DatabaseSync,p:Port){
   const {version:v}=p.knowledge.version(w,asset,s.version);
   if(v.fingerprint!==s.fingerprint)p.fail('REVISION_CONFLICT');
   const policy=p.knowledge.management.view(w,asset).state;
-  if(policy.retired||policy.outboundBlocked)p.fail('FORBIDDEN');
+  if(policy.retired||restrictedMethod(db,w,a,asset,s.version,readPolicy(db,w,a).limits))p.fail('FORBIDDEN');
   const k=v.snapshot;
   // No implied permission to redistribute linked files, third-party declarations or handoff originals.
   if((k.originals.length||k.source.trim()||k.sources?.length||k.materials?.length)&&!checked(route,s))p.fail('FORBIDDEN');

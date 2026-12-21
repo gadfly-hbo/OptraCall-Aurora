@@ -1,4 +1,4 @@
-import type {Activity,AssistantView,Thread,Topic} from '../shared/assistant.ts';
+import type {PolicyChange,PolicyView,Usage,Activity,AssistantView,Thread,Topic} from '../shared/assistant.ts';
 export function assistantClient(workspaceId:string,actorId:string){
  async function post(conversation:string,action:string,data:object={}){
   const response=await fetch('/api/assistant/'+action,{method:'POST',headers:{'X-Aurora-Request':'1','Content-Type':'application/json'},
@@ -8,8 +8,15 @@ export function assistantClient(workspaceId:string,actorId:string){
   return result;
  }
  return {
-  async headlines(ids:string[]):Promise<Record<string,string>>{
-   const result=await post('','headlines',{ids});
+  policy():Promise<PolicyView>{return post('','policy');},
+  confirmed(origin:import('../shared/knowledge-contracts.ts').Outcome):Promise<{item:{id:string;version:number}|null}>{return post('','confirmed-method',{origin});},
+  outcomes():Promise<{name:string;at:string;origin:import('../shared/knowledge-contracts.ts').Outcome}[]>{return post('','outcomes');},
+  hits(sources:string[]):Promise<unknown>{return post('','hits',{sources});},
+  impact(ids:string[]):Promise<import('../shared/knowledge-impact.ts').KnowledgeImpact[]>{return post('','impact',{ids});},
+  usage():Promise<Usage[]>{return post('','usage');},
+  savePolicy(revision:number,change:PolicyChange,c=''):Promise<PolicyView>{return post(c,'policy-save',{revision,change});},
+  async headlines(ids:string[],query?:string):Promise<Record<string,string>>{
+   const result=await post('','headlines',{ids,query});
    if(!Array.isArray(result.items))throw Error('UNKNOWN');
    return Object.fromEntries(result.items.map(({id,title}:{id:string;title:string})=>[id,title]));
   },
@@ -24,12 +31,13 @@ export function assistantClient(workspaceId:string,actorId:string){
    return result.activity;
   },
   async open(target:Topic,fresh=false){
-   const match=!fresh&&(await this.list()).find(t=>sameTopic(t.target,target));
-   return match?this.request(match.conversation):this.request(crypto.randomUUID(),'create',{target});
+   const value=await this.request(crypto.randomUUID(),'create',{target,...(fresh?{}:{resume:true})});
+   if(!sameTopic(value.thread.target,target))throw Error('UNKNOWN');
+   return value;
   },
   async request(c:string,action='view',data:object={}):Promise<AssistantView>{
    const value=await post(c,action,data);
-   if(value?.contract!=='aurora.assistant/1'||value.thread?.conversation!==c||!Array.isArray(value.turns)||
+   if(value?.contract!=='aurora.assistant/1'||!value.thread?.conversation||value.thread.conversation!==c&&!(action==='create'&&'resume' in data)||!Array.isArray(value.turns)||
       !Array.isArray(value.exchanges)||!Array.isArray(value.catalog))throw Error('UNKNOWN');
    return value;
   },
@@ -41,12 +49,13 @@ export function assistantClient(workspaceId:string,actorId:string){
 export function sameTopic(x:Topic,y:Topic){
  return x.kind===y.kind&&x.object===y.object&&x.version===y.version&&x.part===y.part&&x.record===y.record&&x.revision===y.revision;
 }
+export const workParts={goalDraft:'新建目标',reflection:'自办提炼',extract:'交付提炼',library:'知识问答',interpret:'解读',check:'核对交付',plan:'拆解任务',daily:'梳理工作',portfolio:'选定事项',compose:'个人稿',writing:'说明书辅助',personal:'个人稿',brief:'保存版',draft:'编辑稿基于',delivery:'交付',strategy:'Case 内策略',handoff:'交接'};
 export const topics={workspace:'工作空间',case:'Case',task:'任务',goal:'目标',knowledge:'知识'};
 export const levels={metadata:'仅元数据',full:'全文',excerpt:'节选',summary:'摘要',missing:'准确版缺失',denied:'提供权待核对',unavailable:'暂不可读'};
 export function assistantError(e:unknown){
  const code=e instanceof Error?e.message:String(e);
  const messages:Record<string,string>={
-  STORAGE_UNKNOWN:'写入结果待核对，请重新读取原操作。',REVISION_CONFLICT:'内容、配置或资料范围已变化。原输入已保留，请重新核对。',
+  EVIDENCE:'未完整核对原件，未采用本轮建议。可重试或直接人工办理。',STORAGE_UNKNOWN:'写入结果待核对，请重新读取原操作。',REVISION_CONFLICT:'内容、配置或资料范围已变化。原输入已保留，请重新核对。',
   INVALID_INPUT:'请核对输入、选段及当前对象。',FORBIDDEN:'当前没有读取或操作权限。',HISTORY:'原生历史暂不可用，已保留原记录。',
   AUTH:'认证失败，请检查凭据。',MODEL:'请核对已保存的模型。',CREDENTIAL:'Host 无法读取专用凭据。',NETWORK:'网络未连通，请检查连接。',
   QUOTA:'模型服务限额。',BALANCE:'模型服务余额不足。',CANCELLED:'本轮已停止。已完成的修改仍保留，外部任务不受影响。',

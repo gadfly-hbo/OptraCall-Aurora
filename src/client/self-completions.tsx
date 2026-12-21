@@ -1,3 +1,4 @@
+import {OutcomeEntry} from './knowledge-work.tsx';
 import {useEffect,useRef,useState} from 'react';
 import type {TaskRoot} from '../shared/root-contracts.ts';
 import type {SelfCompletionView,SelfCompletionRecord,SelfCompletionInput,CaseSelfCompletions} from '../shared/self-completion-contracts.ts';
@@ -61,7 +62,7 @@ export function SelfTaskPanel({task,navigate,saved,blocked=false,recordId}:{task
  const closeReader=()=>navigate(`/tasks/${task.id}`,{replace:true,focus:false});
  return <><Panel title="本地自办完成"><div className="card-body stack">
   {state.failed&&<p className="callout warning">自办资格与事实暂不可读，已有记录保留。<button className="text-link" onClick={state.reload}>重试自办记录</button></p>}{!view&&!state.failed&&<p role="status">正在核对自办资格…</p>}
-  {view&&<>{view.current?<RecordBody record={view.current}/>:<p className="small muted">没有当前有效的自办完成事实；外部交付与验收分别管理。</p>}
+  {view&&<>{view.current?<><RecordBody record={view.current}/><OutcomeEntry w={task.workspaceId} name={task.name} note={view.current.note??''} origin={{kind:'self',taskId:task.id,record:view.current.id,version:view.current.taskRevision}}/></>:<p className="small muted">没有当前有效的自办完成事实；外部交付与验收分别管理。</p>}
    {view.canComplete&&<button className="btn secondary small" disabled={!state.ready||blocked||pending} onClick={()=>setAction('complete')}>完成自办行动</button>}
    {view.canCorrect&&<button className="text-link" disabled={!state.ready||blocked||pending} onClick={()=>setAction('correct')}>更正自办完成并恢复准备</button>}
    {view.qualification!=='known_local'&&<p className="small muted">{{external_trace:'已有交接或外部痕迹，继续沿原交付与验收处理。',history_unknown:'原历史资格暂不可核，不开放自办快完成。',parent_unavailable:'原 Case 暂不可核，暂停新的自办写入。',parent_closed:'Case 已结束；原自办工作可记录完成，更正恢复需先重新推进 Case。'}[view.qualification]}</p>}

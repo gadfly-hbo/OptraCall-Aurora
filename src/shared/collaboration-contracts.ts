@@ -46,6 +46,7 @@ export interface CollaborationView {
 }
 export interface HandoffView {contract:'aurora.handoff/1';item:TaskRoot;handoff:Handoff;state:HandoffState}
 export interface PrepareHandoffInput {
+ omitBackground?:boolean;
  workspaceId:string;operationId:string;id:string;expectedRevision:number;expectedCollaborationRevision:number;expectedBriefVersion:number;
  kind:HandoffKind;predecessorId:string|null;recipient:string;visibility:SharingVisibility;publicSummary:string;
  referenceKeys:string[];contentIds:string[];requirementsConfirmed:boolean;note:string;

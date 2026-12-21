@@ -13,7 +13,7 @@ import {chunks,ensure,inspect,part,protectOperations,resources,verifyDatabase,ty
 const magic=Buffer.from('Aurora01');
 const manifestLimit=16*1024*1024;
 export const archiveLimit=2*1024*1024*1024;
-export interface Owner {w:string;actor:LocalActor;pi:SessionBackup}
+export interface Owner {w:string;actor:LocalActor;pi?:SessionBackup}
 const hash=(data:Buffer)=>createHash('sha256').update(data).digest();
 export async function pack(dir:string,database:string,owner:Owner,personal:WorkspacePersonal){
  const {w,actor,pi}=owner;
@@ -79,7 +79,7 @@ export async function unpack(path:string,dir:string,current:DatabaseSync,owner:O
   const bytes=input.take(size);
   ensure(hash(bytes).equals(header.subarray(12)));
   const m=parseStrictJson(bytes) as {schema:number;workspace:unknown;createdAt:string;personal:unknown;stats:unknown;files:Part[]};
-  ensure((m.schema===32||m.schema===33||m.schema===SCHEMA_VERSION)&&validPersonal(m.personal,w,actor.id)&&new Date(m.createdAt).toISOString()===m.createdAt);
+  ensure((m.schema===32||m.schema===33||m.schema===34||m.schema===SCHEMA_VERSION)&&validPersonal(m.personal,w,actor.id)&&new Date(m.createdAt).toISOString()===m.createdAt);
   ensure(Array.isArray(m.files)&&m.files[0]?.key==='db');
   const database=join(dir,'aurora.sqlite');
   input.extract(database,m.files[0]);

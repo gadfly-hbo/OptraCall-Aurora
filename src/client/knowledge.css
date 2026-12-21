@@ -67,3 +67,19 @@
 .cr-material{display:block;min-width:0;overflow-wrap:anywhere}
 .cr-material :is(button,a){display:block;text-align:start;margin-top:6px;white-space:normal;overflow-wrap:anywhere}
 @media(max-width:620px){.cr-pair{grid-template-columns:minmax(0,1fr)}}
+.kw-line,.kw-entry{display:flex;gap:12px;align-items:center;flex-wrap:wrap;min-width:0}
+.kw-entry{margin:8px 0;font-size:13px}
+.kw-entry .body-copy{width:100%}
+.kw-work{display:grid;gap:10px;min-width:0;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--surface);font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+.kw-line input,.kw-work select{flex:1;min-width:120px;max-width:100%;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink);font:inherit;padding:7px 10px}
+.kw-work summary{cursor:pointer;color:var(--muted)}
+.kw-tabs{gap:22px;padding-inline:4px;border-bottom:1px solid var(--line)}
+.kw-tabs button{padding:8px 2px;border-bottom:2px solid transparent}
+.kw-tabs button[aria-pressed=false]{color:var(--muted)}
+.kw-tabs button[aria-pressed=true]{border-color:currentColor;font-weight:600}
+.kw-outcomes{flex-basis:100%;max-height:320px;overflow:auto}
+.dialog.knowledge-form.kw-method{width:min(940px,calc(100vw - 32px))}
+.kw-method .kw-work{background:var(--surface-soft,var(--surface))}
+.kw-method .kw-work .body-copy{border-left:3px solid currentColor;padding:6px 12px}
+.kw-method textarea[name=knowledgeBody]{min-height:145px;line-height:1.75}
+.kw-work a,.kw-work button,.kw-entry button{overflow-wrap:anywhere;white-space:normal}

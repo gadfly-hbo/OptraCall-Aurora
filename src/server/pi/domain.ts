@@ -7,6 +7,7 @@ export interface Runtime {
 }
 export interface Context {
  readonly signal:AbortSignal;
+ cancel():void;
  readonly requestId:string;
  isCurrent():boolean;
  emit(event:Progress):void;
@@ -58,7 +59,7 @@ export function createDomain<Owner,Config extends ModelSnapshot>(profile:Profile
    const config=profile.capture(owner);
    const {provider,model,revision}=config;
    emit({type:'preparing'});verify();
-   runtime=await profile.open(owner,config,{requestId,signal:abort.signal,isCurrent,emit});
+   runtime=await profile.open(owner,config,{requestId,signal:abort.signal,cancel:()=>abort.abort(),isCurrent,emit});
    verify();
    const lease:SessionLease=Object.freeze({
     configuration:Object.freeze({provider,model,revision}),isCurrent,

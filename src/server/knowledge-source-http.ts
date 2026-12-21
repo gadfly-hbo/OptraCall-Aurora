@@ -6,7 +6,7 @@ import {parseStrictJson} from './json-input.ts';
 import {parseKnowledgeSourceRef,KnowledgeInputError} from '../shared/knowledge-input.ts';
 import type {KnowledgeSourceQuery} from '../shared/knowledge-source-contracts.ts';
 
-export async function handleKnowledgeSourceRequest(r:IncomingMessage,res:ServerResponse,c:RootCommands,w:string):Promise<boolean>{
+export async function handleKnowledgeSourceRequest(r:IncomingMessage,res:ServerResponse,c:Pick<RootCommands['knowledge']['sources'],'read'|'directory'>,w:string):Promise<boolean>{
  const path=r.url?.split('?')[0];if(path!=='/api/knowledge/sources'&&path!=='/api/knowledge/source')return false;
  const controller=new AbortController(),abort=()=>controller.abort(),close=()=>{if(!res.writableFinished)abort();};r.once('aborted',abort);res.once('close',close);
  const json=(status:number,value:unknown)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(value));};
@@ -16,12 +16,12 @@ export async function handleKnowledgeSourceRequest(r:IncomingMessage,res:ServerR
   if(path==='/api/knowledge/source'){
    if(params.size!==1||!params.has('ref')||params.get('ref')!.length>4096)throw new KnowledgeInputError();
    let ref;try{ref=parseKnowledgeSourceRef(parseStrictJson(Buffer.from(params.get('ref')!,'utf8')));}catch{throw new KnowledgeInputError();}
-   json(200,await c.knowledge.sources.read(w,ref,controller.signal));
+   json(200,await c.read(w,ref,controller.signal));
   }else{
    if([...params.keys()].some(k=>!['kind','q','offset','limit'].includes(k)))throw new KnowledgeInputError();
    const q:Partial<KnowledgeSourceQuery>={};if(params.has('kind'))q.kind=params.get('kind')! as KnowledgeSourceQuery['kind'];if(params.has('q'))q.q=params.get('q')!;
    for(const key of ['offset','limit'] as const)if(params.has(key)){if(!/^(0|[1-9][0-9]*)$/u.test(params.get(key)!))throw new KnowledgeInputError();q[key]=Number(params.get(key));}
-   json(200,c.knowledge.sources.directory(w,q));
+   json(200,c.directory(w,q));
   }
  }catch(e){
   const code=e instanceof KnowledgeInputError?'INVALID_INPUT':e instanceof RootCommandError||e instanceof ContentError?e.code:'INTERNAL_ERROR';
