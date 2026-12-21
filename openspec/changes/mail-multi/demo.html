@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Aurora · 多协作对象 · 审核稿 R1</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#fff;--bg:#f8faff;--side:#f1f4f9;--line:#dfe5f0;--text:#172030;--sub:#566780;--blue:#2563eb;--soft:#e5edff;--green:#097257;--mint:#e4f7ef;--gold:#8e550f;--warn:#fff2d4;--red:#b43c30;--nav:240px;--rail:clamp(306px,25vw,370px);color-scheme:light}
+:root.dark{--paper:#172131;--bg:#101722;--side:#202c3e;--line:#324157;--text:#e8eef9;--sub:#b2c1d9;--blue:#91baff;--soft:#263e66;--green:#64dbb6;--mint:#123e38;--gold:#ffd17c;--warn:#493620;--red:#ff998c;color-scheme:dark}
+body{margin:0;background:var(--bg);font:13px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--text);font-variant-numeric:tabular-nums;display:grid;grid-template-columns:var(--nav) minmax(0,1fr);height:100vh;height:100dvh;overflow:hidden}
+button,select,input,textarea{font:inherit;color:inherit;accent-color:var(--blue)}
+button,select,summary,input[type=checkbox]{cursor:pointer}button,select,input[type=search],input[type=text]{min-height:34px;background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:7px 12px;font-size:12px;line-height:1.45;max-width:100%}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:550}button:hover,summary:hover{color:var(--blue);border-color:var(--blue)}button:active{transform:translateY(1px)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}button.primary{background:#2563eb;border-color:#2563eb;color:white}button.primary:hover{background:#174dc5}
+svg{vertical-align:middle;flex:none}
+h1,h2,h3,h4,p,ul{margin:0}h1{font-size:22px;line-height:1.45;letter-spacing:-.02em}h2{font-size:16px}h3{font-size:14px}h4{font-size:13px}p{line-height:1.8}small,.muted{color:var(--sub);font-size:12px}small{display:block;line-height:1.6}
+a,summary,.blue{color:var(--blue)}.red{color:var(--red)}.green{color:var(--green)}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:5px;vertical-align:1px}
+.row,.between,.toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;min-width:0}.between,.toolbar{justify-content:space-between}.grow{flex:1;min-width:0}.stack{display:grid;gap:14px;min-width:0}.gap{margin-top:14px}.box{background:var(--paper);border:1px solid var(--line);border-radius:10px;min-width:0;overflow-wrap:anywhere}
+.plain,.link,.icon{border:1px solid transparent;background:transparent;color:var(--sub);padding:5px 7px;min-height:30px}.link{color:var(--blue)}.plain:hover,.link:hover,.icon:hover{background:var(--soft);border-color:transparent;color:var(--blue)}.icon{min-width:32px}
+.tag{font-size:11px;line-height:19px;display:inline-flex;align-items:center;gap:5px;padding:1px 7px;border-radius:4px;background:var(--side);color:var(--sub);font-weight:550;white-space:nowrap}
+.tag.blue,.active{color:var(--blue);background:var(--soft)}.tag.ok{color:var(--green);background:var(--mint)}.tag.wait{color:var(--gold);background:var(--warn)}
+aside{display:flex;flex-direction:column;padding:20px 12px 12px;overflow:auto;background:var(--side);border-right:1px solid var(--line);gap:12px}
+.brand{padding:0 9px 9px;display:flex;align-items:center;gap:12px}.brand strong{font-size:17px;letter-spacing:-.6px}.brand small{font-size:10px}.brand .tag{font:600 10px/16px -apple-system,sans-serif;border:1px solid color-mix(in srgb,var(--blue) 30%,transparent);vertical-align:2px}
+.logo{display:block;width:25px;height:25px;border:2.4px solid var(--blue);border-radius:50%;position:relative;flex:none}
+.logo:after{content:'';position:absolute;right:-4px;bottom:-4px;width:9px;height:9px;background:var(--side);border:2px solid var(--blue);border-radius:50%}
+.org{display:flex;align-items:center;gap:10px;padding:11px 12px}.org small{font-size:10.5px}.avatar{height:30px;width:30px;border-radius:8px;display:grid;place-items:center;background:var(--soft);color:var(--blue);font-weight:650;flex:none}
+aside nav{display:grid;gap:3px}.navtitle{font-size:11px;padding:8px 11px 5px;color:var(--sub)}.navitem{width:100%;padding:10px 12px;min-height:38px;display:flex;align-items:center;gap:11px;border:none;border-radius:7px;background:transparent;color:var(--sub);font-size:13px;justify-content:start;font-weight:500}.navitem.active{background:var(--soft);color:var(--blue);font-weight:650}.navitem i{font:600 11px/20px -apple-system,sans-serif;width:20px;border-radius:50%;margin-left:auto;background:var(--line)}.navitem.active i{color:white;background:#2563eb}.navitem:hover{background:var(--soft)}
+.sep{border-top:1px solid var(--line);padding-top:10px}.sideNote{margin-top:auto;display:block;text-align:left;width:100%;background:var(--paper);padding:14px}.sideNote small{font-size:11px;margin-top:4px}
+#shell{display:flex;flex-direction:column;min-width:0;min-height:0}.toolbar{min-height:53px;padding:8px 16px;background:var(--paper);border-bottom:1px solid var(--line);gap:8px}.toolbar select{max-width:155px}
+.switch{display:flex;background:var(--side);padding:3px;border:1px solid var(--line);border-radius:8px}.switch button{background:none;border:0;color:var(--sub);min-height:27px;padding:4px 12px}.switch button.chosen{color:var(--blue);background:var(--paper);box-shadow:0 1px 3px #0e326219;font-weight:650}
+main{flex:1;display:grid;grid-template-columns:var(--rail) minmax(0,1fr);min-height:0}
+#rail,#reading{min-height:0;overflow-y:auto;min-width:0}#rail{background:var(--paper);border-right:1px solid var(--line)}
+.filter{padding:19px 17px 13px;display:grid;gap:12px}.find{position:relative;color:var(--sub)}.find input{padding-left:33px;background:var(--bg);width:100%;height:37px}.find svg{position:absolute;left:11px;top:11px}
+.filters{display:flex;gap:6px}.filters button{padding:5px 10px;border-radius:20px;min-height:26px;font-size:12px;border:0;background:var(--side);color:var(--sub)}.filters button.active{background:var(--soft);color:var(--blue)}
+.letter{display:block;width:100%;text-align:left;padding:18px 18px 18px 24px;border:0;border-top:1px solid var(--line);border-radius:0;position:relative;font-weight:400;line-height:1.65;background:var(--paper)}
+.letter.active{background:color-mix(in srgb,var(--soft) 55%,var(--paper));box-shadow:inset 3px 0 var(--blue);color:var(--text)}
+.letter:hover{background:var(--bg)}.letter strong{display:block;margin:4px 0;font-size:14px}.letter .meta{font-size:11px;color:var(--sub)}.snippet{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--sub);margin-bottom:9px}.letter .dot{position:absolute;top:25px;left:11px;width:6px;height:6px}
+#actions{padding:12px 22px;border-bottom:1px solid var(--line);background:var(--paper);min-height:58px}
+.pane{display:flex;flex-direction:column;min-height:0;min-width:0}
+#reading{padding:20px clamp(16px,2vw,32px) 60px;scrollbar-gutter:stable}
+article{max-width:950px;margin:auto;display:grid;gap:15px}
+.pad{padding:20px 23px}.eyebrow{font-size:11px;color:var(--sub);font-weight:600;letter-spacing:.04em}
+.attrs{display:grid;grid-template-columns:1fr 1fr;gap:11px 18px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:12px}.attrs div{display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px}.attrs span{color:var(--sub);min-width:52px}
+.subhead{padding:14px 22px;color:var(--sub);border-bottom:1px solid var(--line);font-size:12px}
+.track{padding:0 22px}.track>div{position:relative;display:flex;gap:14px;align-items:flex-start;padding:12px 0}.track>div:not(:last-child):before{content:"";position:absolute;top:29px;bottom:-14px;left:9px;border-left:1px solid var(--line)}
+.point{flex:none;width:19px;height:19px;border-radius:50%;background:var(--mint);color:var(--green);line-height:19px;text-align:center;font-weight:700;z-index:1}.point.pending{background:var(--soft);color:var(--blue)}.point.warn{background:var(--warn);color:var(--gold)}
+.call{background:var(--soft);color:var(--text);border-radius:8px;padding:13px 15px}.call.warn{background:var(--warn);color:var(--gold)}.call.warn small{color:inherit}
+.doc{padding:19px 22px;display:grid;gap:12px}.doc ul{padding-left:18px}.doc li{padding:2px 0}.file{border-radius:7px;background:var(--bg);border:1px solid var(--line);padding:12px}.foot{padding:13px 20px;border-top:1px solid var(--line)}
+details>summary{font-size:12px}details[open]>summary{margin-bottom:10px}
+table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:right;padding:8px 4px;border-bottom:1px solid var(--line)}th{color:var(--sub);font-weight:500}td:first-child,th:first-child{text-align:left}
+dialog{width:min(700px,94vw);max-width:none;max-height:calc(100dvh - 52px);padding:0;border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--text);box-shadow:0 24px 80px #0c1f4438;overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#11203965;backdrop-filter:blur(4px)}
+dialog header{padding:18px 23px 14px;border-bottom:1px solid var(--line)}dialog header h2{font-size:19px}
+#fields{padding:18px 23px;display:grid;gap:16px;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}dialog footer{justify-content:end;padding:13px 23px;border-top:1px solid var(--line);background:var(--bg)}
+dialog .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}label select,label input[type=text]{display:block;width:100%;margin-top:5px;height:39px}
+label{font-size:12px;font-weight:600}label small{font-weight:400;margin-top:3px}
+.choice{display:flex;align-items:start;gap:8px;cursor:pointer;font-weight:500}.choice input{margin:3px 0 0;width:15px;height:15px;flex:none}.choice:has(input:disabled){opacity:.65}
+#toast{position:fixed;bottom:22px;right:22px;max-width:88vw;padding:10px 17px;background:#152439;color:#fff;border-radius:9px;z-index:10;box-shadow:0 8px 35px #0c1f4424}
+.mobile,.veil{display:none}.empty{text-align:center;color:var(--sub);padding:44px 15px}
+@media(min-width:961px){body.narrow{--nav:68px}body.narrow aside .wide,body.narrow aside i,body.narrow .sideNote{display:none}body.narrow aside .org{padding:6px}body.narrow aside .navitem{justify-content:center}body.narrow aside svg{width:17px}}
+@media(max-width:1180px){:root{--nav:201px;--rail:285px}.brand{gap:7px;padding-left:4px}.brand strong{font-size:14px}.toolbar{padding:8px 12px}.toolbar .optional{display:none}#reading{padding:15px 13px 48px}.pad,.doc{padding:16px}.attrs{gap:8px}.track{padding:0 15px}.letter{padding-right:12px}#actions{padding:9px 12px}}
+@media(max-width:960px){body{grid-template-columns:1fr}aside{display:none}body.drawer aside{display:flex;position:fixed;left:0;top:0;bottom:0;width:240px;z-index:5}body.drawer .veil{display:block;position:fixed;inset:0;background:#16243e55;z-index:4}.brand strong{font-size:16px}}
+@media(max-width:767px){.mobile{display:inline-flex}main{display:block}.pane,#rail{height:100%}body:not(.listing) #rail,body.listing .pane{display:none}#reading{padding:12px 10px 40px;scrollbar-gutter:auto}.attrs{grid-template-columns:1fr}h1{font-size:19px}.toolbar{padding:6px 9px;justify-content:space-between}.toolbar .row{gap:4px}.toolbar .switch button{font-size:12px;padding:4px 9px}.toolbar select{min-height:31px;padding:4px 7px}.toolbar .mobile-all{width:100%;justify-content:space-between}.toolbar .mobile-all>.grow{display:none}.hideSmall{display:none}.subhead,.foot{padding:12px 14px}dialog{max-height:96dvh;width:96vw}dialog header,#fields,dialog footer{padding:13px 15px}dialog .cols{grid-template-columns:1fr;gap:10px}.letter{padding:16px 22px}.track small{font-size:11px}.track>div{gap:9px}.doc,.pad{padding:15px}.call{padding:12px}.toolbar .tag{font-size:10px}#actions{min-height:50px}.switch{max-width:100%;flex-wrap:wrap}}
+
+/* Agent Mail review additions */
+#fields{gap:14px;grid-template-columns:minmax(0,1fr)}dialog .cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+#fields .stack{grid-template-columns:minmax(0,1fr)}#fields .cols>*,#fields .choice span{min-width:0}
+#fields input:not([type=checkbox]),#fields select{min-width:0;text-overflow:ellipsis}
+#fields .port{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.port>button{height:39px}.contacts>.person+.person{border-top:1px solid var(--line)}
+.person{display:flex;align-items:center;gap:10px;padding:12px 14px;flex-wrap:wrap}
+.person .grow{min-width:125px}.person .row{gap:5px}
+.person .avatar{border-radius:50%;height:34px;width:34px}.person .avatar.mint{background:var(--mint);color:var(--green)}
+.person button{min-height:28px;padding:4px 8px}
+.paper-mail{background:var(--paper);border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}
+.paper-mail>div{padding:12px 16px}.paper-mail>div:first-child{background:var(--bg);border-bottom:1px solid var(--line)}
+.paper-mail p+p{margin-top:8px}.paper-mail p:empty{display:none}
+.mini-flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mini-flow span{font-size:12px;font-weight:500}
+.way{padding:14px 18px}.way h3{margin-bottom:2px}.way small{line-height:1.7}
+.way .row{margin-top:10px}.subtle{font-weight:400;color:var(--sub)}.sep.slim{padding-top:8px}.slim.stack{gap:8px}
+.addr{display:block;overflow-wrap:anywhere;word-break:break-word}.letter,.track .grow,.attrs div{overflow-wrap:anywhere}.track>div{gap:10px}
+.err:empty,#test:empty{display:none}.err{font-size:12px;color:var(--red);font-weight:550}
+@media(max-width:767px){dialog .cols{grid-template-columns:minmax(0,1fr)}.person{padding:10px;gap:8px}.person>.row{margin-left:auto}.way{padding:13px}.toolbar .switch button{padding:4px 7px}.toolbar select{max-width:107px}.toolbar .icon{min-width:26px;padding:4px}.sender .grow{min-width:175px}.sender{justify-content:flex-end}.person .avatar{height:28px;width:28px}.person .grow{flex:1 1 140px}.paper-mail>div{padding:10px 12px}.row,.between{gap:7px}.port button{padding:5px 9px}}
+
+/* Direct assignment by email */
+dialog:has(.directMail){width:min(740px,94vw)}
+.directMail{min-width:0}.directMail p,.emBody p{line-height:1.72}.emBody p+p{margin-top:6px}
+.emFiles{display:grid;grid-template-columns:1fr;gap:8px}.emFiles>div{min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:10px 13px;display:flex;align-items:center;gap:10px}
+.emFiles .grow,.emMsg{overflow-wrap:anywhere}.emMsg{min-width:0;white-space:pre-wrap;line-height:1.8;margin:0;font:inherit;display:block}
+.emFiles .choice{flex:1;align-items:center}.emFiles .choice small{font-size:11px}
+.emFiles .choice input{margin-top:0}.emFiles .choice:has(input:disabled){opacity:.8}
+.emMsg,.emAnswer{white-space:pre-wrap;word-break:break-word}
+textarea.emAnswer{display:block;margin-top:6px;width:100%;resize:vertical;padding:11px 12px;outline-offset:1px;color:var(--text);font-weight:400;font-size:13px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.emTitle{font-size:15px;font-weight:600;line-height:1.6;overflow-wrap:anywhere}
+.emTrack{display:flex;align-items:center;gap:7px;font-size:12px;flex-wrap:wrap}
+.emTrack i{flex:1;border-top:1px solid var(--line);min-width:6px}.emTrack span{display:flex;align-items:center;gap:6px;color:var(--sub)}
+.emTrack b{width:19px;height:19px;text-align:center;line-height:19px;border-radius:50%;background:var(--side);font-size:11px}
+.emTrack .past{color:var(--green)}.emTrack .past b{background:var(--mint)}.emTrack .here{color:var(--blue);font-weight:600}.emTrack .here b{background:#2563eb;color:white}
+.emReply{background:var(--bg);border-radius:9px;padding:14px;display:grid;gap:9px}.emReply.incoming{background:color-mix(in srgb,var(--soft) 60%,var(--paper))}
+.emBlue{border:1px solid color-mix(in srgb,var(--blue) 18%,var(--line));background:color-mix(in srgb,var(--soft) 44%,var(--paper))}
+.emInfo{padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.emInfo>.grow{min-width:min(240px,100%)}
+.emIntro{margin:0;font-size:12px;color:var(--sub)}.emLine{display:flex;gap:12px}.emLine>div.grow{line-height:1.6}.emLine+.emLine{padding-top:14px;border-top:1px solid var(--line)}
+.emLine .avatar{width:29px;height:29px}.emLine .avatar.remote{background:var(--mint);color:var(--green)}
+.emLine .emMsg{margin-top:5px}.emBody .slim{padding-top:10px}.emLine .link{padding-left:0}
+.emFileName{overflow-wrap:anywhere}.tag.emTag{background:var(--soft);color:var(--blue)}
+.emHead{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}.emHead .addr{min-width:0}
+@media(max-width:767px){.emInfo{padding:12px 14px}.emTrack{gap:4px;font-size:11px}.emTrack b{display:none}.emFiles>div{padding:10px;gap:8px}.emLine{gap:9px}.emTrack i{min-width:4px}dialog:has(.directMail){width:96vw}.emTrack span{gap:2px}.emReply{padding:11px}.emHead .switch button{padding:5px 10px}.emBody h2{font-size:14px}.emLine .between{gap:3px}#actions .row{flex-wrap:wrap}}
+#actions{flex-shrink:0}
+.emRaw{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 0;color:var(--sub);font-size:12px}
+@media(max-width:767px){#actions{padding:8px 10px;row-gap:5px}#actions>.row:last-child{margin-left:auto}#actions button{padding:6px 8px}#actions .link[data-act=settings]{font-size:0;gap:0;min-width:30px}#actions button.mobile{padding-inline:5px}.emFiles b{font-size:12px}#actions>.row:first-child{max-width:100%}}
+</style>
+<body>
+<aside id="nav" aria-label="主导航"></aside>
+<div class="veil" data-act="menu"></div>
+<div id="shell"><div id="top" class="toolbar"></div><main>
+<section id="rail" aria-label="任务列表"></section>
+<div class="pane"><div id="actions" class="between"></div><section id="reading" aria-label="任务阅读区"></section></div>
+</main></div>
+<dialog id="dialog" aria-labelledby="dt"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+const icons={"inbox":"<path d=\"M3 4h18v16H3zM3 13h5l2 3h4l2-3h5\"/>","mail":"<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"m3 6 9 7 9-7\"/>","archive":"<path d=\"M3 3h18v5H3zM5 8v13h14V8M10 12h4\"/>","refresh":"<path d=\"M20 7v5h-5M4 17v-5h5M5 8a8 8 0 0 1 13-3l2 2M4 17l2 2a8 8 0 0 0 13-3\"/>","case":"<rect x=\"4\" y=\"5\" width=\"16\" height=\"16\" rx=\"3\"/><path d=\"M8 3v4m8-4v4M4 11h16M8 15h3m-3 3h6\"/>","flag":"<path d=\"M5 22V3m0 1c5-4 9 4 14 0v10c-5 4-9-4-14 0\"/>","file":"<path d=\"M14 2H5v20h14V7zM14 2v5h5M8 12h8M8 16h8\"/>","folder":"<path d=\"M3 8V5h6l2 3h10v12H3z\"/>","home":"<path d=\"m3 10 9-7 9 7v11h-6v-7H9v7H3z\"/>","task":"<rect x=\"4\" y=\"3\" width=\"16\" height=\"18\" rx=\"3\"/><path d=\"m8 9 2 2 4-4m-6 9h8\"/>","send":"<path d=\"m21 3-7 18-4-7-7-4L21 3Zm0 0L10 14\"/>","globe":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><ellipse cx=\"12\" cy=\"12\" rx=\"4\" ry=\"9\"/><path d=\"M3 12h18\"/>","check":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m8 12 3 3 5-6\"/>","target":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/>","book":"<path d=\"M3 4c5 0 7 2 9 3 2-1 4-3 9-3v15c-5 0-7 1-9 3-2-2-4-3-9-3zM12 7v15\"/>","search":"<circle cx=\"10\" cy=\"10\" r=\"6\"/><path d=\"m15 15 6 6\"/>","moon":"<path d=\"M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11z\"/>","sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2\"/>","bell":"<path d=\"M5 17h14l-2-4V9a5 5 0 0 0-10 0v4zM10 21h4\"/>","menu":"<path d=\"M4 6h16M4 12h16M4 18h16\"/>","plus":"<path d=\"M12 4v16M4 12h16\"/>","close":"<path d=\"m5 5 14 14M5 19 19 5\"/>","arrow":"<path d=\"M5 12h14m-5-5 5 5-5 5\"/>","back":"<path d=\"M19 12H5m5-5-5 5 5 5\"/>","chevron":"<path d=\"m9 5 7 7-7 7\"/>","list":"<path d=\"M8 6h13M8 12h13M8 18h13M3 6h1m-1 6h1m-1 6h1\"/>","grid":"<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/>","edit":"<path d=\"m4 16 12-12 4 4L8 20H4zM14 6l4 4\"/>","help":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9 8a3 3 0 0 1 6 1c0 2-3 2-3 5m0 3h.01\"/>","sparkle":"<path d=\"m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3z\"/>","settings":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"m8 3 1-2h6l1 2 3 2 2 1v6l-2 1-2 3-1 3H9l-1-3-3-2-2-1V7l2-1z\"/>"}
+
+const $=s=>document.querySelector(s), root=document.documentElement, modal=$('#dialog')
+const icon=(id,n=16)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[id]||icons.task}</svg>`
+const btn=(a,t,c='',i='',disabled=false)=>`<button data-act="${a}" class="${c}" ${disabled?'disabled':''}>${i?icon(i):''}${t}</button>`
+const ib=(a,i,t)=>`<button class="icon" title="${t}" aria-label="${t}" data-act="${a}">${icon(i)}</button>`
+const tag=(t,c='')=>`<span class="tag ${c}">${t}</span>`
+const dl=(a,b)=>`<div><span>${a}</span>${b}</div>`
+let toastT
+function toast(t){clearTimeout(toastT);$('#toast').textContent=t;$('#toast').hidden=false;toastT=setTimeout(()=>$('#toast').hidden=true,2600)}
+function openBox(t,d,body,footer){
+ modal.innerHTML=`<header><div class="between"><h2 id="dt">${t}</h2>${ib('close','close','关闭')}</div><small>${d}</small></header><div id="fields">${body}</div><footer class="row">${footer}</footer>`
+ if(!modal.open)modal.showModal()
+ $('#fields').scrollTop=0
+}
+const note=(a,b,kind='')=>`<div class="call ${kind}"><h4>${a}</h4><small>${b}</small></div>`
+const choice=(id,label,hint,yes=false,lock=false)=>`<label class="choice"><input type="checkbox" id="${id}" ${yes?'checked':''} ${lock?'disabled':''}><span>${label}${hint?'<small>'+hint+'</small>':''}</span></label>`
+const esc=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
+
+</script>
+
+<style>
+main{display:block}#rail{display:none}.pane{height:100%}article{max-width:1140px;gap:18px}
+#actions{min-height:49px}#reading{padding:30px clamp(20px,3.5vw,60px)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(235px,26%);gap:22px;align-items:start}
+.content{padding:20px 22px}.stack{gap:16px;align-content:start}
+h1{font-size:25px;letter-spacing:-.04em}h2{font-size:16px}
+.meta{font-size:12px;color:var(--sub)}.dim{color:var(--sub)}
+.hero{display:flex;align-items:center;gap:14px}.hero h2{margin-bottom:3px}
+.device{height:46px;width:46px;display:grid;place-items:center;flex:none;border-radius:11px;background:var(--soft);color:var(--blue)}
+.hintbox{background:var(--bg);padding:14px 17px;border-radius:8px}
+#fields{gap:18px}#fields>.switch{align-self:flex-start}#fields>.switch button{min-width:105px}
+.dialogRow,.fileRow{display:flex;align-items:center;gap:12px}
+.dialogRow>div,.fileRow>div{min-width:0;flex:1}.fileRow{padding:12px 0}
+.fileRow+.fileRow{border-top:1px solid var(--line)}
+.fileRow b{font-weight:550;font-size:14px}.fileRow>svg{color:var(--blue)}
+summary{font-size:13px}.segment{margin-top:4px}.segment button{padding:6px 11px}.switch .chosen{color:var(--blue);background:var(--paper)}
+.chip{color:var(--green);font-size:12px}.chip:before{content:"";display:inline-block;margin-right:6px;width:7px;height:7px;background:currentColor;border-radius:50%}
+.pick{color:var(--blue);border:1px dashed color-mix(in srgb,var(--blue) 40%,var(--line));width:100%;background:var(--bg);padding:13px}
+.sample{border:1px dashed var(--line);padding:16px;border-radius:10px;background:color-mix(in srgb,var(--paper) 45%,var(--bg))}
+.sample button{font-size:12px}.sample .row{gap:6px}.sample small{font-size:12px}
+#reading .tabs{margin-top:3px}.tabs button{font-size:14px}
+#reading .track{padding:0 2px}.track>div{align-items:flex-start}.track>div:before{left:9px}
+#reading .line>span:first-child{width:65px}#reading .line{gap:10px}
+button.danger{background:#b43c30;border-color:#b43c30;color:white}button.primary{min-width:94px}
+.flow8{display:flex;gap:4px;padding:0;margin:2px 0;list-style:none}.flow8 li{flex:1;min-width:0;font-size:12px;color:var(--sub);border-top:4px solid var(--line);padding-top:8px}
+.flow8 li.ok{border-color:var(--green)}.flow8 li.now{border-color:var(--blue);color:var(--blue);font-weight:600}
+progress{width:100%;accent-color:var(--blue)}.pair{font-size:25px;letter-spacing:.13em;text-align:center;padding:18px;color:var(--blue);border-radius:10px;background:var(--soft)}
+#fields .choice{align-items:center}.smallGap{gap:8px}.toolbar .switch button{padding:5px 11px}
+dialog{max-height:min(900px,95dvh)}#top b{font-size:13px}.meta,small{overflow-wrap:anywhere}small{font-size:12px}
+*:disabled{cursor:not-allowed}
+@media(max-width:1080px){#reading{padding:20px}.layout{gap:14px;grid-template-columns:minmax(0,1fr) 230px}.content,.sec,.foot{padding:15px}.hero{align-items:start}}
+@media(max-width:800px){.layout{grid-template-columns:minmax(0,1fr)}#reading{padding:15px 12px}.fileRow{gap:7px}.fileRow button{flex:none}.toolbar .row{gap:5px}.toolbar .switch button{font-size:12px;padding:5px 7px}h1{font-size:21px}#top b{font-size:12px}#reading .tabs{gap:14px}.tabs button{font-size:13px}#actions{font-size:12px}#actions button{font-size:12px}.dialogRow{flex-wrap:wrap}.dialogRow>div{min-width:150px}.device{height:36px;width:36px}.fileRow .device{display:none}.fileRow{flex-wrap:wrap}#fields{gap:14px}dialog{width:calc(100vw - 20px)}dialog footer button{padding:6px 9px}}
+</style>
+<style>
+dialog{width:min(730px,96vw);max-height:94dvh}#fields{gap:15px}dialog footer .left{margin-right:auto}#why{font-size:12px;color:var(--gold);line-height:1.5;flex:1;min-width:150px;text-align:left}#why:empty{display:none}@media(max-width:620px){#why{order:-1;flex-basis:100%}}
+#reading article{display:grid;margin:auto}.pane{display:flex;flex-direction:column}#top{min-height:48px;height:auto}#shell{grid-template-rows:auto 1fr}
+.mode{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:7px}
+.mode button{justify-content:flex-start;gap:10px;text-align:left;padding:10px;line-height:1.65}.mode b{display:block;font-size:13px}.mode small{font-size:12px;font-weight:400}.mode svg{color:var(--sub)}
+.mode button[aria-pressed=true]{border-color:var(--blue);background:color-mix(in srgb,var(--soft) 55%,var(--paper));box-shadow:inset 0 0 0 .5px var(--blue);color:var(--blue)}
+.mode [aria-pressed=true] svg{color:var(--blue)}.split{display:grid;grid-template-columns:1fr 1fr;gap:10px}.split>*{min-width:0}
+.hintbox{background:var(--side);padding:11px 14px}.hintbox p{margin-top:4px}.tray{display:grid;gap:10px;padding:13px 15px;background:var(--bg);border:1px solid var(--line);border-radius:9px}
+.tally{display:grid;grid-template-columns:68px 1fr;gap:5px 10px;font-size:12px;padding:12px 15px;border-radius:9px;background:var(--soft)}
+.tally b{color:var(--blue);font-weight:550}.quiet{font-size:12px;color:var(--sub)}.slim{border:0;padding:2px 5px;min-height:24px;background:transparent;color:var(--blue)}
+details>summary{font-weight:550}details[open]>summary{margin-bottom:10px}
+.strip{padding:8px 10px;display:flex;gap:7px;align-items:center;flex-wrap:wrap;background:var(--bg);border-radius:7px}.strip button{background:var(--paper);min-height:28px;padding:3px 8px}
+header small{margin-top:4px}.fileRow input{height:16px;width:16px;accent-color:var(--blue)}.fileRow label{flex:1;display:flex;align-items:center;gap:12px;cursor:pointer}
+footer button{min-height:37px}.kicker{letter-spacing:.08em;font-size:11px;color:var(--blue);font-weight:650}.under{display:flex;gap:20px;border-bottom:1px solid var(--line)}.under span{padding:10px 0}.under strong{padding:10px 0;color:var(--blue);border-bottom:2px solid}
+.val{font-size:22px;font-weight:650}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:9px;border-bottom:1px solid var(--line)}
+@media(max-width:650px){.mode{grid-template-columns:repeat(2,minmax(0,1fr))}.mode button{padding:7px;gap:6px}.mode small{font-size:11px}.mode svg{width:16px}.split{grid-template-columns:1fr}#fields{gap:12px}.tally{grid-template-columns:58px 1fr}#top .hideSmall{display:none}dialog footer.row{gap:5px}#reading article{gap:12px}.under{gap:12px}.tray{padding:10px}.fileRow label{min-width:180px}#actions{padding:5px 10px}}
+</style>
+<style>
+:root{--nav:240px}
+#reading article{max-width:1030px}
+#top{min-height:48px;padding-block:6px}#actions{min-height:48px}
+#fields{display:flex;flex-direction:column;min-height:0;padding:16px 22px;gap:16px}
+#fields>*{flex-shrink:0}
+dialog{max-height:94dvh;width:min(730px,94vw);box-shadow:0 24px 80px #12244025}
+dialog header,dialog footer{flex:none}dialog header{padding:16px 22px 12px}
+#dialog .panel{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+#dialog footer{padding:12px 22px;gap:8px}
+#dialog .cap{font-weight:600;font-size:14px}
+#dialog h2{letter-spacing:-.02em}
+#dialog small,.who small,.book small,.panel small{display:block;line-height:1.55}
+.who{display:flex;gap:12px;align-items:center;padding:12px 14px;min-width:0;flex-wrap:wrap}
+.who+.who{border-top:1px solid var(--line)}
+.who .id{min-width:130px;flex:1;overflow-wrap:anywhere}
+.who b{font-size:14px;font-weight:600}
+.who .tag{margin-left:8px;font-size:11px}
+.who .tools{display:flex;gap:6px;flex-wrap:wrap}
+.tools button{min-width:82px;min-height:34px;font-size:13px}
+button:disabled{opacity:0.56}
+.who.on{background:color-mix(in srgb,var(--soft) 42%,var(--paper))}
+.tools button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--paper)}
+.dark .tools button[aria-pressed=true]{color:#101722}
+#people{max-height:246px;overflow:auto}
+#people .who{padding-block:10px}
+#people .tools button{padding:5px 10px}
+.letterhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.square{background:var(--side);color:var(--sub);display:grid;place-items:center;width:36px;height:36px;border-radius:9px;font-weight:600;font-size:15px;flex:none}
+.square.local{background:var(--soft);color:var(--blue)}
+.footerText{flex:1;min-width:110px;text-align:left;font-size:12px;overflow-wrap:anywhere;color:var(--sub)}
+.footerText strong{display:block;font-size:13px;color:var(--text)}
+.plate{border-top:1px solid var(--line);padding-top:14px}
+#fields .summary{padding:12px 14px;background:var(--bg);border-radius:8px}
+#fields .summary p{font-size:14px;margin-top:6px}
+#fields label.choice{font-size:13px}
+#fields input[type=search],#reading input[type=search]{min-width:0;height:32px;flex:1;max-width:215px}
+#fields .search{width:100%;max-width:none}
+#fields select{margin:0;height:36px;min-width:0}
+#fields .material{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#fields .material>label{flex:1}
+#fields .more{display:flex;gap:12px;flex-wrap:wrap}
+#fields .more label{flex:1;min-width:120px}
+#fields .more select{margin-top:6px}
+textarea{width:100%;min-height:76px;display:block;background:var(--bg);border:1px solid var(--line);padding:10px;border-radius:8px;font:inherit;color:inherit;resize:vertical}
+#fields .muted{font-size:12px}
+#fields .noteLine{font-size:12px;color:var(--gold);padding:7px 10px;background:var(--warn);border-radius:6px}
+#fields .noteLine:empty,.err:empty{display:none}
+#fields .quiet{font-weight:400}
+#fields .row{gap:8px}
+#fields details[open]{padding-bottom:10px}
+.demoBtn{border-style:dashed;font-size:12px;color:var(--sub)}
+#reading .box>h2{font-size:17px}
+#reading .hero{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#reading .book{padding:0 6px}
+#reading .book .who{padding:18px}
+#reading .sample{background:var(--paper)}
+#reading .pad{padding:20px 22px}
+#reading .under{gap:18px}
+#reading .under button{min-height:42px;border-radius:0;border:0;background:none;padding:6px 2px;font-size:14px}
+.under button.selected{box-shadow:inset 0 -2px var(--blue);color:var(--blue)}
+#reading .hintbox{overflow-wrap:anywhere}
+#reading .number{font-weight:600;color:var(--blue)}
+#reading .track>div{padding:10px 0}
+#reading .track{margin:12px 0}
+#reading .who .row{gap:6px}
+button.slim{padding:2px 4px}
+.brand small,.org small,.sideNote small{display:block}
+#nav .navitem{justify-content:start}
+#toast{pointer-events:none}
+.cardtext{display:block;border:1px solid var(--line);border-radius:6px;padding:10px;overflow-wrap:anywhere;background:var(--bg);font-size:13px}
+@media(max-width:760px){#reading .book .who{padding:14px 10px}#top{padding-inline:8px}#top .row{gap:4px}.toolbar .switch button{padding-inline:6px;white-space:nowrap}#top .tag{display:none}#top b{display:none}
+#fields{padding:13px 14px;gap:13px}dialog header{padding:12px 14px 9px}#dialog footer{padding:10px 14px}
+.who{gap:9px;padding-inline:10px}.who .id{min-width:120px}.who .tools{flex-basis:100%;padding-left:44px}.tools button{min-width:0;flex:1}
+#people{max-height:none;overflow:visible}#people .who{padding-block:9px}
+#fields .material{display:grid;gap:10px}#fields .material>label{width:100%}
+#reading .pad{padding:16px}#reading .under{gap:12px}#reading .under button{font-size:13px}#reading .book .who>.row{flex-basis:100%;padding-left:44px}#reading h1{font-size:21px}
+#reading .hero{gap:8px}#actions{padding:6px 12px}#actions .quiet{font-size:11px}
+#dialog .footerText{flex-basis:100%}#dialog{width:95vw;max-height:96dvh}#dialog footer button{flex:1}
+#dialog .cap{font-size:13px}#fields .short{display:none}#fields .row .link{font-size:12px}#dialog #people{max-height:none;overflow:visible}#fields input[type=search]{max-width:145px}
+#top .switch button{padding:4px 7px}
+}
+@media(max-width:420px){#top .icon{padding-inline:4px}#top .row:last-child{margin-left:auto}.toolbar{gap:4px}}
+</style>
+<script>
+const T=['Codex','Qoder'],book='book@example.org'
+const people=[
+ {id:1,name:'Mac mini',mail:'mini@example.org',key:'DEMO-M1',tools:[0,1],state:'ok',local:true},
+ {id:2,name:'青禾数据',mail:'data@qinghe.example',key:'DEMO-Q2',tools:[0],state:'ok',contact:true},
+ {id:3,name:'北辰研究',mail:'lab@beichen.example',key:'DEMO-B3',tools:[1],state:'ok'},
+ {id:4,name:'林悦',mail:'lin@example.org',state:'mail',contact:true}]
+const tasks=[{title:'核对东西区订单量',file:'订单.csv',desc:'按区域汇总六笔订单，核对东西区小计与合计。',sum:'东区 182 件，西区 131 件，合计 313 件。'},
+ {title:'归纳试点反馈',file:'反馈.txt',desc:'归纳三条试点反馈，给出一项优先改进建议。',sum:'两条反馈提及交付进度，建议在原任务展示预计交付时间。'}]
+const states={ok:'可选工具',pending:'待对方启用',hold:'已暂停派单',mail:'仅邮件直发',removed:'已解除',changed:'名片有变化'}
+const phase=['待外发','已提交 · 待领取','已领取','执行中','待验收','验收通过','停止待核','已停妥','提交待核']
+let tab='task',index=0,query='',filter='',draft,receiver=0
+const person=id=>people.find(x=>x.id===id),current=()=>tasks[index],B=btn
+const primary=(a,t,disabled=false)=>B(a,t,'primary','',disabled)
+const cancel=()=>B('close','取消')
+const label=(p)=>p.state==='ok'?p.tools.map(i=>T[i]).join('、'):states[p.state]
+const busy=p=>tasks.some(t=>t.job?.id===p.id&&[1,2,3,6,8].includes(t.job.step))
+const mark=p=>'<span class="square '+(p.local?'local':'')+'">'+(p.local?icon('mac',20):esc([...p.name][0]))+'</span>'
+const status=p=>tag(p.state==='ok'?'已绑定':states[p.state],p.state==='ok'?'ok':p.state==='mail'?'':'wait')
+const info=p=>mark(p)+'<div class="id"><b>'+esc(p.name)+'</b>'+status(p)+'<small>'+esc(p.mail)+'</small></div>'
+const action=(a,t,on)=>B(a,t,on?'chosen':'')
+const title=()=>esc(current().title)
+const visible=p=>p.state!=='removed'
+function shell(){
+ const task=tab==='task',obj=tab==='obj'
+ $('#nav').innerHTML='<div class="brand"><span class="logo"></span><div class="wide"><strong>OptraCall</strong> '+tag('Aurora','blue')+'<small>持续做出更好的决策</small></div></div><div class="org box"><div class="avatar">澄</div><div class="wide"><b>澄川零售</b><small>示例工作空间</small></div></div><nav><div class="navtitle wide">任务信箱</div>'+['收件箱','草稿箱','已外发','全部任务','已归档'].map((k,i)=>'<div class="navitem '+(i===3&&task?'active':'')+'">'+icon(['inbox','edit','send','mail','archive'][i])+'<span class="wide">'+k+'</span></div>').join('')+'</nav><nav class="sep">'+['决策星图','目标管理','知识资产'].map((v,i)=>'<div class="navitem">'+icon(['sparkle','target','book'][i])+'<span class="wide">'+v+'</span></div>').join('')+'</nav><div class="sideNote"><b>多协作对象 · R1</b><small>离线演示，刷新后重置</small></div><div class="between sep">'+B('obj','外部协作','plain','settings')+ib('guide','help','审核指南')+'</div>'
+ $('#top').innerHTML='<div class="row">'+ib('menu','menu','侧栏')+tag('审核稿 R1','blue')+'<div class="switch">'+action('task','任务外发',task)+action('obj','协作对象',obj)+action('receive','接单端',!obj&&!task)+'</div></div><div class="row">'+ib('theme',root.classList.contains('dark')?'sun':'moon','切换主题')+ib('reset','refresh','重置演示')+'</div>'
+ $('#actions').innerHTML='<span class="quiet">'+(task?'任务中心　/　T-00'+(18+index):'设置　/　外部协作　/　'+(obj?'邮箱协作对象':'邮件自主接单'))+'</span>'+B('guide','演示说明','link','help')
+ $('#reading').innerHTML='<article>'+(task?taskPage():obj?contacts():incoming())+'</article>'
+}
+function taskPage(){
+ const t=current(),j=t.job
+ return '<div class="between"><div class="switch">'+tasks.map((x,i)=>action('task-'+i,'任务 '+(i+1)+' · '+(i?'试点反馈':'订单核对'),i===index)).join('')+'</div>'+tag('合成任务')+'</div><h1>'+title()+'</h1><div class="under"><span>任务说明书</span><strong>外发与进展</strong><span>交付与验收</span></div><div class="layout"><div class="stack"><section class="box pad stack"><div class="between"><h2>外发与进展</h2>'+(j?tag(phase[j.step],j.step===5?'ok':'blue'):primary('compose','外发任务'))+'</div>'+(j?history(j):'<p class="muted">尚未外发。通过邮件自主接单，可直接交给已绑定的 Agent。</p>')+'</section><section class="box pad stack"><div class="between"><h3>任务说明书 · v1</h3>'+tag('已保存')+'</div><p>'+t.desc+'</p><div class="row">'+icon('file')+t.file+'　'+tag('必需材料')+'</div></section></div><section class="sample stack"><h3>演示控制</h3><small>仅模拟收发。可以在两项任务中分别选择不同的接单对象。</small>'+control(j)+B('obj','管理协作对象','link','settings')+'</section></div>'
+}
+function history(j){
+ return '<div class="hero">'+mark(j)+'<div class="grow"><h3>'+esc(j.name)+' · '+T[j.tool]+'</h3><small class="addr">'+esc(j.mail)+'</small></div>'+B('original','查看原件','link')+'</div><div class="track">'+j.log.map(v=>'<div><span class="point">✓</span><div class="grow">'+esc(v)+'</div></div>').join('')+'</div>'+(j.step===4?primary('review','查看并验收'):j.step===8?B('recheck','核对邮件原件'):j.step<4?B('stop','请求停止'):j.step===6?note('等待停妥回信','当前仍可能执行。请勿重复派单。','warn'):j.step===7?B('new','另选对象'):'')+(tPast())
+}
+function tPast(){return (current().past||[]).map(j=>'<details><summary>历史委托 · '+esc(j.name)+' · '+phase[j.step]+'</summary>'+esc(j.mail)+' · '+T[j.tool]+'<p>'+j.log.map(esc).join(' · ')+'</p></details>').join('')}
+function control(j){
+ if(!j)return B('compose','试用自主接单','demoBtn')
+ const next={1:'模拟领取',2:'模拟进展',3:'模拟交付',6:'模拟已停妥'}
+ return (next[j.step]?B('next',next[j.step],'demoBtn'):'')+([1,2,3].includes(j.step)?B('foreign','模拟他人回信','demoBtn'):'')+B('other','切到另一项任务','demoBtn')
+}
+function contacts(){
+ return '<div class="between"><div><h1>邮箱协作对象</h1><small>本机发单邮箱　'+book+'</small></div>'+primary('add','添加协作对象')+'</div><div class="box pad stack"><div class="between"><h2>协作对象</h2>'+B('mycard','我的公开名片','link')+'</div><div class="between"><div class="switch">'+['全部','自动接单','仅直发'].map((n,i)=>action('filter-'+i,n,filter===String(i)||(!filter&&!i))).join('')+'</div><input type="search" id="lookup" aria-label="搜索协作对象" placeholder="搜索名称或邮箱"></div><div id="list" class="book">'+rows('')+'</div></div><div class="between"><small>邮箱联系人可以直接收信。自动接单需双方核对名片，并由接单端启用工具。</small>'+B('task','返回任务','link','back')+'</div>'
+}
+const match=(p,q)=>(p.name+' '+p.mail).toLowerCase().includes(q.trim().toLowerCase())
+function rows(q){
+ return people.filter(p=>visible(p)&&match(p,q)&&(filter==='1'?p.state!=='mail':filter==='2'?p.state==='mail':true)).map(p=>'<div class="who">'+info(p)+'<div class="row">'+(p.state==='mail'?B('bind-'+p.id,'绑定接单','link'):p.state==='pending'?B('ack-'+p.id,'模拟对方启用','demoBtn'):p.state==='ok'?'<small>'+(label(p)||'工具均已暂停')+'</small>':'')+B('detail-'+p.id,'管理')+'</div></div>').join('')||'<p class="empty">没有匹配对象。请修改搜索或添加对象。</p>'
+}
+function incoming(){
+ if(!receiver&&person(1).state==='removed')return '<h1>邮件自主接单</h1>'+note('发单端已在本次演示中解除绑定','本机授权需要另行管理。可重置演示或切换到青禾项目组。')+B('src-1','青禾项目组')
+ const pair=[person(1),{id:11,name:'青禾项目组',mail:'team@qinghe.example',tools:inbound,state:'ok'}][receiver]
+ return '<h1>邮件自主接单</h1><div class="box pad stack"><div class="between"><h2>允许谁派单</h2>'+tag('接单端模拟','blue')+'</div><div class="switch">'+action('src-0','MacBook',!receiver)+action('src-1','青禾项目组',receiver)+'</div><p>只接收来自 <b>'+(receiver?pair.mail:book)+'</b> 的签名任务。仅对当前发单人设置。</p>'+T.map((t,i)=>'<div class="between plate"><b>'+t+'</b>'+B('toggle-'+i,(pair.tools.includes(i)?'暂停 ':'启用 ')+t)+'</div>').join('')+'<small>暂停后取消尚未启动的委托，运行中的任务可单独请求停止。</small></div><div class="sample">此处模拟 Mac mini 收件。第二位发单人的工具权限独立，默认全部关闭。切换回任务外发，可查看 MacBook 收到的状态变化。</div>'
+}
+const inbound=[]
+let targetId=null
+function detail(p){
+ targetId=p.id
+ openBox('管理协作对象',esc(p.mail),'<div class="who panel">'+info(p)+'</div><label>显示名称<input type="text" id="rename" maxlength="40" value="'+esc(p.name)+'"></label><div id="err" role="alert" class="err"></div>'+(p.state==='mail'?note('仅邮件直发','需要自动执行时，先核对名片。'):'<div class="between"><b>接单工具</b><span>'+(label(p)||'工具均已暂停')+'</span></div><div class="row">'+(['ok','hold'].includes(p.state)?B('hold',p.state==='hold'?'恢复派单':'暂停派单'):'')+B('remove','解除绑定','red','',busy(p))+'</div><small>'+(busy(p)?'在途任务 · '+tasks.filter(t=>t.job?.id===p.id&&[1,2,3,6,8].includes(t.job.step)).map(t=>esc(t.title)).join('、')+'。请先核实结果或结束本轮。':'解除只影响这位对象，已交付的原件和历史记录保留。')+'</small>'+(p.state==='ok'?B('changed','模拟名片变化','demoBtn'):p.state==='changed'?B('bind-'+p.id,'重新核对','link'):'')),cancel()+primary('saveName','保存名称'))
+}
+function openAdd(p){
+ targetId=p?.id??null
+ openBox(p?'绑定自动接单':'添加协作对象','在本机保存 · 不会发送任务', '<label>显示名称<input type="text" id="newName" maxlength="40" value="'+esc(p?.name||'')+'"></label><label>邮箱地址<input type="text" id="email" placeholder="name@example.org" value="'+esc(p?.mail||'')+'" '+(p?'readonly':'')+'></label><label>对方公开名片 <span class="quiet">· 只发邮件可留空</span><textarea id="card" placeholder="粘贴对方通过可信渠道提供的公开名片"></textarea></label><div class="row">'+B('fill','填入示例名片','demoBtn')+B('mycard','查看我的名片','link')+'</div>'+choice('checked','已核对完整名片和邮箱','绑定后还需对方允许派单。')+'<div class="err" id="err" role="alert"></div>',cancel()+primary('save','保存'))
+}
+function save(){
+ const name=$('#newName').value.trim(),mail=$('#email').value.trim().toLowerCase(),raw=$('#card').value.trim(),p=person(targetId)
+ const err=s=>$('#err').textContent=s
+ if(!name||!/^\S+@[^\s@]+\.[^\s@]+$/.test(mail)||mail===book)return err('请填写名称和对方有效邮箱。')
+ if(people.some(x=>visible(x)&&x.id!==targetId&&x.mail===mail))return err('该地址已有记录，请在原对象中管理。')
+ if(p&&!raw)return err('请先粘贴对方的示例名片。')
+ let c
+ if(raw){
+  try{c=JSON.parse(raw)}catch{return err('名片格式不正确，请填入示例名片。')}
+  if(!c||c.email!==mail||!/^DEMO-[a-zA-Z0-9]+$/.test(c.key)||c.key==='DEMO-BOOK')return err('邮箱或名片不符，请核对对方身份。')
+  if(people.some(x=>x.id!==targetId&&x.key===c.key))return err('名片已用于其他对象，请核对。')
+  if(!$('#checked').checked)return err('请先核对公开名片和邮箱。')
+  if(p?.state==='changed'&&p.key===c.key)return err('不能用失效名片，请重新核对。')
+  if(p&&busy(p))return err('在途委托尚未结束，请先核对原件。')
+ }
+ const row=p||{id:people.length+1,contact:!raw,tools:[]}
+ Object.assign(row,{name,mail,state:raw?'pending':'mail',key:c?.key,tools:[]})
+ if(!p)people.push(row)
+ filter='';close();shell();toast(raw?'已保存，等待对方启用':'已添加邮件联系人')
+}
+const init=()=>({id:0,tool:-1,file:false,output:'仅正文',time:24,run:120,unknown:false})
+function options(q=''){
+ const all=people.filter(x=>visible(x)&&x.state!=='mail'&&match(x,q))
+ return all.map(p=>{
+ const free=p.state==='ok'&&p.tools.length
+ const buttons=free?T.map((t,i)=>'<button data-act="pick-'+p.id+'-'+i+'" aria-label="'+esc(p.name)+' · '+t+'" aria-pressed="'+(p.id===draft.id&&draft.tool===i)+'" '+(p.tools.includes(i)?'':'disabled')+'>'+t+(p.tools.includes(i)?'':' · 暂停')+'</button>').join(''):'<small>'+(p.state==='ok'?'工具均已暂停':'暂不可派单')+'</small>'
+ return '<div class="who '+(p.id===draft.id?'on':'')+'">'+info(p)+'<div class="tools">'+buttons+'</div></div>'
+ }).join('')||'<div class="empty">没有可选对象，请修改搜索或先绑定。</div>'
+}
+function compose(){
+ draft=init();query=''
+ const t=current()
+ openBox('邮件自主接单',title()+'　·　离线演示', '<div><div class="between"><h3>选择接单对象和工具</h3>'+B('obj','管理协作对象','link','settings')+'</div><div class="between"><input type="search" id="search" autofocus aria-label="搜索接单对象" placeholder="搜索名称或邮箱"><small>'+B('direct','改用邮件直发','link')+'</small></div></div><div class="panel" id="people">'+options()+'</div><div id="alert" role="status" class="noteLine"></div><div class="summary"><div class="between"><b>任务说明书 · v1</b>'+tag('已保存')+'</div><p>'+t.desc+'</p></div><div class="material"><label class="choice"><input type="checkbox" disabled id="file"><span>'+t.file+'　'+tag('必需')+'<small>本次只发送勾选的材料</small></span></label><label class="row">允许回传<select id="out">'+['仅正文','正文和 result.csv','正文和 report.md'].map(x=>'<option '+(draft.output===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label></div><details><summary id="more">更多执行设置 · 24 小时内启动，最长执行 2 小时</summary><div class="more"><label>启动有效期<select id="time">'+[2,12,24].map(n=>'<option value="'+n+'" '+(n===24?'selected':'')+'>'+n+' 小时</option>').join('')+'</select></label><label>最长执行<select id="run">'+[30,60,120,240,480].map(n=>'<option value="'+n+'" '+(n===120?'selected':'')+'>'+(n<60?'30 分钟':n/60+' 小时')+'</option>').join('')+'</select></label></div><div class="gap">'+choice('unknown','模拟提交结果不明')+'</div></details><small>仅发给所选对象。腾讯邮箱和对方使用的模型可见说明书与随单材料。</small>','<div role="status" id="dest" class="footerText"></div>'+cancel()+primary('send','发送并执行',true))
+ confirmLine()
+}
+function confirmLine(){
+ const p=person(draft.id),t=current()
+ $('#dest').innerHTML=p?'<strong>'+esc(p.name)+' · '+T[draft.tool]+'　'+esc(p.mail)+'</strong>'+(draft.file?t.file+' → '+draft.output:'请勾选必需材料 '+t.file):'请选择一位对象和一个工具'
+ $('#file').disabled=!p;$('#file').checked=draft.file
+ $('[data-act=send]').disabled=!p||!draft.file||p.state!=='ok'||!p.tools.includes(draft.tool)
+}
+function direct(){
+ openBox('邮件直发','普通邮件协作', '<label>邮箱协作对象<select>'+people.filter(x=>x.contact).map(p=>'<option>'+esc(p.name)+' · '+esc(p.mail)+'</option>').join('')+'</select></label>'+note('可直接发送说明书和所选材料','对方可用邮件回信。这条渠道不会自动启动工具。此处仅演示渠道选择。'),B('compose','返回自主接单')+B('close','关闭'))
+}
+function close(){if(modal.open)modal.close()}
+function go(to){close();tab=to;filter='';document.body.classList.remove('drawer');shell();$('#reading').scrollTop=0}
+function progress(step,text){const j=current().job;j.step=step;j.log.push(text);close();shell()}
+function refreshChoices(focus){
+ const area=$('#people'),n=area.scrollTop;area.innerHTML=options(query);area.scrollTop=n
+ if(focus)area.querySelector('[data-act="'+focus+'"]')?.focus({preventScroll:true})
+}
+document.addEventListener('input',e=>{
+ const v=e.target.value
+ if(e.target.id==='lookup')$('#list').innerHTML=rows(v)
+ if(e.target.id==='search'){
+  query=v
+  if(draft.id&&!match(person(draft.id),query)){draft=init();$('#out').value=draft.output;$('#time').value='24';$('#run').value='120';$('#unknown').checked=false;$('#more').textContent='更多执行设置 · 24 小时内启动，最长执行 2 小时';$('#alert').textContent='原对象不在搜索结果中，已清空本次选择。';confirmLine()}
+  refreshChoices()
+ }
+ if(['email','card'].includes(e.target.id))$('#checked').checked=false
+ if(e.target.id==='card'&&!$('#email').value){try{const item=JSON.parse(v);if(typeof item?.email==='string'&&/^DEMO-/.test(item.key))$('#email').value=item.email}catch{}}
+})
+document.addEventListener('change',e=>{
+ const v=e.target.value,id=e.target.id
+ if(id==='file'){draft.file=e.target.checked;if(draft.file)$('#alert').textContent=''}
+ if(id==='out')draft.output=v
+ if(id==='time'||id==='run'){
+  draft[id]=+v;$('#more').textContent='更多执行设置 · '+draft.time+' 小时内启动，最长执行 '+(draft.run<60?'30 分钟':draft.run/60+' 小时')
+ }
+ if(id==='unknown')draft.unknown=e.target.checked
+ if($('#dest'))confirmLine()
+})
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-act]')
+ if(!el||el.disabled)return
+ const action=el.dataset.act,[a,b,c]=action.split('-'),i=+b,p=person(i),row=person(targetId),t=current(),j=t.job
+ if(a==='close')return close()
+ if(a==='reset')return location.reload()
+ if(a==='theme'){root.classList.toggle('dark');return shell()}
+ if(a==='menu')return document.body.classList.toggle(innerWidth<=960?'drawer':'narrow')
+ if(a==='guide')return openBox('审核指南','多协作对象 · R1',note('1　试派两单','在任务一选 Mac mini 的 Codex，任务二选北辰研究的 Qoder。勾选材料后分别发送。')+note('2　绑定新对象','协作对象 → 林悦 → 绑定接单 → 填入示例名片 → 核对 → 保存，模拟对方启用。')+note('3　核对隔离','暂停其中一位或模拟他人回信。查看两项任务的往来与验收。')+'<p>示例地址与名片仅在本页有效。刷新重置。不会发信、读文件或调用模型。</p>',primary('close','开始体验'))
+ if(a==='task'||a==='obj'||a==='receive'){if(b!==undefined)index=i;return go(a)}
+ if(a==='other'){index=1-index;return go('task')}
+ if(a==='compose')return compose()
+ if(a==='direct')return direct()
+ if(a==='pick'){
+  if(p.state!=='ok'||!p.tools.includes(+c))return
+  const changed=draft.id&&draft.id!==p.id
+  if(changed){draft.file=false;draft.output='仅正文';$('#out').value=draft.output;draft.time=24;draft.run=120;$('#time').value='24';$('#run').value='120';$('#more').textContent='更多执行设置 · 24 小时内启动，最长执行 2 小时'}
+  draft.id=p.id;draft.tool=+c
+  $('#alert').textContent=changed?'已更换对象，请重新勾选材料并核对回传范围。':''
+  refreshChoices(action);confirmLine();return
+ }
+ if(a==='send'&&(!j||j.step===7)){
+  const x=person(draft.id)
+  if(!x||x.state!=='ok'||!x.tools.includes(draft.tool)||!draft.file)return
+  if(j)(t.past??=[]).push(j)
+  t.job={...draft,name:x.name,mail:x.mail,local:x.local,step:draft.unknown?8:1,log:[draft.unknown?'提交结果待核，请勿重发':'说明书 v1 和 '+t.file+' 已提交']}
+  return go('task')
+ }
+ if(a==='original')return openBox('本轮委托原件',title(),'<div class="hintbox">'+esc(j.name)+' · '+esc(j.mail)+' · '+T[j.tool]+'</div><p>'+t.desc+'</p><p>材料　'+t.file+'<br>允许回传　'+j.output+'<br>启动有效期　'+j.time+' 小时<br>最长执行　'+j.run+' 分钟</p>'+tPast(),primary('close','关闭'))
+ if(a==='next')return progress(j.step+1,{1:'已领取 · '+j.name,2:'执行中 · 已核对随单材料',3:'已交付 · '+j.output,6:'已确认停妥'}[j.step])
+ if(a==='foreign')return openBox('回信已隔离','演示异常',note('发件身份与本单不符','保留原件供核对。当前进展、附件和验收记录均未改变。','warn'),primary('close','知道了'))
+ if(a==='recheck')return progress(1,'已核对发件原件，未重复提交')
+ if(a==='stop')return openBox('请求停止',esc(j.name),'<p>停止请求可能延迟，收到停妥回执前仍可能执行。已发材料无法追回。</p>',cancel()+B('stopping','请求停止','danger'))
+ if(a==='stopping')return progress(6,'已请求停止，等待对方确认')
+ if(a==='new'){return compose()}
+ if(a==='review')return openBox('交付与验收',esc(j.name)+' · '+T[j.tool]+' · '+esc(j.mail),'<div class="hintbox"><b>第 1 版　'+j.output+'</b><p>'+t.sum+'</p></div><small>合成成果。验收后任务仍由你决定何时完成。</small>',B('close','稍后验收')+primary('accept','验收通过'))
+ if(a==='accept')return progress(5,'已人工验收本次交付')
+ if(a==='filter'){filter=b;return shell()}
+ if(a==='src'){receiver=i;return shell()}
+ if(a==='toggle'){
+  const q=receiver?inbound:person(1).tools
+  if(q.includes(i)){q.splice(q.indexOf(i),1);shell();return toast('已暂停该发单人的新单')}
+  return openBox('启用 '+T[i],receiver?'青禾项目组':'MacBook',note('仅接收本次确认后签发的新任务','请先确认本机账号和额度，超额付费已关闭。此处只模拟开通。'),cancel()+primary('allow-'+i,'确认启用'))
+ }
+ if(a==='allow'){(receiver?inbound:person(1).tools).push(i);close();return shell()}
+ if(a==='detail')return detail(p)
+ if(a==='hold'){row.state=row.state==='ok'?'hold':'ok';close();return shell()}
+ if(a==='changed'){row.state='changed';close();shell();return toast('名片已变化，暂停新单并保留原委托')}
+ if(a==='saveName'){
+  const n=$('#rename').value.trim();if(!n)return $('#err').textContent='请输入显示名称。'
+  row.name=n;close();return shell()
+ }
+ if(a==='remove'&&!busy(row))return openBox('解除绑定',esc(row.name)+' · '+esc(row.mail),'<p>将停止向该对象派新单，其他对象和历史原件不变。'+(row.contact?'仍可通过普通邮件协作。':'')+'</p>',cancel()+B('confirmRemove','解除绑定','danger'))
+ if(a==='confirmRemove'&&!busy(row)){row.state=row.contact?'mail':'removed';row.tools=[];row.key=undefined;close();return shell()}
+ if(a==='add'||a==='bind')return openAdd(p)
+ if(a==='mycard'){
+  const val='{"email":"book@example.org","key":"DEMO-BOOK"}'
+  if($('#card')){
+   let m=$('#own')
+   if(!m){m=document.createElement('p');m.id='own';m.className='cardtext';el.parentElement.after(m)}
+   m.textContent=val;return
+  }
+  return openBox('我的公开名片','示例名片 · 请通过可信渠道交换','<code class="cardtext">'+esc(val)+'</code><p>对方核对邮箱和完整名片后，在接单端允许你派单。</p>',primary('close','关闭'))
+ }
+ if(a==='fill'){
+  if(!$('#newName').value)$('#newName').value='南川分析'
+  if(!$('#email').value)$('#email').value='team'+people.length+'@nanchuan.example'
+  $('#card').value=JSON.stringify({email:$('#email').value.trim().toLowerCase(),key:'DEMO-X'+(targetId||people.length+1)+(row?.state==='changed'?'R':'')})
+  $('#checked').checked=false;return
+ }
+ if(a==='save')return save()
+ if(a==='ack'){p.state='ok';p.tools=[0];shell();toast('已收到对方的签名状态 · 可选 Codex')}
+})
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('drawer')})
+shell();compose()
+</script></body></html>

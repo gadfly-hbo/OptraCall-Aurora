@@ -33,3 +33,16 @@
 .da-tally{display:grid;grid-template-columns:68px minmax(0,1fr);gap:6px 10px;padding:12px 15px;font-size:12px;border-radius:9px;background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
 .da-tally strong{color:var(--accent)}.da-block{flex:1;color:var(--muted);margin-right:auto}
 @media(max-width:650px){.da-compute{display:grid;grid-template-columns:minmax(0,1fr)}.da-modes{grid-template-columns:repeat(2,minmax(0,1fr))}.da-modes button{padding:7px;gap:6px}.da-modes small{font-size:11px}.da-panel{padding:10px}.dialog-footer:has(.da-block){flex-wrap:wrap}.da-block{flex-basis:100%}.da-tally{grid-template-columns:56px minmax(0,1fr)}}
+.mm-filter{display:grid;grid-template-columns:minmax(0,1fr) 115px;gap:10px}
+.mm-list{border:1px solid var(--line);border-radius:10px;max-height:236px;overflow:auto;flex:none}
+.mm-list:empty{display:none}
+.mm-list .am-row,.mm-trust{padding:10px 14px}
+.mm-list .am-row+.am-row{border-top:1px solid var(--line)}
+.mm-list [data-selected=true]{background:var(--accent-soft)}
+.mm-list .am-name,.mm-trust .am-name{min-width:0;flex:1 1 190px;overflow-wrap:anywhere}
+.mm-list .am-name p,.mm-trust .am-name p{margin:0;color:var(--muted);font-size:12px}
+.mm-trust details{font-size:12px;margin-top:8px}
+.mm-trust .dv-actions{margin-top:8px}
+.mm-settings .am-addressbook>div+div{border-top:1px solid var(--line)}
+.mm-footer small{flex:1 1 230px;min-width:0;overflow-wrap:anywhere;line-height:1.5}
+@media(max-width:650px){.mm-list{max-height:none;overflow:visible}.mm-list .am-row{display:block}.mm-list .dv-actions{margin-top:6px;gap:6px}.mm-footer small{flex-basis:100%}.mm-footer{flex-wrap:wrap}}

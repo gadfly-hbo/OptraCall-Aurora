@@ -447,6 +447,7 @@ test('M01 检查失败保留原邮箱，重新绑定、解除和恢复同步更�
  await button('重新检查连接').click();
  await mail.getByText('本机身份已核对',{exact:true}).waitFor();
  assert.match(await mail.innerText(),/回信收取/);
+ page.once('dialog',async d=>{assert.match(d.message(),/全部自主接单关系/);await d.accept();});
  await button('解除绑定').click();
  await mail.getByText('未连接',{exact:true}).waitFor();
  await device.getByText('未配对',{exact:true}).waitFor();
