@@ -1,3 +1,4 @@
+import {NativeSettings} from './mail-native.tsx';
 import {useEffect,useRef,useState} from 'react';
 import type {MailCommand,MailContact,MailDraft,MailEntry,MailFile,MailPreview,MailView} from '../shared/agent-mail.ts';
 import {createCollaborationClient} from './collaboration-api.ts';
@@ -111,11 +112,12 @@ export function ContactDialog({mail,initial=emptyContact,select,onClose}:{mail:A
   </div><footer className="dialog-footer"><button className="btn secondary" type="button" disabled={mail.busy} onClick={onClose}>取消</button><button className="btn primary" disabled={mail.busy||invalidPaste||!value.name.trim()||!value.email.trim()}>{select?'保存并选用':'保存对象'}</button></footer></form>
  </Dialog>;
 }
-export function MailSettings({mail}:{mail:AgentMail}){
+export function MailSettings({mail,w}:{mail:AgentMail;w:string}){
  const {view,busy,run}=mail,[edit,setEdit]=useState<MailContact>(),[checked,mark]=useState<string|null>();
  const failed=checked===null;
  const state=failed?'检查失败 · 待恢复':!view?'待核对':!view.from?'未连接':checked===view.from?'本机身份已核对':'已绑定 · 待检查';
  async function connection(action:'check'|'disconnect'){
+  if(action==='disconnect'&&view?.from&&!confirm('断开本机邮箱并解除全部自主接单关系和设备配对？历史记录保留。'))return;
   mark(undefined);
   const result=await run({action});
   if(action==='check')mark(result&&'threads' in result?result.from:null);
@@ -133,12 +135,12 @@ export function MailSettings({mail}:{mail:AgentMail}){
     {view?.from&&<button className="text-link small" disabled={busy} onClick={()=>void connection('disconnect')}>解除绑定</button>}
    </div>
   </div>
-  <p>检查本机身份和收发授权，不发信或开启同步。回信收取请在原任务核对最近成功同步时间。{view?.from&&'解除绑定会停止同步并解除设备配对，历史记录保留。'}</p>
+  <p>检查本机身份和收发授权，不发信或开启同步。回信收取请在原任务核对最近成功同步时间。{view?.from&&'解除绑定会停止同步、解除全部自主接单关系与设备配对，历史记录保留。'}</p>
   {!edit&&mail.error&&<p role="alert" className="callout warning">{mail.error} <button className="text-link" onClick={()=>void run()}>重新读取</button></p>}
-  <div className="am-row"><h3>邮箱协作对象</h3><button className="btn primary small" disabled={busy||!view} onClick={()=>open(emptyContact)}>添加协作对象</button></div>
-  <p>同名时请核对邮箱。默认对象只预填新稿，不会自动外发。</p>
-  {!view&&!mail.error?<p role="status">正在读取本机联系人…</p>:view?.contacts.length===0?<p>尚未添加协作对象，也可在外发时添加。</p>:null}
-  {!!view?.contacts.length&&<div className="am-addressbook">{view.contacts.map(c=><div key={c.key} className="am-row">
+  {!view&&<div className="am-row"><h3>邮箱协作对象</h3><span role="status">{mail.error?'通讯录暂不可读':'正在读取本机联系人…'}</span></div>}
+  {view&&<NativeSettings key={view?.from??''} w={w} contacts={view?.contacts??[]}
+   add={<button className="btn primary small" disabled={busy||!view} onClick={()=>open(emptyContact)}>添加协作对象</button>}
+   ordinary={c=><div key={c.key} className="am-row">
    <span className="am-avatar" aria-hidden="true">{c.type==='person'?Array.from(c.name)[0]:<Icon name="sparkle"/>}</span>
    <div className="am-name"><strong>{c.name}</strong>{!c.enabled?<span className="badge subtle">已停用</span>:c.preferred?<span className="badge subtle">默认对象</span>:null}<p>{c.email}</p><small>{kind(c)} · 邮件直发{c.github&&' / GitHub @'+c.github}</small></div>
    <div className="collaboration-actions">
@@ -146,7 +148,7 @@ export function MailSettings({mail}:{mail:AgentMail}){
     <button className="btn secondary small" disabled={busy} onClick={()=>open(c)}>编辑</button>
     <button className="text-link small" disabled={busy} onClick={()=>save({...c,enabled:!c.enabled,preferred:false})}>{c.enabled?'停用':'恢复'}</button>
    </div>
-  </div>)}</div>}
+  </div>}/>}
   {edit&&<ContactDialog mail={mail} initial={edit} onClose={()=>{mail.clearError();setEdit(undefined);}}/>}
  </div>;
 }

@@ -258,6 +258,10 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
     if(req.method!=='POST')throw new RequestError(405,'METHOD_NOT_ALLOWED');
     const raw=await body(req,1000000);
     requireMail(raw.workspaceId===w&&uuid(raw.operationId));
+    if(raw.action==='bind'&&raw.contact!==undefined){
+     const c=records.contacts().find(c=>c.key===raw.contact&&c.rev===raw.rev);
+     requireMail(c&&typeof raw.code==='string'&&same(c.email,JSON.parse(raw.code).email),'联系人已改变，请重新核对原地址。');
+    }
     const result=raw.action==='view'?await native.command(raw):await exclusive(()=>native.command(raw));
     listen();json(res,200,result);return true;
    }
