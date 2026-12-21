@@ -41,8 +41,15 @@ svg{flex:none;width:17px;height:17px;vertical-align:middle}
 #panel{position:relative;container-type:inline-size;flex:1;overflow:hidden}
 
 header{min-height:56px;flex:none;padding:8px 16px;border-bottom:1px solid var(--line)}
-.brand{font-size:16px;letter-spacing:-.4px;font-weight:680}
-.logo{height:24px;width:24px;color:#2666ed}
+.product-brand{--accent:#2563eb;--accent-soft:#e5edff;display:flex;align-items:center;gap:10px;flex:none;white-space:nowrap;line-height:1.4}
+.product-brand .brand-mark{position:relative;width:26px;height:29px;flex:none}
+.product-brand .brand-mark>span,.product-brand .brand-mark>i{position:absolute;border:2px solid var(--accent);border-radius:50%}
+.product-brand .brand-mark>span{inset:0 1px 2px 0}
+.product-brand .brand-mark>i{right:0;bottom:0;width:12px;height:12px;background:var(--paper)}
+.product-brand strong{display:block;font-size:18px;font-weight:700;letter-spacing:-.6px}
+.product-brand em{font-style:normal;display:inline-block;border:1px solid #bdd0ff;color:var(--accent);font-size:10px;letter-spacing:.6px;padding:1px 5px;border-radius:4px;vertical-align:middle;background:var(--accent-soft)}
+.product-brand small{display:block;font-size:11px;letter-spacing:.4px;color:var(--dim);margin-top:3px}
+body.dark .product-brand{--accent:#80aaff;--accent-soft:#263e66}
 .tiny{padding:6px}
 .outline{border-color:var(--line);background:var(--paper)}
 .primary{background:#245fe3;color:white;padding:10px 15px;font-weight:600}
@@ -148,7 +155,7 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0c1
 #heading button{flex-shrink:0}
 #detail [hidden]{display:none}
 </style></head><body><section id="panel">
-<header><svg aria-hidden="true" class="logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19 10 4Q12 0 14 4l7 15M7 14h10M3 19h8"/></svg><b class="brand">Aurora</b>
+<header><div class="product-brand"><span class="brand-mark" aria-hidden="true"><span></span><i></i></span><div><strong>OptraCall <em>Aurora</em></strong><small>持续做出更好的决策</small></div></div>
 <nav class="tabs"><button><svg aria-hidden="true" class="mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3z M3 6l9 7 9-7"/></svg>任务信箱</button><button><svg aria-hidden="true" class="folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h7l2 2h11v13H2z"/></svg>Case 总览</button><button><svg aria-hidden="true" class="book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>知识资产</button></nav>
 <span class="gap"></span><button class="tiny" id="search" aria-label="搜索"><svg aria-hidden="true" class="search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6"/></svg></button><button class="tiny" id="more" aria-label="更多"><svg aria-hidden="true" class="more" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h1m6 0h1m6 0h1"/></svg></button></header>
 <div class="receipt" id="association"></div><div id="message" role="status">正在连接…</div>

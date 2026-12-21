@@ -87,12 +87,18 @@ test('WB03 · manual panel, two views, no model, exact versions, files and recov
  assert.equal(await second.edit.inputValue(),'保留本次手写');
  assert.equal(await second.edit.evaluate(el=>el.selectionStart),3);
  await second.edit.fill('另一个窗口的手写');
- for(const width of [390,767,768,819,960,961,1100]){
+ for(const width of [390,609,610,767,768,819,960,961,1100]){
   await p.setViewportSize({width,height:800});
   await edit.waitFor();
   assert.equal(await f.locator('.column').isVisible(),width>=768);
   assert.equal(await f.locator('.directory').isVisible(),width>960);
   assert.equal(await f.locator('body').evaluate(el=>el.scrollWidth<=el.clientWidth),true);
+  assert.equal(await f.locator('#panel>header').evaluate(h=>{
+   const brand=h.querySelector('.product-brand'),tabs=h.querySelector('nav');
+   if(!brand||!brand.querySelector('.brand-mark')||h.scrollWidth>h.clientWidth||tabs.scrollWidth>tabs.clientWidth)return false;
+   const box=brand.getBoundingClientRect(),nav=tabs.getBoundingClientRect();
+   return box.width>0&&box.height>0&&(h.clientWidth<610?nav.top>=box.bottom:nav.left>=box.right);
+  }),true,'完整品牌与导航 · '+width);
   if(shots)await p.screenshot({path:join(shots,width+'.png')});
   if(width===390){await click('← 返回列表');await f.locator('.item.active').click()}
  }
@@ -145,6 +151,7 @@ test('WB03 · manual panel, two views, no model, exact versions, files and recov
  const reopened=await panel();
  await reopened.f.getByText('只统计进店').waitFor();
  await reopened.f.locator('body.dark').waitFor();
+ if(shots)await reopened.p.screenshot({path:join(shots,'dark.png')});
  await reopened.click('核对并确认');await reopened.click('确认正式版');
  await reopened.f.getByText('版本与记录').click();
  await reopened.f.getByText('客流口径 · V1').waitFor();
