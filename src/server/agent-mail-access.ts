@@ -21,6 +21,16 @@ type Tool='codex'|'qoder';
 type Pair=Link&{role:'book'|'mini';from:string;to:string;since:number};
 type RecordState={updates?:ProjectUpdate[];projects?:ProjectReceipt[];counts?:number[][];epoch?:string;scope:string;pair:DeviceKey;other?:string;catalog:Catalog;sources:Source[];
  releases?:FileRelease[];reports?:Exportable[];pending:Extra[];handled:string[];history:string[];message:string;requested:boolean};
+// A switch of transport must never reset a disclosure budget.
+export function recordDisclosure(root:string,prior:number[][],counts:number[]){
+ const store=deviceFile<number[][]>(root,'disclosures');
+ const rows=store.get()??[];
+ for(const row of [...prior,counts]){
+  if(rows.some(r=>JSON.stringify(r)===JSON.stringify(row)))continue;
+  checkDifferences(rows,row);ensure(rows.length<100);rows.push(row);
+ }
+ store.set(rows);
+}
 const day=86400000;
 export function validateAccess(c:Catalog,choice:Access,tool:Tool){
  ensure(choice&&Object.keys(choice).sort().join(',')===(choice.compute?'compute,':'')+'confirmed,'+(choice.development?'development,':'')+'mode,query,resources,serial,share'&&
@@ -31,6 +41,18 @@ export function validateAccess(c:Catalog,choice:Access,tool:Tool){
  const issue=conflict(c,choice,tool);requireMail(!issue,issue);
  const selected=available(c,choice);
  ensure(selected.filter(r=>r.kind==='output').length<=1);
+}
+export async function registerAccessSource(root:string,x:Record<string,unknown>):Promise<Source>{
+ return x.kind==='project'?await (async()=>{
+  const input=x.project as Registration;
+  const project=await projectGit(input.repo).register(input);
+  const label=await registerSource('mdn',x.label as string,'');
+  return {...label,kind:'project' as const,project};
+ })():x.kind==='guest'?await (async()=>{
+  const location=join(root,'agent-mail-guest');
+  const {label,id,revision}=await registerSource('mdn',x.label as string,'');
+  return {label,id,revision,kind:'guest',enabled:true,files:[],identity:verifyGuest(location,null),location};
+ })():await registerSource(x.kind as ResourceType,x.label as string,x.url as string);
 }
 export function accessService(root:string,transport:MailTransport,active:()=>Pair|undefined,enabled:()=>Tool[],epoch=()=>enabled().join('/')){
  const storage=deviceFile<RecordState>(root,'access');
@@ -99,16 +121,7 @@ export function accessService(root:string,transport:MailTransport,active:()=>Pai
    ensure(!book);
    if(x.action==='addSource'){
     requireMail(r.sources.length<24&&!r.sources.some(q=>q.label===x.label),'别名重复或资源已达 24 项。');
-    const item:Source=x.kind==='project'?await (async()=>{
-     const input=x.project as Registration;
-     const project=await projectGit(input.repo).register(input);
-     const label=await registerSource('mdn',x.label as string,'');
-     return {...label,kind:'project' as const,project};
-    })():x.kind==='guest'?await (async()=>{
-     const location=join(root,'agent-mail-guest');
-     const {label,id,revision}=await registerSource('mdn',x.label as string,'');
-     return {label,id,revision,kind:'guest',enabled:true,files:[],identity:verifyGuest(location,null),location};
-    })():await registerSource(x.kind as ResourceType,x.label as string,x.url as string);
+    const item=await registerAccessSource(root,x);
     guard();r.sources.push(item);
    }else{
     const item=r.sources.find(q=>q.id===x.selection);ensure(item);
@@ -187,6 +200,7 @@ export function accessService(root:string,transport:MailTransport,active:()=>Pai
    check();ensure(choice.compute?.visibility==='aggregate');
    const history=r.counts??=[];
    checkDifferences(history,counts);
+   recordDisclosure(root,history,counts);
    if(!history.some(old=>old.every((n,i)=>n===counts[i]))){
     ensure(history.length<100);
     history.push(counts);
@@ -251,5 +265,6 @@ export function accessService(root:string,transport:MailTransport,active:()=>Pai
   if(old&&(item.at<=old.at||item.proof!==old.proof))return;
   record.updates=[item,...list.filter(x=>x.id!==id)].slice(0,100);save();
  }
- return {projectUpdate,pollProject,projects,view,command,issue,resolve,requests,report,retained,release};
+ return {registered:()=>active()?.role==='mini'?local().record.sources:[],
+  previousCounts:()=>state?.counts??[],projectUpdate,pollProject,projects,view,command,issue,resolve,requests,report,retained,release};
 }

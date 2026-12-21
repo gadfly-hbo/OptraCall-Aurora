@@ -89,3 +89,41 @@ test('D21/22/24 private pairing only and emergency revoke can be cancelled',asyn
  await p.getByText(/还没有配对设备/).waitFor();
  assert.deepEqual(actions.at(-1),{action:'revoke',peer:'test',confirmed:true});
 });
+
+test('DA03 / DA04 channel isolation, changing the tool or the scope clears consent',async t=>{
+ const dir=mkdtempSync(join(realpathSync(tmpdir()),'aurora-device-access-'));
+ const h=await startLocalHost({dataDir:dir,port:0,cloudEnvironment:{},modelEnvironment:{}});
+ const browser=await chromium.launch({executablePath:process.env.AURORA_BROWSER_EXECUTABLE});
+ t.after(async()=>{await browser.close();await h.close();rmSync(dir,{recursive:true,force:true});});
+ const task=h.management.createTask({workspaceId:h.workspace.id,operationId:randomUUID(),name:'查阅规范',initialBrief:{body:'核对并交付来源。',references:[],providedBy:''}});
+ const p=await browser.newPage({viewport:{width:390,height:844}});p.setDefaultTimeout(4500);
+ const button=name=>p.getByRole('button',{name,exact:true}).first();
+ const agents=['codex','qoder'],catalog={at:Date.now(),serial:1,tools:agents,resources:[{id:randomUUID(),kind:'mdn',revision:randomUUID(),enabled:true,label:'MDN'}]};
+ const sent=[];
+ await p.route('**/api/my-devices',async route=>{
+  const x=route.request().postDataJSON();if(x.action==='send')sent.push(x);
+  await route.fulfill({json:{jobs:[],peers:[{key:'test',name:'书房',receiver:false,agents,online:true,paused:false,catalog}],issue:''}});
+ });
+ await p.goto(h.origin+'/tasks/'+task.id+'?tab=dispatch');
+ await button('外发任务').click();await button('我的设备').click();
+ const target=p.locator('dialog .dv select').first();
+ await target.selectOption({index:1});
+ await p.getByRole('button',{name:/联网调研/}).click();
+ assert.ok(await button('发送并执行').isDisabled());
+ await p.getByLabel('公开查询词').fill('Array');
+ await p.getByLabel(/允许回传报告/).check();
+ await p.getByLabel('公开查询词').fill('Map');
+ assert.ok(!await p.getByLabel(/允许回传报告/).isChecked());
+ await p.getByLabel(/允许回传报告/).check();
+ await target.selectOption({index:2});
+ assert.equal(await p.getByLabel(/允许回传报告/).count(),0);
+ await p.getByRole('button',{name:/联网调研/}).click();
+ await p.getByLabel('公开查询词').fill('Array');
+ assert.ok(await button('发送并执行').isEnabled());
+ assert.equal(await p.locator('dialog').evaluate(el=>el.scrollWidth>el.clientWidth+1),false);
+ await button('发送并执行').click();await p.waitForTimeout(150);
+ assert.equal(sent.length,1);
+ assert.equal(sent[0].order.tool,'qoder');
+ assert.equal(sent[0].order.access.share,false);
+ assert.deepEqual(sent[0].order.access.resources,[catalog.resources[0].id]);
+});

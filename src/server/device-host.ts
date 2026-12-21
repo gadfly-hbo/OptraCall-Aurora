@@ -17,14 +17,18 @@ import {availableAgents,execute,permissions,type Permission} from './device-exec
 import {digest,ensure} from './market-protocol.ts';
 import {sameRound,packet,part,receive,uuid,width,type Packet} from './device-transfer.ts';
 
-type Peer={confirmation?:string;disabled?:boolean;blocked?:Agent[];key:string;name:string;pin:string;to?:Endpoint;rights?:Permission;agents:Agent[];paused:boolean;last:number;issue:string};
+import {directory,reconcile,type Directory,type DirectoryPeer} from './device-directory.ts';
+import {authorize,catalogFor,type Permit} from './device-access.ts';
+import {downloadResult,decisionKey,activity,newActivity,delegation,verifyReleased,type DeviceJob as Job} from './device-delegation.ts';
+import {projectDetail} from './agent-mail-engineering.ts';
+import {artifactBytes,readReport} from './agent-mail-resources.ts';
+import type {Access} from '../shared/agent-mail-access.ts';
+type Peer=DirectoryPeer&{confirmation?:string;disabled?:boolean;blocked?:Agent[];key:string;name:string;pin:string;to?:Endpoint;rights?:Permission;agents:Agent[];paused:boolean;last:number;issue:string};
 type Invite={v:1;to:Endpoint;token:string;expires:number};
 type Pending={renew?:boolean;attempts?:number;invite:Invite;key:string;pin:string;confirmed:boolean;name:string;receiver:boolean;rights?:Permission};
-type State={id:Identity;port:number;peers:Peer[];pending?:Pending};
-type Status='waiting'|'partial'|'queued'|'running'|'stopped'|'finished'|'unknown';
-type Job={key:string;peer:string;name:string;task:string;status:Status;sum:string;raw:string;updated:number;detail:string;
- tool?:Agent;received?:boolean;attempted?:boolean;stop?:boolean;result?:string;ops?:string[];imported?:boolean;acked?:boolean;started?:boolean};
-const states={waiting:'离线待发',partial:'接收中',queued:'排队中',running:'执行中',stopped:'本轮已停',finished:'成果待取',unknown:'启动或退出待核'};
+type State=Directory&{id:Identity;port:number;peers:Peer[];pending?:Pending};
+type Status=Job['status'];
+const states={held:'待接单端核对',waiting:'离线待发',partial:'接收中',queued:'排队中',running:'执行中',stopped:'本轮已停',finished:'成果待取',unknown:'启动或退出待核'};
 const agents=(x:Permission)=>Object.keys(x.accounts) as Agent[];
 const phrase=(p:Pending,client:string)=>digest([p.key,p.invite.token,client,pin(p.invite.to.cert)].join('/'));
 const show=(s:string)=>s.slice(0,4)+' · '+s.slice(4,8)+' · '+s.slice(8,12);
@@ -48,6 +52,37 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
  let work:Promise<void>|undefined,runner:Promise<void>|undefined,current:{key:string;stop:AbortController}|undefined;
  const peer=(key:unknown)=>s?.peers.find(p=>p.key===key);
  const all=()=>Array.from(jobs.values());
+ const resources=()=>directory(root,s!,()=>s!.peers.filter(p=>!!p.rights),mail.registered,(a,id)=>{
+  for(const j of all())if(!j.task&&j.peer===a.key&&live(j)&&
+    (j.activity?.choice.resources.includes(id)||j.acceptedExtras?.[id]||j.activity?.pending?.resource===id))stop(j);
+ },save);
+ function jobScope(j:Job,a:Peer){
+  const data=parsed(j);
+  ensure(!j.task&&a.rights&&a.key===j.peer&&data.permit&&j.activity);
+  return delegation(root,j,a,data,resources().items,()=>put(j),()=>{
+   ensure(!closed&&peer(a.key)===a&&a.agents.includes(data.tool)&&!j.stop);
+  },mail.previousCounts);
+ }
+ function approved(j:Job,request:unknown,allow:unknown,kind:unknown){
+  ensure(!j.task&&!j.stop&&!j.acked&&typeof allow==='boolean');
+  const item=kind==='extra'?j.activity?.pending:j.activity?.offer;
+  ensure(item&&item.request===request&&item.until>Date.now()&&(item.allow===undefined||item.allow===allow));
+  item.allow=allow;put(j);
+ }
+ async function issuePermit(a:Peer,o:Order){
+  if(!o.access)return;
+  if(!a.catalog||!a.agents.includes(o.tool)||Date.now()-a.last>=45000)throw Error('请连接接单端并核对最新目录。');
+  const job=randomUUID();
+  const reply=await rpc(a,{action:'permit',job,tool:o.tool,choice:o.access});
+  const g=reply.permit as Permit;
+  ensure(g&&g.job===job&&g.peer===a.key&&g.tool===o.tool&&JSON.stringify(g.choice)===JSON.stringify(o.access));
+  return g;
+ }
+ function bookActivity(a:Peer,p:Packet){
+  if(!p.permit)return {};
+  const choice=p.permit.choice;
+  return {activity:{choice,history:[],labels:choice.resources.map(id=>a.catalog!.resources.find(x=>x.id===id)!.label)}};
+ }
  // After a restart, an earlier mount of this same generation may still
  // own work. Observe occupancy only, without loading or resuming its jobs.
  const pendingAtSwitch=(task?:string)=>root!==scope&&pendingDeviceJob(scope,scope,w,task);
@@ -135,7 +170,15 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
   ensure(a?.rights&&a.pin===key);
   if(m.action==='confirm')ensure(typeof m.phrase==='string'&&a.confirmation===digest(m.phrase));
   a.last=Date.now();refresh(a);
-  if(m.action==='ping'||m.action==='confirm')return {agents:a.agents,paused:a.paused,issue:a.issue};
+  if(m.action==='ping'||m.action==='confirm')return {...(m.directory===1?resources().update(a,m.serial):{}),agents:a.agents,paused:a.paused,issue:a.issue};
+  if(m.action==='project'){
+   const project=catalogFor(a,resources().items(),String(m.selection)).resources.find(r=>r.id===m.selection)?.project;
+   ensure(project);return {project};
+  }
+  if(m.action==='permit'){
+   ensure(!a.paused&&typeof m.job==='string'&&!jobs.has(m.job));
+   const permit=authorize(a,resources().items(),m.choice as Access,m.tool as Agent,m.job);save();return {permit};
+  }
   const k=m.job;
   ensure(uuid(k as string)&&typeof k==='string'&&typeof m.sum==='string'&&/^[a-f0-9]{64}$/.test(m.sum));
   let j=jobs.get(k);
@@ -143,7 +186,7 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
   if(m.action==='stop'&&!j){
    j={key:k,peer:a.key,name:a.name,task:'',status:'stopped',sum:m.sum,raw:'',detail:'发送已取消',updated:Date.now()};put(j);
   }
-  if(m.action==='chunk'&&(!j||j.status==='partial')){
+  if((m.action==='chunk'||m.action==='grantChunk')&&(!j||j.status==='partial')){
    if(j?.tool)ensure(j.tool===m.tool);
    if(a.paused)return {blocked:'接单已暂停，恢复后再试。'};
    if(!a.agents.includes(m.tool as Agent))return {blocked:'原工具不可用，请在接单端核对登录和额度。'};
@@ -152,26 +195,53 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
    const chunk=m.chunk as ReturnType<typeof part>;
    ensure(chunk.sum===m.sum&&(j||all().filter(j=>live(j)&&!j.task).length<64));
    const {raw,done}=receive(j?.raw??'',chunk);
+   let details={};
    if(done){
     const data=packet(JSON.parse(raw),Date.now());
-    ensure(data.job===k&&data.tool===m.tool&&a.agents.includes(data.tool)&&!all().some(x=>x.key!==k&&x.received&&!x.task&&x.peer===a.key&&
+    ensure((m.action==='grantChunk')===!!data.permit);
+    if(data.permit){
+     try{
+      ensure(data.permit.until>Date.now());
+      details={activity:newActivity(a,resources().items(),data)};
+     }catch{
+      const stopped:Job={key:k,peer:a.key,name:a.name,task:'',tool:data.tool,status:'stopped',sum:m.sum,raw,detail:'授权已失效，请核对后重新发单。',updated:Date.now()};
+      put(stopped);return {job:k,sum:m.sum,status:stopped.status,detail:stopped.detail,updated:stopped.updated};
+     }
+    }
+    ensure(data.job===k&&data.tool===m.tool&&a.agents.includes(data.tool)&&!all().some(x=>x.key!==k&&x.received&&!x.task&&(x.peer===undefined||x.peer===a.key)&&
       sameRound(parsed(x),data,x.status)));
    }
-   j={key:k,peer:a.key,name:a.name,task:'',tool:m.tool as Agent,status:done?'queued':'partial',sum:m.sum,raw,received:done,detail:'',updated:Date.now()};
+   j={key:k,peer:a.key,name:a.name,task:'',tool:m.tool as Agent,status:done?'queued':'partial',sum:m.sum,raw,received:done,...details,detail:'',updated:Date.now()};
    put(j);if(done)setImmediate(dispatch);
   }
   if(!j)return {missing:true};
   if(j.status==='running'&&existsSync(join(root,'agent-mail-runner',digest(parsed(j).authorizationId),'started.json')))j.started=true;
+  if(m.action==='decide')approved(j,m.request,m.allow,m.kind);
   if(m.action==='stop')stop(j);
-  if(m.action==='ack'&&['stopped','finished'].includes(j.status)){j.acked=true;put(j);}
-  return {job:k,sum:j.sum,received:j.received,status:j.status,started:j.started,detail:j.detail,updated:j.updated,
-   next:Math.ceil(j.raw.length/width),result:j.result,hash:j.result&&digest(j.result),acked:j.acked};
+  if(m.action==='stageAck'&&j.status==='finished'&&j.activity?.offer&&j.activity.offer.request===m.request&&!j.activity.offer.final){
+   delete j.activity.offer;delete j.result;j.status='held';put(j);
+  }
+  if(m.action==='ack'&&['stopped','finished'].includes(j.status)&&!(j.activity?.offer&&!j.activity.offer.final&&j.status==='finished')){j.acked=true;put(j);}
+  if(!j.acked&&j.result&&j.activity?.offer&&j.activity.offer.until<=Date.now()){
+   delete j.result;j.status='held';j.detail='单件放行已过期，请重新核对。';put(j);
+  }
+  if(j.activity&&j.result&&!j.acked){
+   try{jobScope(j,a).check();}catch{stop(j);}
+  }
+  if(m.action==='resultPart'){
+   ensure(!j.acked&&j.activity&&j.result&&m.hash===digest(j.result));
+   const i=Number(m.index);ensure(Number.isInteger(i)&&i>=0&&i*width<j.result.length);
+   return {chunk:part(j.result,i)};
+  }
+  return {...(j.activity?{activity:activity(j.activity)}:{}),job:k,sum:j.sum,received:j.received,status:j.status,started:j.started,detail:j.detail,updated:j.updated,
+   next:Math.ceil(j.raw.length/width),result:j.activity?undefined:j.result,hash:j.result&&digest(j.result),acked:j.acked};
  }
  function stop(j:Job){
-  if(j.acked||['finished','stopped','unknown'].includes(j.status))return;
+  if(j.acked||['stopped','unknown'].includes(j.status)||j.status==='finished'&&!j.activity)return;
+  if(j.activity&&j.status==='finished')delete j.result;
   j.stop=true;
   if(j.task&&!j.attempted){j.status='stopped';j.detail='已取消，未发出';}
-  if(!j.task&&j.status!=='running'){j.status='stopped';j.detail='已停妥，未启动';}
+  if(!j.task&&j.status!=='running'){j.status='stopped';j.detail=j.started?'已停妥，未授权后续操作':'已停妥，未启动';}
   put(j);if(current?.key===j.key)current.stop.abort();
  }
  function next(){
@@ -193,7 +263,7 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
     if(Date.now()>=data.expiresAt){j.status='stopped';j.detail='启动有效期已过';return;}
     refresh(a);ensure(a.agents.includes(data.tool));
     j.status='running';j.updated=Date.now();put(j);
-    const result=await execute(root,data,a.rights!,()=>peer(j.peer)===a&&!j.stop&&a.agents.includes(data.tool),control.signal);
+    const result=await execute(root,data,a.rights!,()=>peer(j.peer)===a&&!j.stop&&a.agents.includes(data.tool),control.signal,data.permit?jobScope(j,a):undefined);
     if(result.quota){(a.blocked??=[]).push(data.tool);refresh(a);save();}
     Object.assign(j,result);
    }catch(e){
@@ -240,6 +310,9 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
   if(!j.attempted&&(Date.now()>=data.expiresAt||j.stop)){
    await finishLocal(j);return;
   }
+  if(j.imported){
+   const ack=await ask('ack');ensure(ack.job===j.key&&ack.sum===j.sum&&ack.acked);j.acked=true;put(j);return;
+  }
   let x=await ask('query');
   if(j.stop)x=await ask('stop');
   if(x.missing||x.status==='partial'){
@@ -257,13 +330,19 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
      if(paused)return;
      verify();ensure(peer(a.key)===a&&!a.paused&&!a.disabled);
      j.attempted=true;put(j);
-     x=await ask('chunk',{chunk:part(j.raw,i)});
+     x=await ask(data.permit?'grantChunk':'chunk',{chunk:part(j.raw,i)});
      if(x.status!=='partial')break;
     }
    }
   }
   ensure(x.job===j.key&&x.sum===j.sum&&typeof x.status==='string'&&Object.hasOwn(states,x.status));
   j.status=x.status as Status;j.updated=Number(x.updated);j.detail=String(x.detail??'');
+  if(data.permit&&x.activity){
+   const state=x.activity as NonNullable<Job['activity']>;
+   ensure(JSON.stringify(state.choice)===JSON.stringify(data.permit.choice));
+   j.activity=activity(state);
+  }
+  if(j.status!=='finished')delete j.download;
   if(x.received){
    j.received=true;put(j);
    await tasks.fact(j.task,data,'sent','已收齐，材料完整性核对通过');
@@ -271,10 +350,27 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
    if(x.started||x.status==='finished')await tasks.fact(j.task,data,'started','工具已启动');
   }
   if(j.status==='finished'&&!j.imported){
+   if(data.permit){
+    const hash=x.hash;
+    x.result=await downloadResult(j,hash,async index=>(await ask('resultPart',{index,hash})).chunk as ReturnType<typeof part>,()=>put(j),()=>paused);
+    if(!x.result)return;
+   }
    ensure(j.received&&typeof x.result==='string'&&digest(x.result)===x.hash);
+   if(data.permit&&!data.permit.choice.share){
+    ensure(data.permit.choice.compute);
+    const offer=j.activity?.offer;
+    ensure(offer&&offer.allow);
+    await verifyReleased(j,x.result);
+    if(!offer.final){
+     const ops=(j.stageOps??={})[offer.request]??=Array.from({length:22},()=>randomUUID());
+     put(j);await tasks.deliver(j.task,data,x.result,ops);
+     delete j.download;
+     await ask('stageAck',{request:offer.request});j.status='held';put(j);return;
+    }
+   }
    j.ops??=Array.from({length:22},()=>randomUUID());put(j);
    await tasks.deliver(j.task,data,x.result,j.ops);
-   j.imported=true;put(j);
+   delete j.download;j.imported=true;put(j);
   }
   if(j.status==='stopped')await tasks.fact(j.task,data,'stopped',j.detail||'已确认停止');
   if((j.status==='stopped'||j.imported)&&!j.acked)j.acked=!!(await ask('ack')).acked;
@@ -305,8 +401,9 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
    if(paused&&!pendingJobs.some(j=>j.attempted||j.stop))continue;
    try{
     if(pendingJobs.length||Date.now()-a.last>30000){
-     const x=await rpc(a,{action:'ping'});
-     a.paused=!!x.paused;a.agents=x.agents as Agent[];a.issue=String(x.issue??'');save();
+     const x=await rpc(a,{action:'ping',directory:1,serial:a.catalog?.serial});
+     a.paused=!!x.paused;a.agents=x.agents as Agent[];reconcile(a,x);a.issue=String(x.issue??'');save();
+     if(x.catalog||x.delta)await rpc(a,{action:'ping',directory:1,serial:a.catalog?.serial});
     }
    }catch{a.issue='连接中断，请核对两端服务和 Tailscale 私网。';}
    for(const j of pendingJobs){
@@ -330,8 +427,8 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
  function view():DeviceView{
   const p=pending();
   for(const a of s?.peers??[])refresh(a);
-  return {issue,peers:(s?.peers??[]).map(a=>({key:a.key,name:label(a),short:a.key.slice(0,6),disabled:!!a.disabled,receiver:!!a.rights,authorized:a.rights?agents(a.rights):[],agents:a.agents,
-   paused:a.paused,online:a.rights?!!listener:Date.now()-a.last<45000&&!a.issue,last:a.last,issue:a.issue})),
+  return {...(s?.peers.some(x=>x.rights)?{sources:resources().local()}:{}),issue,peers:(s?.peers??[]).map(a=>({...a.rights?{catalog:catalogFor(a,resources().items()),synced:a.sync===(a.version??0)}:a.catalog?{catalog:a.catalog}:{},key:a.key,name:label(a),short:a.key.slice(0,6),disabled:!!a.disabled,receiver:!!a.rights,authorized:a.rights?agents(a.rights):[],agents:a.agents,
+   paused:a.paused,online:a.rights?!!listener:Date.now()-a.last<45000&&(!a.issue||a.issue.startsWith('部分工具不可用')),last:a.last,issue:a.issue})),
    ...(p?{pending:{renew:!!p.renew,receiver:p.receiver,confirmed:p.confirmed,phrase:p.pin?match(p):'',expires:p.invite.expires,
     ...(!p.pin?{invite:Buffer.from(JSON.stringify(p.invite)).toString('base64url')}:{})}}:{}),
    jobs:all().filter(j=>j.task||j.received).reverse().map(j=>{
@@ -340,7 +437,7 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
     const follow=j.task&&j.acked&&j.imported&&j.ops?.[0]&&!outgoing(j.task)&&peer(j.peer)?.to?tasks.gap(j.task,data,j.ops[0]):undefined;
     const review=j.imported?r.deliveries.list(w,j.task).deliveries.find(x=>x.handoffId===data.handoff&&r.deliveries.metadata(w,j.task,x.id,x.version).operationId===j.ops?.[0])?.review:null;
     const step=review?.decision==='accepted'?5:j.imported||j.acked&&j.result?4:j.status==='finished'?3:j.status==='running'||j.started?2:j.received?1:0;
-    return {...(follow&&review?.decision==='supplement'?{follow:{...follow,body:data.body,target:j.peer+data.tool,names:data.files.map(f=>f.name)}}:{}),
+    return {...(j.activity?{activity:j.activity}:{}),...(follow&&review?.decision==='supplement'?{follow:{...follow,body:data.body,target:j.peer+data.tool,names:data.files.map(f=>f.name)}}:{}),
      step,files:data.files.map(f=>f.name+' · '+f.sizeBytes.toLocaleString()+' 字节'),version:data.version,hours:(data.expiresAt-data.confirmedAt)/3600000,minutes:data.plan.runMinutes,
      key:j.key,name:j.name+' · '+j.peer.slice(0,6)+' · '+agentNames[data.tool],task:j.task,title:data.title,updated:j.updated,received:!!j.received,
      status:detached?(j.attempted?'已撤销，执行状态待核':'本地取消中'):j.stop&&live(j)&&!['stopped','finished'].includes(j.status)?'停止尚未确认，仍可能执行':
@@ -354,6 +451,40 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
   const a=peer(x.peer),p=pending();
   issue='';
   switch(x.action){
+   case 'refreshDirectory':{
+    ensure(a?.to);a.last=0;break;
+   }
+   case 'project':{
+    ensure(a?.to&&a.catalog);
+    const row=a.catalog.resources.find(v=>v.id===x.selection&&v.kind==='project');
+    ensure(row);const answer=await rpc(a,{action:'project',selection:x.selection});
+    ensure(answer.project);row.project=answer.project as NonNullable<typeof row.project>;break;
+   }
+   case 'addSource':case 'removeSource':case 'share':case 'inspectSource':case 'renewSource':{
+    ensure(a?.rights);await resources().command(a,x);break;
+   }
+   case 'decide':{
+    const j=jobs.get(String(x.job));ensure(j?.task&&j.activity&&live(j)&&!j.stop);
+    const a=peer(j.peer);ensure(a?.to);
+    const item=x.kind==='extra'?j.activity.pending:j.activity.offer;
+    ensure(item&&item.request===x.request&&item.allow===undefined&&item.until>Date.now()&&typeof x.allow==='boolean');
+    ensure(x.kind==='extra'||x.kind==='file');
+    if(x.kind==='file'){
+     const decisions=j.decisions??={},key=decisionKey(j,x.allow);
+     ensure(!decisions[item.request]||decisions[item.request]===key);
+     decisions[item.request]=key;put(j);
+    }
+    await rpc(a,{action:'decide',job:j.key,sum:j.sum,kind:x.kind,request:x.request,allow:x.allow});
+    item.allow=x.allow;put(j);break;
+   }
+   case 'advanceProject':case 'offer':case 'release':{
+    const j=jobs.get(String(x.job));ensure(j&&j.activity&&!j.task);
+    const p=peer(j.peer);ensure(p?.rights);refresh(p);
+    const svc=jobScope(j,p);
+    if(x.action==='advanceProject')await svc.advance(x);
+    else await svc.release(x);
+    put(j);break;
+   }
    case 'invite':{
     ensure(!p&&Object.keys(x).every(k=>k==='action'||k==='name'));
     const ip=localIP();
@@ -404,12 +535,12 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
     for(const t of removed)delete a.rights.accounts[t];
     Object.assign(a.rights.accounts,rights?.accounts);
     a.blocked=(a.blocked??[]).filter(t=>keep.includes(t));refresh(a);save();
-    if(removed.length)invalidate(a,removed);
+    if(removed.length){for(const t of removed)delete a.seals?.[t];save();invalidate(a,removed);}
     break;
    }
    case 'enable':
     ensure(a?.rights&&x.confirmed===true&&!current);
-    a.rights=permissions(root,agents(a.rights));a.blocked=[];refresh(a);break;
+    a.rights=permissions(root,agents(a.rights));delete a.seals;invalidate(a,agents(a.rights));a.blocked=[];refresh(a);break;
    case 'pause':ensure(a);if(a.rights)a.paused=!a.paused;else a.disabled=!a.disabled;break;
    case 'revoke':
     ensure(a&&x.confirmed===true);
@@ -429,20 +560,22 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
     const prev=jobs.get(String(x.job));ensure(prev?.task&&prev.acked&&prev.imported&&prev.ops?.[0]&&!outgoing(prev.task));
     const order=x.order as Order;
     ensure(order?.confirmed===true&&order.task===prev.task&&order.tool===parsed(prev).tool);
-    const a=peer(prev.peer),data=tasks.follow(prev.task,parsed(prev),String(x.gap),prev.ops[0],order);
+    const a=peer(prev.peer);ensure(a?.to&&(x.peer===undefined||x.peer===a.key));
+    const data=tasks.follow(prev.task,parsed(prev),String(x.gap),prev.ops[0],order,await issuePermit(a,order));
     ensure(a?.to&&!a.disabled&&!a.paused&&a.agents.includes(data.tool));
     await tasks.verify(prev.task,data);
     const raw=JSON.stringify(data);
-    put({key:data.job,peer:a.key,task:prev.task,name:a.name,status:'waiting',updated:Date.now(),sum:digest(raw),raw,detail:''});
+    put({...bookActivity(a,data),key:data.job,peer:a.key,task:prev.task,name:a.name,status:'waiting',updated:Date.now(),sum:digest(raw),raw,detail:''});
     break;
    }
    case 'send':{
     const o=x.order as Order;
     ensure(a?.to&&!a.disabled&&!a.paused&&a.agents.includes(o.tool)&&!outgoing(o.task));
+    const permit=await issuePermit(a,o);
     await tasks.send(o,label(a),data=>{
      const raw=JSON.stringify(data);
-     put({key:data.job,peer:a.key,task:o.task,name:a.name,status:'waiting',updated:Date.now(),sum:digest(raw),raw,detail:''});
-    });
+     put({...bookActivity(a,data),key:data.job,peer:a.key,task:o.task,name:a.name,status:'waiting',updated:Date.now(),sum:digest(raw),raw,detail:''});
+    },permit);
     break;
    }
    default:throw Error();
@@ -454,6 +587,21 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
   try{
    ensure(q.method==='POST');
    const x=await body(q,800000);
+   if(x.action==='inspectChanges'){
+    ensure(s);json(res,200,resources().inspect(x.selection));return true;
+   }
+   if(x.action==='projectDetail'||x.action==='report'){
+    const j=jobs.get(String(x.job));ensure(j?.activity&&!j.task);
+    if(x.action==='projectDetail'){
+     const rows=j.activity.projects??[];
+     json(res,200,projectDetail(root,{projects:()=>({rows,save:()=>{}})},x.selection,x.proof));return true;
+    }
+    const report=j.activity.reports?.find(xr=>xr.id===x.selection);ensure(report);
+    const id=j.outputs?.[report.id],dest=resources().items().find(r=>r.id===id);
+    ensure(!id||dest?.enabled);
+    const raw=dest?artifactBytes(dest,report.name,report.sha):Buffer.from(readReport(root,parsed(j).authorizationId,report.name,report.sha));
+    json(res,200,{body:/\.(md|csv)$/.test(report.name)?raw.toString('utf8'):'摘要已核验，请在本机核对原件。'});return true;
+   }
    if(x.action!=='view'){
     if(mutating)throw Error('上一操作处理中，请稍后重试。');
     mutating=true;

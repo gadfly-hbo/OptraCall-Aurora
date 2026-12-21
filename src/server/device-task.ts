@@ -5,17 +5,20 @@ import type {DeliveryMaterialInput} from '../shared/delivery-contracts.ts';
 import type {ManualFactKind,PrepareHandoffInput} from '../shared/collaboration-contracts.ts';
 import {agentNames,type Agent,type DeviceFile} from '../shared/devices.ts';
 import {digest,ensure} from './market-protocol.ts';
+import {parseDelivery} from './agent-mail-execute.ts';
 import {schedule} from './agent-mail-schedule.ts';
 import {checkedFiles,deviceResult,packet,type Packet} from './device-transfer.ts';
 
-export type Order={omitBackground?:boolean;task:string;revision:number;collaboration:number;version:number;tool:Agent;files:DeviceFile[];materials:string[];schedule:unknown;confirmed:boolean};
+import type {Access} from '../shared/agent-mail-access.ts';
+import type {Permit} from './device-access.ts';
+export type Order={access?:Access;omitBackground?:boolean;task:string;revision:number;collaboration:number;version:number;tool:Agent;files:DeviceFile[];materials:string[];schedule:unknown;confirmed:boolean};
 export function deviceTask(w:string,r:RootCommands,contents:ContentCommands){
  const c=r.collaboration;
  async function save(name:string,b:Buffer,operationId:string,body=false){
   return (await contents.save({workspaceId:w,operationId,name,sizeBytes:b.length,sha256:digest(b),
    mediaType:body?'text/plain':'application/octet-stream',representation:body?{kind:'text',coverage:'full'}:{kind:'original_bytes'}},b)).content.id;
  }
- async function send(o:Order,name:string,commit:(data:Packet)=>void){
+ async function send(o:Order,name:string,commit:(data:Packet)=>void,permit?:Permit){
   ensure(o.confirmed===true&&Array.isArray(o.materials)&&o.materials.every(k=>typeof k==='string'&&k.startsWith('material:')));
   const v=c.view(w,o.task),prior=v.handoffs.at(-1);
   ensure(!v.currentHandoffId&&!v.priorHistoryUnknown);
@@ -27,7 +30,7 @@ export function deviceTask(w:string,r:RootCommands,contents:ContentCommands){
   const input:PrepareHandoffInput={workspaceId:w,operationId:randomUUID(),id:o.task,expectedRevision:o.revision,
    expectedCollaborationRevision:o.collaboration,expectedBriefVersion:o.version,kind:prior?'reassign':'initial',predecessorId:prior?.id??null,
    ...(o.omitBackground?{omitBackground:true}:{}),recipient:name+' · '+agentNames[o.tool],visibility:'restricted',publicSummary:'',referenceKeys:o.materials,contentIds,
-   requirementsConfirmed:true,note:'我的设备 · 仅随单材料与隔离计算 · 只回原任务'};
+   requirementsConfirmed:true,note:permit?'我的设备 · 本次授权 · '+(permit.choice.share?'核准范围回到原任务':'内容留在接单端'):'我的设备 · 仅随单材料与隔离计算 · 只回原任务'};
   await r.mailCollaboration.prepareDirect(input,h=>{
    const files=o.files.slice();
    for(const m of h.snapshot.materials??[]){
@@ -35,7 +38,7 @@ export function deviceTask(w:string,r:RootCommands,contents:ContentCommands){
     const b=Buffer.from(m.body);
     files.push({name:m.title+'.txt',sizeBytes:b.length,base64:b.toString('base64'),sha256:digest(b)});
    }
-   commit(packet({workspace:w,handoff:h.id,job:randomUUID(),authorizationId:randomUUID(),confirmedAt,...plan,
+   commit(packet({workspace:w,handoff:h.id,...(permit?{permit}:{}),job:permit?.job??randomUUID(),authorizationId:randomUUID(),confirmedAt,...plan,
     title:h.snapshot.task.name,version:h.snapshot.brief.version,body:h.snapshot.brief.body,tool:o.tool,files},Date.now()));
   });
  }
@@ -64,14 +67,15 @@ export function deviceTask(w:string,r:RootCommands,contents:ContentCommands){
    if(g)return {gap:g.id,note:g.note,deliveryId:d.id,version:d.version};
   }
  }
- function follow(id:string,p:Packet,key:string,source:string,choice?:Pick<Order,'materials'|'schedule'|'files'>){
+ function follow(id:string,p:Packet,key:string,source:string,choice?:Pick<Order,'materials'|'schedule'|'files'>,permit?:Permit){
   ensure(source);
   const g=gap(id,p,source);
   ensure(g&&g.gap===key);
   const now=Date.now();
   const files=choice?[...choice.materials.map(k=>{const file=p.files.find(f=>f.name===k);ensure(file);return file;}),...choice.files]:[];
   const timing=schedule(choice?.schedule??{hours:24,runMinutes:120},now,c.view(w,id).item.priority);
-  return packet({...p,...timing,files,job:randomUUID(),authorizationId:randomUUID(),follow:g,confirmedAt:now},now);
+  const {permit:previous,...basePacket}=p;
+  return packet({...basePacket,...timing,files,...(permit?{permit}:{}),job:permit?.job??randomUUID(),authorizationId:randomUUID(),follow:g,confirmedAt:now},now);
  }
  async function verify(id:string,p:Packet){
   if(p.follow)ensure(gap(id,p)?.gap===p.follow.gap);
@@ -80,7 +84,7 @@ export function deviceTask(w:string,r:RootCommands,contents:ContentCommands){
   return r.mailCollaboration.verifyMarket(h);
  }
  async function deliver(id:string,p:Packet,result:string,ops:string[]){
-  const out=deviceResult(result);
+  const out=p.permit?.choice.compute&&!p.permit.choice.share?parseDelivery(result):deviceResult(result);
   const author=c.handoff(w,id,p.handoff).handoff.recipient;
   const d=r.deliveries;
   if(d.list(w,id).deliveries.some(x=>x.handoffId===p.handoff&&d.metadata(w,id,x.id,x.version).operationId===ops[0]))return;

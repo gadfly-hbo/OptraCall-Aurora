@@ -8,7 +8,6 @@ export type AccessAction={action:'advanceProject';selection:string;phase:string;
  |{action:'pollFile'|'pollProject';job:string;notice:string}|{action:'decideFile';job:string;notice:string;selection:string;allow:boolean}|{action:'link'|'catalog'|'refreshAccess'}|{action:'addSource';kind:ResourceType;label:string;url:string;project?:Registration}
  |{action:'toggleSource';selection:string}|{action:'decide';selection:string;allow:boolean}|{action:'pollAccess';job:string};
 export function AccessDirectory({view:v,mini,busy,apply,workspaceId}:{workspaceId:string;view:AccessView;mini:boolean;busy:boolean;apply:(x:AccessAction)=>void}){
- const [kind,setKind]=useState<ResourceType>('mdn'),[label,rename]=useState(''),[url,type]=useState('');
  const [reviewed,review]=useState('');
  const [preview,show]=useState<{id:string;body:string}>();
  async function inspect(id:string){
@@ -27,18 +26,8 @@ export function AccessDirectory({view:v,mini,busy,apply,workspaceId}:{workspaceI
   <p>目录 r{c.serial} · {c.at?time(new Date(c.at).toISOString())+' · 有效 24 小时':'尚未同步'}</p>
   {c.resources.map(r=><div className="am-row" key={r.id}><span>{r.label} · {kinds[r.kind]} · {r.enabled?'可用':'已停用'}</span>
    {mini&&<button className="text-link" disabled={busy} onClick={()=>apply({action:'toggleSource',selection:r.id})}>{r.enabled?'停用':'启用'}</button>}</div>)}
-  {mini?<><div className="am-limits">
-   <label className="field">本机资源<select value={kind} onChange={e=>setKind(e.target.value as ResourceType)}>
-    {Object.entries(kinds).map(([k,name])=><option key={k} value={k}>{name}</option>)}</select></label>
-   <label className="field">资源别名<input maxLength={40} value={label} onChange={e=>rename(e.target.value)}/></label></div>
-   {kind==='project'&&<ProjectRegistration label={label} busy={busy} apply={apply}/>}
-   {kind==='guest'&&<p>按单启动独立 Linux，2 核、4 GiB 内存、5 GiB 临时盘。无外网或个人挂载。未安装或校验失败时无法登记。</p>}
-   {['dataset','privateData'].includes(kind)&&<p>选择一份不超过 100 KB 的 UTF-8 CSV。明细只在 Mini 计算。{kind==='dataset'?'可按单释放门店 A–D 汇总，每组至少 10 名访客。字段固定为 store,purchased，每行一人，首购值 0 或 1。':'模型和市场均看不到计算结果。'}</p>}
-   {kind==='web'&&<label className="field">公开 HTTPS 网址<input type="url" value={url} onChange={e=>type(e.target.value)}/></label>}
-   {['folder','file','output'].includes(kind)&&<p>登记时在 Mini 选择专用位置。输入仅支持每份最多 100 KB 的文本，目录至多 20 份。只登记允许所选模型读取的内容。禁止密钥、个人目录或业务原件。</p>}
-   <div className="am-row">{kind!=='project'&&<button className="btn secondary small" disabled={busy||!label.trim()||kind==='web'&&!url.trim()}
-    onClick={()=>apply({action:'addSource',kind,label:label.trim(),url:url.trim()})}>登记资源</button>}
-    <button className="btn secondary small" disabled={busy||!c.resources.length} onClick={()=>apply({action:'catalog'})}>发布加密目录</button></div>
+  {mini?<><ResourceRegistration busy={busy} apply={apply}/>
+    <button className="btn secondary small" disabled={busy||!c.resources.length} onClick={()=>apply({action:'catalog'})}>发布加密目录</button>
   </>:<div className="am-row">
    <button className="btn secondary small" disabled={busy} onClick={()=>apply({action:'link'})}>请求目录</button>
    <button className="btn secondary small" disabled={busy||!v.requested} onClick={()=>apply({action:'refreshAccess'})}>收取目录</button>
@@ -123,4 +112,21 @@ export function usePermissions(v:AccessView|undefined,tool:string|undefined,revo
   <p>写入与限制　仅在独立目录或所选位置新建，不覆盖原件，不执行主机命令。</p>
  </div>;
  return {reset:()=>save(undefined),revokeShare,issue,value,panel,summary};
+}
+
+export function ResourceRegistration({busy,apply}:{busy:boolean;apply:(x:AccessAction)=>void}){
+ const [kind,setKind]=useState<ResourceType>('mdn'),[label,rename]=useState(''),[url,type]=useState('');
+ return <><div className="am-limits">
+   <label className="field">本机资源<select value={kind} onChange={e=>setKind(e.target.value as ResourceType)}>
+    {Object.entries(kinds).map(([k,name])=><option key={k} value={k}>{name}</option>)}</select></label>
+   <label className="field">资源别名<input maxLength={40} value={label} onChange={e=>rename(e.target.value)}/></label></div>
+   {kind==='project'&&<ProjectRegistration label={label} busy={busy} apply={apply}/>}
+   {kind==='guest'&&<p>按单启动独立 Linux，2 核、4 GiB 内存、5 GiB 临时盘。无外网或个人挂载。未安装或校验失败时无法登记。</p>}
+   {['dataset','privateData'].includes(kind)&&<p>选择一份不超过 100 KB 的 UTF-8 CSV。明细只在 Mini 计算。{kind==='dataset'?'可按单释放门店 A–D 汇总，每组至少 10 名访客。字段固定为 store,purchased，每行一人，首购值 0 或 1。':'模型和市场均看不到计算结果。'}</p>}
+   {kind==='web'&&<label className="field">公开 HTTPS 网址<input type="url" value={url} onChange={e=>type(e.target.value)}/></label>}
+   {['folder','file','output'].includes(kind)&&<p>登记时在 Mini 选择专用位置。输入仅支持每份最多 100 KB 的文本，目录至多 20 份。只登记允许所选模型读取的内容。禁止密钥、个人目录或业务原件。</p>}
+   <div className="am-row">{kind!=='project'&&<button className="btn secondary small" disabled={busy||!label.trim()||kind==='web'&&!url.trim()}
+    onClick={()=>apply({action:'addSource',kind,label:label.trim(),url:url.trim()})}>登记资源</button>}
+</div>
+ </>;
 }

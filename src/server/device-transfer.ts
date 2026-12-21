@@ -3,7 +3,8 @@ import {parseDelivery} from './agent-mail-execute.ts';
 import {validWindow,type Plan} from './agent-mail-schedule.ts';
 import type {DeviceFile,Agent} from '../shared/devices.ts';
 
-export type Packet={
+import type {Permit} from './device-access.ts';
+export type Packet={permit?:Permit;
  follow?:{gap:string;note:string;deliveryId:string;version:number};workspace:string;handoff:string;authorizationId:string;job:string;tool:Agent;confirmedAt:number;expiresAt:number;
  plan:Plan;files:DeviceFile[];title:string;version:number;body:string;
 };
@@ -44,6 +45,7 @@ export function packet(p:Packet,now:number){
    validWindow(p.confirmedAt,p.expiresAt,p.plan)&&[2,12,24].includes((p.expiresAt-p.confirmedAt)/3600000)&&p.confirmedAt<=now&&now<p.expiresAt);
  ensure(Number.isSafeInteger(p.version)&&p.version>0&&[p.title,p.body].every(x=>typeof x==='string'&&x.trim()&&!/[\0\p{Cs}]/u.test(x)));
  if(p.follow)ensure(uuid(p.follow.gap)&&uuid(p.follow.deliveryId)&&Number.isInteger(p.follow.version)&&typeof p.follow.note==='string'&&p.follow.note.trim());
+ if(p.permit)ensure(p.permit.job===p.job&&p.permit.tool===p.tool&&p.permit.choice.confirmed===true);
  checkedFiles(p.files);
  ensure(Buffer.byteLength(JSON.stringify(p))<900000);
  return p;

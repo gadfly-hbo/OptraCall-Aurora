@@ -508,7 +508,7 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
    return {...t,...hosting};
   });
  }
- return {mailNext,unsettled:()=>!!(checking||publishing||executing||state.current||state.recovery),
+ return {registered:access.registered,previousCounts:access.previousCounts,mailNext,unsettled:()=>!!(checking||publishing||executing||state.current||state.recovery),
   setDirect:(get:typeof direct,hold:()=>boolean)=>{direct=get;blocked=hold;},view,projectDetail:(id:unknown,proof:unknown)=>projectDetail(root,access,id,proof),report:access.report,draft,configure,tick,connect,monitorEnabled,publish,authorizeSeal,disconnect,threads,close:()=>running.abort(),
   reserved:()=>state.pair?[state.pair.peer.email]:[],
   async action(task:string,id:string,action:string){
