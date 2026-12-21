@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,mkdirSync,rmSync} from 'node:fs';
+import {mkdtempSync,mkdirSync,realpathSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
@@ -26,7 +26,7 @@ const {connect}=await import(link);
 hooks.deregister();
 
 for(const phase of ['ping','query','chunk'])test('B07b pause during '+phase+' holds unsent chunks until resume',{timeout:10000},async t=>{
- const dataDir=mkdtempSync(join(tmpdir(),'aurora-transfer-'));
+ const dataDir=mkdtempSync(join(realpathSync(tmpdir()),'aurora-transfer-'));
  let host=await startLocalHost({dataDir,port:0});
  const w=host.workspace.id,peer=randomUUID(),dir=deviceDirectory(dataDir,dataDir,w);
  t.after(async()=>{await host.close();rmSync(dataDir,{recursive:true,force:true});});
@@ -36,7 +36,7 @@ for(const phase of ['ping','query','chunk'])test('B07b pause during '+phase+' ho
  const db=new DatabaseSync(join(dir,'private.sqlite'));
  db.exec('CREATE TABLE records(k TEXT PRIMARY KEY,v TEXT NOT NULL)');
  db.prepare('INSERT INTO records VALUES(?,?)').run('state',JSON.stringify({peers:[
-  {key:peer,agents:['qoder'],to:{},last:Date.now(),name:'书房'}]}));
+  {key:peer,agents:['qoder'],to:{ip:'100.64.0.1'},last:Date.now(),name:'书房'}]}));
  db.close();
  const reached=Promise.withResolvers(),reply=Promise.withResolvers(),done=Promise.withResolvers();
  const sent=[];
