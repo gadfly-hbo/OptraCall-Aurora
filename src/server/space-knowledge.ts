@@ -89,15 +89,15 @@ export function assetLimited(c:CoreCommands,w:string,access:ReviewAccess,ref:Ref
  catch{return true;}
 }
 
-export function selectable(c:CoreCommands,w:string,r:MaterialSelection['reference']){
+export function selectable(c:CoreCommands,w:string,r:MaterialSelection['reference'],personal=false){
  if(r.kind!=='knowledge')return;
  const {state}=c.knowledge.management.view(w,r.id,r.version);
- check(!state.retired&&!state.archived,'INVALID_REFERENCE');
+ check(!state.retired&&(personal||!state.archived),'INVALID_REFERENCE');
  check(r.workspaceId===w&&c.knowledge.version(w,r.id,r.version).version.fingerprint===r.fingerprint);
 }
 // Shared review of an immutable owner draft. Both Hosts supply their own
 // readers. No model, connector or caller-selected business command is needed.
-export function knowledgeReview(c:CoreCommands,contents:ContentCommands,w:string,actor:LocalActor,access:ReviewAccess){
+export function knowledgeReview(c:CoreCommands,contents:ContentCommands,w:string,actor:LocalActor,access:ReviewAccess,personal=false){
  const k=c.knowledge,notes=knowledgeNotebook(c,contents,w,actor.id);
  function exact(x:Input){
   const id=text(x.id),version=number(x.version);
@@ -108,12 +108,12 @@ export function knowledgeReview(c:CoreCommands,contents:ContentCommands,w:string
  function current(x:Input){
   const result=exact(x);
   check(result.item.currentVersion===x.version&&result.item.revision===x.rev);
-  selectable(c,w,result.ref);
+  selectable(c,w,result.ref,personal);
   return result;
  }
  function verifyInputs(s:KnowledgeDraftSnapshot){
-  for(const r of s.sources??[])if(r.kind==='knowledge')selectable(c,w,r);
-  for(const m of s.materials??[])selectable(c,w,m.reference);
+  for(const r of s.sources??[])if(r.kind==='knowledge')selectable(c,w,r,personal);
+  for(const m of s.materials??[])selectable(c,w,m.reference,personal);
  }
  async function seed(value:unknown){
   const x=(value??{kind:'manual'}) as Input;
@@ -125,7 +125,7 @@ export function knowledgeReview(c:CoreCommands,contents:ContentCommands,w:string
    snapshot.source=kind==='dialog'?'本人选定对话片段':kind==='file'?'本机文件 · 来源未核实':'来源未知';
   }else if(kind==='knowledge'){
    const {doc,ref}=exact(x);
-   selectable(c,w,ref);
+   selectable(c,w,ref,personal);
    from={kind,id:ref.id,version:ref.version};
    snapshot.sources=[ref];
    snapshot.name=doc.snapshot.name;snapshot.body=doc.snapshot.body;snapshot.scope=doc.snapshot.scope;
@@ -220,7 +220,7 @@ export function knowledgeReview(c:CoreCommands,contents:ContentCommands,w:string
 export async function knowledgeWork(c:CoreCommands,contents:ContentCommands,w:string,actor:LocalActor,access:KnowledgeAccess,
  a:Input,step:Step,done:(value:object)=>object){
  const k=c.knowledge,notes=knowledgeNotebook(c,contents,w,actor.id),op=text(a.op);
- const {exact,current,seed,review}=knowledgeReview(c,contents,w,actor,access);
+ const {exact,current,seed,review}=knowledgeReview(c,contents,w,actor,access,a.personal===true);
  if(op==='kSeed')return (await seed(a.from)).snapshot;
  if(op==='kList')return notes.list();
  if(op==='kReportCount'){
@@ -249,6 +249,16 @@ export async function knowledgeWork(c:CoreCommands,contents:ContentCommands,w:st
    usage:c.materials.usage(w,ref),history:k.history(w,item.id,Number(a.before)||undefined),
    records:k.management.history(w,item.id),at:doc.recordedAt,reason:doc.reason};
  }
+ if(op==='kVerify'&&a.personal){
+  const {ref}=exact(a);
+  for(const r of businessInputs(c,w,[ref],access))if(r.kind==='knowledge'){
+   check(!Array.isArray(a.exclude)||!a.exclude.includes(r.id),'INVALID_REFERENCE');
+   selectable(c,w,r,true);
+   for(const file of k.version(w,r.id,r.version).version.snapshot.originals)
+    await k.original(w,r.id,r.version,file.id);
+  }
+  return {};
+ }
  if(op==='kOriginal'){
   const f=await k.original(w,text(a.id),number(a.version),text(a.contentId));
   return {name:f.content.name,bytes:Buffer.from(f.bytes).toString('base64')};
@@ -265,9 +275,9 @@ export async function knowledgeWork(c:CoreCommands,contents:ContentCommands,w:st
  if(op==='kTask'){
   const m=a as unknown as MaterialSelection;
   check(m.reference.kind==='knowledge'&&!a.external,'FORBIDDEN');
-  selectable(c,w,m.reference);
+  selectable(c,w,m.reference,a.personal===true);
   const task=await c.createTaskWithMaterials({...step(),caseId:null,name:text(a.name),owner:actor,
-   initialBrief:{body:'',draftOnly:true,providedBy:'',references:[],materials:[{reference:m.reference,range:m.range}]}});
+   initialBrief:{body:a.personal?text(a.body??'',200000):'',draftOnly:true,providedBy:'',references:[],materials:[{reference:m.reference,range:m.range}]}});
   return done({id:task.id});
  }
  const draft=async()=>notes.read(text(a.draftId),number(a.revision));
@@ -280,15 +290,16 @@ export async function knowledgeWork(c:CoreCommands,contents:ContentCommands,w:st
   if(prior&&!a.fork)check(!notes.confirmed(prior.operationId));
   const from=target&&!a.from?await notes.origin(target.doc.operationId)??source.from:existing?existing.from:source.from;
   const s=base??source.snapshot;
-  if(base&&a.from){
-   const origin=source.snapshot;
+  const origins=base&&a.from?[source.snapshot]:[];
+  if(a.personal&&Array.isArray(a.support))for(const from of a.support)origins.push((await seed(from)).snapshot);
+  for(const origin of origins){
    const combined=<T,>(old:T[]=[],added:T[]=[])=>[...new Map([...old,...added].map(x=>[JSON.stringify(x),x])).values()];
-   const links=combined(base.sources,origin.sources),materials=combined(base.materials,origin.materials),outcomes=combined(base.outcomes,origin.outcomes);
+   const links=combined(s.sources,origin.sources),materials=combined(s.materials,origin.materials),outcomes=combined(s.outcomes,origin.outcomes);
    if(links.length)s.sources=links;
    if(materials.length)s.materials=materials;
    if(outcomes.length)s.outcomes=outcomes;
-   s.originals=combined(base.originals,origin.originals);
-   s.source=[base.source,origin.source].filter(Boolean).join(' · ');
+   s.originals=combined(s.originals,origin.originals);
+   if(!a.personal||!s.source.includes(origin.source))s.source=[s.source,origin.source].filter(Boolean).join(' · ');
   }
   if(from.kind==='dialog'&&!existing&&a.from){
    const bytes=Buffer.from(text(a.body,200000));
@@ -325,6 +336,18 @@ export async function knowledgeWork(c:CoreCommands,contents:ContentCommands,w:st
   await notes.append({contract:'aurora.knowledge-note/1',draftId,revision,input,actorId:actor.id,request:text(a.key),from});
   return done({draftId,revision});
  }
- const result=await review(await draft(),op,a.stamp);
+ const note=await draft();
+ if(op==='kDraft'&&a.personal&&Array.isArray(a.exclude)){
+  // Model reads must also respect exclusions on the revision target and its sources.
+  const {id,expectedVersion,snapshot}=note.input;
+  const refs:Ref[]=(snapshot.materials??[]).map(m=>m.reference);
+  for(const r of snapshot.sources??[])if(r.kind!=='package')refs.push(r);
+  if(expectedVersion)refs.push(reference(k.version(w,id,expectedVersion).version));
+  for(const r of businessInputs(c,w,refs,access))if(r.kind==='knowledge'){
+   check(!a.exclude.includes(r.id),'INVALID_REFERENCE');
+   selectable(c,w,r,true);
+  }
+ }
+ const result=await review(note,op,a.stamp);
  return 'version' in result?done(result):result;
 }

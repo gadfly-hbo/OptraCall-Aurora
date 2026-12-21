@@ -18,7 +18,7 @@ test('WB-G clean bundle, host handshake, update lock, rollback and uninstall lea
  mkdirSync(join(home,'.workbuddy'));
  const cfg=join(home,'.workbuddy/mcp.json');
  writeFileSync(cfg,'unrelated host setting');
- await buildPackage(source,process.env.AURORA_TEST_PACKAGE_NODE);
+ await buildPackage(source,process.env.AURORA_TEST_PACKAGE_NODE,/* v1.1 */ false);
  const manage=await installer(source,base,join(home,'original'));
  assert.equal(manage('status').state,'new');
  const saved=manage('install');

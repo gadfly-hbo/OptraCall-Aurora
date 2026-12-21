@@ -1,9 +1,10 @@
 import { build } from 'esbuild';
-import { copyFile, mkdir } from 'node:fs/promises';
+import { gzipSync } from 'node:zlib';
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 // Preserve the relative contract paths used by knowledge-delivery-validation.
-export async function buildWorkBuddy(dir) {
+export async function buildWorkBuddy(dir,personal=false) {
   const options = {
     bundle: true, platform: 'node', target: 'node25', format: 'esm', metafile: true,
     banner: {js: "import {createRequire} from 'node:module';const require=createRequire(import.meta.url);"},
@@ -11,21 +12,41 @@ export async function buildWorkBuddy(dir) {
   // The transport and offline workspace must boot without loading a process launcher.
   // Keep the worker's relative URL inside dist, even in a standalone distribution.
   const entry='./semantica/index.mjs';
-  const result=await build({...options,entryPoints:['src/server/workbuddy-host.ts'],
+  const result=await build({...options,entryPoints:[personal?'src/server/workbuddy-personal.ts':'src/server/workbuddy-host.ts'],
     outfile:join(dir,'dist/server/workbuddy.mjs'),
     plugins:[{name:'optional-index',setup(b){
       b.onResolve({filter:/^\.\/semantic-index\.ts$/},()=>({path:entry,external:true}));
     }}]});
-  const index=await build({...options,entryPoints:['src/server/semantic-index.ts'],
+  const index=personal?null:await build({...options,entryPoints:['src/server/semantic-index.ts'],
     outfile:join(dir,'dist/server',entry)});
   const ui = join(dir, 'dist/workbuddy');
   await mkdir(ui,{recursive:true});
-  for (const name of ['panel.html','setup.html','setup.js','desk.html','desk.css','desk.js','knowledge.js','assist.js']) {
+  for (const name of personal?['setup.html','setup.js','desk.css']:['panel.html','setup.html','setup.js','desk.html','desk.css','desk.js','knowledge.js','assist.js']) {
     await copyFile(join('src/workbuddy',name),join(ui,name));
   }
-  const semantic=join(dir,'dist/scripts/semantica');
-  await mkdir(semantic,{recursive:true});
-  await copyFile('scripts/semantica/worker.py',join(semantic,'worker.py'));
+  if(personal){
+    // Keep the self-contained Apps resource within one small stdio response.
+    // Only the bundled, immutable script is compressed. No remote code or eval.
+    const source=await readFile('src/workbuddy/personal.html','utf8');
+    const html=source.replace(/<script>([\s\S]+)<\/script>/,(_,script)=>{
+      const data=gzipSync(script).toString('base64');
+      return `<script>
+        const panelBytes=Uint8Array.from(atob('${data}'),c=>c.charCodeAt(0));
+        const stream=new Blob([panelBytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+        new Response(stream).text().then(text=>{
+          const script=document.createElement('script');
+          script.textContent=text;
+          document.body.append(script);
+        }).catch(()=>document.querySelector('#message').textContent='面板加载失败，请更新 WorkBuddy 并重新打开。');
+      </script>`;
+    });
+    if(html===source||Buffer.byteLength(JSON.stringify(html))>63000)throw Error('Check personal Apps resource size');
+    await writeFile(join(ui,'panel.html'),html);
+  }else{
+    const semantic=join(dir,'dist/scripts/semantica');
+    await mkdir(semantic,{recursive:true});
+    await copyFile('scripts/semantica/worker.py',join(semantic,'worker.py'));
+  }
   const contracts = 'contracts/knowledge-delivery/0.1.0';
   // Each isolated entry resolves the same pinned schemas two levels up.
   for(const base of [dir,join(dir,'dist')]){
@@ -34,10 +55,10 @@ export async function buildWorkBuddy(dir) {
       await copyFile(join(contracts,name),join(base,contracts,name));
     }
   }
-  return Object.keys({...result.metafile.inputs,...index.metafile.inputs});
+  return Object.keys({...result.metafile.inputs,...index?.metafile.inputs});
 }
 
 if (import.meta.main) {
-  const inputs = await buildWorkBuddy('dist/workbuddy');
-  console.log('WorkBuddy local runtime · dist/workbuddy · bundled sources', inputs.length);
+  const inputs = await buildWorkBuddy('dist/workbuddy-personal',true);
+  console.log('WorkBuddy local runtime · dist/workbuddy-personal · bundled sources', inputs.length);
 }

@@ -1,0 +1,260 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID as key} from 'node:crypto';
+import {mkdtempSync,realpathSync,rmSync,mkdirSync,readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {personalSession} from '../../src/server/workbuddy-personal-space.ts';
+
+function fixture(t){
+ const home=realpathSync(mkdtempSync(join(tmpdir(),'wb-e-')));
+ t.after(()=>rmSync(home,{recursive:true,force:true}));
+ mkdirSync(join(home,'Downloads'));
+ const base=join(home,'.aurora-workbuddy-personal'),run=personalSession(base);
+ const get=(action,id)=>run({action,id});
+ const read=id=>get('taskView',id);
+ const ref=async id=>{
+  const v=await read(id);
+  return {id,rev:v.item.revision,version:v.current?.version??0,collab:v.chat.revision,draft:v.draft?.revision??0};
+ };
+ const cmd=async(action,id,a={})=>run({action,key:key(),...await ref(id),...a});
+ const group=async(action,id,a={})=>run({action,id,key:key(),rev:(await get('caseView',id)).item.revision,...a});
+ const create=async(action,name)=>(await run({action,key:key(),name})).id;
+ return {home,base,run,cmd,get,group,create,read,ref};
+}
+const note={name:'晚高峰客流可能来自换乘',conditions:'地铁口',sample:'两个时段',observation:'进店少',hypothesis:'可能通勤换乘',unknown:'周末',counter:'目的型商圈',advice:'分开记录路过和进店'};
+async function journey(t){
+ const f=fixture(t),{run,cmd,create,base}=f;
+ const agent=(op,a={},conversation='one',turn=key())=>personalSession(base,{conversation,turn,model:true})({op,...a});
+ const confirm=async({draftId:id,revision})=>{
+  const {stamp}=await run({action:'kCompare',id,revision});
+  return run({action:'kConfirm',id,revision,stamp,key:key()});
+ };
+ const save=(body,target,from)=>run({action:'kSave',key:key(),name:'门店选址评估标准',body,target,from});
+ let k;
+ for(const body of ['初版','周边人口','地铁口客流分时采样'])k=await confirm(await save(body,k));
+ const view=k=>run({action:'kView',id:k.id,version:k.version});
+ const id=await create('task','杭州地铁口');
+ await cmd('publish',id,{body:'核验杭州',materials:[{reference:(await view(k)).reference,range:{kind:'full'},purpose:'正式依据'}]});
+ const {draft:_,...task}=await f.ref(id);
+ const report=await run({action:'report',...task,key:key(),title:'地铁口客流实测',text:'晚高峰两个时段观察进店少',reportVersion:0});
+ const from={kind:'report',taskId:id,reportId:report.reportId,version:1};
+ const discover=(conversation='one',name='南京地铁口客流很大，可以签约吗')=>agent('discover',{name},conversation);
+ const hit=(await discover()).items.find(x=>x.kind==='report');
+ assert.equal(hit.id,report.reportId);
+ await agent('inspect',{id:hit.id});
+ const learn=()=>agent('learn',{id:hit.id,...note});
+ const exp=await learn();
+ return {...f,save,k,confirm,view,id,agent,discover,exp,learn,from};
+}
+for(const revise of [false,true])test('WB06 旅程 B · 发现→合并→草稿→准确采用 · 修订='+revise,async t=>{
+ const {run,k,view,save,cmd,confirm,id,agent,discover,exp,learn,from,read}=await journey(t);
+ assert.equal((await learn()).id,exp.id);
+ const draft=await save('地铁口分开记录路过和进店',k,from);
+ const basis=revise?await confirm(draft):k;
+ const items=(await discover('南京')).items;
+ assert.equal(items.find(x=>x.kind==='knowledge').version,revise?4:3);
+ assert.equal(items.find(x=>x.kind==='experience').counter,note.counter);
+ assert.equal((await discover('南京','今日天气')).items.length,0);
+ const input={id:k.id,experience:exp.id,name:'南京核验',body:'补采样'};
+ await assert.rejects(agent('reuse',input,'其他'));
+ const nj=await agent('reuse',input,'南京','new');
+ assert.equal((await agent('reuse',input,'南京','new')).id,nj.id);
+ assert.equal((await view(basis)).usage.counts.tasks,revise?0:1);
+ const v=await read(nj.id);
+ assert.equal(v.draft.body,input.body);
+ assert.equal(v.draft.background.id,exp.id);
+ assert.equal(v.draft.materials[0].purpose,'正式依据');
+ await cmd('publish',nj.id,{body:'复核南京'});
+ assert.equal((await view(basis)).usage.counts.tasks,revise?1:2);
+ assert.equal((await read(id)).current.materials[0].reference.version,3);
+ assert.equal((await read(nj.id)).current.background.version,1);
+ await run({action:'experience',id:exp.id,version:1,key:key(),change:'retire'});
+ assert.equal((await discover('南京')).items.some(i=>i.kind==='experience'),false);
+ await assert.rejects(agent('reuse',input,'南京'));
+ await assert.rejects(cmd('publish',nj.id,{body:'不应再引'}));
+ assert.equal((await read(nj.id)).current.background.version,1);
+ assert.equal((await learn()).id,exp.id);
+});
+
+test('WB06-01/02/04 · 明确选段、原件、核对、引用、归档、失效与恢复',async t=>{
+ const {run,base}=fixture(t);
+ const save=extra=>run({action:'kSave',key:key(),name:'复查',body:'先复查再复查',...extra});
+ const confirm=async({draftId:id,revision})=>{
+  const {stamp}=await run({action:'kCompare',id,revision});
+  return run({action:'kConfirm',id,revision,stamp,key:key()});
+ };
+ const d=await save({from:{kind:'dialog'}});
+ const panel=personalSession(base,{conversation:'c',turn:'panel',model:false});
+ const agent=personalSession(base,{conversation:'c',turn:'now',model:true});
+ assert.equal((await agent({op:'discover',name:'复查'})).items.length,0);
+ await assert.rejects(agent({op:'draft'}));
+ await panel({action:'assist',op:'useDraft',id:d.draftId,revision:1});
+ assert.equal((await agent({op:'draft'})).body,'先复查再复查');
+ const {mark}=await panel({action:'assist',op:'organize',id:d.draftId,revision:d.revision});
+ assert.equal((await agent({op:'outline',mark})).body,'先复查再复查');
+ await agent({op:'organize',mark,body:'先复查再复查，最后签字'});
+ await assert.rejects(agent({op:'organize',mark,body:'覆盖'}));
+ const x=await confirm({...d,revision:2});
+ const v=await run({action:'kView',id:x.id,version:x.version});
+ assert.equal(v.snapshot.originals.length,1);
+ assert.equal((await confirm(await save({target:x,body:v.snapshot.body}))).changed,false);
+ assert.ok((await run({action:'search',name:'最后签字'})).some(i=>i.id===x.id&&i.version===1));
+ const use=(range,rev=x.rev)=>run({action:'kTask',key:key(),name:'依据',id:x.id,version:x.version,rev,purpose:'直接引用',range});
+ await assert.rejects(use({kind:'excerpt',start:1,end:3}));
+ await assert.rejects(use({kind:'metadata'}));
+ await use({kind:'excerpt',start:9,end:11});
+ const manage=(change,rev)=>run({action:'kManage',id:x.id,version:1,rev,key:key(),change,note:'本人核验'});
+ const archived=await manage('archive',x.rev);
+ await use({kind:'full'},archived.rev);
+ const retired=await manage('retire',archived.rev);
+ await assert.rejects(use({kind:'full'},archived.rev));
+ const restored=await manage('restore',retired.rev);
+ await assert.rejects(use({kind:'full'},archived.rev));
+ await use({kind:'full'},restored.rev);
+ const bytes=Buffer.from([0,255,1]),request=key();
+ await run({action:'chunk',key:request,revision:0,body:bytes.toString('base64')});
+ const f=await save({key:request,from:{kind:'file'},file:{name:'不可解析.bin',size:3},body:''});
+ await assert.rejects(confirm(f),/ORIGINAL_ONLY/);
+ const file=await run({action:'kDraft',id:f.draftId,revision:1});
+ assert.equal(file.originals[0].sizeBytes,3);
+});
+test('WB06-05/06/07 · 范围、重复、反例与停用',async t=>{
+ const {run,agent,discover,exp,k,view,id,ref}=await journey(t);
+ const x=await discover('other'),again=await discover('other');
+ assert.ok(x.items.length&&again.items.every(i=>i.unchanged));
+ assert.ok((await agent('inspect',{id:k.id},'other')).body);
+ assert.ok((await agent('inspect',{id:k.id},'other')).unchanged);
+ await agent('exclude',{id:k.id},'other');
+ await assert.rejects(agent('inspect',{id:k.id},'other'));
+ assert.ok(!(await discover('other')).items.find(i=>i.id===k.id||i.id===exp.id));
+ const {draft:_,...task}=await ref(id);
+ const r=await run({action:'report',...task,key:key(),title:'地铁口目的客流',text:'周末进店多',reportVersion:1});
+ await discover('merge','地铁口');
+ await agent('inspect',{id:r.reportId},'merge');
+ const change=await agent('learn',{id:r.reportId,experience:exp.id,...note,counter:'周末消费人流进店多'},'merge');
+ assert.equal(change.version,2);
+ assert.equal((await view(change)).sources.length,2);
+ assert.equal((await view(exp)).counter,note.counter);
+ await assert.rejects(agent('reuse',{id:k.id,name:'新任务',experience:exp.id,body:'旧引用'},'merge'));
+ await run({action:'kManage',key:key(),id:k.id,version:k.version,rev:k.rev,change:'retire',note:'失效'});
+ assert.ok(!(await discover('test')).items.some(i=>i.kind==='experience'||i.kind==='knowledge'));
+});
+test('WB06-06 · 经验整理保留全部来源，停用第一份依据不准从第二份绕过',async t=>{
+ const {run,agent,discover,exp,k,view,create,ref,confirm}=await journey(t);
+ const id=await create('task','补充样本'),{draft:_,...stamp}=await ref(id);
+ const r=await run({action:'report',...stamp,key:key(),title:'记录',text:'清仓活动期间进店多',reportVersion:0});
+ assert.ok((await discover('one','清仓')).items.some(x=>x.id===r.reportId));
+ await discover();
+ await agent('inspect',{id:r.reportId});
+ const updated=await agent('learn',{id:r.reportId,experience:exp.id,...note,counter:'清仓活动'},'one','r');
+ assert.equal((await agent('record',{name:'多余任务'},'one','r')).saved,false);
+ const x=await confirm(await run({action:'kSave',key:key(),name:'调整后',body:'结合活动',experience:updated,
+  from:{kind:'report',taskId:id,version:1,reportId:r.reportId}}));
+ assert.equal((await view(x)).snapshot.originals.length,2);
+ const step=(item,change)=>run({action:'experience',id:item.id,version:item.version,key:key(),change});
+ const retired=await step(updated,'retire');
+ const restored=await step(retired,'restore');
+ assert.ok(!restored.retired);
+ await run({action:'kManage',key:key(),id:k.id,version:k.version,rev:k.rev,change:'retire',note:'失效'});
+ assert.equal((await view(x)).limited,true);
+ await assert.rejects(run({action:'kTask',id:x.id,version:x.version,rev:x.rev,key:key(),name:'阻止',purpose:'正式依据',range:{kind:'full'}}));
+ await assert.rejects(step(await step(restored,'retire'),'restore'));
+});
+test('WB06-02 · 纠正后再次修订只更新新稿的经验版本',async t=>{
+ const {k,run,confirm,view,exp,from}=await journey(t);
+ const save=(target,experience,body)=>run({action:'kSave',key:key(),name:'标准',body,from,experience,target});
+ const four=await confirm(await save(k,exp,'标准四'));
+ const first=(await view(four)).lessons;
+ const x=await run({action:'experience',id:exp.id,version:1,key:key(),change:'correct',conditions:'仅工作日'});
+ const draft=await save(four,x,'标准五');
+ assert.deepEqual((await view(four)).lessons,first);
+ const five=await confirm(draft);
+ assert.deepEqual((await view(five)).lessons,[{id:x.id,version:2}]);
+});
+
+test('WB06-05/07 普通决策只找正式知识和经验，复用、排除与改版',async t=>{
+ const {agent,confirm,k,save,run,exp}=await journey(t);
+ const ask=(name='南京地铁口客流很大，可以签约吗',thread='fresh')=>agent('decision',{name},thread);
+ const first=await ask(),again=await ask();
+ assert.deepEqual(first.items.map(x=>x.kind).sort(),['experience','knowledge']);
+ assert.equal(first.items.find(x=>x.kind==='experience').counter,note.counter);
+ assert.equal(first.items.find(x=>x.kind==='experience').sample,note.sample);
+ assert.equal(first.items.find(x=>x.kind==='knowledge').snippet,'地铁口客流分时采样');
+ assert.ok(again.items.every(i=>i.unchanged));
+ assert.ok(JSON.stringify(again).length<JSON.stringify(first).length);
+ assert.equal((await ask('烘焙课程')).items.length,0);
+ assert.equal((await ask('地铁口','second')).items.some(i=>i.unchanged),false);
+ const v4=await confirm(await save('地铁口客流，路过与进店分开记',k));
+ const updated=await ask();
+ assert.equal(updated.items.find(i=>!i.unchanged).version,4);
+ assert.ok(updated.items.find(i=>i.id===exp.id).unchanged);
+ await agent('exclude',{id:exp.id},'fresh');
+ const limited=await ask();
+ assert.deepEqual(limited.items.map(x=>[x.id,x.unchanged]),[[k.id,true]]);
+ assert.match(limited.next,/仅复用本次列出/);
+ await agent('exclude',{id:k.id},'fresh');
+ assert.equal((await ask()).items.length,0);
+ await run({action:'kManage',key:key(),id:k.id,version:4,rev:v4.rev,change:'retire',note:'换版'});
+ assert.equal((await ask('地铁口','third')).items.length,0);
+ assert.equal((await run({action:'board'})).tasks.length,1);
+});
+
+test('WB07-01 · 排除后旧整理请求和迟到结果不再使用经验，模型不能取消本人排除',async t=>{
+ const {base,agent,k,exp,from,run}=await journey(t);
+ const panel=(op,data)=>personalSession(base,{conversation:'one',turn:'panel',model:false})({action:'assist',op,...data});
+ const d=await run({action:'kSave',key:key(),name:'标准',body:'分开采样',from,experience:exp,target:k});
+ const ref={id:d.draftId,revision:d.revision};
+ const first=await panel('organize',ref),second=await panel('organize',ref);
+ assert.equal((await agent('outline',first,'one','early')).body,'分开采样');
+ await panel('exclude',{id:exp.id});
+ await assert.rejects(agent('outline',second),/REVISION_CONFLICT/);
+ await assert.rejects(agent('organize',{...first,body:'迟到替换'},'one','early'),/REVISION_CONFLICT/);
+ assert.equal((await run({action:'kDraft',...ref})).snapshot.body,'分开采样');
+});
+
+test('WB07-01 · 排除正式知识覆盖其修订稿，重新选用须由面板发起',async t=>{
+ const {base,agent,k,save}=await journey(t);
+ const panel=(op,data)=>personalSession(base,{conversation:'one',turn:'panel',model:false})({action:'assist',op,...data});
+ const d=await save('待复核',k),ref={id:d.draftId,revision:d.revision},item={id:k.id};
+ await panel('useDraft',ref);
+ const req=await panel('organize',ref);
+ await panel('exclude',item);
+ await assert.rejects(agent('use',item),/INVALID_INPUT/);
+ await assert.rejects(agent('read',item));
+ await assert.rejects(agent('draft'),/INVALID_REFERENCE/);
+ await assert.rejects(agent('outline',req),/INVALID_REFERENCE/);
+ await panel('use',item);
+ assert.equal((await agent('read',item)).version,3);
+});
+
+test('WB04-04 · reuse binds the created draft, never a replay, unrelated read or another conversation',async t=>{
+ const {agent,k,discover,exp,read}=await journey(t);
+ await discover('苏州');
+ const input={id:k.id,experience:exp.id,name:'苏州核验',body:'工作日和周末各看一次'};
+ const create=()=>agent('reuse',input,'苏州','one');
+ const task=await create();
+ const follow=(turn)=>agent('continue',{},'苏州',turn);
+ const initial=await follow('edit');
+ assert.equal(initial.task.id,task.id);
+ assert.equal(initial.task.body,input.body);
+ await agent('submit',{body:input.body+'，雨天另记'},'苏州','edit');
+ assert.equal((await read(task.id)).draft.body,input.body);
+ await assert.rejects(agent('continue',{},'另一会话','edit'),/NOT_BOUND/);
+ await assert.rejects(agent('reuse',{...input,body:'改成另一份'},'苏州','one'),/OPERATION_CONFLICT/);
+ const second=await agent('reuse',{...input,name:'南京核验'},'苏州','two');
+ assert.equal((await create()).id,task.id);
+ await agent('read',{id:task.id},'苏州','browse');
+ assert.equal((await follow('edit2')).task.id,second.id);
+});
+
+test('WB04-04 · an interrupted reuse cannot take over a later choice when retried',async t=>{
+ const {agent,k,discover}=await journey(t);
+ const retry=()=>agent('reuse',{id:k.id,name:'旧任务',body:'需补充'},'杭州','older');
+ await assert.rejects(retry());
+ const chosen=await agent('record',{name:'后续任务'},'杭州','new');
+ await discover('杭州');
+ const old=await retry();
+ assert.notEqual(old.id,chosen.id);
+ assert.equal((await agent('continue',{},'杭州','follow')).task.id,chosen.id);
+});
