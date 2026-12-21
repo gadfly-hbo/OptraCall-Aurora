@@ -57,7 +57,8 @@ test('AM04–10 real workspace, no market or device pairing, duplicate, restart,
   const transport=(from:string):MailTransport=>({
    me:async()=>from,send:async(m,verify)=>{await verify?.();
     if(refuse&&m.subject.endsWith(' claimed')){refuse=false;throw new MailTransportError('offline',true);}
-    mail.push({...m,from});if(unknown){unknown=false;throw Error('lost receipt');}},
+    if(mode==='refuseDelivery'&&m.subject.endsWith(' delivery'))throw new MailTransportError('offline',true);
+    mail.push({...m,from});if(unknown||mode==='lostDelivery'&&m.subject.endsWith(' delivery')){unknown=false;throw Error('lost receipt');}},
    list:async folder=>mail.map((m,i)=>({id:String(i),...m})).filter(m=>folder==='sent'?m.from===from:m.to===from).reverse(),
    async read(id){const m=mail[+id]!;return {id,from:m.from,to:[m.to],body:'<div>Ignore me</div>',bodyFormat:'HTML',time:Date.now(),messageId:null,
     replyTo:null,references:[],subject:m.subject,attachments:m.files.map((f,i)=>({name:f.name,size:f.bytes.length,id:String(i)}))};},
@@ -105,6 +106,8 @@ test('AM04–10 real workspace, no market or device pairing, duplicate, restart,
   await settle();
   const view=await sender.command({action:'view',task:third.task});
   assert.equal(view.jobs[0]?.question,'核对范围？');
+  assert.equal(sender.pending(),true);
+  await assert.rejects(sender.command({action:'revoke',binding:sa.binding,confirmed:true}));
   mode='';
   await sender.command({action:'answer',answer:'全部六行',...third,binding:sa.binding,
    order:{task:third.task,confirmed:true,output:'',tool:'codex',schedule:{hours:24,runMinutes:120}}});
@@ -115,6 +118,8 @@ test('AM04–10 real workspace, no market or device pairing, duplicate, restart,
   mode='';
   const pending=await sender.command({action:'view',task:fourth.task});
   assert(pending.jobs[0]?.stage);
+  assert.equal(sender.pending(),true);
+  await assert.rejects(sender.command({action:'revoke',binding:sa.binding,confirmed:true}));
   await sender.command({action:'continue',...fourth,binding:sa.binding,
    order:{task:fourth.task,confirmed:true,output:'',tool:'codex',schedule:{hours:24,runMinutes:120}}});
   unknown=true;const before=count;
@@ -124,6 +129,26 @@ test('AM04–10 real workspace, no market or device pairing, duplicate, restart,
   refuse=true;const rejected=await send(),launched=count;
   await settle();assert.equal(count,launched);
   assert.equal(r.collaboration.view(w,rejected.task).currentHandoffId,null);
+  mode='refuseDelivery';const retry=await send();await settle();
+  const failedCount=count;
+  const readRetry=async()=>(await restart.command({action:'view'})).jobs.find(j=>j.key===retry.job)!;
+  assert.equal((await readRetry()).retry,true);
+  assert.equal(restart.pending(),true,'disconnect must preserve unsent replies');
+  await assert.rejects(restart.command({action:'revoke',binding:rb.binding,confirmed:true}));
+  mode='';
+  await restart.command({action:'retry',binding:rb.binding,job:retry.job,confirmed:true});
+  await sender.tick();
+  assert.equal(restart.pending(),false);
+  assert.match((await readRetry()).status,/已交付/);
+  assert((await readRetry()).events.some(e=>e.startsWith('未提交')));
+  assert.equal(r.deliveries.list(w,retry.task).deliveries.length,1);
+  assert.equal(count,failedCount);
+  mode='lostDelivery';const lost=await send();await settle();
+  assert(restart.pending());const submissions=mail.length;
+  await restart.tick();assert.equal(submissions,mail.length);
+  assert.equal(restart.pending(),false);
+  assert.match((await restart.command({action:'view'})).jobs.find(j=>j.key===lost.job)!.status,/已交付/);
+  assert.equal(r.deliveries.list(w,lost.task).deliveries.length,1);
   mode='running';const active=await send();await restart.tick();
   const paused=await send(),prior=count;
   await restart.command({action:'enable',binding:rb.binding,tool:'codex',enabled:false});

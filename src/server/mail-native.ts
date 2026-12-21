@@ -39,6 +39,8 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
  let running:{job:Job;controller:AbortController}|undefined,notice='',closed=false;
  const active=()=>state.pair?.self.email===from()?state.pair:undefined;
  const current=(j:Job)=>!!active()&&j.binding===binding(active()!);
+ const pending=()=>state.jobs.some(j=>current(j)&&(!j.done||!!(j.question||j.stage)&&!j.continued||
+  j.out.some(o=>o.state!=='sent'&&!(o.state==='failed'&&o.kind==='order'))));
  const busy=(task:string)=>state.jobs.some(j=>j.task===task&&!j.done);
  function valid(p:Pair,tool:Agent,at:number){
   const g=p.grants[tool];
@@ -96,6 +98,12 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
   for(const o of j.out){
    if(o.state==='sent'&&(o.kind!=='order'||j.sent))continue;
    const e=event(j,o.seq).get()!;
+   const submitted=()=>{
+    o.state='sent';
+    if(e.kind!=='order'&&o.seq===j.out.length-1&&/^(未提交|提交结果待核)/.test(j.status))
+     log(j,label[e.kind]+' · 回信已核实',false);
+    save();
+   };
    if(o.state==='pending'&&e.kind==='order'&&(j.stop||Date.now()>=get(j).packet.expiresAt)){
     o.state='failed';log(j,'已取消或过期 · 未提交');
    }
@@ -112,7 +120,7 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
     try{
      await t.send({to:p.peer.email,subject:subject(e),body:'Aurora 邮件自主接单 · '+label[e.kind]+'。请由原接单程序核对签名与附件。',
       files:[{name:'aurora-am1.txt',bytes},...files]},()=>{check(current(j)&&!closed);verify();});
-     o.state='sent';save();
+     submitted();
     }catch(err){
      if(err instanceof MailTransportError&&err.notSubmitted){o.state='failed';log(j,'未提交 · 请核对邮箱和附件');}
      else log(j,'提交结果待核 · 请勿重发');
@@ -121,7 +129,7 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
     const hits=await t.list('sent',p.since-60000);
     for(const hit of hits.filter(h=>h.subject===subject(e))){
      const found=await receive(t,hit.id,p.self,p.peer);
-     if(JSON.stringify(found)===JSON.stringify(e)){o.state='sent';save();break;}
+     if(JSON.stringify(found)===JSON.stringify(e)){submitted();break;}
     }
    }
    if(o.state==='sent'&&e.kind==='order')await sent(j);
@@ -296,7 +304,7 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
   if(x.action==='view')return view(task);
   const p=active();
   if(x.action==='revoke'){
-   check(p&&binding(p)===x.binding&&x.confirmed===true&&!state.jobs.some(j=>current(j)&&(!j.done||j.out.some(o=>o.state!=='sent'&&!(o.state==='failed'&&o.kind==='order')))),'请先停止在途任务并核实回执。');revoke();return view();
+   check(p&&binding(p)===x.binding&&x.confirmed===true&&!pending(),'请先停止在途任务并核实回执。');revoke();return view();
   }
   if(x.action==='enable'&&x.enabled===false){
    const tool=x.tool as Agent;
@@ -383,6 +391,6 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
   }
   check(row);await flush(p,row);wake();return view(task);
  }
- return {command,tick,busy,revoke,next:()=>nextJob()?.q.packet,pending:()=>state.jobs.some(j=>!j.done||j.out.some(o=>o.state==='pending'||o.state==='unknown')),enabled:()=>!!active(),unsettled:()=>!!running||state.jobs.some(j=>!j.task&&!j.done&&j.uncertain),
+ return {command,tick,busy,revoke,next:()=>nextJob()?.q.packet,pending,enabled:()=>!!active(),unsettled:()=>!!running||state.jobs.some(j=>!j.task&&!j.done&&j.uncertain),
   close:()=>{closed=true;running?.controller.abort();}};
 }
