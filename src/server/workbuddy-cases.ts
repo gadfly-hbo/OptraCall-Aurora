@@ -70,6 +70,7 @@ export async function caseWork(c:CoreCommands,contents:ContentCommands,w:string,
     stamp:digest(JSON.stringify([w,actor.id,meta,v.item.caseId,b,h.currentHandoffId,h.adoptedHandoffId,
      c.deliveries.list(w,id).deliveries.map(d=>[d.id,d.version]),rules.policyRevision,rules.limited,rules.limits]))};
   }
+  case 'briefVersion':return c.briefs.version(w,id,version()).version;
   case 'taskView':{
    const v=brief(),self=c.selfCompletions.view(w,id);
    return {...v,reports:await stages.list(id),chat:chat(),self:{...self,canComplete:self.canComplete&&personal(v.item.owner,actor)},
@@ -120,7 +121,15 @@ export async function caseWork(c:CoreCommands,contents:ContentCommands,w:string,
   }
   return {workspaceId:w,operationId:entry.steps[n]!};
  }
- const done=(result:object={id})=>{entry.result=result;log[key]=entry;save();return result;};
+ const done=(result:object={id})=>{
+  if(a.personal&&a.lessons&&['kSave','kConfirm'].includes(op))result={...result,lessons:a.lessons};
+  if(a.personal&&a.selection&&['publish','editDraft','kTask'].includes(op)){
+   const taskId=string((result as Input).id);
+   const v=c.briefs.view(w,taskId);
+   result={id:taskId,selection:a.selection,published:op==='publish',version:v.current?.version??0,draft:v.draft?.revision??0};
+  }
+  entry.result=result;log[key]=entry;save();return result;
+ };
  if(op.startsWith('k'))return knowledgeWork(c,contents,w,actor,access,a,step,done);
  if(op==='group'){
   const name=required(a.name);
@@ -133,14 +142,29 @@ export async function caseWork(c:CoreCommands,contents:ContentCommands,w:string,
   const tasks=rows.map(({linked,...r},i)=>c.createTask({...step(i+1),...r,caseId:linked?parent.id:null}).id);
   return done({id:parent.id,tasks});
  }
+ if(op==='goal'){
+  const {definition:g}=c.goals.write({...step(),action:'create',name:required(a.name),purpose:required(a.purpose),
+   criterion:required(a.criterion),scope:required(a.scope),period:required(a.period)});
+  return done({goalId:g.id,version:g.version});
+ }
+ if(op==='rename'){
+  task();
+  c.tasks.update({...step(),id,expectedRevision:rev(),name:required(a.name),dueDate:date(a.date)});
+  return done();
+ }
  if(op==='associate'){
+  if(a.personal)expect(!task().caseId&&!chat().handoffs.length,'INVALID_STATE');
   c.tasks.associate({...step(),id,expectedRevision:rev(),caseId:string(a.parent),expectedCaseRevision:integer(a.parentRev)});
   return done();
  }
- if(['strategy','addTask','reference','decision','feedback','node','nodeDone','observe','resumeCase','closeCase','reopen'].includes(op)){
+ if(['linkGoal','agreement','strategy','addTask','reference','decision','feedback','node','nodeDone','observe','resumeCase','closeCase','reopen'].includes(op)){
   const current=currentCase();
   const base={...step(),caseId:id,expectedRevision:rev()};
   const root={...step(),id,expectedRevision:rev()};
+  if(a.personal&&current.status==='closed')expect(['decision','feedback','reopen'].includes(op),'PARENT_CLOSED');
+  if(op==='linkGoal')c.goals.link({...base,goalId:string(a.goalId),version:version()});
+  if(op==='agreement')c.casePlanning.write({...base,expectedRound:integer(a.round),action:'save_agreement',
+   expectedVersion:version(),content:required(a.text,20000)});
   if(op==='strategy')c.strategies.write({...step(),caseId:id,expectedCaseRevision:rev(),action:'create',name:required(a.name),body:string(a.text??'',20000)});
   if(op==='addTask'){
    expect(current.status!=='closed','PARENT_CLOSED');
@@ -173,7 +197,7 @@ export async function caseWork(c:CoreCommands,contents:ContentCommands,w:string,
     const b=c.briefs.view(w,taskId).current;
     const m=b?.materials?.find(x=>x.key===s.key);
     expect(b?.version===s.version&&m?.reference.kind==='knowledge','REVISION_CONFLICT');
-    selectable(c,w,m.reference);
+    selectable(c,w,m.reference,a.personal===true);
     materials.push({reference:m.reference,range:{kind:'metadata'}});
    }
    await c.caseRecords.writeWithMaterials({...base,action:'create',kind:op,content:required(a.text,20000),
@@ -209,7 +233,7 @@ export async function caseWork(c:CoreCommands,contents:ContentCommands,w:string,
   expect(!v.draft||v.draft.baseVersion===version(),'REVISION_CONFLICT');
   expect(!prior?.references.length,'INVALID_REFERENCE');
   expect(Array.isArray(a.materials));
-  for(const m of a.materials)selectable(c,w,m.reference);
+  for(const m of a.materials)selectable(c,w,m.reference,a.personal===true);
   const saved=await c.briefs.saveMaterialDraft({...step(1),id,expectedDraftRevision:integer(a.draft),baseVersion:version(),
     baseTaskRevision:rev(),body:string(a.body,200000),references:[],materials:a.materials as MaterialSelection[],
     providedBy:prior?.providedBy??'',reason:string(a.reason??'',5000)});
@@ -223,7 +247,7 @@ export async function caseWork(c:CoreCommands,contents:ContentCommands,w:string,
   expect(!rules.limited,'OUTBOUND_BLOCKED');
  }
  const checkOutbound=(text:string)=>{
-  expect(!/禁止外发|不得外发|内部标记[\s－-]*不外发|【内部背景】|仅限内部|不可外发/.test(text.normalize('NFKC').replace(/[\s\p{Cf}]/gu,'')),'OUTBOUND_BLOCKED');
+  expect(!/(?:禁止|不得|不可|不允许|不)(?:外发|外供|对外提供)|内部标记[\s－-]*不外发|【内部背景】|仅限内部/.test(text.normalize('NFKC').replace(/[\s\p{Cf}]/gu,'')),'OUTBOUND_BLOCKED');
  };
  function inspectFile(name:string,bytes:Uint8Array){
   expect(/\.(?:txt|md|csv)$/i.test(name)&&bytes.length>0&&bytes.length<=25*1024*1024,'OUTBOUND_BLOCKED');
@@ -274,18 +298,20 @@ export async function caseWork(c:CoreCommands,contents:ContentCommands,w:string,
  if(op==='export'||op==='fact'){
   const handoff=string(a.handoff),h=v.handoffs.find(row=>row.id===handoff);
   expect(h,'NOT_FOUND');
+  let attachments='';
   if(op==='export'||a.kind==='sent'||a.kind==='exported'){
    checkSources(h.briefVersion);
    const {snapshot}=c.collaboration.handoff(w,id,handoff).handoff;
    for(const f of snapshot.contents){
     const saved=await contents.read(w,f.id);
     expect(f.sha256===saved.content.sha256&&f.name===saved.content.name,'MATERIAL_UNAVAILABLE');
-    inspectFile(f.name,saved.bytes);
+    const body=inspectFile(f.name,saved.bytes);
+    if(a.personal)attachments+='\n\n## 附件原文 · '+f.name+'\n\n'+body;
    }
    checkOutbound(c.collaboration.markdown(w,id,handoff)+'\n'+h.note);
   }
   if(op==='export'){
-   const text=c.collaboration.markdown(w,id,handoff)+'\n'+h.note;
+   const text=c.collaboration.markdown(w,id,handoff)+'\n'+h.note+attachments;
    return {text};
   }
   const kind=string(a.kind) as ManualFactKind;
@@ -334,7 +360,7 @@ export async function caseWork(c:CoreCommands,contents:ContentCommands,w:string,
    title,source:author,request:key,originals}));
   if(a.missing)materials.push({kind:'missing',name:required(a.missing),required:true,expected:null});
   const result=await c.deliveries.receive({...step(),...external,title,kind:a.stage?'stage':'final',
-   summary:'',done:'',notDone:'',evidence:'',limits:'',source:{author,occurredAt:null},
+   summary:'',done:'',notDone:'',evidence:'',limits:'',source:{author,occurredAt:a.personal&&a.occurredAt?string(a.occurredAt):null},
    basis:{kind:'handoff',handoffId:adopted!.id},
    materials,replaces:previous,...(a.gap?{respondsTo:string(a.gap)}:{})});
   return done({deliveryId:result.delivery.id,version:result.delivery.version});

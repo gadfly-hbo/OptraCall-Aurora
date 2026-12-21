@@ -26,7 +26,7 @@ test('WB-G Finder setup UI, guided waiting, safe handover, backup preview and mi
  const see=s=>p.getByText(s,{exact:true}).first().waitFor();
  const shot=async name=>{if(process.env.WB_G_SHOTS)await p.screenshot({path:join(process.env.WB_G_SHOTS,name+'.png')});};
  try{
-  await buildPackage(source,process.env.AURORA_TEST_PACKAGE_NODE);await load({source});
+  await buildPackage(source,process.env.AURORA_TEST_PACKAGE_NODE,/* v1.1 */ false);await load({source});
   await see('为 WorkBuddy 添加 Aurora');await shot('install');
   await click('安装并连接 WorkBuddy');await see('等待连接');await shot('waiting');
   await click('检查连接');await see('等待连接');

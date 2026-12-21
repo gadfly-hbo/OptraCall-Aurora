@@ -35,11 +35,14 @@ export function deskRecords(c:CoreCommands,w:string,access:KnowledgeAccess) {
     if(state.archived||state.retired||item.currentVersion!==t.version)throw Error('Selection changed');
     return detail(t);
   }
-  function overview(){
+  function overview(personal=false){
     const {threads}=c.mailbox(w);
     const attention=threads.flatMap(row=>row.attention?.visibleMineIds??row.attention?.mineIds??[]).sort();
     const tasks=queryMail(threads,{folder:'all',caseId:'',query:'',needs:false}).rows.map(row=>({
-      ...row.task.item,folders:mailFolders.filter(f=>inMailFolder(row,f)),needs:needsMail(row),
+      ...row.task.item,
+      ...(personal&&row.task.item.status==='review'&&row.deliveries?.state==='ready'&&
+       c.deliveries.list(w,row.task.item.id).deliveries.find(d=>!d.supersededBy)?.review?.decision==='accepted'?{status:'running' as const}:{}),
+      folders:mailFolders.filter(f=>inMailFolder(row,f)),needs:needsMail(row),
       reminders:row.attention?.state==='ready'?(row.attention.visibleMineIds??row.attention.mineIds).length:null,
       deliveries:row.deliveries?.state==='ready'?row.deliveries.count:null,
     }));

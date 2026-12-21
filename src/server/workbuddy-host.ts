@@ -9,28 +9,17 @@ import { openWorkBuddy, reviewWorkBuddySpace } from './workbuddy-runtime.ts';
 
 export { emptyKnowledgeSnapshot, openWorkBuddy } from './workbuddy-runtime.ts';
 
-const versions = new Set(['2025-11-25','2025-06-18','2025-03-26','2024-11-05']);
-const tool = {
-  name:'aurora_connection_status',
-  description:'仅检查 Aurora 本地连接器是否已连接，不读取工作空间。',
-  inputSchema:{type:'object',properties:{},additionalProperties:false},
-};
+import {transport} from './workbuddy-transport.ts';
 const status = {content:[{type:'text',text:'Aurora 本地连接器已连接。查看或办理业务请在本机确认。'}]};
 
 export function workBuddyRegistration() {
   return {mcpServers:{aurora:{type:'stdio',command:process.execPath,args:['--no-warnings',fileURLToPath(import.meta.url)]}}};
 }
 
-function record(value: unknown): value is Record<string,unknown> {
-  return !!value && typeof value === 'object' && !Array.isArray(value);
-}
-
 // The local caller owns this instance. No MCP request can reach the chooser,
 // mint a grant, or learn even whether a workspace is selected.
 export function serveWorkBuddy(input: Readable, output: Writable,signal?:(state:'protocol'|'panel'|'connected')=>void,epoch?:()=>string) {
   const issued=new Map<string,{value:string,epoch:string}>();
-  let state: 'waiting'|'negotiating'|'connected'|'closed' = 'waiting';
-  let apps = false;
   let launchPending = false;
   let pending: symbol | undefined;
   let space: ReturnType<typeof openWorkBuddy> | undefined;
@@ -45,12 +34,8 @@ export function serveWorkBuddy(input: Readable, output: Writable,signal?:(state:
     }
     return closing ?? Promise.resolve();
   }
-  function disconnect() {
-    state = 'closed';
-    return revoke();
-  }
   function requireLocal() {
-    if (state !== 'connected' || uid < 0 || userInfo().uid !== uid) throw Error('请重新连接并确认本人身份。');
+    if (link.state() !== 'connected' || uid < 0 || userInfo().uid !== uid) throw Error('请重新连接并确认本人身份。');
   }
   function choose(root: string, mode: 'new'|'existing') {
     requireLocal();
@@ -93,92 +78,29 @@ export function serveWorkBuddy(input: Readable, output: Writable,signal?:(state:
     });
   }
 
-  function dispatch(line: string) {
-    const send = (message: object) => output.write(JSON.stringify({jsonrpc:'2.0',...message})+'\n');
-    const error = (id:unknown,code:number) => send({id,error:{code,message:'Request unavailable'}});
-    let message:unknown;
-    try { message = JSON.parse(line); } catch { return error(null,-32700); }
-    if (!record(message) || message.jsonrpc !== '2.0' || typeof message.method !== 'string') return error(null,-32600);
-    const {method,id,params = {}} = message;
-    if (id === undefined) {
-      if (method === 'notifications/initialized' && state === 'negotiating' && record(params)) {state = 'connected';signal?.(apps?'connected':'panel');}
-      return true;
-    }
-    if (typeof id !== 'string' && !Number.isSafeInteger(id)) return error(null,-32600);
-    if (!record(params)) return error(id,-32602);
-    if (method === 'ping') return send({id,result:{}});
-    if (method === 'initialize' && state === 'waiting') {
-      const {protocolVersion,clientInfo,capabilities} = params;
-      if (typeof protocolVersion !== 'string' || !versions.has(protocolVersion)) {
-        signal?.('protocol');
-        return error(id,-32602);
+  const link=transport(input,output,{
+    version:'1.1.0',resource,content:panelContent,tools:panelTools,status,
+    call(name,args,reply,error){
+      const launch = name === 'aurora_local_view';
+      const intent = proposal(args,launch);
+      if (!intent) return error(-32602);
+      if (!launch && epoch) {
+        if(issued.size>=256)issued.delete(issued.keys().next().value!);
+        issued.set(intent.ref,{value:JSON.stringify(intent),epoch:epoch()});
       }
-      if (!record(clientInfo) || typeof clientInfo.name !== 'string' || typeof clientInfo.version !== 'string' ||
-          !record(capabilities)) return error(id,-32602);
-      apps = record(capabilities.extensions) && record(capabilities.extensions['io.modelcontextprotocol/ui']);
-      state = 'negotiating';
-      return send({id,result:{protocolVersion,capabilities:apps ? {tools:{},resources:{}} : {tools:{}},serverInfo:{name:'aurora',version:'1.1.0'}}});
+      if (!launch) return reply({content:[{type:'text',text:'请在 Aurora 面板中进入本机确认。尚未读取或保存业务资料。'}],structuredContent:intent});
+      const card=issued.get(intent.ref);
+      if(epoch&&(card?card.epoch!==epoch()||card.value!==JSON.stringify(intent):
+        intent.text||intent.date||intent.reply||intent.missing||!['desk','cases','knowledge','note','find','current'].includes(intent.mode)))return error(-32602);
+      if (launchPending) return error(-32002);
+      launchPending = true;
+      return requestLocalView(intent,card?.epoch??epoch?.()).then(
+        ()=>reply({content:[{type:'text',text:'已请求本机打开，请检查浏览器。'}]}),
+        ()=>error(-32603),
+      ).finally(()=>{setTimeout(()=>{launchPending=false;},1500).unref();});
     }
-    if (state !== 'connected') return error(id,-32002);
-    if (method === 'tools/list') return send({id,result:{tools:apps ? [tool,...panelTools] : [tool]}});
-    if (apps && method === 'resources/list') return send({id,result:{resources:[resource]}});
-    if (apps && method === 'resources/templates/list') return send({id,result:{resourceTemplates:[]}});
-    if (apps && method === 'resources/read' && params.uri === resource.uri) {
-      try { return send({id,result:{contents:[panelContent()]}}); }
-      catch { return error(id,-32603); }
-    }
-    if (method !== 'tools/call') return error(id,-32601);
-    const args = params.arguments === undefined ? {} : params.arguments;
-    if (!record(args) ||
-        Object.keys(params).some(key=>!['name','arguments','_meta'].includes(key))) return error(id,-32602);
-    if (params.name === tool.name && !Object.keys(args).length) return send({id,result:status});
-    if (!apps || !panelTools.some(t=>t.name===params.name)) return error(id,-32602);
-    const launch = params.name === 'aurora_local_view';
-    const intent = proposal(args,launch);
-    if (!intent) return error(id,-32602);
-    if (!launch && epoch) {
-      if(issued.size>=256)issued.delete(issued.keys().next().value!);
-      issued.set(intent.ref,{value:JSON.stringify(intent),epoch:epoch()});
-    }
-    if (!launch) return send({id,result:{content:[{type:'text',text:'请在 Aurora 面板中进入本机确认。尚未读取或保存业务资料。'}],structuredContent:intent}});
-    const card=issued.get(intent.ref);
-    if(epoch&&(card?card.epoch!==epoch()||card.value!==JSON.stringify(intent):
-      intent.text||intent.date||intent.reply||intent.missing||!['desk','cases','knowledge','note','find','current'].includes(intent.mode)))return error(id,-32602);
-    if (launchPending) return error(id,-32002);
-    launchPending = true;
-    return requestLocalView(intent,card?.epoch??epoch?.()).then(
-      ()=>send({id,result:{content:[{type:'text',text:'已请求本机打开，请检查浏览器。'}]}}),
-      ()=>error(id,-32603),
-    ).finally(()=>{setTimeout(()=>{launchPending=false;},1500).unref();});
-  }
-
-  async function run() {
-    let line = '';
-    try {
-      input.setEncoding('utf8');
-      for await (const chunk of input) {
-        const parts = String(chunk).split('\n');
-        for (const [i,part] of parts.entries()) {
-          line += part;
-          if (state === 'closed' || line.length > 65536) return;
-          if (i + 1 < parts.length) {
-            if (!await dispatch(line)) return; // bounded output, fail closed on a stalled reader
-            line = '';
-          }
-        }
-      }
-    } catch (error) {
-      if (state !== 'closed' || (error as NodeJS.ErrnoException).code !== 'ERR_STREAM_PREMATURE_CLOSE') throw error;
-    } finally { await disconnect(); }
-  }
-  const stop = () => { void disconnect(); input.destroy(); };
-  output.once('error',stop);
-  output.once('close',stop);
-  const done = run().finally(()=>{
-    output.off('error',stop);
-    output.off('close',stop);
-  });
-  return Object.freeze({state:()=>state,choose,revoke,accountChanged:stop,done});
+  },signal,revoke);
+  return Object.freeze({...link,choose,revoke});
 }
 
 if (import.meta.main) {

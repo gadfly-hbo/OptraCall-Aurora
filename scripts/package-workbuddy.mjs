@@ -5,12 +5,12 @@ import {execFileSync} from 'node:child_process';
 import {buildWorkBuddy} from './build-workbuddy.mjs';
 import {SCHEMA_VERSION} from '../src/server/root-schema.ts';
 
-export async function buildPackage(dir,runtime=process.execPath){
+export async function buildPackage(dir,runtime=process.execPath,personal=true){
  mkdirSync(dir,{mode:0o700});
- await buildWorkBuddy(dir);
- const skill=join(dir,'dist/skills/aurora-workbuddy');
+ const inputs=await buildWorkBuddy(dir,personal);
+ const skill=join(dir,'dist/skills',personal?'aurora-decisions':'aurora-workbuddy');
  mkdirSync(skill,{recursive:true});
- copyFileSync('src/workbuddy/SKILL.md',join(skill,'SKILL.md'));
+ copyFileSync(personal?'src/workbuddy/decision-SKILL.md':'src/workbuddy/SKILL.md',join(skill,'SKILL.md'));
  const node=join(dir,'node');
  copyFileSync(runtime,node);
  chmodSync(node,0o755);
@@ -31,8 +31,9 @@ exec ./node --no-warnings ./dist/server/workbuddy.mjs --setup
   }
  }
  visit('');
- writeFileSync(join(dir,'package.json'),JSON.stringify({name:'aurora-workbuddy',type:'module',format:1,schema:SCHEMA_VERSION,
-  platform:process.platform,arch:process.arch,runtime:execFileSync(node,['--version'],{encoding:'utf8'}).trim(),files},null,2));
+ writeFileSync(join(dir,'package.json'),JSON.stringify({name:'aurora-workbuddy',type:'module',format:personal?2:1,schema:SCHEMA_VERSION,
+  platform:process.platform,arch:process.arch,runtime:execFileSync(runtime,['--version'],{encoding:'utf8',timeout:12000}).trim(),files},null,2));
+ return inputs;
 }
 
 if(import.meta.main){
