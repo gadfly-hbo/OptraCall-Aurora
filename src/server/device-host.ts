@@ -23,7 +23,7 @@ import {checkPublication,downloadResult,decisionKey,activity,newActivity,delegat
 import {projectDetail} from './agent-mail-engineering.ts';
 import {artifactBytes,readReport} from './agent-mail-resources.ts';
 import type {Access} from '../shared/agent-mail-access.ts';
-type Peer=DirectoryPeer&{legacy?:boolean;confirmation?:string;disabled?:boolean;blocked?:Agent[];key:string;name:string;pin:string;to?:Endpoint;rights?:Permission;agents:Agent[];paused:boolean;last:number;issue:string};
+type Peer=DirectoryPeer&{confirmation?:string;disabled?:boolean;blocked?:Agent[];key:string;name:string;pin:string;to?:Endpoint;rights?:Permission;agents:Agent[];paused:boolean;last:number;issue:string};
 type Invite={v:1;to:Endpoint;token:string;expires:number};
 type Pending={renew?:boolean;attempts?:number;invite:Invite;key:string;pin:string;confirmed:boolean;name:string;receiver:boolean;rights?:Permission};
 type State=Directory&{id:Identity;port:number;peers:Peer[];pending?:Pending};
@@ -136,7 +136,7 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
   a.confirmation=digest(match(p));
   a.last=Date.now();
   if(!p.receiver){
-   a.to=p.invite.to;
+   a.to=p.invite.to;a.last=0;
    a.agents=tools;
   }
   delete s!.pending;save();
@@ -427,11 +427,10 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
    const pendingJobs=all().filter(j=>j.peer===a.key&&live(j));
    if(paused&&!pendingJobs.some(j=>j.attempted||j.stop))continue;
    try{
-    if(pendingJobs.length||Date.now()-a.last>30000||!a.catalog&&a.last>0&&!a.issue&&a.agents.length&&!a.legacy){
+    if(pendingJobs.length||Date.now()-a.last>30000){
      watching.get(a)?.abort();
      const x=await rpc(a,{action:'ping',directory:1,serial:a.catalog?.serial});
      a.paused=!!x.paused;a.agents=x.agents as Agent[];reconcile(a,x);a.issue=String(x.issue??'');save();
-     a.legacy=!a.catalog;
     }
     if(!pendingJobs.length&&a.catalog&&(!a.issue||a.issue.startsWith('部分工具不可用')))idleHeartbeat(a);
    }catch{a.issue='连接中断，请核对两端服务和 Tailscale 私网。';}
