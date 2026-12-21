@@ -111,9 +111,31 @@ test('AM04–10 real workspace, no market or device pairing, duplicate, restart,
     tool:'codex',files:[],materials:[],schedule:{hours:24,runMinutes:120},output:'',confirmed:true}});
    return {task,job:result.jobs[0]!.key};
   }
+  assert.equal((await sender.command({action:'view'})).peers[0]!.ready,false);
+  await assert.rejects(send(),/未就绪/);
+  await receiver.command({action:'refresh',binding:rb.binding});
+  await receiver.tick();await sender.tick();
+  assert.equal((await sender.command({action:'view'})).peers[0]!.ready,true);
   const one=await send();
-  mail.push(mail[0]!);
-  mail.push({...mail[0]!,subject:mail[0]!.subject+' changed'});
+  const archived=deviceFile<{pairs?:{legacy?:boolean}[];jobs:{name?:string;peer?:string}[]}>(dir,'native-'+digest(a.email)).get()!;
+  const legacy=archived.pairs![0]!;
+  delete legacy.legacy;delete archived.pairs;
+  delete archived.jobs[0]!.name;delete archived.jobs[0]!.peer;
+  const saved={...archived,pair:legacy};
+  deviceFile(dir,'native-upgrade').set(saved);
+  for(let i=0;i<2;i++){
+   const upgraded=nativeMail(dir,'upgrade',w,r,host.contents,transport(a.email),()=>a.email,async()=>a.email,()=>{},runner,()=>a.email);
+   const reopened=await upgraded.command({action:'view',task:one.task});
+   assert(upgraded.pending());
+   assert.equal(reopened.jobs[0]?.binding,sa.binding);
+   assert.equal(reopened.jobs[0]?.peer,b.email);
+   assert.equal(reopened.jobs[0]?.key,one.job);
+   assert.deepEqual(deviceFile(dir,'native-v1-upgrade').get(),saved);
+   upgraded.close();
+  }
+  const order=mail.find(m=>m.subject.endsWith(' order'))!;
+  mail.push(order);
+  mail.push({...order,subject:order.subject+' changed'});
   await receiver.tick();await new Promise(resolve=>setImmediate(resolve));await receiver.tick();await sender.tick();
   assert.equal(count,1);assert.equal(r.deliveries.list(w,one.task).deliveries.length,1);
   assert.deepEqual(r.collaboration.view(w,one.task).facts.map(f=>f.kind),['sent','accepted','started','progress']);
@@ -131,6 +153,8 @@ test('AM04–10 real workspace, no market or device pairing, duplicate, restart,
   const view=await sender.command({action:'view',task:third.task});
   assert.equal(view.jobs[0]?.question,'核对范围？');
   assert.equal(sender.pending(),true);
+  assert.equal(restart.pending(),true);
+  await assert.rejects(restart.command({action:'revoke',binding:rb.binding,confirmed:true}));
   await assert.rejects(sender.command({action:'revoke',binding:sa.binding,confirmed:true}));
   mode='';
   await sender.command({action:'answer',revision:(await sender.command({action:'view'})).peers[0]!.revision,answer:'全部六行',...third,binding:sa.binding,
@@ -143,6 +167,8 @@ test('AM04–10 real workspace, no market or device pairing, duplicate, restart,
   const pending=await sender.command({action:'view',task:fourth.task});
   assert(pending.jobs[0]?.stage);
   assert.equal(sender.pending(),true);
+  assert.equal(restart.pending(),true);
+  await assert.rejects(restart.command({action:'revoke',binding:rb.binding,confirmed:true}));
   await assert.rejects(sender.command({action:'revoke',binding:sa.binding,confirmed:true}));
   await sender.command({action:'continue',revision:(await sender.command({action:'view'})).peers[0]!.revision,...fourth,binding:sa.binding,
    order:{task:fourth.task,confirmed:true,output:'',tool:'codex',schedule:{hours:24,runMinutes:120}}});
@@ -173,6 +199,11 @@ test('AM04–10 real workspace, no market or device pairing, duplicate, restart,
   assert.equal(restart.pending(),false);
   assert.match((await restart.command({action:'view'})).jobs.find(j=>j.key===lost.job)!.status,/已交付/);
   assert.equal(r.deliveries.list(w,lost.task).deliveries.length,1);
+  mode='question';const cancel=await send();await settle();
+  assert(restart.pending());
+  await sender.command({action:'stop',binding:sa.binding,...cancel});
+  await sender.tick();await restart.tick();
+  assert(!restart.pending());assert(!sender.pending());
   mode='running';const active=await send();await restart.tick();
   const paused=await send(),prior=count;
   await restart.command({action:'enable',binding:rb.binding,tool:'codex',enabled:false});
@@ -192,8 +223,9 @@ test('MM01–10 independent routes, explicit grants, in-flight revoke, restart a
   const runs:string[]=[];
   let delayed='';
   const w=host.workspace.id,r=host.management;
+  const long='lab@'+('a'.repeat(60)+'.').repeat(3)+'example.org';
   function endpoint(name:string){
-   const from=name+'@example.org';
+   const from=name==='lab'?long:name+'@example.org';
    const t:MailTransport={
     me:async()=>from,send:async(m,verify)=>{await verify?.();messages.push({...m,from});},
     list:async folder=>messages.map((m,i)=>({id:String(i),...m})).filter(m=>folder==='sent'?m.from===from:m.to===from).reverse(),
@@ -228,7 +260,44 @@ test('MM01–10 independent routes, explicit grants, in-flight revoke, restart a
   const other=endpoint('second'),mini=targets[0]!;
   const fresh=await mini.command({action:'bind',role:'receiver',name:'另一人',confirmed:true,code:(await other.command({action:'card'})).code});
   assert.deepEqual(fresh.enabled,[]);
+  const aux=await other.command({action:'bind',role:'sender',name:'Mini',confirmed:true,code:(await mini.command({action:'card'})).code});
+  await mini.command({action:'enable',tool:'codex',enabled:true,confirmed:true,binding:fresh.binding});
+  async function round(){
+   await other.tick();await book.tick();await mini.tick();await new Promise(resolve=>setImmediate(resolve));
+  }
+  await round();await round();await round();
+  const requestExtra=async(host:typeof book,binding:string)=>{
+   const task=r.createTask({workspaceId:w,operationId:randomUUID(),name:'独立委托',initialBrief:{body:'交付合计，核对后验收。',providedBy:'',references:[]}}).id;
+   const v=r.collaboration.view(w,task);
+   const peer=(await host.command({action:'view'})).peers.find(x=>x.binding===binding)!;
+   const info=await host.command({action:'send',binding,task,revision:peer.revision,order:{task,revision:v.item.revision,collaboration:v.revision,version:1,
+    tool:'codex',files:[],materials:[],schedule:{hours:24,runMinutes:120},output:'',confirmed:true}});
+   return {task,key:info.jobs[0]!.key};
+  };
+  const A=await requestExtra(book,routes[0]!),B=await requestExtra(other,aux.binding);
+  await round();
+  assert.deepEqual(runs,['mini']);
+  const own=await mini.command({action:'view'});
+  const started=own.jobs.find(j=>j.status==='已交付')!;
+  const waiting=own.jobs.find(j=>j.status==='已排队')!;
+  assert.notEqual(started.binding,waiting.binding);
+  await mini.command({action:'enable',binding:waiting.binding,tool:'codex',enabled:false});
+  await round();await round();
+  assert.deepEqual(runs,['mini']);
+  for(const [host,order] of [[book,A],[other,B]] as const){
+   const job=(await host.command({action:'view',task:order.task})).jobs[0]!;
+   assert.equal(job.key,order.key);
+   assert.equal(r.deliveries.list(w,order.task).deliveries.length,Number(order.key===started.key));
+   if(order.key!==started.key)assert.match(job.status,/已停妥/);
+  }
+  assert.deepEqual((await mini.command({action:'view'})).peers.find(p=>p.binding===started.binding)!.enabled,['codex']);
+  if(waiting.binding===permissions[0]){
+   await mini.command({action:'enable',binding:permissions[0],tool:'codex',enabled:true,confirmed:true});
+   await round();
+  }
+  runs.length=0;
   await mini.command({action:'revoke',binding:fresh.binding,confirmed:true});
+
   assert.deepEqual((await mini.command({action:'view'})).enabled,['codex']);
   const send=async(binding:string,revision?:string)=>{
    const task=r.createTask({workspaceId:w,operationId:randomUUID(),name:'订单',initialBrief:{body:'交付合计，核对后验收。',providedBy:'',references:[]}}).id;
@@ -249,7 +318,7 @@ test('MM01–10 independent routes, explicit grants, in-flight revoke, restart a
   await book.command({action:'rename',binding:routes[0],name:'新名称'});
   delayed='mini@example.org';
   await pump();await pump();
-  const link=deviceFile<{key:DeviceKey;pairs:{self:Card;peer:Card;nonce:string;remote:string}[]}>(join(dir,'lab'),'native-'+digest('lab@example.org')).get()!;
+  const link=deviceFile<{key:DeviceKey;pairs:{self:Card;peer:Card;nonce:string;remote:string}[]}>(join(dir,'lab'),'native-'+digest(long)).get()!;
   const source=link.pairs[0]!;
   const original=messages.find(m=>m.from===delayed&&m.subject.endsWith(' delivery'))!;
   const fake:Event=JSON.parse(Buffer.from(original.files[0]!.bytes).toString()).event;
@@ -263,7 +332,7 @@ test('MM01–10 independent routes, explicit grants, in-flight revoke, restart a
   for(const [task,who] of [[first.task,'mini'],[second.task,'lab']] as const){
    const view=await book.command({action:'view',task});
    assert.equal(view.jobs[0]?.name,'同名');
-   assert.equal(view.jobs[0]?.peer,who+'@example.org');
+   assert.equal(view.jobs[0]?.peer,who==='lab'?long:who+'@example.org');
    assert.equal(r.deliveries.list(w,task).deliveries.length,1);
   }
   assert.deepEqual(runs,['mini','lab']);

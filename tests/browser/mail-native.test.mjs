@@ -43,12 +43,26 @@ test('MM02–06/11 AM01/02/10 explicit mail trust, required file, keyboard, resp
   assert.equal(res.status,200);return res.json();
  }
  await post('check');self=JSON.parse((await post('card')).code);
+ browser=await chromium.launch({executablePath:process.env.AURORA_BROWSER_EXECUTABLE});
+ const initial=await browser.newPage();
+ initial.setDefaultTimeout(4500);
+ await initial.goto(h.origin+'/tasks/'+task.id+'?tab=dispatch');
+ await initial.getByRole('button',{name:'外发任务',exact:true}).click();
+ await initial.getByLabel('交接方式',{exact:true}).selectOption('native');
+ const popup=initial.waitForEvent('popup');
+ await initial.getByRole('link',{name:'管理协作对象'}).click();
+ const settings=await popup;
+ await settings.getByRole('heading',{name:'邮箱协作对象'}).waitFor();
  await peer('agent@example.org','Mac mini');
  await peer('qinghe@example.org','青禾数据',['qoder']);
  await peer('a-very-long-public-research-address-for-the-test@example.org','北辰研究',['codex']);
  await post('sync');
  assert((await post('sync')).peers.every(x=>x.ready));
- browser=await chromium.launch({executablePath:process.env.AURORA_BROWSER_EXECUTABLE});
+ await settings.close();await initial.bringToFront();
+ await initial.evaluate(()=>window.dispatchEvent(new Event('focus')));
+ await initial.getByRole('button',{name:'Mac mini · Codex'}).waitFor();
+ assert(await initial.getByRole('button',{name:'发送并执行'}).isDisabled());
+ await initial.close();
  for(const width of [1440,1024,390]){
   const p=await browser.newPage({viewport:{width,height:844}});
   p.setDefaultTimeout(4500);

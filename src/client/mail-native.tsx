@@ -26,9 +26,15 @@ export function useNative(w?:string,task?:string){
  useEffect(()=>{
   if(!w||busy)return;
   void run();
-  if(!data?.peers.length)return;
-  const timer=setInterval(()=>{if(!document.hidden)void run();},5000);
-  return ()=>clearInterval(timer);
+  const refresh=()=>{if(!document.hidden)void run();};
+  window.addEventListener('focus',refresh);
+  document.addEventListener('visibilitychange',refresh);
+  const timer=data?.peers.length?setInterval(refresh,5000):undefined;
+  return ()=>{
+   clearInterval(timer);
+   window.removeEventListener('focus',refresh);
+   document.removeEventListener('visibilitychange',refresh);
+  };
  },[w,task,busy,data?.peers.length]);
  return {data,error,busy,run};
 }
@@ -42,7 +48,7 @@ function matches(query:string,...fields:string[]){
  return fields.some(s=>s.toLowerCase().includes(query.trim().toLowerCase()));
 }
 function reason(p:NativePeer,t:Agent){
- return p.held?'已暂停派单':!p.ready?'待对方确认名片':p.paused.includes(t)?'未启用或已暂停':'';
+ return p.held?'已暂停派单':!p.ready?'待确认名片和工具':p.paused.includes(t)?'未启用或已暂停':'';
 }
 function Relationship({p,d}:{p:NativePeer;d:Controller}){
  const binding=p.binding;
@@ -50,7 +56,7 @@ function Relationship({p,d}:{p:NativePeer;d:Controller}){
  return <div className="mm-trust">
   <div className="am-row">
    <div className="am-name"><strong>{p.name}</strong><p>{p.peer}</p>
-    <small>{p.role==='sender'?'发单并验收':'接收此人的委托'} · {!p.ready?'待对方确认名片，请核对双方版本和身份':p.held?'已暂停派单':p.role==='sender'?tools.filter(t=>!reason(p,t)).map(t=>agentNames[t]).join('、')||'待对方启用':'已核对名片'}</small>
+    <small>{p.role==='sender'?'发单并验收':'接收此人的委托'} · {!p.ready?'待确认名片和工具，请核对版本并请接单端重发状态':p.held?'已暂停派单':p.role==='sender'?tools.filter(t=>!reason(p,t)).map(t=>agentNames[t]).join('、')||'待对方启用':'已核对名片'}</small>
    </div>
    <div className="collaboration-actions">
     {p.role==='sender'&&<button className="btn secondary small" disabled={d.busy} onClick={()=>void d.run('hold',{binding,held:!p.held})}>{p.held?'恢复派单':'暂停派单'}</button>}

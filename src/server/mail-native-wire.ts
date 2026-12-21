@@ -10,7 +10,7 @@ export function card(key:string,email:string):Card{
  fingerprint(key);
  return {key,email:address(email)};
 }
-export const kinds=['hello','availability','order','stop','claimed','start','progress','question','blocked','stopped','delivery','unknown'] as const;
+export const kinds=['hello','availability','order','stop','settled','claimed','start','progress','question','blocked','stopped','delivery','unknown'] as const;
 export type Event={route?:{source:string;target:string};id:string;kind:typeof kinds[number];seq:number;hash:string;data:string};
 const domain='aurora.native-mail/1';
 const proof=(a:Card,b:Card,e:Event)=>Buffer.from(JSON.stringify([e.route?'aurora.native-mail/2':domain,a.key,a.email,b.key,b.email,e]));
@@ -41,7 +41,7 @@ export function attachments(e:Event){
  ensure(!files.some(f=>f.name.toLowerCase()==='aurora-am1.txt'));
  return files.map(f=>({name:f.name,bytes:Buffer.from(f.base64,'base64')}));
 }
-export async function receive(t:MailTransport,id:string,a:Card,b:Card,m=undefined as Awaited<ReturnType<MailTransport['read']>>|undefined){
+export async function receive(t:MailTransport,id:string,a:Card,b:Card,m?:Awaited<ReturnType<MailTransport['read']>>){
  m??=await t.read(id);
  if(m.from!==a.email||m.to.length!==1||m.to[0]!==b.email)return;
  const f=m.attachments.find(x=>x.name==='aurora-am1.txt'&&x.size<1600000);

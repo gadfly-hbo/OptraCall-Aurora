@@ -21,14 +21,14 @@ import {card,validateOrder,subject,receive,seal,attachments,type Card,type Event
 type Grant={since:number;identity:string};
 type Pair={legacy?:true;nonce?:string;remote?:string;held?:boolean;revision?:number;
  availability?:{at:number;paused:Agent[]};announce?:Event;peer:Card;self:Card;name:string;role:'sender'|'receiver';since:number;grants:Partial<Record<Agent,Grant>>};
-type Request={packet:Packet;output:string;answer?:string};
+type Request={settle?:true;packet:Packet;output:string;answer?:string};
 type Pending={seq:number;kind:Event['kind'];state:'pending'|'unknown'|'sent'|'failed'};
-type Job={peer?:string;name?:string;id:string;hash:string;binding:string;task:string;status:string;seq:number;out:Pending[];events:string[];
+type Job={waiting?:boolean;peer?:string;name?:string;id:string;hash:string;binding:string;task:string;status:string;seq:number;out:Pending[];events:string[];
  updated:number;ops:string[];launched?:boolean;uncertain?:boolean;stage?:boolean;stop?:boolean;question?:string;done?:boolean;sent?:boolean;continued?:boolean};
 type State={key:DeviceKey;pair?:Pair;pairs?:Pair[];jobs:Job[];seen:string[];cursor:number;cancelled:string[]};
 const tools:Agent[]=['codex','qoder'];
 const binding=(p:Pair)=>digest(JSON.stringify([p.self,p.peer,p.since,...(p.nonce?[p.nonce]:[])]));
-const label={hello:'接单确认',availability:'接单状态',order:'已提交',claimed:'已领取',start:'已启动',progress:'业务进展',delivery:'已交付',blocked:'受阻',question:'等待答复',stop:'停止待核',stopped:'已停妥',unknown:'退出待核'};
+const label={settled:'本轮已结清',hello:'接单确认',availability:'接单状态',order:'已提交',claimed:'已领取',start:'已启动',progress:'业务进展',delivery:'已交付',blocked:'受阻',question:'等待答复',stop:'停止待核',stopped:'已停妥',unknown:'退出待核'};
 export function nativeMail(root:string,scope:string,w:string,r:RootCommands,contents:ContentCommands,t:MailTransport,
  from:()=>string|null,account:()=>Promise<string>,wake:()=>void,run=execute,identity=inspect){
  const store=deviceFile<State>(root,'native-'+scope),tasks=deviceTask(w,r,contents,true);
@@ -90,11 +90,11 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
  const active=()=>pairs.filter(p=>p.self.email===from());
  const resolve=(id:unknown)=>active().find(p=>binding(p)===id);
  const current=(j:Job)=>!!resolve(j.binding);
- const unresolved=(j:Job)=>!j.done||!!(j.question||j.stage)&&!j.continued||
+ const unresolved=(j:Job)=>!j.done||!!j.waiting||!!(j.question||j.stage)&&!j.continued||
   !!(j.task&&j.done&&!j.continued&&j.status.startsWith('已交付')&&tasks.gap(j.task,get(j).packet,j.ops[0]))||
   j.out.some(o=>o.state!=='sent'&&!(o.state==='failed'&&o.kind==='order'));
  const pending=(pair?:Pair)=>state.jobs.some(j=>(pair?j.binding===binding(pair):current(j))&&unresolved(j));
- const ready=(p:Pair)=>!p.nonce||!!p.remote;
+ const ready=(p:Pair)=>(!p.nonce||!!p.remote)&&(p.role==='receiver'||!!p.availability);
  const revision=(p:Pair)=>digest(JSON.stringify([binding(p),p.revision,p.remote,p.availability]));
  const stamp=(p:Pair,e:Event):Event=>p.nonce?{...e,route:{source:p.nonce,target:p.remote??''}}:e;
  const matches=(p:Pair,e:Event)=>p.nonce?!!p.remote&&e.route?.target===p.nonce&&e.route.source===p.remote:!e.route;
@@ -157,6 +157,7 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
  function reply(j:Job,kind:Event['kind'],data=''){
   if(['delivery','blocked','stopped','question'].includes(kind))j.done=true;
   if(kind==='unknown')j.uncertain=true;
+  if((kind==='question'||kind==='delivery'&&deviceResult(data).kind!=='final')&&get(j).settle)j.waiting=true;
   log(j,label[kind]+(data&&kind!=='delivery'?' · '+data:''),false);
   queue(j,kind,data);wake();
  }
@@ -227,7 +228,7 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
   }
  }
  async function apply(j:Job,e:Event){
-  if(j.done||e.hash!==j.hash||e.seq<j.seq)return true;
+  if(e.kind==='settled'||j.done||e.hash!==j.hash||e.seq<j.seq)return true;
   if(e.seq!==j.seq)return false;
   const {packet:p,output}=get(j);
   await sent(j);
@@ -251,11 +252,22 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
    if(e.kind==='question'){j.question=e.data;j.done=true;}
    if(end)j.done=true;
   }
+  if(j.stop&&(j.stage||j.question)){
+   await tasks.fact(j.task,p,'stopped','已请求停止，不再续办');
+   j.continued=true;detail='已停妥';
+   if(get(j).settle)queue(j,'settled');
+  }
   j.seq++;log(j,detail);return true;
  }
  function accept(p:Pair,e:Event){
   const cancelled=p.nonce?binding(p)+':'+e.id:e.id;
   const old=state.jobs.find(j=>j.id===e.id);
+  if(e.kind==='settled'){
+   if(old?.waiting&&old.binding===binding(p)&&old.hash===e.hash){
+    old.waiting=false;log(old,'本轮已结清');
+   }
+   return;
+  }
   if(e.kind==='stop'){
    if(!old){if(!state.cancelled.includes(cancelled)){state.cancelled.push(cancelled);save();}return;}
    if(old.done||old.binding!==binding(p)||!current(old)||old.hash!==e.hash)return;
@@ -375,7 +387,7 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
   const jobs:NativeJob[]=state.jobs.filter(j=>j.task===(task??'')).map(j=>{
    const {packet:a,output,answer}=get(j);
    const gap=task&&current(j)&&j.done&&!j.continued?tasks.gap(task,a,j.ops[0]):undefined;
-   let status=j.status,delivery:NativeJob['delivery'];
+   let status=j.waiting?'等待发单人答复或续办':j.status,delivery:NativeJob['delivery'];
    if(task&&j.done&&status.startsWith('已交付')){
     const d=r.deliveries.list(w,task).deliveries.find(x=>r.deliveries.metadata(w,task,x.id,x.version).operationId===j.ops[0]);
     if(d)delivery={id:d.id,version:d.version};
@@ -449,7 +461,9 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
    if(prior.done){
     check(task&&(prior.question||prior.stage)&&!prior.continued);
     await tasks.fact(task,get(prior).packet,'stopped','本次已退出，不再续办');
-    prior.continued=true;prior.stop=true;log(prior,'已停妥');
+    prior.continued=true;prior.stop=true;log(prior,'已停妥',false);
+    if(get(prior).settle)queue(prior,'settled');
+    save();wake();
    }else{stop(prior);wake();}
    return view(task);
   }
@@ -469,11 +483,16 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
    validateOrder(a,p!.since,Date.now());
    for(const file of a.files)cleanText(Buffer.from(file.base64,'base64').toString('utf8'));
    cleanText(a.body);cleanText(a.title);if(a.follow)cleanText(a.follow.note);
-   const q={packet:a,output:o.output,...(answer?{answer}:{})};
+   const q={settle:true as const,packet:a,output:o.output,...(answer?{answer}:{})};
    check(Buffer.byteLength(JSON.stringify(q))<880000&&!a.files.some(f=>f.name.toLowerCase()==='aurora-am1.txt'));
    row=create(p!,q,task!);
   }
-  if(x.action==='send')await tasks.send(o,p.name+' · '+p.peer.email,a=>order(a));
+  if(x.action==='send'){
+   // The common handoff label is capped at 200. The original address stays on the signed route and job.
+   const full=p.name+' · '+p.peer.email;
+   const label=full.length<=186?full:p.name+' · '+p.peer.email.slice(0,62)+'…'+p.peer.email.slice(-48)+' · '+binding(p).slice(0,12);
+   await tasks.send(o,label,a=>order(a));
+  }
   else{
    check(prior&&prior.task===task&&prior.done&&!prior.continued);
    const original=get(prior),a=original.packet;
@@ -491,7 +510,9 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
     check(v.currentHandoffId===a.handoff);
     order({...a,job:randomUUID(),authorizationId:randomUUID(),confirmedAt:at,...schedule(o.schedule,at,v.item.priority)},answer);
    }
-   prior.continued=true;save();
+   prior.continued=true;
+   if((prior.question||prior.stage)&&original.settle)queue(prior,'settled');
+   save();
   }
   check(row);await flush(p,row);wake();return view(task);
  }
