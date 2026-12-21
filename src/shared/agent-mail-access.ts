@@ -1,7 +1,7 @@
 import {developmentConflict,type Project,type Development,type ProjectReceipt} from './agent-mail-development.ts';
 export type WebSource='mdn'|'wiki'|'web';
 export type ResourceType=WebSource|'file'|'folder'|'output'|'dataset'|'privateData'|'guest'|'project';
-export type Resource={project?:Project;id:string;label:string;kind:ResourceType;enabled:boolean;revision:string};
+export type Resource={count?:number;project?:Project;id:string;label:string;kind:ResourceType;enabled:boolean;revision:string};
 export type Catalog={serial:number;at:number;resources:Resource[];tools:('codex'|'qoder')[]};
 export type Compute={engine:'python'|'node'|'shell';local:boolean;visibility:'model'|'local'|'aggregate'};
 export type Access={development?:Development;compute?:Compute;mode:'research'|'custom'|'analysis'|'development';serial:number;resources:string[];query:string;share:boolean;confirmed:true};

@@ -6,11 +6,16 @@ import type {AttentionQuery} from './workspace-attention.ts';import {selectWorks
 import {useHub} from './workspace-hub-state.ts';import {Dialog,Icon,Empty} from './ui.tsx';import {MaterialReader} from './material-sources.tsx';import './workspace-hub.css';
 import {useProvision} from './provision-api.ts';
 const types:['all'|AttentionType,string][]=[['all','全部类型'],['review','待验收'],['clarification','待澄清'],['blocked','阻塞与失败'],['knowledge','资料变化'],['sync','待同步'],['remote','远端交付']];
+import {useDevices} from './my-devices.tsx';
 import {MailApprovals} from './agent-mail-device.tsx';
 export function ReminderBell({onOpen}:{onOpen():void}){const h=useHub(),count=h?.data&&h.complete?attentionUnread(h.data.attention,h.personal):null;return <button className="icon-btn wh-bell" aria-label="查看待处理事项" aria-description={count===null?'未读数量尚待核全':`${count} 条本人可见未读提醒`} onClick={onOpen}><Icon name="bell"/>{count!==null&&count>0&&<small aria-hidden="true">{count>99?'99+':count}</small>}</button>;}
 export function WorkspaceReminders({initial,onClose,navigate}:{initial:Partial<AttentionQuery>;onClose():void;navigate(path:string):void}){
  const h=useHub(),[q,setQ]=useState<AttentionQuery>({...defaultAttentionQuery,...initial}),[reader,setReader]=useState<MaterialRef|null>(null),[snoozing,setSnoozing]=useState<AttentionItem|null>(null);
- const [approvalCount,countApprovals]=useState(0);
+ const [mailCount,countApprovals]=useState(0);
+ const devices=useDevices();
+ const direct=q.view==='active'&&q.type==='all'&&!q.caseId?devices.data?.jobs.filter(j=>j.task&&(!q.taskId||j.task===q.taskId)&&j.canStop&&
+   [j.activity?.pending,j.activity?.offer].some(x=>x&&x.until>Date.now()&&x.allow===undefined))??[]:[];
+ const approvalCount=mailCount+direct.length;
  const cloud=useProvision(h?.data?.workspaceId??'');
  if(!h)return null;const scoped=scopedWorkspaceAttention(h.data,h.personal,q),items=scoped.items,retained=selectRetainedAttention(h.data,h.retained,h.personal,q),complete=!!h.data&&!h.loading&&!h.readError&&h.personalReady&&scoped.complete,unread=h.data&&complete?attentionUnread(h.data.attention,h.personal,Date.now(),{...(q.caseId?{caseId:q.caseId}:{}),...(q.taskId?{taskId:q.taskId}:{}),...(q.caseId?{relatedTaskIds:h.data.caseLinks.find(c=>c.caseId===q.caseId)?.taskIds??[]}:q.relatedTaskIds?{relatedTaskIds:q.relatedTaskIds}:{})}):null,canEdit=h.personalReady&&!h.personalBusy;
  const patch=(value:Partial<AttentionQuery>)=>setQ(old=>({...old,...value})),scopeLabel=q.caseId?'本 Case':q.taskId?'本任务':'当前空间';
@@ -24,6 +29,8 @@ export function WorkspaceReminders({initial,onClose,navigate}:{initial:Partial<A
    <div className="wh-reminder-viewbar"><nav aria-label="提醒视图">{([['active','待处理'],['later','稍后'],['hidden','已隐藏']] as const).map(([value,label])=><button key={value} aria-pressed={q.view===value} className={q.view===value?'active':''} onClick={()=>patch({view:value})}>{label}{value!=='active'&&complete&&count(value)>0?' '+count(value):''}</button>)}</nav><select aria-label="提醒排序" value={q.sort} onChange={e=>patch({sort:e.target.value as AttentionQuery['sort']})}><option value="urgency">紧急程度优先</option><option value="time">最新时间优先</option></select><button className="text-link small" disabled={!canEdit||!items.length} onClick={()=>{void h.edit({kind:'read_many',ids:items.map(i=>i.id),at:new Date().toISOString()});}}>当前列表标为已读</button></div>
   </div>
   <section className="wh-reminder-list" aria-label="待处理提醒列表">
+   {direct.map(j=><article key={j.key} className="callout"><strong>我的设备 · {j.activity?.pending?'申请追加权限':'单件放行'}</strong>
+    <p>{j.title} · {j.name}</p><button className="text-link" onClick={()=>{onClose();navigate('/tasks/'+j.task+'?tab=dispatch');}}>到原任务核对</button></article>)}
    {q.view==='active'&&q.type==='all'&&!q.caseId&&h.data&&<MailApprovals count={countApprovals} workspaceId={h.data.workspaceId} job={q.taskId??''} open={job=>{onClose();navigate('/tasks/'+job+'?tab=dispatch');}}/>}
    {(h.readError||h.data&&!scoped.complete)&&<div className="callout warning" role="status">{h.readError??'部分本地来源尚未核全，以下仅显示已核实的事实，不把未知计为零。'}<button className="text-link" onClick={h.retry}>重试读取</button></div>}
    {h.personalError&&<div role="alert" className="callout warning">{h.personalError}<button className="text-link" onClick={h.retry}>重试个人偏好</button></div>}

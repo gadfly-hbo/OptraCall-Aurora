@@ -13,10 +13,12 @@ import {marketAgent} from './market-agent.ts';
 import type {AgentChannel} from './market-github.ts';
 import {sealResult,verifyGrant,type DeviceKey,type VerifiedGrant} from './agent-mail-signature.ts';
 
+import type {MiniAuthorization} from './agent-mail-runner.ts';
+export type DirectEngineering=MiniAuthorization&{channel:'direct';handoff:string;proof:string};
 type Service=ReturnType<typeof accessService>;
 type Rights=ReturnType<Service['resolve']>;
 type Work=ReturnType<ReturnType<typeof iterate>['finish']>;
-type Candidate=Work&{project:ProjectReceipt['project'];plan:ProjectReceipt['plan'];share:boolean;original:Work['files'];grant:VerifiedGrant;started:number;ended:number;report:string};
+type Candidate=Work&{project:ProjectReceipt['project'];plan:ProjectReceipt['plan'];share:boolean;original:Work['files'];grant:VerifiedGrant|DirectEngineering;started:number;ended:number;report:string};
 type Record=Candidate&{head:string;approval?:Approval;delivery?:{raw:string;operation:string}};
 const proof=(x:Candidate)=>digest(JSON.stringify([x.grant,x.project,x.plan,x.share,x.started,x.ended,manifest(x.original),manifest(x.files),x.results,x.report]));
 function packet(body:string){
@@ -41,7 +43,7 @@ export function retainProject(root:string,id:string,job:string,head:string,recor
  records.save();
 }
 
-export function projectDetail(root:string,access:Service,id:unknown,expected:unknown){
+export function projectDetail(root:string,access:Pick<Service,'projects'>,id:unknown,expected:unknown){
  ensure(uuid(id)&&access.projects().rows.some(r=>r.id===id&&r.proof===expected));
  const v=deviceFile<Record>(root,'engineering-'+id).get();
  ensure(v&&proof(v)===expected);
@@ -49,10 +51,10 @@ export function projectDetail(root:string,access:Service,id:unknown,expected:unk
  return {body:JSON.stringify({manifest:manifest(v.files),changes,checks:v.results,report:v.report},null,2)};
 }
 
-export function developmentTask(root:string,g:VerifiedGrant,rights:Rights,policy:()=>void){
+export function developmentTask(root:string,g:VerifiedGrant|DirectEngineering,rights:Rights,policy:()=>void){
  const {initial,choice}=rights,d=choice.development,project=initial.find(x=>x.project)?.project;
  const vm=initial.find(x=>x.kind==='guest');
- ensure(vm&&project&&d&&g.plan?.access);
+ ensure(vm&&project&&d&&('channel' in g||g.plan?.access));
  const selected=project,plan=d,git=projectGit(project.repo);
  const guard=()=>{policy();rights.check();};
  const log=(s:string)=>rights.log(g.authorizationId.slice(0,8)+' · '+s);
@@ -97,14 +99,24 @@ export function developmentTask(root:string,g:VerifiedGrant,rights:Rights,policy
   '检查为 Python 3.14 compileall 和 unittest。无网，无依赖安装。工程仓写入由 Host 在后续门禁办理。最后用中文，首行只写【交付】，次行起列失败、修改、检查与未测项。'};
 }
 
+type Direct={grant:DirectEngineering;rights?:Rights;projects:Service['projects'];deliver:(report:string)=>void};
+export async function advanceDirect(root:string,direct:Direct,id:string,expected:string,phase:string,approval:Approval){
+ return advanceCandidate(root,{direct},id,expected,phase,approval);
+}
 export async function advance(root:string,ch:AgentChannel,access:Service,key:DeviceKey,peer:string,
  id:string,expected:string,phase:string,approval:Approval,policy:(g:VerifiedGrant)=>void){
- ensure(uuid(id));const {rows,save}=access.projects();
+ return advanceCandidate(root,{ch,access,key,peer,policy},id,expected,phase,approval);
+}
+async function advanceCandidate(root:string,ctx:{direct:Direct}|{ch:AgentChannel;access:Service;key:DeviceKey;peer:string;policy:(g:VerifiedGrant)=>void},
+ id:string,expected:string,phase:string,approval:Approval){
+ ensure(uuid(id));const {rows,save}=('direct' in ctx?ctx.direct:ctx.access).projects();
  const r=rows.find(x=>x.id===id);
  ensure(r&&r.proof===expected&&r.phase===phase&&r.phase!=='done');
  const file=deviceFile<Record>(root,'engineering-'+id),v=file.get();
  ensure(v&&proof(v)===expected&&v.grant.authorizationId===id);
  const {grant:g}=v,{job,tool}=g;
+ if('direct' in ctx)ensure('channel' in g&&JSON.stringify(g)===JSON.stringify(ctx.direct.grant));
+ else ensure(!('channel' in g));
  ensure(r.branch==='aurora/'+id&&r.tool===tool&&JSON.stringify(r.project)===JSON.stringify(v.project)&&
   JSON.stringify(r.plan)===JSON.stringify(v.plan)&&r.share===v.share);
  const previous=r.message;
@@ -121,6 +133,8 @@ export async function advance(root:string,ch:AgentChannel,access:Service,key:Dev
   return;
  }
  if(r.phase==='delivery?'){
+  ensure(!('direct' in ctx)&&!('channel' in g));
+  const {ch}=ctx;
   ensure(ch.connection.anchor===g.root&&ch.connection.publisher===g.publisher);
   await ch.verify();
   const history=await ch.read(job);replayMarket(job,g.publisher,g.root,history);
@@ -129,18 +143,22 @@ export async function advance(root:string,ch:AgentChannel,access:Service,key:Dev
    row.event.digest===digest(v.delivery.raw)&&await ch.download(row)===v.delivery.raw);
   r.phase='done';update('已核实原市场交付。');return;
  }
- const rights=access.resolve(g.plan!.access!,id,job,tool);
- ensure(JSON.stringify(rights.choice.development)===JSON.stringify(r.plan)&&rights.choice.share===r.share&&
+ const rights='direct' in ctx?ctx.direct.rights:ctx.access.resolve(g.plan!.access!,id,job,tool);
+ ensure(rights&&JSON.stringify(rights.choice.development)===JSON.stringify(r.plan)&&rights.choice.share===r.share&&
   JSON.stringify(rights.initial.find(x=>x.project)?.project)===JSON.stringify(p));
  function guard(){
-  policy(g);rights.check();
+  if(!('direct' in ctx)){ensure(!('channel' in g));ctx.policy(g);}rights!.check();
   requireMail(Date.now()<Math.min(r!.until,v!.started+budget(g.plan)),'原执行时限已到，停止写入。请核对原候选后接管。');
   ensure(proof(file.get()!)===expected);
  }
  let authorized=false;
  async function current(){
   authorized=false;
-  guard();await ch.verify();
+  guard();
+  if('direct' in ctx){await git.verify(p);guard();authorized=true;return '';}
+  ensure(!('channel' in g));
+  const {ch,peer,key}=ctx;
+  await ch.verify();
   const history=await ch.read(job);
   const s=replayMarket(job,ch.connection.publisher,ch.connection.anchor,history);
   const source=history.find(row=>row.sha===g.head);
@@ -189,11 +207,17 @@ export async function advance(root:string,ch:AgentChannel,access:Service,key:Dev
    const url=await git.pull(r,false);ensure(url);r.pr=url;r.phase='opened';update('已核实原工程 PR。');
   }
   ensure(publicationStep(r.plan,r.phase,!!r.ci)==='deliver');
-  if(!r.share){r.phase='done';update('已完成获准工程动作，未向市场分享。');return;}
+  if(!r.share){r.phase='done';update('已完成获准工程动作，内容仅留本机。');return;}
   const claim=await current();
   const summary=['基准 '+p.base,'候选 '+r.proof,'Linux 编译和测试通过，原失败和完整差异留在 Mini。',
    r.plan.native?'已登记独立原生验证依据。':'未运行 macOS 专项检查。',
    r.commit?'提交 '+r.commit:'仅本机补丁',r.plan.push?'https://github.com/'+p.repo+'/tree/'+r.branch:'未推送',r.ci,r.pr].filter(Boolean).join('\n');
+  if('direct' in ctx){
+   guard();ctx.direct.deliver(JSON.stringify({contract:'aurora.delivery/1',...JSON.parse(packet(summary))}));
+   r.phase='done';update('工程摘要已交回原任务。');return;
+  }
+  ensure(!('channel' in g));
+  const {ch,key}=ctx;
   const raw=sealResult(key,id,g.handoff,packet(summary),claim,v.started,v.ended,g.plan);
   const port:AgentChannel={...ch,async append(event,parent,data,before){
    ensure(parent===v.head&&data===raw&&event.kind==='deliver'&&event.digest===digest(raw));
@@ -210,8 +234,8 @@ export async function advance(root:string,ch:AgentChannel,access:Service,key:Dev
   throw e;
  }finally{
   // This paired snapshot cannot grant permissions, stand in for CI or mark the task delivered.
-  if(authorized&&r.share&&r.phase!=='done'&&projectChanged(phase as ProjectReceipt['phase'],previous,r.phase,r.message)){
-   try{guard();await access.projectUpdate(id,expected,r.phase,r.message);}
+  if(!('direct' in ctx)&&authorized&&r.share&&r.phase!=='done'&&projectChanged(phase as ProjectReceipt['phase'],previous,r.phase,r.message)){
+   try{guard();await ctx.access.projectUpdate(id,expected,r.phase,r.message);}
    catch{update(r.message+progressUnconfirmed);}
   }
  }

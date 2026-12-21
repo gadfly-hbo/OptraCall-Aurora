@@ -7,6 +7,7 @@ import type {BriefVersion} from '../shared/brief-contracts.ts';
 import type {CollaborationView} from '../shared/collaboration-contracts.ts';
 import {Dialog,Icon} from './ui.tsx';
 import {Card} from './settings-card.tsx';
+import {Sharing,useGrant,DeviceActivity} from './device-access.tsx';
 import './my-devices.css';
 
 export function useDevices(){
@@ -35,7 +36,7 @@ export function useDevices(){
  },[poll,busy]);
  return {data,error,busy,run};
 }
-type Controller=ReturnType<typeof useDevices>;
+export type Controller=ReturnType<typeof useDevices>;
 const date=(ms:number)=>new Date(ms).toLocaleString('zh-CN');
 export function DeviceProgress({d,task}:{d:Controller;task?:string}){
  const [follow,prepare]=useState<DeviceView['jobs'][number]>();
@@ -48,6 +49,7 @@ export function DeviceProgress({d,task}:{d:Controller;task?:string}){
   <ol className="dv-flow">{['传送','送达','执行','取回','验收'].map((label,i)=><li key={label} className={i<j.step?'passed':i===j.step?'here':''}>{label}</li>)}</ol>
   <div className="dv-scope"><div>执行对象　{j.name}</div><div>本轮材料　说明书 v{j.version}　{j.files.join('、')}</div>
    <div>执行时限　{j.hours} 小时内启动 · 最长 {j.minutes<60?'30 分钟':j.minutes/60+' 小时'}</div><div>成果去向　仅回到原任务</div></div>
+  <DeviceActivity d={d} j={j}/>
   {task&&j.received&&j.canStop&&<div>已送达，现在可以合上 MacBook。接单端需保持运行。</div>}
   {j.detail&&<div>{j.detail}</div>}<small>上次确认 {date(j.updated)}</small>
   {j.follow&&<div>补充要求 · {j.follow.note}<br/><button className="btn secondary" type="button" disabled={d.busy} onClick={()=>prepare(j)}>准备新一轮</button></div>}
@@ -92,6 +94,7 @@ export function DeviceSettings(){
       {a.issue&&<button type="button" className="btn secondary" disabled={d.busy} onClick={()=>{
        if(confirm('确认按当前工具账号和额度重新启用原先允许的工具？尚未保存的改动不会生效。'))void d.run('enable',{peer:a.key,confirmed:true});
       }}>重新核对原工具</button>}</>}
+     {a.receiver&&<Sharing d={d} a={a}/>}
      <div className="dv-actions">
       <button className="btn secondary" type="button" disabled={d.busy} onClick={()=>void d.run('pause',{peer:a.key})}>{a.receiver?(a.paused?'恢复接单':'暂停接新'):(a.disabled?'恢复发送':'暂停发送')}</button>
       <button className="btn secondary dv-danger" type="button" disabled={d.busy} onClick={()=>{if(confirm('请先处理在途委托、未取回成果和待核项。仅在本机解除，对端状态须另行核对。继续吗？'))void d.run('remove',{peer:a.key}).then(ok=>{if(ok)reset();});}}>解除配对</button>
@@ -170,6 +173,8 @@ export function SendDevice({d,v,brief,onClose,external,done,follow}:{d:Controlle
  const [hours,start]=useState(24),[runMinutes,duration]=useState(120),[materials,pick]=useState<string[]>([]);
  const [error,fail]=useState(''),[loading,wait]=useState(false);
  const selected=targets.find(a=>a.value===choice),peer=selected?.peer;
+ const grant=useGrant(d,peer,selected?.tool,JSON.stringify([choice,omit,v.item.id,v.item.revision,v.revision,brief.version,materials,files.map(x=>[x.name,x.sha256]),hours,runMinutes,selected?.tool,follow?.gap]));
+ useEffect(()=>{if(peer?.online)void d.run('refreshDirectory',{peer:peer.key});},[peer?.key]);
  async function add(list:File[]){
   wait(true);fail('');
   try{
@@ -185,14 +190,14 @@ export function SendDevice({d,v,brief,onClose,external,done,follow}:{d:Controlle
  return <Dialog title="外发任务" description={v.item.name} wide className="collaboration-dialog" busy={d.busy} onClose={onClose}>
   <form onSubmit={e=>{
    e.preventDefault();
-   if(needsReview||!selected||loading||d.busy||peer?.disabled||peer?.paused)return;
-   const order={...(omit?{omitBackground:true}:{}),task:v.item.id,revision:v.item.revision,collaboration:v.revision,version:brief.version,files,materials,
+   if(grant.reason||needsReview||!selected||loading||d.busy||peer?.disabled||peer?.paused)return;
+   const order={...(grant.access?{access:grant.access}:{}),...(omit?{omitBackground:true}:{}),task:v.item.id,revision:v.item.revision,collaboration:v.revision,version:brief.version,files,materials,
     tool:selected.tool,schedule:{hours,runMinutes},confirmed:true};
    void d.run(follow?'follow':'send',{peer:selected.peer.key,job:follow?.job,gap:follow?.gap,order}).then(ok=>{if(ok)done();});
   }}>
    <div className="dialog-body dv">
    {follow?<p>补充要求 · {follow.note}。原交付保留，请重新选择本轮材料。</p>:<ModeSwitch direct change={x=>{if(!x&&!d.busy)external();}}/>}
-   <label>交给谁<select value={choice} disabled={loading||!!follow} onChange={e=>{confirmOmission(false);select(e.target.value);attach([]);pick([]);fail('');}}>
+   <label>交给谁<select value={choice} disabled={loading||!!follow} onChange={e=>{confirmOmission(false);grant.reset();select(e.target.value);attach([]);pick([]);fail('');}}>
     <option value="">选择设备与 Agent</option>{targets.map(t=><option value={t.value} key={t.value}>{t.peer.name} · {agentNames[t.tool]}{t.peer.disabled?' · 暂停发送':t.peer.paused?' · 暂停接新':t.peer.online?'':' · 离线'}</option>)}
    </select></label>
    {!targets.length&&<p>请先在设置 → 我的设备，添加一台接单 Mac。</p>}
@@ -200,20 +205,21 @@ export function SendDevice({d,v,brief,onClose,external,done,follow}:{d:Controlle
    {!follow&&!!preview.removed.length&&<details><summary>对照已排除的内部背景 · 仅本人</summary><pre className="body-copy">{preview.removed.join('\n')}</pre></details>}
    {!follow&&!!preview.removed.length&&<label><input type="checkbox" checked={omit} onChange={e=>confirmOmission(e.target.checked)}/>仅本轮移除 {preview.removed.length} 行内部背景，已核实不改变要求</label>}
    <small>本人备注不提供。变更要求请返回说明书保存新版。</small>
+   {grant.panel}
    <div className="dv-actions"><strong>随单材料</strong><label className="text-link">添加文件<input type="file" aria-label="添加文件" multiple accept=".txt,.md,.csv" disabled={loading||!selected} onChange={e=>{void add(Array.from(e.target.files??[]));e.target.value='';}}/></label></div>
    <small>UTF-8 文本、Markdown 或 CSV。每件 1–100,000 字节，最多 20 件、合计 400,000 字节。</small>
    {follow?.names.map(name=><label key={name}><input type="checkbox" checked={materials.includes(name)} onChange={e=>pick(e.target.checked?[...materials,name]:materials.filter(k=>k!==name))}/>{name} · 原轮材料</label>)}
    {brief.materials?.map(m=><label key={m.key}><input type="checkbox" disabled={!selected||m.range.kind==='metadata'} checked={materials.includes(m.key)} onChange={e=>{confirmOmission(false);pick(e.target.checked?[...materials,m.key]:materials.filter(k=>k!==m.key));}}/>{m.title} · {m.versionLabel} · {m.range.kind==='metadata'?'仅元数据，无法发送':m.range.kind==='summary'?'摘要':m.range.kind==='excerpt'?'选段':'全文'}</label>)}
    {brief.materials?.filter(m=>materials.includes(m.key)).map(m=><DeviceMaterial key={m.key} value={m}/>)}
    {files.map(f=><div key={f.name} className="dv-file"><div>{f.name}<br/><small>{f.sizeBytes.toLocaleString()} 字节</small><details><summary>查看文件内容</summary><pre className="body-copy">{new TextDecoder().decode(Uint8Array.from(atob(f.base64),c=>c.charCodeAt(0)))}</pre></details></div><button type="button" className="text-link" onClick={()=>{confirmOmission(false);attach(files.filter(x=>x!==f));}}>移除</button></div>)}
-   <div className="callout"><strong>{selected?agentNames[selected.tool]:'所选 Agent'} 使用的模型可读本次说明和材料。</strong><p>仅在独立空间处理，CSV 可用隔离计算。结果只发回此任务，不发布到市场或邮箱。</p></div>
+   {grant.tally}
    {peer&&!peer.online&&<p>双方再次同时在线才会送达。收到确认前请勿合盖。</p>}
    <details><summary>更多执行设置</summary><div className="dv-actions"><label>启动有效期<select value={hours} onChange={e=>start(+e.target.value)}>{[2,12,24].map(h=><option key={h} value={h}>{h} 小时</option>)}</select></label>
     <label>最长执行<select value={runMinutes} onChange={e=>duration(+e.target.value)}>{[30,60,120,240,480].map(m=><option value={m} key={m}>{m<60?'30 分钟':m/60+' 小时'}</option>)}</select></label></div></details>
    {(error||d.error)&&<p role="alert">{error||d.error}</p>}
    </div>
-   <footer className="dialog-footer"><button type="button" className="btn secondary" disabled={d.busy} onClick={onClose}>取消</button>
-    <button className="btn primary" disabled={needsReview||!selected||peer?.disabled||peer?.paused||d.busy||loading}><Icon name="send"/>{peer&&!peer.online?'上线后发送并执行':'发送并执行'}</button></footer>
+   <footer className="dialog-footer">{grant.reason&&<small role="status" className="da-block">{grant.reason}</small>}<button type="button" className="btn secondary" disabled={d.busy} onClick={onClose}>取消</button>
+    <button className="btn primary" disabled={!!grant.reason||needsReview||!selected||peer?.disabled||peer?.paused||d.busy||loading}><Icon name="send"/>{peer&&!peer.online?'上线后发送并执行':'发送并执行'}</button></footer>
   </form>
  </Dialog>;
 }

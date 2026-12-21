@@ -30,10 +30,12 @@ function occupied(root:string,scope:string,w:string,id?:string,update=false){
   regular(file);
   const db=new DatabaseSync(file,{readOnly:true});
   try{
-   if(update)return !!db.prepare(`SELECT 1 FROM records WHERE k!='state'
+   const ledger=db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='enhanced'").get()
+    ?'(SELECT k,v FROM records UNION ALL SELECT k,v FROM enhanced)':'records';
+   if(update)return !!db.prepare(`SELECT 1 FROM ${ledger} WHERE k!='state'
     AND (json_extract(v,'$.status') IN ('running','unknown') OR
       (json_extract(v,'$.attempted')=1 AND json_extract(v,'$.acked') IS NOT 1)) LIMIT 1`).get();
-   return !!db.prepare(`SELECT 1 FROM records WHERE k!='state'
+   return !!db.prepare(`SELECT 1 FROM ${ledger} WHERE k!='state'
     AND (? IS NULL OR json_extract(v,'$.task')=?) AND json_extract(v,'$.acked') IS NOT 1 LIMIT 1`).get(id??null,id??null);
   }finally{db.close();}
  }catch{return true;}
