@@ -40,7 +40,7 @@ test('D12/D16 device selection clears files, Esc never sends, existing external 
  assert.equal(h.management.collaboration.view(w,task.id).handoffs.length,0);
 });
 
-test('D21/22/24 discovery requires consent and emergency revoke can be cancelled',async t=>{
+test('D21/22/24 private pairing only and emergency revoke can be cancelled',async t=>{
  const dir=mkdtempSync(join(realpathSync(tmpdir()),'aurora-discovery-ui-'));
  const h=await startLocalHost({dataDir:dir,port:0,cloudEnvironment:{},modelEnvironment:{}});
  let browser;
@@ -49,29 +49,21 @@ test('D21/22/24 discovery requires consent and emergency revoke can be cancelled
  const p=await browser.newPage({viewport:{width:390,height:844}});
  const button=name=>p.getByRole('button',{name,exact:true}).first();
  const actions=[];
- const view={network:'',networks:['en0'],candidates:[],jobs:[],issue:'',peers:[
+ const view={jobs:[],issue:'',peers:[
   {key:'test',short:'abcdef',name:'我的 Mac',receiver:true,agents:['qoder'],authorized:['qoder','codex'],online:true,paused:false,last:Date.now()}]};
  await p.route('**/api/my-devices',async route=>{
   const x=route.request().postDataJSON();
   if(x.action!=='view')actions.push(x);
-  if(x.action==='network')view.network=x.name;
-  if(x.action==='scan')view.candidates=['Aurora-1234567890abcdef'];
   if(x.action==='revoke')view.peers=[];
   await route.fulfill({json:view});
  });
  await p.goto(h.origin+'/settings');
  await button('我的设备').click();
  await button('添加设备').click();
- const select=p.getByLabel('连接方式');
- p.once('dialog',d=>d.dismiss());
- await select.selectOption('en0');
- assert.equal(await select.inputValue(),'');
+ await button('创建一次性邀请').waitFor();
+ assert.equal(await p.getByLabel('连接方式').count(),0);
+ assert.equal(await p.getByText(/局域网|查找附近设备/).count(),0);
  assert.deepEqual(actions,[]);
- p.once('dialog',d=>d.accept());
- await select.selectOption('en0');
- await button('查找附近设备').click();
- await p.getByRole('button',{name:/去核对/}).waitFor();
- assert.ok(await p.getByRole('button',{name:/去核对/}).isDisabled());
  await p.keyboard.press('Escape');
  await button('管理').click();
  assert.ok(await p.getByLabel('Codex',{exact:true}).isChecked());
@@ -82,7 +74,7 @@ test('D21/22/24 discovery requires consent and emergency revoke can be cancelled
  await p.getByLabel('设备名称').fill('新名字');
  await button('保存设置').click();
  await p.locator('dialog[open]').waitFor({state:'hidden'});
- assert.deepEqual(actions.map(x=>x.action),['network','scan','rename']);
+ assert.deepEqual(actions.map(x=>x.action),['rename']);
  await button('管理').click();
  assert.ok(!await p.getByLabel('Codex',{exact:true}).isChecked());
  for(const action of ['解除配对','紧急撤销']){
@@ -91,7 +83,7 @@ test('D21/22/24 discovery requires consent and emergency revoke can be cancelled
  }
  p.once('dialog',d=>d.dismiss());
  await button('紧急撤销').click();
- assert.deepEqual(actions.map(x=>x.action),['network','scan','rename']);
+ assert.deepEqual(actions.map(x=>x.action),['rename']);
  p.once('dialog',d=>d.accept());
  await button('紧急撤销').click();
  await p.getByText(/还没有配对设备/).waitFor();

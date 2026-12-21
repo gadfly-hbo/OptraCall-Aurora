@@ -10,7 +10,6 @@ import type {RootCommands} from './root-commands.ts';
 import type {ContentCommands} from '../shared/content-contracts.ts';
 import type {agentMailHost} from './agent-mail-http.ts';
 import {agentNames,type Agent,type DeviceView} from '../shared/devices.ts';
-import {broadcast,candidate,discover,identify,onNetwork,paths,physical,temporary,trusted,type Network} from './device-discovery.ts';
 import {privateIP,call,identity,listen,localIP,pin,type Endpoint,type Identity} from './device-link.ts';
 import {deviceTask,type Order} from './device-task.ts';
 import {compareJobs} from './agent-mail-schedule.ts';
@@ -18,10 +17,10 @@ import {availableAgents,execute,permissions,type Permission} from './device-exec
 import {digest,ensure} from './market-protocol.ts';
 import {sameRound,packet,part,receive,uuid,width,type Packet} from './device-transfer.ts';
 
-type Peer={confirmation?:string;lan?:string;tail?:boolean;path?:string;disabled?:boolean;blocked?:Agent[];key:string;name:string;pin:string;to?:Endpoint;rights?:Permission;agents:Agent[];paused:boolean;last:number;issue:string};
-type Invite={lan?:string;tail?:string;label?:string;v:1;to:Endpoint;token:string;expires:number};
+type Peer={confirmation?:string;disabled?:boolean;blocked?:Agent[];key:string;name:string;pin:string;to?:Endpoint;rights?:Permission;agents:Agent[];paused:boolean;last:number;issue:string};
+type Invite={v:1;to:Endpoint;token:string;expires:number};
 type Pending={renew?:boolean;attempts?:number;invite:Invite;key:string;pin:string;confirmed:boolean;name:string;receiver:boolean;rights?:Permission};
-type State={network?:Network;id:Identity;port:number;peers:Peer[];pending?:Pending};
+type State={id:Identity;port:number;peers:Peer[];pending?:Pending};
 type Status='waiting'|'partial'|'queued'|'running'|'stopped'|'finished'|'unknown';
 type Job={key:string;peer:string;name:string;task:string;status:Status;sum:string;raw:string;updated:number;detail:string;
  tool?:Agent;received?:boolean;attempted?:boolean;stop?:boolean;result?:string;ops?:string[];imported?:boolean;acked?:boolean;started?:boolean};
@@ -40,13 +39,8 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
  const tasks=deviceTask(w,r,contents),jobs=new Map<string,Job>();
  let db:DatabaseSync|undefined,s:State|undefined,issue='',closed=false,mutating=false;
  let timer:NodeJS.Timeout|undefined;
- const listeners=new Map<string,Awaited<ReturnType<typeof listen>>>();
- let ad:{label:string;ip:string;stop:()=>void}|undefined;
- let candidates:Awaited<ReturnType<typeof discover>>=[];
- let cacheUntil=0;
- const local=()=>trusted(s?.network);
+ let listener:Awaited<ReturnType<typeof listen>>|undefined;
  const label=(a:Peer)=>a.name+(s!.peers.some(b=>a!==b&&a.name===b.name)?' · '+a.key.slice(0,6):'');
- function clearAd(){ad?.stop();ad=undefined;}
  function invalidate(a:Peer,tools:Agent[]){
   for(const j of all())if(!j.task&&j.peer===a.key&&live(j)&&(j.received?tools.includes(parsed(j).tool):!j.tool||tools.includes(j.tool)))stop(j);
  }
@@ -89,7 +83,7 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
   return show(phrase(p,p.receiver?p.pin:pin(s!.id.cert)));
  }
  function pending(){
-  if(s?.pending&&s.pending.invite.expires<=Date.now()){delete s.pending;clearAd();save();}
+  if(s?.pending&&s.pending.invite.expires<=Date.now()){delete s.pending;save();}
   return s?.pending;
  }
  function establish(p:Pending,tools:Agent[]){
@@ -103,11 +97,9 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
    s!.peers.push(a);
   }
   a.confirmation=digest(match(p));
-  if(p.invite.lan)a.lan=p.invite.lan;else delete a.lan;
-  a.tail=!p.invite.lan||!!p.invite.tail;
-  a.last=Date.now();delete a.path;
+  a.last=Date.now();
   if(!p.receiver){
-   a.to={...p.invite.to,ip:p.invite.tail??p.invite.to.ip};
+   a.to=p.invite.to;
    a.agents=tools;
   }
   delete s!.pending;save();
@@ -118,33 +110,30 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
   a.agents=availableAgents(a.rights,a.blocked??[]);
   a.issue=a.agents.length===agents(a.rights).length?'':'部分工具不可用，请核对版本、登录和额度后重新启用。';
  }
- function incoming(key:string,m:Input,lan:boolean){
+ function incoming(key:string,m:Input){
   ensure(!closed&&s&&(!paused||m.action==='stop'||m.action==='ack'||m.action==='ping'||m.action==='query'));
   const p=pending();
   if(m.action==='pair'){
-   ensure(p?.receiver&&!p.pin&&!!p.invite.lan===lan);
+   ensure(p?.receiver&&!p.pin);
    const prior=s.peers.find(a=>a.pin===key&&a.rights);
-   if((m.token!==p.invite.token&&(!lan||!p.invite.label||p.invite.label!==m.token))||
+   if(m.token!==p.invite.token||
      typeof m.key!=='string'||!uuid(m.key)||key===pin(s.id.cert)||(m.renew===true?prior?.key!==m.key:!!prior||!!peer(m.key))){
     p.attempts=(p.attempts??0)+1;
-    if(p.attempts>=3){delete s.pending;clearAd();}
+    if(p.attempts>=3){delete s.pending;}
     save();throw Error('邀请无效');
    }
-   if(m.token===p.invite.label)p.invite.token=p.invite.label;
-   if(m.tail!==true)delete p.invite.tail;
-   p.renew=m.renew===true;p.pin=key;p.key=m.key;clearAd();save();
-   return {ok:true,expires:p.invite.expires,tail:p.invite.tail};
+   p.renew=m.renew===true;p.pin=key;p.key=m.key;save();
+   return {ok:true};
   }
   if(m.action==='cancel'&&p?.receiver&&key===p.pin&&m.key===p.key){delete s.pending;save();return {};}
   if(m.action==='confirm'&&p?.receiver&&p.key===m.key&&key===p.pin){
-   ensure(!!p.invite.lan===lan&&m.phrase===match(p));
+   ensure(m.phrase===match(p));
    if(!p.confirmed)return {waiting:true};
    establish(p,p.renew?[]:agents(p.rights!));
   }
   const a=peer(m.key);
-  ensure(a?.rights&&a.pin===key&&(lan?!!a.lan:a.tail!==false));
+  ensure(a?.rights&&a.pin===key);
   if(m.action==='confirm')ensure(typeof m.phrase==='string'&&a.confirmation===digest(m.phrase));
-  a.path=lan?'局域网':'私网';
   a.last=Date.now();refresh(a);
   if(m.action==='ping'||m.action==='confirm')return {agents:a.agents,paused:a.paused,issue:a.issue};
   const k=m.job;
@@ -221,55 +210,23 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
  }
  async function bind(){
   if(!s||closed)return;
-  const p=pending(),offer=p?.receiver?p.invite:undefined;
-  const lan=local(),desired=new Set<string>();
-  const wantTail=offer&&(!offer.lan||offer.tail)||s.peers.some(a=>a.rights&&a.tail!==false);
-  const wantLan=offer?.lan||s.peers.some(a=>a.rights&&a.lan);
-  if(lan&&wantLan)desired.add(lan.ip);
-  if(wantTail)try{desired.add(localIP());}catch{/* Never use a wildcard fallback. */}
-  if(ad&&(!offer||p?.pin||offer.label!==ad.label||ad.ip!==lan?.ip))clearAd();
-  for(const [ip,link] of listeners)if(!desired.has(ip)){link.close();listeners.delete(ip);}
-  if(wantLan&&s.network&&!lan)issue='原局域网不可用，请在可信网络中重新启用。';
-  else if(issue==='原局域网不可用，请在可信网络中重新启用。')issue='';
-  if(wantTail&&!desired.size)issue='请先连接 Tailscale 私网，再重试。';
-  for(const ip of desired){
-   if(listeners.has(ip))continue;
-   const scope=privateIP(ip)?undefined:lan;
-   try{
-    const link=await listen(s.id,ip,s.port,known,(key,x)=>incoming(key,x,!!scope),scope);
-    if(closed){link.close();return;}
-    listeners.set(ip,link);s.port=link.port;save();
-   }catch{issue='专用入口无法使用，请检查本地网络权限与端口占用。';}
-  }
-  if(offer&&!listeners.has(offer.to.ip))throw Error(issue||'网络已变化，请重新创建邀请。');
-  if(offer?.label&&!p?.pin&&lan&&!ad&&offer.lan===lan.ip){
-   const id=offer.label;
-   ad={label:id,ip:lan.ip,stop:broadcast(lan,id,s.port,()=>{
-    if(ad?.label!==id)return;
-    clearAd();delete offer.label;save();issue='无法通过 Bonjour 发布。请核对本地网络权限或复制邀请。';
-   })};
-  }
+  const needed=pending()?.receiver||s.peers.some(a=>a.rights);
+  let ip='';
+  try{if(needed)ip=localIP();}catch{/* stop the former interface */}
+  if(listener&&listener.ip!==ip){listener.close();listener=undefined;}
+  if(!needed||listener)return;
+  if(!ip){issue='请先连接 Tailscale 私网，再重试。';return;}
+  try{listener=await listen(s.id,ip,s.port,known,incoming);}
+  catch{issue='私网入口无法使用，请检查 Tailscale 和端口占用。';return;}
+  s.port=listener.port;save();issue='';
  }
  async function rpc(a:Peer,m:Input){
-  const network=local();
-  const options=paths(a.to!,a.lan,network);
-  // Only read-only probes can switch transport. Writes must follow the last
-  // authenticated probe, then any ambiguity returns to the original query.
-  const safe=['ping','query'].includes(String(m.action));
-  let err:unknown=Error('双方没有可用连接，请核对网络。');
-  for(const to of options){
-   const path=privateIP(to.ip)?'私网':'局域网';
-   if(!safe&&a.path!==path)continue;
-   ensure(peer(a.key)===a);
-   let data;
-   try{data=await call(s!.id,to,{...m,key:a.key},network);}
-   catch(e){err=e;continue;}
-   ensure(peer(a.key)===a);
-   a.last=Date.now();a.path=path;
-   if(data.blocked)throw new Blocked(String(data.blocked));
-   return data;
-  }
-  throw err;
+  ensure(peer(a.key)===a);
+  const data=await call(s!.id,a.to!,{...m,key:a.key});
+  ensure(peer(a.key)===a);
+  a.last=Date.now();
+  if(data.blocked)throw new Blocked(String(data.blocked));
+  return data;
  }
  async function finishLocal(j:Job){
   ensure(!j.attempted&&j.task);
@@ -338,7 +295,7 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
   const p=pending();
   if(!paused&&p?.confirmed&&!p.receiver){
    try{
-    const x=await call(s.id,p.invite.to,{action:'confirm',key:p.key,phrase:match(p)},local());
+    const x=await call(s.id,p.invite.to,{action:'confirm',key:p.key,phrase:match(p)});
     if(!x.waiting){establish(p,x.agents as Agent[]);peer(p.key)!.paused=!!x.paused;save();issue='';}
    }catch{issue='尚未得到对端确认，请核对连接或重新配对。';}
   }
@@ -351,7 +308,7 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
      const x=await rpc(a,{action:'ping'});
      a.paused=!!x.paused;a.agents=x.agents as Agent[];a.issue=String(x.issue??'');save();
     }
-   }catch{a.issue='连接中断，请核对两端服务和已允许的网络。';}
+   }catch{a.issue='连接中断，请核对两端服务和 Tailscale 私网。';}
    for(const j of pendingJobs){
     if(paused&&!j.attempted&&!j.stop)continue;
     try{await sync(j,a);}
@@ -373,9 +330,9 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
  function view():DeviceView{
   const p=pending();
   for(const a of s?.peers??[])refresh(a);
-  return {issue,networkAllowed:!!s?.network,network:local()?.name??'',networks:physical().map(n=>n.name),candidates:cacheUntil>Date.now()?candidates.map(x=>x.label):[],peers:(s?.peers??[]).map(a=>({key:a.key,name:label(a),short:a.key.slice(0,6),path:a.path??'',disabled:!!a.disabled,receiver:!!a.rights,authorized:a.rights?agents(a.rights):[],agents:a.agents,
-   paused:a.paused,online:a.rights?[...listeners.keys()].some(ip=>privateIP(ip)?a.tail!==false:!!a.lan):Date.now()-a.last<45000&&!a.issue,last:a.last,issue:a.issue})),
-   ...(p?{pending:{renew:!!p.renew,...(p.invite.label?{label:p.invite.label}:{}),receiver:p.receiver,confirmed:p.confirmed,phrase:p.pin?match(p):'',expires:p.invite.expires,
+  return {issue,peers:(s?.peers??[]).map(a=>({key:a.key,name:label(a),short:a.key.slice(0,6),disabled:!!a.disabled,receiver:!!a.rights,authorized:a.rights?agents(a.rights):[],agents:a.agents,
+   paused:a.paused,online:a.rights?!!listener:Date.now()-a.last<45000&&!a.issue,last:a.last,issue:a.issue})),
+   ...(p?{pending:{renew:!!p.renew,receiver:p.receiver,confirmed:p.confirmed,phrase:p.pin?match(p):'',expires:p.invite.expires,
     ...(!p.pin?{invite:Buffer.from(JSON.stringify(p.invite)).toString('base64url')}:{})}}:{}),
    jobs:all().filter(j=>j.task||j.received).reverse().map(j=>{
     const data=parsed(j);
@@ -397,58 +354,27 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
   const a=peer(x.peer),p=pending();
   issue='';
   switch(x.action){
-   case 'network':{
-    ensure(!p);
-    candidates=[];cacheUntil=0;
-    if(!x.name){delete s.network;break;}
-    const link=physical().find(n=>n.name===x.name);
-    if(!link)throw Error('未找到可用的局域网，请检查 Wi-Fi 或以太网。');
-    s.network=identify(link);break;
-   }
-   case 'scan':{
-    const net=local();ensure(net&&!p);
-    candidates=[];cacheUntil=0;
-    candidates=await discover(net);cacheUntil=Date.now()+60000;
-    break;
-   }
    case 'invite':{
-    ensure(!p);
-    const lan=x.lan===true?local():undefined;
-    if(x.lan===true&&!lan)throw Error('请先允许使用当前可信局域网。');
-    const ip=lan?.ip??localIP();
+    ensure(!p&&Object.keys(x).every(k=>k==='action'||k==='name'));
+    const ip=localIP();
     const invite:Invite={v:1,token:randomUUID(),expires:Date.now()+300000,to:{ip,port:s.port,cert:s.id.cert}};
-    if(lan){invite.lan=lan.ip;invite.label=temporary();if(x.tail===true)invite.tail=localIP();}
     s.pending={invite,key:'',receiver:true,name:clean(x.name),confirmed:false,pin:''};
-    try{await bind();invite.to.port=s.port;}catch(e){delete s.pending;clearAd();save();throw e;}
+    try{await bind();if(listener?.ip!==ip)throw Error(issue||'请检查私网连接并重新邀请。');invite.to.port=s.port;}catch(e){delete s.pending;save();throw e;}
     break;
    }
    case 'join':{
-    ensure(!p);
-    const net=local();
-    let invite:Invite;
-    if(x.label){
-     const found=candidates.find(v=>v.label===x.label);
-     ensure(net&&found&&cacheUntil>Date.now());
-     const {ip,port,label}=found;
-     const cert=await candidate(net,ip,port);
-     invite={v:1,label,token:label,to:{ip,port,cert},lan:ip,expires:Date.now()+300000};
-    }else{
-     ensure(typeof x.invite==='string'&&x.invite.length<8192);
-     invite=JSON.parse(Buffer.from(x.invite,'base64url').toString()) as Invite;
-     if(invite.v!==1)throw Error('设备协议版本不兼容。');
-     if(!uuid(invite.token)||invite.expires<=Date.now()||invite.expires>Date.now()+310000)throw Error('邀请已失效，请在接单端重新创建。');
-     ensure(invite.lan?net&&invite.to.ip===invite.lan&&onNetwork(net,invite.lan):privateIP(invite.to.ip));
-    }
+    ensure(!p&&typeof x.invite==='string'&&x.invite.length<8192);
+    const invite=JSON.parse(Buffer.from(x.invite,'base64url').toString()) as Invite;
+    if(invite.v!==1)throw Error('设备协议版本不兼容。');
+    if(!uuid(invite.token)||!Number.isSafeInteger(invite.expires)||invite.expires<=Date.now()||invite.expires>Date.now()+310000)throw Error('邀请已失效，请在接单端重新创建。');
+    ensure(privateIP(invite.to.ip));
     const name=clean(x.name),fingerprint=pin(invite.to.cert);
     ensure(fingerprint!==pin(s.id.cert));
     const prior=s.peers.find(a=>a.to&&a.pin===fingerprint),key=prior?.key??randomUUID();
-    const answer=await call(s.id,invite.to,{action:'pair',token:invite.token,key,renew:!!prior,tail:x.tail===true},net);
+    const answer=await call(s.id,invite.to,{action:'pair',token:invite.token,key,renew:!!prior});
     ensure(answer.ok);
-    if(!!invite.lan&&Number.isSafeInteger(answer.expires))invite.expires=Math.min(invite.expires,Number(answer.expires));
-    delete invite.tail;
-    if(invite.lan&&x.tail===true&&typeof answer.tail==='string'&&privateIP(answer.tail))invite.tail=answer.tail;
     s.pending={invite,key,renew:!!prior,receiver:false,name,confirmed:false,pin:fingerprint};
-    candidates=[];break;
+    break;
    }
    case 'confirm':{
     ensure(p&&p.pin&&x.phrase===match(p)&&!p.confirmed);
@@ -460,7 +386,7 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
    }
    case 'cancel':
     ensure(p);
-    if(!p.receiver)await call(s.id,p.invite.to,{action:'cancel',key:p.key},local()).catch(()=>{});
+    if(!p.receiver)await call(s.id,p.invite.to,{action:'cancel',key:p.key}).catch(()=>{});
     delete s.pending;break;
    case 'rename':ensure(a);a.name=clean(x.name);break;
    case 'tools':{
@@ -545,7 +471,7 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
   prepare(){if(existsSync(file))open();},
   start(){if(db)kick();},
   async close(){
-   paused=true;clearInterval(timer);clearAd();for(const link of listeners.values())link.close();current?.stop.abort();
-   await Promise.allSettled([work,runner]);closed=true;clearAd();for(const link of listeners.values())link.close();db?.close();
+   paused=true;clearInterval(timer);listener?.close();current?.stop.abort();
+   await Promise.allSettled([work,runner]);closed=true;listener?.close();db?.close();
   }};
 }
