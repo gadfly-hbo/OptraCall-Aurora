@@ -173,7 +173,7 @@ export function SendDevice({d,v,brief,onClose,external,done,follow}:{d:Controlle
  const [hours,start]=useState(24),[runMinutes,duration]=useState(120),[materials,pick]=useState<string[]>([]);
  const [error,fail]=useState(''),[loading,wait]=useState(false);
  const selected=targets.find(a=>a.value===choice),peer=selected?.peer;
- const grant=useGrant(d,peer,selected?.tool,JSON.stringify([choice,omit,brief.version,materials,files.map(x=>x.sha256),hours,runMinutes]));
+ const grant=useGrant(d,peer,selected?.tool,JSON.stringify([choice,omit,v.item.id,v.item.revision,v.revision,brief.version,materials,files.map(x=>[x.name,x.sha256]),hours,runMinutes,selected?.tool,follow?.gap]));
  useEffect(()=>{if(peer?.catalog)void d.run('refreshDirectory',{peer:peer.key});},[peer?.key]);
  async function add(list:File[]){
   wait(true);fail('');

@@ -115,6 +115,11 @@ test('DA03 / DA04 channel isolation, changing the tool or the scope clears conse
  await p.getByLabel('公开查询词').fill('Map');
  assert.ok(!await p.getByLabel(/允许回传报告/).isChecked());
  await p.getByLabel(/允许回传报告/).check();
+ await p.getByText('更多执行设置',{exact:true}).click();
+ await p.getByLabel('启动有效期').selectOption('2');
+ await p.getByLabel('启动有效期').selectOption('24');
+ assert.ok(await button('发送并执行').isDisabled());
+ assert.equal(await p.getByLabel(/允许回传报告/).count(),0);
  await target.selectOption({index:2});
  assert.equal(await p.getByLabel(/允许回传报告/).count(),0);
  await p.getByRole('button',{name:/联网调研/}).click();

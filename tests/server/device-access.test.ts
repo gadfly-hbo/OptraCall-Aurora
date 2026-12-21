@@ -88,11 +88,12 @@ test('DA07 extra grant tracks the exact addition and cannot be replayed',async()
  const extra=tools().session.tools.find(x=>x.name==='request_access')!;
  const ask=()=>extra.run({index:1,reason:'核对术语'},new AbortController().signal);
  const result=ask();assert.equal(j.activity!.pending?.resource,items[1]!.id);
+ assert.notEqual(j.activity!.pending?.reason,"核对术语");
  j.activity!.pending!.allow=true;await result;
  check();share(a,items[1]!,false);assert.throws(check);
 });
 test('DA05 device cannot claim local approval or substitute bytes, destination or release kind',async()=>{
- const data=Buffer.from('a,b\n1,2'),sha=digest(data),file={id:randomUUID(),name:'Aurora-example.csv',at:'',stage:true,size:data.length,sha};
+ const data=Buffer.from('a,b\n1,2'),sha=digest(data),file={id:randomUUID(),name:'Aurora-example.csv',at:'',stage:false,size:data.length,sha};
  const offer={request:randomUUID(),until:Date.now()+10000,allow:true,final:true,file};
  const j={peer:'one',task:'task',sum:'hash',activity:{offer}} as DeviceJob;
  const raw=JSON.stringify({kind:'final',title:'隔离计算成果',summary:'已核对批准的单件文件',body:'本次仅交回已独立核准的文件。请核对原件。',
@@ -100,6 +101,8 @@ test('DA05 device cannot claim local approval or substitute bytes, destination o
  await assert.rejects(verifyReleased(j,raw));
  j.decisions={[offer.request]:decisionKey(j,true)};
  await verifyReleased(j,raw);
+ file.stage=true;
+ await assert.rejects(verifyReleased(j,raw));file.stage=false;
  await assert.rejects(verifyReleased(j,raw.replace('final','stage')));
  await assert.rejects(verifyReleased(j,raw.replace(data.toString('base64'),'YWJj')));
  await assert.rejects(verifyReleased({...j,task:'other'},raw));
@@ -154,4 +157,70 @@ test('DA05/07 original receipt resumes exactly at a verified boundary, corrupt b
  assert.equal(await downloadResult(restored,hash,async i=>{calls.push(i);return read(i);},()=>{},()=>false),raw);
  assert.deepEqual(calls,[1,2]);
  j.stop=true;await assert.rejects(get(read));
+});
+
+test('DA02 / DA07 a changed executor login or guest cannot reuse the previous preflight',()=>{
+ const {a,items,grant}=create();share(a,items[0]!,true);
+ const host={...a,rights:{machine:'v1',accounts:{codex:'account'}}};
+ const g=authorize(host,items,grant(),'codex');
+ host.rights.accounts.codex='changed';
+ assert.throws(()=>resolveScope(host,items,g,'codex'));
+ host.rights.accounts.codex='account';host.rights.machine='v2';
+ assert.throws(()=>resolveScope(host,items,g,'codex'));
+});
+
+import {X509Certificate} from 'node:crypto';
+import {identity,signOrder,verifyOrder} from '../../src/server/device-link.ts';
+test('DA03 the exact job, timing, audience and material bytes require the original paired sender',t=>{
+ const dir=mkdtempSync(join(realpathSync(tmpdir()),'aurora-order-'));
+ t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ const sender=identity(dir),cert=new X509Certificate(sender.cert).raw;
+ const data={workspace:'one',handoff:'h',body:'a',files:['first'],expiresAt:50,plan:{runMinutes:30},permit:{peer:'mini',job:'j'}};
+ const raw=JSON.stringify(data),signature=signOrder(sender,raw);
+ verifyOrder(cert,raw,signature);
+ assert.throws(()=>verifyOrder(new X509Certificate(identity(dir).cert).raw,raw,signature));
+ for(const key of Object.keys(data))assert.throws(()=>verifyOrder(cert,JSON.stringify({...data,[key]:'other'}),signature));
+});
+
+import {activity} from '../../src/server/device-delegation.ts';
+test('DA05 private calculation results and error states stay on receiver',()=>{
+ const {grant}=create();
+ const payload=activity({choice:{...grant(),mode:'analysis',compute:{engine:'node',local:true,visibility:'local'}},labels:['input'],history:['隔离计算受阻','隔离计算完成','stderr']});
+ assert.doesNotMatch(JSON.stringify(payload),/受阻|完成|stderr/);
+});
+
+import {DatabaseSync} from 'node:sqlite';
+import {mkdirSync} from 'node:fs';
+import {deviceDirectory,pendingDeviceJob,unsettledDevice} from '../../src/server/device-eligibility.ts';
+test('DA08 legacy readers cannot dispatch or return protected jobs, new occupancy guards still count them',t=>{
+ const root=mkdtempSync(join(realpathSync(tmpdir()),'aurora-device-'));
+ const dir=deviceDirectory(root,root,'workspace');mkdirSync(dir,{mode:0o700});
+ const db=new DatabaseSync(join(dir,'private.sqlite'));
+ t.after(()=>{db.close();rmSync(root,{recursive:true,force:true});});
+ db.exec('CREATE TABLE records(k TEXT PRIMARY KEY,v TEXT NOT NULL);CREATE TABLE enhanced(k TEXT PRIMARY KEY,v TEXT NOT NULL)');
+ db.prepare('INSERT INTO enhanced VALUES(?,?)').run('job',JSON.stringify({status:'running',task:'a'}));
+ assert.equal(db.prepare('SELECT * FROM records').all().length,0);
+ assert.equal(pendingDeviceJob(root,root,'workspace','b'),false);
+ assert.equal(pendingDeviceJob(root,root,'workspace','a'),true);
+ assert.equal(unsettledDevice(root,root,'workspace'),true);
+});
+
+import {encodePacket,decodePacket} from '../../src/server/device-transfer.ts';
+import {validPlan} from '../../src/server/agent-mail-schedule.ts';
+test('DA08 old schedule parser cannot accept the signed enhanced envelope',()=>{
+ const p={plan:{priority:'normal',runMinutes:30},permit:{}} as Packet;
+ const raw=encodePacket(p);
+ assert.equal(validPlan(JSON.parse(raw).plan),false);
+ assert.deepEqual(decodePacket(raw),p);
+ assert.throws(()=>decodePacket(JSON.stringify(p)));
+});
+test('DA05 plain text does not qualify as CSV merely because the model may read it',t=>{
+ const dir=mkdtempSync(join(realpathSync(homedir()),'aurora-text-'));
+ t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ const path=join(dir,'sample.md');writeFileSync(path,'example');
+ const a=create().a;
+ const items=[selectedPath(source('file'),path),selectedPath(source('output'),dir),source('guest')];
+ for(const x of items)share(a,x,true);
+ assert.throws(()=>authorize(a,items,{mode:'analysis',confirmed:true,query:'',serial:3,resources:items.map(x=>x.id),
+  share:false,compute:{engine:'python',visibility:'model',local:true}},'codex'),/CSV/);
 });

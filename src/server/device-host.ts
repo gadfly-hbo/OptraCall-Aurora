@@ -10,16 +10,16 @@ import type {RootCommands} from './root-commands.ts';
 import type {ContentCommands} from '../shared/content-contracts.ts';
 import type {agentMailHost} from './agent-mail-http.ts';
 import {agentNames,type Agent,type DeviceView} from '../shared/devices.ts';
-import {privateIP,call,identity,listen,localIP,pin,type Endpoint,type Identity} from './device-link.ts';
+import {signOrder,verifyOrder,privateIP,call,identity,listen,localIP,pin,type Endpoint,type Identity} from './device-link.ts';
 import {deviceTask,type Order} from './device-task.ts';
 import {compareJobs} from './agent-mail-schedule.ts';
 import {availableAgents,execute,permissions,type Permission} from './device-execute.ts';
 import {digest,ensure} from './market-protocol.ts';
-import {sameRound,packet,part,receive,uuid,width,type Packet} from './device-transfer.ts';
+import {encodePacket,decodePacket,sameRound,packet,part,receive,uuid,width,type Packet} from './device-transfer.ts';
 
 import {directory,reconcile,type Directory,type DirectoryPeer} from './device-directory.ts';
 import {authorize,catalogFor,type Permit} from './device-access.ts';
-import {downloadResult,decisionKey,activity,newActivity,delegation,verifyReleased,type DeviceJob as Job} from './device-delegation.ts';
+import {checkPublication,downloadResult,decisionKey,activity,newActivity,delegation,verifyReleased,type DeviceJob as Job} from './device-delegation.ts';
 import {projectDetail} from './agent-mail-engineering.ts';
 import {artifactBytes,readReport} from './agent-mail-resources.ts';
 import type {Access} from '../shared/agent-mail-access.ts';
@@ -34,7 +34,7 @@ const phrase=(p:Pending,client:string)=>digest([p.key,p.invite.token,client,pin(
 const show=(s:string)=>s.slice(0,4)+' · '+s.slice(4,8)+' · '+s.slice(8,12);
 const reason=(e:unknown)=>e instanceof Error&&'code' in e&&['FORBIDDEN','OUTBOUND_BLOCKED','MATERIAL_UNAVAILABLE','INVALID_REFERENCE'].includes(String(e.code))?'所选材料不可读或禁止外发，请逐件核对来源和权限。':e instanceof Error&&/^[\u4e00-\u9fff]/.test(e.message)?e.message:'操作未完成，请核对设备、工具登录和本轮任务版本。';
 const clean=(name:unknown)=>{ensure(typeof name==='string'&&name.trim()&&name.length<=40&&!/\p{C}/u.test(name));return name.trim();};
-const parsed=(j:Job)=>JSON.parse(j.raw) as Packet;
+const parsed=(j:Job)=>decodePacket(j.raw);
 const live=(j:Job)=>!j.acked;
 class Blocked extends Error{}
 type Input=Record<string,unknown>;
@@ -58,6 +58,7 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
  },save);
  function jobScope(j:Job,a:Peer){
   const data=parsed(j);
+  ensure(digest(j.raw)===j.sum);
   ensure(!j.task&&a.rights&&a.key===j.peer&&data.permit&&j.activity);
   return delegation(root,j,a,data,resources().items,()=>put(j),()=>{
    ensure(!closed&&peer(a.key)===a&&a.agents.includes(data.tool)&&!j.stop);
@@ -88,12 +89,12 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
  const pendingAtSwitch=(task?:string)=>root!==scope&&pendingDeviceJob(scope,scope,w,task);
  const outgoing=(task:string)=>all().some(j=>j.task===task&&live(j))||pendingAtSwitch(task);
  r.mailCollaboration.bindDirect(outgoing);
- function persist(key:string,value:object){
+ function persist(key:string,value:object,enhanced=false){
   ensure(!closed&&db);
-  db.prepare('INSERT OR REPLACE INTO records VALUES(?,?)').run(key,JSON.stringify(value));
+  db.prepare(enhanced?'INSERT OR REPLACE INTO enhanced VALUES(?,?)':'INSERT OR REPLACE INTO records VALUES(?,?)').run(key,JSON.stringify(value));
  }
  function save(){persist('state',s!);}
- function put(j:Job){persist(j.key,j);jobs.set(j.key,j);}
+ function put(j:Job){persist(j.key,j,!!j.binding);jobs.set(j.key,j);}
  function open(){
   if(db)return;
   mkdirSync(dir,{recursive:true,mode:0o700});
@@ -101,8 +102,8 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
   ensure(realpathSync(dir)===dir&&st.uid===process.getuid?.()&&!(st.mode&0o077));
   if(existsSync(file))regular(file);
   db=new DatabaseSync(file);
-  db.exec('PRAGMA synchronous=FULL; CREATE TABLE IF NOT EXISTS records(k TEXT PRIMARY KEY,v TEXT NOT NULL)');
-  for(const row of db.prepare('SELECT k,v FROM records').all()){
+  db.exec('PRAGMA synchronous=FULL; CREATE TABLE IF NOT EXISTS records(k TEXT PRIMARY KEY,v TEXT NOT NULL);CREATE TABLE IF NOT EXISTS enhanced(k TEXT PRIMARY KEY,v TEXT NOT NULL)');
+  for(const row of db.prepare('SELECT k,v FROM records UNION ALL SELECT k,v FROM enhanced').all()){
    const value=JSON.parse(String(row.v));
    if(row.k==='state')s=value;else jobs.set(String(row.k),value);
   }
@@ -145,7 +146,7 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
   a.agents=availableAgents(a.rights,a.blocked??[]);
   a.issue=a.agents.length===agents(a.rights).length?'':'部分工具不可用，请核对版本、登录和额度后重新启用。';
  }
- function incoming(key:string,m:Input){
+ function incoming(key:string,m:Input,cert:Buffer){
   ensure(!closed&&s&&(!paused||m.action==='stop'||m.action==='ack'||m.action==='ping'||m.action==='query'));
   const p=pending();
   if(m.action==='pair'){
@@ -188,6 +189,9 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
   }
   if((m.action==='chunk'||m.action==='grantChunk')&&(!j||j.status==='partial')){
    if(j?.tool)ensure(j.tool===m.tool);
+   const binding=m.action==='grantChunk'?m.binding:undefined;
+   ensure(binding===undefined?m.action==='chunk':typeof binding==='string'&&binding.length<=512&&!!binding);
+   if(j)ensure(binding===j.binding);
    if(a.paused)return {blocked:'接单已暂停，恢复后再试。'};
    if(!a.agents.includes(m.tool as Agent))return {blocked:'原工具不可用，请在接单端核对登录和额度。'};
    const fs=statfsSync(dir);
@@ -197,21 +201,22 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
    const {raw,done}=receive(j?.raw??'',chunk);
    let details={};
    if(done){
-    const data=packet(JSON.parse(raw),Date.now());
+    const data=packet(decodePacket(raw),Date.now());
     ensure((m.action==='grantChunk')===!!data.permit);
     if(data.permit){
      try{
+      verifyOrder(cert,raw,m.binding);
       ensure(data.permit.until>Date.now());
       details={activity:newActivity(a,resources().items(),data)};
      }catch{
-      const stopped:Job={key:k,peer:a.key,name:a.name,task:'',tool:data.tool,status:'stopped',sum:m.sum,raw,detail:'授权已失效，请核对后重新发单。',updated:Date.now()};
+      const stopped:Job={...(typeof binding==='string'?{binding}:{}),key:k,peer:a.key,name:a.name,task:'',tool:data.tool,status:'stopped',sum:m.sum,raw,detail:'授权已失效，请核对后重新发单。',updated:Date.now()};
       put(stopped);return {job:k,sum:m.sum,status:stopped.status,detail:stopped.detail,updated:stopped.updated};
      }
     }
     ensure(data.job===k&&data.tool===m.tool&&a.agents.includes(data.tool)&&!all().some(x=>x.key!==k&&x.received&&!x.task&&(x.peer===undefined||x.peer===a.key)&&
       sameRound(parsed(x),data,x.status)));
    }
-   j={key:k,peer:a.key,name:a.name,task:'',tool:m.tool as Agent,status:done?'queued':'partial',sum:m.sum,raw,received:done,...details,detail:'',updated:Date.now()};
+   j={...(typeof binding==='string'?{binding}:{}),key:k,peer:a.key,name:a.name,task:'',tool:m.tool as Agent,status:done?'queued':'partial',sum:m.sum,raw,received:done,...details,detail:'',updated:Date.now()};
    put(j);if(done)setImmediate(dispatch);
   }
   if(!j)return {missing:true};
@@ -330,7 +335,7 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
      if(paused)return;
      verify();ensure(peer(a.key)===a&&!a.paused&&!a.disabled);
      j.attempted=true;put(j);
-     x=await ask(data.permit?'grantChunk':'chunk',{chunk:part(j.raw,i)});
+     x=await ask(data.permit?'grantChunk':'chunk',{chunk:part(j.raw,i),binding:j.binding});
      if(x.status!=='partial')break;
     }
    }
@@ -479,6 +484,9 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
    }
    case 'advanceProject':case 'offer':case 'release':{
     const j=jobs.get(String(x.job));ensure(j&&j.activity&&!j.task);
+    if(x.action==='advanceProject'&&(x.phase==='push?'||x.phase==='pr?')){
+     await checkPublication(root,j,parsed(j),x,()=>put(j));break;
+    }
     const p=peer(j.peer);ensure(p?.rights);refresh(p);
     const svc=jobScope(j,p);
     if(x.action==='advanceProject')await svc.advance(x);
@@ -564,8 +572,8 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
     const data=tasks.follow(prev.task,parsed(prev),String(x.gap),prev.ops[0],order,await issuePermit(a,order));
     ensure(a?.to&&!a.disabled&&!a.paused&&a.agents.includes(data.tool));
     await tasks.verify(prev.task,data);
-    const raw=JSON.stringify(data);
-    put({...bookActivity(a,data),key:data.job,peer:a.key,task:prev.task,name:a.name,status:'waiting',updated:Date.now(),sum:digest(raw),raw,detail:''});
+    const raw=encodePacket(data);
+    put({...bookActivity(a,data),...(data.permit?{binding:signOrder(s!.id,raw)}:{}),key:data.job,peer:a.key,task:prev.task,name:a.name,status:'waiting',updated:Date.now(),sum:digest(raw),raw,detail:''});
     break;
    }
    case 'send':{
@@ -573,8 +581,8 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
     ensure(a?.to&&!a.disabled&&!a.paused&&a.agents.includes(o.tool)&&!outgoing(o.task));
     const permit=await issuePermit(a,o);
     await tasks.send(o,label(a),data=>{
-     const raw=JSON.stringify(data);
-     put({...bookActivity(a,data),key:data.job,peer:a.key,task:o.task,name:a.name,status:'waiting',updated:Date.now(),sum:digest(raw),raw,detail:''});
+     const raw=encodePacket(data);
+     put({...bookActivity(a,data),...(data.permit?{binding:signOrder(s!.id,raw)}:{}),key:data.job,peer:a.key,task:o.task,name:a.name,status:'waiting',updated:Date.now(),sum:digest(raw),raw,detail:''});
     },permit);
     break;
    }

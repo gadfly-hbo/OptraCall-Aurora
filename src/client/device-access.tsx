@@ -85,6 +85,7 @@ export function useGrant(d:Controller,a:DevicePeer|undefined,tool:Agent|undefine
   if(on&&x.kind==='project')void d.run('project',{peer:a.key,selection:x.id});
  }
  const invalid=m>0&&(!c||!access||access.serial!==c.serial||draft?.basis!==basis);
+ if(invalid&&draft)update(undefined);
  const reason=!m?'':!a?.online?'接单端离线，连接后重新核对。':!c?'请更新接单端并等待同步。':invalid?'本单范围或资源已变化，请重新选择。':
   !choices.length?'请在接单端的「我的设备」管理中共享所需资源。':
   search&&!access?.query.trim()?'请填写公开查询词。':n===2&&!rows.some(x=>['file','folder'].includes(x.kind))?'请选择只读输入。':
@@ -98,7 +99,7 @@ export function useGrant(d:Controller,a:DevicePeer|undefined,tool:Agent|undefine
   {m>0&&c&&invalid&&<button type="button" className="btn secondary" onClick={()=>choose(m,sub)}>重新核对当前范围</button>}
   {!!m&&!invalid&&access&&<div className="da-panel">
    {m===5&&<label>兼容权限<select value={sub} onChange={e=>choose(5,+e.target.value)}>{modes.slice(1,5).map((x,i)=><option key={x} value={i+1}>{x}</option>)}</select></label>}
-   {compute&&<div className="dv-actions"><label>隔离终端<select value={compute.engine} onChange={e=>modify({compute:{...compute,local:false,engine:e.target.value as Compute['engine']}})}>
+   {compute&&<div className="dv-actions da-compute"><label>隔离终端<select value={compute.engine} onChange={e=>modify({compute:{...compute,local:false,engine:e.target.value as Compute['engine']}})}>
     <option value="python">Python</option><option value="node">Node</option><option value="shell">Shell</option></select></label>
     <label>模型读取范围<select value={compute.visibility} onChange={e=>modify({resources:rows.filter(x=>['guest','output'].includes(x.kind)).map(x=>x.id),compute:{...compute,local:false,visibility:e.target.value as Compute['visibility']}})}>
      {visible.map((x,i)=><option key={x} value={x}>{visibility[i]}</option>)}</select></label></div>}
@@ -107,7 +108,7 @@ export function useGrant(d:Controller,a:DevicePeer|undefined,tool:Agent|undefine
    {search&&<label>公开查询词<input maxLength={100} value={access.query} onChange={e=>modify({query:e.target.value})}/><small>仅提交给勾选的搜索服务。请勿填写内部信息。</small></label>}
    {n===1&&<small>只读公开内容，不携带本机原文、登录信息或附件。</small>}
    {n===2&&<small>输入仅限本次复核过的副本。输出只新建，不覆盖。</small>}
-   {compute&&<><small>离线 Linux，不访问个人目录。{compute.visibility==='model'?'最多 32 次命令。':'一次脚本。'}{compute.visibility==='aggregate'?'仅限 A–D，每组至少 10 人，执行跨次差分检查，仍须核对披露权。':''}脚本文件回传须逐件批准。</small>
+   {compute&&<><small>仅支持 CSV，合计最多 400000 字节。离线 Linux，不访问个人目录。{compute.visibility==='model'?'最多 32 次命令。':'一次脚本。'}{compute.visibility==='aggregate'?'仅限 A–D，每组至少 10 人，执行跨次差分检查，仍须核对披露权。':''}脚本文件回传须逐件批准。</small>
     <label><input type="checkbox" checked={compute.local} onChange={e=>modify({compute:{...compute,local:e.target.checked}})}/>批准本次隔离计算</label></>}
    {project&&access.development&&<DevelopmentFields p={project} d={{...access.development,base:project.base}} change={development=>modify({development})}/>}
    {(!compute||compute.visibility==='aggregate')&&<label><input type="checkbox" checked={access.share} onChange={e=>set({...access,share:e.target.checked})}/>{compute?'允许回传核准汇总':n===4?'允许回传工程摘要和链接':'允许回传报告，可能包含原文'}</label>}
@@ -138,14 +139,14 @@ export function DeviceActivity({d,j}:{d:Controller;j:DeviceView['jobs'][number]}
   {p&&j.canStop&&<div className="callout"><strong>申请追加 · {p.label}</strong>
    <p>{p.reason}</p><p>模型将读取新增资源。原回传范围不变，拒绝后可能缺少资料。</p>
    {actions(p.request,'extra',p.until,p.allow)}</div>}
-  {v.projects?.map(r=><ProjectReview key={r.id} directJob={job} workspaceId="" r={r} busy={d.busy||!j.canStop} apply={({action,...x})=>void d.run(action,{job,...x})}/>)}
+  {v.projects?.map(r=><ProjectReview key={r.id} directJob={job} workspaceId="" r={r} busy={d.busy||!j.canStop&&!r.phase.endsWith('?')} apply={({action,...x})=>void d.run(action,{job,...x})}/>)}
   {v.reports?.map(r=><div key={r.id}>
    <small>{r.name} · {r.size} 字节 · {r.stage?'阶段':'留存'} · {r.sha}</small>
    <button type="button" className="text-link" onClick={async()=>{
     review('');try{show((await read('report',{job,selection:r.id})).body);review(r.id);finish(false);}catch{show('文件不可用或摘要已变更。');}
    }}>核对本机文件</button>
    {reviewed===r.id&&v.choice.compute&&!v.choice.share&&j.canStop&&(!o||o.allow===false||ended(o.until))&&<>
-    <label><input type="checkbox" checked={final} onChange={e=>finish(e.target.checked)}/>作为最终件，发出后封存</label>
+    {!r.stage&&<label><input type="checkbox" checked={final} onChange={e=>finish(e.target.checked)}/>作为最终件，发出后封存</label>}
     <button type="button" className="btn secondary" disabled={d.busy} onClick={()=>{
      if(confirm('已核对原件、权属和摘要，申请只发给原设备及原任务？'))void d.run('offer',{job,selection:r.id,confirmed:true,final});
     }}>申请单件放行</button></>}

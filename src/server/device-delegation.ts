@@ -14,7 +14,7 @@ import {decodeProduct} from './agent-mail-sandbox.ts';
 export type DeviceJob={key:string;peer:string;name:string;task:string;sum:string;raw:string;updated:number;detail:string;
  status:'waiting'|'partial'|'queued'|'running'|'held'|'stopped'|'finished'|'unknown';
  tool?:Agent;received?:boolean;attempted?:boolean;stop?:boolean;result?:string;ops?:string[];imported?:boolean;acked?:boolean;started?:boolean;
- download?:{hash:string;raw:string};activity?:Activity;outputs?:Record<string,string>;acceptedExtras?:Record<string,string>;decisions?:Record<string,string>;stageOps?:Record<string,string[]>};
+ binding?:string;download?:{hash:string;raw:string};activity?:Activity;outputs?:Record<string,string>;acceptedExtras?:Record<string,string>;decisions?:Record<string,string>;stageOps?:Record<string,string[]>};
 export async function downloadResult(j:DeviceJob,hash:unknown,load:(index:number)=>Promise<ReturnType<typeof part>>,save:()=>void,paused:()=>boolean){
  ensure(j.received&&typeof hash==='string'&&/^[a-f0-9]{64}$/.test(hash)&&!j.stop);
  if(j.download?.hash!==hash)j.download={hash,raw:''};
@@ -28,11 +28,22 @@ export async function downloadResult(j:DeviceJob,hash:unknown,load:(index:number
  return j.download.raw;
 }
 export function activity(a:Activity):Activity{
- return {choice:a.choice,labels:a.labels,history:a.history.map(line=>line.replace(/Aurora-[\da-f-]+\.md/g,'报告')),...(a.pending?{pending:a.pending}:{}),...(a.offer?{offer:a.offer}:{})};
+ const hidden=a.choice.compute&&a.choice.compute.visibility!=='model';
+ return {choice:a.choice,labels:a.labels,history:hidden?(a.history.length?['已请求隔离计算，详情在接单端核对。']:[]):a.history.map(line=>line.replace(/Aurora-[\da-f-]+\.md/g,'报告')),...(a.pending?{pending:a.pending}:{}),...(a.offer?{offer:a.offer}:{})};
 }
 export function newActivity(a:Sharing,items:Source[],p:Packet):Activity{
  const {choice,initial}=resolveScope(a,items,p.permit!,p.tool);
  return {choice,labels:initial.map(x=>x.label),history:[]};
+}
+function directGrant(j:DeviceJob,p:Packet):DirectEngineering{
+ return {channel:'direct',job:p.job,handoff:p.handoff,tool:p.tool,authorizationId:p.authorizationId,
+  confirmedAt:p.confirmedAt,expiresAt:p.expiresAt,plan:p.plan,proof:j.sum};
+}
+export async function checkPublication(root:string,j:DeviceJob,p:Packet,x:Record<string,unknown>,save:()=>void){
+ ensure((x.phase==='push?'||x.phase==='pr?')&&j.activity?.projects&&p.authorizationId===x.selection&&j.sum===digest(j.raw));
+ const rows=j.activity.projects;
+ await advanceDirect(root,{grant:directGrant(j,p),projects:()=>({rows,save}),deliver:()=>{throw Error();}},
+  p.authorizationId,String(x.proof),x.phase,x.approval as Approval);
 }
 export function delegation(root:string,j:DeviceJob,a:Sharing,p:Packet,items:()=>Source[],save:()=>void,policy:()=>void,history:()=>number[][]){
  const g=p.permit!,v=j.activity!;
@@ -55,7 +66,7 @@ export function delegation(root:string,j:DeviceJob,a:Sharing,p:Packet,items:()=>
   const src=scope.extra.find(x=>x.id===resource);
   ensure(src&&!asked.has(resource)&&!v.pending&&typeof reason==='string'&&reason.trim()&&reason.length<=160);
   asked.add(resource);
-  const req=v.pending={resource,label:src.label,reason,sequence:asked.size,until:Date.now()+90000,request:randomUUID()};
+  const req=v.pending={resource,label:src.label,reason:g.choice.share?reason:'现有资料不足，请核对是否允许追加这一项。',sequence:asked.size,until:Date.now()+90000,request:randomUUID()};
   log('等待追加 · '+src.label);
   try{
    while(Date.now()<req.until&&v.pending.allow===undefined){
@@ -73,14 +84,13 @@ export function delegation(root:string,j:DeviceJob,a:Sharing,p:Packet,items:()=>
  function retain(name:string,body:string|Buffer,stage:boolean,target=''){
   check();const id=randomUUID();
   (j.outputs??={})[id]=target;
-  (v.reports??=[]).push({id,name,stage,sha:digest(body),size:Buffer.byteLength(body),at:new Date().toISOString()});
+  (v.reports??=[]).push({id,name,stage:stage&&!Buffer.isBuffer(body),sha:digest(body),size:Buffer.byteLength(body),at:new Date().toISOString()});
   save();
  }
  const rights={...scope,check,ask,log,retain,disclose(counts:number[]){
   check();ensure(scope.choice.compute?.visibility==='aggregate');recordDisclosure(root,history(),counts);
  }};
- const grant:DirectEngineering={channel:'direct',job:p.job,handoff:p.handoff,tool:p.tool,authorizationId:p.authorizationId,
-  confirmedAt:p.confirmedAt,expiresAt:p.expiresAt,plan:p.plan,proof:j.sum};
+ const grant=directGrant(j,p);
  const projects=()=>({rows:v.projects??=[],save});
  function tools(){
   check();
@@ -104,12 +114,12 @@ export function delegation(root:string,j:DeviceJob,a:Sharing,p:Packet,items:()=>
   ensure(j.status==='held'&&g.choice.compute&&!g.choice.share&&typeof x.selection==='string'&&x.confirmed===true);
   const {row,b}=bytes(x.selection);
   if(x.action==='offer'){
-   ensure(typeof x.final==='boolean'&&(!v.offer||v.offer.until<=Date.now()||v.offer.allow===false));
+   ensure(typeof x.final==='boolean'&&(!x.final||!row.stage)&&(!v.offer||v.offer.until<=Date.now()||v.offer.allow===false));
    v.offer={request:randomUUID(),file:row,final:x.final,until:Date.now()+900000};
    log('申请单件放行');return;
   }
   const o=v.offer;
-  ensure(x.action==='release'&&o&&o.file.id===row.id&&o.request===x.request&&o.allow===true&&o.until>Date.now());
+  ensure(x.action==='release'&&o&&(!o.final||!row.stage)&&o.file.id===row.id&&o.request===x.request&&o.allow===true&&o.until>Date.now());
   const base64=b.toString('base64'),name=productName(row.name);
   await decodeProduct(name,base64);
   check();ensure(v.offer===o&&Date.now()<o.until&&bytes(row.id).b.equals(b));
@@ -131,7 +141,7 @@ export function decisionKey(j:DeviceJob,allow:boolean){
 }
 export async function verifyReleased(j:DeviceJob,result:string){
  const o=j.activity?.offer;
- ensure(o?.allow&&o.until>Date.now()&&j.decisions?.[o.request]===decisionKey(j,true));
+ ensure(o?.allow&&(!o.final||!o.file.stage)&&o.until>Date.now()&&j.decisions?.[o.request]===decisionKey(j,true));
  const d=JSON.parse(result),f=d.files?.[0];
  ensure(d.body==='本次仅交回已独立核准的文件。请核对原件。'&&d.title==='隔离计算成果'&&d.summary==='已核对批准的单件文件');
  ensure(d.files.length===1&&d.kind===(o.final?'final':'stage')&&f.name===productName(o.file.name)&&

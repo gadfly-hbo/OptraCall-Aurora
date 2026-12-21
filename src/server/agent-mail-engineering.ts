@@ -99,7 +99,7 @@ export function developmentTask(root:string,g:VerifiedGrant|DirectEngineering,ri
   '检查为 Python 3.14 compileall 和 unittest。无网，无依赖安装。工程仓写入由 Host 在后续门禁办理。最后用中文，首行只写【交付】，次行起列失败、修改、检查与未测项。'};
 }
 
-type Direct={grant:DirectEngineering;rights:Rights;projects:Service['projects'];deliver:(report:string)=>void};
+type Direct={grant:DirectEngineering;rights?:Rights;projects:Service['projects'];deliver:(report:string)=>void};
 export async function advanceDirect(root:string,direct:Direct,id:string,expected:string,phase:string,approval:Approval){
  return advanceCandidate(root,{direct},id,expected,phase,approval);
 }
@@ -144,10 +144,10 @@ async function advanceCandidate(root:string,ctx:{direct:Direct}|{ch:AgentChannel
   r.phase='done';update('已核实原市场交付。');return;
  }
  const rights='direct' in ctx?ctx.direct.rights:ctx.access.resolve(g.plan!.access!,id,job,tool);
- ensure(JSON.stringify(rights.choice.development)===JSON.stringify(r.plan)&&rights.choice.share===r.share&&
+ ensure(rights&&JSON.stringify(rights.choice.development)===JSON.stringify(r.plan)&&rights.choice.share===r.share&&
   JSON.stringify(rights.initial.find(x=>x.project)?.project)===JSON.stringify(p));
  function guard(){
-  if(!('direct' in ctx)){ensure(!('channel' in g));ctx.policy(g);}rights.check();
+  if(!('direct' in ctx)){ensure(!('channel' in g));ctx.policy(g);}rights!.check();
   requireMail(Date.now()<Math.min(r!.until,v!.started+budget(g.plan)),'原执行时限已到，停止写入。请核对原候选后接管。');
   ensure(proof(file.get()!)===expected);
  }

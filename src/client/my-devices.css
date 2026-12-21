@@ -32,4 +32,4 @@
 .da-modes [aria-pressed=true] svg{color:inherit}.da-modes button:disabled{opacity:.6;cursor:default}
 .da-tally{display:grid;grid-template-columns:68px minmax(0,1fr);gap:6px 10px;padding:12px 15px;font-size:12px;border-radius:9px;background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
 .da-tally strong{color:var(--accent)}.da-block{flex:1;color:var(--muted);margin-right:auto}
-@media(max-width:650px){.da-modes{grid-template-columns:repeat(2,minmax(0,1fr))}.da-modes button{padding:7px;gap:6px}.da-modes small{font-size:11px}.da-panel{padding:10px}.dialog-footer:has(.da-block){flex-wrap:wrap}.da-block{flex-basis:100%}.da-tally{grid-template-columns:56px minmax(0,1fr)}}
+@media(max-width:650px){.da-compute{display:grid;grid-template-columns:minmax(0,1fr)}.da-modes{grid-template-columns:repeat(2,minmax(0,1fr))}.da-modes button{padding:7px;gap:6px}.da-modes small{font-size:11px}.da-panel{padding:10px}.dialog-footer:has(.da-block){flex-wrap:wrap}.da-block{flex-basis:100%}.da-tally{grid-template-columns:56px minmax(0,1fr)}}

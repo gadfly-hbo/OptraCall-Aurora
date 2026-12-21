@@ -38,7 +38,7 @@ export function deviceTask(w:string,r:RootCommands,contents:ContentCommands){
     const b=Buffer.from(m.body);
     files.push({name:m.title+'.txt',sizeBytes:b.length,base64:b.toString('base64'),sha256:digest(b)});
    }
-   commit(packet({workspace:w,handoff:h.id,...(permit?{permit}:{}),job:permit?.job??randomUUID(),authorizationId:randomUUID(),confirmedAt,...plan,
+   commit(packet({workspace:w,handoff:h.id,...(permit?{permit,task:o.task}:{}),job:permit?.job??randomUUID(),authorizationId:randomUUID(),confirmedAt,...plan,
     title:h.snapshot.task.name,version:h.snapshot.brief.version,body:h.snapshot.brief.body,tool:o.tool,files},Date.now()));
   });
  }
@@ -74,8 +74,8 @@ export function deviceTask(w:string,r:RootCommands,contents:ContentCommands){
   const now=Date.now();
   const files=choice?[...choice.materials.map(k=>{const file=p.files.find(f=>f.name===k);ensure(file);return file;}),...choice.files]:[];
   const timing=schedule(choice?.schedule??{hours:24,runMinutes:120},now,c.view(w,id).item.priority);
-  const {permit:previous,...basePacket}=p;
-  return packet({...basePacket,...timing,files,...(permit?{permit}:{}),job:permit?.job??randomUUID(),authorizationId:randomUUID(),follow:g,confirmedAt:now},now);
+  const {permit:previous,task:previousTask,...basePacket}=p;
+  return packet({...basePacket,...timing,files,...(permit?{permit,task:id}:{}),job:permit?.job??randomUUID(),authorizationId:randomUUID(),follow:g,confirmedAt:now},now);
  }
  async function verify(id:string,p:Packet){
   if(p.follow)ensure(gap(id,p)?.gap===p.follow.gap);

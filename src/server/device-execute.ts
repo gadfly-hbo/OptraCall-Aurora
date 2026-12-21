@@ -5,7 +5,7 @@ import {macMiniDefaults,macMiniIdentity} from './agent-mail-runner-mac.ts';
 import {guest,verifyGuest} from './agent-mail-guest.ts';
 import type {ToolSession} from './agent-mail-tools.ts';
 import {digest,ensure} from './market-protocol.ts';
-import {checkedFiles,deviceResult,packet,type Packet} from './device-transfer.ts';
+import {encodePacket,checkedFiles,deviceResult,packet,type Packet} from './device-transfer.ts';
 import type {Agent,DeviceFile} from '../shared/devices.ts';
 
 export type Permission={accounts:Partial<Record<Agent,string>>;machine:string};
@@ -84,12 +84,12 @@ export async function execute(root:string,p:Packet,rights:Permission,allowed:()=
   writeFileSync(join(input,'request.json'),raw,{flag:'wx',mode:0o400,flush:true});
   // Local oversight, independent of the sender. miniRunner enforces the plan's monotonic budget.
   const watch=async()=>{verify();return Date.now()+600000;};
-  const r=await hold.run({job:p.job,input,head:digest(JSON.stringify(p)).slice(0,40),digest:digest(raw),until:await watch()},watch,signal);
+  const r=await hold.run({job:p.job,input,head:digest(encodePacket(p)).slice(0,40),digest:digest(raw),until:await watch()},watch,signal);
   if(r.status==='unknown')return {status:'unknown',detail:'进程退出待核，请在接单端核查。'};
   if(enhanced){
    if(r.status==='exited'||r.reason==='local'){
     scope!.check();
-    if(p.permit?.choice.development)retainProject(root,p.authorizationId,p.job,digest(JSON.stringify(p)),scope!.projects(),r);
+    if(p.permit?.choice.development)retainProject(root,p.authorizationId,p.job,digest(encodePacket(p)),scope!.projects(),r);
     if(r.text&&p.permit!.choice.share)return packResult(r.text,undefined,false);
     const review=p.permit!.choice.development?.edit||p.permit!.choice.compute;
     return {status:review?'held':'stopped',detail:review?'内容留在 Mini，等待核对、放行或结束。':'已在 Mini 留存，未授权内容回传。'};

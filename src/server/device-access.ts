@@ -2,13 +2,13 @@ import {createHmac,randomUUID} from 'node:crypto';
 import {lstatSync,readdirSync} from 'node:fs';
 import {digest} from './market-protocol.ts';
 import {join} from 'node:path';
-import {describe,selectedPath,type Source} from './agent-mail-resources.ts';
+import {describe,selectedPath,readSource,type Source} from './agent-mail-resources.ts';
 import type {Access,Catalog,Resource} from '../shared/agent-mail-access.ts';
 import type {Agent} from '../shared/devices.ts';
 import {validateAccess} from './agent-mail-access.ts';
 import {ensure,uuid} from './market-protocol.ts';
 
-export type Sharing={key:string;agents:Agent[];version?:number;shared?:Record<string,{revision:string;epoch:string;stamp?:string}>;seals?:Partial<Record<Agent,string>>};
+export type Sharing={key:string;agents:Agent[];rights?:{machine:string;accounts:Partial<Record<Agent,string>>};version?:number;shared?:Record<string,{revision:string;epoch:string;stamp?:string}>;seals?:Partial<Record<Agent,string>>};
 export function share(a:Sharing,x:Source,yes:boolean){
  const map=a.shared??={};
  if(yes){
@@ -53,7 +53,8 @@ export function checkSource(x:Source){
 export type Permit={choice:Access;tool:Agent;peer:string;job:string;until:number;items:Record<string,string>;proof:string};
 function sign(a:Sharing,value:Omit<Permit,'proof'>){
  const seal=a.seals?.[value.tool];ensure(seal);
- return createHmac('sha256',seal).update(JSON.stringify(value)).digest('hex');
+ const context=a.rights?[a.rights.machine,a.rights.accounts[value.tool]]:[];
+ return createHmac('sha256',seal).update(JSON.stringify([context,value])).digest('hex');
 }
 export function authorize(a:Sharing,items:Source[],choice:Access,tool:Agent,job:string=randomUUID()){
  const selected=items.filter(x=>choice.resources.includes(x.id));
@@ -61,6 +62,13 @@ export function authorize(a:Sharing,items:Source[],choice:Access,tool:Agent,job:
  const c=catalogFor(a,items,selected.find(x=>x.project)?.id);
  validateAccess(c,choice,tool);
  for(const x of selected){ensure(current(a,x));checkSource(x);}
+ if(choice.compute){
+  const input=selected.find(x=>x.files.length);ensure(input);
+  const names=input.files.map(f=>f.name.normalize('NFC').toLowerCase());
+  if(new Set(names).size!==names.length||names.some(n=>!n.endsWith('.csv'))||
+   names.reduce((n,_,i)=>n+Buffer.byteLength(readSource(input,i)),0)>400000)
+   throw Error('隔离计算需要不重名的 CSV 输入，合计最多 400000 字节。');
+ }
  (a.seals??={})[tool]??=randomUUID();
  const grant={choice,tool,peer:a.key,job,until:Date.now()+90000,items:Object.fromEntries(selected.map(x=>[x.id,a.shared![x.id]!.epoch]))};
  return {...grant,proof:sign(a,grant)};
