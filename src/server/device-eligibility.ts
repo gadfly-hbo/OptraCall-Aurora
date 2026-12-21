@@ -21,12 +21,17 @@ export function pendingDeviceJob(root:string,scope:string,w:string,id?:string){
 export function unsettledDevice(root:string,scope:string,w:string){
  return occupied(root,scope,w,undefined,true);
 }
-function occupied(root:string,scope:string,w:string,id?:string,update=false){
+// Retirement still checks for unreadable ledgers during Host assembly.
+export function checkLegacyLedger(root:string,scope:string,w:string){
+ occupied(root,scope,w,undefined,false,true);
+ if(root!==scope)occupied(scope,scope,w,undefined,false,true);
+}
+function occupied(root:string,scope:string,w:string,id?:string,update=false,strict=false){
  const dir=deviceDirectory(root,scope,w),file=join(dir,'private.sqlite');
  try{
   const stat=lstatSync(dir,{throwIfNoEntry:false});
   if(!stat)return false;
-  if(!stat.isDirectory()||realpathSync(dir)!==dir||stat.uid!==process.getuid?.()||(stat.mode&0o077))return true;
+  if(!stat.isDirectory()||realpathSync(dir)!==dir||stat.uid!==process.getuid?.()||(stat.mode&0o077))throw Error('Legacy device ledger unavailable');
   regular(file);
   const db=new DatabaseSync(file,{readOnly:true});
   try{
@@ -38,5 +43,5 @@ function occupied(root:string,scope:string,w:string,id?:string,update=false){
    return !!db.prepare(`SELECT 1 FROM ${ledger} WHERE k!='state'
     AND (? IS NULL OR json_extract(v,'$.task')=?) AND json_extract(v,'$.acked') IS NOT 1 LIMIT 1`).get(id??null,id??null);
   }finally{db.close();}
- }catch{return true;}
+ }catch(error){if(strict)throw error;return true;}
 }

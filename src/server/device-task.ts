@@ -12,7 +12,7 @@ import {checkedFiles,deviceResult,packet,type Packet} from './device-transfer.ts
 import type {Access} from '../shared/agent-mail-access.ts';
 import type {Permit} from './device-access.ts';
 export type Order={access?:Access;omitBackground?:boolean;task:string;revision:number;collaboration:number;version:number;tool:Agent;files:DeviceFile[];materials:string[];schedule:unknown;confirmed:boolean};
-export function deviceTask(w:string,r:RootCommands,contents:ContentCommands){
+export function deviceTask(w:string,r:RootCommands,contents:ContentCommands,mail=false){
  const c=r.collaboration;
  async function save(name:string,b:Buffer,operationId:string,body=false){
   return (await contents.save({workspaceId:w,operationId,name,sizeBytes:b.length,sha256:digest(b),
@@ -30,7 +30,7 @@ export function deviceTask(w:string,r:RootCommands,contents:ContentCommands){
   const input:PrepareHandoffInput={workspaceId:w,operationId:randomUUID(),id:o.task,expectedRevision:o.revision,
    expectedCollaborationRevision:o.collaboration,expectedBriefVersion:o.version,kind:prior?'reassign':'initial',predecessorId:prior?.id??null,
    ...(o.omitBackground?{omitBackground:true}:{}),recipient:name+' · '+agentNames[o.tool],visibility:'restricted',publicSummary:'',referenceKeys:o.materials,contentIds,
-   requirementsConfirmed:true,note:permit?'我的设备 · 本次授权 · '+(permit.choice.share?'核准范围回到原任务':'内容留在接单端'):'我的设备 · 仅随单材料与隔离计算 · 只回原任务'};
+   requirementsConfirmed:true,note:mail?'邮件自主接单 · 仅回原发单邮箱':permit?'我的设备 · 本次授权 · '+(permit.choice.share?'核准范围回到原任务':'内容留在接单端'):'我的设备 · 仅随单材料与隔离计算 · 只回原任务'};
   await r.mailCollaboration.prepareDirect(input,h=>{
    const files=o.files.slice();
    for(const m of h.snapshot.materials??[]){
@@ -52,7 +52,7 @@ export function deviceTask(w:string,r:RootCommands,contents:ContentCommands){
    evidence='补交 · '+p.authorizationId.slice(0,12)+' · '+evidence;
    kind='progress';
   }
-  if(c.view(w,id).facts.some(f=>f.handoffId===p.handoff&&f.kind===kind&&f.applied&&(!follow||f.evidence===evidence)))return;
+  if(c.view(w,id).facts.some(f=>f.handoffId===p.handoff&&f.kind===kind&&f.applied&&(!follow&&kind!=='progress'||f.evidence===evidence)))return;
   await r.mailCollaboration.directFact({...base(id),handoffId:p.handoff,kind,evidence,occurredAt:null,
    materialsProvided:kind==='sent',rightsDisposition:kind==='stopped'?'本轮不再执行':'',priorStateBasis:''});
  }
@@ -93,7 +93,7 @@ export function deviceTask(w:string,r:RootCommands,contents:ContentCommands){
   const b=base(id);
   await d.receive({workspaceId:w,taskId:id,expectedRevision:b.expectedRevision,expectedCollaborationRevision:b.expectedCollaborationRevision,
     operationId:ops[0]!,title:out.title,kind:out.kind,summary:out.summary,done:'',notDone:'',limits:'',source:{author,occurredAt:null},
-    evidence:'我的设备 · 已核对本轮回传正文与原件',basis:{kind:'handoff',handoffId:p.handoff},materials,...(p.follow?{respondsTo:p.follow.gap,replaces:{deliveryId:p.follow.deliveryId,version:p.follow.version}}:{replaces:null})},{channelReceipt:true});
+    evidence:(mail?'邮件自主接单':'我的设备')+' · 已核对本轮回传正文与原件',basis:{kind:'handoff',handoffId:p.handoff},materials,...(p.follow?{respondsTo:p.follow.gap,replaces:{deliveryId:p.follow.deliveryId,version:p.follow.version}}:{replaces:null})},{channelReceipt:true});
  }
  return {send,verify,fact,deliver,gap,follow};
 }

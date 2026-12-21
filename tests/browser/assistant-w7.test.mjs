@@ -64,7 +64,7 @@ test('W7 retires the unbound controls and routes a former link to read-only sear
   assert.equal(await p.getByRole('button',{name:/^(AI 助手|打开管理助手|查看统一管理助手)$/}).count(),0);
  }
  assert.equal(await p.getByLabel('助手显示名称').count(),0);
- assert.equal(await p.getByRole('navigation',{name:'设置分区'}).getByRole('button').count(),5);
+ assert.deepEqual(await p.getByRole('navigation',{name:'设置分区'}).getByRole('button').allTextContents(),['AI 辅助','外部协作','知识云连接','本地数据']);
  await click('本地数据');await p.getByText(/未提交的窗口输入/).first().waitFor();
  await p.goto(origin+'/assistant?task=untrusted');await p.getByLabel('搜索旧记录').waitFor();
  assert.equal(await p.locator('.aa-panel').count(),0);assert.deepEqual(calls,[]);

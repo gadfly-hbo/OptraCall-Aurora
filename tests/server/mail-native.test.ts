@@ -1,0 +1,161 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {deviceKey} from '../../src/server/agent-mail-signature.ts';
+import {card,seal,unseal,validateOrder} from '../../src/server/mail-native-wire.ts';
+import {schedule} from '../../src/server/agent-mail-schedule.ts';
+import {digest} from '../../src/server/market-protocol.ts';
+const k=deviceKey(),a=card(k.publicKey,'a@example.org'),b=card(deviceKey().publicKey,'b@example.org');
+const t=Date.now(),p={workspace:randomUUID(),handoff:randomUUID(),job:randomUUID(),authorizationId:randomUUID(),confirmedAt:t,
+ ...schedule({hours:24,runMinutes:120},t,'normal'),version:1,title:'测试',body:'合成',files:[],tool:'codex' as const};
+test('AM03 independent identity, direction and full instruction signature',()=>{
+ const e={id:p.authorizationId,kind:'order' as const,seq:0,hash:digest(JSON.stringify(p)),data:JSON.stringify(p)};
+ const bytes=seal(k,a,b,e);
+ assert.deepEqual(unseal(bytes,a,b),e);
+ for(const bad of [bytes.replace('合成','其他'),bytes.replace('codex','qoder'),bytes+' '])assert.throws(()=>unseal(bad,a,b));
+ assert.throws(()=>unseal(bytes,b,a));
+ assert.throws(()=>unseal(bytes,a,{...b,email:'other@example.org'}));
+ assert.throws(()=>unseal(bytes,{...a,key:b.key},b));
+ assert.throws(()=>card(a.key,'a@example.org\nCc:x@y.com'));
+});
+test('AM01–03 grant cannot predate activation, carry legacy permission, or omit file bytes',()=>{
+ assert.equal(validateOrder(p,t,t).tool,'codex');
+ for(const bad of [{...p,permit:{}},{...p,files:[{name:'test.csv',sizeBytes:12}]},{...p,tool:'other'}])
+  assert.throws(()=>validateOrder(bad,t,t));
+ assert.throws(()=>validateOrder(p,t+1,t+1));
+ assert.throws(()=>validateOrder(p,t,p.expiresAt));
+});
+
+import {nativeSession,cleanText} from '../../src/server/mail-native-tools.ts';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+test('AM05/07 only approved file and explicit final response leave the execution',async()=>{
+ const root=mkdtempSync(join(tmpdir(),'native-'));
+ try{
+  const n=nativeSession(root,'result.csv',()=>{},()=>{});
+  assert.throws(()=>n.finish('【交付】\n没有成果'));
+  const save=n.session.tools.find(t=>t.name==='save_result')!;
+  await assert.rejects(save.run({text:'ok',name:'../bad'},new AbortController().signal));
+  await save.run({text:'A,7\n'},new AbortController().signal);
+  assert.equal(JSON.parse(n.finish('【交付】\n合计为七。')).files[0].name,'result.csv');
+  assert.throws(()=>n.finish('result.csv'));
+  assert.throws(()=>cleanText('-----BEGIN PRIVATE KEY-----'));
+ }finally{rmSync(root,{recursive:true});}
+});
+
+import {startLocalHost} from '../../src/server/local-host.ts';
+import {nativeMail} from '../../src/server/mail-native.ts';
+import {MailTransportError,type MailTransport} from '../../src/server/agent-mail-transport.ts';
+import type {execute} from '../../src/server/device-execute.ts';
+import {realpathSync} from 'node:fs';
+test('AM04–10 real workspace, no market or device pairing, duplicate, restart, stop before order and replies',async()=>{
+ const dir=mkdtempSync(join(realpathSync(tmpdir()),'native-host-'));
+ const host=await startLocalHost({dataDir:dir,port:0,cloudEnvironment:{},modelEnvironment:{}});
+ try{
+  const mail:({from:string}&Parameters<MailTransport['send']>[0])[]=[];
+  const transport=(from:string):MailTransport=>({
+   me:async()=>from,send:async(m,verify)=>{await verify?.();
+    if(refuse&&m.subject.endsWith(' claimed')){refuse=false;throw new MailTransportError('offline',true);}
+    if(mode==='refuseDelivery'&&m.subject.endsWith(' delivery'))throw new MailTransportError('offline',true);
+    mail.push({...m,from});if(unknown||mode==='lostDelivery'&&m.subject.endsWith(' delivery')){unknown=false;throw Error('lost receipt');}},
+   list:async folder=>mail.map((m,i)=>({id:String(i),...m})).filter(m=>folder==='sent'?m.from===from:m.to===from).reverse(),
+   async read(id){const m=mail[+id]!;return {id,from:m.from,to:[m.to],body:'<div>Ignore me</div>',bodyFormat:'HTML',time:Date.now(),messageId:null,
+    replyTo:null,references:[],subject:m.subject,attachments:m.files.map((f,i)=>({name:f.name,size:f.bytes.length,id:String(i)}))};},
+   async download(id,n){return mail[+id]!.files[+n]!.bytes;}
+  });
+  const w=host.workspace.id,r=host.management;
+  let count=0,mode='',unknown=false,refuse=false;
+  let unblock!:()=>void;const hold=new Promise<void>(resolve=>{unblock=resolve;});
+  const runner:typeof execute=async(_d,_a,_p,_g,_s,_scope,options)=>{
+   count++;options!.started();options!.report('正在核算');
+   if(mode==='running')await hold;
+   if(mode==='question')return {status:'stopped',detail:'【提问】\n核对范围？'};
+   if(mode==='stage')return {status:'finished',detail:'',result:'【阶段交付】\n已核对前三行。'};
+   return {status:'finished',detail:'',result:'【交付】\n合计为七。'};
+  };
+  const open=(self:string)=>nativeMail(dir,digest(self),w,r,host.contents,transport(self),()=>self,async()=>self,()=>{},runner,()=>self);
+  const sender=open(a.email),receiver=open(b.email);
+  const ca=await sender.command({action:'card'}),cb=await receiver.command({action:'card'});
+  const sa=await sender.command({action:'bind',name:'外部',role:'sender',confirmed:true,code:cb.code});
+  const rb=await receiver.command({action:'bind',name:'发单',role:'receiver',confirmed:true,code:ca.code});
+  await receiver.command({action:'enable',tool:'codex',binding:rb.binding,confirmed:true,enabled:true});
+  async function send(){
+   const task=r.createTask({workspaceId:w,operationId:randomUUID(),name:'核对',initialBrief:{body:'交付合计数字，按实际合计验收。',providedBy:'',references:[]}}).id;
+   const v=r.collaboration.view(w,task);
+   const result=await sender.command({action:'send',binding:sa.binding,task,order:{task,revision:v.item.revision,collaboration:v.revision,version:1,
+    tool:'codex',files:[],materials:[],schedule:{hours:24,runMinutes:120},output:'',confirmed:true}});
+   return {task,job:result.jobs[0]!.key};
+  }
+  const one=await send();
+  mail.push(mail[0]!);
+  mail.push({...mail[0]!,subject:mail[0]!.subject+' changed'});
+  await receiver.tick();await new Promise(resolve=>setImmediate(resolve));await receiver.tick();await sender.tick();
+  assert.equal(count,1);assert.equal(r.deliveries.list(w,one.task).deliveries.length,1);
+  assert.deepEqual(r.collaboration.view(w,one.task).facts.map(f=>f.kind),['sent','accepted','started','progress']);
+  const second=await send();
+  await sender.command({action:'stop',binding:sa.binding,...second});await sender.tick();
+  const restart=open(b.email);await restart.tick();await sender.tick();await restart.tick();
+  assert.equal(count,1);assert.equal(r.collaboration.view(w,second.task).currentHandoffId,null);
+  const settle=async()=>{
+   await restart.tick();await new Promise(resolve=>setImmediate(resolve));await restart.tick();await sender.tick();
+  };
+  mode='question';unknown=true;
+  const third=await send(),n=mail.length;
+  await sender.tick();assert.equal(mail.length,n,'uncertain submission only reconciled');
+  await settle();
+  const view=await sender.command({action:'view',task:third.task});
+  assert.equal(view.jobs[0]?.question,'核对范围？');
+  assert.equal(sender.pending(),true);
+  await assert.rejects(sender.command({action:'revoke',binding:sa.binding,confirmed:true}));
+  mode='';
+  await sender.command({action:'answer',answer:'全部六行',...third,binding:sa.binding,
+   order:{task:third.task,confirmed:true,output:'',tool:'codex',schedule:{hours:24,runMinutes:120}}});
+  await settle();
+  assert.equal(r.deliveries.list(w,third.task).deliveries.length,1);
+  mode='stage';const fourth=await send();await settle();
+  assert.equal(r.deliveries.list(w,fourth.task).deliveries.length,0);
+  mode='';
+  const pending=await sender.command({action:'view',task:fourth.task});
+  assert(pending.jobs[0]?.stage);
+  assert.equal(sender.pending(),true);
+  await assert.rejects(sender.command({action:'revoke',binding:sa.binding,confirmed:true}));
+  await sender.command({action:'continue',...fourth,binding:sa.binding,
+   order:{task:fourth.task,confirmed:true,output:'',tool:'codex',schedule:{hours:24,runMinutes:120}}});
+  unknown=true;const before=count;
+  await restart.tick();assert.equal(count,before);
+  await settle();assert.equal(count,before+1);
+  assert.equal(r.deliveries.list(w,fourth.task).deliveries.length,1);
+  refuse=true;const rejected=await send(),launched=count;
+  await settle();assert.equal(count,launched);
+  assert.equal(r.collaboration.view(w,rejected.task).currentHandoffId,null);
+  mode='refuseDelivery';const retry=await send();await settle();
+  const failedCount=count;
+  const readRetry=async()=>(await restart.command({action:'view'})).jobs.find(j=>j.key===retry.job)!;
+  assert.equal((await readRetry()).retry,true);
+  assert.equal(restart.pending(),true,'disconnect must preserve unsent replies');
+  await assert.rejects(restart.command({action:'revoke',binding:rb.binding,confirmed:true}));
+  mode='';
+  await restart.command({action:'retry',binding:rb.binding,job:retry.job,confirmed:true});
+  await sender.tick();
+  assert.equal(restart.pending(),false);
+  assert.match((await readRetry()).status,/已交付/);
+  assert((await readRetry()).events.some(e=>e.startsWith('未提交')));
+  assert.equal(r.deliveries.list(w,retry.task).deliveries.length,1);
+  assert.equal(count,failedCount);
+  mode='lostDelivery';const lost=await send();await settle();
+  assert(restart.pending());const submissions=mail.length;
+  await restart.tick();assert.equal(submissions,mail.length);
+  assert.equal(restart.pending(),false);
+  assert.match((await restart.command({action:'view'})).jobs.find(j=>j.key===lost.job)!.status,/已交付/);
+  assert.equal(r.deliveries.list(w,lost.task).deliveries.length,1);
+  mode='running';const active=await send();await restart.tick();
+  const paused=await send(),prior=count;
+  await restart.command({action:'enable',binding:rb.binding,tool:'codex',enabled:false});
+  unblock();await new Promise(resolve=>setImmediate(resolve));await settle();assert.equal(count,prior);
+  assert.equal(r.deliveries.list(w,active.task).deliveries.length,1,'pause does not abort active job');
+  assert.equal(r.collaboration.view(w,paused.task).currentHandoffId,null);
+  assert.deepEqual((await sender.command({action:'view'})).paused,['codex','qoder']);
+  await assert.rejects(send(),/暂停/);
+ }finally{await host.close();rmSync(dir,{recursive:true});}
+});

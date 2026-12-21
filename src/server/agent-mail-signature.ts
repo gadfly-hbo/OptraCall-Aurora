@@ -19,7 +19,7 @@ function decode(s:string,length:number){
  ensure(bytes.length===length&&bytes.toString('base64url')===s);
  return bytes;
 }
-function publicPart(value:string){
+export function publicPart(value:string){
  const key=createPublicKey({key:decode(value,44),format:'der',type:'spki'});
  ensure(key.asymmetricKeyType==='ed25519'&&key.export({format:'der',type:'spki'}).toString('base64url')===value);
  return key;
@@ -36,7 +36,7 @@ type RecordData=Record<string,unknown>;
 function proof(domain:'grant'|'result',fields:object){
  return Buffer.from('aurora.agent-mail/'+domain+'/1\n'+canonical(fields));
 }
-function signed(key:DeviceKey,bytes:Buffer){
+export function signed(key:DeviceKey,bytes:Buffer){
  const part=createPrivateKey({key:decode(key.privateKey,48),type:'pkcs8',format:'der'});
  ensure(part.asymmetricKeyType==='ed25519'&&part.export({type:'pkcs8',format:'der'}).toString('base64url')===key.privateKey&&
   createPublicKey(part).export({type:'spki',format:'der'}).toString('base64url')===key.publicKey);

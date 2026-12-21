@@ -21,8 +21,8 @@ export function mailChecks(blocked:()=> 'maintenance'|'mail'|null,check:()=>Prom
    resume();
   });
  }
- function wake(at=performance.now()){
-  if(closed||at-last<30_000)return;
+ function wake(at=performance.now(),message=false){
+  if(closed||!message&&at-last<30_000)return;
   last=at;
   due??=at;
   const reason=active?'running':blocked();
