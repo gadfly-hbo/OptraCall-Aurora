@@ -109,3 +109,24 @@ export function reconcile(a:DirectoryPeer,reply:{catalog?:unknown;current?:unkno
  }else if(reply.current===true&&a.catalog){a.catalog.at=Date.now();a.catalog.tools=a.agents;}
  else delete a.catalog;
 }
+
+// Hold at most one authenticated idle heartbeat per peer. Only a wake-up
+// crosses this boundary. Recheck the current peer before returning any data.
+export function directorySignals(){
+ const requests=new Map<DirectoryPeer,{serial:number;finish:(changed:boolean)=>void}>();
+ function wait(a:DirectoryPeer){
+  requests.get(a)?.finish(false);
+  return new Promise<boolean>(resolve=>{
+   const timer=setTimeout(()=>finish(false),26000);
+   function finish(changed:boolean){clearTimeout(timer);requests.delete(a);resolve(changed);}
+   requests.set(a,{serial:a.version??0,finish});
+  });
+ }
+ function changed(peers:DirectoryPeer[]){
+  for(const [a,x] of requests){
+   if(!peers.includes(a))x.finish(false);
+   else if((a.version??0)!==x.serial)x.finish(true);
+  }
+ }
+ return {wait,changed,close(){for(const x of requests.values())x.finish(false);}};
+}

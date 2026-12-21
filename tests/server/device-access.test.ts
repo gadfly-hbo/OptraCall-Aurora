@@ -224,3 +224,12 @@ test('DA05 plain text does not qualify as CSV merely because the model may read 
  assert.throws(()=>authorize(a,items,{mode:'analysis',confirmed:true,query:'',serial:3,resources:items.map(x=>x.id),
   share:false,compute:{engine:'python',visibility:'model',local:true}},'codex'),/CSV/);
 });
+
+import {directorySignals} from '../../src/server/device-directory.ts';
+test('DA02 a pending heartbeat wakes only for its own changed revision or shutdown',async()=>{
+ const notices=directorySignals(),a=create().a,b=create().a;
+ const first=notices.wait(a),other=notices.wait(b);
+ notices.changed([a,b]);share(a,source(),true);notices.changed([a,b]);
+ assert.equal(await first,true);
+ notices.close();assert.equal(await other,false);
+});

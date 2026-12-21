@@ -58,7 +58,9 @@ export async function listen(id:Identity,ip:string,port:number,known:(key:string
    const key=digest(raw);
    const data=await read(q,known(key)?310000:2048);
    ensure(data&&typeof data==='object'&&(known(key)||data.action==='pair'));
-   r.end(JSON.stringify(handle(key,data,raw)));
+   const result=handle(key,data,raw);
+   if(result instanceof Promise)q.socket.setTimeout(32500);
+   r.end(JSON.stringify(await result));
   }catch{r.writeHead(403);r.end('{}');}
  });
  server.maxConnections=12;server.setTimeout(9000,s=>s.destroy());
@@ -66,13 +68,13 @@ export async function listen(id:Identity,ip:string,port:number,known:(key:string
  const addr=server.address();ensure(addr&&typeof addr==='object'&&addr.address===ip);
  return {ip,port:addr.port,close(){server.close();server.closeAllConnections();}};
 }
-export async function call(id:Identity,to:Endpoint,message:object){
+export async function call(id:Identity,to:Endpoint,message:object,watch?:AbortSignal){
  const {ip,port,cert}=to;
  ensure(privateIP(ip)&&Number.isInteger(port)&&port>=1024&&port<=65535&&typeof cert==='string'&&cert.length<4096);
  const fingerprint=pin(cert);
  return new Promise<Record<string,unknown>>((ok,bad)=>{
   const q=request({...id,method:'POST',path:'/direct/1',host:ip,port,localAddress:localIP(),agent:false,
-   minVersion:'TLSv1.3',ca:cert,servername:'aurora.local',rejectUnauthorized:true,signal:AbortSignal.timeout(6000),
+   minVersion:'TLSv1.3',ca:cert,servername:'aurora.local',rejectUnauthorized:true,signal:watch?AbortSignal.any([watch,AbortSignal.timeout(32000)]):AbortSignal.timeout(6000),
    checkServerIdentity:(_,peer)=>digest(peer.raw)===fingerprint?undefined:Error('身份不符')},r=>{
     if(r.statusCode!==200){r.resume();bad(Error('请核对授权、配对与本轮材料。'));return;}
     read(r,1300000).then(ok,bad);

@@ -17,13 +17,13 @@ import {availableAgents,execute,permissions,type Permission} from './device-exec
 import {digest,ensure} from './market-protocol.ts';
 import {encodePacket,decodePacket,sameRound,packet,part,receive,uuid,width,type Packet} from './device-transfer.ts';
 
-import {directory,reconcile,type Directory,type DirectoryPeer} from './device-directory.ts';
+import {directorySignals,directory,reconcile,type Directory,type DirectoryPeer} from './device-directory.ts';
 import {authorize,catalogFor,type Permit} from './device-access.ts';
 import {checkPublication,downloadResult,decisionKey,activity,newActivity,delegation,verifyReleased,type DeviceJob as Job} from './device-delegation.ts';
 import {projectDetail} from './agent-mail-engineering.ts';
 import {artifactBytes,readReport} from './agent-mail-resources.ts';
 import type {Access} from '../shared/agent-mail-access.ts';
-type Peer=DirectoryPeer&{confirmation?:string;disabled?:boolean;blocked?:Agent[];key:string;name:string;pin:string;to?:Endpoint;rights?:Permission;agents:Agent[];paused:boolean;last:number;issue:string};
+type Peer=DirectoryPeer&{legacy?:boolean;confirmation?:string;disabled?:boolean;blocked?:Agent[];key:string;name:string;pin:string;to?:Endpoint;rights?:Permission;agents:Agent[];paused:boolean;last:number;issue:string};
 type Invite={v:1;to:Endpoint;token:string;expires:number};
 type Pending={renew?:boolean;attempts?:number;invite:Invite;key:string;pin:string;confirmed:boolean;name:string;receiver:boolean;rights?:Permission};
 type State=Directory&{id:Identity;port:number;peers:Peer[];pending?:Pending};
@@ -93,7 +93,8 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
   ensure(!closed&&db);
   db.prepare(enhanced?'INSERT OR REPLACE INTO enhanced VALUES(?,?)':'INSERT OR REPLACE INTO records VALUES(?,?)').run(key,JSON.stringify(value));
  }
- function save(){persist('state',s!);}
+ const notices=directorySignals(),watching=new Map<Peer,AbortController>();
+ function save(){persist('state',s!);notices.changed(s!.peers);}
  function put(j:Job){persist(j.key,j,!!j.binding);jobs.set(j.key,j);}
  function open(){
   if(db)return;
@@ -171,6 +172,14 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
   ensure(a?.rights&&a.pin===key);
   if(m.action==='confirm')ensure(typeof m.phrase==='string'&&a.confirmation===digest(m.phrase));
   a.last=Date.now();refresh(a);
+  if(m.action==='ping'&&m.wait===true&&m.directory===1&&m.serial===(a.version??0)&&!paused){
+   a.sync=m.serial as number;
+   return notices.wait(a).then(()=>{
+    ensure(!closed&&peer(a.key)===a&&a.pin===key);
+    refresh(a);a.last=Date.now();
+    return {...resources().update(a,m.serial),agents:a.agents,paused:a.paused,issue:a.issue};
+   });
+  }
   if(m.action==='ping'||m.action==='confirm')return {...(m.directory===1?resources().update(a,m.serial):{}),agents:a.agents,paused:a.paused,issue:a.issue};
   if(m.action==='project'){
    const project=catalogFor(a,resources().items(),String(m.selection)).resources.find(r=>r.id===m.selection)?.project;
@@ -303,6 +312,19 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
   if(data.blocked)throw new Blocked(String(data.blocked));
   return data;
  }
+ function idleHeartbeat(a:Peer){
+  if(!a.to||!a.catalog||watching.has(a)||paused||closed)return;
+  const controller=new AbortController(),to=a.to,serial=a.catalog.serial,at=a.last;
+  watching.set(a,controller);
+  const current=()=>!controller.signal.aborted&&!paused&&!closed&&peer(a.key)===a&&a.to===to&&a.last===at&&a.catalog?.serial===serial;
+  void call(s!.id,to,{key:a.key,action:'ping',wait:true,directory:1,serial},controller.signal).then(x=>{
+   if(!current())return;
+   a.agents=x.agents as Agent[];a.paused=!!x.paused;reconcile(a,x);
+   a.issue=String(x.issue??'');a.last=Date.now();save();
+   if(x.catalog||x.delta)kick();
+  }).catch(()=>{if(current())a.issue='连接中断，请核对两端服务和 Tailscale 私网。';})
+   .finally(()=>watching.delete(a));
+ }
  async function finishLocal(j:Job){
   ensure(!j.attempted&&j.task);
   await tasks.fact(j.task,parsed(j),'stopped',j.stop?'本地已取消，未送达':'已过期，未送达');
@@ -405,11 +427,13 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
    const pendingJobs=all().filter(j=>j.peer===a.key&&live(j));
    if(paused&&!pendingJobs.some(j=>j.attempted||j.stop))continue;
    try{
-    if(pendingJobs.length||Date.now()-a.last>30000){
+    if(pendingJobs.length||Date.now()-a.last>30000||!a.catalog&&a.last>0&&!a.issue&&a.agents.length&&!a.legacy){
+     watching.get(a)?.abort();
      const x=await rpc(a,{action:'ping',directory:1,serial:a.catalog?.serial});
      a.paused=!!x.paused;a.agents=x.agents as Agent[];reconcile(a,x);a.issue=String(x.issue??'');save();
-     if(x.catalog||x.delta)await rpc(a,{action:'ping',directory:1,serial:a.catalog?.serial});
+     a.legacy=!a.catalog;
     }
+    if(!pendingJobs.length&&a.catalog&&(!a.issue||a.issue.startsWith('部分工具不可用')))idleHeartbeat(a);
    }catch{a.issue='连接中断，请核对两端服务和 Tailscale 私网。';}
    for(const j of pendingJobs){
     if(paused&&!j.attempted&&!j.stop)continue;
@@ -627,7 +651,9 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
   prepare(){if(existsSync(file))open();},
   start(){if(db)kick();},
   async close(){
-   paused=true;clearInterval(timer);listener?.close();current?.stop.abort();
+   paused=true;clearInterval(timer);notices.close();
+   for(const controller of watching.values())controller.abort();
+   listener?.close();current?.stop.abort();
    await Promise.allSettled([work,runner]);closed=true;listener?.close();db?.close();
   }};
 }
