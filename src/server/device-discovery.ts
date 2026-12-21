@@ -114,6 +114,19 @@ export async function discover(n:Network){
   '未发现协议版本兼容的设备。':'已发现设备但无法解析地址，请检查局域网隔离设置、本地网络权限或改用一次性邀请。');
  return found;
 }
+export function lanFailure(error:unknown){
+ const code=error&&typeof error==='object'&&'code' in error?error.code:undefined;
+ switch(code){
+  case 'EACCES':case 'EPERM':
+   return Error('请在系统设置的隐私与安全性中核对本地网络访问权限。');
+  case 'ECONNREFUSED':
+   return Error('接单端未接受连接，请确认 Aurora 正在运行并重新创建邀请。');
+  case 'EHOSTUNREACH':case 'EHOSTDOWN':case 'ENETUNREACH':case 'ETIMEDOUT':case 'ABORT_ERR':
+   return Error('局域网无法直连。请确认两台设备可以互访，检查访客网络或设备隔离设置。');
+  default:return error;
+ }
+}
+
 // No client key, request or user data until a candidate is selected. This certificate
 // is a pairing proposal only. Both users must still confirm the same transcript.
 export function candidate(n:Network,ip:string,port:number){
@@ -121,7 +134,7 @@ export function candidate(n:Network,ip:string,port:number){
  return new Promise<string>((ok,bad)=>{
   const socket=connect({socket:tcp({host:ip,port,localAddress:n.ip}),minVersion:'TLSv1.3',rejectUnauthorized:false});
   const timer=setTimeout(()=>{socket.destroy();bad(Error('设备无响应，请检查网络隔离设置。'));},4000);
-  socket.once('error',bad);
+  socket.once('error',e=>{clearTimeout(timer);bad(lanFailure(e));});
   socket.once('secureConnect',()=>{
    try{ok(new X509Certificate(socket.getPeerCertificate().raw).toString());}catch(e){bad(e);}
    finally{clearTimeout(timer);socket.destroy();}

@@ -39,3 +39,16 @@ test('D21 equal private address ranges alone do not authorize a different networ
  assert.ok(!sameNetwork(link,link));
  assert.equal(signature(state('en2','other'),link.name),undefined);
 });
+
+import {lanFailure} from '../../src/server/device-discovery.ts';
+test('D21 unreachable LAN invitations explain connectivity without exposing addresses or treating pin failures as reachability',()=>{
+ for(const code of ['EHOSTUNREACH','EHOSTDOWN','ENETUNREACH','ETIMEDOUT','ABORT_ERR']){
+  const error=lanFailure(Object.assign(new Error('sensitive host'),{code}));
+  assert.match(String(error),/局域网.*隔离/);
+  assert.doesNotMatch(String(error),/sensitive host/);
+ }
+ assert.match(String(lanFailure({code:'EPERM'})),/本地网络/);
+ assert.match(String(lanFailure({code:'ECONNREFUSED'})),/邀请/);
+ const mismatch=Error('身份不符');
+ assert.equal(lanFailure(mismatch),mismatch);
+});

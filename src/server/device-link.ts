@@ -1,4 +1,4 @@
-import {onNetwork,trusted,type Network} from './device-discovery.ts';
+import {lanFailure,onNetwork,trusted,type Network} from './device-discovery.ts';
 import {execFileSync} from 'node:child_process';
 import {X509Certificate,randomUUID} from 'node:crypto';
 import {readFileSync,unlinkSync} from 'node:fs';
@@ -71,6 +71,6 @@ export async function call(id:Identity,to:Endpoint,message:object,net?:Network){
     if(r.statusCode!==200){r.resume();bad(Error('请核对授权、配对与本轮材料。'));return;}
     read(r,1300000).then(ok,bad);
    });
-  q.on('error',bad);q.end(JSON.stringify(message));
+  q.on('error',e=>bad(privateIP(ip)?e:lanFailure(e)));q.end(JSON.stringify(message));
  });
 }
