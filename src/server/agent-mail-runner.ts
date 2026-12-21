@@ -14,6 +14,7 @@ export type MiniCommand={
 };
 export type MiniResult={status:'exited'|'stopped'|'unknown';startedAt:number;endedAt:number;text?:string;reason?:string;draft?:string};
 export type MiniTool={
+ started?:()=>void;
  instructions?:string;
  process?:(text:string)=>string|null;
  open:(work:string)=>Promise<MiniCommand>;
@@ -94,7 +95,7 @@ export function miniRunner(root:string,tools:Partial<Record<MiniAuthorization['t
     let result:MiniResult;
     try{
      verify();
-     result=await supervise(command,dir,work,raw,signal,current,watch,auth,()=>adapter!.verify(auth),()=>{settled=false;});
+     result=await supervise(command,dir,work,raw,signal,current,watch,auth,()=>adapter!.verify(auth),()=>{settled=false;},adapter!.started);
     }catch(error){
      // Positive evidence only while we know spawn has never been called.
      if(settled){
@@ -161,7 +162,7 @@ function groupGone(pid:number){
  catch(error){return (error as NodeJS.ErrnoException).code==='ESRCH';}
 }
 async function supervise(command:MiniCommand,dir:string,work:string,raw:Buffer,signal:AbortSignal,
- until:number,watch:()=>Promise<number>,auth:MiniAuthorization,check:()=>void,beforeSpawn:()=>void):Promise<MiniResult>{
+ until:number,watch:()=>Promise<number>,auth:MiniAuthorization,check:()=>void,beforeSpawn:()=>void,onStart?:()=>void):Promise<MiniResult>{
  const home=join(work,'home'),proxy=command.proxy;
  const env={PATH:'/usr/bin:/bin',LANG:'en_US.UTF-8',HOME:home,CODEX_HOME:join(home,'.codex'),TMPDIR:join(work,'tmp'),
   ...(command.session!==undefined?{NO_PROXY:'127.0.0.1,localhost',no_proxy:'127.0.0.1,localhost',
@@ -206,7 +207,7 @@ async function supervise(command:MiniCommand,dir:string,work:string,raw:Buffer,s
  });
  child.once('spawn',()=>{
   if(!pid||!live()||!windowOpen(auth))return stop();
-  try{record(dir,'started',{startedAt,pid});child.stdin.end(raw);}catch{stop();}
+  try{record(dir,'started',{startedAt,pid});onStart?.();child.stdin.end(raw);}catch{stop();}
  });
  child.once('exit',()=>{if(pid&&!groupGone(pid))stop();});
  child.once('close',code=>{closed=true;exit=code;finish();});

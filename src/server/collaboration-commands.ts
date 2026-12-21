@@ -269,7 +269,7 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
    db.prepare('INSERT INTO collaboration_facts VALUES(?,?,?,?,?,?,?,?)').run(record.id,w,t.id,h.id,revision,i.kind,JSON.stringify(record),i.operationId);
    if(setCurrent)db.prepare('UPDATE collaboration_heads SET current_handoff_id=? WHERE workspace_id=? AND task_id=?').run(h.id,w,t.id);
    if(setAdopted)db.prepare('UPDATE collaboration_heads SET adopted_handoff_id=? WHERE workspace_id=? AND task_id=?').run(h.id,w,t.id);
-   return {recordId:record.id,handoff:h,fields,description:direct?'我的设备 · '+i.evidence.slice(0,100):historical?'保留原轮较早人工事实，当前进展不倒退':i.kind==='local_terminated'?'本地管理终止，未宣称外部已停止':`人工交接记录：${i.kind}`};
+   return {recordId:record.id,handoff:h,fields,description:direct?(h.note?.startsWith('邮件自主接单')?'邮件自主接单 · ':'我的设备 · ')+i.evidence.slice(0,100):historical?'保留原轮较早人工事实，当前进展不倒退':i.kind==='local_terminated'?'本地管理终止，未宣称外部已停止':`人工交接记录：${i.kind}`};
   });
  }
  function requestEvent(i:CollaborationRequestUpdate|CollaborationRequestInput,requestId:string,action:'sent'|'cancel'|'answer',response:string,occurredAt:string|null,revision:number,at:string){db.prepare('INSERT INTO collaboration_request_events VALUES(?,?,?,?,?,?,?,?,?,?,?,?)').run(randomUUID(),w,i.id,requestId,action,response,occurredAt,at,p.actor.id,p.actor.name,revision,i.operationId);}

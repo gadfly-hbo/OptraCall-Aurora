@@ -1,3 +1,4 @@
+import {nativeMail} from './mail-native.ts';
 import {createHmac,randomUUID} from 'node:crypto';
 import {deviceFile} from './agent-mail-private.ts';
 import type {IncomingMessage,ServerResponse} from 'node:http';
@@ -21,7 +22,16 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
  const transport=injected??createMailTransport(workspace),inbox=mailInbox(w,r,contents,records,transport);
  const c=r.collaboration;
  const device=mailDevice(root,scope,env,r.market,records,transport,()=>from,account);
- let busy=false,notice='';
+ let busy=false,notice='',closed=false;
+ let watcher:AbortController|undefined,notify=()=>{};
+ const native=nativeMail(root,scope,w,r,contents,transport,()=>from,account,()=>notify());
+ device.setDirect(native.next,native.unsettled);
+ function listen(){
+  if(!native.enabled()||closed){watcher?.abort();return;}
+  if(watcher||!transport.watch)return;
+  watcher=new AbortController();
+  void transport.watch(watcher.signal,()=>notify()).catch(()=>{}).finally(()=>{watcher=undefined;});
+ }
  function valid(t:Thread){
   const person=records.contacts().find(q=>q.key===t.contact.key);
   return t.generation===scope&&from===t.sender&&person?.enabled&&sameMailRecipient(person,t.contact);
@@ -163,7 +173,8 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
   notice='';
   if(x.action==='check'||x.action==='disconnect'){
    const next=x.action==='check'?await transport.me():null;
-   if(from&&from!==next)await device.disconnect();
+   if(from!==next)requireMail(!native.pending(),'请先停止并核对在途邮件委托，再更换或断开邮箱。');
+   if(from&&from!==next){await device.disconnect();native.revoke();listen();}
    if(from!==next)for(const t of records.threads())if(t.sync)records.put({...t,sync:false});
    binding.set({scope,workspace,email:next});from=next;
    notice=from?'已核对本机身份、发信和收信授权，实际送达与回信格式需另行确认。':'本机已断开，自动同步已停。';return;
@@ -240,8 +251,16 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
  async function handle(req:IncomingMessage,res:ServerResponse){
   const match=/^\/api\/(?:tasks\/([\da-f-]{36})\/)?agent-mail$/.exec(req.url??'');
   const devices=req.url==='/api/agent-mail/device';
-  if(!match&&!devices)return false;
+  const autonomous=req.url==='/api/agent-mail/native';
+  if(!match&&!devices&&!autonomous)return false;
   try{
+   if(autonomous){
+    if(req.method!=='POST')throw new RequestError(405,'METHOD_NOT_ALLOWED');
+    const raw=await body(req,1000000);
+    requireMail(raw.workspaceId===w&&uuid(raw.operationId));
+    const result=raw.action==='view'?await native.command(raw):await exclusive(()=>native.command(raw));
+    listen();json(res,200,result);return true;
+   }
    const task=match?.[1];
    if(req.method==='GET')json(res,200,devices?device.view():view(task));
    else{
@@ -268,6 +287,8 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
  }
  async function tick(){
   if(!from||busy)return;
+  listen();
+  if(native.enabled())await exclusive(()=>native.tick(device.mailNext()));
   await device.tick();
   await exclusive(async()=>{
    for(const t of records.threads().filter(t=>t.mode==='direct'&&t.sync&&t.entries[0]?.recorded&&valid(t))){
@@ -275,5 +296,5 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
    }
   });
  }
- return {registered:device.registered,previousCounts:device.previousCounts,handle,tick,busy:()=>busy,unsettled:device.unsettled,mailNext:device.mailNext,setDirect:device.setDirect,authorizeSeal:device.authorizeSeal,connect:device.connect,monitorEnabled:device.monitorEnabled,close:device.close,publish:(...args:Parameters<typeof device.publish>)=>exclusive(()=>device.publish(...args))};
+ return {pendingNative:native.pending,nativeBusy:native.busy,setWake:(fn:()=>void)=>{notify=fn;listen();},registered:device.registered,previousCounts:device.previousCounts,handle,tick,busy:()=>busy,unsettled:()=>native.unsettled()||device.unsettled(),authorizeSeal:device.authorizeSeal,connect:device.connect,monitorEnabled:device.monitorEnabled,close:()=>{closed=true;listen();native.close();device.close();},publish:(...args:Parameters<typeof device.publish>)=>exclusive(()=>device.publish(...args))};
 }

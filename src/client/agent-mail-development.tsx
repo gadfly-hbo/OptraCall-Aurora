@@ -55,13 +55,13 @@ export function DevelopmentFields({p,d,change}:{p:Project;d:Development;change:(
  </>;
 }
 
-export function ProjectReview({r,busy,apply,workspaceId,directJob}:{directJob?:string;r:ProjectReceipt;workspaceId:string}&Props){
+export function ProjectReview({r,busy,apply,workspaceId}:{r:ProjectReceipt;workspaceId:string}&Props){
  const [reviewer,author]=useState(''),[evidence,set]=useState(''),[native,setNative]=useState(''),[ui,setUI]=useState(''),[confirmed,confirm]=useState(false);
  const [detail,show]=useState('');
  async function read(){
   try{
-   const response=await fetch(directJob?'/api/my-devices':'/api/agent-mail/device',{method:'POST',headers:{'content-type':'application/json','x-aurora-request':'1'},
-    body:JSON.stringify({action:'projectDetail',job:directJob,workspaceId,operationId:crypto.randomUUID(),selection:r.id,proof:r.proof})});
+   const response=await fetch('/api/agent-mail/device',{method:'POST',headers:{'content-type':'application/json','x-aurora-request':'1'},
+    body:JSON.stringify({action:'projectDetail',workspaceId,operationId:crypto.randomUUID(),selection:r.id,proof:r.proof})});
    if(!response.ok)throw Error();
    const x=await response.json();show(x.body);
   }catch{show('无法读取原候选。请核对本机记录。');}

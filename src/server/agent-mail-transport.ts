@@ -1,5 +1,5 @@
 import {launcherSetting} from './launcher-setting.ts';
-import {execFile} from 'node:child_process';
+import {execFile,spawn} from 'node:child_process';
 import {constants} from 'node:fs';
 import {lstat, mkdir, mkdtemp, open, readdir, realpath, rm, writeFile} from 'node:fs/promises';
 import {homedir, tmpdir} from 'node:os';
@@ -18,6 +18,7 @@ export interface MailMessage {
 }
 
 export interface MailTransport {
+ watch?(signal:AbortSignal,wake:()=>void):Promise<void>;
  me():Promise<string>;
  send(x:{to:string; subject:string; body:string; files:{name:string;bytes:Uint8Array}[]; replyTo?:string},beforeSend?:()=>void|Promise<void>):Promise<void>;
  list(dir:'inbox'|'sent', after:number):Promise<{id:string;subject:string}[]>;
@@ -46,7 +47,7 @@ function row(value:unknown):Row {
  ensure(value && typeof value === 'object' && !Array.isArray(value));
  return value as Row;
 }
-function address(value:unknown) {
+export function address(value:unknown) {
  ensure(typeof value === 'string' && value.length <= 254 && /^[\w.!#$%&'*+/=?^_|~-]{1,64}@[a-z\d.-]+$/i.test(value), 'unsafe');
  const [local,domain] = value.split('@');
  ensure(!/^\.|\.\.|\.$/.test(local!) && domain!.includes('.') &&
@@ -160,6 +161,16 @@ export function createMailTransport(workspace='default'):MailTransport {
  }
  let sender:string | undefined;
  return {
+  async watch(signal,wake){
+   await isolated(async cwd=>{
+    if(signal.aborted)return;
+    const child=spawn(binary,['message','+watch','--msg-format','event'],{cwd,signal,
+     env:{HOME:home,AGENTLY_WORKSPACE:workspace,AGENTLY_CLI_NO_UPDATE_NOTIFIER:'1',AGENTLY_DISABLE_TELEMETRY:'1',PATH:'/usr/bin:/bin',LANG:'en_US.UTF-8'},
+     stdio:['ignore','pipe','ignore']});
+    child.stdout.on('data',(b:Buffer)=>{if(b.includes(123))wake();});
+    await new Promise<void>(resolve=>{child.on('error',()=>{});child.once('close',()=>resolve());});
+   });
+  },
   me() {
    return isolated(async cwd => {
     sender = (await account(cwd)).email;
