@@ -51,11 +51,12 @@ export function NativeSettings({w}:{w:string}){
    if(confirm('已通过可信途径核对对方的邮箱与完整公开名片？\n'+code))void d.run('bind',{name,role,code,confirmed:true});
   }}>核对并绑定</button></>:<>
   <div className="dv-card">{a.role==='receiver'?'只接收来自':'只发给'} {a.name} · {a.peer}<p>本机 {a.self}</p></div>
+  {a.role==='receiver'&&<small>启用或暂停会向发单邮箱通知接单状态。暂停不停止运行中的任务。</small>}
   {a.role==='receiver'&&tools.map(tool=>{
    const on=a.enabled.includes(tool);
    return <div className="dv-file" key={tool}><strong>{agentNames[tool]} · {on?'接单中':'未启用或需重新核对'}</strong>
     <button disabled={d.busy} className="btn secondary" onClick={()=>{
-     if(confirm(on?'暂停新单并停止该工具在途执行？已发出的请求无法撤回。':'确认本机账号和可用额度、已关闭超额付费？将自动处理新单，模型可见说明书与选材，仅向 '+a.peer+' 回传进展、正文和指定文件。'))
+     if(confirm(on?'暂停接新并取消尚未启动的任务？正在执行的任务需另行停止。':'确认本机账号和可用额度、已关闭超额付费？将自动处理新单，模型可见说明书与选材，仅向 '+a.peer+' 回传进展、正文和指定文件。'))
       void d.run('enable',{tool,enabled:!on,confirmed:true});
     }}>{on?'暂停':'启用'} {agentNames[tool]}</button></div>;
   })}
@@ -67,17 +68,21 @@ export function NativeSettings({w}:{w:string}){
 export function NativeProgress({d,task}:{d:Controller;task?:string}){
  const [answers,set]=useState<Record<string,string>>({});
  return <>
- {d.data?.jobs.map(j=><div className="dv-progress" key={j.key}>
-  <strong>{j.title} · v{j.version} · {agentNames[j.tool]} · {j.status}</strong>
+ {d.data?.jobs.map((j,i,all)=><div className="dv-progress" key={j.key}>
+  <strong>{task?'第 '+(all.length-i)+' 轮 · ':''}{j.title} · v{j.version} · {agentNames[j.tool]} · {j.status}</strong>
   <div>邮件自主接单 · {j.files.join('、')||'仅说明书'} → {j.output||'正文'}</div>
-  {j.events.map((s,i)=><div key={i}>{s}</div>)}
-  {j.canStop&&<button className="text-link" disabled={d.busy} onClick={()=>{if(confirm('请求停止？邮件可能延迟，收到停妥确认前仍可能执行，已发材料无法追回。'))void d.run('stop',{job:j.key});}}>请求停止</button>}
-  {task&&(j.question||j.gap)&&<div className="dv">
-   {j.question?<label>只答复原要求 · {j.question}<textarea value={answers[j.key]??''} onChange={e=>set({...answers,[j.key]:e.target.value})}/></label>:<p>补充要求 · {j.note}</p>}
+  {j.requirement&&<p>补充要求 · {j.requirement}</p>}
+  {j.clarification&&<details><summary>本轮已确认的澄清</summary><pre className="body-copy">{j.clarification}</pre></details>}
+  {j.events.length>0&&<details open={i===0}><summary>往来记录</summary>{j.events.map((s,n)=><div key={n}>{s}</div>)}</details>}
+  {task&&j.delivery&&<a className="text-link" href={'/tasks/'+task+'?tab=delivery&delivery='+j.delivery.id+'&version='+j.delivery.version}>查看原件与验收 · v{j.delivery.version}</a>}
+  {j.retry&&<button className="text-link" disabled={d.busy} onClick={()=>{if(confirm('已确认此回信或停止请求未提交。按原收件人、原内容重新提交？'))void d.run('retry',{job:j.key,confirmed:true});}}>重试未提交的邮件</button>}
+  {j.canStop&&<button className="text-link" disabled={d.busy} onClick={()=>{if(confirm(j.question||j.stage?'结束本轮，不再继续办理？':'请求停止？邮件可能延迟，收到停妥确认前仍可能执行，已发材料无法追回。'))void d.run('stop',{job:j.key});}}>请求停止</button>}
+  {task&&(j.question||j.gap||j.stage)&&<div className="dv">
+   {j.question?<label>只答复原要求 · {j.question}<textarea value={answers[j.key]??''} onChange={e=>set({...answers,[j.key]:e.target.value})}/></label>:j.stage?<p>仅收到阶段稿，尚无最终交付。</p>:<p>补充要求 · {j.note}</p>}
    <small>向原接单端再次发送原说明书和上述全部材料，24 小时内启动，最长 2 小时。变更要求请另存新版。</small>
-   <button className="btn secondary" disabled={d.busy||!!j.question&&!answers[j.key]?.trim()} onClick={()=>void d.run(j.question?'answer':'follow',{job:j.key,answer:answers[j.key],gap:j.gap,
+   <button className="btn secondary" disabled={d.busy||!!j.question&&!answers[j.key]?.trim()} onClick={()=>void d.run(j.question?'answer':j.stage?'continue':'follow',{job:j.key,answer:answers[j.key],gap:j.gap,
     order:{task,confirmed:true,output:j.output,tool:j.tool,materials:j.files,files:[],schedule:{hours:24,runMinutes:120}}}).then(ok=>{if(ok)set({...answers,[j.key]:''});})}>
-    {j.question?'答复并继续':'确认并发送补充要求'}</button></div>}
+    {j.question?'答复并继续':j.stage?'重新授权并续办':'确认并发送补充要求'}</button></div>}
  </div>)}
  {d.data?.peer&&(!task||!!d.data.jobs.length)&&<button className="text-link" disabled={d.busy} onClick={()=>void d.run('sync')}>核对邮件原件</button>}
  {(d.error||d.data?.notice)&&<p role="alert">{d.error||d.data?.notice}</p>}
@@ -114,7 +119,7 @@ export function SendNative({d,v,brief,onClose,external,done}:{d:Controller;v:{it
  const a=d.data;
  const [tool,select]=useState<Agent>(),[output,request]=useState('');
  const [files,attach]=useState<DeviceFile[]>([]);
- const selected=tool&&a?.role==='sender';
+ const selected=tool&&a?.role==='sender'&&!a.paused.includes(tool);
  const preview=handoffBody(brief.body);
  const [omit,confirmOmission]=useState(false);
  const needsReview=!!preview.removed.length&&(!omit||!preview.body);
@@ -143,7 +148,7 @@ export function SendNative({d,v,brief,onClose,external,done}:{d:Controller;v:{it
   }}>
    <div className="dialog-body dv">
    <div className="dv-file"><strong>交给谁</strong><button type="button" className="text-link" onClick={external}>更换交接方式</button></div>
-   {a?.role==='sender'?<><div className="dv-modes">{tools.map(t=><button key={t} type="button" aria-pressed={tool===t} onClick={()=>select(t)}>{a.name} · {agentNames[t]}</button>)}</div>
+   {a?.role==='sender'?<><div className="dv-modes">{tools.map(t=><button key={t} type="button" aria-pressed={tool===t} disabled={a.paused.includes(t)} onClick={()=>select(t)}>{a.name} · {agentNames[t]}{a.paused.includes(t)?' · 已暂停':''}</button>)}</div>
     <small className="am-address">{a.self} → {a.peer} · 工具状态以接单端回信为准。两端无需同时在线。</small></>:<p>请先在设置 → 外部协作 → 邮件自主接单中核对收发双方。</p>}
    <div className="dv-card"><small>已保存</small><strong>任务说明书 · v{brief.version}</strong><div className="dv-brief">{preview.body}</div></div>
    {!!preview.removed.length&&<details><summary>对照已排除的内部背景 · 仅本人</summary><pre className="body-copy">{preview.removed.join('\n')}</pre></details>}

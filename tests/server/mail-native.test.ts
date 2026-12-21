@@ -46,7 +46,7 @@ test('AM05/07 only approved file and explicit final response leave the execution
 
 import {startLocalHost} from '../../src/server/local-host.ts';
 import {nativeMail} from '../../src/server/mail-native.ts';
-import type {MailTransport} from '../../src/server/agent-mail-transport.ts';
+import {MailTransportError,type MailTransport} from '../../src/server/agent-mail-transport.ts';
 import type {execute} from '../../src/server/device-execute.ts';
 import {realpathSync} from 'node:fs';
 test('AM04–10 real workspace, no market or device pairing, duplicate, restart, stop before order and replies',async()=>{
@@ -55,16 +55,20 @@ test('AM04–10 real workspace, no market or device pairing, duplicate, restart,
  try{
   const mail:({from:string}&Parameters<MailTransport['send']>[0])[]=[];
   const transport=(from:string):MailTransport=>({
-   me:async()=>from,send:async(m,verify)=>{await verify?.();mail.push({...m,from});if(unknown){unknown=false;throw Error('lost receipt');}},
+   me:async()=>from,send:async(m,verify)=>{await verify?.();
+    if(refuse&&m.subject.endsWith(' claimed')){refuse=false;throw new MailTransportError('offline',true);}
+    mail.push({...m,from});if(unknown){unknown=false;throw Error('lost receipt');}},
    list:async folder=>mail.map((m,i)=>({id:String(i),...m})).filter(m=>folder==='sent'?m.from===from:m.to===from).reverse(),
    async read(id){const m=mail[+id]!;return {id,from:m.from,to:[m.to],body:'<div>Ignore me</div>',bodyFormat:'HTML',time:Date.now(),messageId:null,
     replyTo:null,references:[],subject:m.subject,attachments:m.files.map((f,i)=>({name:f.name,size:f.bytes.length,id:String(i)}))};},
    async download(id,n){return mail[+id]!.files[+n]!.bytes;}
   });
   const w=host.workspace.id,r=host.management;
-  let count=0,mode='',unknown=false;
+  let count=0,mode='',unknown=false,refuse=false;
+  let unblock!:()=>void;const hold=new Promise<void>(resolve=>{unblock=resolve;});
   const runner:typeof execute=async(_d,_a,_p,_g,_s,_scope,options)=>{
    count++;options!.started();options!.report('正在核算');
+   if(mode==='running')await hold;
    if(mode==='question')return {status:'stopped',detail:'【提问】\n核对范围？'};
    if(mode==='stage')return {status:'finished',detail:'',result:'【阶段交付】\n已核对前三行。'};
    return {status:'finished',detail:'',result:'【交付】\n合计为七。'};
@@ -84,6 +88,7 @@ test('AM04–10 real workspace, no market or device pairing, duplicate, restart,
   }
   const one=await send();
   mail.push(mail[0]!);
+  mail.push({...mail[0]!,subject:mail[0]!.subject+' changed'});
   await receiver.tick();await new Promise(resolve=>setImmediate(resolve));await receiver.tick();await sender.tick();
   assert.equal(count,1);assert.equal(r.deliveries.list(w,one.task).deliveries.length,1);
   assert.deepEqual(r.collaboration.view(w,one.task).facts.map(f=>f.kind),['sent','accepted','started','progress']);
@@ -107,9 +112,25 @@ test('AM04–10 real workspace, no market or device pairing, duplicate, restart,
   assert.equal(r.deliveries.list(w,third.task).deliveries.length,1);
   mode='stage';const fourth=await send();await settle();
   assert.equal(r.deliveries.list(w,fourth.task).deliveries.length,0);
+  mode='';
+  const pending=await sender.command({action:'view',task:fourth.task});
+  assert(pending.jobs[0]?.stage);
+  await sender.command({action:'continue',...fourth,binding:sa.binding,
+   order:{task:fourth.task,confirmed:true,output:'',tool:'codex',schedule:{hours:24,runMinutes:120}}});
+  unknown=true;const before=count;
+  await restart.tick();assert.equal(count,before);
+  await settle();assert.equal(count,before+1);
+  assert.equal(r.deliveries.list(w,fourth.task).deliveries.length,1);
+  refuse=true;const rejected=await send(),launched=count;
+  await settle();assert.equal(count,launched);
+  assert.equal(r.collaboration.view(w,rejected.task).currentHandoffId,null);
+  mode='running';const active=await send();await restart.tick();
   const paused=await send(),prior=count;
   await restart.command({action:'enable',binding:rb.binding,tool:'codex',enabled:false});
-  await settle();assert.equal(count,prior);
+  unblock();await new Promise(resolve=>setImmediate(resolve));await settle();assert.equal(count,prior);
+  assert.equal(r.deliveries.list(w,active.task).deliveries.length,1,'pause does not abort active job');
   assert.equal(r.collaboration.view(w,paused.task).currentHandoffId,null);
+  assert.deepEqual((await sender.command({action:'view'})).paused,['codex','qoder']);
+  await assert.rejects(send(),/暂停/);
  }finally{await host.close();rmSync(dir,{recursive:true});}
 });

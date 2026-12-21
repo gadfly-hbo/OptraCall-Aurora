@@ -10,7 +10,7 @@ export function card(key:string,email:string):Card{
  fingerprint(key);
  return {key,email:address(email)};
 }
-export const kinds=['order','stop','claimed','start','progress','question','blocked','stopped','delivery','unknown'] as const;
+export const kinds=['availability','order','stop','claimed','start','progress','question','blocked','stopped','delivery','unknown'] as const;
 export type Event={id:string;kind:typeof kinds[number];seq:number;hash:string;data:string};
 const domain='aurora.native-mail/1';
 const proof=(a:Card,b:Card,e:Event)=>Buffer.from(JSON.stringify([domain,a.key,a.email,b.key,b.email,e]));
@@ -48,10 +48,10 @@ export async function receive(t:MailTransport,id:string,a:Card,b:Card){
  const raw=Buffer.from(await t.download(id,f.id)).toString('utf8');
  let e:Event,files;
  try{e=unseal(raw,a,b);files=attachments(e);}catch{return;}
- ensure(m.subject===subject(e)&&m.attachments.length===files.length+1);
+ if(m.subject!==subject(e)||m.attachments.length!==files.length+1)return;
  for(const x of files){
   const att=m.attachments.find(y=>y.name.normalize()===x.name.normalize()&&y.size===x.bytes.length);
-  ensure(att&&digest(Buffer.from(await t.download(id,att.id)))===digest(x.bytes));
+  if(!att||digest(Buffer.from(await t.download(id,att.id)))!==digest(x.bytes))return;
  }
  return e;
 }

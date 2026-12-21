@@ -19,15 +19,15 @@ import {cleanText} from './mail-native-tools.ts';
 import {card,validateOrder,subject,receive,seal,attachments,type Card,type Event} from './mail-native-wire.ts';
 
 type Grant={since:number;identity:string};
-type Pair={peer:Card;self:Card;name:string;role:'sender'|'receiver';since:number;grants:Partial<Record<Agent,Grant>>};
+type Pair={availability?:{at:number;paused:Agent[]};announce?:Event;peer:Card;self:Card;name:string;role:'sender'|'receiver';since:number;grants:Partial<Record<Agent,Grant>>};
 type Request={packet:Packet;output:string;answer?:string};
 type Pending={seq:number;kind:Event['kind'];state:'pending'|'unknown'|'sent'|'failed'};
 type Job={id:string;hash:string;binding:string;task:string;status:string;seq:number;out:Pending[];events:string[];
- updated:number;ops:string[];stop?:boolean;question?:string;done?:boolean;sent?:boolean;continued?:boolean};
+ updated:number;ops:string[];launched?:boolean;uncertain?:boolean;stage?:boolean;stop?:boolean;question?:string;done?:boolean;sent?:boolean;continued?:boolean};
 type State={key:DeviceKey;pair?:Pair;jobs:Job[];seen:string[];cursor:number;cancelled:string[]};
 const tools:Agent[]=['codex','qoder'];
 const binding=(p:Pair)=>digest(JSON.stringify([p.self,p.peer,p.since]));
-const label={order:'已提交',claimed:'已领取',start:'已启动',progress:'业务进展',delivery:'已交付',blocked:'受阻',question:'等待答复',stop:'停止待核',stopped:'已停妥',unknown:'退出待核'};
+const label={availability:'接单状态',order:'已提交',claimed:'已领取',start:'已启动',progress:'业务进展',delivery:'已交付',blocked:'受阻',question:'等待答复',stop:'停止待核',stopped:'已停妥',unknown:'退出待核'};
 export function nativeMail(root:string,scope:string,w:string,r:RootCommands,contents:ContentCommands,t:MailTransport,
  from:()=>string|null,account:()=>Promise<string>,wake:()=>void,run=execute,identity=inspect){
  const store=deviceFile<State>(root,'native-'+scope),tasks=deviceTask(w,r,contents,true);
@@ -44,6 +44,24 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
   const g=p.grants[tool];
   try{return active()===p&&!!g&&g.since<=at&&identity(tool)===g.identity;}catch{return false;}
  }
+ function announce(p:Pair){
+  const at=Math.max(Date.now(),(p.availability?.at??0)+1);
+  p.availability={at,paused:tools.filter(k=>!valid(p,k,at))};
+  const data=JSON.stringify(p.availability);
+  p.announce={id:randomUUID(),kind:'availability',seq:0,data,hash:digest(data)};
+  save();wake();
+ }
+ async function publish(p:Pair){
+  const e=p.announce;
+  if(!e)return;
+  // One status snapshot per local change. Do not replay ambiguous submissions.
+  const bytes=Buffer.from(seal(state.key,p.self,p.peer,e));
+  delete p.announce;save();
+  try{
+   await t.send({to:p.peer.email,subject:subject(e),body:'Aurora 邮件自主接单 · 工具接单状态更新',
+    files:[{name:'aurora-am1.txt',bytes}]},()=>check(!closed&&active()===p));
+  }catch{notice='接单状态通知未核实，对方可能仍看到旧状态。';}
+ }
  function log(j:Job,status:string,persist=true){
   j.status=status;j.updated=Date.now();j.events.push(status);if(persist)save();
  }
@@ -56,6 +74,7 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
  }
  function reply(j:Job,kind:Event['kind'],data=''){
   if(['delivery','blocked','stopped','question'].includes(kind))j.done=true;
+  if(kind==='unknown')j.uncertain=true;
   log(j,label[kind]+(data&&kind!=='delivery'?' · '+data:''),false);
   queue(j,kind,data);wake();
  }
@@ -106,7 +125,14 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
     }
    }
    if(o.state==='sent'&&e.kind==='order')await sent(j);
-   if(o.state==='failed'&&e.kind==='claimed'&&!j.done){j.done=true;log(j,'领取回信失败，未启动');}
+   if(o.state==='failed'&&e.kind==='claimed'&&!j.done){
+    // No message left the mailbox. End this round at the same sequence,
+    // without a false claim or a permanent gap on the sender.
+    event(j,o.seq).set({...e,kind:'blocked',data:'领取回信失败，未启动'});
+    o.kind='blocked';o.state='pending';j.done=true;
+    log(j,'领取回信失败，未启动');wake();return;
+   }
+   if(o.state==='failed'&&e.kind!=='order')return;
    if(o.state==='failed'&&e.kind==='order'&&!j.done){
     await tasks.fact(j.task,get(j).packet,'stopped','腾讯邮箱确认未提交');j.done=true;save();
    }
@@ -123,7 +149,11 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
    cleanText(out.body);check(out.files.length===Number(!!output)&&(!output||out.files[0]?.name===output));
    for(const f of out.files)cleanText(Buffer.from(f.base64,'base64').toString('utf8'));
    if(out.kind==='final')await tasks.deliver(j.task,p,e.data,j.ops);
-   else await tasks.fact(j.task,p,'progress','阶段稿 · '+out.body.slice(0,4000));
+   else{
+    deviceFile<Event>(root,'am1-stage-'+j.id).set(e);
+    await tasks.fact(j.task,p,'progress','阶段稿 · '+out.body.slice(0,4000));
+    j.stage=true;
+   }
    detail=out.kind==='final'?'已交付 · 待验收':'阶段稿 · 仅进展';j.done=true;
   }else{
    check(e.kind!=='order'&&e.kind!=='stop'&&e.data.length<=1000);
@@ -145,7 +175,7 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
   if(e.kind!=='order'||old||e.seq!==0||digest(e.data)!==e.hash)return;
   const q=JSON.parse(e.data) as Request,a=q.packet;
   check(a.authorizationId===e.id&&JSON.stringify(q)===e.data);
-  check(q.output!==undefined&&(!q.answer||typeof q.answer==='string'&&q.answer.length<=2600));
+  check(q.output!==undefined&&(!q.answer||typeof q.answer==='string'&&q.answer.length<=20000));
   const j=create(p,q,'');
   if(state.cancelled.includes(j.id)){reply(j,'stopped','先收到撤销，未启动');return;}
   try{
@@ -157,48 +187,59 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
   j.stop=true;
   if(j.task){log(j,'停止待核',false);queue(j,'stop');}
   else if(running?.job===j){running.controller.abort();log(j,'停止待核');}
-  else if(!j.status.startsWith('退出待核'))reply(j,'stopped','未启动');
+  else if(!j.uncertain)reply(j,'stopped','未启动');
  }
  async function scan(p:Pair){
   const at=Date.now(),rows=await t.list('inbox',Math.max(p.since-60000,state.cursor-300000));
   const inbox:{msg:string;e:Event}[]=[];
+  let complete=true,stopUnread=false;
   for(const row of rows){
    if(!row.subject.startsWith('Aurora AM1 ')||state.seen.includes(row.id))continue;
-   const e=await receive(t,row.id,p.peer,p.self);
-   if(e)inbox.push({msg:row.id,e});else state.seen.push(row.id);
-  }
-  let complete=true;
-  for(const {msg,e} of inbox.sort((a,b)=>Number(b.e.kind==='stop')-Number(a.e.kind==='stop')||a.e.seq-b.e.seq)){
-   if(p.role==='receiver')accept(p,e);
-   else{
-    const j=state.jobs.find(j=>j.id===e.id&&current(j));
-    if(j&&!await apply(j,e)){complete=false;continue;}
+   try{
+    const e=await receive(t,row.id,p.peer,p.self);
+    if(e)inbox.push({msg:row.id,e});else state.seen.push(row.id);
+   }catch{
+    complete=false;
+    if(row.subject.endsWith(' stop'))stopUnread=true;
    }
-   state.seen.push(msg);
+  }
+  for(const {msg,e} of inbox.sort((a,b)=>Number(b.e.kind==='stop')-Number(a.e.kind==='stop')||a.e.seq-b.e.seq)){
+   try{
+    if(p.role==='receiver')accept(p,e);
+    else if(e.kind==='availability'){
+     const {at,paused}=JSON.parse(e.data);
+     check(digest(e.data)===e.hash&&Number.isSafeInteger(at)&&Array.isArray(paused)&&paused.length<=2&&paused.every(k=>tools.includes(k)));
+     if(at>(p.availability?.at??0))p.availability={at,paused};
+    }else{
+     const j=state.jobs.find(j=>j.id===e.id&&current(j));
+     if(j&&!await apply(j,e)){complete=false;continue;}
+    }
+    state.seen.push(msg);
+   }catch{complete=false;}
   }
   state.seen=state.seen.slice(-500);
-  if(complete)state.cursor=at;
-  save();
+  if(complete)state.cursor=at;else notice='部分邮件尚未核对完成，将保留原件并补查。';
+  save();return !stopUnread;
  }
  function nextJob(){
-  return state.jobs.filter(j=>current(j)&&!j.task&&!j.done&&j.status==='已排队'&&j.out[0]?.state==='sent')
+  return state.jobs.filter(j=>current(j)&&!j.task&&!j.done&&!j.launched&&!j.stop&&j.out[0]?.state==='sent')
    .map(j=>({j,q:get(j)})).sort((a,b)=>compareJobs(a.q.packet,b.q.packet))[0];
  }
  function launch(p:Pair){
-  if(running||closed||state.jobs.some(j=>!j.task&&!j.done&&j.status.startsWith('退出待核'))||existsSync(join(root,'agent-mail-runner','active')))return;
+  if(running||closed||state.jobs.some(j=>!j.task&&!j.done&&j.uncertain)||existsSync(join(root,'agent-mail-runner','active')))return;
   const next=nextJob();
   if(!next)return;
   const {j,q}=next,a=q.packet,controller=new AbortController();
-  const allowed=()=>!closed&&!j.stop&&valid(p,a.tool,a.confirmedAt);
   const grant=p.grants[a.tool];
-  if(!grant||!allowed()||Date.now()>=a.expiresAt){reply(j,'blocked','授权已失效，未启动');return;}
-  running={job:j,controller};log(j,'准备启动');
+  const allowed=()=>!closed&&!j.stop&&active()===p&&!!grant&&grant.since<=a.confirmedAt&&grant.identity===identity(a.tool);
+  if(!grant||!valid(p,a.tool,a.confirmedAt)||Date.now()>=a.expiresAt){reply(j,'blocked','授权已失效，未启动');return;}
+  j.launched=true;log(j,'准备启动');running={job:j,controller};
   void run(root,q.answer?{...a,body:a.body+"\n本轮澄清："+q.answer}:a,{accounts:{[a.tool]:grant.identity},machine:''},allowed,controller.signal,undefined,{
    output:q.output,started:()=>reply(j,'start'),report:s=>reply(j,'progress',s)
   }).then(x=>{
    if(x.status==='unknown')return reply(j,'unknown');
    if(j.stop)return reply(j,'stopped');
-   if(x.quota)delete p.grants[a.tool];
+   if(x.quota&&p.grants[a.tool]===grant){delete p.grants[a.tool];announce(p);}
    if(x.status==='finished'&&x.result&&allowed()){
     const out=deviceResult(x.result);cleanText(out.body);
     check(out.files.length===Number(!!q.output)&&(!q.output||out.files[0]?.name===q.output));
@@ -215,30 +256,35 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
   try{
    check(await account()===p.self.email);
    for(const j of state.jobs.filter(current)){
-    if(!j.task&&!j.done&&running?.job!==j&&j.status!=='已排队'&&!j.status.startsWith('退出待核'))reply(j,'unknown');
+    if(!j.task&&!j.done&&running?.job!==j&&j.launched&&!j.uncertain)reply(j,'unknown');
    }
-   await scan(p);
-   for(const j of state.jobs.filter(current))await flush(p,j);
+   const ready=await scan(p);
+   for(const j of state.jobs.filter(current)){
+    try{await flush(p,j);}catch{notice='部分回执尚未核对完成，将保留原件并补查。';}
+   }
+   await publish(p);
    const next=nextJob();
-   if(p.role==='receiver'&&next&&(!other||compareJobs(next.q.packet,other)<=0))launch(p);
+   if(ready&&p.role==='receiver'&&next&&(!other||compareJobs(next.q.packet,other)<=0))launch(p);
   }catch{notice='邮件核对未完成，原记录保留。请检查登录和网络，再核对原件。';}
  }
  function view(task?:string):NativeView{
   const p=active(),self=from()??'';
   const jobs:NativeJob[]=state.jobs.filter(j=>j.task===(task??'')).map(j=>{
-   const {packet:a,output}=get(j);
+   const {packet:a,output,answer}=get(j);
    const gap=task&&current(j)&&j.done&&!j.continued?tasks.gap(task,a,j.ops[0]):undefined;
-   let status=j.status;
+   let status=j.status,delivery:NativeJob['delivery'];
    if(task&&j.done&&status.startsWith('已交付')){
     const d=r.deliveries.list(w,task).deliveries.find(x=>r.deliveries.metadata(w,task,x.id,x.version).operationId===j.ops[0]);
+    if(d)delivery={id:d.id,version:d.version};
     if(d?.review)status=d.review.decision==='accepted'?'验收通过':d.review.decision==='supplement'?'要求补充':'验收未通过';
    }
-   return {key:j.id,task:j.task,title:a.title,version:a.version,tool:a.tool,status,events:j.events,output,
-    updated:j.updated,files:a.files.map(f=>f.name),canStop:current(j)&&!j.done&&!j.stop,
-    ...(gap?{gap:gap.gap,note:gap.note}:{}),...(current(j)&&j.question&&!j.continued?{question:j.question}:{})};
+   if(j.continued&&!j.stop)status=j.question?'答复已登记':j.stage?'已登记续办':'已登记补交';
+   return {...(delivery?{delivery}:{}),...(a.follow?{requirement:a.follow.note}:{}),...(answer?{clarification:answer}:{}),key:j.id,task:j.task,title:a.title,version:a.version,tool:a.tool,status,events:j.events,output,
+    retry:current(j)&&j.out.some(o=>o.state==='failed'&&o.kind!=='order'),updated:j.updated,files:a.files.map(f=>f.name),canStop:current(j)&&(!j.done||!!(j.question||j.stage)&&!j.continued)&&!j.stop,
+    ...(gap?{gap:gap.gap,note:gap.note}:{}),...(current(j)&&j.stage&&!j.continued?{stage:true}:{}),...(current(j)&&j.question&&!j.continued?{question:j.question}:{})};
   }).reverse();
   return {self,code:self&&store.get()?JSON.stringify(card(state.key.publicKey,self)):'',peer:p?.peer.email??'',name:p?.name??'',
-   role:p?.role??'',enabled:p?tools.filter(k=>valid(p,k,Date.now())):[],jobs,notice,binding:p?binding(p):''};
+   role:p?.role??'',paused:p?.availability?.paused??[],enabled:p?tools.filter(k=>valid(p,k,Date.now())):[],jobs,notice,binding:p?binding(p):''};
  }
  function revoke(){
   if(running)running.controller.abort();
@@ -250,14 +296,14 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
   if(x.action==='view')return view(task);
   const p=active();
   if(x.action==='revoke'){
-   check(p&&binding(p)===x.binding&&x.confirmed===true&&!state.jobs.some(j=>current(j)&&(!j.done||j.out.some(o=>o.state!=='sent'&&o.state!=='failed'))),'请先停止在途任务并核实回执。');revoke();return view();
+   check(p&&binding(p)===x.binding&&x.confirmed===true&&!state.jobs.some(j=>current(j)&&(!j.done||j.out.some(o=>o.state!=='sent'&&!(o.state==='failed'&&o.kind==='order')))),'请先停止在途任务并核实回执。');revoke();return view();
   }
   if(x.action==='enable'&&x.enabled===false){
    const tool=x.tool as Agent;
    check(p&&binding(p)===x.binding&&p.role==='receiver'&&tools.includes(tool));
    delete p.grants[tool];save();
-   for(const j of state.jobs)if(current(j)&&!j.done&&get(j).packet.tool===tool)stop(j);
-   wake();return view();
+   for(const j of state.jobs)if(current(j)&&!j.done&&running?.job!==j&&get(j).packet.tool===tool)stop(j);
+   announce(p);return view();
   }
   const email=await account();
   if(x.action==='card'){save();return view();}
@@ -270,6 +316,12 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
   }
   check(p&&binding(p)===x.binding,'收发关系已变化，请先核对邮箱和身份。');
   if(x.action==='sync'){await tick();return view(task);}
+  if(x.action==='retry'){
+   const job=state.jobs.find(j=>j.id===x.job&&current(j)&&j.task===(task??''));
+   const failed=job?.out.find(o=>o.state==='failed'&&o.kind!=='order');
+   check(job&&failed&&x.confirmed===true);
+   failed.state='pending';save();await flush(p,job);return view(task);
+  }
   if(x.action==='enable'){
    const tool=x.tool as Agent;
    check(p.role==='receiver'&&tools.includes(tool)&&typeof x.enabled==='boolean');
@@ -278,15 +330,22 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
     try{p.grants[tool]={identity:identity(tool),since:Date.now()};}
     catch{check(false,'工具版本或登录未核准，请检查本机安装与账号。');}
    }
-   save();return view();
+   announce(p);return view();
   }
   const prior=state.jobs.find(j=>j.id===x.job&&current(j));
   if(x.action==='stop'){
-   check(prior&&!prior.done&&!prior.stop&&prior.task===(task??''));stop(prior);wake();return view(task);
+   check(prior&&!prior.stop&&prior.task===(task??''));
+   if(prior.done){
+    check(task&&(prior.question||prior.stage)&&!prior.continued);
+    await tasks.fact(task,get(prior).packet,'stopped','本次已退出，不再续办');
+    prior.continued=true;prior.stop=true;log(prior,'已停妥');
+   }else{stop(prior);wake();}
+   return view(task);
   }
   check(task&&p.role==='sender'&&!busy(task));
   const o=x.order as Order&{output:string};
   check(o?.confirmed===true&&!o.access&&o.task===task);
+  check(!p.availability?.paused.includes(o.tool),'该工具已暂停，请在接单端启用。');
   if(x.action==='send'){
    const brief=r.briefs.view(w,task).current;
    check(brief?.version===o.version);
@@ -307,18 +366,23 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
    check(prior&&prior.task===task&&prior.done&&!prior.continued);
    const original=get(prior),a=original.packet;
    check(o.tool===a.tool&&o.output===original.output);
-   if(x.action==='follow'&&typeof x.gap==='string')order(tasks.follow(task,a,x.gap,prior.ops[0]!,o));
+   if(x.action==='follow'&&typeof x.gap==='string')order(tasks.follow(task,a,x.gap,prior.ops[0]!,o),original.answer);
    else{
-    check(x.action==='answer'&&prior.question&&typeof x.answer==='string'&&x.answer.trim()&&x.answer.length<=2000);
+    let answer=original.answer;
+    if(x.action==='continue')check(prior.stage);
+    else{
+     check(x.action==='answer'&&prior.question&&typeof x.answer==='string'&&x.answer.trim()&&x.answer.length<=2000);
+     answer=(original.answer?original.answer+'\n':'')+prior.question+'\n发单人答复：'+cleanText(x.answer);
+     check(answer.length<=20000,'累计澄清内容超过限制，请另存新版。');
+    }
     const v=r.collaboration.view(w,task),at=Date.now();
     check(v.currentHandoffId===a.handoff);
-    order({...a,job:randomUUID(),authorizationId:randomUUID(),confirmedAt:at,...schedule(o.schedule,at,v.item.priority)},
-     prior.question+'\n发单人答复：'+cleanText(x.answer));
+    order({...a,job:randomUUID(),authorizationId:randomUUID(),confirmedAt:at,...schedule(o.schedule,at,v.item.priority)},answer);
    }
    prior.continued=true;save();
   }
   check(row);await flush(p,row);wake();return view(task);
  }
- return {command,tick,busy,revoke,next:()=>nextJob()?.q.packet,pending:()=>state.jobs.some(j=>!j.done||j.out.some(o=>o.state==='pending'||o.state==='unknown')),enabled:()=>!!active(),unsettled:()=>!!running||state.jobs.some(j=>!j.task&&!j.done&&j.status.startsWith('退出待核')),
+ return {command,tick,busy,revoke,next:()=>nextJob()?.q.packet,pending:()=>state.jobs.some(j=>!j.done||j.out.some(o=>o.state==='pending'||o.state==='unknown')),enabled:()=>!!active(),unsettled:()=>!!running||state.jobs.some(j=>!j.task&&!j.done&&j.uncertain),
   close:()=>{closed=true;running?.controller.abort();}};
 }
