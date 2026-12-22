@@ -430,6 +430,7 @@ test('M01 检查失败保留原邮箱，重新绑定、解除和恢复同步更�
   if(r.request().method()==='POST'){
    const {action}=r.request().postDataJSON();writes.push(action);
    if(writes.length===1)return r.fulfill({status:400,json:{error:{message:'邮箱授权失效，请重新登录。'}}});
+   if(writes.length===2)return r.fulfill({status:400,json:{error:{message:'腾讯邮箱请求受限，预计稍后恢复检查。无需重新授权。'}}});
    if(action==='disconnect'){
     Object.assign(profile,{from:null,notice:'本机已断开，自动同步已停。'});
     Object.assign(state,{self:'',peer:null,peerLogin:null,email:null,role:null});
@@ -445,6 +446,9 @@ test('M01 检查失败保留原邮箱，重新绑定、解除和恢复同步更�
  await mail.getByText(/邮箱授权失效/).waitFor();
  assert.match(await mail.innerText(),/检查失败/);assert.match(await mail.innerText(),/before@example.org/);
  await button('重新检查连接').click();
+ await mail.getByText(/无需重新授权/).waitFor();
+ assert.doesNotMatch(await mail.innerText(),/核对网络和本机专用邮箱的登录授权/);
+ await button('重新检查连接').click();
  await mail.getByText('本机身份已核对',{exact:true}).waitFor();
  assert.match(await mail.innerText(),/回信收取/);
  page.once('dialog',async d=>{assert.match(d.message(),/全部自主接单关系/);await d.accept();});
@@ -454,7 +458,7 @@ test('M01 检查失败保留原邮箱，重新绑定、解除和恢复同步更�
  await button('检查连接').click();await mail.getByText('本机身份已核对',{exact:true}).waitFor();
  await button('AI 辅助').click();await button('外部协作').click();
  await mail.getByText('before@example.org').waitFor();await device.getByText('未配对',{exact:true}).waitFor();
- assert.deepEqual(writes,['check','check','disconnect','check']);assert.deepEqual(deviceWrites,[]);
+ assert.deepEqual(writes,['check','check','check','disconnect','check']);assert.deepEqual(deviceWrites,[]);
 });
 
 test('A01 配对独立于本机连接，失败后和超过五分钟的旧证据均为未知，检查刷新邮箱不发信',async t=>{

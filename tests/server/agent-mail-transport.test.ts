@@ -261,6 +261,7 @@ test('RC02 Tencent throttling pauses polling across commands, without submitting
 test('Q4 switching clients cannot bypass a provider cooldown, even when CLI exits zero',async t=>{
  const {mail,calls}=mailbox(t,"emit({ok:false,error:{code:429,retry_after:3600}});");
  await assert.rejects(mail.me(),{code:'throttled'});
+ await assert.rejects(createMailTransport('invalid').me(),{code:'unconfigured'});
  await assert.rejects(createMailTransport().me(),{code:'throttled'});
  assert.equal(calls().length,1);
 });
@@ -313,4 +314,93 @@ test('Q3 no automatic identity retry after zero, explicit recheck can confirm a 
  assert.equal(await createMailTransport().me(true),'owner@example.org');
  assert.equal(mail.delay?.(),undefined);
  assert.equal(calls().length,2);
+});
+
+const multiline=JSON.stringify({ok:false,error:{code:429,type:'quota',message:'wait',retry_after:150}},null,2);
+for(const stream of ['stdout','stderr','watch'])test('Q4 multiline provider envelope on '+stream,async t=>{
+ assert.equal(multiline.split('\n').length,9);
+ const {mail,calls}=mailbox(t,`
+  const msg=${JSON.stringify(multiline)};
+  if(args[1]==='+watch'){
+   console.error('watch diagnostic');
+   process.stderr.write(msg.slice(0,33));
+   setTimeout(()=>process.stderr.write(msg.slice(33)),10);
+  }else if('${stream}'==='stderr'){
+   process.stderr.write(msg);process.exitCode=7;
+  }else process.stdout.write(msg);
+ `);
+ const start=Date.now();
+ if(stream==='watch')await mail.watch!(AbortSignal.timeout(3000),()=>{});
+ else await assert.rejects(mail.me(),{code:'throttled'});
+ const delay=mail.delay?.();
+ assert(delay?.provider&&delay.until>=start+150000);
+ await assert.rejects(createMailTransport().me(),{code:'throttled'});
+ assert.equal(calls().length,1);
+});
+
+test('Q4 multiline data containing a nested 429 is not a provider rejection',async t=>{
+ const {mail}=mailbox(t,`
+  console.log(JSON.stringify({ok:true,data:{scopes:['mail:read','mail:send'],
+   aliases:[{email:'other@example.org',is_primary:true}],nested:{error:{code:429}}}},null,2));
+ `);
+ assert.equal(await mail.me(),'other@example.org');
+ assert.equal(mail.delay?.(),undefined);
+});
+
+test('Q4 watch emits one wake per complete event and stops on a multiline error without waiting for exit',async t=>{
+ const {mail}=mailbox(t,`
+  const msg=${JSON.stringify(multiline)};
+  console.log(JSON.stringify({ok:true,data:{error:{code:429}}},null,2));
+  process.stdout.write(msg.slice(0,-1));
+  setTimeout(()=>process.stdout.write('}'),12);
+  setInterval(()=>{},1000);
+ `);
+ let wakes=0;
+ const stop=AbortSignal.timeout(5000);
+ await mail.watch!(stop,()=>{wakes++;});
+ assert(!stop.aborted);
+ assert.equal(wakes,2);
+ assert(mail.delay?.()?.provider);
+});
+
+test('Q4 zero exit with only a multiline stderr rejection cools other clients',async t=>{
+ const {mail,calls}=mailbox(t,`process.stderr.write(${JSON.stringify(multiline)});`);
+ await assert.rejects(mail.me(),{code:'throttled'});
+ await assert.rejects(createMailTransport().me(),{code:'throttled'});
+ assert.equal(calls().length,1);
+});
+
+test('Q4 watch preserves quoted braces across chunks and consumes the next rejection once',async t=>{
+ const {mail}=mailbox(t,`
+  const msg=JSON.stringify({ok:true,data:{text:'quoted } brace'}},null,2);
+  const at=msg.indexOf('}')+1;
+  process.stdout.write(msg.slice(0,at));
+  setTimeout(()=>console.log(msg.slice(at)),15);
+  setTimeout(()=>console.log(${JSON.stringify(multiline)}),45);
+ `);
+ let wakes=0;
+ await mail.watch!(AbortSignal.timeout(5000),()=>{wakes++;});
+ assert(mail.delay?.()?.provider);
+ assert.equal(wakes,2);
+});
+
+test('Q4 watch ignores nested error fields even after exceeding its frame buffer',async t=>{
+ const {mail}=mailbox(t,`
+  console.log(JSON.stringify({ok:true,data:{text:'x'.repeat(80000),nested:[{error:{code:429}}]}},null,2));
+ `);
+ let wakes=0;
+ await mail.watch!(AbortSignal.timeout(5000),()=>{wakes++;});
+ assert.equal(mail.delay?.(),undefined);
+ assert.equal(wakes,1);
+});
+
+test('Q4 watch coalesces one rejection on both output streams',async t=>{
+ const {mail}=mailbox(t,`
+  const text=${JSON.stringify(multiline)};
+  process.stdout.write(text);process.stderr.write(text);
+ `);
+ let wakes=0;
+ await mail.watch!(AbortSignal.timeout(5000),()=>{wakes++;});
+ assert(mail.delay?.()?.provider);
+ assert.equal(wakes,1);
 });

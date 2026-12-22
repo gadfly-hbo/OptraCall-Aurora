@@ -326,3 +326,35 @@ test('Q2 a deferred direct attachment resumes against the original fingerprint',
  assert.equal(second.entries[1]!.files.length,1);
  assert.equal(second.entries[1]!.status,'check');
 });
+
+test('Q2 lost direct receipt resumes six original checks, invalidates changed manifests and never resends',async t=>{
+ const {MailTransportError}=await import('../../src/server/agent-mail-transport.ts');
+ const f=await fixture(t),draft=await f.init();
+ for(let i=0;i<5;i++){
+  const bytes=Buffer.from('test-'+i);
+  const {content}=await f.app.contents.save({workspaceId:f.w,operationId:randomUUID(),name:'材料'+i+'.csv',sizeBytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex'),mediaType:'text/csv',representation:{kind:'original_bytes'}},bytes);
+  draft.input!.contentIds.push(content.id);
+ }
+ const {token}=await f.call<MailPreview>({action:'preview',draft});
+ f.transport.send=async item=>{f.out.push(item);throw new MailTransportError('unknown');};
+ const sent=(await f.call({action:'send',draft,token})).threads[0]!;
+ const entry=sent.entries[0]!,m=f.out[0]!;
+ assert.equal(entry.status,'unknown');assert.equal(m.files.length,6);
+ await f.reopen();
+ let left=6;
+ const charge=()=>{if(--left<0)throw new MailTransportError('throttled');};
+ const reads:string[]=[],attachments=m.files.map((b,i)=>({id:String(i),name:b.name,size:b.bytes.length}));
+ f.transport.me=async()=>{charge();return f.from;};
+ f.transport.list=async()=>{charge();return [{id:'id',subject:m.subject}];};
+ f.transport.read=async id=>{charge();return {id,from:f.from,to:[m.to],subject:m.subject,body:m.body,bodyFormat:'TEXT',messageId:'mock',replyTo:null,time:10,references:[],attachments};};
+ f.transport.download=async(_,id)=>{charge();reads.push(id);return m.files[attachments.findIndex(a=>a.id===id)]!.bytes;};
+ const resolve={action:'resolve',thread:sent.key,entry:entry.key};
+ await f.call(resolve,400);
+ attachments[0]!.id='new';left=6;
+ await f.call(resolve,400);
+ assert.deepEqual(reads,['0','1','2','new','1','2']);
+ left=6;
+ assert.equal((await f.call(resolve)).threads[0]!.entries[0]!.status,'sent');
+ assert.deepEqual(reads.slice(6),['3','4','5']);
+ assert.equal(f.out.length,1);
+});

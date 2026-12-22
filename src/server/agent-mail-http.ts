@@ -160,6 +160,9 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
    await submit(t,e,data,verify);
   }else await submit(t,e,data);
  }
+ // Keep only a verified prefix for this Host. Re-read the envelope and match
+ // the entire attachment manifest before reusing it across quota windows.
+ const checked=new Map<string,{fingerprint:string;count:number}>();
  async function resolve(t:Thread,e:Entry){
   if(e.status!=='sent'){
    const rows=(await transport.list('sent',Date.parse(e.at)-60000)).filter(x=>x.subject===e.subject);
@@ -167,9 +170,21 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
    for(const row of rows){
     const m=await transport.read(row.id);
     if(m.subject!==e.subject||m.from!==e.from||m.to.length!==1||!same(m.to[0]!,t.contact.email)||messageText(m)!==e.body.replace(/\r\n?/g,'\n')||m.attachments.length!==e.files.length)continue;
-    for(const [n,a] of m.attachments.entries()){
-     const f=e.files[n]!;
-     requireMail(a.name===f.name&&a.size===f.size&&hash(Buffer.from(await transport.download(row.id,a.id)))===f.sha256,'发件原件不一致，请人工核对。');
+    const fingerprint=hash(JSON.stringify([t.key,row.id,m,e.files]));
+    const prior=checked.get(e.key);
+    let count=prior?.fingerprint===fingerprint?prior.count:0;
+    checked.delete(e.key);
+    try{
+     for(;count<m.attachments.length;count++){
+      const a=m.attachments[count]!,f=e.files[count]!;
+      requireMail(a.name===f.name&&a.size===f.size&&hash(Buffer.from(await transport.download(row.id,a.id)))===f.sha256,'发件原件不一致，请人工核对。');
+     }
+    }catch(error){
+     if(error instanceof MailTransportError&&error.code==='throttled'&&count){
+      checked.set(e.key,{fingerprint,count});
+      if(checked.size>16)checked.delete(checked.keys().next().value!);
+     }
+     throw error;
     }
     found.push(row.id);
    }
@@ -183,7 +198,7 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
   if(x.action==='check'||x.action==='disconnect'){
    const next=x.action==='check'?await transport.me(true):null;
    if(from!==next)requireMail(!native.pending(),'请先停止并核对在途邮件委托，再更换或断开邮箱。');
-   if(from&&from!==next){await device.disconnect();native.revoke();pump.listen(false);owner?.release();occupied='';}
+   if(from&&from!==next){checked.clear();await device.disconnect();native.revoke();pump.listen(false);owner?.release();occupied='';}
    if(from!==next)for(const t of records.threads())if(t.sync)records.put({...t,sync:false});
    binding.set({scope,workspace,email:next});from=next;
    listen();
@@ -309,9 +324,9 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
   try{
    await round(since,async()=>{
     await exclusive(()=>native.tick(from?device.mailNext():undefined,!occupied&&pump.remote(due,native)));
-    if(!from||occupied||closed||transport.delay?.()?.suspended)return;
+    if(!from||occupied||closed||transport.delay?.())return;
     await device.tick(due);
-    if(!direct.length)return;
+    if(!direct.length||closed||transport.delay?.())return;
     await exclusive(async()=>{
      for(const t of threads()){
       try{await account();await inbox.sync(t);}

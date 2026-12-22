@@ -128,15 +128,15 @@ export function MailSettings({mail,w}:{mail:AgentMail;w:string}){
   <div className="am-row"><h3>腾讯 Agent Mail</h3><span className="badge subtle" role="status">{state}</span></div>
   <div className="am-row">
    <div><strong>{view?.from??(view?'尚未绑定专用发件地址':'本机发件身份待核对')}</strong>
-    {failed?<p>请核对网络和本机专用邮箱的登录授权，再重新检查。</p>:view?.notice&&!mail.error&&<p>{view.notice}</p>}
+    {!failed&&view?.notice&&!mail.error&&<p>{view.notice}</p>}
    </div>
    <div className="collaboration-actions">
     <button className="btn secondary small" disabled={busy} onClick={()=>void connection('check')}>{failed?'重新检查连接':'检查连接'}</button>
     {view?.from&&<button className="text-link small" disabled={busy} onClick={()=>void connection('disconnect')}>解除绑定</button>}
    </div>
   </div>
-  <p>检查本机身份和收发授权，不发信或开启同步。回信收取请在原任务核对最近成功同步时间。{view?.from&&'解除绑定会停止同步、解除全部自主接单关系与设备配对，历史记录保留。'}</p>
   {!edit&&mail.error&&<p role="alert" className="callout warning">{mail.error} <button className="text-link" onClick={()=>void run()}>重新读取</button></p>}
+  <p>检查本机身份和收发授权，不发信或开启同步。回信收取请在原任务核对最近成功同步时间。{view?.from&&'解除绑定会停止同步、解除全部自主接单关系与设备配对，历史记录保留。'}</p>
   {!view&&<div className="am-row"><h3>邮箱协作对象</h3><span role="status">{mail.error?'通讯录暂不可读':'正在读取本机联系人…'}</span></div>}
   {view&&<NativeSettings key={view?.from??''} w={w} contacts={view?.contacts??[]}
    add={<button className="btn primary small" disabled={busy||!view} onClick={()=>open(emptyContact)}>添加协作对象</button>}
