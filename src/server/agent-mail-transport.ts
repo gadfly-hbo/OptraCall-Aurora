@@ -12,6 +12,7 @@ export function productMailWorkspace(dataDir:string,env:NodeJS.ProcessEnv){
 }
 
 export interface MailMessage {
+ copied?:boolean;
  id:string; from:string; to:string[]; subject:string; body:string; bodyFormat?:string; time:number|null;
  attachments:{id:string; name:string; size:number}[];
  messageId:string|null; references:string[]; replyTo:string|null;
@@ -26,7 +27,7 @@ export interface MailTransport {
  download(id:string, attachmentId:string):Promise<Uint8Array>;
 }
 
-type Failure = 'unconfigured'|'auth'|'offline'|'incomplete'|'unsafe'|'limit'|'unknown';
+type Failure = 'throttled'|'unconfigured'|'auth'|'offline'|'incomplete'|'unsafe'|'limit'|'unknown';
 export class MailTransportError extends Error {
  readonly code: Failure;
  readonly notSubmitted: boolean;
@@ -85,13 +86,22 @@ const version = '1.0.19';
 
 // Run the exact platform executable shipped with the official CLI. A timeout
 // must stop the mail process itself, not leave the npm launcher’s child alive.
-export function createMailTransport(workspace='default'):MailTransport {
- const home = homedir();
- const binary = join(home,'Library/Application Support/OptraCall-Aurora-Tools','agent-mail-'+version,
+const mailBinary=()=>join(homedir(),'Library/Application Support/OptraCall-Aurora-Tools','agent-mail-'+version,
   'node_modules/@tencent-qqmail','agently-cli-'+process.platform+'-'+process.arch,'bin/agently-cli');
 
+export async function mailLogin(workspace:string){
+ ensure(workspace==='default'||workspace==='codex');
+ const binary=mailBinary(),info=await lstat(binary);
+ ensure(info.isFile()&&info.uid===process.getuid?.()&&!(info.mode&0o022)&&await realpath(binary)===binary);
+ await exec(binary,['auth','login'],{env:{HOME:homedir(),PATH:'/usr/bin:/bin',AGENTLY_WORKSPACE:workspace,
+  AGENTLY_CLI_NO_UPDATE_NOTIFIER:'1',AGENTLY_DISABLE_TELEMETRY:'1'},timeout:180000,killSignal:'SIGKILL'});
+}
+export function createMailTransport(workspace='default'):MailTransport {
+ const home=homedir(),binary=mailBinary();
+ let resumeAt=0,delay=60000;
  async function isolated<T>(action:(cwd:string)=>Promise<T>):Promise<T> {
   try {
+   ensure(Date.now()>=resumeAt,'throttled');
    ensure(workspace==='default'||workspace==='codex','unconfigured');
    const cwd = await mkdtemp(join(tmpdir(),'aurora-mail-'));
    try {
@@ -112,8 +122,15 @@ export function createMailTransport(workspace='default'):MailTransport {
   try {
    const {stdout} = await exec(binary,args,{cwd,env:{HOME:home,AGENTLY_WORKSPACE:workspace,AGENTLY_CLI_NO_UPDATE_NOTIFIER:'1',AGENTLY_DISABLE_TELEMETRY:'1',PATH:'/usr/bin:/bin',LANG:'en_US.UTF-8'},
     timeout:30_000, killSignal:'SIGKILL', maxBuffer:8*1024*1024});
+   if(args[0]!== '--version')delay=60000;
    return stdout;
-  } catch {
+  } catch(error) {
+   let code;
+   try{code=JSON.parse((error as {stdout:string}).stdout).error.code;}catch{/* No provider diagnostics leave this adapter. */}
+   if(Number(code)===429){
+    resumeAt=Date.now()+delay;delay=Math.min(900000,delay*2);
+    throw new MailTransportError('throttled');
+   }
    throw new MailTransportError('offline');
   }
  }
@@ -152,7 +169,7 @@ export function createMailTransport(workspace='default'):MailTransport {
   const from = address(row(x.from).email);
   const to = x.to.map(t=>address(row(t).email));
   manifest = {id,attachments:structuredClone(attachments)};
-  return {id,from,to,subject:x.subject,body:x.body,
+  return {id,from,to,...([x.cc,x.bcc].some(v=>v!=null&&(!Array.isArray(v)||v.length))?{copied:true}:{}),subject:x.subject,body:x.body,
    ...(typeof x.body_format === 'string' ? {bodyFormat:x.body_format} : {}),
    time:Number.isFinite(time) ? time : null,attachments,
    messageId:typeof x.rfc_message_id === 'string' && x.rfc_message_id ? x.rfc_message_id : null,

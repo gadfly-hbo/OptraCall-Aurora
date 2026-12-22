@@ -1,5 +1,5 @@
 import {toolServer,type ToolSession,type ToolEndpoint} from "./agent-mail-tools.ts";
-import {writeFileSync,closeSync,lstatSync,mkdirSync,openSync,readSync,realpathSync,symlinkSync} from 'node:fs';
+import {existsSync,writeFileSync,closeSync,lstatSync,mkdirSync,openSync,readSync,realpathSync,symlinkSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {createServer} from 'node:http';
 import {connect,type Socket} from 'node:net';
@@ -122,6 +122,7 @@ export function macMiniTool(tool:Tool,policy:Policy):MiniTool{
  const {executable,sha256,authFile,machineId,model,verify}=policy,hosts=[...policy.hosts];
  // Current Codex models use the official stdio tool dispatcher even for a single MCP tool.
  // No shell, browser, external plugin or general command executable is added to the sandbox.
+ const book=sha256==='f4a74117b8142cda581c95ff753abf4508b5636d89682c1ed77e4a9249af8963';
  const helper=tool==='codex'&&policy.session?executable+'-code-mode-host':null;
  let checked:string|undefined,helperChecked:string|undefined;
  function checkHelper(){
@@ -129,7 +130,7 @@ export function macMiniTool(tool:Tool,policy:Policy):MiniTool{
   const stat=lstatSync(helper,{bigint:true});
   const version=[stat.dev,stat.ino,stat.size,stat.ctimeNs].join(':');
   if(version!==helperChecked){
-   verifyBinary(helper,'32c165500689c61b4946197406870fb8f61cff113c7215fe1dbca0d66fd403e2');
+   verifyBinary(helper,book?'3eca39bb7f93315fab6b0dec2334381c0f50a2ccda113ec482fb815f16072a5c':'32c165500689c61b4946197406870fb8f61cff113c7215fe1dbca0d66fd403e2');
    helperChecked=version;
   }
  }
@@ -163,7 +164,7 @@ export function macMiniTool(tool:Tool,policy:Policy):MiniTool{
    const args=['-Dexe='+executable,'-Dwork='+work,'-Dhome='+home,'-Dtmp='+join(work,'tmp'),'-Dauth='+authFile];
    if(helper)args.push('-Dhelper='+helper);
    if(machineId)args.push('-Dmachine='+machineId);
-   args.push('-p',profile(gate.port,tool,endpoint),executable,...flags(tool,home,model,endpoint,policy.session?.tools.map(t=>t.name)));
+   args.push('-p',profile(gate.port,tool,endpoint),executable,...flags(tool,home,model,endpoint,policy.session?.tools.map(t=>t.name)).filter(arg=>!book||arg!=='--no-daemon'));
    return {executable:'/usr/bin/sandbox-exec',args,proxy:'http://127.0.0.1:'+gate.port,...(endpoint?{bind:(fn:()=>boolean)=>{current=fn;},session:tool==='codex'?endpoint.token:''}:{}),
     async close(){try{await endpoint?.close();}finally{try{await session?.close?.();}finally{await gate.close();}}}};
    }catch(error){await endpoint?.close();await gate.close();throw error;}
@@ -185,6 +186,16 @@ export function macMiniIdentity(tool:Tool):string{
 
 export function macMiniDefaults(tool:Tool,verify:MiniTool['verify'],session?:ToolSession):MiniTool{
  const home=homedir(),login=loginFiles(tool,home);
+ // Approved arm64 distributions only. Keep existing installations pinned if present.
+ const suffix='lib/node_modules/@openai/codex/node_modules/@openai/codex-darwin-arm64/vendor/aarch64-apple-darwin/bin/codex';
+ if(tool==='codex'&&!existsSync(join('/opt/homebrew',suffix)))return macMiniTool(tool,{
+  executable:join(home,'Dev/Env/homebrew',suffix),sha256:'f4a74117b8142cda581c95ff753abf4508b5636d89682c1ed77e4a9249af8963',
+  ...login,session,hosts:['chatgpt.com'],verify,
+ });
+ if(tool==='qoder'&&!existsSync(join(home,'.qoder-cn/bin/qoderclicn/qoderclicn-1.1.108')))return macMiniTool(tool,{
+  executable:join(home,'.qoder-cn/bin/qoderclicn/qoderclicn-1.1.113'),sha256:'a212b5af87b2b33dbd50cbd561099d43e579fdab9413c475352cc254084d3707',
+  ...login,session,hosts:['gateway.qoder.com.cn','openapi.qoder.com.cn'],verify,
+ });
  return macMiniTool(tool,tool==='codex'?{
   executable:'/opt/homebrew/lib/node_modules/@openai/codex/node_modules/@openai/codex-darwin-arm64/vendor/aarch64-apple-darwin/bin/codex',
   sha256:'fc8d77cf7585aded2b9bc487dad29c4ee2f066123e4e76dd3b17653a8322ce42',

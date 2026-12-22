@@ -11,7 +11,7 @@ import {checkedFiles,deviceResult,packet,type Packet} from './device-transfer.ts
 
 import type {Access} from '../shared/agent-mail-access.ts';
 import type {Permit} from './device-access.ts';
-export type Order={access?:Access;omitBackground?:boolean;task:string;revision:number;collaboration:number;version:number;tool:Agent;files:DeviceFile[];materials:string[];schedule:unknown;confirmed:boolean};
+export type Order={route?:'local'|'delegate';access?:Access;omitBackground?:boolean;task:string;revision:number;collaboration:number;version:number;tool:Agent;files:DeviceFile[];materials:string[];schedule:unknown;confirmed:boolean};
 export function deviceTask(w:string,r:RootCommands,contents:ContentCommands,mail=false){
  const c=r.collaboration;
  async function save(name:string,b:Buffer,operationId:string,body=false){
@@ -29,8 +29,8 @@ export function deviceTask(w:string,r:RootCommands,contents:ContentCommands,mail
   for(const [i,b] of bytes.entries())contentIds.push(await save(o.files[i]!.name,b,randomUUID()));
   const input:PrepareHandoffInput={workspaceId:w,operationId:randomUUID(),id:o.task,expectedRevision:o.revision,
    expectedCollaborationRevision:o.collaboration,expectedBriefVersion:o.version,kind:prior?'reassign':'initial',predecessorId:prior?.id??null,
-   ...(o.omitBackground?{omitBackground:true}:{}),recipient:name+' · '+agentNames[o.tool],visibility:'restricted',publicSummary:'',referenceKeys:o.materials,contentIds,
-   requirementsConfirmed:true,note:mail?'邮件自主接单 · 仅回原发单邮箱':permit?'我的设备 · 本次授权 · '+(permit.choice.share?'核准范围回到原任务':'内容留在接单端'):'我的设备 · 仅随单材料与隔离计算 · 只回原任务'};
+   ...(o.omitBackground?{omitBackground:true}:{}),recipient:name+' · '+(mail&&o.route==='delegate'?'交给对方':agentNames[o.tool]),visibility:'restricted',publicSummary:'',referenceKeys:o.materials,contentIds,
+   requirementsConfirmed:true,note:mail&&o.route==='local'?'本机 Agent · 仅回原任务':mail?'邮件自主接单 · 仅回原发单邮箱':permit?'我的设备 · 本次授权 · '+(permit.choice.share?'核准范围回到原任务':'内容留在接单端'):'我的设备 · 仅随单材料与隔离计算 · 只回原任务'};
   await r.mailCollaboration.prepareDirect(input,h=>{
    const files=o.files.slice();
    for(const m of h.snapshot.materials??[]){

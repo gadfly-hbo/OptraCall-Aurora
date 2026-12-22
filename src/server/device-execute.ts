@@ -38,6 +38,13 @@ import type {delegation} from './device-delegation.ts';
 import {nativeSession} from './mail-native-tools.ts';
 export type Execution={status:'finished'|'stopped'|'unknown'|'held';detail:string;result?:string;quota?:boolean};
 export async function execute(root:string,p:Packet,rights:Permission,allowed:()=>boolean,signal:AbortSignal,scope?:ReturnType<typeof delegation>,mail?:{output:string;report:(s:string)=>void;started:()=>void}):Promise<Execution>{
+ return runTask(root,p,rights,allowed,signal,scope,mail,retainProject);
+}
+export const executeReceived:typeof execute=(root,p,rights,allowed,signal,scope,mail)=>{
+ ensure(!scope&&!p.permit&&mail);
+ return runTask(root,p,rights,allowed,signal,undefined,mail);
+};
+async function runTask(root:string,p:Packet,rights:Permission,allowed:()=>boolean,signal:AbortSignal,scope:Parameters<typeof execute>[5],mail:Parameters<typeof execute>[6],retain?:typeof retainProject):Promise<Execution>{
  packet(p,Date.now());
  const dir=join(root,'agent-mail-runner'),vm=join(root,'agent-mail-guest');
  mkdirSync(dir,{recursive:true,mode:0o700});
@@ -97,7 +104,7 @@ export async function execute(root:string,p:Packet,rights:Permission,allowed:()=
   if(enhanced){
    if(r.status==='exited'||r.reason==='local'){
     scope!.check();
-    if(p.permit?.choice.development)retainProject(root,p.authorizationId,p.job,digest(encodePacket(p)),scope!.projects(),r);
+    if(p.permit?.choice.development)retain!(root,p.authorizationId,p.job,digest(encodePacket(p)),scope!.projects(),r);
     if(r.text&&p.permit!.choice.share)return packResult(r.text,undefined,false);
     const review=p.permit!.choice.development?.edit||p.permit!.choice.compute;
     return {status:review?'held':'stopped',detail:review?'内容留在 Mini，等待核对、放行或结束。':'已在 Mini 留存，未授权内容回传。'};
@@ -106,11 +113,11 @@ export async function execute(root:string,p:Packet,rights:Permission,allowed:()=
    if(r.reason==='timeout')return {status:'stopped',detail:'执行超时。已留存的合格阶段稿请在 Mini 核对。'};
   }
   if(r.status==='stopped'){
-   if(!mail&&r.reason==='timeout'&&r.draft){
+   if(r.reason==='timeout'&&r.draft&&(!mail||!mail.output)){
     const data=readFileSync(join(dir,digest(p.authorizationId),'stage.json'),'utf8');
     ensure(digest(data)===r.draft);
     const result=JSON.stringify({contract:'aurora.delivery/1',...JSON.parse(data)});
-    ensure(deviceResult(result).kind==='stage');
+    const stage=deviceResult(result);ensure(stage.kind==='stage'&&(!mail||!stage.files.length));
     return {status:'finished',result,detail:'执行超时，已保留阶段稿，续办请重新授权。'};
    }
    return {status:'stopped',quota:r.reason==='quota',detail:r.reason==='quota'?'工具额度不足或限流，请核对账号。':r.reason==='timeout'?'执行超时，请重新授权。':signal.aborted?'已停止':'工具受阻，请核对登录、网络和隔离环境。'};

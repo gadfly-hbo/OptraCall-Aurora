@@ -13,25 +13,39 @@ import {MailTransportError,type MailTransport} from './agent-mail-transport.ts';
 import {compareJobs,schedule} from './agent-mail-schedule.ts';
 import {deviceTask,type Order} from './device-task.ts';
 import {deviceResult,type Packet} from './device-transfer.ts';
-import {inspect,execute} from './device-execute.ts';
+import {inspect,executeReceived as execute} from './device-execute.ts';
 import {digest,uuid} from './market-protocol.ts';
 import {cleanText} from './mail-native-tools.ts';
 import {card,validateOrder,subject,receive,seal,attachments,type Card,type Event} from './mail-native-wire.ts';
 
-type Grant={since:number;identity:string};
-type Pair={legacy?:true;nonce?:string;remote?:string;held?:boolean;revision?:number;
- availability?:{at:number;paused:Agent[]};announce?:Event;peer:Card;self:Card;name:string;role:'sender'|'receiver';since:number;grants:Partial<Record<Agent,Grant>>};
-type Request={settle?:true;packet:Packet;output:string;answer?:string};
+import {openMail,openSubject,orderHash,readOpen,type OpenRef,type Parent} from './open-task.ts';
+
+type Grant={since:number;identity:string;epoch?:string};
+type Pair={supportsOpen?:boolean;choice?:Grant&{tool:Agent;revision:string};legacy?:true;nonce?:string;remote?:string;held?:boolean;revision?:number;
+ availability?:{at:number;paused:Agent[];delegate?:string};announce?:Event;peer:Card;self:Card;name:string;role:'sender'|'receiver';since:number;grants:Partial<Record<Agent,Grant>>};
+type Request={parent?:Parent;settle?:true;packet:Packet;output:string;answer?:string};
 type Pending={seq:number;kind:Event['kind'];state:'pending'|'unknown'|'sent'|'failed'};
-type Job={settles?:string;waiting?:boolean;peer?:string;name?:string;id:string;hash:string;binding:string;task:string;status:string;seq:number;out:Pending[];events:string[];
+type Job={localEpoch?:string;receipt?:boolean;open?:OpenRef;lastEvent?:string;seen?:string[];started?:boolean;settles?:string;waiting?:boolean;peer?:string;name?:string;id:string;hash:string;binding:string;task:string;status:string;seq:number;out:Pending[];events:string[];
  updated:number;ops:string[];launched?:boolean;uncertain?:boolean;stage?:boolean;stop?:boolean;question?:string;done?:boolean;sent?:boolean;continued?:boolean};
-type State={key:DeviceKey;pair?:Pair;pairs?:Pair[];jobs:Job[];seen:string[];cursor:number;cancelled:string[]};
+type State={local?:Pair['grants'];key:DeviceKey;pair?:Pair;pairs?:Pair[];jobs:Job[];seen:string[];cursor:number;cancelled:string[]};
+const capabilityLifetime=7*86400000;
+function capability(p:Pair){
+ const a=p.availability;
+ return a&&Date.now()<a.at+capabilityLifetime?a.delegate:undefined;
+}
 const tools:Agent[]=['codex','qoder'];
 const binding=(p:Pair)=>digest(JSON.stringify([p.self,p.peer,p.since,...(p.nonce?[p.nonce]:[])]));
-const label={settled:'本轮已结清',hello:'接单确认',availability:'接单状态',order:'已提交',claimed:'已领取',start:'已启动',progress:'业务进展',delivery:'已交付',blocked:'受阻',question:'等待答复',stop:'停止待核',stopped:'已停妥',unknown:'退出待核'};
+const label={received:'原件已接收',settled:'本轮已结清',hello:'接单确认',availability:'接单状态',order:'已提交',claimed:'已领取',start:'已启动',progress:'业务进展',delivery:'已交付',blocked:'受阻',question:'等待答复',stop:'停止待核',stopped:'已停妥',unknown:'退出待核'};
 export function nativeMail(root:string,scope:string,w:string,r:RootCommands,contents:ContentCommands,t:MailTransport,
  from:()=>string|null,account:()=>Promise<string>,wake:()=>void,run=execute,identity=inspect){
- const store=deviceFile<State>(root,'native-'+scope),tasks=deviceTask(w,r,contents,true);
+ return receiverCore(root,scope,t,from,account,wake,run,identity,{r,w,tasks:deviceTask(w,r,contents,true)});
+}
+
+type Origin={r:RootCommands;w:string;tasks:ReturnType<typeof deviceTask>};
+export function receiverCore(root:string,scope:string,t:MailTransport,from:()=>string|null,account:()=>Promise<string>,
+ wake:()=>void,run:typeof execute,identity:typeof inspect,origin?:Origin){
+ const store=deviceFile<State>(root,'native-'+scope);
+ const {r,w,tasks}=origin??{} as Origin;
  function load():State{
   const state=store.get();
   if(!state)return {key:deviceKey(),jobs:[],seen:[],cursor:0,cancelled:[]};
@@ -48,11 +62,17 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
    check(!keys.has(p.peer.key)&&!addresses.has(p.peer.email.toLowerCase()));
    keys.add(p.peer.key);addresses.add(p.peer.email.toLowerCase());
    check(typeof p.name==='string'&&p.name.trim()&&Number.isSafeInteger(p.since)&&['sender','receiver'].includes(p.role));
+   if(p.choice)check(p.supportsOpen&&p.role==='receiver'&&uuid(p.choice.revision)&&tools.includes(p.choice.tool)&&typeof p.choice.identity==='string'&&Number.isSafeInteger(p.choice.since));
    for(const [tool,g] of Object.entries(p.grants)){
     check(p.role==='receiver'&&tools.includes(tool as Agent)&&typeof g.identity==='string'&&Number.isSafeInteger(g.since));
    }
   }
+  for(const [tool,g] of Object.entries(state.local??{})){
+   check(!!origin&&tools.includes(tool as Agent)&&uuid(g.epoch)&&typeof g.identity==='string'&&Number.isSafeInteger(g.since));
+  }
   for(const j of state.jobs){
+   if(j.binding==='local')check(origin&&j.task&&!j.open&&uuid(j.localEpoch));
+   if(j.open)check(j.binding!=='local'&&uuid(j.open.capabilityRevision)&&/^[a-f0-9]{64}$/.test(j.open.orderHash));
    check(uuid(j.id)&&typeof j.binding==='string'&&Array.isArray(j.out)&&Array.isArray(j.events)&&Array.isArray(j.ops));
    const q=deviceFile<Request>(root,'am1-'+j.id).get();
    check(q&&q.packet.authorizationId===j.id&&digest(JSON.stringify(q))===j.hash);
@@ -78,7 +98,7 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
   return {command:async(x:Record<string,unknown>):Promise<NativeView>=>{
    check(x.action==='view',message);
    return {self:'',code:'',name:'',peer:'',binding:'',role:'',peers:[],enabled:[],paused:[],jobs:[],notice:message};
-  },tick:async()=>{},busy:()=>true,revoke:blocked,next:()=>undefined,pending:()=>true,enabled:()=>false,
+  },tick:async()=>{},busy:()=>true,revoke:blocked,next:()=>undefined,pending:()=>true,localPending:()=>true,enabled:()=>false,
   unsettled:()=>false,close:()=>{}};
  }
  const pairs=state.pairs??=[];
@@ -89,11 +109,23 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
  let running:{job:Job;controller:AbortController}|undefined,notice='',closed=false;
  const active=()=>pairs.filter(p=>p.self.email===from());
  const resolve=(id:unknown)=>active().find(p=>binding(p)===id);
- const current=(j:Job)=>!!resolve(j.binding);
- const unresolved=(j:Job)=>!j.done||!!j.waiting||!!(j.question||j.stage)&&!j.continued||
+ const local=(j:Job)=>j.binding==='local';
+ const current=(j:Job)=>local(j)?!!origin:!!resolve(j.binding);
+ const worker=(j:Job)=>local(j)||!j.task;
+ const localGrants=state.local??={};
+ const localRevision=()=>digest(JSON.stringify([scope,localGrants]));
+ function available(tool:Agent,g?:Grant){
+  try{return !!g&&g.identity===identity(tool);}catch{return false;}
+ }
+ function localState(tool:Agent){
+  try{identity(tool);return localGrants[tool]?available(tool,localGrants[tool])?'已启用':'身份已变，待核验':'可启用';}
+  catch(error){return error instanceof Error&&error.message==='MINI_LOGIN'?'需登录':(error as NodeJS.ErrnoException).code==='ENOENT'?'未发现':'待核验';}
+ }
+
+ const unresolved=(j:Job)=>!j.done||!!j.receipt||!!j.waiting||!!(j.question||j.stage)&&!j.continued||
   !!(j.task&&j.done&&!j.continued&&j.status.startsWith('已交付')&&tasks.gap(j.task,get(j).packet,j.ops[0]))||
   j.out.some(o=>o.state!=='sent'&&!(o.state==='failed'&&o.kind==='order'));
- const pending=(pair?:Pair)=>state.jobs.some(j=>(pair?j.binding===binding(pair):current(j))&&unresolved(j));
+ const pending=(pair?:Pair)=>state.jobs.some(j=>!local(j)&&(pair?j.binding===binding(pair):current(j))&&unresolved(j));
  const ready=(p:Pair)=>(!p.nonce||!!p.remote)&&(p.role==='receiver'||!!p.availability);
  const revision=(p:Pair)=>digest(JSON.stringify([binding(p),p.revision,p.remote,p.availability]));
  const stamp=(p:Pair,e:Event):Event=>p.nonce?{...e,route:{source:p.nonce,target:p.remote??''}}:e;
@@ -105,16 +137,16 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
  }
  function announce(p:Pair,echo?:string){
   const at=Math.max(Date.now(),(p.availability?.at??0)+1);
-  const status={at,paused:tools.filter(k=>!valid(p,k,at))};
+  const status={at,paused:tools.filter(k=>!valid(p,k,at)),...(p.choice&&available(p.choice.tool,p.choice)?{delegate:p.choice.revision,validUntil:at+capabilityLifetime}:{})};
   if(p.role==='receiver')p.availability=status;
-  const data=JSON.stringify(p.nonce?{...status,role:p.role}:status);
+  const data=JSON.stringify(p.nonce?{...status,role:p.role,protocol:'OT1'}:status);
   const target=echo??p.remote;
   const e:Event={id:randomUUID(),kind:p.nonce&&!target?'hello':'availability',seq:0,data,hash:digest(data)};
   p.announce=p.nonce?{...e,route:{source:p.nonce,target:target??''}}:e;
   save();wake();
  }
  function handshake(p:Pair,e:Event){
-  const {at,paused,role}=JSON.parse(e.data);
+  const {at,paused,role,protocol,delegate,validUntil}=JSON.parse(e.data);
   check(digest(e.data)===e.hash&&Number.isSafeInteger(at)&&Array.isArray(paused)&&paused.length<=2&&paused.every(k=>tools.includes(k)));
   if(p.nonce){
    if(!e.route||role!==(p.role==='sender'?'receiver':'sender'))return;
@@ -125,13 +157,17 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
     return;
    }
    if(target!==p.nonce)return;
+   if(protocol==='OT1'&&!p.supportsOpen){
+    p.supportsOpen=true;
+    if(p.remote)announce(p);
+   }
    if(!p.remote){
     p.remote=source;
     // Confirm the other side's fresh challenge even if it bound second.
     announce(p);
    }
   }else if(e.route||e.kind==='hello')return;
-  if(p.role==='sender'&&at>(p.availability?.at??0))p.availability={at,paused};
+  if(p.role==='sender'&&at>(p.availability?.at??0))p.availability={at,paused,...(p.nonce&&protocol==='OT1'&&uuid(delegate)&&validUntil===at+capabilityLifetime&&at<=Date.now()+60000?{delegate}:{})};
  }
  async function publish(p:Pair){
   const e=p.announce;
@@ -149,29 +185,54 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
  }
  function queue(j:Job,kind:Event['kind'],data=''){
   const seq=j.out.length;
-  const e=stamp(resolve(j.binding)!,{seq,kind,data,id:j.id,hash:j.hash});
+  let e:Event={seq,kind,data,id:j.id,hash:j.hash};
+  if(!local(j)){
+   const p=resolve(j.binding)!;
+   e=stamp(p,e);
+   if(j.open){
+    e.open={...j.open,eventId:randomUUID(),createdAt:kind==='order'?get(j).packet.confirmedAt:Date.now()};
+    if(kind==='order')j.open.orderHash=e.open.orderHash=orderHash(p.self,p.peer,e);
+    e.hash=j.open.orderHash;
+    openMail(state.key,p.self,p.peer,e);
+    if(kind==='delivery'||kind==='question')j.lastEvent=e.open.eventId;
+   }
+  }
   event(j,seq).set(e);
   j.out.push({seq,kind,state:'pending'});
   save();
  }
  function reply(j:Job,kind:Event['kind'],data=''){
+  if(local(j)){
+   if(kind==='unknown')j.uncertain=true;
+   queue(j,kind,data);wake();return;
+  }
+  if(j.open&&kind==='delivery'&&deviceResult(data).kind==='final')j.receipt=true;
   if(['delivery','blocked','stopped','question'].includes(kind))j.done=true;
   if(kind==='unknown')j.uncertain=true;
   if((kind==='question'||kind==='delivery'&&deviceResult(data).kind!=='final')&&get(j).settle)j.waiting=true;
   log(j,label[kind]+(data&&kind!=='delivery'?' · '+data:''),false);
   queue(j,kind,data);wake();
  }
- function create(p:Pair,q:Request,task:string,prior?:Job){
+ function create(p:Pair|undefined,q:Request,task:string,prior?:Job,open?:OpenRef){
   const id=q.packet.authorizationId;
   check(!state.jobs.some(j=>j.id===id)&&outputs.some(v=>v===q.output));
-  const j:Job={id,task,peer:p.peer.email,name:p.name,hash:digest(JSON.stringify(q)),binding:binding(p),seq:0,out:[],events:[],updated:Date.now(),
+  const j:Job={id,task,...(!p?{localEpoch:localGrants[q.packet.tool]!.epoch!}:{}),...(open?{open}:{}),peer:p?.peer.email??'',name:p?.name??'本机 Agent',hash:digest(JSON.stringify(q)),binding:p?binding(p):'local',seq:0,out:[],events:[],updated:Date.now(),
     status:task?'提交待核':'已排队',ops:Array.from({length:22},()=>randomUUID())};
-  request(id).set(q);state.jobs.push(j);
+  if(open&&task&&p){
+   const e=stamp(p,{id,seq:0,kind:'order',hash:'',data:JSON.stringify(q),open:{...open,eventId:randomUUID(),createdAt:q.packet.confirmedAt}});
+   e.open!.orderHash=orderHash(p.self,p.peer,e);
+   openMail(state.key,p.self,p.peer,e);
+  }
+  const stored=request(id).get();
+  if(stored)check(!task&&!open&&digest(JSON.stringify(stored))===j.hash,'该轮次已有原件，不能覆盖。');
+  else request(id).set(q);
+  state.jobs.push(j);
   if(prior){
    prior.continued=true;
    if((prior.question||prior.stage)&&get(prior).settle)j.settles=prior.id;
   }
-  if(task)queue(j,'order',JSON.stringify(q));
+  if(task&&p)queue(j,'order',JSON.stringify(q));
+  else save();
   return j;
  }
  // Mail can reorder: a continuation must be acknowledged by the receiver
@@ -185,8 +246,26 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
  }
  async function sent(j:Job){
   if(!j.task||j.sent)return;
-  await tasks.fact(j.task,get(j).packet,'sent','腾讯邮件 · 已核实原委托提交');
+  await tasks.fact(j.task,get(j).packet,'sent',local(j)?'本机 Agent · 已提交至本机队列':'腾讯邮件 · 已核实原委托提交');
   j.sent=true;log(j,'已提交 · 待领取');
+ }
+ async function flushLocal(j:Job){
+  if(j.stop&&!j.sent){
+   await tasks.fact(j.task,get(j).packet,'stopped','本机取消，未开始');
+   j.done=true;log(j,'已停妥');return;
+  }
+  if(!j.sent){
+   const a=get(j).packet;
+   try{(await tasks.verify(j.task,a))();}
+   catch{log(j,'说明书或材料发生变化，请停止本轮。');return;}
+   await sent(j);
+  }
+  if(!j.out.length)queue(j,'claimed');
+  for(const o of j.out){
+   if(o.state==='sent')continue;
+   const e=event(j,o.seq).get()!;
+   if(await apply(j,e)){o.state='sent';save();}
+  }
  }
  async function flush(p:Pair,j:Job){
   for(const o of j.out){
@@ -207,13 +286,12 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
     catch{
      log(j,'发送前版本或选材发生变化，尚未提交。请停止本轮。');continue;
     }
-    const bytes=Buffer.from(seal(state.key,p.self,p.peer,e));
-    const files=attachments(e);
+    const mail=e.open?openMail(state.key,p.self,p.peer,e):{subject:subject(e),files:[
+      {name:'aurora-am1.txt',bytes:Buffer.from(seal(state.key,p.self,p.peer,e))},...attachments(e)]};
     check(current(j)&&!closed);
     o.state='unknown';save();
     try{
-     await t.send({to:p.peer.email,subject:subject(e),body:'Aurora 邮件自主接单 · '+label[e.kind]+'。请由原接单程序核对签名与附件。',
-      files:[{name:'aurora-am1.txt',bytes},...files]},()=>{check(current(j)&&!closed);verify();});
+     await t.send({to:p.peer.email,...mail,body:'Aurora 邮件自主接单 · '+label[e.kind]+'。请由原接单程序核对签名与附件。'},()=>{check(current(j)&&!closed);verify();});
      submitted();
     }catch(err){
      if(err instanceof MailTransportError&&err.notSubmitted){o.state='failed';log(j,'未提交 · 请核对邮箱和附件');}
@@ -221,7 +299,12 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
     }
    }else if(o.state==='unknown'){
     const hits=await t.list('sent',p.since-60000);
-    for(const hit of hits.filter(h=>h.subject===subject(e))){
+    for(const hit of hits.filter(h=>h.subject===(e.open?openSubject(e.open.eventId):subject(e)))){
+     if(e.open){
+      const m=await t.read(hit.id),found=await readOpen(t,m,p.self,p.peer,'codex');
+      if(found?.open?.eventId===e.open.eventId&&found.hash===e.hash&&found.kind===e.kind){submitted();break;}
+      continue;
+     }
      const found=await receive(t,hit.id,p.self,p.peer);
      if(JSON.stringify(found)===JSON.stringify(e)){submitted();break;}
     }
@@ -241,16 +324,27 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
   }
  }
  async function apply(j:Job,e:Event){
-  if(e.kind==='settled'||j.done||e.hash!==j.hash||e.seq<j.seq)return true;
+  if(e.kind==='settled'||j.done||e.hash!==(j.open?.orderHash??j.hash)||e.seq<j.seq)return true;
   if(e.seq!==j.seq)return false;
   const {packet:p,output}=get(j);
   await sent(j);
+  if(e.open){
+   const first=e.kind==='claimed'&&e.seq===0;
+   check(first||['blocked','stopped','unknown'].includes(e.kind)||e.kind==='start'&&e.seq===1||
+    j.started&&['delivery','progress','question'].includes(e.kind));
+   if(e.kind==='start')j.started=true;
+   j.lastEvent=e.open.eventId;
+  }
+  if(e.kind==='unknown')j.uncertain=true;
   let detail=label[e.kind];
   if(e.kind==='delivery'){
    const out=deviceResult(e.data);
    cleanText(out.body);check(out.files.length===Number(!!output)&&(!output||out.files[0]?.name===output));
    for(const f of out.files)cleanText(Buffer.from(f.base64,'base64').toString('utf8'));
-   if(out.kind==='final')await tasks.deliver(j.task,p,e.data,j.ops);
+   if(out.kind==='final'){
+    await tasks.deliver(j.task,p,e.data,j.ops);
+    if(j.open)queue(j,'received');
+   }
    else{
     deviceFile<Event>(root,'am1-stage-'+j.id).set(e);
     await tasks.fact(j.task,p,'progress','阶段稿 · '+out.body.slice(0,4000));
@@ -275,31 +369,44 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
  function accept(p:Pair,e:Event){
   const cancelled=p.nonce?binding(p)+':'+e.id:e.id;
   const old=state.jobs.find(j=>j.id===e.id);
+  if(e.kind==='received'){
+   if(old?.open&&old.receipt&&old.done&&old.binding===binding(p)&&old.open.orderHash===e.hash){
+    delete old.receipt;log(old,'原件已接收');
+   }
+   return;
+  }
   if(e.kind==='settled'){
-   if(old?.waiting&&old.binding===binding(p)&&old.hash===e.hash){
+   if(old?.waiting&&old.binding===binding(p)&&(old.open?.orderHash??old.hash)===e.hash){
     old.waiting=false;log(old,'本轮已结清');
    }
    return;
   }
   if(e.kind==='stop'){
    if(!old){if(!state.cancelled.includes(cancelled)){state.cancelled.push(cancelled);save();}return;}
-   if(old.done||old.binding!==binding(p)||!current(old)||old.hash!==e.hash)return;
+   if(old.done||old.binding!==binding(p)||!current(old)||(old.open?.orderHash??old.hash)!==e.hash)return;
    stop(old);return;
   }
-  if(e.kind!=='order'||old||e.seq!==0||digest(e.data)!==e.hash)return;
+  if(e.kind!=='order'||old||e.seq!==0||!e.open&&digest(e.data)!==e.hash)return;
   const q=JSON.parse(e.data) as Request,a=q.packet;
   check(a.authorizationId===e.id&&JSON.stringify(q)===e.data);
   check(q.output!==undefined&&(!q.answer||typeof q.answer==='string'&&q.answer.length<=20000));
-  const j=create(p,q,'');
+  const parent=q.parent;
+  if(e.open&&parent){
+   const previous=state.jobs.find(j=>j.id===parent.orderId&&j.binding===binding(p));
+   check(previous?.done&&previous.open?.orderHash===parent.orderHash&&previous.open.round+1===e.open.round&&previous.lastEvent===parent.eventId&&!previous.continued);
+   previous.continued=true;delete previous.receipt;
+  }
+  const j=create(p,q,'',undefined,e.open);
   if(state.cancelled.includes(cancelled)){reply(j,'stopped','先收到撤销，未启动');return;}
   try{
-   validateOrder(a,p.since,Date.now());check(valid(p,a.tool,a.confirmedAt));
+   validateOrder(a,p.since,Date.now());check(authorized(j,a));
   }catch{reply(j,'blocked','已过期、尚未启用或身份变化，未执行');return;}
   queue(j,'claimed');
  }
  function stop(j:Job){
   j.stop=true;
-  if(j.task){log(j,'停止待核',false);queue(j,'stop');}
+  if(local(j)&&!j.sent){log(j,'停止待核');wake();}
+  else if(!worker(j)){log(j,'停止待核',false);queue(j,'stop');}
   else if(running?.job===j){running.controller.abort();log(j,'停止待核');}
   else if(!j.uncertain)reply(j,'stopped','未启动');
  }
@@ -309,17 +416,18 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
   const unreadStops=new Set<Pair>();
   let complete=true;
   for(const row of rows){
-   if(!row.subject.startsWith('Aurora AM1 ')||state.seen.includes(row.id))continue;
+   const open=row.subject.startsWith('Aurora OT1 ');
+   if(!open&&!row.subject.startsWith('Aurora AM1 ')||state.seen.includes(row.id))continue;
    let p:Pair|undefined;
    try{
     const m=await t.read(row.id);
     p=peers.find(x=>x.peer.email===m.from);
     if(!p)continue; // A peer may bind after the first confirmation arrived.
-    const e=await receive(t,row.id,p.peer,p.self,m);
+    const e=open?await readOpen(t,m,p.peer,p.self,p.choice?.tool??'codex'):await receive(t,row.id,p.peer,p.self,m);
     if(e)inbox.push({msg:row.id,p,e});else state.seen.push(row.id);
    }catch{
     complete=false;
-    if(row.subject.endsWith(' stop'))for(const x of p?[p]:peers)unreadStops.add(x);
+    if(open||row.subject.endsWith(' stop'))for(const x of p?[p]:peers)unreadStops.add(x);
    }
   }
   function rank(e:Event){return e.kind==='hello'||e.kind==='availability'?-2:e.kind==='stop'?-1:e.seq;}
@@ -327,10 +435,17 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
    try{
     if(e.kind==='availability'||e.kind==='hello')handshake(p,e);
     else if(matches(p,e)){
+     const prior=state.jobs.find(j=>j.id===e.id);
+     if(prior&&(!!prior.open!==!!e.open||e.open&&(prior.open?.orderHash!==e.hash||prior.open.round!==e.open.round||prior.open.capabilityRevision!==e.open.capabilityRevision)))continue;
+     if(e.open&&(!p.supportsOpen||state.jobs.some(j=>j.seen?.includes(e.open!.eventId)))){state.seen.push(msg);continue;}
      if(p.role==='receiver')accept(p,e);
      else{
       const j=state.jobs.find(j=>j.id===e.id&&j.binding===binding(p));
       if(j&&!await apply(j,e)){complete=false;continue;}
+     }
+     if(e.open){
+      const row=state.jobs.find(j=>j.id===e.id&&j.binding===binding(p));
+      if(row)(row.seen??=[]).push(e.open.eventId);
      }
     }else if(!ready(p)&&e.route?.target===p.nonce){complete=false;continue;}
     state.seen.push(msg);
@@ -341,24 +456,40 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
   save();return unreadStops;
  }
  function nextJob(skip=new Set<Pair>()){
-  return state.jobs.filter(j=>current(j)&&!skip.has(resolve(j.binding)!)&&!j.task&&!j.done&&!j.launched&&!j.stop&&j.out[0]?.state==='sent')
+  return state.jobs.filter(j=>current(j)&&!skip.has(resolve(j.binding)!)&&worker(j)&&!j.done&&!j.launched&&!j.stop&&j.out[0]?.state==='sent')
    .map(j=>({j,q:get(j)})).sort((a,b)=>compareJobs(a.q.packet,b.q.packet))[0];
  }
- function launch(p:Pair,next:NonNullable<ReturnType<typeof nextJob>>){
-  if(running||closed||state.jobs.some(j=>!j.task&&!j.done&&j.uncertain)||existsSync(join(root,'agent-mail-runner','active')))return;
+ function permission(j:Job,a:Packet){
+  if(local(j))return j.localEpoch===localGrants[a.tool]?.epoch?localGrants[a.tool]:undefined;
+  const p=resolve(j.binding);
+  if(!j.open)return p?.grants[a.tool];
+  if(!p||!capability(p))return;
+  return p?.choice?.revision===j.open.capabilityRevision&&p.choice.tool===a.tool?p.choice:undefined;
+ }
+ function authorized(j:Job,a:Packet){
+  const g=permission(j,a);
+  return !!g&&g.since<=a.confirmedAt&&available(a.tool,g);
+ }
+ function launch(next:NonNullable<ReturnType<typeof nextJob>>){
+  if(running||closed||state.jobs.some(j=>worker(j)&&!j.done&&j.uncertain)||existsSync(join(root,'agent-mail-runner','active')))return;
 
   const {j,q}=next,a=q.packet,controller=new AbortController();
-  const grant=p.grants[a.tool];
-  const allowed=()=>!closed&&!j.stop&&active().includes(p)&&!!grant&&grant.since<=a.confirmedAt&&grant.identity===identity(a.tool);
-  if(!grant||!valid(p,a.tool,a.confirmedAt)||Date.now()>=a.expiresAt){reply(j,'blocked','授权已失效，未启动');return;}
+  const grant=permission(j,a);
+  const allowed=()=>!closed&&!j.stop&&current(j)&&!!grant&&available(a.tool,grant);
+  if(!grant||!authorized(j,a)||Date.now()>=a.expiresAt){reply(j,'blocked','授权已失效，未启动');return;}
   j.launched=true;log(j,'准备启动');running={job:j,controller};
   void run(root,q.answer?{...a,body:a.body+"\n本轮澄清："+q.answer}:a,{accounts:{[a.tool]:grant.identity},machine:''},allowed,controller.signal,undefined,{
    output:q.output,started:()=>reply(j,'start'),report:s=>reply(j,'progress',s)
   }).then(x=>{
    if(x.status==='unknown')return reply(j,'unknown');
    if(j.stop)return reply(j,'stopped');
-   if(x.quota)for(const link of active())if(link.grants[a.tool]?.identity===grant.identity){
-    delete link.grants[a.tool];announce(link);
+   if(x.quota){
+    if(localGrants[a.tool]?.identity===grant.identity)delete localGrants[a.tool];
+    for(const link of active()){
+     if(link.grants[a.tool]?.identity===grant.identity){delete link.grants[a.tool];announce(link);}
+     if(link.choice?.identity===grant.identity){delete link.choice;announce(link);}
+    }
+    save();
    }
    if(x.status==='finished'&&x.result&&allowed()){
     const out=deviceResult(x.result);cleanText(out.body);
@@ -371,29 +502,36 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
     .finally(()=>{running=undefined;wake();});
  }
  async function tick(other?:Parameters<typeof compareJobs>[0]){
-  const peers=active();if(!peers.length||closed)return;
+  if(closed)return;
+  const peers=active();
   notice='';
-  try{
+  for(const tool of tools)if(localGrants[tool]&&!available(tool,localGrants[tool])){delete localGrants[tool];save();}
+  for(const j of state.jobs.filter(current)){
+   if(local(j)&&(!j.sent&&!j.done||j.out.some(o=>o.state==='pending')||!j.out.length&&!j.done))await flushLocal(j);
+   if(worker(j)&&!j.done&&running?.job!==j&&j.launched&&!j.uncertain)reply(j,'unknown');
+  }
+  let unread=new Set(peers);
+  if(peers.length)try{
    check(await account()===peers[0]!.self.email);
-   for(const p of peers)for(const tool of tools)if(p.grants[tool]&&!valid(p,tool,Date.now())){
-    delete p.grants[tool];announce(p);
+   for(const p of peers){
+    if(p.choice&&!p.announce&&p.availability&&Date.now()>=p.availability.at+capabilityLifetime-86400000)announce(p);
+    if(p.choice&&!available(p.choice.tool,p.choice)){delete p.choice;announce(p);}
+    for(const tool of tools)if(p.grants[tool]&&!valid(p,tool,Date.now())){delete p.grants[tool];announce(p);}
    }
-   for(const j of state.jobs.filter(current)){
-    if(!j.task&&!j.done&&running?.job!==j&&j.launched&&!j.uncertain)reply(j,'unknown');
-   }
-   const unread=await scan(peers);
-   for(const j of state.jobs.filter(current)){
+   unread=await scan(peers);
+   for(const j of state.jobs.filter(j=>current(j)&&!local(j))){
     try{await flush(resolve(j.binding)!,j);}catch{notice='部分回执尚未核对完成，将保留原件并补查。';}
    }
    for(const p of peers)await publish(p);
-   const next=nextJob(unread);
-   if(next&&(!other||compareJobs(next.q.packet,other)<=0))launch(resolve(next.j.binding)!,next);
   }catch{notice='邮件核对未完成，原记录保留。请检查登录和网络，再核对原件。';}
+  const next=nextJob(unread);
+  if(next&&(!other||compareJobs(next.q.packet,other)<=0))launch(next);
  }
  function view(task?:string,selected?:Pair):NativeView{
   const peers=active().map(p=>({
    name:p.name,peer:p.peer.email,role:p.role,binding:binding(p),ready:ready(p),held:!!p.held,revision:revision(p),
    pending:state.jobs.filter(j=>j.binding===binding(p)&&unresolved(j)).map(j=>get(j).packet.title),
+   delegated:!!capability(p),supportsOpen:!!p.supportsOpen,...(p.choice?{choice:p.choice.tool}:{}),
    paused:p.availability?.paused??[],enabled:tools.filter(k=>valid(p,k,Date.now()))
   }));
   const p=selected??(peers.length===1?active()[0]:undefined),self=from()??'';
@@ -407,22 +545,43 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
     if(d?.review)status=d.review.decision==='accepted'?'验收通过':d.review.decision==='supplement'?'要求补充':'验收未通过';
    }
    if(j.continued&&!j.stop)status=j.question?'答复已登记':j.stage?'已登记续办':'已登记补交';
-   return {...(delivery?{delivery}:{}),...(a.follow?{requirement:a.follow.note}:{}),...(answer?{clarification:answer}:{}),binding:j.binding,name:j.name??'历史关系',peer:j.peer??'',key:j.id,task:j.task,title:a.title,version:a.version,tool:a.tool,status,events:j.events,output,
+   return {...(j.open?{delegated:true}:{}),...(delivery?{delivery}:{}),...(a.follow?{requirement:a.follow.note}:{}),...(answer?{clarification:answer}:{}),binding:j.binding,name:j.name??'历史关系',peer:j.peer??'',key:j.id,task:j.task,title:a.title,version:a.version,tool:j.open&&j.task?'delegate' as const:a.tool,status,events:j.events,output,
     retry:current(j)&&j.out.some(o=>o.state==='failed'&&o.kind!=='order'),updated:j.updated,files:a.files.map(f=>f.name),canStop:current(j)&&(!j.done||!!(j.question||j.stage)&&!j.continued)&&!j.stop,
     ...(gap?{gap:gap.gap,note:gap.note}:{}),...(current(j)&&j.stage&&!j.continued?{stage:true}:{}),...(current(j)&&j.question&&!j.continued?{question:j.question}:{})};
   }).reverse();
-  return {peers,self,code:self&&store.get()?JSON.stringify(card(state.key.publicKey,self)):'',peer:p?.peer.email??'',name:p?.name??'',
+  return {peers,...(origin?{local:{revision:localRevision(),enabled:tools.filter(t=>available(t,localGrants[t])),
+    states:{codex:localState('codex'),qoder:localState('qoder')}}}:{}),self,code:self&&store.get()?JSON.stringify(card(state.key.publicKey,self)):'',peer:p?.peer.email??'',name:p?.name??'',
    role:p?.role??'',paused:p?.availability?.paused??[],enabled:p?tools.filter(k=>valid(p,k,Date.now())):[],jobs,notice,binding:p?binding(p):''};
  }
  function revoke(){
-  if(running)running.controller.abort();
+  if(running&&!local(running.job))running.controller.abort();
   pairs.splice(0);state.key=deviceKey();state.cursor=0;state.seen=[];save();
  }
  async function command(x:Record<string,unknown>){
   const task=typeof x.task==='string'?x.task:undefined;
+  if(!origin)check(!task&&['bind','card','view','delegate','revoke','sync','refresh','rename','stop','retry'].includes(String(x.action))&&(x.action!=='bind'||x.role==='receiver'));
   if(task)r.collaboration.view(w,task);
   if(x.action==='view')return view(task);
   const p=resolve(x.binding);
+  const here=!!origin&&x.binding==='local';
+  if(x.action==='local'||x.action==='delegate'){
+   const tool=x.tool as Agent;
+   check(tools.includes(tool)&&typeof x.enabled==='boolean'&&x.confirmed===true);
+   check(x.action==='local'?here:p?.role==='receiver'&&p.supportsOpen&&ready(p),'请先完成双方名片与版本确认。');
+   if(x.enabled){
+    if(!here)await account();
+    try{
+     const grant={identity:identity(tool),since:Date.now()};
+     if(here)localGrants[tool]={...grant,epoch:randomUUID()};
+     else p!.choice={...grant,tool,revision:randomUUID()};
+    }catch{check(false,'工具版本或登录未核准，请检查本机安装与账号。');}
+   }else{
+    if(here)delete localGrants[tool];
+    else{check(p?.choice?.tool===tool);delete p.choice;}
+   }
+   for(const j of state.jobs)if(j.binding===x.binding&&!j.done&&running?.job!==j&&(here?get(j).packet.tool===tool:!!j.open))stop(j);
+   if(p)announce(p);save();wake();return view(undefined,p);
+  }
   if(x.action==='revoke'){
    check(p&&binding(p)===x.binding&&x.confirmed===true&&!pending(p),'请先停止在途任务并核实回执。');
    pairs.splice(pairs.indexOf(p),1);save();return view();
@@ -431,10 +590,10 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
    const tool=x.tool as Agent;
    check(p&&binding(p)===x.binding&&p.role==='receiver'&&tools.includes(tool));
    delete p.grants[tool];save();
-   for(const j of state.jobs)if(j.binding===binding(p)&&!j.done&&running?.job!==j&&get(j).packet.tool===tool)stop(j);
+   for(const j of state.jobs)if(!j.open&&j.binding===binding(p)&&!j.done&&running?.job!==j&&get(j).packet.tool===tool)stop(j);
    announce(p);return view(undefined,p);
   }
-  const email=await account();
+  const email=here?'':await account();
   if(x.action==='card'){save();return view();}
   if(x.action==='bind'){
    check(x.confirmed===true&&typeof x.code==='string'&&typeof x.name==='string'&&x.name.trim()&&x.name.length<=40);
@@ -445,20 +604,21 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
    pairs.push(next);announce(next);return view(undefined,next);
   }
   if(x.action==='sync'){await tick();return view(task,p);}
-  check(p&&binding(p)===x.binding,'收发关系已变化，请先核对邮箱和身份。');
-  if(x.action==='refresh'){check(p.nonce||p.role==='receiver','请在接单端重新发送状态。');announce(p);return view(undefined,p);}
-  if(x.action==='hold'||x.action==='rename'){
+  if(here)check(task&&['send','follow','continue','answer','stop'].includes(String(x.action)));
+  else check(p&&binding(p)===x.binding,'收发关系已变化，请先核对邮箱和身份。');
+  if(p&&x.action==='refresh'){check(p.nonce||p.role==='receiver','请在接单端重新发送状态。');announce(p);return view(undefined,p);}
+  if(p&&(x.action==='hold'||x.action==='rename')){
    if(x.action==='hold'){check(p.role==='sender'&&typeof x.held==='boolean');p.held=x.held;}
    else{check(typeof x.name==='string'&&x.name.trim()&&x.name.length<=40);p.name=x.name.trim();}
    p.revision=(p.revision??0)+1;save();return view(undefined,p);
   }
-  if(x.action==='retry'){
+  if(p&&x.action==='retry'){
    const job=state.jobs.find(j=>j.id===x.job&&j.binding===binding(p)&&j.task===(task??''));
    const failed=job?.out.find(o=>o.state==='failed'&&o.kind!=='order');
    check(job&&failed&&x.confirmed===true);
    failed.state='pending';save();await flush(p,job);return view(task);
   }
-  if(x.action==='enable'){
+  if(p&&x.action==='enable'){
    const tool=x.tool as Agent;
    check(p.role==='receiver'&&tools.includes(tool)&&typeof x.enabled==='boolean');
    if(x.enabled){
@@ -468,7 +628,7 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
    }
    announce(p);return view(undefined,p);
   }
-  const prior=state.jobs.find(j=>j.id===x.job&&j.binding===binding(p)&&j.task===(task??''));
+  const prior=state.jobs.find(j=>j.id===x.job&&j.binding===x.binding&&j.task===(task??''));
   if(x.action==='stop'){
    check(prior&&!prior.stop&&prior.task===(task??''));
    if(prior.done){
@@ -480,12 +640,23 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
    }else{stop(prior);wake();}
    return view(task);
   }
-  check(task&&p.role==='sender'&&!busy(task)&&ready(p)&&!p.held,'对象未就绪或有在途任务，请检查接单状态。');
-  check(x.revision===revision(p),'接单对象或工具状态已变化，请重新选择。');
-  const o=x.order as Order&{output:string};
+  check(task&&!busy(task)&&(here||p&&p.role==='sender'&&ready(p)&&!p.held),'对象未就绪或有在途任务，请检查接单状态。');
+  check(x.revision===(here?localRevision():revision(p!)),'接单对象或工具状态已变化，请重新选择。');
+  const raw=x.order as Order&{output:string};
+  check(raw&&typeof raw.tool==='string'&&outputs.some(v=>v===raw.output));
+  check(x.action==='send'||['answer','continue','follow'].includes(String(x.action)));
+  const delegated=String(raw?.tool)==='delegate';
+  const selectedRevision=p&&capability(p);
+  if(delegated)check(p?.supportsOpen&&selectedRevision,'对方尚未开放自选接单。');
+  // The task snapshot adapter needs a concrete Packet. Its tool slot is never exported by OT1.
+  const o={...raw,tool:delegated?'codex' as const:raw?.tool};
+  check(!o.route&&tools.includes(o.tool));
+  if(here){check(!delegated&&available(o.tool,localGrants[o.tool]),'请先核验并启用本机工具。');o.route='local';}
+  if(delegated)o.route='delegate';
   check(o?.confirmed===true&&!o.access&&o.task===task);
-  check(!p.availability?.paused.includes(o.tool),'该工具已暂停，请在接单端启用。');
+  check(delegated||!p?.availability?.paused.includes(o.tool),'该工具已暂停，请在接单端启用。');
   if(x.action==='send'){
+   check(!x.job);
    const brief=r.briefs.view(w,task).current;
    check(brief?.version===o.version);
    const titles=brief.materials?.filter(m=>o.materials.includes(m.key)).map(m=>m.title.normalize())??[];
@@ -493,23 +664,28 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
   }
   let row:Job|undefined;
   function order(a:Packet,answer?:string){
-   validateOrder(a,p!.since,Date.now());
+   validateOrder(a,p?.since??0,Date.now());
    for(const file of a.files)cleanText(Buffer.from(file.base64,'base64').toString('utf8'));
    cleanText(a.body);cleanText(a.title);if(a.follow)cleanText(a.follow.note);
-   const q={settle:true as const,packet:a,output:o.output,...(answer?{answer}:{})};
+   const parent=delegated&&prior?.open?{orderId:prior.id,orderHash:prior.open.orderHash,eventId:prior.lastEvent!,note:[a.follow?.note,answer].filter(Boolean).join('\n')||'继续完成本轮任务'}:undefined;
+   if(parent)check(parent.note.length<=20000,'补充要求及澄清合计超过限制，请另存新版。');
+   const q={...(here?{}:{settle:true as const}),packet:a,output:o.output,...(answer?{answer}:{}),...(parent?{parent}:{})};
    check(Buffer.byteLength(JSON.stringify(q))<880000&&!a.files.some(f=>f.name.toLowerCase()==='aurora-am1.txt'));
-   row=create(p!,q,task!,x.action==='send'?undefined:prior);
+   row=create(p,q,task!,x.action==='send'?undefined:prior,delegated?{round:(prior?.open?.round??0)+1,orderHash:'',capabilityRevision:selectedRevision!}:undefined);
   }
   if(x.action==='send'){
    // The common handoff label is capped at 200. The original address stays on the signed route and job.
+   if(!p)await tasks.send(o,'本机 Agent',a=>order(a));
+   else{
    const full=p.name+' · '+p.peer.email;
    const label=full.length<=186?full:p.name+' · '+p.peer.email.slice(0,62)+'…'+p.peer.email.slice(-48)+' · '+binding(p).slice(0,12);
    await tasks.send(o,label,a=>order(a));
+   }
   }
   else{
    check(prior&&prior.task===task&&prior.done&&!prior.continued);
    const original=get(prior),a=original.packet;
-   check(o.tool===a.tool&&o.output===original.output);
+   check(!!prior.open===delegated&&o.tool===a.tool&&o.output===original.output);
    if(x.action==='follow'&&typeof x.gap==='string')order(tasks.follow(task,a,x.gap,prior.ops[0]!,o),original.answer);
    else{
     let answer=original.answer;
@@ -524,8 +700,8 @@ export function nativeMail(root:string,scope:string,w:string,r:RootCommands,cont
     order({...a,job:randomUUID(),authorizationId:randomUUID(),confirmedAt:at,...schedule(o.schedule,at,v.item.priority)},answer);
    }
   }
-  check(row);await flush(p,row);wake();return view(task);
+  check(row);if(p)await flush(p,row);else await flushLocal(row);wake();return view(task);
  }
- return {command,tick,busy,revoke,next:()=>nextJob()?.q.packet,pending,enabled:()=>active().length>0,unsettled:()=>!!running||state.jobs.some(j=>!j.task&&!j.done&&j.uncertain),
+ return {command,tick,busy,revoke,localPending:()=>state.jobs.some(j=>local(j)&&unresolved(j)),next:()=>nextJob()?.q.packet,pending,enabled:()=>active().length>0,unsettled:()=>!!running||state.jobs.some(j=>worker(j)&&!j.done&&j.uncertain),
   close:()=>{closed=true;running?.controller.abort();}};
 }

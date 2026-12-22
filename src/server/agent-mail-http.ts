@@ -1,3 +1,4 @@
+import {mailboxOwner} from './mailbox-owner.ts';
 import {nativeMail} from './mail-native.ts';
 import {createHmac,randomUUID} from 'node:crypto';
 import {deviceFile} from './agent-mail-private.ts';
@@ -24,10 +25,17 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
  const device=mailDevice(root,scope,env,r.market,records,transport,()=>from,account);
  let busy=false,notice='',closed=false;
  let watcher:AbortController|undefined,notify=()=>{};
- const native=nativeMail(root,scope,w,r,contents,transport,()=>from,account,()=>notify());
+ const owner=injected?undefined:mailboxOwner('完整端');
+ let occupied='';
+ function claim(){
+  if(!from||closed)return false;
+  try{owner?.acquire(from);occupied='';return true;}
+  catch(error){occupied=error instanceof MailError?error.message:'无法确认本机邮箱占用状态，监听已暂停。';return false;}
+ }
+ const native=nativeMail(root,scope,w,r,contents,transport,()=>occupied?null:from,account,()=>notify());
  device.setDirect(native.next,native.unsettled);
  function listen(){
-  if(!native.enabled()||closed){watcher?.abort();return;}
+  if(closed||!from||!claim()||!native.enabled()){watcher?.abort();return;}
   if(watcher||!transport.watch)return;
   watcher=new AbortController();
   void transport.watch(watcher.signal,()=>notify()).catch(()=>{}).finally(()=>{watcher=undefined;});
@@ -174,9 +182,10 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
   if(x.action==='check'||x.action==='disconnect'){
    const next=x.action==='check'?await transport.me():null;
    if(from!==next)requireMail(!native.pending(),'请先停止并核对在途邮件委托，再更换或断开邮箱。');
-   if(from&&from!==next){await device.disconnect();native.revoke();listen();}
+   if(from&&from!==next){await device.disconnect();native.revoke();watcher?.abort();owner?.release();occupied='';}
    if(from!==next)for(const t of records.threads())if(t.sync)records.put({...t,sync:false});
    binding.set({scope,workspace,email:next});from=next;
+   listen();
    notice=from?'已核对本机身份、发信和收信授权，实际送达与回信格式需另行确认。':'本机已断开，自动同步已停。';return;
   }
   if(x.action==='save'){records.save(x.value,device.reserved());return;}
@@ -262,8 +271,9 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
      const c=records.contacts().find(c=>c.key===raw.contact&&c.rev===raw.rev);
      requireMail(c&&typeof raw.code==='string'&&same(c.email,JSON.parse(raw.code).email),'联系人已改变，请重新核对原地址。');
     }
+    if(from&&raw.binding!=='local'&&raw.action!=='view')requireMail(claim(),occupied);
     const result=raw.action==='view'?await native.command(raw):await exclusive(()=>native.command(raw));
-    listen();json(res,200,result);return true;
+    listen();json(res,200,occupied?{...result,notice:occupied}:result);return true;
    }
    const task=match?.[1];
    if(req.method==='GET')json(res,200,devices?device.view():view(task));
@@ -279,6 +289,7 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
    }
   }catch(err){
    const message=err instanceof MailError?err.message:err instanceof MailTransportError?
+    err.code==='throttled'?'腾讯邮箱请求受限，已暂停检查，请稍后重试。无需重新授权。':
     err.missing==='send'?'已确认收信授权，缺少发信授权。请重新授权后检查。':
     err.missing==='read'?'已确认发信授权，缺少收信授权。请重新授权后检查。':
     err.code==='auth'?'无法确认发信与收信授权，请重新登录专用邮箱后检查。':
@@ -290,9 +301,10 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
   return true;
  }
  async function tick(){
-  if(!from||busy)return;
+  if(busy)return;
   listen();
-  if(native.enabled())await exclusive(()=>native.tick(device.mailNext()));
+  await exclusive(()=>native.tick(from?device.mailNext():undefined));
+  if(!from||occupied)return;
   await device.tick();
   await exclusive(async()=>{
    for(const t of records.threads().filter(t=>t.mode==='direct'&&t.sync&&t.entries[0]?.recorded&&valid(t))){
@@ -300,5 +312,5 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
    }
   });
  }
- return {pendingNative:native.pending,nativeBusy:native.busy,setWake:(fn:()=>void)=>{notify=fn;listen();},registered:device.registered,previousCounts:device.previousCounts,handle,tick,busy:()=>busy,unsettled:()=>native.unsettled()||device.unsettled(),authorizeSeal:device.authorizeSeal,connect:device.connect,monitorEnabled:device.monitorEnabled,close:()=>{closed=true;listen();native.close();device.close();},publish:(...args:Parameters<typeof device.publish>)=>exclusive(()=>device.publish(...args))};
+ return {pendingNative:()=>native.pending()||native.localPending(),nativeBusy:native.busy,setWake:(fn:()=>void)=>{notify=fn;listen();},registered:device.registered,previousCounts:device.previousCounts,handle,tick,busy:()=>busy,unsettled:()=>native.unsettled()||device.unsettled(),authorizeSeal:device.authorizeSeal,connect:device.connect,monitorEnabled:device.monitorEnabled,close:()=>{closed=true;listen();native.close();device.close();if(!native.unsettled())owner?.release();},publish:(...args:Parameters<typeof device.publish>)=>exclusive(()=>device.publish(...args))};
 }

@@ -251,3 +251,9 @@ test('M05 wait for the last market check before submitting any bytes',async t=>{
  assert(finished);
  assert.equal(calls().filter(x=>x.args.includes('+send')).length,0);
 });
+
+test('RC02 Tencent throttling pauses polling across commands, without submitting or relogging',async t=>{
+ const {mail,calls}=mailbox(t,"emit({ok:false,error:{code:429}});process.exitCode=7;");
+ for(const check of [()=>mail.me(),()=>mail.list('inbox',0)])await assert.rejects(check,{code:'throttled'});
+ assert.equal(calls().length,1);
+});

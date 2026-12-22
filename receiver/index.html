@@ -1,0 +1,80 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aurora 接单助手</title>
+<style nonce="NONCE">
+:root{color-scheme:light dark;--bg:#f6f8fc;--paper:#fff;--ink:#152238;--muted:#52617a;--line:#dce3ee;--blue:#235cdb;--tint:#eff5ff}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1421;--paper:#192235;--ink:#f1f5fe;--muted:#b7c4da;--line:#344058;--tint:#22365a;--blue:#275ed4}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,BlinkMacSystemFont,sans-serif}
+main{width:min(800px,94%);margin:9vh auto}h1{font-size:24px}h2{font-size:19px;margin:0}section,nav{background:var(--paper);border:1px solid var(--line);padding:clamp(14px,3vw,30px);border-radius:14px;margin:16px 0}
+nav,.row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}nav{padding:18px;color:var(--muted)}nav b{font-size:13px}b[aria-current=true]{color:var(--ink);box-shadow:0 3px #3974ed}
+button,input,textarea,select{padding:9px 14px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:inherit;font:inherit}
+button{cursor:pointer;font-weight:600}button.primary{color:white;background:var(--blue);border-color:transparent}p,small{color:var(--muted);overflow-wrap:anywhere}
+textarea,input{width:100%;margin:6px 0}textarea{height:90px;resize:vertical}article{padding:18px;background:var(--tint);border-radius:10px;margin:18px 0;overflow-wrap:anywhere}#error{color:#c04a32}button:disabled{opacity:.6}
+@media(max-width:520px){main{margin-top:4vh}nav{padding:12px;gap:10px}nav b{width:45%}}
+</style>
+<main><header class="row"><h1>Aurora 接单助手</h1><small id="status">独立接单 · 本机</small></header>
+<nav><b>1　安装助手</b><b>2　微信授权</b><b>3　交换名片</b><b>4　开启接单</b></nav>
+<section id="panel"></section><p role="alert" id="error"></p><footer class="row"><small>仅在助手运行期间接单。电脑休眠可能延迟处理。</small><button id="exit">退出助手</button></footer></main>
+<script nonce="NONCE">
+const key=location.hash.slice(1),el=id=>document.getElementById(id),panel=el('panel');
+history.replaceState(null,'','/');
+let state={},step=1,busy=false;
+function node(tag,label,parent=panel){const n=document.createElement(tag);n.textContent=label;parent.append(n);return n}
+function button(name,fn,parent,primary=false){const n=node('button',name,parent);n.onclick=fn;if(primary)n.className='primary'}
+function row(parent){const n=node('div','',parent);n.className='row';return n}
+async function run(action,extra={}){
+ if(busy)return;
+ busy=true;el('error').textContent='';panel.inert=true;el('status').textContent=action==='login'?'请在腾讯授权页用微信确认…':'正在核对…';
+ try{
+  const res=await fetch('/',{method:'POST',headers:{'x-receiver':key},body:JSON.stringify({action,...extra})});
+  const {error,value}=await res.json();if(error)throw Error(error);
+  if(action==='exit'){panel.textContent='助手已退出，未再监听。';el('status').textContent='已退出';el('exit').hidden=true;return}
+  state=value;step=value.self?(value.peers.length?4:3):2;render();
+ }catch(e){el('error').textContent=e.message;el('status').textContent='请核对接入状态';}
+ finally{panel.inert=false;busy=false}
+}
+function render(){
+ panel.replaceChildren();document.querySelectorAll('nav b').forEach((n,i)=>n.setAttribute('aria-current',String(step===i+1)));
+ el('status').textContent=state.listening?'正在监听 · 仅处理已授权来源':'尚未监听';
+ if(step===1){
+  node('h2','在自己的 Agent 中安装一次');
+  node('p','无需安装完整 Aurora。使用你自己的执行环境、账号和额度。');
+  const card=node('article','');node('strong','Aurora 接单助手',card);node('p','开放任务协议、接单 Skill、受限工具与接收组件已核签。',card);
+  button('核验安装并继续',()=>run('view'),row(),true);
+ }else if(step===2){
+  node('h2','授权腾讯 Agent Mail');node('p','请核对专用邮箱。已登录时直接检查主地址及读发权限。需要开通时请按腾讯页面提示完成。');
+  if(state.primary){node('article',state.primary);button('确认使用该邮箱',()=>run('connect',{primary:state.primary,confirmed:true}),row(),true);}
+  const r=row();button('检查已有授权',()=>run('check'),r);button('微信扫码授权',()=>run('login'),r);
+ }else if(step===3){
+  node('h2','交换公开名片');node('p','本机接收 · '+state.self+'。请通过可信渠道核对双方完整地址与公钥。');
+  const code=node('textarea',state.code);code.readOnly=true;code.setAttribute('aria-label','我的公开名片');
+  button('复制公开名片',async()=>{try{await navigator.clipboard.writeText(state.code)}catch{code.select()}});
+  const name=node('input','');name.placeholder='发单人名称';name.maxLength=40;
+  const peer=node('textarea','');peer.placeholder='粘贴发单人的公开名片';
+  button('核对并绑定',()=>{try{const c=JSON.parse(peer.value);if(confirm('接收以下发单人的委托？\\n'+c.email+'\\n'+c.key))run('bind',{role:'receiver',name:name.value,confirmed:true,code:peer.value})}catch{el('error').textContent='请粘贴完整名片。'}},row(),true);
+  if(state.peers.length)button('返回',()=>{step=4;render()});
+ }else{
+  node('h2','按发单人开启接单');node('p',state.self+' · 只处理已签名说明书和选材。模型可见本单材料，进展与成果只回原发单人。');
+  for(const p of state.peers){
+   const c=node('article',''),binding=p.binding;node('strong',p.name+' · '+p.peer,c);
+   node('p',p.ready&&p.supportsOpen?(p.choice?'已开启 · '+p.choice:'已核验 · 尚未授权'):'待双方完成名片确认或升级',c);
+   const r=row(c);
+   if(p.ready&&p.supportsOpen){
+    const tool=node('select','',r);tool.setAttribute('aria-label','执行配置');
+    for(const title of ['Codex','Qoder'])node('option',title,tool).value=title.toLowerCase();
+    if(p.choice){tool.value=p.choice;tool.disabled=true}
+    button(p.choice?'暂停接单':'开启自动接单',()=>{if(confirm(p.choice?'暂停新单并取消排队委托？':'已确认账号、额度、超额付费已关闭及选材回传范围？启用期间会定期向对方更新状态。'))run('delegate',{binding,tool:tool.value,enabled:!p.choice,confirmed:true})},r,true);
+   }
+   button('重发接单状态',()=>run('refresh',{binding}),r);
+   if(!p.pending.length&&!p.choice)button('解除绑定',()=>{if(confirm('确认解除该发单人？'))run('revoke',{binding,confirmed:true})},r);
+  }
+  const r=row();button('核对邮件原件',()=>run('sync'),r);button('添加发单人',()=>{step=3;render()},r);
+  for(const j of state.jobs){
+   const c=node('article',j.name+' · '+j.title+' · '+j.status);
+   if(j.canStop)button('请求停止',()=>run('stop',{binding:j.binding,job:j.key}),c);
+   if(j.retry)button('重试未发出的回执',()=>run('retry',{binding:j.binding,job:j.key,confirmed:true}),c);
+  }
+  if(state.notice)node('p',state.notice);
+ }
+}
+el('exit').onclick=()=>run('exit');render();
+</script></html>
