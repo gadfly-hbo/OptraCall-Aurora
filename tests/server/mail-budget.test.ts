@@ -119,3 +119,16 @@ test('Q3 explicit zero stops automatic access, only user confirmation can probe 
   assert.ok(c.open().take('query'));
  }
 });
+
+test('PL02 interactive login can recover after an unauthenticated identity probe, respecting all limits',t=>{
+ const c=clock(t),a=c.open();
+ a.limit(300);
+ c.advance(299999);assert(!a.take('login'));
+ c.advance(1);assert(!a.take('login'));
+ assert(a.take('manual'));assert(!a.take('login'));
+ c.advance(60000);assert(a.take('login'));assert(!c.open().take('login'));
+ a.identity(undefined);
+ assert(a.take('manual'));
+ a.identity({requests_per_minute:0});
+ c.advance(61000);assert(!a.take('login'));
+});

@@ -175,7 +175,7 @@ function transportFor(workspace:string):MailTransport&{login:()=>Promise<void>}{
  }
  async function run(cwd:string,args:string[],launch?:()=>void,manual=false) {
   const local=args[0]==='--version';
-  if(!local)ensure(budget.take(args[0]==='+me'?manual?'manual':'identity':launch?'send':'query'),'throttled');
+  if(!local)ensure(budget.take(args[0]==='+me'?manual?'manual':'identity':args[0]==='auth'?'login':launch?'send':'query'),'throttled');
   launch?.();
   let stdout,stderr;
   try {
@@ -239,7 +239,7 @@ function transportFor(workspace:string):MailTransport&{login:()=>Promise<void>}{
  const pending=new Map<string,Pages>();
  let sender:string | undefined;
  return {
-  login:()=>isolated(async cwd=>{await run(cwd,['auth','login']);}),
+  login:()=>isolated(async cwd=>{await run(cwd,['auth','login']);budget.identity(undefined);}),
   delay:budget.schedule,
   async watch(signal,wake){
    await isolated(async cwd=>{

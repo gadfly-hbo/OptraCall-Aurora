@@ -54,7 +54,11 @@ async function command(x){
  requireMail(!closing);
  if(x.action==='login'){
   requireMail(!core,'已接入邮箱，请先退出。');
-  await mailLogin(workspace);
+  try{await mailLogin(workspace);}
+  catch(error){
+   if(error.code==='throttled'&&!mail.delay())throw new MailError('冷却期已结束。请先检查已有授权，若尚未登录，一分钟后可重新扫码。');
+   throw error;
+  }
  }
  if(x.action==='login'||x.action==='check'){
   const primary=await mail.me(true);
