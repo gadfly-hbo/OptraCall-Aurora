@@ -1,3 +1,4 @@
+import {mailBudget,type Delay} from './mail-budget.ts';
 import {launcherSetting} from './launcher-setting.ts';
 import {execFile,spawn} from 'node:child_process';
 import {constants} from 'node:fs';
@@ -18,15 +19,16 @@ export interface MailMessage {
 }
 
 export interface MailTransport {
+ delay?(send?:boolean):Delay|undefined;
  watch?(signal:AbortSignal,wake:()=>void):Promise<void>;
- me():Promise<string>;
+ me(manual?:boolean):Promise<string>;
  send(x:{to:string; subject:string; body:string; files:{name:string;bytes:Uint8Array}[]; replyTo?:string},beforeSend?:()=>void|Promise<void>):Promise<void>;
- list(dir:'inbox'|'sent', after:number):Promise<{id:string;subject:string}[]>;
+ list(dir:'inbox'|'sent', after:number):Promise<{id:string;subject:string;time?:number|null}[]>;
  read(id:string):Promise<MailMessage>;
  download(id:string, attachmentId:string):Promise<Uint8Array>;
 }
 
-type Failure = 'unconfigured'|'auth'|'offline'|'incomplete'|'unsafe'|'limit'|'unknown';
+type Failure = 'throttled'|'unconfigured'|'auth'|'offline'|'incomplete'|'unsafe'|'limit'|'unknown';
 export class MailTransportError extends Error {
  readonly code: Failure;
  readonly notSubmitted: boolean;
@@ -90,8 +92,22 @@ export function createMailTransport(workspace='default'):MailTransport {
  const binary = join(home,'Library/Application Support/OptraCall-Aurora-Tools','agent-mail-'+version,
   'node_modules/@tencent-qqmail','agently-cli-'+process.platform+'-'+process.arch,'bin/agently-cli');
 
- async function isolated<T>(action:(cwd:string)=>Promise<T>):Promise<T> {
+ const budget=mailBudget();
+ let stopWatch:(()=>void)|undefined;
+ function throttled(text:unknown){
+  if(typeof text!=='string')return false;
+  for(const line of text.split('\n')){
+   let e;
+   try{e=JSON.parse(line)?.error;}catch{continue;}
+   if(Number(e?.code)!==429)continue;
+   budget.limit(Number(e.retry_after??e.retry_after_seconds));
+   stopWatch?.();return true;
+  }
+  return false;
+ }
+ async function isolated<T>(action:(cwd:string)=>Promise<T>,manual=false):Promise<T> {
   try {
+   ensure(!budget.status(false,false,manual),'throttled');
    ensure(workspace==='default'||workspace==='codex','unconfigured');
    const cwd = await mkdtemp(join(tmpdir(),'aurora-mail-'));
    try {
@@ -108,29 +124,38 @@ export function createMailTransport(workspace='default'):MailTransport {
    throw new MailTransportError('offline');
   }
  }
- async function run(cwd:string,args:string[]) {
+ async function run(cwd:string,args:string[],launch?:()=>void,manual=false) {
+  const local=args[0]==='--version';
+  if(!local)ensure(budget.take(args[0]==='+me'?manual?'manual':'identity':launch?'send':'query'),'throttled');
+  launch?.();
+  let stdout;
   try {
-   const {stdout} = await exec(binary,args,{cwd,env:{HOME:home,AGENTLY_WORKSPACE:workspace,AGENTLY_CLI_NO_UPDATE_NOTIFIER:'1',AGENTLY_DISABLE_TELEMETRY:'1',PATH:'/usr/bin:/bin',LANG:'en_US.UTF-8'},
-    timeout:30_000, killSignal:'SIGKILL', maxBuffer:8*1024*1024});
-   return stdout;
-  } catch {
+   ({stdout}=await exec(binary,args,{cwd,env:{HOME:home,AGENTLY_WORKSPACE:workspace,AGENTLY_CLI_NO_UPDATE_NOTIFIER:'1',AGENTLY_DISABLE_TELEMETRY:'1',PATH:'/usr/bin:/bin',LANG:'en_US.UTF-8'},
+    timeout:30_000, killSignal:'SIGKILL', maxBuffer:8*1024*1024}));
+  } catch(error) {
+   const e=error as {stdout?:string;stderr?:string};
+   if(!local&&(throttled(e.stdout)||throttled(e.stderr)))throw new MailTransportError('throttled');
    throw new MailTransportError('offline');
   }
+  if(!local&&throttled(stdout))throw new MailTransportError('throttled');
+  return stdout;
  }
- async function data(cwd:string,args:string[]) {
-  const result = row(JSON.parse(await run(cwd,args)));
+ async function data(cwd:string,args:string[],manual=false) {
+  const result = row(JSON.parse(await run(cwd,args,undefined,manual)));
   ensure(result.ok === true,'offline');
   return row(result.data);
  }
- async function account(cwd:string) {
-  const {aliases,constraints,scopes} = await data(cwd,['+me']);
+ async function account(cwd:string,manual=false) {
+  const {aliases,constraints,scopes,rate_limits} = await data(cwd,['+me'],manual);
   const sends=Array.isArray(scopes)&&scopes.includes('mail:send');
   const reads=Array.isArray(scopes)&&scopes.includes('mail:read');
   if(!sends||!reads)throw new MailTransportError('auth',true,sends?'read':reads?'send':'both');
   ensure(Array.isArray(aliases));
   const senders = aliases.map(row).filter(a => a.is_primary === true);
   ensure(senders.length === 1,'unconfigured');
-  return {email:address(senders[0]!.email),constraints};
+  const email=address(senders[0]!.email);
+  budget.identity(rate_limits);
+  return {email,constraints};
  }
  // Retain only the last manifest for downloads, never a mailbox or message body.
  let manifest:Pick<MailMessage,'id'|'attachments'> | undefined;
@@ -159,23 +184,46 @@ export function createMailTransport(workspace='default'):MailTransport {
    // The 1.0.19 read schema exposes neither reply-chain headers nor Reply-To.
    references:[],replyTo:null};
  }
+ // Resume only an interrupted traversal, in memory and for the same
+ // primary and folder. No consumer sees rows before the final cursor.
+ type Pages={after:number;start:number;seen:Set<string>;summaries:Map<string,string>;times:Map<string,number>;cursor:string[]};
+ const pending=new Map<string,Pages>();
  let sender:string | undefined;
  return {
+  delay:budget.schedule,
   async watch(signal,wake){
    await isolated(async cwd=>{
     if(signal.aborted)return;
+    ensure(budget.take('query'),'throttled');
     const child=spawn(binary,['message','+watch','--msg-format','event'],{cwd,signal,
      env:{HOME:home,AGENTLY_WORKSPACE:workspace,AGENTLY_CLI_NO_UPDATE_NOTIFIER:'1',AGENTLY_DISABLE_TELEMETRY:'1',PATH:'/usr/bin:/bin',LANG:'en_US.UTF-8'},
-     stdio:['ignore','pipe','ignore']});
-    child.stdout.on('data',(b:Buffer)=>{if(b.includes(123))wake();});
+     stdio:['ignore','pipe','pipe']});
+    stopWatch=()=>{child.kill();wake();};
+    for(const stream of [child.stdout,child.stderr]){
+     let tail='';
+     stream.setEncoding('utf8').on('data',(chunk:string)=>{
+      const lines=(tail+chunk).split('\n');
+      tail=lines.pop()!.slice(-8192);
+      try{
+       for(const line of lines){
+        if(throttled(line))return;
+        if(stream===child.stdout&&line.includes('{'))wake();
+       }
+      }catch{stopWatch?.();}
+     });
+     stream.on('end',()=>{try{throttled(tail);}catch{stopWatch?.();}});
+    }
     await new Promise<void>(resolve=>{child.on('error',()=>{});child.once('close',()=>resolve());});
+    stopWatch=undefined;
    });
   },
-  me() {
+  me(manual=false) {
    return isolated(async cwd => {
-    sender = (await account(cwd)).email;
+    const email=(await account(cwd,manual)).email;
+    if(email!==sender){manifest=undefined;pending.clear();}
+    sender=email;
     return sender;
-   });
+   },manual);
   },
   async send({to,subject,body,files,replyTo},beforeSend) {
    let called = false;
@@ -185,6 +233,7 @@ export function createMailTransport(workspace='default'):MailTransport {
     ensure(replyTo === undefined && subject.trim() && !/[\p{Cc}\p{Cs}\u2028\u2029]/u.test(subject) &&
      body.trim() && !/[\0\p{Cs}]/u.test(body),'unsafe');
     ensure(Buffer.byteLength(subject) <= 4096 && Buffer.byteLength(body) <= 1024*1024,'limit');
+    ensure(!budget.status(true),'throttled');
     const expected = sender;
     const copies = files.map(({name,bytes})=>{
      ensure(bytes instanceof Uint8Array && bytes.byteLength <= localFileBytes,'limit');
@@ -205,8 +254,7 @@ export function createMailTransport(workspace='default'):MailTransport {
      }
      const ready=beforeSend?.();
      if(ready)await ready;
-     called = true;
-     const response = row(JSON.parse(await run(cwd,args)));
+     const response = row(JSON.parse(await run(cwd,args,()=>{called=true;})));
      const receipt = response.data === undefined ? response : row(response.data);
      ensure(receipt.queued === true && [response,receipt].every(r =>
       (r.ok === undefined || r.ok === true) && (r.queued === undefined || r.queued === true) &&
@@ -220,27 +268,42 @@ export function createMailTransport(workspace='default'):MailTransport {
   list(dir,after) {
    return isolated(async cwd => {
     ensure((dir === 'inbox' || dir === 'sent') && Number.isSafeInteger(after) && after >= 0,'unsafe');
-    const since = new Date(after).toISOString().replace(/\.\d{3}Z$/,'Z');
-    const args = ['message','+list','--dir',dir,'--after',since,'--limit','50'];
-    const seen = new Set<string>();
-    const summaries = new Map<string,string>();
-    let cursor:string[] = [];
+    const previous=pending.get(dir);
+    pending.delete(dir);
+    const state:Pages=previous&&previous.after<=after?previous:
+     {after,start:Date.now(),seen:new Set(),summaries:new Map(),times:new Map(),cursor:[]};
+    const {seen,summaries,times}=state;
     for (;;) {
-     const page = await data(cwd,[...args,...cursor]);
+     const since = new Date(state.after).toISOString().replace(/\.\d{3}Z$/,'Z');
+     let page;
+     try{page=await data(cwd,['message','+list','--dir',dir,'--after',since,'--limit','50',...state.cursor]);}
+     catch(err){
+      if(err instanceof MailTransportError&&err.code==='throttled')pending.set(dir,state);
+      throw err;
+     }
      ensure(Array.isArray(page.data));
      for (const item of page.data) {
-      const {message_id,subject} = row(item);
+      const {message_id,subject,created_at} = row(item);
       const id = idOf(message_id,'msg');
       ensure(typeof subject === 'string' && (!summaries.has(id) || summaries.get(id) === subject));
       summaries.set(id,subject);
+      if(typeof created_at==='string'&&Number.isFinite(Date.parse(created_at)))times.set(id,Date.parse(created_at));
      }
      const {has_more,next_cursor} = row(page.pagination);
-     if (has_more === false) return Array.from(summaries,([id,subject])=>({id,subject}));
+     if(has_more===false){
+      // Longer interruptions can exceed the caller's five-minute overlap.
+      if(Date.now()-state.start>240000){
+       state.after=Math.max(after,state.start-60000);state.start=Date.now();state.cursor=[];
+       continue;
+      }
+      return Array.from(summaries,([id,subject])=>({id,subject,...(times.has(id)?{time:times.get(id)!}:{})}))
+       .filter(x=>x.time===undefined||x.time>=after);
+     }
      // A capped, looping or broken cursor is an incomplete sync, never an empty inbox.
      ensure(has_more === true && typeof next_cursor === 'string' && next_cursor &&
       next_cursor.length <= 4096 && !seen.has(next_cursor) && seen.size < 99);
      seen.add(next_cursor);
-     cursor = ['--cursor',next_cursor];
+     state.cursor = ['--cursor',next_cursor];
     }
    });
   },

@@ -1,3 +1,4 @@
+import {mailPump,shareQueries} from './mail-pump.ts';
 import {nativeMail} from './mail-native.ts';
 import {createHmac,randomUUID} from 'node:crypto';
 import {deviceFile} from './agent-mail-private.ts';
@@ -19,18 +20,18 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
  const binding=deviceFile<Bound>(root,'sender');
  const bound=binding.get(),workspace=bound?.scope===scope&&bound.email?bound.workspace:env.AURORA_MAIL_WORKSPACE??'default';
  let from=bound?.scope===scope?bound.email:null;
- const transport=injected??createMailTransport(workspace),inbox=mailInbox(w,r,contents,records,transport);
+ const {mail:transport,round}=shareQueries(injected??createMailTransport(workspace));
+ const inbox=mailInbox(w,r,contents,records,transport);
  const c=r.collaboration;
  const device=mailDevice(root,scope,env,r.market,records,transport,()=>from,account);
  let busy=false,notice='',closed=false;
- let watcher:AbortController|undefined,notify=()=>{};
+ let notify=()=>{};
+ const pump=mailPump(transport,()=>notify());
  const native=nativeMail(root,scope,w,r,contents,transport,()=>from,account,()=>notify());
  device.setDirect(native.next,native.unsettled);
+ function threads(){return records.threads().filter(t=>t.mode==='direct'&&t.sync&&t.entries[0]?.recorded&&valid(t));}
  function listen(){
-  if(!native.enabled()||closed){watcher?.abort();return;}
-  if(watcher||!transport.watch)return;
-  watcher=new AbortController();
-  void transport.watch(watcher.signal,()=>notify()).catch(()=>{}).finally(()=>{watcher=undefined;});
+  pump.listen(!closed&&!!from&&(native.enabled()||device.monitorEnabled()||threads().length>0),native.supervise());
  }
  function valid(t:Thread){
   const person=records.contacts().find(q=>q.key===t.contact.key);
@@ -82,7 +83,7 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
  function view(task?:string):MailView{
   if(task)c.view(w,task);
   const threads=task?records.threads(task):[];
-  return {contacts:records.contacts(),from,notice:notice||threads.find(t=>t.failure)?.failure||'',threads:threads.map(t=>({
+  return {contacts:records.contacts(),from,notice:transport.delay?.(true)?.notice||notice||threads.find(t=>t.failure)?.failure||'',threads:threads.map(t=>({
    key:t.key,mode:t.mode,handoffId:t.handoffId,code:t.code,contact:t.contact,sync:!!valid(t)&&t.sync,lastSync:t.lastSync,
    status:status(t),entries:t.entries.map(e=>({key:e.key,kind:e.kind,at:e.at,from:e.from,subject:e.subject,body:e.body,
     status:e.status,reason:e.reason,files:e.files,actions:actions(t,e),
@@ -151,6 +152,9 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
    await submit(t,e,data,verify);
   }else await submit(t,e,data);
  }
+ // Keep only a verified prefix for this Host. Re-read the envelope and match
+ // the entire attachment manifest before reusing it across quota windows.
+ const checked=new Map<string,{fingerprint:string;count:number}>();
  async function resolve(t:Thread,e:Entry){
   if(e.status!=='sent'){
    const rows=(await transport.list('sent',Date.parse(e.at)-60000)).filter(x=>x.subject===e.subject);
@@ -158,9 +162,21 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
    for(const row of rows){
     const m=await transport.read(row.id);
     if(m.subject!==e.subject||m.from!==e.from||m.to.length!==1||!same(m.to[0]!,t.contact.email)||messageText(m)!==e.body.replace(/\r\n?/g,'\n')||m.attachments.length!==e.files.length)continue;
-    for(const [n,a] of m.attachments.entries()){
-     const f=e.files[n]!;
-     requireMail(a.name===f.name&&a.size===f.size&&hash(Buffer.from(await transport.download(row.id,a.id)))===f.sha256,'发件原件不一致，请人工核对。');
+    const fingerprint=hash(JSON.stringify([t.key,row.id,m,e.files]));
+    const prior=checked.get(e.key);
+    let count=prior?.fingerprint===fingerprint?prior.count:0;
+    checked.delete(e.key);
+    try{
+     for(;count<m.attachments.length;count++){
+      const a=m.attachments[count]!,f=e.files[count]!;
+      requireMail(a.name===f.name&&a.size===f.size&&hash(Buffer.from(await transport.download(row.id,a.id)))===f.sha256,'发件原件不一致，请人工核对。');
+     }
+    }catch(error){
+     if(error instanceof MailTransportError&&error.code==='throttled'&&count){
+      checked.set(e.key,{fingerprint,count});
+      if(checked.size>16)checked.delete(checked.keys().next().value!);
+     }
+     throw error;
     }
     found.push(row.id);
    }
@@ -172,9 +188,9 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
  async function command(id:string|undefined,x:MailCommand){
   notice='';
   if(x.action==='check'||x.action==='disconnect'){
-   const next=x.action==='check'?await transport.me():null;
+   const next=x.action==='check'?await transport.me(true):null;
    if(from!==next)requireMail(!native.pending(),'请先停止并核对在途邮件委托，再更换或断开邮箱。');
-   if(from&&from!==next){await device.disconnect();native.revoke();listen();}
+   if(from&&from!==next){checked.clear();await device.disconnect();native.revoke();pump.listen(false);}
    if(from!==next)for(const t of records.threads())if(t.sync)records.put({...t,sync:false});
    binding.set({scope,workspace,email:next});from=next;
    notice=from?'已核对本机身份、发信和收信授权，实际送达与回信格式需另行确认。':'本机已断开，自动同步已停。';return;
@@ -273,12 +289,13 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
     if(devices&&raw.action==='projectDetail'){json(res,200,device.projectDetail(raw.selection,raw.proof));return true;}
     if(devices&&raw.action==='report'){json(res,200,device.report(raw.selection));return true;}
     if(devices&&raw.action==='draft'){json(res,200,device.draft(raw.selection));return true;}
-    if(devices){await exclusive(()=>device.configure(raw));json(res,200,device.view());return true;}
+    if(devices){await exclusive(()=>device.configure(raw));listen();json(res,200,device.view());return true;}
     const result=await exclusive(()=>command(task,raw as unknown as MailCommand));
-    json(res,200,result??view(task));
+    listen();json(res,200,result??view(task));
    }
   }catch(err){
    const message=err instanceof MailError?err.message:err instanceof MailTransportError?
+    err.code==='throttled'?transport.delay?.(true)?.notice||'腾讯邮箱请求受限，请稍后重试。无需重新授权。':
     err.missing==='send'?'已确认收信授权，缺少发信授权。请重新授权后检查。':
     err.missing==='read'?'已确认发信授权，缺少收信授权。请重新授权后检查。':
     err.code==='auth'?'无法确认发信与收信授权，请重新登录专用邮箱后检查。':
@@ -292,13 +309,22 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
  async function tick(){
   if(!from||busy)return;
   listen();
-  if(native.enabled())await exclusive(()=>native.tick(device.mailNext()));
-  await device.tick();
-  await exclusive(async()=>{
-   for(const t of records.threads().filter(t=>t.mode==='direct'&&t.sync&&t.entries[0]?.recorded&&valid(t))){
-    try{await account();await inbox.sync(t);}catch{t.failure='邮箱连接失效，请重新检查。';records.put(t);}
-   }
-  });
+  const due=pump.due(),direct=due?threads():[];
+  const since=Math.min(native.since(),device.since(),...direct.map(t=>Math.max(0,Date.parse(t.lastSync??t.entries[0]!.at)-300000)));
+  try{
+   await round(since,async()=>{
+    if(native.enabled()&&pump.remote(due,native))await exclusive(()=>native.tick(device.mailNext()));
+    if(!from||closed||transport.delay?.())return;
+    await device.tick(due);
+    if(!direct.length||closed||transport.delay?.())return;
+    await exclusive(async()=>{
+     for(const t of threads()){
+      try{await account();await inbox.sync(t);}
+      catch{t.failure=transport.delay?.()?.notice??'邮箱连接失效，请重新检查。';records.put(t);}
+     }
+    });
+   });
+  }finally{listen();}
  }
  return {pendingNative:native.pending,nativeBusy:native.busy,setWake:(fn:()=>void)=>{notify=fn;listen();},registered:device.registered,previousCounts:device.previousCounts,handle,tick,busy:()=>busy,unsettled:()=>native.unsettled()||device.unsettled(),authorizeSeal:device.authorizeSeal,connect:device.connect,monitorEnabled:device.monitorEnabled,close:()=>{closed=true;listen();native.close();device.close();},publish:(...args:Parameters<typeof device.publish>)=>exclusive(()=>device.publish(...args))};
 }

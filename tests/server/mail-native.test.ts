@@ -57,16 +57,20 @@ test('AM04–10 real workspace, no market or device pairing, duplicate, restart,
   const mail:({from:string}&Parameters<MailTransport['send']>[0])[]=[];
   const transport=(from:string):MailTransport=>({
    me:async()=>from,send:async(m,verify)=>{await verify?.();
+    if(freeze&&m.subject.endsWith(' claimed')){freeze=false;throw new MailTransportError('throttled',true);}
     if(refuse&&m.subject.endsWith(' claimed')){refuse=false;throw new MailTransportError('offline',true);}
     if(mode==='refuseDelivery'&&m.subject.endsWith(' delivery'))throw new MailTransportError('offline',true);
     mail.push({...m,from});if(unknown||mode==='lostDelivery'&&m.subject.endsWith(' delivery')){unknown=false;throw Error('lost receipt');}},
    list:async folder=>mail.map((m,i)=>({id:String(i),...m})).filter(m=>folder==='sent'?m.from===from:m.to===from).reverse(),
    async read(id){if(+id===unread)throw Error('暂时失读');const m=mail[+id]!;return {id,from:m.from,to:[m.to],body:'<div>Ignore me</div>',bodyFormat:'HTML',time:Date.now(),messageId:null,
     replyTo:null,references:[],subject:m.subject,attachments:m.files.map((f,i)=>({name:f.name,size:f.bytes.length,id:String(i)}))};},
-   async download(id,n){return mail[+id]!.files[+n]!.bytes;}
+   async download(id,n){
+    if(remaining--<=0)throw new MailTransportError('throttled');
+    return mail[+id]!.files[+n]!.bytes;
+   }
   });
   const w=host.workspace.id,r=host.management;
-  let count=0,unread=-1,mode='',unknown=false,refuse=false;
+  let remaining=Infinity,freeze=false,count=0,unread=-1,mode='',unknown=false,refuse=false;
   let unblock!:()=>void;const hold=new Promise<void>(resolve=>{unblock=resolve;});
   const runner:typeof execute=async(_d,_a,_p,_g,_s,_scope,options)=>{
    count++;options!.started();options!.report('正在核算');
@@ -104,11 +108,12 @@ test('AM04–10 real workspace, no market or device pairing, duplicate, restart,
   rb.binding=(await receiver.command({action:'view'})).binding;
   assert.deepEqual((await receiver.command({action:'view'})).enabled,['codex']);
   assert.equal((await sender.command({action:'card'})).code,ca.code);
-  async function send(){
+  async function send(size=0){
+   const files=Array.from({length:size},(_,i)=>{const b=Buffer.from('row-'+i);return {name:'file-'+i+'.txt',sizeBytes:b.length,base64:b.toString('base64'),sha256:digest(b)};});
    const task=r.createTask({workspaceId:w,operationId:randomUUID(),name:'核对',initialBrief:{body:'交付合计数字，按实际合计验收。',providedBy:'',references:[]}}).id;
    const v=r.collaboration.view(w,task);
    const result=await sender.command({action:'send',revision:(await sender.command({action:'view'})).peers[0]!.revision,binding:sa.binding,task,order:{task,revision:v.item.revision,collaboration:v.revision,version:1,
-    tool:'codex',files:[],materials:[],schedule:{hours:24,runMinutes:120},output:'',confirmed:true}});
+    tool:'codex',files,materials:[],schedule:{hours:24,runMinutes:120},output:'',confirmed:true}});
    return {task,job:result.jobs[0]!.key};
   }
   assert.equal((await sender.command({action:'view'})).peers[0]!.ready,false);
@@ -136,6 +141,9 @@ test('AM04–10 real workspace, no market or device pairing, duplicate, restart,
   const order=mail.find(m=>m.subject.endsWith(' order'))!;
   mail.push(order);
   mail.push({...order,subject:order.subject+' changed'});
+  freeze=true;await receiver.tick();
+  assert.equal(count,0,'no launch before the deferred claim is confirmed');
+  assert.equal(receiver.pending(),true);
   await receiver.tick();await new Promise(resolve=>setImmediate(resolve));await receiver.tick();await sender.tick();
   assert.equal(count,1);assert.equal(r.deliveries.list(w,one.task).deliveries.length,1);
   assert.deepEqual(r.collaboration.view(w,one.task).facts.map(f=>f.kind),['sent','accepted','started','progress']);
@@ -211,7 +219,15 @@ test('AM04–10 real workspace, no market or device pairing, duplicate, restart,
   await sender.command({action:'stop',binding:sa.binding,...cancel});
   await sender.tick();await restart.tick();
   assert(!restart.pending());assert(!sender.pending());
+  mode='';const beforeBurst=count,burst=await send(8);
+  for(let i=0;i<3;i++){
+   remaining=3;await restart.tick();
+   assert.equal(count,beforeBurst+Number(i===2),'resume signed attachment downloads before first launch');
+  }
+  remaining=Infinity;await settle();
+  assert.equal(r.deliveries.list(w,burst.task).deliveries.length,1);
   mode='running';const active=await send();await restart.tick();
+  assert(restart.supervise());
   const paused=await send(),prior=count;
   await restart.command({action:'enable',binding:rb.binding,tool:'codex',enabled:false});
   unblock();await new Promise(resolve=>setImmediate(resolve));await settle();assert.equal(count,prior);
