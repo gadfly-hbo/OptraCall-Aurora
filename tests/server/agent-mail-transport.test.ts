@@ -297,3 +297,20 @@ test('Q4 streaming provider rejection stops both watch and other clients',async 
  await assert.rejects(createMailTransport().me(),{code:'throttled'});
  assert.equal(calls().length,1);
 });
+
+test('Q3 no automatic identity retry after zero, explicit recheck can confirm a raised limit',async t=>{
+ let at=Date.now();
+ t.mock.method(Date,'now',()=>at);
+ const {mail,calls}=mailbox(t,`
+  const attempts=fs.readFileSync(process.env.HOME+'/invocations','utf8').trim().split('\\n').length;
+  ok({scopes:['mail:read','mail:send'],aliases:[{email:'owner@example.org',is_primary:true}],rate_limits:{requests_per_minute:attempts===1?0:10}});
+ `);
+ await mail.me();
+ assert(mail.delay?.()?.suspended);
+ await assert.rejects(mail.me(true),{code:'throttled'});
+ at+=61000;
+ await assert.rejects(createMailTransport().me(),{code:'throttled'});
+ assert.equal(await createMailTransport().me(true),'owner@example.org');
+ assert.equal(mail.delay?.(),undefined);
+ assert.equal(calls().length,2);
+});

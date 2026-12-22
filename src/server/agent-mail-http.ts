@@ -181,7 +181,7 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
  async function command(id:string|undefined,x:MailCommand){
   notice='';
   if(x.action==='check'||x.action==='disconnect'){
-   const next=x.action==='check'?await transport.me():null;
+   const next=x.action==='check'?await transport.me(true):null;
    if(from!==next)requireMail(!native.pending(),'请先停止并核对在途邮件委托，再更换或断开邮箱。');
    if(from&&from!==next){await device.disconnect();native.revoke();pump.listen(false);owner?.release();occupied='';}
    if(from!==next)for(const t of records.threads())if(t.sync)records.put({...t,sync:false});

@@ -22,7 +22,7 @@ export interface MailMessage {
 export interface MailTransport {
  delay?(send?:boolean):Delay|undefined;
  watch?(signal:AbortSignal,wake:()=>void):Promise<void>;
- me():Promise<string>;
+ me(manual?:boolean):Promise<string>;
  send(x:{to:string; subject:string; body:string; files:{name:string;bytes:Uint8Array}[]; replyTo?:string},beforeSend?:()=>void|Promise<void>):Promise<void>;
  list(dir:'inbox'|'sent', after:number):Promise<{id:string;subject:string;time?:number|null}[]>;
  read(id:string):Promise<MailMessage>;
@@ -113,9 +113,9 @@ export function createMailTransport(workspace='default'):MailTransport {
   }
   return false;
  }
- async function isolated<T>(action:(cwd:string)=>Promise<T>):Promise<T> {
+ async function isolated<T>(action:(cwd:string)=>Promise<T>,manual=false):Promise<T> {
   try {
-   ensure(!budget.status(),'throttled');
+   ensure(!budget.status(false,false,manual),'throttled');
    ensure(workspace==='default'||workspace==='codex','unconfigured');
    const cwd = await mkdtemp(join(tmpdir(),'aurora-mail-'));
    try {
@@ -132,9 +132,9 @@ export function createMailTransport(workspace='default'):MailTransport {
    throw new MailTransportError('offline');
   }
  }
- async function run(cwd:string,args:string[],launch?:()=>void) {
+ async function run(cwd:string,args:string[],launch?:()=>void,manual=false) {
   const local=args[0]==='--version';
-  if(!local)ensure(budget.take(args[0]==='+me'?'identity':launch?'send':'query'),'throttled');
+  if(!local)ensure(budget.take(args[0]==='+me'?manual?'manual':'identity':launch?'send':'query'),'throttled');
   launch?.();
   let stdout;
   try {
@@ -148,13 +148,13 @@ export function createMailTransport(workspace='default'):MailTransport {
   if(!local&&throttled(stdout))throw new MailTransportError('throttled');
   return stdout;
  }
- async function data(cwd:string,args:string[]) {
-  const result = row(JSON.parse(await run(cwd,args)));
+ async function data(cwd:string,args:string[],manual=false) {
+  const result = row(JSON.parse(await run(cwd,args,undefined,manual)));
   ensure(result.ok === true,'offline');
   return row(result.data);
  }
- async function account(cwd:string) {
-  const {aliases,constraints,scopes,rate_limits} = await data(cwd,['+me']);
+ async function account(cwd:string,manual=false) {
+  const {aliases,constraints,scopes,rate_limits} = await data(cwd,['+me'],manual);
   const sends=Array.isArray(scopes)&&scopes.includes('mail:send');
   const reads=Array.isArray(scopes)&&scopes.includes('mail:read');
   if(!sends||!reads)throw new MailTransportError('auth',true,sends?'read':reads?'send':'both');
@@ -225,13 +225,13 @@ export function createMailTransport(workspace='default'):MailTransport {
     stopWatch=undefined;
    });
   },
-  me() {
+  me(manual=false) {
    return isolated(async cwd => {
-    const email=(await account(cwd)).email;
+    const email=(await account(cwd,manual)).email;
     if(email!==sender){manifest=undefined;pending.clear();}
     sender=email;
     return sender;
-   });
+   },manual);
   },
   async send({to,subject,body,files,replyTo},beforeSend) {
    let called = false;

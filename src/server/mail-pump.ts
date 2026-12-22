@@ -13,7 +13,7 @@ export function shareQueries(raw:MailTransport){
   send:(...args)=>raw.send(...args),
   read:id=>raw.read(id),
   download:(id,att)=>raw.download(id,att),
-  me(){const s=current();return s?s.identity??=raw.me():raw.me();},
+  me(manual){if(manual)return raw.me(true);const s=current();return s?s.identity??=raw.me():raw.me();},
   async list(dir,after){
    const s=current();
    if(!s||dir!=='inbox'||after<s.since)return raw.list(dir,after);
@@ -83,5 +83,5 @@ export function mailPump(mail:MailTransport,wake:()=>void,now=Date.now){
   stopDue=now()+60000;
   return true;
  }
- return {listen,due,signal,remote};
+ return {listen,due,signal,remote,watching:()=>!!watcher&&!watcher.signal.aborted};
 }

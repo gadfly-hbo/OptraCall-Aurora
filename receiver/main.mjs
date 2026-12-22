@@ -57,12 +57,14 @@ async function command(x){
   await mailLogin(workspace);
  }
  if(x.action==='login'||x.action==='check'){
-  const primary=await mail.me();
+  const primary=await mail.me(true);
+  if(mail.delay()?.suspended)throw new MailError(waitNotice());
   requireMail(!email||primary===email,'当前账号已变化，请先退出。');
   return {primary};
  }
  if(x.action==='connect'){
-  const primary=await mail.me();
+  const primary=await mail.me(true);
+  if(mail.delay()?.suspended)throw new MailError(waitNotice());
   requireMail(x.confirmed===true&&x.primary===primary&&(!email||primary===email),'邮箱已变化，请重新核验。');
   owner.acquire(primary);
   email=primary;
@@ -71,14 +73,26 @@ async function command(x){
  }
  if(!core&&x.action==='view')return {};
  requireMail(core,'请先核对本机邮箱。');
+ if(x.action==='sync'&&mail.delay()?.suspended){
+  requireMail(await mail.me(true)===email,'邮箱已变化，请先核对原账号。');
+  x={action:'view'};
+ }
  const value=await core.command(x);
  listen();
  if(x.action!=='view')wake();
- return {...value,listening:!!timer};
+ const delay=mail.delay();
+ return {...value,...(delay?.suspended?{notice:waitNotice()}:{}),listening:pump.watching()&&!delay?.provider&&!delay?.suspended};
+}
+function waitNotice(){
+ if(mail.delay()?.suspended){
+  const next=core?.enabled()?'点「核对邮件原件」':core?'重新核对并绑定':'点「检查已有授权」';
+  return '腾讯邮箱额度不足，已暂停自动检查。请在腾讯端确认额度提高，等待原限额窗口结束后，再'+next+'。';
+ }
+ return mail.delay(true)?.notice??'腾讯邮箱请求受限，请稍后重试。无需重新授权。';
 }
 async function handle(x){
  try{return {value:await serial(()=>command(x))};}
- catch(e){return {error:e instanceof MailError?e.message:e.code==='throttled'?mail.delay(true)?.notice||'腾讯邮箱请求受限，请稍后重试。无需重新授权。':'无法核验邮箱、工具或当前记录。请检查腾讯 CLI、微信登录、收发权限和组件版本。'};}
+ catch(e){return {error:e instanceof MailError?e.message:e.code==='throttled'?waitNotice():'无法核验邮箱、工具或当前记录。请检查腾讯 CLI、微信登录、收发权限和组件版本。'};}
 }
 async function close(){
  if(closing)return;

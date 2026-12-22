@@ -34,18 +34,20 @@ export function mailBudget(dir=join(homedir(),'Library/Application Support/Auror
    return result;
   }finally{db.close();}
  }
- function wait(s:State,at:number,send=false){
+ function wait(s:State,at:number,send=false,manual=false){
   // After a saturated minute leave room for a whole identity/list/read
   // round, rather than repeatedly spending the first two released slots.
   const bound=(times:number[],n:number,window:number)=>{
-   if(!n)return at+window;
+   // A stored zero never permits automatic traffic. After the whole
+   // affected window only an explicit user recheck may query +me once.
+   if(!n)return manual&&window!==day?(s.calls.at(-1)??0)+window:at+window;
    if(times.length<n||times[times.length-n]!<=at-window)return 0;
    return times[window===minute?times.length-1:times.length-n]!+window;
   };
   return Math.max(s.until,s.probe,bound(s.calls,s.caps.minute,minute),bound(s.calls,s.caps.hour,hour),
    send?bound(s.sends,s.caps.day,day):0);
  }
- function status(send=false,automatic=false):Delay|undefined{
+ function status(send=false,automatic=false,manual=false):Delay|undefined{
   if(!existsSync(path))return;
   try{
    return transaction((s,at)=>{
@@ -53,7 +55,7 @@ export function mailBudget(dir=join(homedir(),'Library/Application Support/Auror
      suspended:true,provider:false,until:0,
      notice:'腾讯邮箱额度不足以安全完成一轮收发，已暂停自动检查。额度提高后请点「检查连接」。'
     };
-    const until=wait(s,at,send);
+    const until=wait(s,at,send,manual);
     if(until<=at)return;
     const provider=s.until>0;
     const reason=provider?'腾讯邮箱限流，正在冷却':'本机邮件额度已用完';
@@ -61,9 +63,9 @@ export function mailBudget(dir=join(homedir(),'Library/Application Support/Auror
    },false);
   }catch{return {until:now()+minute,provider:false,notice:'暂时无法核对邮件额度，已暂停请求。请检查本机存储。'};}
  }
- function take(kind:'identity'|'query'|'send'){
+ function take(kind:'manual'|'identity'|'query'|'send'){
   return transaction((s,at)=>{
-   if(wait(s,at,kind==='send')>at||s.until&&kind!=='identity')return false;
+   if(wait(s,at,kind==='send',kind==='manual')>at||s.until&&kind!=='identity'&&kind!=='manual')return false;
    if(s.until)s.probe=at+minute;
    s.calls.push(at);
    if(kind==='send')s.sends.push(at);

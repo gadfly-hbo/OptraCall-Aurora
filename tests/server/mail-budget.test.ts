@@ -102,3 +102,20 @@ test('Q3 when a safe exchange cannot fit, background access stops until manual r
   assert.equal(a.schedule(),undefined);
  }
 });
+
+test('Q3 explicit zero stops automatic access, only user confirmation can probe after that window',t=>{
+ for(const [key,window] of [['requests_per_minute',60000],['requests_per_hour',3600000]] as const){
+  const c=clock(t),a=c.open();
+  assert(a.take('identity'));
+  a.identity({[key]:0});
+  assert.equal(a.take('manual'),false);
+  c.advance(window);
+  assert.equal(a.take('identity'),false);
+  assert.equal(a.take('query'),false);
+  assert.equal(a.schedule()?.suspended,true);
+  assert(c.open().take('manual'));
+  assert.equal(a.take('manual'),false);
+  a.identity({[key]:10});
+  assert.ok(c.open().take('query'));
+ }
+});
