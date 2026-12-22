@@ -94,16 +94,53 @@ export function createMailTransport(workspace='default'):MailTransport {
 
  const budget=mailBudget();
  let stopWatch:(()=>void)|undefined;
+ // Commands can return one pretty-printed envelope. Watch output can mix
+ // diagnostics and events with a multi-line error, split at any byte.
+ function rejected(value:unknown){
+  const result=value as {ok?:boolean;error?:{code?:unknown;retry_after?:unknown;retry_after_seconds?:unknown}}|null;
+  const e=result?.error;
+  if(result?.ok===true||!e||Number(e.code)!==429)return false;
+  budget.limit(Number(e.retry_after??e.retry_after_seconds));
+  stopWatch?.();return true;
+ }
+ // Track structure even after dropping an oversized event, so a nested
+ // field can never become a top-level error. Chunks need not end at lines.
+ function frames(event?:()=>void){
+  let depth=0,quoted=false,escape=false,skip=false,large=false,pending='';
+  return (chunk:string)=>{
+   for(const c of chunk){
+    if(!depth){
+     if(c==='\n'){skip=false;continue;}
+     if(skip||/\s/.test(c))continue;
+     if(c!=='{'&&c!=='['){skip=true;continue;}
+    }
+    if(pending.length>=65536){pending='';large=true;}
+    if(!large)pending+=c;
+    if(quoted){
+     if(escape)escape=false;
+     else if(c==='\\')escape=true;
+     else if(c==='"')quoted=false;
+    }else if(c==='"')quoted=true;
+    else if(c==='{'||c==='[')depth++;
+    else if(c==='}'||c===']'){
+     if(--depth)continue;
+     const raw=pending;
+     pending='';
+     if(large){large=false;event?.();continue;}
+     let value;
+     try{value=JSON.parse(raw);}catch{continue;}
+     if(rejected(value))return true;
+     event?.();
+    }
+   }
+   return false;
+  };
+ }
  function throttled(text:unknown){
-  if(typeof text!=='string')return false;
-  for(const line of text.split('\n')){
-   let e;
-   try{e=JSON.parse(line)?.error;}catch{continue;}
-   if(Number(e?.code)!==429)continue;
-   budget.limit(Number(e.retry_after??e.retry_after_seconds));
-   stopWatch?.();return true;
-  }
-  return false;
+  if(typeof text!=='string'||!text)return false;
+  let value;
+  try{value=JSON.parse(text);}catch{return frames()(text);}
+  return rejected(value);
  }
  async function isolated<T>(action:(cwd:string)=>Promise<T>,manual=false):Promise<T> {
   try {
@@ -128,16 +165,16 @@ export function createMailTransport(workspace='default'):MailTransport {
   const local=args[0]==='--version';
   if(!local)ensure(budget.take(args[0]==='+me'?manual?'manual':'identity':launch?'send':'query'),'throttled');
   launch?.();
-  let stdout;
+  let stdout,stderr;
   try {
-   ({stdout}=await exec(binary,args,{cwd,env:{HOME:home,AGENTLY_WORKSPACE:workspace,AGENTLY_CLI_NO_UPDATE_NOTIFIER:'1',AGENTLY_DISABLE_TELEMETRY:'1',PATH:'/usr/bin:/bin',LANG:'en_US.UTF-8'},
+   ({stdout,stderr}=await exec(binary,args,{cwd,env:{HOME:home,AGENTLY_WORKSPACE:workspace,AGENTLY_CLI_NO_UPDATE_NOTIFIER:'1',AGENTLY_DISABLE_TELEMETRY:'1',PATH:'/usr/bin:/bin',LANG:'en_US.UTF-8'},
     timeout:30_000, killSignal:'SIGKILL', maxBuffer:8*1024*1024}));
   } catch(error) {
    const e=error as {stdout?:string;stderr?:string};
    if(!local&&(throttled(e.stdout)||throttled(e.stderr)))throw new MailTransportError('throttled');
    throw new MailTransportError('offline');
   }
-  if(!local&&throttled(stdout))throw new MailTransportError('throttled');
+  if(!local&&(throttled(stdout)||throttled(stderr)))throw new MailTransportError('throttled');
   return stdout;
  }
  async function data(cwd:string,args:string[],manual=false) {
@@ -199,19 +236,13 @@ export function createMailTransport(workspace='default'):MailTransport {
      env:{HOME:home,AGENTLY_WORKSPACE:workspace,AGENTLY_CLI_NO_UPDATE_NOTIFIER:'1',AGENTLY_DISABLE_TELEMETRY:'1',PATH:'/usr/bin:/bin',LANG:'en_US.UTF-8'},
      stdio:['ignore','pipe','pipe']});
     stopWatch=()=>{child.kill();wake();};
+    let limited=false;
     for(const stream of [child.stdout,child.stderr]){
-     let tail='';
+     const accept=frames(stream===child.stdout?wake:undefined);
      stream.setEncoding('utf8').on('data',(chunk:string)=>{
-      const lines=(tail+chunk).split('\n');
-      tail=lines.pop()!.slice(-8192);
-      try{
-       for(const line of lines){
-        if(throttled(line))return;
-        if(stream===child.stdout&&line.includes('{'))wake();
-       }
-      }catch{stopWatch?.();}
+      if(limited)return;
+      try{limited=accept(chunk);}catch{limited=true;stopWatch?.();}
      });
-     stream.on('end',()=>{try{throttled(tail);}catch{stopWatch?.();}});
     }
     await new Promise<void>(resolve=>{child.on('error',()=>{});child.once('close',()=>resolve());});
     stopWatch=undefined;
