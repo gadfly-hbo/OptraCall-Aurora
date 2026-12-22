@@ -1,3 +1,4 @@
+import {useDispatchReceipt} from './dispatch-receipt.ts';
 import {NativeSettings} from './mail-native.tsx';
 import {useEffect,useRef,useState} from 'react';
 import type {MailCommand,MailContact,MailDraft,MailEntry,MailFile,MailPreview,MailView} from '../shared/agent-mail.ts';
@@ -28,9 +29,10 @@ function validView(v:MailView){
 export function useAgentMail(workspaceId:string|undefined,c?:CollaborationController,taskId?:string){
  const id=taskId??c?.view?.item.id,path=id?'/api/tasks/'+id+'/agent-mail':'/api/agent-mail';
  const [view,set]=useState<MailView>(),[error,setError]=useState(''),[busy,wait]=useState(false);
+ const receipt=useDispatchReceipt(workspaceId,id,'mail');
  const epoch=useRef(0),locked=useRef(false),previewError=useRef(false);
  async function run(command?:MailCommand,onError?:(message:string)=>void){
-  function fail(message:string){previewError.current=preview&&!!message;setError(message);if(message)onError?.(message);}
+  function fail(message:string){if(command?.action==='send'&&message===uncertain)receipt.hold();previewError.current=preview&&!!message;setError(message);if(message)onError?.(message);}
   if(!workspaceId||locked.current)return;
   const n=++epoch.current;
   const preview=command?.action==='preview';
@@ -76,7 +78,7 @@ export function useAgentMail(workspaceId:string|undefined,c?:CollaborationContro
   if(workspaceId&&(!c||id))void run();
   return ()=>{epoch.current++;};
  },[workspaceId,id]);
- return {view,error,busy,clearError:()=>setError(''),clearPreviewError:()=>{if(previewError.current)setError('');},run};
+ return {view,error,busy,receipt,clearError:()=>setError(''),clearPreviewError:()=>{if(previewError.current)setError('');},run};
 }
 export type AgentMail=ReturnType<typeof useAgentMail>;
 const emptyContact:MailContact={key:'',rev:0,name:'',email:'',type:'person',github:'',enabled:true,preferred:false};

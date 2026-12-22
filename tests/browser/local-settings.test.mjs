@@ -1,3 +1,4 @@
+import {chooseDispatch} from './dispatch-controls.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtempSync,rmSync,existsSync} from 'node:fs';
@@ -40,7 +41,7 @@ test('O01/03 initial handoff uses personal hints once, preserves intentionally c
  assert.equal(await page.getByLabel('助手显示名').count(),0);
 
  await button('外部协作').click();await page.getByLabel('默认协作者提示').fill('资料组');
- await page.getByLabel('默认交接方式').selectOption('manual');
+ await page.getByLabel('更多方式偏好').selectOption('manual');
  await button('保存协作偏好').click();await page.getByText(/已保存到本地 ·/).waitFor();
  await page.reload();await button('外部协作').click();assert.equal(await page.getByLabel('默认协作者提示').inputValue(),'资料组');
  await button('返回上个位置').click();await page.waitForURL(origin+'/tasks');
@@ -49,15 +50,15 @@ test('O01/03 initial handoff uses personal hints once, preserves intentionally c
   workspaceId:m.workspace.id,operationId:crypto.randomUUID(),name:'整理访谈记录',initialBrief:{body:'汇总本次调研',references:[],providedBy:''}}}).then(r=>r.json());
  const open=async()=>{await page.goto(origin+'/tasks/'+task.item.id);await button('外发与进展').click();await button('外发任务').click();};
  await open();
- const name=page.locator('[name=handoffRecipient]'),channel=page.locator('[name=handoffChannel]');
- assert.equal(await channel.inputValue(),'direct');
- await channel.selectOption('manual');
+ const name=page.locator('[name=handoffRecipient]'),channel=page.locator('form[data-channel]');
+ assert.equal(await channel.getAttribute('data-channel'),'direct');
+ await chooseDispatch(page,'manual');
  await page.waitForFunction(()=>document.querySelector('[name=handoffRecipient]')?.value==='资料组');
- assert.equal(await channel.inputValue(),'manual');assert.equal(await page.locator('[name=handoffVisibility]').inputValue(),'restricted');
- await name.fill('');await channel.selectOption('copy');await page.keyboard.press('Escape');
+ assert.equal(await channel.getAttribute('data-channel'),'manual');assert.equal(await page.locator('[name=handoffVisibility]').inputValue(),'restricted');
+ await name.fill('');await chooseDispatch(page,'copy');await page.keyboard.press('Escape');
  await button('设置').click();await button('外部协作').click();await page.getByLabel('默认协作者提示').fill('其他组');
  await button('保存协作偏好').click();await page.getByText(/已保存到本地 ·/).waitFor();
- await open();assert.equal(await name.inputValue(),'');assert.equal(await channel.inputValue(),'copy');
+ await open();assert.equal(await name.inputValue(),'');assert.equal(await channel.getAttribute('data-channel'),'copy');
 });
 
 test('O06 unknown result survives reopen and checks original, conflict and storage failure keep editable input',async t=>{
@@ -103,12 +104,12 @@ test('O03 slow preferences do not overwrite input, old drafts stay manual and of
  }
  const first=await create('核对旧稿'),second=await create('离线准备');
  const open=async id=>{await page.goto(origin+'/tasks/'+id);await button('外发与进展').click();await button('外发任务').click();};
- const name=page.locator('[name=handoffRecipient]'),channel=page.locator('[name=handoffChannel]');
+ const name=page.locator('[name=handoffRecipient]'),channel=page.locator('form[data-channel]');
  let release;
  const gate=new Promise(r=>release=r),url='**/api/workspace/local-settings';
  await page.route(url,async route=>{const r=await route.fetch();await gate;await route.fulfill({response:r});});
- try{await open(first);await channel.selectOption('copy');await name.fill('用户输入');}finally{release();}
- await page.waitForFunction(()=>document.querySelector('[name=handoffChannel]')?.value==='copy');
+ try{await open(first);await chooseDispatch(page,'copy');await name.fill('用户输入');}finally{release();}
+ await page.waitForFunction(()=>document.querySelector('form[data-channel]')?.dataset.channel==='copy');
  assert.equal(await name.inputValue(),'用户输入');
  await page.keyboard.press('Escape');
  await page.evaluate(()=>{
@@ -117,8 +118,8 @@ test('O03 slow preferences do not overwrite input, old drafts stay manual and of
  });
  await page.unroute(url);
  await page.route(url,route=>route.abort());
- await open(first);assert.equal(await name.inputValue(),'');assert.equal(await channel.inputValue(),'manual');
- await open(second);await page.getByText(/暂时读不到协作偏好/).waitFor();await channel.selectOption('manual');await name.fill('手工指定');
+ await open(first);assert.equal(await name.inputValue(),'');assert.equal(await channel.getAttribute('data-channel'),'manual');
+ await open(second);await page.getByText(/暂时读不到协作偏好/).waitFor();await chooseDispatch(page,'manual');await name.fill('手工指定');
  assert.equal(await name.inputValue(),'手工指定');
 });
 
@@ -202,7 +203,7 @@ test('O06 reopened undelivered save retains only its edited fields across retry 
  await b('返回上个位置').click();await b('设置').click();
  await q.getByText(/旧版偏好输入 · 未送达的名字/).waitFor();
  await b('外部协作').click();assert.equal(await q.getByLabel('默认协作者提示').inputValue(),'新组');
- assert.equal(await q.getByLabel('默认交接方式').inputValue(),'manual');
+ assert.equal(await q.getByLabel('更多方式偏好').inputValue(),'manual');
 });
 
 test('O06 restoring browser storage saves the most recent in-memory input before reading an older draft',async t=>{
@@ -256,7 +257,7 @@ test('O06 original save and another tab’s draft retain distinct edits and requ
   await b('返回上个位置').click();await b('设置').click();
   await q.getByText(/旧版偏好输入 · 甲的助手/).waitFor();
   await b('外部协作').click();assert.equal(await q.getByLabel('默认协作者提示').inputValue(),'乙的协作者');
-  assert.equal(await q.getByLabel('默认交接方式').inputValue(),collision?'copy':'manual');
+  assert.equal(await q.getByLabel('更多方式偏好').inputValue(),collision?'copy':'manual');
   await q.close();
  }
 });
@@ -346,12 +347,12 @@ test('R7 O02 cancel only current preferences, keep the other section and never c
 
  assert.equal(await button('放弃旧版输入').count(),1);
  await button('外部协作').click();
- await recipient.fill('待保存的协作者');await page.getByLabel('默认交接方式').selectOption('manual');
+ await recipient.fill('待保存的协作者');await page.getByLabel('更多方式偏好').selectOption('manual');
  await button('AI 辅助').click();await button('放弃旧版输入').click();
  await page.reload();await page.getByRole('combobox',{name:'模型提供方'}).waitFor();assert.equal(await button('放弃旧版输入').count(),0);
  await button('外部协作').click();assert.equal(await recipient.inputValue(),'待保存的协作者');
  await button('取消协作修改').click();assert.equal(await recipient.inputValue(),'');
- assert.equal(await page.getByLabel('默认交接方式').inputValue(),'copy');
+ assert.equal(await page.getByLabel('更多方式偏好').inputValue(),'copy');
  await recipient.fill('门店助理');
  await button('保存协作偏好').click();await page.getByText(/已保存到本地 ·/).waitFor();
  await recipient.fill('仍未保存');await button('取消协作修改').click();
@@ -390,12 +391,12 @@ test('MARKET daily settings follow Host, persist directed and open, never send o
  page.on('request',r=>{if(r.method()==='POST'&&r.url().includes('/api/market/'))writes++;});
  await page.reload();await button('外部协作').click();
  await page.getByText('已配置，尚未检查',{exact:true}).waitFor();
- const pref=page.getByLabel('默认交接方式');
+ const pref=page.getByLabel('更多方式偏好');
  assert.equal(await pref.locator('option[value=directed]:enabled').count(),1);
  await button('检查市场连接').click();await page.getByText(/已核对账号、私有仓/).waitFor();
  assert.equal(checks,1);
  const {workspace}=await page.request.get(origin+'/api/management').then(r=>r.json());
- const select=page.locator('[name=handoffChannel]');
+ const select=page.locator('form[data-channel]');
  for(const channel of ['directed','open']){
   await pref.selectOption(channel);await page.getByLabel('默认协作者提示').fill('example-member');
   await button('保存协作偏好').click();await page.getByText(/已保存到本地 ·/).waitFor();
@@ -404,13 +405,13 @@ test('MARKET daily settings follow Host, persist directed and open, never send o
   const {item}=await page.request.post(origin+'/api/tasks',{headers:{Origin:origin,'X-Aurora-Request':'1'},data:{
    workspaceId:workspace.id,operationId:crypto.randomUUID(),name:'市场交接验证',initialBrief:{body:'交付合成结果并验收',references:[],providedBy:''}}}).then(r=>r.json());
   const open=async()=>{await page.goto(origin+'/tasks/'+item.id+'?tab=dispatch');await button('外发任务').click();};
-  await open();assert.equal(await select.inputValue(),'direct');
-  await select.selectOption(channel);
-  await page.waitForFunction(c=>document.querySelector('[name=handoffChannel]')?.value===c,channel);
+  await open();assert.equal(await select.getAttribute('data-channel'),'direct');
+  await chooseDispatch(page,channel);
+  await page.waitForFunction(c=>document.querySelector('form[data-channel]')?.dataset.channel===c,channel);
   if(channel==='directed')assert.equal(await page.locator('[name=handoffRecipient]').inputValue(),'example-member');
   else assert.equal(await page.locator('[name=handoffRecipient]').count(),0);
   await page.getByText(/准确正文、.*项资料与.*个文件已核对/).waitFor();
-  await select.selectOption('manual');await page.keyboard.press('Escape');await open();assert.equal(await select.inputValue(),'manual');
+  await chooseDispatch(page,'manual');await page.keyboard.press('Escape');await open();assert.equal(await select.getAttribute('data-channel'),'manual');
   await page.keyboard.press('Escape');await button('设置').click();await button('外部协作').click();
  }
  state='absent';await page.reload();await button('外部协作').click();await page.getByText(/未配置市场连接/).waitFor();

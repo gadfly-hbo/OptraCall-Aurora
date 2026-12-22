@@ -1,3 +1,4 @@
+import {chooseDispatch} from './dispatch-controls.mjs';
 import {test} from 'node:test';
 import {emptyKnowledgeSnapshot} from '../../src/shared/knowledge-contracts.ts';
 import assert from 'node:assert/strict';
@@ -151,7 +152,7 @@ test('B03 stale selection blocks even metadata and snapshot export, deselection 
  const {workspaceId,task,reference}=await releaseScenario(origin);
  await page.goto(origin+'/tasks/'+task.id);
  await button('外发与进展').click();
- await button('外发任务').click();await page.locator('[name=handoffChannel]').selectOption('manual');
+ await button('外发任务').click();await chooseDispatch(page,'manual');
  await page.locator('[name=handoffRecipient]').fill('合成接收人');
  await page.locator('[name=requirementsConfirmed]').waitFor();
  await post('/api/knowledge/'+reference.id+'/manage',{workspaceId,action:'restrict',text:'仅限本地',expectedRevision:2,expectedVersion:2,baseVersion:1});
@@ -163,11 +164,11 @@ test('B03 stale selection blocks even metadata and snapshot export, deselection 
  const check=page.locator('[name=handoffMaterial]');
  await check.check();
  await page.getByText(/所选知识或原件已禁止外发/).waitFor();
- assert(await button('准备手工交接材料').isDisabled());
+ assert(await button('预览材料').isDisabled());
  await snap('B03-blocked',page.locator('.collaboration-dialog'));
  await check.uncheck();
  await page.locator('[name=requirementsConfirmed]').check();
- assert(await button('准备手工交接材料').isEnabled());
+ assert(await button('预览材料').isEnabled());
 });
 
 test('T02 existing preparation prevents first association even on a still independent task',async t=>{
@@ -176,10 +177,10 @@ test('T02 existing preparation prevents first association even on a still indepe
  const task=(await post('/api/tasks',{workspaceId,name:'外发准备已留痕',initialBrief:{body:'核对数据',references:[],providedBy:''}})).item;
  await page.goto(origin+'/tasks/'+task.id);
  await button('外发与进展').click();
- await button('外发任务').click();await page.locator('[name=handoffChannel]').selectOption('manual');
+ await button('外发任务').click();await chooseDispatch(page,'manual');
  await page.locator('[name=handoffRecipient]').fill('合成接收人');
  await page.locator('[name=requirementsConfirmed]').check();
- await button('准备手工交接材料').click();
+ await button('预览材料').click();await button('准备手工交接材料').click();
  await page.locator('.collaboration-dialog').waitFor({state:'hidden'});
  await page.reload();
  await button('编辑基本信息').click();
@@ -203,7 +204,7 @@ test('B03 W01 narrow and desktop handoff choices separate same-title assets with
  const task=(await post('/api/tasks',{workspaceId,name:'多份同名材料',initialBrief:{body:'只交付所选内容，核对后验收。',references:[],providedBy:'',materials}})).item;
  await page.goto(origin+'/tasks/'+task.id);
  await button('外发与进展').click();
- await button('外发任务').click();await page.locator('[name=handoffChannel]').selectOption('manual');
+ await button('外发任务').click();await chooseDispatch(page,'manual');
  const rows=page.locator('.handoff-choice').filter({has:page.locator('[name=handoffMaterial]')});
  await rows.nth(1).waitFor();
  for(const width of [390,1024,1440]){

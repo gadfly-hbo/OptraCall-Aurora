@@ -176,7 +176,7 @@ export function useMarketNotice(workspaceId:string|undefined,mail:AgentMail,reci
   </div>:null}
   <p className="small muted">{!notify?'仅发布，不提醒。':execute?receive?'本版自动执行并接收本轮交付。':permissions.value?.share===false?'仅在 Mini 保留结果。':'本版自动执行，交付由你接收。':'只发提醒，由对方核对后人工接单。'}</p>
  </div>;
- return {request,invalid,reset,address,panel};
+ return {request,invalid,reset,address,panel,addressLabel:target&&target.name+' · '+target.email};
 }
 
 export function PermissionRequest({workspaceId,job,notice,disabled,release,project,share}:{project:boolean;share:boolean;workspaceId:string;job:string;notice:string;disabled:boolean;release:boolean}){

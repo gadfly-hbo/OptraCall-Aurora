@@ -1,3 +1,4 @@
+import {useDispatchReceipt} from './dispatch-receipt.ts';
 import {useEffect,useRef,useState} from 'react';
 import {agentNames,type Agent,type DeviceFile} from '../shared/devices.ts';
 import {outputs,type NativeView} from '../shared/mail-native.ts';
@@ -7,9 +8,10 @@ import './my-devices.css';
 
 export function useNative(w?:string,task?:string,choosing=false){
  const [data,set]=useState<NativeView>(),[error,fail]=useState(''),[busy,lock]=useState(false);
+ const receipt=useDispatchReceipt(w,task,'native');
  const seq=useRef(0),writing=useRef(false);
  async function run(action='view',params:object={}){
-  if(!w||busy||writing.current)return false;
+  if(!w||busy||writing.current||action==='send'&&receipt.pending)return false;
   const n=++seq.current;
   if(action!=='view'){writing.current=true;lock(true);fail('');}
   try{
@@ -17,9 +19,17 @@ export function useNative(w?:string,task?:string,choosing=false){
     body:JSON.stringify({workspaceId:w,operationId:crypto.randomUUID(),binding:data?.binding,task,action,...params})});
    const x=await r.json();
    if(n!==seq.current)return false;
-   if(!r.ok){fail(x.error.message);return false;}
+   if(!r.ok){
+    if(r.status>=500)throw Error();
+    fail(x.error.message);return false;
+   }
+   if(!Array.isArray(x?.jobs)||!Array.isArray(x.peers))throw Error();
    set(x);return true;
-  }catch{fail('未取得回执，请先核对原记录。');return false;}
+  }catch{
+   if(action==='send')receipt.hold();
+   if(n===seq.current)fail('未取得回执，请先核对原记录。');
+   return false;
+  }
   finally{if(action!=='view'){writing.current=false;lock(false);}}
  }
  useEffect(()=>{set(undefined);fail('');return()=>{seq.current++;};},[w,task]);
@@ -36,7 +46,7 @@ export function useNative(w?:string,task?:string,choosing=false){
    document.removeEventListener('visibilitychange',refresh);
   };
  },[w,task,busy,choosing,data?.peers.length,data?.jobs.some(j=>j.canStop)]);
- return {data,error,busy,run};
+ return {data,error,busy,run,receipt,clearError:()=>fail('')};
 }
 type Controller=ReturnType<typeof useNative>;
 const tools:Agent[]=['codex','qoder'];
@@ -184,6 +194,7 @@ import type {MaterialReference} from '../shared/material-contracts.ts';
 import {handoffBody} from '../shared/handoff-body.ts';
 import type {BriefVersion} from '../shared/brief-contracts.ts';
 import type {CollaborationView} from '../shared/collaboration-contracts.ts';
+import {DispatchTabs,type DispatchTab} from './dispatch-tabs.tsx';
 import {Dialog,Icon} from './ui.tsx';
 async function read(file:File):Promise<DeviceFile>{
  if(!file.size||file.size>100000||!/\.(txt|md|csv)$/i.test(file.name))throw Error(file.name+' 不符合类型或大小要求。');
@@ -206,15 +217,19 @@ function DeviceMaterial({value:m}:{value:MaterialReference}){
  return <details><summary>{m.title}.txt · 查看本次提供内容</summary><pre className="body-copy">{text}</pre></details>;
 }
 
-export function SendNative({initialLocal,d,v,brief,onClose,external,done}:{initialLocal:boolean;d:Controller;v:{item:Pick<CollaborationView['item'],'id'|'name'|'revision'>;revision:number};brief:Pick<BriefVersion,'version'|'body'|'materials'>;onClose:()=>void;external:(direct?:boolean)=>void;done:()=>void}){
+export function SendNative({d,v,brief,onClose,external,done,blockedByTask}:{blockedByTask:boolean;d:Controller;v:{item:Pick<CollaborationView['item'],'id'|'name'|'revision'>;revision:number};brief:Pick<BriefVersion,'version'|'body'|'materials'>;onClose:()=>void;external:(tab:DispatchTab)=>void;done:()=>void}){
  const a=d.data;
- const [local,switchLocal]=useState(initialLocal);
+ const [compact,collapse]=useState(false);
  const [tool,select]=useState<Target>(),[output,request]=useState('');
  const [files,attach]=useState<DeviceFile[]>([]);
  const [query,search]=useState(''),[choice,choose]=useState<NativePeer>();
- const rows:NativePeer[]=local?(a?.local?[{binding:'local',role:'sender',name:'本机 Agent',peer:'',held:false,ready:true,
-  paused:tools.filter(t=>!a.local!.enabled.includes(t)),enabled:a.local.enabled,pending:[],revision:a.local.revision}]:[]):a?.peers.filter(p=>p.role==='sender'&&matches(query,p.name,p.peer))??[];
+ const peers=a?.peers.filter(p=>p.role==='sender')??[];
+ const rows:NativePeer[]=[];
+ if(a?.local&&matches(query,'本机 Agent'))rows.push({binding:'local',role:'sender',name:'本机',peer:'',held:false,ready:true,
+  paused:tools.filter(t=>!a.local!.enabled.includes(t)),enabled:a.local.enabled,pending:[],revision:a.local.revision});
+ rows.push(...peers.filter(p=>matches(query,p.name,p.peer)));
  const selected=tool&&rows.find(p=>p.binding===choice?.binding&&p.revision===choice.revision&&!reason(p,tool));
+ const local=selected?.binding==='local';
  const epoch=useRef(0);
  const preview=handoffBody(brief.body);
  const [omit,confirmOmission]=useState(false);
@@ -222,9 +237,9 @@ export function SendNative({initialLocal,d,v,brief,onClose,external,done}:{initi
  const [hours,start]=useState(24),[runMinutes,duration]=useState(120),[materials,pick]=useState<string[]>([]);
  const [error,fail]=useState(''),[loading,wait]=useState(false);
  const missing=requiredMailItems(preview.body).filter(x=>!x.name||!(x.file?files.some(f=>f.name.normalize()===x.name):brief.materials?.some(m=>m.title.normalize()===x.name&&materials.includes(m.key))));
- const blocked=needsReview||!selected||!!missing.length||loading||d.busy;
+ const blocked=blockedByTask||needsReview||!selected||!!missing.length||loading||d.busy;
  function reset(){
-  epoch.current++;choose(undefined);select(undefined);attach([]);pick([]);confirmOmission(false);
+  epoch.current++;collapse(false);choose(undefined);select(undefined);attach([]);pick([]);confirmOmission(false);
   request('');start(24);duration(120);fail('');wait(false);
  }
  useEffect(()=>{if(choice&&!selected)reset();},[choice,selected]);
@@ -241,45 +256,49 @@ export function SendNative({initialLocal,d,v,brief,onClose,external,done}:{initi
    if(token===epoch.current){confirmOmission(false);attach(next);}
   }catch(e){if(token===epoch.current)fail((e as Error).message);}finally{if(token===epoch.current)wait(false);}
  }
- return <Dialog title={local?"本机 Agent":"邮件自主接单"} description={v.item.name} wide className="collaboration-dialog" busy={d.busy} onClose={onClose}>
+ return <Dialog title="外发任务" description="选择一位接单对象，成果回到本任务后由你验收。" wide className="collaboration-dialog agent-mail-dialog dispatch-dialog" busy={d.busy} onClose={onClose}>
   <form onSubmit={e=>{
    e.preventDefault();
    if(blocked)return;
    const order={tool,output,omitBackground:omit,task:v.item.id,revision:v.item.revision,collaboration:v.revision,version:brief.version,files,materials,schedule:{hours,runMinutes},confirmed:true};
    void d.run('send',{order,binding:selected.binding,revision:selected.revision}).then(ok=>{if(ok)done();});
   }}>
+   <DispatchTabs active="agent" choose={external} disabled={d.busy}/>
    <div className="dialog-body dv">
-   <div className="op-tabs" role="group" aria-label="交接渠道">
-    {[false,true].map(here=><button type="button" key={String(here)} aria-pressed={here===local} disabled={d.busy} onClick={()=>{if(local!==here){reset();search('');switchLocal(here);}}}>{here?'本机 Agent':'邮件自主接单'}</button>)}
-    <button type="button" disabled={d.busy} onClick={()=>external()}>其他方式</button>
-   </div>
-   <div className="am-row"><strong>{local?'选择本机执行工具':'交给谁'}</strong>
-    <a className="text-link" href="/settings#mail-collaborators" target="_blank" rel="noreferrer">{local?'管理本机工具':'管理协作对象'}</a></div>
-   {!local&&<input aria-label="搜索接单对象" placeholder="搜索名称或邮箱" value={query} onChange={e=>{
-    if(choice&&!matches(e.target.value,choice.name,choice.peer))reset();
+   {blockedByTask&&<p className="callout warning" role="alert">任务状态有变化，请返回原任务核对后再派单。</p>}
+   <div className="am-row"><strong>{compact?'接单对象':'选择接单对象'}</strong>
+    {compact?<button type="button" className="text-link" onClick={()=>{collapse(false);search('');}}>更换对象</button>:
+     <a className="text-link" href="/settings#mail-collaborators" target="_blank" rel="noreferrer">管理接单对象</a>}</div>
+   {!compact&&<input aria-label="搜索接单对象" placeholder="搜索名称或邮箱" value={query} onChange={e=>{
+    if(choice&&!matches(e.target.value,choice.binding==='local'?'本机 Agent':choice.name,choice.peer))reset();
     search(e.target.value);
    }} onKeyDown={e=>{if(e.key==='Enter')e.preventDefault();}}/>}
-   <div className="mm-list">{rows.map(p=><div key={p.binding} className="am-row" data-selected={selected===p}>
-    <div className="am-name"><strong>{p.name}</strong><p>{p.peer}</p></div>
+   <div className="mm-list">{(compact&&selected?[selected]:rows).map(p=><div key={p.binding} className="am-row" data-selected={selected===p}>
+    <div className="am-name"><strong>{p.name}</strong><p>{p.peer||'当前电脑 · 不发邮件'}</p></div>
     <div className="dv-actions">{choices(p).map(t=>{
-     const why=reason(p,t);
-     return <button key={t} aria-label={p.name+' · '+names[t]} className={selected===p&&tool===t?'btn primary small':'btn secondary small'} type="button" aria-pressed={selected===p&&tool===t} disabled={!!why||d.busy} onClick={()=>{
+     const denied=reason(p,t);
+     const why=denied&&p.binding==='local'&&t!=='delegate'?a?.local?.states?.[t]||denied:denied;
+     return <button key={t} aria-label={p.name+' · '+names[t]} className="btn secondary small" type="button" aria-pressed={selected===p&&tool===t} disabled={!!why||d.busy} onClick={()=>{
       if(choice?.binding!==p.binding||choice.revision!==p.revision||t!==tool)reset();
-      choose(p);select(t);
+      choose(p);select(t);collapse(true);
      }}>{names[t]}{why&&' · '+why}</button>;
     })}</div>
    </div>)}</div>
-   {!local&&!rows.some(p=>choices(p).some(t=>!reason(p,t)))&&<div className="dv-actions">
+   {!rows.some(p=>choices(p).some(t=>!reason(p,t)))&&<div className="dv-actions">
     <span>{query?'没有匹配的可用对象':'暂无可用接单对象'}</span>
 
-    <button type="button" className="text-link" onClick={()=>external(true)}>改用邮件直发</button>
+    {query&&<button type="button" className="text-link" onClick={()=>search('')}>清空搜索</button>}
+    <button type="button" className="text-link" onClick={()=>external('email')}>改用邮件直发</button>
    </div>}
-   <small>{local?'本机执行，不发邮件。工具未启用时请先在设置核验账号。':tool==='delegate'?'对方在已授权的环境内选择工具。切换对象或工具需重新选择材料。':'工具为最近签名确认的状态，接单端可能离线。切换对象或工具需重新选择材料。'}</small>
-   <div className="dv-card"><small>已保存</small><strong>任务说明书 · v{brief.version}</strong><div className="dv-brief">{preview.body}</div></div>
+   <small>{!selected?'工具为最近核对的状态，接单端可能离线。切换对象或工具需重新选择材料。':
+    local?'本机执行，不发邮件。在线模型可见说明书和随单材料，成果只回本任务。':
+    (tool==='delegate'?'对方在已授权的环境内选择工具。':'')+'腾讯邮箱、接单方和模型可见说明书与随单材料。进展和选定成果只回发单邮箱。'}</small>
+   <div className="dv-card"><small>说明书 v{brief.version} · 已保存</small><strong>{v.item.name}</strong><div className="dv-brief">{preview.body}</div></div>
    {!!preview.removed.length&&<details><summary>对照已排除的内部背景 · 仅本人</summary><pre className="body-copy">{preview.removed.join('\n')}</pre></details>}
    {!!preview.removed.length&&<label><input type="checkbox" disabled={!selected} checked={omit} onChange={e=>confirmOmission(e.target.checked)}/>仅本轮移除 {preview.removed.length} 行内部背景，已核实不改变要求</label>}
    <small>本人备注不提供。变更要求请返回说明书保存新版。</small>
 
+   {selected&&<>
    <div className="dv-actions"><strong>随单材料</strong><label className="text-link">添加文件<input type="file" aria-label="添加文件" multiple accept=".txt,.md,.csv" disabled={loading||!selected} onChange={e=>{void add(Array.from(e.target.files??[]));e.target.value='';}}/></label></div>
    <small>UTF-8 文本、Markdown 或 CSV。每件 1–100,000 字节，最多 20 件、合计 400,000 字节。</small>
    {brief.materials?.map(m=><label key={m.key}><input type="checkbox" disabled={!selected||m.range.kind==='metadata'} checked={materials.includes(m.key)} onChange={e=>{confirmOmission(false);pick(e.target.checked?[...materials,m.key]:materials.filter(k=>k!==m.key));}}/>{m.title} · {m.versionLabel} · {m.range.kind==='metadata'?'仅元数据，无法发送':m.range.kind==='summary'?'摘要':m.range.kind==='excerpt'?'选段':'全文'}</label>)}
@@ -287,9 +306,9 @@ export function SendNative({initialLocal,d,v,brief,onClose,external,done}:{initi
    {files.map(f=><div key={f.name} className="dv-file"><div>{f.name}<br/><small>{f.sizeBytes.toLocaleString()} 字节</small><details><summary>查看文件内容</summary><pre className="body-copy">{new TextDecoder().decode(Uint8Array.from(atob(f.base64),c=>c.charCodeAt(0)))}</pre></details></div><button type="button" className="text-link" onClick={()=>{confirmOmission(false);attach(files.filter(x=>x!==f));}}>移除</button></div>)}
    {missing.length>0&&<p role="alert">还需添加或勾选 · {missing.map(x=>x.name||'未命名必需材料').join('、')}</p>}
    <label>允许回传<select disabled={!selected} value={output} onChange={e=>request(e.target.value)}>{outputs.map(x=><option key={x} value={x}>{x?'正文和 '+x:'仅正文'}</option>)}</select></label>
-   <p className="callout">{local?'在线模型可见说明书与随单材料，成果只回本任务，由你验收。':'腾讯邮箱和所选模型可见说明书与随单材料。仅向发单邮箱回传进展和选定成果，回到本任务后由你验收。'}</p>
-   <details><summary>更多执行设置</summary><div className="dv-actions"><label>启动有效期<select disabled={!selected} value={hours} onChange={e=>start(+e.target.value)}>{[2,12,24].map(h=><option key={h} value={h}>{h} 小时</option>)}</select></label>
+   <details><summary>{'执行设置 · '+hours+' 小时内启动，最长执行 '+(runMinutes<60?'30 分钟':runMinutes/60+' 小时')}</summary><div className="dv-actions"><label>启动有效期<select disabled={!selected} value={hours} onChange={e=>start(+e.target.value)}>{[2,12,24].map(h=><option key={h} value={h}>{h} 小时</option>)}</select></label>
     <label>最长执行<select disabled={!selected} value={runMinutes} onChange={e=>duration(+e.target.value)}>{[30,60,120,240,480].map(m=><option value={m} key={m}>{m<60?'30 分钟':m/60+' 小时'}</option>)}</select></label></div></details>
+   </>}
    {(error||d.error)&&<p role="alert">{error||d.error}</p>}
    </div>
    <footer className="dialog-footer mm-footer"><small aria-live="polite">{selected&&tool?<><strong>{selected.name} · {names[tool]}</strong>{selected.peer&&' · '+selected.peer}<br/>说明书 + {files.length+materials.length} 件材料 · 回传正文{output&&'和 '+output}</>:'请选择接单对象和工具'}</small><button type="button" className="btn secondary" disabled={d.busy} onClick={onClose}>取消</button>

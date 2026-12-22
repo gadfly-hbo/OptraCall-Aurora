@@ -13,6 +13,14 @@ export const productGuides:ProductGuide[]=[
 ];
 // Keep v1.0 immutable for previously bound source digests and precise guide links.
 export const currentSettings='模型在 AI 辅助中配置，交接偏好在外部协作中设置。旧助手记录从工作空间搜索找回，不再设置助手名称。';
-export const currentGuides=productGuides.map(g=>g.id!=='guide-settings'?g:{...g,version:'1.1',
+export const currentGuides=productGuides.map(g=>g.id==='guide-task-dispatch'?{...g,version:'1.1',title:'任务外发、交付与验收',
+ summary:'保存说明书，打开「外发与进展」中的「外发任务」。核对对象、版本和本次选材。',
+ steps:[
+  {title:'发给邮箱',text:'填地址或选联系人，预览后确认。默认手动收信，普通回复由你核对后登记。在联系人内选「仅邀请」不会附带任务内容。'},
+  {title:'交给 Agent',text:'选择本机或已绑定的接单对象，按授权点选工具或交给对方。核对材料、时限与回传后提交。本机不发邮件。换人或换工具请重新选材。'},
+  {title:'更多方式',text:'在 GitHub 任务市场定向安排或开放领取，私有仓成员都能读材料。也可手工交接，复制或导出后自行转交，再如实登记发送。'},
+  {title:'先核对原记录',text:'结果未知时不要重发或改派。回到原任务核对往来，承接、开始和交付分别记录。'},
+  ...g.steps.slice(1)]
+ }:g.id!=='guide-settings'?g:{...g,version:'1.1',
  summary:'配置模型、交接提示和设备外观。',steps:[{title:'按需配置',text:currentSettings+'外观在本地数据中调整。'},...g.steps.slice(1)]});
 export function contextGuide(path:string):string {return path==='/settings'?'guide-settings':path.startsWith('/tasks')?'guide-task-brief':path.startsWith('/cases')||path.startsWith('/projects')?'guide-case':path.startsWith('/goals')?'guide-goals':path.startsWith('/knowledge')?'guide-knowledge':path.startsWith('/starmap')?'guide-concepts':'guide-inbox';}

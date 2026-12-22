@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Aurora · 任务外发三入口 · 审核稿 R1</title>
+<style>
+*{box-sizing:border-box}body{margin:0;--bg:#f4f7fc;--paper:#fff;--wash:#f6f8fc;--line:#dfe5ef;--muted:#586983;--ink:#182841;--blue:#245ce6;--tint:#ecf2ff;--ok:#087654;--warn:#925003;--amber:#fff6e7;--shadow:#11203f20;color:var(--ink);background:var(--bg);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+body.dark{color-scheme:dark;--paper:#19243a;--bg:#101727;--wash:#202f49;--line:#36455f;--ink:#edf3ff;--blue:#92b4ff;--tint:#233b67;--muted:#b0bfd6;--ok:#73dab3;--warn:#ffd497;--amber:#493727}
+button,input,select,textarea{font:inherit;color:inherit}button,select,summary,label:has(input){cursor:pointer}button,input:not([type=checkbox]),select,textarea{border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:8px 13px;min-height:38px}
+button{font-weight:550;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:7px}button:hover:not(:disabled){border-color:var(--blue);color:var(--blue);background:var(--tint)}button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:#255fe5;color:white;border-color:#255fe5;min-height:40px;padding-inline:18px}button.primary:hover:not(:disabled){background:#184ac2;color:#fff}
+.link{border:1px solid transparent;color:var(--blue);background:none;padding:5px 6px;min-height:32px}.plain{color:var(--muted)}
+input:not([type=checkbox]),textarea,select{width:100%;min-width:0}textarea{resize:vertical}input[type=checkbox]{width:16px;height:16px;accent-color:#2563eb;margin:0;flex:none}
+:focus-visible{outline:3px solid #79a1ff;outline-offset:2px}p,h1,h2,h3{margin:0}#title:focus{outline:none}h1{font-size:21px;letter-spacing:-.35px;line-height:1.42}h2{font-size:16px}h3{font-size:14px}small,.muted{font-size:13px;color:var(--muted)}strong{font-weight:600}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
+.row,.spread,.bar,header,footer,.line,.check,.nav,.brand{display:flex;align-items:center;gap:10px}.spread,.line,header,footer{justify-content:space-between}
+.stack,.flow{display:grid;gap:16px;min-width:0}.flow{gap:7px}.row>*,:is(.line,.spread)>*,footer>*{min-width:0}.wrap{flex-wrap:wrap}
+.bar{position:relative;height:54px;justify-content:space-between;background:var(--paper);padding:0 24px;border-bottom:1px solid var(--line);z-index:3}
+.brand{gap:7px;font-size:16px;letter-spacing:-.4px;font-weight:700}.brand svg{color:var(--blue);height:27px;width:27px;stroke-width:1.9px}
+.tag{display:inline-block;padding:3px 8px;font-size:12px;border-radius:6px;color:var(--blue);background:var(--tint);font-weight:550;letter-spacing:0;white-space:nowrap}
+main{position:relative;height:calc(100dvh - 54px);overflow:auto}.backdrop{position:absolute;inset:0;overflow:hidden;display:grid;grid-template-columns:240px 320px 1fr;opacity:.8;pointer-events:none}
+aside{background:var(--wash);padding:22px 14px}.nav{padding:10px 14px;border-radius:8px;margin:5px 0}.nav.active{background:var(--tint);color:var(--blue);font-weight:600}.list{background:var(--paper);border-inline:1px solid var(--line);padding:24px 16px}.list p{border-bottom:1px solid var(--line);padding:20px 8px}.page{padding:32px}
+.overlay{position:relative;min-height:100%;display:grid;place-items:center;align-content:center;padding:20px 16px;background:#19264244;backdrop-filter:blur(3px)}
+.sheet{display:flex;flex-direction:column;background:var(--paper);width:min(740px,calc(100vw - 40px));max-height:calc(100dvh - 94px);border-radius:16px;overflow:hidden;box-shadow:0 20px 68px #0a1a3933;overflow-wrap:anywhere}
+header{padding:19px 24px;border-bottom:1px solid var(--line);gap:12px}.tile{display:grid;place-items:center;flex:none;background:var(--tint);color:var(--blue);border-radius:12px;width:43px;height:43px}.tile svg{width:22px;height:22px}
+.content{padding:20px 24px;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:18px;scrollbar-gutter:stable}.content>*{flex:none}
+footer{border-top:1px solid var(--line);padding:14px 24px;background:var(--wash);flex-wrap:wrap}footer .row{margin-left:auto}
+.box,.tint,.alert{border:1px solid var(--line);border-radius:10px;padding:14px 16px}.tint{background:var(--tint);border-color:transparent}.alert{background:var(--amber);color:var(--warn);border-color:transparent}
+.line{padding:11px 0;gap:8px}.line+.line{border-top:1px solid var(--line)}.files{padding:0 14px}.file{color:var(--blue);background:var(--tint);border-radius:7px;padding:6px;display:grid;place-items:center}.check{align-items:center;gap:10px}
+summary{font-weight:550;color:var(--blue);font-size:13px}details[open]>summary{margin-bottom:10px}
+.success{color:var(--ok)}.error{color:var(--warn);font-size:13px}.tools{display:flex;gap:7px;flex-wrap:wrap}.tools .chosen{background:var(--tint);color:var(--blue);border-color:var(--blue)}
+.quote{border-left:3px solid var(--blue);padding:10px 14px;white-space:pre-wrap;background:var(--wash);border-radius:0 8px 8px 0}
+.steps{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}.steps i{flex:1;height:1px;background:var(--line)}.steps b{color:var(--blue)}
+#msg:empty{display:none}#msg{padding:10px 24px;background:var(--amber);color:var(--warn)}.addr{display:flex;align-items:center;gap:7px}.addr input{flex:1}.addr button{flex:none}.short{display:none}
+@media(max-width:960px){.backdrop{grid-template-columns:70px 260px 1fr}.backdrop aside{overflow:hidden;white-space:nowrap}.hide{display:none}}
+@media(max-width:640px){.bar{height:48px;padding:0 10px;gap:5px}.brand{gap:4px;font-size:14px}.brand svg{width:22px}.bar .row{gap:3px}.bar button{font-size:12px;padding:4px}.full{display:none}.short{display:inline}main{height:calc(100dvh - 48px)}.overlay{padding:0;align-items:end;align-content:end}.sheet{width:100vw;max-height:calc(100dvh - 54px);border-radius:15px 15px 0 0}header,.content,footer{padding:14px 16px}.content{gap:15px}.tile{display:none}h1{font-size:18px}.box,.tint,.alert{padding:11px 12px}.files{padding-block:0}footer{gap:8px;padding-bottom:max(14px,env(safe-area-inset-bottom))}footer .row{gap:6px;flex-wrap:wrap}footer button{padding:8px 11px}footer button.primary{padding-inline:13px}.line{flex-wrap:wrap}.line>.row{flex:1}.tools{gap:6px}.tools button{padding:7px 10px}.steps{gap:4px}.addr{flex-wrap:wrap}.addr input{min-width:168px}small,.muted{font-size:12px} .content,header,footer{scrollbar-gutter:auto}}
+.sheet{font-size:14px}.content{scrollbar-gutter:auto;gap:16px}header,footer,.tabs{flex:none}
+.tabs{margin:16px 24px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--wash);border-radius:10px;padding:4px}
+.tabs button{font-size:14px;padding:7px 2px;background:none;border-color:transparent;color:var(--muted)}
+.tabs button[aria-pressed=true]{background:var(--paper);border-color:var(--line);color:var(--blue);box-shadow:0 1px 4px var(--shadow)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.choice{justify-content:flex-start;padding:16px;gap:12px;text-align:left;line-height:1.6}
+.choice strong{font-size:15px}.choice small{font-weight:400;display:block}
+button[aria-pressed=true]:not(.tab){background:var(--tint);border-color:var(--blue);color:var(--blue)}
+#sheet .line small{font-size:12px}footer>small{flex:1;min-width:136px}footer .row{gap:8px}
+.people .line{padding-block:10px}.people .tile{width:34px;height:34px;border-radius:8px}.people svg{width:18px}
+#notice:empty,.hidden,[hidden]{display:none!important}#notice{color:var(--warn);font-size:13px}
+h2{font-size:15px}.status{color:var(--ok);font-weight:600}.grow{flex:1}.symbol{color:var(--blue)}
+.sub{font-variant-numeric:tabular-nums}.compact{gap:4px}.compact button{min-height:34px;padding:6px 11px}
+input[type=search]{font-size:13px;padding:7px 10px;min-height:36px}
+@media(max-width:640px){.tabs{margin:10px 12px 0;gap:2px}.tabs button{font-size:13px;gap:4px}.tabs svg{width:15px}
+.choices{grid-template-columns:1fr;gap:8px}.choice{padding:12px}.people .line{display:grid;grid-template-columns:1fr}.people .tools{padding-bottom:2px}.people .row{gap:0}
+.content{gap:13px}footer>small{flex-basis:100%}.spread{flex-wrap:wrap;gap:5px}header{padding-block:12px}.compact button{min-height:38px}
+.bar .tag{font-size:11px;padding:2px 5px}.bar .brand .tag{display:none}.link{padding-inline:4px}}
+@media(max-height:500px){.sheet{max-height:100dvh;border-radius:0}.overlay{padding:0}header{padding-block:4px}header small,header .tile{display:none}.bar{display:none}main{height:100dvh}.tabs{margin-top:2px}footer{padding-block:5px}}
+</style>
+<body>
+<div class="bar"><div class="brand"><svg viewBox="0 0 28 28"><path d="M16 23a10 10 0 1 1 6.7-7.9M17 19a5 5 0 1 0 5-4 5 5 0 0 0-5 4"/></svg>OptraCall<span class="tag">Aurora</span></div>
+<div class="row"><small class="hide">任务外发三入口 · 审核稿 R1</small><span class="tag">离线演示</span><button class="link" data-a="demo">演示场景</button><button class="link plain" data-a="theme" aria-label="切换主题">◐</button><button class="link plain" data-a="reset">重置</button></div></div>
+<main><div class="backdrop" inert><aside><h2 class="nav">澄川零售</h2><div class="nav active">＋　撰写任务</div><p class="nav muted">任务信箱</p><div class="nav">收件箱　　　　 3</div><div class="nav active">草稿箱　　　　 4</div><div class="nav">已外发　　　　 2</div><div class="nav">全部任务</div><div class="nav">已归档</div><p class="nav muted">业务中枢</p><div class="nav">决策星图</div><div class="nav">目标管理</div><div class="nav">知识资产</div></aside>
+<div class="list"><h1>草稿箱</h1><p class="tint">核对首购回访数据<br><small>说明书 v3　·　今天</small></p><p>整理门店访谈记录</p><p>会员权益试点复盘</p><p>四季度销售汇总</p></div>
+<div class="page"><div class="spread"><h1>核对首购回访数据</h1><span class="tag">外发任务</span></div><br><div class="box stack"><strong>任务说明书　 v3</strong><hr>核对三家门店的回访数量。<br>按门店列出待核实事项。<br><br><br><h3>往来记录</h3><p>说明书已保存。</p></div></div></div>
+<div class="overlay"><section class="sheet" role="region" aria-labelledby="title" id="sheet"></section></div></main>
+<script>
+const $=s=>document.querySelector(s),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
+const icons={mail:'M3 5h18v14H3z M3 6l9 7 9-7',send:'M21 3L3 10l7 4 4 7z M10 14L21 3',file:'M6 3h8l5 5v13H6z M14 3v6h5 M9 13h7 M9 17h5',close:'M6 6l12 12M18 6L6 18',check:'M4 12l5 5L20 6',reply:'M10 6L3 12l7 6v-4c5 0 9 1 11 5 0-9-5-10-11-10z',user:'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M4 21c0-9 16-9 16 0',bot:'M4 7h16v13H4zM12 7V3m-3 9v1m6-1v1m-6 3h6M1 11v5m22-5v5'};
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>';
+Object.assign(icons,{more:'M4 12h.3m7.7 0h.3m7.7 0h.3 M4 11v2m8-2v2m8-2v2',pc:'M3 4h18v13H3z M12 17v3m-5 0h10',git:'M6 8v8m0-8a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm0 8a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm0-2q12 0 12-6m0 0a3 3 0 1 1 0-6 3 3 0 0 1 0 6z'})
+const title='核对首购回访数据', subject='【任务委托 · v3】'+title
+const brief='请核对东区、西区、南区三家门店的首购回访数量。按门店列出数量、合计和差异原因，周五前交付汇总表，验收时逐店复算。'
+const contacts=[['林岚','lan@example.org'],['周宁','ning@example.net']]
+const people=[
+ ['本机','当前电脑 · 不发邮件',['Codex','Qoder'],'pc'],
+ ['Mac mini','mini@example.org',['Codex','Qoder'],'bot'],
+ ['青禾数据','data@example.net',['交给对方'],'bot'],
+ ['门店助手','store@example.org',[],'bot']
+]
+const routes=['发给邮箱','交给 Agent','更多方式']
+const btn=(a,label,cls='',attr='')=>'<button data-a="'+a+'" class="'+cls+'" '+attr+'>'+label+'</button>'
+const link=(a,label)=>btn(a,label,'link')
+const primary=(label)=>btn('go',label,'primary','id="go"')
+const pick=(a,text,on,extra='')=>btn(a,text,'','aria-pressed="'+!!on+'" '+extra)
+const chk=(id,text,on=false)=>'<label class="check"><input type="checkbox" id="'+id+'" '+(on?'checked':'')+'>'+text+'</label>'
+const field=(id,label,value='',ph='',type='text')=>'<label class="flow"><strong>'+label+'</strong><input type="'+type+'" maxlength="126" id="'+id+'" placeholder="'+ph+'" value="'+esc(value)+'"></label>'
+const menu=(id,label,options,v)=>'<label class="flow grow">'+label+'<select id="'+id+'">'+options.map(o=>'<option '+(o===v?'selected':'')+'>'+o+'</option>').join('')+'</select></label>'
+const warn=t=>'<div class="alert">'+t+'</div>'
+const tip=t=>'<div class="tint">'+t+'</div>'
+const choice=(a,k,t,d)=>btn(a,'<span class="tile">'+icon(k)+'</span><span><strong>'+t+'</strong><small>'+d+'</small></span>','choice')
+const sheet=$('#sheet')
+let s,previous
+function clearScope(){
+ Object.assign(s,{compact:false,file:false,sync:false,notify:false,output:'仅正文',hours:'24 小时',limit:'2 小时',ok:false})
+}
+function reset(scene='normal'){
+ s={scene,invited:[],page:'edit',tab:0,address:'lan@example.org',manual:'林岚',login:'retail-review',who:-1,tool:'',q:'',mode:'',copy:false,open:false,invite:'',public:false,summary:'',evidence:''}
+ clearScope()
+ if(scene==='draft')Object.assign(s,{tab:2,mode:'manual',copy:true})
+ if(scene==='none')s.tab=1
+ if(scene==='repo')Object.assign(s,{tab:2,mode:'git'})
+ if(scene==='unknown')s.page='unknown'
+ render()
+}
+function frame(name,sub,html,info,actions,tabs=false,k='send'){
+ const top=tabs?'<nav class="tabs" aria-label="外发方式">'+routes.map((r,i)=>btn('tab'+i,icon(['mail','bot','more'][i])+r,'tab','aria-pressed="'+(s.tab===i)+'"')).join('')+'</nav>':''
+ sheet.innerHTML='<header><div class="row"><span class="tile">'+icon(k)+'</span><div><h1 id="title" tabindex="-1">'+name+'</h1><small>'+sub+'</small></div></div>'+
+ (s.page==='task'?'':btn('back',icon('close'),'link plain','aria-label="关闭或返回"'))+'</header>'+top+'<div class="content">'+html+
+ '<div id="notice" role="status"></div></div><footer><small id="summary">'+info+'</small><div class="row">'+actions+'</div></footer>'
+ $('#title').focus({preventScroll:true})
+ validate()
+}
+const shared=()=>'<div class="tint flow"><div class="spread"><strong>'+title+'</strong><span class="muted">说明书 v3 · 已保存</span></div><p>'+brief+'</p></div>'
+const files=()=>'<div class="flow"><h3>随单材料</h3><div class="box files"><div class="line"><div class="row"><span class="symbol">'+icon('file')+'</span>任务说明书 v3.md</div><small>必带 · 1.2 KB</small></div><div class="line">'+chk('file','回访名单.csv',s.file)+'<small>可选 · 18 KB</small></div></div></div>'
+const count=()=>s.file?'说明书 + 回访名单.csv':'仅任务说明书'
+const local=()=>s.who===0
+const agent=()=>s.who<0?'请选择对象和执行方式':people[s.who][0]+' · '+s.tool
+const cold=()=>s.scene==='cool'
+const mailBlock=()=>cold()?warn('邮箱冷却中，请稍后再试。仍可交给本机 Agent 或手工交接。'):s.scene==='offline'?warn('尚未连接发件邮箱。请到设置 → 外部协作连接，或另选方式。'):''
+const unavailable=()=>cold()||s.scene==='offline'
+function mail(){
+ const box='<div class="flow"><div class="spread"><label for="address"><strong>收件人</strong></label>'+link('contacts',icon('user')+' 联系人')+'</div><input type="email" id="address" placeholder="输入一个邮箱地址" value="'+esc(s.address)+'"><small id="addrHint"></small></div>'
+ frame('外发任务','对方直接回复邮件，自行决定是否承接。',box+mailBlock()+shared()+files()+
+ '<div class="flow">'+chk('sync','自动同步本次任务的回信',s.sync)+'<small>默认只发邮件。需要时可在原任务收取回信。</small></div>',
+ '发件人　book@example.org',btn('back','取消')+primary('预览邮件'),true)
+}
+function rows(){
+ const data=s.scene==='none'?[]:people
+ return data.map(([name,email,tools,k],i)=>{
+  if(s.compact&&i!==s.who)return ''
+  if(!(name+' '+email).toLowerCase().includes(s.q.trim().toLowerCase()))return ''
+  const locked=i!==0&&unavailable()
+  return '<div class="line"><div class="row"><span class="tile">'+icon(k)+'</span><div><strong>'+name+'</strong><br><small>'+email+'</small></div></div><div class="tools compact">'+
+  (locked?'<small>发件邮箱暂不可用</small>':tools.length?tools.map((t,j)=>pick('tool'+i+j,t,s.who===i&&s.tool===t,'aria-label="'+name+' · '+t+'"')).join(''):'<small>已暂停接单</small>')+'</div></div>'
+ }).join('')||'<div class="line">'+(s.q?'未找到匹配对象。'+link('clearQ','清空搜索'):'还没有可用的接单对象。请先在管理接单对象中启用。')+'</div>'
+}
+function agents(){
+ const list='<div class="flow"><div class="spread"><h3>'+(s.compact?'接单对象':'选择接单对象')+'</h3>'+(s.compact?link('expand','更换对象'):link('manage','管理接单对象'))+'</div><input '+(s.compact?'hidden ':'')+'id="q" type="search" aria-label="搜索接单对象" placeholder="搜索名称或邮箱" value="'+esc(s.q)+'"><div class="people box files" id="people">'+rows()+'</div></div>'
+ const info=s.who<0?'请选择一个执行工具，或由获准的接单方自行选择。':local()?'本机执行，在线模型可见说明书和材料。成果只回本任务。':
+ (s.tool==='交给对方'?'对方在授权范围内选择工具。':'')+'腾讯邮箱、接单方和模型可见本次材料。进展和成果经邮件回到原任务。'
+ const settings=s.who<0?'':'<div class="row wrap">'+menu('output','允许回传',['仅正文','正文和 result.csv','正文和 report.md'],s.output)+'</div><details><summary>执行设置 · '+s.hours+'内启动，最长执行 '+s.limit+'</summary><div class="choices">'+menu('hours','启动有效期',['2 小时','12 小时','24 小时'],s.hours)+menu('limit','最长执行',['30 分钟','1 小时','2 小时','4 小时','8 小时'],s.limit)+'</div></details>'
+ frame('外发任务','选择一位接单对象，成果回到本任务后由你验收。',list+mailBlock()+'<small>'+info+'</small>'+shared()+(s.who>=0?files()+settings:''),
+ agent(),btn('back','取消')+primary(local()?'交给本机执行':'发送并执行'),true,'bot')
+}
+function more(){
+ const git=s.mode==='git'
+ const common=btn('back','取消')
+ if(!s.mode)return frame('外发任务','通过市场找人领取，或准备好材料自行转交。','<div class="choices">'+choice('git','git','GitHub 任务市场','指定账号或开放领取')+choice('manual','file','手工交接','自行转交、复制或导出')+'</div>'+shared(),'选择后再核对材料',common,true,'more')
+ let part='<div class="spread"><h2>'+icon(git?'git':'file')+'　'+(git?'GitHub 任务市场':'手工交接')+'</h2>'+link('other','更换方式')+'</div>'
+ if(git){
+  part+='<div class="tools">'+pick('directed','定向安排',!s.open)+pick('open','开放领取',s.open)+'</div>'
+  if(s.scene==='repo')part+=warn('尚未连接市场。请到设置 → 外部协作检查仓库。')
+  else part+=tip('<strong>retail-lab / tasks</strong>　私有仓成员均可读材料。'+(s.open?'只允许一人领取。':'仅指定账号可以领取。'))
+  if(!s.open)part+=field('login','GitHub 账号',s.login)+chk('notify','同时发送市场邮件提醒',s.notify)+(s.notify?'<div id="loginNotice"><small>示例提醒对象 · 林岚（lan@example.org）。提醒不代表领取或授权执行。</small>'+mailBlock()+'</div>':'')
+ }else{
+  part+=(s.scene==='draft'&&s.copy?tip('已恢复原导出草稿，请重新选择材料并核对。'):'')+field('manual','接收对象',s.manual)+
+  '<div class="tools">'+pick('plain','准备交接',!s.copy)+pick('copy','复制／导出',s.copy)+'</div>'+
+  menu('range','对外范围',['受限共享','公开摘要'],s.public?'公开摘要':'受限共享')+(s.public?field('summaryText','公开摘要',s.summary):'')
+ }
+ frame('外发任务',git?'预览后才发布到私有仓。':'材料由你转交，准备完成不会自动发送。',part+shared()+files(),
+ git?'仓内成员均可见':'仅在本地准备',common+primary(git?'预览发布':'预览材料'),true,'more')
+}
+function validate(){
+ const go=$('#go')
+ const email=$('#address')
+ if(email){
+  const match=contacts.find(c=>c[1]===s.address.trim())
+  $('#addrHint').textContent=match?match[0]+' · 普通邮件，不会启动 Agent':'仅限本次，不存入联系人。'
+ }
+ if(!go)return
+ let block=''
+ const entered=x=>Boolean(x.trim())
+ if($('#notify')){
+  const available=s.login.toLowerCase()==='retail-review'
+  $('#notify').disabled=!available
+  $('#notice').textContent=available?'':'此账号没有可核对的提醒邮箱，仍可直接发布。'
+ }
+ if(s.page==='edit'){
+  if(s.tab===0)block=unavailable()?'邮箱暂不可用':!entered(s.address)||!email.validity.valid?'请填写一个有效的邮箱地址':''
+  if(s.tab===1){
+   if(s.who<0)block='请选择对象和工具'
+   else $('#summary').textContent=agent()+(local()?'':' · '+people[s.who][1])+' / '+count()+' / '+s.output
+  }
+  if(s.tab===2){
+   if(s.mode==='git')block=s.scene==='repo'?'请先连接市场':s.open?'':!/^[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i.test(s.login)?'请填写有效账号':s.notify&&unavailable()?'请取消邮件提醒或稍后再试':''
+   else block=!entered(s.manual)?'请填写接收对象':s.public&&!entered(s.summary)?'请填写公开摘要':''
+  }
+ }else if(s.page==='invite')block=unavailable()?'邮箱暂不可用':/https?:|www\.|[\r\n]/i.test(s.invite)?'请移除链接并保持一行':''
+ else if(s.page==='evidence')block=entered(s.evidence)?'':'请填写实际发送依据'
+ else if(['accept','reply'].includes(s.page)&&!s.ok)block='请先完成核对'
+ go.disabled=!!block
+ if(block)$('#summary').textContent=block
+ else if(s.page==='edit'&&s.tab===0)$('#summary').textContent='发件人　book@example.org'
+ else if(s.page==='edit'&&s.tab===2)$('#summary').textContent=s.mode==='git'?'仓内成员均可见':'仅在本地准备'
+ else if(['reply','accept','invite','evidence'].includes(s.page))$('#summary').textContent='本页仅作演示'
+}
+const scenes={normal:'正常外发',cool:'邮箱冷却',offline:'未连邮箱',none:'暂无 Agent',repo:'市场未连接',draft:'原导出草稿',unknown:'提交结果未知'}
+function render(){
+ const screen=s.page
+ const back=btn('back','返回')
+ const menuBack=btn('back','返回修改')
+ const again=btn('reset','再试一单','primary')
+ const exact='<div class="box flow"><strong>'+count()+'</strong><small>任务说明书 v3.md'+(s.file?'　·　回访名单.csv':'')+'</small></div>'
+ const target=s.mode==='git'?(s.open?'开放领取':'定向安排 · @'+esc(s.login)):esc(s.manual)
+ const email=esc(s.address.trim())
+ if(screen==='edit')return [mail,agents,more][s.tab]()
+ if(screen==='demo')return frame('演示场景','仅在当前页面切换合成数据。','<div class="choices">'+Object.entries(scenes).map(([id,text])=>btn('scene-'+id,text)).join('')+'</div>'+tip('选择场景将开始新示例。不会读取真实文件、操作邮箱、运行 Agent 或连接 GitHub。'),'刷新可重置',back)
+ if(screen==='contacts')return frame('选择联系人','点击姓名带回收件地址，或单独发送邀请。','<div class="box files">'+contacts.map(([n,e],i)=>'<div class="line">'+link('person'+i,n+' · '+e)+(s.invited.includes(i)?'<small>本版已邀请</small>':btn('invite'+i,'仅邀请'))+'</div>').join('')+'</div>'+tip('仅邀请不附任务内容，不建立自动执行授权。'),'本次示例含两位联系人',back,false,'user')
+ if(screen==='invite'||screen==='invitePreview'){
+  const p=screen==='invitePreview'
+  return frame(p?'核对邀请':'仅邀请','只发邀请，不附带任何任务信息。','<strong>'+contacts[s.invitee].join(' · ')+'</strong>'+mailBlock()+
+  (p?tip('Aurora 协作邀请<br>'+esc(s.invite||'希望与你建立协作联系，欢迎回复邮件。')):'<label class="flow">邀请短句 · 可选<input maxlength="80" id="invite" placeholder="限 80 字，请勿填写链接、命令或敏感内容" value="'+esc(s.invite)+'"></label>'),
+  '发件人　book@example.org',back+primary(p?'确认邀请':'预览邀请'),false,'user')
+ }
+ if(screen==='invited')return frame('邀请已提交','未发送任务材料。',tip('请在邮箱查看回复。确认对方意愿后，再决定是否发任务。'),'模拟记录',btn('edit','返回外发'))
+ if(screen==='manage')return frame('管理接单对象','设置 → 外部协作','<div class="box flow"><strong>本机工具</strong>逐个核验安装、账号和费用，再启用工具。</div><div class="box flow"><strong>已绑定对象</strong>双方核实名片并按来源授权，完整端和接单助手均可接收。</div>','演示不会变更授权',back+btn('useMail','改发普通邮件'))
+ if(screen==='preview'){
+  const git=s.mode==='git',direct=s.tab===0
+  const head=direct?'发送前核对':git?'发布前核对':'核对手工交接'
+  const to=direct?'<strong>收件人　'+email+'</strong><small>发件人　book@example.org</small><h3>'+subject+'</h3>':'<strong>'+target+'</strong>'
+  const instructions=direct?'请直接回复是否承接、预计时间或疑问。进展与成果请回复原邮件，可附原件。':git?'retail-lab / tasks · 仓内成员可读。'+(s.notify?'另发邮件提醒至 lan@example.org。':'不发邮件提醒。'):(s.public?'公开摘要 · '+esc(s.summary):'受限共享')+'。'+(s.copy?'复制或导出后请自行转交。':'只准备本次材料。')
+  return frame(head,'请核对接收范围、正文和所选材料。','<div class="flow">'+to+'</div>'+shared()+instructions+exact,
+  direct?(s.sync?'自动同步本轮回信':'仅手动收取回信'):git?'GitHub 任务市场':'不会自动发送',menuBack+primary(direct?'确认发送':git?'确认发布':'准备材料'))
+ }
+ if(screen==='unknown')return frame('投递结果待核','请勿再次发送或改派。',shared()+warn('邮件提交后未收到明确回执。请先核对原记录，避免重复委托。'),'当前外发已锁定',btn('checkReceipt','模拟核对原记录','primary'))
+ if(screen==='sent')return frame('已外发 · 待承接','原任务 / 外发与进展',tip('<strong>'+email+'</strong><br>邮件已提交，送达、已读和承接均待确认。')+shared()+'<p>'+(s.sync?'已为本轮开启同步。':'本轮未自动同步，可随时手动收取回信。')+'</p>','模拟回执',btn('reset','再试一单')+btn('reply','模拟收到回信','primary'))
+ if(screen==='reply')return frame('核对回信','回复不会自动改变任务状态。','<strong>'+email+'</strong><div class="quote">我来核对，周五前给你汇总表。</div>'+chk('ok','已通过可信渠道核实对方身份及本次承接意愿',s.ok)+'<small>此处只演示承接。正式登记还需记录核对依据。</small>','仅演示',btn('back','暂不登记')+primary('模拟登记承接'))
+ if(screen==='accepted')return frame('已登记承接','尚未确认开始执行。',shared(),'模拟记录',again)
+ if(screen==='queued')return frame(local()?'已排队 · 本机执行':'已发出 · 待接单',agent(),tip((local()?'本机执行，不发邮件。':'发往 '+people[s.who][1]+'，接收端还须核验并领取。')+'<br>'+s.hours+'内启动，最长执行 '+s.limit+'。')+exact+'<strong>允许回传　'+s.output+'</strong>','模拟记录',btn('reset','再试一单')+btn('running','模拟开始','primary'))
+ if(screen==='running')return frame('执行中',agent(),tip('已核对委托，正在逐店复算回访人数。')+shared(),'模拟进展',btn('accept','模拟成果回传','primary'))
+ if(screen==='accept')return frame('交付待验收',agent()+' · '+s.output,tip('东区 46 人，西区 38 人，南区 36 人，合计 120 人。')+chk('ok','已按本轮说明书核对合成成果',s.ok)+'<small>本例演示验收通过，正式产品保留要求补充和不通过。</small>','模拟成果',primary('验收通过'))
+ if(screen==='done')return frame('验收已通过','任务是否完成由你另行决定。',shared(),'模拟记录',again)
+ if(screen==='published')return frame('已发布 · 待领取',target,tip('retail-lab / tasks · 示例 Issue #28')+exact+
+ '<div class="tools">'+btn('prompt','复制接单 Prompt')+btn('issue','复制 Issue 接单 Prompt')+'</div><div id="sample"></div>','此处只展示文案，不写剪贴板',again)
+ if(screen==='prepared')return frame('材料已准备','尚未手工发送 · '+target,exact+'<div class="tools">'+btn('simCopy','模拟复制说明书')+btn('export','模拟导出 Markdown')+'</div><div id="sample"></div>','手工交接',btn('reset','再试一单')+btn('evidence','登记已发送','primary'))
+ if(screen==='evidence')return frame('登记已手工发送',target,field('evidence','实际发送依据',s.evidence,'例如已通过电话确认对方收到材料'),'人工记录',back+primary('模拟登记'))
+ if(screen==='recorded')return frame('已登记手工发送','承接仍待核对。',tip(esc(s.evidence)),'模拟记录',again)
+ if(screen==='history')return frame(title,'任务详情 / 外发与进展',tip(esc(receiptTitle)),'当前记录',btn('reopen','查看记录','primary'))
+ if(screen==='task')return frame(title,'任务详情 / 外发与进展',shared()+tip('本次尚未外发。示例只保留表单文字，重开需重新选材。'),'草稿',btn('edit','外发任务','primary'))
+}
+function move(page){s.page=page;s.ok=false;render()}
+function switchTab(i){
+ clearScope()
+ Object.assign(s,{tab:i,who:-1,tool:'',mode:'',q:'',open:false,copy:false,public:false})
+ move('edit')
+ if(s.tab===2)$('[data-a=git]').focus()
+ else $('[data-a=tab'+i+']').focus()
+}
+const parents={contacts:'edit',invite:'contacts',invitePreview:'invite',invited:'edit',preview:'edit',manage:'edit',reply:'sent',evidence:'prepared'}
+function back(){
+ if(s.page==='demo'){move(previous);$('[data-a=demo]').focus();return}
+ if(parents[s.page]){
+  const key=s.page
+  move(parents[key])
+  const el=$('[data-a="'+({contacts:'contacts',invite:'invite'+s.invitee,preview:'go',manage:'manage',reply:'reply',evidence:'evidence',invitePreview:'go'}[key]||'')+'"]')
+  el?.focus();return
+ }
+ if(s.page==='edit'){
+  clearScope();s.tool='';s.who=-1;move('task');return
+ }
+ if(s.page==='task')return
+ if(s.page==='history'){move(previousReceipt);return}
+ previousReceipt=s.page;receiptTitle=$('#title').innerText
+ move('history')
+}
+let previousReceipt,receiptTitle
+function proceed(){
+ if($('#go')?.disabled)return
+ if(s.page==='edit')return move(s.tab===1?'queued':'preview')
+ if(s.page==='preview')return move(s.tab===0?'sent':s.mode==='git'?'published':'prepared')
+ if(s.page==='invitePreview')s.invited.push(s.invitee)
+ const next={reply:'accepted',invite:'invitePreview',invitePreview:'invited',accept:'done',evidence:'recorded'}
+ if(next[s.page])move(next[s.page])
+}
+document.addEventListener('click',event=>{
+ const b=event.target.closest('button[data-a]')
+ if(!b||b.disabled)return
+ const a=b.dataset.a
+ if(a==='theme'){document.body.classList.toggle('dark');return}
+ if(a==='demo'){if(s.page==='demo')return back();previous=s.page;return move('demo')}
+ if(a==='reset'||a.startsWith('scene-'))return reset(a==='reset'?'normal':a.slice(6))
+ if(a==='back')return back()
+ if(a==='go')return proceed()
+ if(a==='reopen')return move(previousReceipt)
+ if(a.startsWith('tab')){if(s.tab!==+a[3])switchTab(+a[3]);return}
+ if(a==='useMail'){s.address='';return switchTab(0)}
+ if(a==='expand'){s.compact=false;s.q='';render();$('#q').focus();return}
+ if(a==='clearQ'){s.q='';render();$('#q').focus();return}
+ if(a.startsWith('tool')){
+  const i=+a[4],t=people[i][2][+a[5]]
+  if(s.who!==i||s.tool!==t)clearScope()
+  s.who=i;s.tool=t;s.compact=true;render()
+  $('[data-a="'+a+'"]').focus({preventScroll:true})
+  return
+ }
+ if(a==='git'||a==='manual'||a==='other'){
+  clearScope();s.mode=a==='other'?'':a;s.open=false;s.copy=false;s.public=false;render();return
+ }
+ if(['open','directed','plain','copy'].includes(a)){
+  if(s.mode==='git'&&s.open===(a==='open')||s.mode==='manual'&&s.copy===(a==='copy'))return
+  clearScope();s.open=a==='open';s.copy=a==='copy'
+  if(s.open)s.login=''
+  render();$('[data-a="'+a+'"]').focus();return
+ }
+ if(a.startsWith('person')){clearScope();s.address=contacts[+a[6]][1];move('edit');$('#address').focus();return}
+ if(/^invite\d/.test(a)){clearScope();s.invitee=+a[6];s.invite='';return move('invite')}
+ if(a==='checkReceipt')return move('sent')
+ if(['prompt','issue','simCopy','export'].includes(a)){
+  const msg={prompt:'请用 Aurora 按规范领取「'+title+'」，执行后回传成果，留给我验收。',issue:'请按示例 Issue #28 中的说明领取、执行并交付，留给我验收。',simCopy:'说明书已模拟复制，尚未登记发送。',export:'已模拟生成 Markdown，请另行转交所选原件。'}
+  $('#sample').innerHTML=tip(msg[a]);return
+ }
+ move(a)
+})
+document.addEventListener('input',e=>{
+ const t=e.target,id=t.id
+ if(!id||t.tagName==='SELECT')return
+ if(['address','manual','login'].includes(id)){
+  clearScope()
+  for(const key of ['file','sync','notify'])if($('#'+key))$('#'+key).checked=false
+  if(id==='login'&&$('#loginNotice'))$('#loginNotice').remove()
+ }
+ s[id==='summaryText'?'summary':id]=t.type==='checkbox'?t.checked:t.value
+ if(id==='q'){
+  const was=s.who>=0
+  if(was&&!people[s.who].slice(0,2).join(' ').toLowerCase().includes(s.q.trim().toLowerCase())){
+   clearScope();s.who=-1;s.tool='';render();$('#q').focus();$('#q').setSelectionRange(s.q.length,s.q.length)
+  }else $('#people').innerHTML=rows()
+ }
+ if(id==='notify'){render();$('#notify').focus()}
+ validate()
+})
+document.addEventListener('change',e=>{
+ const t=e.target
+ if(t.tagName!=='SELECT')return
+ if(t.id==='range'){clearScope();s.public=t.value==='公开摘要';s.summary='';render();$('#range').focus();return}
+ s[t.id]=t.value
+ if(t.id==='hours'||t.id==='limit')$('details summary').textContent='执行设置 · '+s.hours+'内启动，最长执行 '+s.limit
+ validate()
+})
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){e.preventDefault();back()}
+})
+reset()
+</script></body></html>

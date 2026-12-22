@@ -1,3 +1,4 @@
+import {chooseDispatch} from './dispatch-controls.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {realpathSync,mkdtempSync,rmSync,writeFileSync} from 'node:fs';
@@ -75,7 +76,7 @@ test('W4 exact evidence, editable advice, no implicit judgement or transmission'
  await click('关闭并保留草稿');
  const second=await post('/api/tasks',{name:'交接范围',initialBrief:{body:'交付明细表\n【内部背景】底线九万',references:[],providedBy:''}});
  await page.goto(host.origin+'/tasks/'+second.item.id+'?tab=dispatch');
- await click('外发任务');await page.locator('[name=handoffChannel]').selectOption('manual');
+ await click('外发任务');await chooseDispatch(page,'manual');
  const recipient=page.locator('[name=handoffRecipient]'),omit=page.getByLabel(/仅本次移除/);
  await recipient.fill('合成接收人');
  await omit.check();
