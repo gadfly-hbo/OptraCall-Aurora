@@ -314,3 +314,50 @@ test('Q3 no automatic identity retry after zero, explicit recheck can confirm a 
  assert.equal(mail.delay?.(),undefined);
  assert.equal(calls().length,2);
 });
+
+const multiline=JSON.stringify({ok:false,error:{code:429,type:'quota',message:'wait',retry_after:150}},null,2);
+for(const stream of ['stdout','stderr','watch'])test('Q4 multiline provider envelope on '+stream,async t=>{
+ assert.equal(multiline.split('\n').length,9);
+ const {mail,calls}=mailbox(t,`
+  const msg=${JSON.stringify(multiline)};
+  if(args[1]==='+watch'){
+   console.error('watch diagnostic');
+   process.stderr.write(msg.slice(0,33));
+   setTimeout(()=>process.stderr.write(msg.slice(33)),10);
+  }else if('${stream}'==='stderr'){
+   process.stderr.write(msg);process.exitCode=7;
+  }else process.stdout.write(msg);
+ `);
+ const start=Date.now();
+ if(stream==='watch')await mail.watch!(AbortSignal.timeout(3000),()=>{});
+ else await assert.rejects(mail.me(),{code:'throttled'});
+ const delay=mail.delay?.();
+ assert(delay?.provider&&delay.until>=start+150000);
+ await assert.rejects(createMailTransport().me(),{code:'throttled'});
+ assert.equal(calls().length,1);
+});
+
+test('Q4 multiline data containing a nested 429 is not a provider rejection',async t=>{
+ const {mail}=mailbox(t,`
+  console.log(JSON.stringify({ok:true,data:{scopes:['mail:read','mail:send'],
+   aliases:[{email:'other@example.org',is_primary:true}],nested:{error:{code:429}}}},null,2));
+ `);
+ assert.equal(await mail.me(),'other@example.org');
+ assert.equal(mail.delay?.(),undefined);
+});
+
+test('Q4 watch emits one wake per complete event and stops on a multiline error without waiting for exit',async t=>{
+ const {mail}=mailbox(t,`
+  const msg=${JSON.stringify(multiline)};
+  console.log(JSON.stringify({ok:true,data:{error:{code:429}}},null,2));
+  process.stdout.write(msg.slice(0,-1));
+  setTimeout(()=>process.stdout.write('}'),12);
+  setInterval(()=>{},1000);
+ `);
+ let wakes=0;
+ const stop=AbortSignal.timeout(5000);
+ await mail.watch!(stop,()=>{wakes++;});
+ assert(!stop.aborted);
+ assert.equal(wakes,2);
+ assert(mail.delay?.()?.provider);
+});
