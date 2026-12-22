@@ -1,0 +1,373 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "party": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fingerprint": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "email",
+        "fingerprint"
+      ],
+      "additionalProperties": false
+    },
+    "file": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mediaType": {
+          "enum": [
+            "text/plain",
+            "text/markdown",
+            "text/csv"
+          ]
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "name",
+        "mediaType",
+        "sizeBytes",
+        "sha256"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "body": {
+      "type": "object",
+      "properties": {
+        "protocol": {
+          "enum": [
+            "aurora.open-task/1"
+          ]
+        },
+        "type": {
+          "enum": [
+            "order",
+            "delivery",
+            "claimed",
+            "started",
+            "progress",
+            "question",
+            "blocked",
+            "stop",
+            "stopped",
+            "unknown",
+            "received",
+            "settled"
+          ]
+        },
+        "eventId": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "from": {
+          "$ref": "#/$defs/party"
+        },
+        "to": {
+          "$ref": "#/$defs/party"
+        },
+        "relation": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "epoch": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "createdAt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "orderId": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "round": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "capabilityRevision": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+        },
+        "orderHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "payload": {}
+      },
+      "required": [
+        "protocol",
+        "type",
+        "eventId",
+        "from",
+        "to",
+        "relation",
+        "epoch",
+        "seq",
+        "createdAt",
+        "orderId",
+        "round",
+        "capabilityRevision",
+        "orderHash",
+        "payload"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "properties": {
+            "type": {
+              "enum": [
+                "order"
+              ]
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "taskRef": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                },
+                "briefVersion": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "brief": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "attachments": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/file"
+                  },
+                  "maxItems": 20
+                },
+                "startBefore": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "runMinutes": {
+                  "enum": [
+                    30,
+                    60,
+                    120,
+                    240,
+                    480
+                  ]
+                },
+                "priority": {
+                  "enum": [
+                    "normal",
+                    "high",
+                    "low"
+                  ]
+                },
+                "return": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "mode": {
+                          "enum": [
+                            "text"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "mode"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "mode": {
+                          "enum": [
+                            "file"
+                          ]
+                        },
+                        "name": {
+                          "enum": [
+                            "report.md",
+                            "result.csv"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "mode",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "parent": {
+                  "type": "object",
+                  "properties": {
+                    "orderId": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                    },
+                    "orderHash": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "eventId": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+                    },
+                    "note": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "orderId",
+                    "orderHash",
+                    "eventId",
+                    "note"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "taskRef",
+                "briefVersion",
+                "title",
+                "brief",
+                "attachments",
+                "startBefore",
+                "runMinutes",
+                "priority",
+                "return"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "properties": {
+            "type": {
+              "enum": [
+                "delivery"
+              ]
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "stage",
+                    "final"
+                  ]
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "body": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "attachments": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/file"
+                  },
+                  "maxItems": 1
+                }
+              },
+              "required": [
+                "kind",
+                "title",
+                "summary",
+                "body",
+                "attachments"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "properties": {
+            "type": {
+              "enum": [
+                "claimed",
+                "started",
+                "progress",
+                "question",
+                "blocked",
+                "stop",
+                "stopped",
+                "unknown",
+                "received",
+                "settled"
+              ]
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "maxLength": 1000
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      ]
+    },
+    "signature": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{86}$"
+    }
+  },
+  "required": [
+    "body",
+    "signature"
+  ],
+  "additionalProperties": false
+}

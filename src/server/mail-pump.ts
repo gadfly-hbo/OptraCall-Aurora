@@ -83,5 +83,5 @@ export function mailPump(mail:MailTransport,wake:()=>void,now=Date.now){
   stopDue=now()+60000;
   return true;
  }
- return {listen,due,remote};
+ return {listen,due,signal,remote,watching:()=>!!watcher&&!watcher.signal.aborted};
 }

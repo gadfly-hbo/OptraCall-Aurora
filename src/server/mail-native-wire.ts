@@ -10,8 +10,8 @@ export function card(key:string,email:string):Card{
  fingerprint(key);
  return {key,email:address(email)};
 }
-export const kinds=['hello','availability','order','stop','settled','claimed','start','progress','question','blocked','stopped','delivery','unknown'] as const;
-export type Event={route?:{source:string;target:string};id:string;kind:typeof kinds[number];seq:number;hash:string;data:string};
+export const kinds=['received','hello','availability','order','stop','settled','claimed','start','progress','question','blocked','stopped','delivery','unknown'] as const;
+export type Event={open?:import('./open-task.ts').OpenEvent;route?:{source:string;target:string};id:string;kind:typeof kinds[number];seq:number;hash:string;data:string};
 const domain='aurora.native-mail/1';
 const proof=(a:Card,b:Card,e:Event)=>Buffer.from(JSON.stringify([e.route?'aurora.native-mail/2':domain,a.key,a.email,b.key,b.email,e]));
 export function seal(key:DeviceKey,a:Card,b:Card,e:Event){
@@ -24,7 +24,7 @@ export function unseal(raw:string,a:Card,b:Card):Event{
  ensure(a.key!==b.key&&a.email!==b.email&&JSON.stringify({event:e,signature})===raw&&typeof signature==='string'&&
   /^[\w-]{86}$/.test(signature)&&verify(null,proof(a,b,e),publicPart(a.key),Buffer.from(signature,'base64url')));
  if(e.route!==undefined)ensure(e.route&&uuid(e.route.source)&&(uuid(e.route.target)||e.kind==='hello'&&e.route.target===''));
- ensure(uuid(e.id)&&kinds.includes(e.kind)&&Number.isSafeInteger(e.seq)&&e.seq>=0&&e.seq<64&&
+ ensure(!('open' in e)&&e.kind!=='received'&&uuid(e.id)&&kinds.includes(e.kind)&&Number.isSafeInteger(e.seq)&&e.seq>=0&&e.seq<64&&
   /^[a-f0-9]{64}$/.test(e.hash)&&typeof e.data==='string');
  return e;
 }
