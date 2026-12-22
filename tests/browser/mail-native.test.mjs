@@ -25,7 +25,8 @@ test('MM02–06/11 AM01/02/10 explicit mail trust, required file, keyboard, resp
    if(m.subject.endsWith(' order'))sends++;
    if(!m.subject.endsWith(' hello'))return;
    const {card,key,paused,nonce}=peers.get(m.to);
-   const data=JSON.stringify({at:Date.now(),role:'receiver',paused});
+   const at=Date.now();
+   const data=JSON.stringify({at,role:'receiver',paused,...(card.email==='qinghe@example.org'?{protocol:'OT1',delegate:randomUUID(),validUntil:at+7*86400000}:{})});
    const e={id:randomUUID(),kind:'availability',hash:digest(data),seq:0,data,
     route:{source:nonce,target:JSON.parse(m.files[0].bytes).event.route.source}};
    events.push({subject:subject(e),bytes:Buffer.from(seal(key,card,self,e)),from:m.to});
@@ -73,6 +74,12 @@ test('MM02–06/11 AM01/02/10 explicit mail trust, required file, keyboard, resp
   await p.getByLabel('交接方式',{exact:true}).selectOption('native');
   assert(await button('发送并执行').isDisabled());
   assert(await button('青禾数据 · Qoder').isDisabled());
+  await button('青禾数据 · 交给对方').click();
+  assert(await button('发送并执行').isDisabled());
+  await button('本机 Agent').click();
+  assert(await button('交给本机执行').isDisabled());
+  assert.equal(await p.getByLabel('搜索接单对象').count(),0);
+  await button('邮件自主接单').click();
   await button('Mac mini · Codex').click();
   assert(await button('发送并执行').isDisabled());
   await p.getByLabel('添加文件').setInputFiles({name:'销售.csv',mimeType:'text/csv',buffer:Buffer.from('x,y\n1,2\n')});
@@ -84,6 +91,10 @@ test('MM02–06/11 AM01/02/10 explicit mail trust, required file, keyboard, resp
    const style=getComputedStyle(e);
    return e.getAttribute('aria-pressed')==='true'&&style.color!==style.backgroundColor;
   }));
+  assert.equal(await button('移除').count(),0);
+  assert(await button('发送并执行').isDisabled());
+  await p.getByLabel('添加文件').setInputFiles({name:'销售.csv',mimeType:'text/csv',buffer:Buffer.from('x,y\n1,2\n')});
+  await button('移除').waitFor();
   assert(await button('发送并执行').isEnabled());
   await p.getByLabel('允许回传').selectOption('result.csv');
   assert(await p.locator('dialog[open]').evaluate(e=>e.scrollWidth<=e.clientWidth+1));

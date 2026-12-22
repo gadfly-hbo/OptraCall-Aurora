@@ -1,0 +1,11 @@
+{
+  "a": {
+    "email": "sender@example.org",
+    "key": "MCowBQYDK2VwAyEA1rK1o1j2ZGOEpX-mzbWP69zTfQcaP1X7wJ8BGwfqkkQ"
+  },
+  "b": {
+    "email": "receiver@example.org",
+    "key": "MCowBQYDK2VwAyEA1q-pVhdesusoAtHOvwMx22KL34yWIlcVcw-pTgsAlDQ"
+  },
+  "raw": "{\"body\":{\"capabilityRevision\":\"ef4a85e2-a691-48ac-a1c8-2b5bfe871c87\",\"createdAt\":1798848000000,\"epoch\":\"b280a452-7069-49fc-851f-668333979ceb\",\"eventId\":\"13eed4d4-e270-4b72-831d-f191e1455403\",\"from\":{\"email\":\"sender@example.org\",\"fingerprint\":\"6d9b5cb99dd5924b3bfb35e23ca266729db07e51fa8966edd7018ad900765054\"},\"orderHash\":\"d48f78ed36832fe875bbcf405b358f571065191b9d1563cf67938fb921c4dbda\",\"orderId\":\"32b42f6e-977a-492b-a99c-87a0c9dc3502\",\"payload\":{\"attachments\":[],\"brief\":\"核对东区 12 件和西区 8 件\",\"briefVersion\":1,\"priority\":\"normal\",\"return\":{\"mode\":\"text\"},\"runMinutes\":120,\"startBefore\":1798934400000,\"taskRef\":\"24c0fda3-3e8e-4993-951c-a89e9ae6af4b\",\"title\":\"订单\"},\"protocol\":\"aurora.open-task/1\",\"relation\":\"81e76bf9-5955-405c-863f-265bbebbbcbb\",\"round\":1,\"seq\":1,\"to\":{\"email\":\"receiver@example.org\",\"fingerprint\":\"c71ee4057c272701e9c179349d9f9d3aefbb7aa07a2c7b31dec1e69c2142b4c2\"},\"type\":\"order\"},\"signature\":\"KtezYRoAZ0zlWVPFZN1koTxA7rvOrNEve-T9csUur5OWQohiat7Eph_bPXnJuoMatlmGy7wD6RvlDMsHdYB6BA\"}"
+}

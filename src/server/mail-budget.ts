@@ -8,8 +8,8 @@ const defaults={minute:6,hour:120,day:40};
 type State={calls:number[];sends:number[];caps:typeof defaults;until:number;level:number;probe:number;limited:number};
 export type Delay={notice:string;until:number;provider:boolean;suspended?:boolean};
 
-// One conservative envelope per OS login across workspaces and restarts.
-// Charge CLI launches, not estimated HTTP requests.
+// One conservative envelope per OS login, including workspace switches and
+// handover to the standalone receiver. Charge CLI launches, not estimated HTTP.
 export function mailBudget(dir=join(homedir(),'Library/Application Support/Aurora-Mail-Owners'),now=Date.now){
  const path=join(dir,'requests.sqlite');
  function transaction<T>(change:(s:State,at:number)=>T,write=true){
@@ -63,9 +63,11 @@ export function mailBudget(dir=join(homedir(),'Library/Application Support/Auror
    },false);
   }catch{return {until:now()+minute,provider:false,notice:'暂时无法核对邮件额度，已暂停请求。请检查本机存储。'};}
  }
- function take(kind:'manual'|'identity'|'query'|'send'){
+ function take(kind:'manual'|'identity'|'query'|'send'|'login'){
   return transaction((s,at)=>{
-   if(wait(s,at,kind==='send',kind==='manual')>at||s.until&&kind!=='identity'&&kind!=='manual')return false;
+   // A failed identity probe can mean the user has never logged in.
+   // After its lease expires, one interactive login may recover that account.
+   if(wait(s,at,kind==='send',kind==='manual')>at||s.until&&kind!=='identity'&&kind!=='manual'&&!(kind==='login'&&s.probe))return false;
    if(s.until)s.probe=at+minute;
    s.calls.push(at);
    if(kind==='send')s.sends.push(at);

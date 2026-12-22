@@ -1,3 +1,4 @@
+import {mailboxOwner} from './mailbox-owner.ts';
 import {mailBudget,type Delay} from './mail-budget.ts';
 import {launcherSetting} from './launcher-setting.ts';
 import {execFile,spawn} from 'node:child_process';
@@ -13,6 +14,7 @@ export function productMailWorkspace(dataDir:string,env:NodeJS.ProcessEnv){
 }
 
 export interface MailMessage {
+ copied?:boolean;
  id:string; from:string; to:string[]; subject:string; body:string; bodyFormat?:string; time:number|null;
  attachments:{id:string; name:string; size:number}[];
  messageId:string|null; references:string[]; replyTo:string|null;
@@ -87,11 +89,21 @@ const version = '1.0.19';
 
 // Run the exact platform executable shipped with the official CLI. A timeout
 // must stop the mail process itself, not leave the npm launcher’s child alive.
-export function createMailTransport(workspace='default'):MailTransport {
- const home = homedir();
- const binary = join(home,'Library/Application Support/OptraCall-Aurora-Tools','agent-mail-'+version,
+const mailBinary=()=>join(homedir(),'Library/Application Support/OptraCall-Aurora-Tools','agent-mail-'+version,
   'node_modules/@tencent-qqmail','agently-cli-'+process.platform+'-'+process.arch,'bin/agently-cli');
 
+export async function mailLogin(workspace:string){
+ ensure(workspace==='default'||workspace==='codex');
+ const slot=mailboxOwner('接单助手');
+ slot.acquire('workspace:'+workspace);
+ try{await transportFor(workspace).login();}
+ finally{slot.release();}
+}
+export function createMailTransport(workspace='default'):MailTransport {
+ return transportFor(workspace);
+}
+function transportFor(workspace:string):MailTransport&{login:()=>Promise<void>}{
+ const home=homedir(),binary=mailBinary();
  const budget=mailBudget();
  let stopWatch:(()=>void)|undefined;
  // Commands can return one pretty-printed envelope. Watch output can mix
@@ -144,8 +156,8 @@ export function createMailTransport(workspace='default'):MailTransport {
  }
  async function isolated<T>(action:(cwd:string)=>Promise<T>,manual=false):Promise<T> {
   try {
-   ensure(!budget.status(false,false,manual),'throttled');
    ensure(workspace==='default'||workspace==='codex','unconfigured');
+   ensure(!budget.status(false,false,manual),'throttled');
    const cwd = await mkdtemp(join(tmpdir(),'aurora-mail-'));
    try {
     const info = await lstat(binary).catch(() => null);
@@ -163,12 +175,12 @@ export function createMailTransport(workspace='default'):MailTransport {
  }
  async function run(cwd:string,args:string[],launch?:()=>void,manual=false) {
   const local=args[0]==='--version';
-  if(!local)ensure(budget.take(args[0]==='+me'?manual?'manual':'identity':launch?'send':'query'),'throttled');
+  if(!local)ensure(budget.take(args[0]==='+me'?manual?'manual':'identity':args[0]==='auth'?'login':launch?'send':'query'),'throttled');
   launch?.();
   let stdout,stderr;
   try {
    ({stdout,stderr}=await exec(binary,args,{cwd,env:{HOME:home,AGENTLY_WORKSPACE:workspace,AGENTLY_CLI_NO_UPDATE_NOTIFIER:'1',AGENTLY_DISABLE_TELEMETRY:'1',PATH:'/usr/bin:/bin',LANG:'en_US.UTF-8'},
-    timeout:30_000, killSignal:'SIGKILL', maxBuffer:8*1024*1024}));
+    timeout:args[0]==='auth'?180_000:30_000, killSignal:'SIGKILL', maxBuffer:8*1024*1024}));
   } catch(error) {
    const e=error as {stdout?:string;stderr?:string};
    if(!local&&(throttled(e.stdout)||throttled(e.stderr)))throw new MailTransportError('throttled');
@@ -214,7 +226,7 @@ export function createMailTransport(workspace='default'):MailTransport {
   const from = address(row(x.from).email);
   const to = x.to.map(t=>address(row(t).email));
   manifest = {id,attachments:structuredClone(attachments)};
-  return {id,from,to,subject:x.subject,body:x.body,
+  return {id,from,to,...([x.cc,x.bcc].some(v=>v!=null&&(!Array.isArray(v)||v.length))?{copied:true}:{}),subject:x.subject,body:x.body,
    ...(typeof x.body_format === 'string' ? {bodyFormat:x.body_format} : {}),
    time:Number.isFinite(time) ? time : null,attachments,
    messageId:typeof x.rfc_message_id === 'string' && x.rfc_message_id ? x.rfc_message_id : null,
@@ -227,6 +239,7 @@ export function createMailTransport(workspace='default'):MailTransport {
  const pending=new Map<string,Pages>();
  let sender:string | undefined;
  return {
+  login:()=>isolated(async cwd=>{await run(cwd,['auth','login']);budget.identity(undefined);}),
   delay:budget.schedule,
   async watch(signal,wake){
    await isolated(async cwd=>{

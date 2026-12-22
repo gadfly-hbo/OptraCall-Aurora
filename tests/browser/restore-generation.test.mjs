@@ -113,9 +113,15 @@ test('B08 two tabs retain the original text and require a fresh decision after r
  await p.waitForTimeout(800);
  assert.equal(drafts.length,1);assert.equal((await brief()).draft,null);
  await button(p,'已核对，以当前基准继续我的稿件').click();
- await button(p,'保存新版本').click();
- await p.waitForFunction(async url=>(await (await fetch(url)).json()).current.version===2,o+'/api/tasks/'+task.id+'/brief');
- assert.equal((await brief()).current.body,'南京未交文字');
+ // Subscribe before the click. An async waitForFunction predicate returns
+ // a truthy Promise even when its first GET still reports the previous version.
+ await Promise.all([
+  p.waitForResponse(r=>r.url()===o+'/api/tasks/'+task.id+'/brief/save'&&r.request().method()==='POST'&&r.ok()),
+  button(p,'保存新版本').click(),
+ ]);
+ const saved=(await brief()).current;
+ assert.equal(saved.version,2);
+ assert.equal(saved.body,'南京未交文字');
  assert.equal(drafts.length,2);assert.notEqual(drafts[0],drafts[1]);
  // A new, unresolved write in this generation can still be checked after reload.
  await k.goto(o+'/knowledge');await button(k,'接收知识').click();

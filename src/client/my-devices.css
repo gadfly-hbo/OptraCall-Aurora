@@ -46,3 +46,7 @@
 .mm-settings .am-addressbook>div+div{border-top:1px solid var(--line)}
 .mm-footer small{flex:1 1 230px;min-width:0;overflow-wrap:anywhere;line-height:1.5}
 @media(max-width:650px){.mm-list{max-height:none;overflow:visible}.mm-list .am-row{display:block}.mm-list .dv-actions{margin-top:6px;gap:6px}.mm-footer small{flex-basis:100%}.mm-footer{flex-wrap:wrap}}
+
+.op-tabs{display:flex;gap:3px;background:var(--surface-subtle,#80808018);padding:3px;border-radius:9px}
+.op-tabs button{flex:1;min-width:0;padding:7px 2px;color:inherit;border:0;background:transparent;border-radius:6px;font-size:13px;cursor:pointer}
+.op-tabs button[aria-pressed=true]{color:var(--accent,#2563eb);background:var(--surface,#fff);font-weight:600;box-shadow:0 1px 3px #0001}
