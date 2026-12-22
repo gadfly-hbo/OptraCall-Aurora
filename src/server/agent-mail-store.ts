@@ -5,7 +5,7 @@ import {contact,requireMail,same} from './agent-mail-message.ts';
 import {uuid} from './market-protocol.ts';
 import {runTransaction} from './reliable-operations.ts';
 
-export type Entry=MailEntry&{rfc?:string;sourceId?:string;fingerprint?:string;registered?:string;replyFor?:string;requestId?:string;gap?:string;recorded?:boolean;disposition?:string};
+export type Entry=MailEntry&{deferredDownload?:boolean;rfc?:string;sourceId?:string;fingerprint?:string;registered?:string;replyFor?:string;requestId?:string;gap?:string;recorded?:boolean;disposition?:string};
 export type Thread=Omit<MailThread,'entries'>&{task:string;sender:string;version:number;generation:string;entries:Entry[];failure?:string};
 export function mailRecords(db:DatabaseSync,w:string,actor:string){
  function all<T>(kind:string,task?:string){

@@ -101,10 +101,10 @@ function Timeout({workspaceId,entry}:{workspaceId:string;entry:Entry}){
 export function MiniQueue({workspaceId,device:d,busy,refresh,connected}:{workspaceId:string;device:QueueView&{paused:boolean};busy:boolean;refresh:()=>void;connected:boolean}){
  const waiting=d.queue??[],ready=waiting.filter(x=>!x.pending);
  return <div className="am-queue">
-  <div className="am-row"><strong>托管队列 · {d.paused?'已暂停接新':!connected?'连接待核':'每 60 秒检查'}</strong>
+  <div className="am-row"><strong>托管队列 · {d.paused?'已暂停接新':!connected?'连接待核':'本机每 60 秒检查'}</strong>
    <span className="badge subtle">{ready.length} 项待领取</span>
    <button className="text-link" disabled={busy} onClick={refresh}>刷新队列</button></div>
-  <p>{d.checkedAt?'最近核验 '+time(d.checkedAt):'暂无队列核验记录'} · 优先级相同按外发时间排队，不打断在途任务。</p>
+  <p>邮箱优先接收推送，空闲时每 15 分钟补查。{d.checkedAt?'最近核验 '+time(d.checkedAt):'暂无队列核验记录'} · 优先级相同按外发时间排队，不打断在途任务。</p>
   {d.current?<div className={d.current.pending?'callout warning':'am-running'}><Job entry={d.current} label={d.current.pending?'原单待核，暂缓接新':'正在领取或执行'}/></div>:<p>当前没有执行中的任务</p>}
   <div className="am-addressbook">{ready.concat(waiting.filter(x=>x.pending)).map((entry,i)=><div className="am-queued" key={entry.id}><Job entry={entry} label={entry.pending?'待核':'排队 '+(i+1)}/></div>)}</div>
   {!waiting.length&&<p>{connected&&!d.paused?'暂无待领任务':'恢复检查后核对待领顺序'}</p>}

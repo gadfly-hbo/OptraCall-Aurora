@@ -251,3 +251,66 @@ test('M05 wait for the last market check before submitting any bytes',async t=>{
  assert(finished);
  assert.equal(calls().filter(x=>x.args.includes('+send')).length,0);
 });
+
+test('RC02 Tencent throttling pauses polling across commands, without submitting or relogging',async t=>{
+ const {mail,calls}=mailbox(t,"emit({ok:false,error:{code:429}});process.exitCode=7;");
+ for(const check of [()=>mail.me(),()=>mail.list('inbox',0)])await assert.rejects(check,{code:'throttled'});
+ assert.equal(calls().length,1);
+});
+
+test('Q4 switching clients cannot bypass a provider cooldown, even when CLI exits zero',async t=>{
+ const {mail,calls}=mailbox(t,"emit({ok:false,error:{code:429,retry_after:3600}});");
+ await assert.rejects(mail.me(),{code:'throttled'});
+ await assert.rejects(createMailTransport().me(),{code:'throttled'});
+ assert.equal(calls().length,1);
+});
+
+test('Q3 preflight exhaustion is unsent but a launched send with 429 remains ambiguous',async t=>{
+ const {mail,calls}=mailbox(t,"if(args[0]==='+me'){"+identity+"}else{emit({ok:false,error:{code:429}});process.exitCode=1;}");
+ const packet={to:'a@example.org',subject:'task',body:'hello',files:[]};
+ await assert.rejects(mail.send(packet),{code:'unknown',notSubmitted:false});
+ await assert.rejects(createMailTransport().send(packet),{code:'throttled',notSubmitted:true});
+ assert.equal(calls().filter(x=>x.args.includes('+send')).length,1);
+});
+
+test('Q2 interrupted pagination continues without declaring a partial inbox complete',async t=>{
+ let at=Date.now();
+ t.mock.method(Date,'now',()=>at);
+ const {mail,calls}=mailbox(t,`
+  const i=Number(arg('--cursor'))||0;
+  ok({data:[{message_id:'msg_'+i,subject:String(i)}],pagination:{has_more:i<7,next_cursor:String(i+1)}});
+ `);
+ await assert.rejects(mail.list('inbox',0),{code:'throttled'});
+ at+=61000;
+ assert.equal((await mail.list('inbox',0)).length,8);
+ assert.equal(calls().length,8);
+});
+
+test('Q4 streaming provider rejection stops both watch and other clients',async t=>{
+ const {mail,calls}=mailbox(t,`
+  if(args[1]==='+watch'){
+   process.stderr.write('{"error":{"code":');
+   setTimeout(()=>console.error('429,"retry_after":150}}'),15);
+  }else ${identity};
+ `);
+ await mail.watch!(AbortSignal.timeout(5000),()=>{});
+ await assert.rejects(createMailTransport().me(),{code:'throttled'});
+ assert.equal(calls().length,1);
+});
+
+test('Q3 no automatic identity retry after zero, explicit recheck can confirm a raised limit',async t=>{
+ let at=Date.now();
+ t.mock.method(Date,'now',()=>at);
+ const {mail,calls}=mailbox(t,`
+  const attempts=fs.readFileSync(process.env.HOME+'/invocations','utf8').trim().split('\\n').length;
+  ok({scopes:['mail:read','mail:send'],aliases:[{email:'owner@example.org',is_primary:true}],rate_limits:{requests_per_minute:attempts===1?0:10}});
+ `);
+ await mail.me();
+ assert(mail.delay?.()?.suspended);
+ await assert.rejects(mail.me(true),{code:'throttled'});
+ at+=61000;
+ await assert.rejects(createMailTransport().me(),{code:'throttled'});
+ assert.equal(await createMailTransport().me(true),'owner@example.org');
+ assert.equal(mail.delay?.(),undefined);
+ assert.equal(calls().length,2);
+});
