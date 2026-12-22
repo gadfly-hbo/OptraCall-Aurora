@@ -97,7 +97,7 @@ function PrepareDialog({direct,autonomous,market,mail,c,b,kind,predecessor,onClo
  const updatingMarket=kind==='update'&&!!predecessor&&market.linked(predecessor.id);
  const priorMail=kind==='update'&&predecessor?mail.view?.threads.find(t=>t.mode==='direct'&&t.handoffId===predecessor.id)?.contact:undefined;
  const {draft,change,clear,bad,restored}=useCollaborationDraft(v.actor.id,`prepare-${kind}-${predecessor?.id??'first'}`,{...initial,executionDraft:'',mailKey:priorMail?.key??'',mailRevision:priorMail?.rev??0,inviteLine:'',localChannel:(priorMail?'direct':updatingMarket?(predecessor?.recipient==='开放领取'?'open':'directed'):kind==='update'?'manual':'direct') as 'manual'|'copy'|'directed'|'open'|'direct'|'invite'}),[preview,setPreview]=useState<Awaited<ReturnType<typeof api.preview>>|null>(null),[checking,setChecking]=useState(false),[error,setError]=useState<string|null>(null),[file,setFile]=useState<File|null>(null),[materials,setMaterials]=useState<Record<string,StoredContent>>({}),[previous,setPrevious]=useState<Handoff|null>(null),[previousFailed,setPreviousFailed]=useState(false),[readFailure,setReadFailure]=useState(false),[readEpoch,setReadEpoch]=useState(0),[useSaved,setUseSaved]=useState(!b.dirty);
- const fileControl=useRef<HTMLInputElement>(null);
+ const fileControl=useRef<HTMLInputElement>(null),mailTrigger=useRef<HTMLButtonElement>(null);
  const {localChannel,mailKey,mailRevision,inviteLine,executionDraft,...form}=draft;
  const [omit,omitOnce]=useState(false);
  const d:PrepareHandoffInput=omit?{...form,omitBackground:true}:form;
@@ -197,7 +197,7 @@ function PrepareDialog({direct,autonomous,market,mail,c,b,kind,predecessor,onClo
   <option value="manual">手工交接</option><option value="copy">复制任务说明书 / 本地导出</option><option value="direct">邮件直发</option><option value="invite">仅邀请</option>
   <option disabled={!market.route} value="directed">任务市场 · 定向安排</option><option disabled={!market.route} value="open">任务市场 · 开放领取</option>
  </select>;
- return <><Dialog className={'collaboration-dialog'+(byMail?' agent-mail-dialog':'')} wide title={kind==='initial'?'确认外发任务':kind==='update'?'交接新版要求':'核对并准备改派'} description={byMail?'对方可直接回复邮件，无需 GitHub 或安装 Aurora。':'一张确认卡核对准确工作要求与本次选材。准备材料不代表已经发送。'} onClose={onClose} busy={c.busy||mail.busy}>
+ return <><Dialog className={'collaboration-dialog'+(byMail?' agent-mail-dialog':'')} wide title={kind==='initial'?'确认外发任务':kind==='update'?'交接新版要求':'核对并准备改派'} description={byMail?inviting?'仅邀请 · 不带任务材料':'邮件直发 · 对方有普通邮箱即可回复，自行决定是否承接。':'一张确认卡核对准确工作要求与本次选材。准备材料不代表已经发送。'} onClose={onClose} busy={c.busy||mail.busy}>
  <form onSubmit={e=>{e.preventDefault();if(cannotSubmit)return;
   if(byMail){void reviewMail();return;}
   if(remote){
@@ -209,32 +209,31 @@ function PrepareDialog({direct,autonomous,market,mail,c,b,kind,predecessor,onClo
   {remote&&market.error&&<p className="callout warning" role="alert">{market.error}</p>}
  <fieldset disabled={c.busy||market.busy||mail.busy}>
  {byMail?<div className="am-compose">
-  <div className="am-address">
-   <label className="field"><span>协作对象</span>
-    <select aria-label="协作对象" value={contact?.key??''} required={inviting} disabled={kind==='update'} onChange={e=>selectContact(contacts.find(x=>x.key===e.target.value))}>
-     <option value="">{inviting?'请选择收件人':'直接填写邮箱 · 仅限本次'}</option>{contacts.map(x=><option key={x.key} value={x.key}>{x.name} · {x.email}</option>)}
-    </select>
-   </label>
-   {kind!=='update'&&<button type="button" className="btn secondary" onClick={()=>{mail.clearError();setAdding(true);}}><Icon name="plus" size={13}/>添加对象</button>}
+  <div className="am-row">
+   <strong>收件人</strong>
+   <div className="collaboration-actions">
+    <label className="mf-choose text-link">选择联系人
+     <select aria-label="协作对象" value={contact?.key??''} required={inviting} disabled={kind==='update'} onChange={e=>selectContact(contacts.find(x=>x.key===e.target.value))}>
+      <option value="">{inviting?'请选择收件人':'直接填写邮箱 · 仅限本次'}</option>{contacts.map(x=><option key={x.key} value={x.key}>{x.name} · {x.email}</option>)}
+     </select>
+    </label>
+    {kind!=='update'&&<button type="button" className="text-link" onClick={()=>{mail.clearError();setAdding(true);}}>添加对象</button>}
+   </div>
   </div>
-  {once&&<label className="field"><span>收件人邮箱</span>
+  {!once&&<div className="am-row">{contact?<><span>{contact.name}</span><strong>{contact.email}</strong></>:<small>请选择联系人</small>}</div>}
+  {once&&<label className="field">
    <input aria-label="收件人邮箱" inputMode="email" placeholder="一个完整邮箱地址" required autoComplete="off" autoCapitalize="none"
     readOnly={kind==='update'} value={d.recipient} onChange={e=>typeAddress(e.target.value)}
     onPaste={e=>{if(/[\p{C}\u2028\u2029]/u.test(e.clipboardData.getData('text'))){e.preventDefault();typeAddress('');invalidAddress('请勿粘贴换行或隐藏字符。');}}}/>
+   {d.recipient.length>32&&<small>{d.recipient}</small>}
    {addressError&&<small role="alert">{addressError}</small>}
   </label>}
-  <div className="am-row"><div>{!once&&contact&&<strong>{contact.email}</strong>}{!inviting&&<p className="small muted">邮件直发 · 对方可自行决定是否承接。</p>}</div>
-   <div className="am-channel">
-    <label><span>高级选项</span>{channelSelect}</label>
-   </div>
-  </div>
   {mailKey&&!contact&&<p role="alert" className="callout warning">
    {original?<>原对象资料有更新，请确认仍是 {original.name} · {original.email}。 <button type="button" className="text-link" onClick={()=>selectContact(original)}>重新核对原对象</button></>:
     kind==='update'?'无法核对原对象与原邮箱，请在外部协作中核对。新版要求不能换人。':'对象已变更、停用或暂不可读，请核对后重新选择。'}
   </p>}
-  {mail.view?.from&&<small className="muted">发件人　{mail.view.from}</small>}
+
   {!mail.view?.from&&<div className="callout warning">请先在「设置 → 外部协作」连接发件邮箱，或在高级选项选择手工交接。 <button className="text-link" type="button" onClick={()=>void mail.run({action:'check'})}>检查连接</button></div>}
-  {!inviting&&<label className="checkbox-row"><input type="checkbox" checked={sync} onChange={e=>{setSync(e.target.checked);setReview(undefined);}}/>自动同步本次任务的回信。默认只发邮件，需要时可在原任务收取回信。</label>}
   {inviting&&<><label className="field"><span>邀请短句 · 可选</span>
    <textarea rows={2} aria-label="邀请短句" disabled={!contact} value={contact?inviteLine:''} onChange={e=>{mail.clearError();change({inviteLine:e.target.value});}}/>
    <small>短句将原文发给对方，勿写敏感内容。单行纯文本，不含链接或命令。{contact?Array.from(inviteLine).length:0} / 80</small>
@@ -248,29 +247,34 @@ function PrepareDialog({direct,autonomous,market,mail,c,b,kind,predecessor,onClo
  <p>文件合计上限 700 KB，含正文及编码的完整包须小于 980 KB。只在点击发布后发送。</p></div>}
  {localChannel==='copy'&&<p className="small muted">准备后在准确材料中复制或导出 Markdown，再自行交给接收对象。</p>}
  {!byMail&&<label className="field"><span>对外范围</span><select name="handoffVisibility" disabled={remote} value={d.visibility} onChange={e=>patch({visibility:e.target.value as PrepareHandoffInput['visibility'],publicSummary:''})}><option value="restricted">受限共享 · 本次选材</option><option value="public">公开摘要 · 明确选材</option></select></label>}{d.visibility==='public'&&<label className="field"><span>可公开摘要</span><textarea name="handoffPublicSummary" required rows={3} maxLength={20000} value={d.publicSummary} onChange={e=>patch({publicSummary:e.target.value})}/></label>}
- <section className="handoff-brief-check">{b.dirty&&<label className="checkbox-row"><input type="checkbox" name="useSavedBrief" checked={useSaved} onChange={e=>setUseSaved(e.target.checked)}/>有未保存修改；本次明确按当前保存版交接，编辑稿继续保留。</label>}<div className="am-row"><h3>准确工作要求 · 说明书 v{d.expectedBriefVersion}</h3><button className="text-link small" type="button" onClick={()=>{onClose();onEditBrief();}}>返回说明书核对 / 保存</button></div><p className="small muted">{v.item.name} · {v.item.code} · {v.item.projectId?'项目内任务':v.item.caseId?'Case 直属':'独立任务'}。只取明确保存版，不自动使用编辑稿。</p>{byMail&&saved&&<p className="small muted">随信附上任务说明书-v{saved.version}.md · {new TextEncoder().encode(saved.body).length} 字节</p>}{saved&&saved.version===d.expectedBriefVersion?<>
- <p className="small muted">本人备注不随单提供。涉及交付、期限或验收要求的变更请保存新版。</p>
+ <section className="handoff-brief-check">{b.dirty&&<label className="checkbox-row"><input type="checkbox" name="useSavedBrief" checked={useSaved} onChange={e=>setUseSaved(e.target.checked)}/>有未保存修改；本次明确按当前保存版交接，编辑稿继续保留。</label>}<div className="am-row"><h3>准确工作要求 · 说明书 v{d.expectedBriefVersion}</h3><button className="text-link small" type="button" onClick={()=>{onClose();onEditBrief();}}>返回说明书核对 / 保存</button></div>{!byMail&&<p className="small muted">{v.item.name} · {v.item.code} · {v.item.projectId?'项目内任务':v.item.caseId?'Case 直属':'独立任务'}。只取明确保存版，不自动使用编辑稿。</p>}{saved&&saved.version===d.expectedBriefVersion?<>
+ {!byMail&&<p className="small muted">本人备注不随单提供。涉及交付、期限或验收要求的变更请保存新版。</p>}
  {!!outgoing.removed.length&&<label className="checkbox-row"><input type="checkbox" checked={!!d.omitBackground} onChange={e=>{omitOnce(e.target.checked);patch({});}}/>仅本次移除 {outgoing.removed.length} 行内部背景，已核实不改变要求</label>}
- <details open={!canNotify}><summary>阅读完整正文</summary><BriefDocument version={saved} prefix="handoff-confirm"/></details></>:<Message code="REVISION_CONFLICT"/>}</section>
- <Message code={previousFailed?'HANDOFF_CONFLICT':null}/>{previous&&<details className="handoff-comparison"><summary>与原交接 {previous.sequence} 的准确要求差异</summary><h4>原准确正文</h4><pre>{previous.snapshot.brief.body}</pre><h4>本次保存正文</h4><pre>{saved?.body??'暂不可读'}</pre><p>原选材 {previous.snapshot.references.length} 项 / 文件 {previous.snapshot.contents.length} 个；本次选择 {d.referenceKeys.length} 项 / 文件 {d.contentIds.length} 个。下方可逐项核对，不自动换版。</p></details>}<h3>{byMail?'随信发送的材料':'本次选材'}</h3><p className="small muted">{byMail?'只发送勾选的准确材料。说明书中可单独写一行“必需文件：文件名”或“必需材料：名称”。普通链接不能代替原件。':'选材可留空。只提供明确勾选的准确资料。普通链接保留说明，不获取正文或授予云访问。'}</p>{saved?.materials?.map(m=><label className="checkbox-row handoff-choice" key={m.key}><input type="checkbox" name="handoffMaterial" disabled={byMail&&!m.bodySha256} value={m.key} checked={d.referenceKeys.includes(m.key)} onChange={e=>patch({referenceKeys:e.target.checked?[...d.referenceKeys,m.key]:d.referenceKeys.filter(k=>k!==m.key)})}/><span>{m.title}{byMail&&requiredMailItems(saved.body).some(x=>!x.file&&x.name===m.title.normalize('NFC'))&&' · 必需'} · {m.versionLabel}{m.reference.kind==='knowledge'&&<> · <span className="handoff-knowledge-code" title={m.reference.id}>{knowledgeCode(m.reference.id)}</span> · {b.view?.knowledgeCategories?.[m.key]??'分类待核'}</>} · {materialRangeLabel(m)}{byMail&&!m.bodySha256&&' · 无准确正文，不可随信发送'}</span></label>)}{saved?.references.map(r=><label className="checkbox-row handoff-choice" key={handoffReferenceKey(r)}><input type="checkbox" name="handoffReference" disabled={byMail} value={handoffReferenceKey(r)} checked={d.referenceKeys.includes(handoffReferenceKey(r))} onChange={e=>patch({referenceKeys:e.target.checked?[...d.referenceKeys,handoffReferenceKey(r)]:d.referenceKeys.filter(k=>k!==handoffReferenceKey(r))})}/><span>{referenceLabel(r)} {r.kind==='input'?'输入说明':`v${r.version}`}{byMail&&' · 仅引用，不作为邮件附件'}</span></label>)}
- <h3>准确文件</h3>{candidates.map(f=><label className="checkbox-row handoff-choice" key={f.id}><input type="checkbox" name="handoffContent" checked={d.contentIds.includes(f.id)} onChange={e=>patch({contentIds:e.target.checked?[...new Set([...d.contentIds,f.id])]:d.contentIds.filter(id=>id!==f.id)})}/><span>{f.name}{byMail&&saved&&requiredMailItems(saved.body).some(x=>x.name===f.name.normalize('NFC'))&&' · 必需'} · {f.sizeBytes} bytes · 原始字节</span></label>)}{readFailure&&<p className="callout warning">所选文件元数据暂不可读，原选择保留。<button className="text-link" type="button" onClick={()=>setReadEpoch(x=>x+1)}>重试文件读取</button></p>}{d.contentIds.filter(id=>!candidates.some(f=>f.id===id)).map(id=><p key={id} className="small muted">原选择待核 · {id}<button type="button" className="text-link" onClick={()=>patch({contentIds:d.contentIds.filter(x=>x!==id)})}>明确移除此选择</button></p>)}
- <label className="field"><span>添加本次需要的文件 · 原件上限 25 MiB</span><input ref={fileControl} type="file" name="handoffFile" onChange={e=>setFile(e.target.files?.[0]??null)}/></label><button type="button" className="btn secondary small" disabled={!file||!c.canWrite} onClick={()=>{void upload();}}>保全所选原文件</button><p className="small muted">文件保全与交接分别保存。取消交接不会删除已经保全的原件。</p>{!byMail&&<label className="field"><span>交接说明 · 可选{remote?' · 仅保存到本地':''}</span><textarea name="handoffNote" rows={2} maxLength={5000} value={d.note} onChange={e=>patch({note:e.target.value})}/></label>}
+ {byMail?<div className="mf-body">{omit?outgoing.body:saved.body}</div>:<details open={!canNotify}><summary>阅读完整正文</summary><BriefDocument version={saved} prefix="handoff-confirm"/></details>}</>:<Message code="REVISION_CONFLICT"/>}</section>
+ <Message code={previousFailed?'HANDOFF_CONFLICT':null}/>{previous&&<details className="handoff-comparison"><summary>与原交接 {previous.sequence} 的准确要求差异</summary><h4>原准确正文</h4><pre>{previous.snapshot.brief.body}</pre><h4>本次保存正文</h4><pre>{saved?.body??'暂不可读'}</pre><p>原选材 {previous.snapshot.references.length} 项 / 文件 {previous.snapshot.contents.length} 个；本次选择 {d.referenceKeys.length} 项 / 文件 {d.contentIds.length} 个。下方可逐项核对，不自动换版。</p></details>}<h3>{byMail?'随信发送的材料':'本次选材'}</h3>{byMail&&saved?<div className="am-row mf-brief"><strong>任务说明书-v{saved.version}.md</strong><span>必带附件 · {new TextEncoder().encode(omit?outgoing.body:saved.body).length} 字节</span></div>:<p className="small muted">选材可留空。只提供明确勾选的准确资料。普通链接保留说明，不获取正文或授予云访问。</p>}{saved?.materials?.map(m=><label className="checkbox-row handoff-choice" key={m.key}><input type="checkbox" name="handoffMaterial" disabled={byMail&&!m.bodySha256} value={m.key} checked={d.referenceKeys.includes(m.key)} onChange={e=>patch({referenceKeys:e.target.checked?[...d.referenceKeys,m.key]:d.referenceKeys.filter(k=>k!==m.key)})}/><span>{m.title}{byMail&&requiredMailItems(saved.body).some(x=>!x.file&&x.name===m.title.normalize('NFC'))&&' · 必需'} · {m.versionLabel}{m.reference.kind==='knowledge'&&<> · <span className="handoff-knowledge-code" title={m.reference.id}>{knowledgeCode(m.reference.id)}</span> · {b.view?.knowledgeCategories?.[m.key]??'分类待核'}</>} · {materialRangeLabel(m)}{byMail&&!m.bodySha256&&' · 无准确正文，不可随信发送'}</span></label>)}{saved?.references.map(r=><label className="checkbox-row handoff-choice" key={handoffReferenceKey(r)}><input type="checkbox" name="handoffReference" disabled={byMail} value={handoffReferenceKey(r)} checked={d.referenceKeys.includes(handoffReferenceKey(r))} onChange={e=>patch({referenceKeys:e.target.checked?[...d.referenceKeys,handoffReferenceKey(r)]:d.referenceKeys.filter(k=>k!==handoffReferenceKey(r))})}/><span>{referenceLabel(r)} {r.kind==='input'?'输入说明':`v${r.version}`}{byMail&&' · 仅引用，不作为邮件附件'}</span></label>)}
+ {!byMail&&<h3>准确文件</h3>}{candidates.map(f=><label className="checkbox-row handoff-choice" key={f.id}><input type="checkbox" name="handoffContent" checked={d.contentIds.includes(f.id)} onChange={e=>patch({contentIds:e.target.checked?[...new Set([...d.contentIds,f.id])]:d.contentIds.filter(id=>id!==f.id)})}/><span>{f.name}{byMail&&saved&&requiredMailItems(saved.body).some(x=>x.name===f.name.normalize('NFC'))&&' · 必需'} · {f.sizeBytes} bytes · 原始字节</span></label>)}{readFailure&&<p className="callout warning">所选文件元数据暂不可读，原选择保留。<button className="text-link" type="button" onClick={()=>setReadEpoch(x=>x+1)}>重试文件读取</button></p>}{d.contentIds.filter(id=>!candidates.some(f=>f.id===id)).map(id=><p key={id} className="small muted">原选择待核 · {id}<button type="button" className="text-link" onClick={()=>patch({contentIds:d.contentIds.filter(x=>x!==id)})}>明确移除此选择</button></p>)}
+ <div className={byMail?'mf-files':undefined}><label className="field"><span>{byMail?'添加其他原件 · 勾选后随信发送':'添加本次需要的文件 · 原件上限 25 MiB'}</span><input ref={fileControl} type="file" name="handoffFile" onChange={e=>setFile(e.target.files?.[0]??null)}/></label><button type="button" className="btn secondary small" disabled={!file||!c.canWrite} onClick={()=>{void upload();}}>保全所选原文件</button></div>{(!byMail||file)&&<p className="small muted">文件保全与交接分别保存。取消交接不会删除已经保全的原件。</p>}
+  {!inviting&&<label className="checkbox-row"><input type="checkbox" checked={sync} onChange={e=>{setSync(e.target.checked);setReview(undefined);}}/>自动同步本次任务的回信。默认只发邮件，需要时可在原任务收取回信。</label>}
+{!byMail&&<label className="field"><span>交接说明 · 可选{remote?' · 仅保存到本地':''}</span><textarea name="handoffNote" rows={2} maxLength={5000} value={d.note} onChange={e=>patch({note:e.target.value})}/></label>}
  {canNotify&&notice.panel}
- {preview&&<section className="callout"><strong>接收方可见内容 · {d.recipient}</strong>
+ {preview&&!byMail&&<section className="callout"><strong>接收方可见内容 · {d.recipient}</strong>
  <p>{v.item.name} · 说明书 v{preview.snapshot.brief.version}</p>
  <pre className="body-copy">{preview.snapshot.brief.body}</pre>
  {preview.snapshot.references.map(r=><p key={r.key}>{r.reference.kind==='input'?r.reference.title:r.reference.metadata.label+' v'+r.reference.version}</p>)}
  {preview.snapshot.materials?.map(m=><details key={m.sourceFingerprint}><summary>{m.title} · {m.versionLabel}</summary><pre className="body-copy">{m.body??'仅元数据'}</pre></details>)}
  {preview.snapshot.contents.map(f=><p key={f.id}>{f.name} · {f.sizeBytes} 字节 <a className="text-link" href={'/api/contents/'+f.id+'/bytes'} download>下载本次原件核对</a></p>)}</section>}
  {preview?.warnings.map((x,i)=><p className="callout warning" key={i}>{x}</p>)}{preview&&preview.warnings.length>0&&<label className="checkbox-row"><input type="checkbox" name="requirementsConfirmed" required checked={d.requirementsConfirmed} onChange={e=>change({requirementsConfirmed:e.target.checked})}/>负责人已核对准确要求和上述来源提示，可理解交付与验收；仍明确准备本次交接。</label>}
- {preview&&<p className="small muted" role="status">准确正文、{preview.snapshot.references.length+(preview.snapshot.materials?.length??0)} 项资料与 {preview.snapshot.contents.length} 个文件已核对。{remote?'按当前保存版发布，授权仅限本次。':byMail?'提交后无法保证撤回。':'生成材料后再如实登记发送。'}</p>}</>}</fieldset>
+ {preview&&<p className="small muted" role="status">准确正文、{preview.snapshot.references.length+(preview.snapshot.materials?.length??0)} 项资料与 {preview.snapshot.contents.length} 个文件已核对。{remote?'按当前保存版发布，授权仅限本次。':byMail?'提交后无法保证撤回。':'生成材料后再如实登记发送。'}</p>}</>}
+ {byMail&&<div className="am-row mf-advanced"><div className="am-channel"><label><span>高级选项</span>{channelSelect}</label></div></div>}
+ </fieldset>
  {byMail&&mail.error&&!review&&!adding&&<p role="alert" className="callout warning">{mail.error}</p>}</div><footer className="dialog-footer">
+ {byMail&&mail.view?.from&&<small className="muted">发件人　{mail.view.from}</small>}
  {byMail&&file?<small role="status">请先保全文件，或清除文件选择。</small>:error==='OUTBOUND_BLOCKED'?<small role="status">所选资料禁止外发，请取消受限选项。</small>:!inviting&&!useSaved?<small role="status">请确认使用保存版，或先保存编辑稿。</small>:
   preview&&preview.warnings.length>0&&!d.requirementsConfirmed&&<small role="status">选材可留空。请先确认已核对要求与来源提示，勾选「负责人已核对」。更改选材后需重新核对。</small>}
- {c.uploading&&<button type="button" className="btn secondary" onClick={c.cancelUpload}>取消文件读取 / 后续采纳</button>}<button className="btn secondary" type="button" disabled={c.busy||mail.busy} onClick={onClose}>取消并保留草稿</button>{error&&<button className="btn secondary" type="button" disabled={!c.canWrite||checking||conflict} onClick={()=>{void check();}}>重试材料核对</button>}<button className="btn primary" disabled={cannotSubmit}>{market.busy?'正在核对市场回执…':checking?'正在核对准确材料…':byMail?'预览邮件':remote?'发送 / 发布到市场':'准备手工交接材料'}</button></footer></form>
+ {c.uploading&&<button type="button" className="btn secondary" onClick={c.cancelUpload}>取消文件读取 / 后续采纳</button>}<button className="btn secondary" type="button" disabled={c.busy||mail.busy} onClick={onClose}>取消并保留草稿</button>{error&&<button className="btn secondary" type="button" disabled={!c.canWrite||checking||conflict} onClick={()=>{void check();}}>重试材料核对</button>}<button ref={mailTrigger} className="btn primary" disabled={cannotSubmit}>{market.busy?'正在核对市场回执…':checking?'正在核对准确材料…':byMail?'预览邮件':remote?'发送 / 发布到市场':'准备手工交接材料'}</button></footer></form>
  </Dialog>
  {adding&&<ContactDialog mail={mail} select={x=>selectContact(x)} onClose={()=>{mail.clearError();setAdding(false);}}/>}
- {review&&<MailReview mail={mail} review={review} blocked={conflict||!c.canWrite||!contact||contact.email!==review.preview.to||review.preview.from!==mail.view?.from} onBack={()=>{setReview(undefined);}} onSent={()=>{if(alive.current){if(inviting)change({inviteLine:''});else clear();onClose();}}}/>}
+ {review&&<MailReview mail={mail} review={review} blocked={conflict||!c.canWrite||!contact||contact.email!==review.preview.to||review.preview.from!==mail.view?.from} onBack={()=>{setReview(undefined);requestAnimationFrame(()=>mailTrigger.current?.focus({preventScroll:true}));}} onSent={()=>{if(alive.current){if(inviting)change({inviteLine:''});else clear();onClose();}}}/>}
  </>;
 }
 function externalInstant(value:string|null){

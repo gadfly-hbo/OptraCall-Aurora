@@ -17,9 +17,12 @@ function MailDetail({detail,mail,onClose,disabled,collaboration:v}:{collaboratio
  const key='aurora.agent-mail.'+thread.key+'.'+entry.key+'.'+action;
  const [message,edit]=useState(()=>{try{return sessionStorage.getItem(key)??'';}catch{return '';}}),[trusted,verify]=useState(false);
  const [meaning,choose]=useState(''),[start,setStart]=useState(false);
+ const [bodyVerified,verifyBody]=useState(false);
+ const needsBody=!!entry.reply&&!entry.files.length&&['阶段交付','交付','补交'].includes(meaning);
  const h=v.handoffs.find(x=>x.id===thread.handoffId);
  const adopting=h?.kind==='update'&&h.predecessorId===v.currentHandoffId;
  const options=replyMeanings.filter(k=>{
+  if(entry.reply&&!entry.reply.text&&!['阶段交付','交付','补交'].includes(k))return false;
   if(!h||['done','terminated'].includes(v.item.status))return false;
   if(adopting)return k==='承接';
   if(h.id!==v.currentHandoffId)return false;
@@ -31,8 +34,8 @@ function MailDetail({detail,mail,onClose,disabled,collaboration:v}:{collaboratio
  const blocked=disabled||mail.busy||(!retry&&!message.trim());
  const confirm=entry.actions.includes('confirm');
  async function apply(cmd:'confirm'|'exclude'|'retry'|'reply'|'stop'|'cancel'){
-  if(blocked||cmd==='confirm'&&(!trusted||entry.reply&&!options.some(x=>x===meaning)))return;
-  const result=await mail.run({action:cmd,thread:thread.key,entry:entry.key,...(entry.reply&&cmd==='confirm'?{meaning,fingerprint:entry.fingerprint!,...(start&&meaning==='进展'?{start:true}:{})}:{}),...(retry?{}:{message})});
+  if(blocked||cmd==='confirm'&&(!trusted||needsBody&&!bodyVerified||entry.reply&&!options.some(x=>x===meaning)))return;
+  const result=await mail.run({action:cmd,thread:thread.key,entry:entry.key,...(entry.reply&&cmd==='confirm'?{meaning,fingerprint:entry.fingerprint!,...(needsBody?{bodyVerified}:{}),...(start&&meaning==='进展'?{start:true}:{})}:{}),...(retry?{}:{message})});
   if(result){
    try{sessionStorage.removeItem(key);}catch{/* Nothing saved. */}
    onClose();
@@ -59,7 +62,8 @@ function MailDetail({detail,mail,onClose,disabled,collaboration:v}:{collaboratio
    {(inspect||reply||stop||cancel)&&<>
     {inspect&&confirm&&entry.reply&&<section className="mf-reply">
      <strong>这封回复表达了什么？</strong>
-     <div className="collaboration-actions">{options.map(x=><button key={x} type="button" aria-pressed={meaning===x} className={'btn small '+(meaning===x?'primary':'secondary')} onClick={()=>{setStart(false);choose(x);}}>{x==='阶段交付'?'阶段成果':x}</button>)}</div>
+     <div className="collaboration-actions">{options.map(x=><button key={x} type="button" aria-pressed={meaning===x} className={'btn small '+(meaning===x?'primary':'secondary')} onClick={()=>{setStart(false);verifyBody(false);choose(x);}}>{x==='阶段交付'?'阶段成果':x}</button>)}</div>
+     {needsBody&&<label className="checkbox-row"><input type="checkbox" checked={bodyVerified} onChange={e=>verifyBody(e.target.checked)}/>已核实正文包含实际成果，并非只有通知或链接</label>}
      {meaning==='进展'&&!h?.state.started&&<label className="checkbox-row"><input type="checkbox" checked={start} onChange={e=>setStart(e.target.checked)}/>对方已明确开工，本次登记开始执行</label>}
      <small>拿不准可暂不登记。承接和开工分开，阶段成果只记进展。前序缺失时请先在原交接人工登记。</small>
      <div className="collaboration-actions">{['已电话核实','已当面核实'].map(x=><button key={x} className="text-link" type="button" onClick={()=>{edit(x+'对方身份、原信与本次回复含义。');verify(true);}}>{x}</button>)}</div>
@@ -77,7 +81,7 @@ function MailDetail({detail,mail,onClose,disabled,collaboration:v}:{collaboratio
   </div>
   <footer className="dialog-footer"><button className="btn secondary" disabled={mail.busy} onClick={onClose}>{inspect?entry.reply?'暂不登记':'稍后':'返回'}</button>
    {inspect&&entry.actions.includes('exclude')&&<button className="btn secondary" disabled={blocked} onClick={()=>void apply('exclude')}>排除此信</button>}
-   {inspect&&confirm&&<button className="btn primary" disabled={blocked||!trusted||!!entry.reply&&!meaning} onClick={()=>void apply('confirm')}>{entry.reply?'登记'+(meaning||'所选含义'):'按人工核对登记'}</button>}
+   {inspect&&confirm&&<button className="btn primary" disabled={blocked||!trusted||!!entry.reply&&!meaning||needsBody&&!bodyVerified} onClick={()=>void apply('confirm')}>{entry.reply?'登记'+(meaning||'所选含义'):'按人工核对登记'}</button>}
    {cancel&&<button className="btn primary" disabled={blocked} onClick={()=>void apply('cancel')}>确认取消发送</button>}
    {(reply||stop||retry)&&<button className="btn primary" disabled={blocked} onClick={()=>void apply(action)}>{retry?'确认补发':stop?'发送停止请求':'发送回复'}</button>}
   </footer>

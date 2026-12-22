@@ -93,11 +93,14 @@ test('EM01–EM04 外发确认单提供直发和仅邀请，换渠道清选材�
  await dialog.getByText('完整要求',{exact:true}).waitFor();
  await page.setViewportSize({width:390,height:844});
  assert.equal(await dialog.evaluate(el=>el.scrollWidth>el.clientWidth),false);
- await button('返回修改').click();assert.equal(writes.length,1);
+ await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
+ await page.waitForFunction(()=>document.activeElement?.textContent?.trim()==='预览邮件');
+ await button('预览邮件').click();
+ await button('返回修改').click();assert.equal(writes.length,2);
  await button('预览邮件').click();await button('发送任务邮件').click();
  await dialog.waitFor({state:'hidden'});await page.getByRole('dialog',{name:'确认外发任务'}).waitFor({state:'hidden'});
- assert.deepEqual(writes.map(x=>x.action),['preview','preview','send']);
- assert.deepEqual(writes[1].draft,writes[2].draft);assert.equal(writes[2].token,'preview-1');
+ assert.deepEqual(writes.map(x=>x.action),['preview','preview','preview','send']);
+ assert.deepEqual(writes[2].draft,writes[3].draft);assert.equal(writes[3].token,'preview-1');
 });
 
 test('EM05–08 本机读取不收信，待核须有依据，未知仅可核对，原文不执行（合成邮件接口）',async t=>{

@@ -41,7 +41,10 @@ export function containsResult(body:string,ordinary=false){
   if(!line||/^(?:\[[^\]]*\]\([^)]+\)|[^\s/\\]+\.[a-z][a-z0-9]{0,7}[。！!，,、；;：:\s]*)$/iu.test(line))return false;
   if(/^(?:请|结果|具体|详见|查看|见|文件|附件|成果|在|链接|地址|下载|已上传|保存于|位于|报告|路径|参见|[：:\s])*(?:[a-z]+:\/\/|www\.|\.{0,2}\/|~\/|[a-z]:\\|\\\\)/iu.test(line))return false;
   const rest=line.replace(/^(?:请|详见|参见|查看|结果|成果|具体|全部|见|附上|已|发送|发出|上传|交付|提交|完成|附件|文件|查收|报告|如|在|中|[。！!，,、；;：:\s])+/u,'');
-  if(ordinary&&/^(?:我|我们|任务|这项任务|已|已经|都|全部|做|完成|完|好|处理|搞定|提交|上传|发送|附件|文件|交付|了|啦|请查收|请验收|[，。！!\s])+$/u.test(line))return false;
+  if(ordinary){
+   const notice=line.replace(/(?:这是|本次|通知|报告|工作|文档|材料|明细|文件|见|附件|请|查看|查阅|查收|接收|验收|结果|成果|交付|我们|我|这项|任务|已经|已|都|全部|做|完成|完|好|处理|搞定|提交|上传|发送|了|啦|[：:，,。！!\s])/gu,'');
+   if(!notice)return false;
+  }
   if(!rest||/^[^\s/\\]+\.[a-z][a-z0-9]{0,7}[。！!，,、；;：:\s]*$/iu.test(rest))return false;
   return !/^(?:(?:please )?(?:see|find) (?:the )?|(?:delivery|results?|files?) )?(?:attached|attachment|sent|submitted|completed|delivered|done)\.?$/iu.test(line);
  });
@@ -111,10 +114,12 @@ export function messageText(m:MailMessage){
 }
 // Only for the direct inbox. Never relax exact outgoing receipt comparison.
 export function directText(m:MailMessage){
- const exact=messageText(m);
- if(exact!==null)return exact;
+ if(m.bodyFormat?.toUpperCase()!=='HTML')return messageText(m);
  if(m.body.length>200000||/<(?:script|style|iframe|svg|object|embed|form|input|meta|link|audio|video)\b|\son\w+\s*=/i.test(m.body))return null;
- const text=m.body.replace(/<(?:blockquote\b|div\b[^>]*class=["'](?:gmail_quote|qqmail_quote))[^>]*>/ig,'\n&gt; ')
+ // A nested provider envelope often belongs to the quoted sender. Preserve
+ // the entire conversation here; only exact sent-copy verification unwraps it.
+ const text=m.body.replace(/<(?:div|span)\b[^>]*class=["'][^"']*(?:gmail_signature|qqmail_signature|moz-signature)[^"']*["'][^>]*>/ig,'\n-- \n')
+  .replace(/<(?:blockquote\b|div\b[^>]*class=["'](?:gmail_quote|qqmail_quote))[^>]*>/ig,'\n&gt; ')
   .replace(/<(?:br\b|\/(?:p|div|li)\b)[^>]*>/ig,'\n')
   .replace(/<\/?(?:html|body|div|span|p|b|i|u|em|strong|ul|ol|li|a|img|blockquote|table|tbody|tr|td|font)\b[^>]*>/ig,'');
  if(/[<>]/.test(text))return null;

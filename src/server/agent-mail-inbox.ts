@@ -81,7 +81,7 @@ export function mailInbox(w:string,r:RootCommands,contents:ContentCommands,recor
    records.put(t);return;
   }
   const fresh=newReplyText(text??'');
-  const ambiguous=/^(?:>+|-- $|On .*wrote:|发件人[：:]|-----Original Message-----)/mi.test(text??'');
+  const ambiguous=fresh!==(text??'').trim();
   const marked=classify(text??'');
   const natural=classify(fresh)==='未分类'&&!/【(?:承接|婉拒|进展|提问|阶段交付|交付|补交)】/u.test(fresh);
   const kind=natural?'普通回信':ambiguous?'引文待核':marked,deliver=['交付','阶段交付','补交'].includes(kind);
@@ -98,7 +98,7 @@ export function mailInbox(w:string,r:RootCommands,contents:ContentCommands,recor
   }
   if(natural){
    e.reply={text:fresh,references:m.references,attachments:m.attachments.map(({name,size})=>({name,size}))};
-   if((!fresh&&(!m.attachments.length||text.trim()))||/\n\s*>[^\n]*\n(?!\s*>)(?=.*\S)/.test(text)){
+   if((!fresh&&!m.attachments.length)||/\n\s*>[^\n]*\n(?!\s*>)(?=.*\S)/.test(text)){
     e.reason='无法分离本次回复，请查看原信后独立核实。';records.put(t);return;
    }
    if(!repair&&m.attachments.length){
@@ -154,11 +154,12 @@ export function mailInbox(w:string,r:RootCommands,contents:ContentCommands,recor
   }
   finally{records.put(t);}
  }
- async function confirm(t:Thread,original:Entry,why:string,meaning?:string,start?:boolean){
+ async function confirm(t:Thread,original:Entry,why:string,meaning?:string,start?:boolean,bodyVerified?:boolean){
   const e={...original};
   requireMail(start===undefined||start===true&&e.reply&&meaning==='进展');
   if(e.reply){
    requireMail(meaning&&replyMeanings.some(x=>x===meaning)&&e.kind==='普通回信','请先核对这封信的含义。');
+   requireMail(e.reply.text||['阶段交付','交付','补交'].includes(meaning),'请先核实明确的回复正文。');
    e.kind=meaning;
   }else requireMail(meaning===undefined||meaning===e.kind);
   const v=c.view(w,t.task),h=c.handoff(w,t.task,t.handoffId!);
@@ -185,6 +186,7 @@ export function mailInbox(w:string,r:RootCommands,contents:ContentCommands,recor
   }else{
    requireMail(state.accepted&&['交付','补交','阶段交付'].includes(e.kind)&&c.view(w,t.task).adoptedHandoffId===t.handoffId,'请先核实承接及采用版本。');
    requireMail(e.files.length||containsResult(body,!!e.reply),'只有通知、路径或链接，请补充实际成果正文或原件。');
+   requireMail(!e.reply||e.files.length||bodyVerified===true,'请核实正文包含实际成果。');
    const materials:DeliveryMaterialInput[]=[];
    if(body)materials.push({kind:'body',contentId:await save('交付正文.txt',Buffer.from(body),true),required:true});
    for(const item of e.files)materials.push({kind:'file',contentId:item.contentId!,required:true});

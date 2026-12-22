@@ -100,7 +100,8 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
   const person=once?temporaryRecipient(once.recipient):records.contacts().find(x=>x.key===d.contact&&x.rev===d.rev&&x.enabled);
   requireMail(person&&from&&typeof d.sync==='boolean'&&['direct','invite'].includes(d.mode),'请先检查发件邮箱和收件人。');
   requireMail(!same(person.email,from)&&!device.reserved().some(x=>same(x,person.email)),'不能发送给本人或设备保留地址。');
-  requireMail(!once||!records.contacts().some(x=>same(x.email,person.email)),'此地址已登记，请选择或恢复原联系人。');
+  const existing=once&&records.contacts().find(x=>same(x.email,person.email));
+  requireMail(!existing||existing.enabled&&once&&once.kind==='update','此地址已登记，请选择或恢复原联系人。');
   const v=c.view(w,id),version=r.briefs.view(w,id).current?.version??0;
   const direct=d.mode==='direct';
   requireMail(!['terminated','done'].includes(v.item.status));
@@ -122,7 +123,7 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
    requireMail(!d.input&&!d.sync);
    env={to,from,subject:'Aurora 协作邀请 · '+code,body:invitation(d.line),files:[],warnings:[]};
   }
-  const token=sign([id,d,v.item.revision,v.revision,version,env]);
+  const token=sign([id,d,v.item.revision,v.revision,version,env,existing||null]);
   return {version,code,person,preview:{...env,token},data};
  }
  async function submit(t:Thread,e:Entry,data:{name:string;bytes:Buffer}[],verify=()=>{}){
@@ -227,7 +228,7 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
   requireMail(valid(t),'请核对原收发邮箱、联系人状态与当前工作空间。');
   if(x.action==='confirm'){
    requireMail(e&&(!e.reply||x.fingerprint===e.fingerprint),'原信已变化，请重新核对。');
-   return inbox.confirm(t,e,why,x.meaning,x.start);
+   return inbox.confirm(t,e,why,x.meaning,x.start,x.bodyVerified);
   }
   if(x.action==='toggle'){
    requireMail(typeof x.enabled==='boolean'&&t.mode==='direct'&&t.entries[0]?.status==='sent'&&t.entries[0]?.recorded);

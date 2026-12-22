@@ -499,3 +499,71 @@ test('MF05–07 plain-text signatures, hesitation and questions are evidence onl
  assert.equal(v.requests.at(-1)!.message,text);assert.equal(v.adoptedHandoffId,null);
  await f.verify();
 });
+
+test('MF05/07 quoted vendor envelope and signatures are not the reply, notification alone cannot count as a body result',async t=>{
+ const f=await acceptedMail(t);
+ async function incoming(body:string,html=false){
+  f.receive(body);if(html)f.inbox.at(-1)!.bodyFormat='HTML';
+  return (await f.call({action:'sync',thread:f.thread})).threads[0]!.entries.at(-1)!;
+ }
+ const quoted=await incoming('<p>暂时不能承接</p><blockquote><div class="agentbox"><div style="white-space: pre-wrap">可以承接</div></div></blockquote>',true);
+ assert.equal(quoted.reply?.text,'暂时不能承接');
+ assert(quoted.body.includes('可以承接'));
+ const signed=await incoming('<div>请查收</div><div class="gmail_signature">历史结果共 200 例</div>',true);
+ assert.equal(signed.reply?.text,'请查收');
+ const deliver={action:'confirm',thread:f.thread,meaning:'交付',message:'已电话核实'};
+ for(const body of ['这是通知：报告已经上传，请查收。','我已经做完了。','https://example.org/result','成果在 /tmp/example.csv']){
+  const e=await incoming(body);
+  await f.call({...deliver,entry:e.key,fingerprint:e.fingerprint,bodyVerified:true},400);
+ }
+ const result=await incoming('回访人数为 120 人。');
+ const input={...deliver,entry:result.key,fingerprint:result.fingerprint};
+ await f.call(input,400);
+ await f.call({...input,bodyVerified:true});
+ await f.verify();
+});
+
+test('MF02 a new contact cannot steal a one-off update or revive its revoked synchronization',async t=>{
+ const f=await fixture(t),draft=await f.init(),m=f.app.management;
+ const email='once@example.org';
+ draft.contact='';draft.rev=0;draft.sync=true;draft.input!.recipient=email;
+ const {token}=await f.call<MailPreview>({action:'preview',draft});
+ const first=(await f.call({action:'send',draft,token})).threads[0]!,thread=first.key;
+ f.receive('我愿意承接');f.inbox[0]!.from=email;
+ const a=(await f.call({action:'sync',thread})).threads[0]!.entries.at(-1)!;
+ await f.call({action:'confirm',thread,entry:a.key,meaning:'承接',fingerprint:a.fingerprint,message:'电话核实'});
+ const base={workspaceId:f.w,id:f.id},b=m.briefs.view(f.w,f.id);
+ const d=m.briefs.saveDraft({...base,operationId:randomUUID(),expectedDraftRevision:b.draft?.revision??0,baseVersion:1,baseTaskRevision:b.item.revision,
+  body:'请交付两组数量及汇总，验收时逐行相加。',references:[],reason:'更新验收',providedBy:''});
+ m.briefs.save({...base,operationId:randomUUID(),expectedRevision:d.item.revision,expectedVersion:1,draftRevision:d.draft!.revision});
+ const v=m.collaboration.view(f.w,f.id);
+ const next={...draft,sync:false,input:{...draft.input,operationId:randomUUID(),expectedRevision:v.item.revision,expectedCollaborationRevision:v.revision,
+  expectedBriefVersion:2,kind:'update',predecessorId:first.handoffId}};
+ const save=async(value:MailContact)=>(await f.call({action:'save',value},200,false)).contacts.find(c=>c.email===email)!;
+ const contact=await save({...f.value,email,preferred:false,type:'person'});
+ await f.call({action:'preview',draft:{...next,contact:contact.key,rev:contact.rev}},400);
+ const p=await f.call<MailPreview>({action:'preview',draft:next});
+ const disabled=await save({...contact,enabled:false});
+ await f.call({action:'preview',draft:next},400);
+ await save({...disabled,enabled:true});
+ assert.equal((await f.call()).threads[0]!.sync,false);
+ await f.call({action:'send',draft:next,token:p.token},400);
+ await f.call({action:'preview',draft:next});
+ await f.verify();
+});
+
+test('MF05–08 a Chinese quoted result is not a legacy delivery; attachment-only replies can be recovered',async t=>{
+ const f=await acceptedMail(t);
+ f.receive('【交付】已完成。\n12月2日某人写道：\n总计120');
+ const sync=async()=>(await f.call({action:'sync',thread:f.thread})).threads[0]!.entries.at(-1)!;
+ const quoted=await sync();
+ assert(!quoted.actions.includes('confirm'));
+ f.receive('On Tue, Alice wrote:\n> 原件',true);
+ const e=await sync();
+ assert(e.actions.includes('recover'));
+ const cmd={thread:f.thread,entry:e.key,fingerprint:e.fingerprint,message:'已电话确认'};
+ await f.call({...cmd,action:'recover'});
+ await f.call({...cmd,action:'confirm',meaning:'进展'},400);
+ await f.call({...cmd,action:'confirm',meaning:'交付'});
+ await f.verify();
+});

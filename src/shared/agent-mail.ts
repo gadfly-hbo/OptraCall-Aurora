@@ -22,4 +22,4 @@ export type MailCommand=
  |{action:'check'|'disconnect'}
  |{action:'save';value:MailContact}
  |{action:'preview'|'send';draft:MailDraft;token?:string}
- |{action:'sync'|'cancel'|'toggle'|'retry'|'resolve'|'exclude'|'confirm'|'reply'|'recover'|'stop';thread:string;entry?:string;message?:string;enabled?:boolean;meaning?:string;start?:boolean;fingerprint?:string};
+ |{action:'sync'|'cancel'|'toggle'|'retry'|'resolve'|'exclude'|'confirm'|'reply'|'recover'|'stop';thread:string;entry?:string;message?:string;enabled?:boolean;meaning?:string;start?:boolean;bodyVerified?:boolean;fingerprint?:string};
