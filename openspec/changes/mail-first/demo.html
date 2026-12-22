@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Aurora · 邮件直发优先 · 审核稿 R1</title>
+<style>
+*{box-sizing:border-box}body{margin:0;--bg:#f4f7fc;--paper:#fff;--wash:#f6f8fc;--line:#dfe5ef;--muted:#586983;--ink:#182841;--blue:#245ce6;--tint:#ecf2ff;--ok:#087654;--warn:#925003;--amber:#fff6e7;--shadow:#11203f20;color:var(--ink);background:var(--bg);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+body.dark{color-scheme:dark;--paper:#19243a;--bg:#101727;--wash:#202f49;--line:#36455f;--ink:#edf3ff;--blue:#92b4ff;--tint:#233b67;--muted:#b0bfd6;--ok:#73dab3;--warn:#ffd497;--amber:#493727}
+button,input,select,textarea{font:inherit;color:inherit}button,select,summary,label:has(input){cursor:pointer}button,input:not([type=checkbox]),select,textarea{border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:8px 13px;min-height:38px}
+button{font-weight:550;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:7px}button:hover:not(:disabled){border-color:var(--blue);color:var(--blue);background:var(--tint)}button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:#255fe5;color:white;border-color:#255fe5;min-height:40px;padding-inline:18px}button.primary:hover:not(:disabled){background:#184ac2;color:#fff}
+.link{border:1px solid transparent;color:var(--blue);background:none;padding:5px 6px;min-height:32px}.plain{color:var(--muted)}
+input:not([type=checkbox]),textarea,select{width:100%;min-width:0}textarea{resize:vertical}input[type=checkbox]{width:16px;height:16px;accent-color:#2563eb;margin:0;flex:none}
+:focus-visible{outline:3px solid #79a1ff;outline-offset:2px}p,h1,h2,h3{margin:0}#title:focus{outline:none}h1{font-size:21px;letter-spacing:-.35px;line-height:1.42}h2{font-size:16px}h3{font-size:14px}small,.muted{font-size:13px;color:var(--muted)}strong{font-weight:600}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
+.row,.spread,.bar,header,footer,.line,.check,.nav,.brand{display:flex;align-items:center;gap:10px}.spread,.line,header,footer{justify-content:space-between}
+.stack,.flow{display:grid;gap:16px;min-width:0}.flow{gap:7px}.row>*,:is(.line,.spread)>*,footer>*{min-width:0}.wrap{flex-wrap:wrap}
+.bar{position:relative;height:54px;justify-content:space-between;background:var(--paper);padding:0 24px;border-bottom:1px solid var(--line);z-index:3}
+.brand{gap:7px;font-size:16px;letter-spacing:-.4px;font-weight:700}.brand svg{color:var(--blue);height:27px;width:27px;stroke-width:1.9px}
+.tag{display:inline-block;padding:3px 8px;font-size:12px;border-radius:6px;color:var(--blue);background:var(--tint);font-weight:550;letter-spacing:0;white-space:nowrap}
+main{position:relative;height:calc(100dvh - 54px);overflow:auto}.backdrop{position:absolute;inset:0;overflow:hidden;display:grid;grid-template-columns:240px 320px 1fr;opacity:.8;pointer-events:none}
+aside{background:var(--wash);padding:22px 14px}.nav{padding:10px 14px;border-radius:8px;margin:5px 0}.nav.active{background:var(--tint);color:var(--blue);font-weight:600}.list{background:var(--paper);border-inline:1px solid var(--line);padding:24px 16px}.list p{border-bottom:1px solid var(--line);padding:20px 8px}.page{padding:32px}
+.overlay{position:relative;min-height:100%;display:grid;place-items:center;align-content:center;padding:20px 16px;background:#19264244;backdrop-filter:blur(3px)}
+.sheet{display:flex;flex-direction:column;background:var(--paper);width:min(740px,calc(100vw - 40px));max-height:calc(100dvh - 94px);border-radius:16px;overflow:hidden;box-shadow:0 20px 68px #0a1a3933;overflow-wrap:anywhere}
+header{padding:19px 24px;border-bottom:1px solid var(--line);gap:12px}.tile{display:grid;place-items:center;flex:none;background:var(--tint);color:var(--blue);border-radius:12px;width:43px;height:43px}.tile svg{width:22px;height:22px}
+.content{padding:20px 24px;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:18px;scrollbar-gutter:stable}.content>*{flex:none}
+footer{border-top:1px solid var(--line);padding:14px 24px;background:var(--wash);flex-wrap:wrap}footer .row{margin-left:auto}
+.box,.tint,.alert{border:1px solid var(--line);border-radius:10px;padding:14px 16px}.tint{background:var(--tint);border-color:transparent}.alert{background:var(--amber);color:var(--warn);border-color:transparent}
+.line{padding:11px 0;gap:8px}.line+.line{border-top:1px solid var(--line)}.files{padding:0 14px}.file{color:var(--blue);background:var(--tint);border-radius:7px;padding:6px;display:grid;place-items:center}.check{align-items:center;gap:10px}
+summary{font-weight:550;color:var(--blue);font-size:13px}details[open]>summary{margin-bottom:10px}
+.success{color:var(--ok)}.error{color:var(--warn);font-size:13px}.tools{display:flex;gap:7px;flex-wrap:wrap}.tools .chosen{background:var(--tint);color:var(--blue);border-color:var(--blue)}
+.quote{border-left:3px solid var(--blue);padding:10px 14px;white-space:pre-wrap;background:var(--wash);border-radius:0 8px 8px 0}
+.steps{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}.steps i{flex:1;height:1px;background:var(--line)}.steps b{color:var(--blue)}
+#msg:empty{display:none}#msg{padding:10px 24px;background:var(--amber);color:var(--warn)}.addr{display:flex;align-items:center;gap:7px}.addr input{flex:1}.addr button{flex:none}.short{display:none}
+@media(max-width:960px){.backdrop{grid-template-columns:70px 260px 1fr}.backdrop aside{overflow:hidden;white-space:nowrap}.hide{display:none}}
+@media(max-width:640px){.bar{height:48px;padding:0 10px;gap:5px}.brand{gap:4px;font-size:14px}.brand svg{width:22px}.bar .row{gap:3px}.bar button{font-size:12px;padding:4px}.full{display:none}.short{display:inline}main{height:calc(100dvh - 48px)}.overlay{padding:0;align-items:end;align-content:end}.sheet{width:100vw;max-height:calc(100dvh - 54px);border-radius:15px 15px 0 0}header,.content,footer{padding:14px 16px}.content{gap:15px}.tile{display:none}h1{font-size:18px}.box,.tint,.alert{padding:11px 12px}.files{padding-block:0}footer{gap:8px;padding-bottom:max(14px,env(safe-area-inset-bottom))}footer .row{gap:6px;flex-wrap:wrap}footer button{padding:8px 11px}footer button.primary{padding-inline:13px}.line{flex-wrap:wrap}.line>.row{flex:1}.tools{gap:6px}.tools button{padding:7px 10px}.steps{gap:4px}.addr{flex-wrap:wrap}.addr input{min-width:168px}small,.muted{font-size:12px} .content,header,footer{scrollbar-gutter:auto}}
+</style>
+<body>
+<div class="bar"><div class="brand"><svg viewBox="0 0 28 28"><path d="M16 23a10 10 0 1 1 6.7-7.9M17 19a5 5 0 1 0 5-4 5 5 0 0 0-5 4"/></svg>OptraCall<span class="tag">Aurora</span></div>
+<div class="row"><small class="hide">邮件直发优先 · 审核稿 R1</small><span class="tag">离线演示</span><button class="link" data-a="demo">演示场景</button><button class="link plain" data-a="theme" aria-label="切换主题">◐</button><button class="link plain" data-a="reset">重置</button></div></div>
+<main><div class="backdrop" inert><aside><h2 class="nav">澄川零售</h2><div class="nav active">＋　撰写任务</div><p class="nav muted">任务信箱</p><div class="nav">收件箱　　　　 3</div><div class="nav active">草稿箱　　　　 4</div><div class="nav">已外发　　　　 2</div><div class="nav">全部任务</div><div class="nav">已归档</div><p class="nav muted">业务中枢</p><div class="nav">决策星图</div><div class="nav">目标管理</div><div class="nav">知识资产</div></aside>
+<div class="list"><h1>草稿箱</h1><p class="tint">核对首购回访数据<br><small>说明书 v3　·　今天</small></p><p>整理门店访谈记录</p><p>会员权益试点复盘</p><p>四季度销售汇总</p></div>
+<div class="page"><div class="spread"><h1>核对首购回访数据</h1><span class="tag">外发任务</span></div><br><div class="box stack"><strong>任务说明书　 v3</strong><hr>核对三家门店的回访数量。<br>按门店列出待核实事项。<br><br><br><h3>往来记录</h3><p>说明书已保存。</p></div></div></div>
+<div class="overlay"><section class="sheet" role="region" aria-labelledby="title" id="sheet"></section></div></main>
+<script>
+const $=s=>document.querySelector(s),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
+const icons={mail:'M3 5h18v14H3z M3 6l9 7 9-7',send:'M21 3L3 10l7 4 4 7z M10 14L21 3',file:'M6 3h8l5 5v13H6z M14 3v6h5 M9 13h7 M9 17h5',close:'M6 6l12 12M18 6L6 18',check:'M4 12l5 5L20 6',reply:'M10 6L3 12l7 6v-4c5 0 9 1 11 5 0-9-5-10-11-10z',user:'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M4 21c0-9 16-9 16 0',bot:'M4 7h16v13H4zM12 7V3m-3 9v1m6-1v1m-6 3h6M1 11v5m22-5v5'};
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>';
+const btn=(a,l,c='',disabled=false)=>'<button data-a="'+a+'" class="'+c+'" '+(disabled?'disabled':'')+'>'+l+'</button>';
+const primary=(a,l,d=false)=>btn(a,l,'primary',d),link=(a,l)=>btn(a,l,'link');
+const title='核对首购回访数据', brief='请核对东区、西区、南区三家门店的首购回访数量，列明各店数量、合计和差异原因。请在周五前交付汇总表，验收时按原始名单逐店复算。';
+const samples={承接:'可以，这件事我来做，周五之前发给你。',婉拒:'这周排不开，你还是找其他同事吧。',提问:'想确认一下，重复来电也计入回访吗？',不确定:'我先看看，晚点再回复你。',进展:'我已经开始核对了，东区和西区都已完成。',交付:'三家店已经核完，东区 46 人、西区 38 人、南区 36 人，合计 120 人。明细表附在邮件里，请查收。'};
+const book=[['林岚','lan@example.org'],['周宁','zhou@example.net'],['Mac mini','mini@example.org']];
+let s,screen,previous,back;
+function init(){s={email:book[0][1],sync:false,file:false,condition:'ok',history:[],state:'待承接',mail:null,reply:'',attach:false,chosen:'',proof:'',sent:false,started:false,accepted:false,tool:'',showBook:false,advanced:false,begin:false,original:false};render('edit')}
+const check=(id,label,v,off=false)=>'<label class="check"><input type="checkbox" id="'+id+'" '+(v?'checked ':'')+(off?'disabled':'')+'>'+label+'</label>';
+const row=(x,y)=>'<div class="spread wrap">'+x+y+'</div>',stack=x=>'<div class="stack">'+x+'</div>',note=x=>'<div class="alert">'+x+'</div>',tag=x=>'<span class="tag">'+x+'</span>';
+const file=(n,z)=>'<span class="row"><span class="file">'+icon('file')+'</span><span>'+n+'</span></span><small>'+z+'</small>';
+const body=()=> '您好，想请您帮忙完成「'+title+'」。请直接回复这封邮件，告诉我能否承接和预计完成时间。有问题可以直接问，完成后请回复成果正文或附件。\n\n'+brief;
+const attachments=()=>'<div class="box files"><div class="line">'+file('任务说明书 v3.md','1.2 KB')+'</div>'+(s.file?'<div class="line">'+file('回访名单.csv','18 KB')+'</div>':'')+'</div>';
+const summary=()=>'<div class="tint flow">'+row('<strong>'+title+'</strong>',tag('说明书 v3'))+'<p>'+brief+'</p></div>';
+const line=(a,b)=>'<div class="line">'+a+b+'</div>';
+function banner(){return {cool:'腾讯邮箱限流，正在冷却。预计 30 分钟后恢复，无需重新授权。',offline:'尚未连接发件邮箱。请前往设置连接，或改用手工交接。',ok:'',unknown:''}[s.condition]}
+function frame(name,sub,content,foot,left='',ico='mail',close=''){
+ $('#sheet').innerHTML='<header><div class="row"><div class="tile">'+icon(ico)+'</div><div><h1 id="title" tabindex="-1">'+name+'</h1><small>'+sub+'</small></div></div>'+(close?'<button class="link plain" aria-label="关闭" data-a="'+close+'">'+icon('close')+'</button>':'')+'</header><div class="content">'+content+'</div><div role="alert" id="msg"></div><footer>'+left+'<div class="row">'+foot+'</div></footer>';
+ back=close;$('#title').focus({preventScroll:true});
+}
+function render(next){
+ screen=next;
+ const address=esc(s.email),pause=banner(),syncText=s.sync?'本次回信自动同步':'回信由你手动收取';
+ const policies='<div class="flow">'+check('sync','自动同步本次任务的回信',s.sync)+'<small id="syncNote">'+(s.sync?'仅同步这一轮，收到回复后仍由你核对。':'默认只发邮件。需要时可在原任务收取回信。')+'</small></div>';
+ const material='<div class="flow"><strong>随信材料</strong><div class="box files">'+line('<span class="row">'+icon('file')+'任务说明书 v3.md</span>','<small>自动附上 · 1.2 KB</small>')+line(check('file','回访名单.csv',s.file),'<small>可选 · 18 KB</small>')+'</div></div>';
+ const route='<div class="flow">'+row('<strong>其他交接方式</strong>',link('auto','邮件自主接单 →'))+'<div class="tools">'+['仅邀请','手工交接','复制或导出','GitHub 任务市场'].map(x=>btn('other',x)).join('')+'</div></div>';
+ if(next==='edit'){
+ frame('确认外发任务','邮件直发 · 对方用普通邮箱即可回复',
+ (pause?note(pause+' '+link('restore','模拟恢复')):'')+
+ '<div class="flow">'+row('<label for="email"><strong>收件人</strong></label>',link('contacts',icon('user')+' 选择联系人'))+
+ '<input id="email" type="email" autocomplete="off" placeholder="输入一个邮箱地址" value="'+address+'">'+
+ (s.showBook?'<div class="box files">'+book.map(([n,m],i)=>line('<span>'+n+' · '+m+'</span>',link('pick'+i,'选择'))).join('')+'</div>':'')+
+ '<small id="person"></small></div>'+summary()+material+policies+
+ '<div>'+link('expand',(s.advanced?'▾ 收起':'▸ 高级选项')+(s.advanced?'':' · 自主接单等'))+(s.advanced?route:'')+'</div>',
+ btn('leave','取消')+primary('preview',icon('mail')+'预览邮件',!!pause),'<small>发件人　book@example.org</small>','send','leave');person();$('[data-a=expand]').setAttribute('aria-expanded',s.advanced);$('[data-a=contacts]').setAttribute('aria-expanded',s.showBook);if(s.advanced)$('.content').scrollTop=$('.content').scrollHeight;
+ }else if(next==='preview'){
+ frame('发送前核对','以下是对方实际会看到的示例邮件',
+ '<div class="flow"><small>发件人　book@example.org</small><p>收件人　<strong>'+address+'</strong></p><h2>'+title+' · v3</h2></div><div class="quote">'+body()+'</div>'+attachments()+'<small>'+syncText+'。此邮件不授予自动执行权限。</small>',
+ btn('edit','返回修改')+primary('send',icon('send')+'确认发送'),tag('模拟发送'),'mail','edit');
+ }else if(next==='unknown'){
+ frame('提交结果待核','请勿重复发送',note('提交后连接中断。只能核对已发送原件，不能直接重发。')+summary()+attachments(),primary('resolve','核对已发原件'),'<small>模拟找到唯一匹配原件</small>');
+ }else if(next==='task'){
+ if(!s.sent){frame(title,'任务详情　/　外发与进展',summary()+'<p>本次尚未外发。说明书已保存。</p>',primary('edit','外发任务'),tag('草稿'),'file');return}
+ const m=s.mail;
+ frame(title,'外发与进展 · 邮件直发 · 说明书 v3',
+ '<div class="tint flow">'+row('<h2>'+s.state+'</h2>',tag('已外发'))+'<p>'+address+'</p><small>已提交到发件服务。送达和承接需分别核实。</small></div>'+
+ row('<div><strong>'+(s.sync?'已开启本轮同步':'自动同步已关闭')+'</strong><br><small>'+(s.sync?'仅收取本轮回信。':'点击收取时才检查本轮邮件。')+'</small></div>',link('toggle',s.sync?'关闭同步':'开启同步'))+
+ (pause?note(pause+' '+link('restore','模拟恢复')):'')+
+ (m?.visible?'<div class="box flow">'+row('<strong>新回信 · 待核对</strong>',tag('原线程'))+'<p>'+esc(m.text)+'</p></div>':'')+
+ (s.history.length?'<div class="flow"><strong>往来记录</strong>'+s.history.map(x=>'<details class="box"><summary>'+esc(x.type)+'</summary><div class="quote">'+esc(x.text)+'</div><small>'+esc(x.why)+'</small></details>').join('')+'</div>':'')+
+ '<details><summary>查看原邮件与附件</summary><p class="quote">'+body()+'</p>'+attachments()+'</details>'+
+ (!m&&!s.closed&&!s.delivered?'<div class="box flow"><small>收件人视角 · 仅演示</small>'+row('<span>试着用一句日常用语回复。</span>',btn('reply','模拟对方回复'))+'</div>':''),
+ s.delivered?primary('accept','查看并验收'):s.closed?btn('reset','重新体验'):m?.visible?primary('review','核对回信'):primary('collect','收取回信',!!pause),link('manual','人工登记'),'file');
+ }else if(next==='reply'){
+ frame('回复邮件','模拟收件人 · '+address,
+ '<p>收件人　book@example.org</p><strong>Re: '+title+' · v3</strong><div class="tools">'+Object.keys(samples).map(x=>btn('sample'+x,x)).join('')+'</div><label class="flow">输入任意自然语言<textarea id="reply" rows="5" maxlength="2000">'+esc(s.reply)+'</textarea></label>'+check('attach','附上门店汇总.csv',s.attach)+'<small>上方按钮只填入演示样例，邮件不带分类或指令。请勿输入真实信息。</small>',
+ btn('task','取消')+primary('respond','模拟回复'),tag('普通邮箱'),'reply','task');
+ }else if(next==='review'){
+ const m=s.mail;
+ const options=s.accepted?['进展','提问','阶段成果','交付']:['承接','婉拒','提问'];
+ frame('核对回信','邮件直发 · '+title+' · v3',
+ '<div class="flow">'+row('<strong>'+address+'</strong>',tag('原线程 · 示例'))+'<div class="quote">'+esc(m.text)+'</div>'+(m.attach?'<div class="line">'+file('门店汇总.csv','核验通过 · 示例')+'</div>':'')+'<details><summary>查看引用原文</summary><div class="quote">'+body()+'</div></details></div>'+
+ '<div class="flow"><strong>这封回复表达了什么？</strong><div class="tools">'+options.map(x=>btn('kind'+x,x,x===s.chosen?'chosen':'')).join('')+'</div><small>请按原意选择。含义不清可暂不登记。'+(!s.accepted?'交付需先核实承接。':'阶段成果只记进展。')+'</small></div>'+
+ (s.chosen==='进展'&&!s.started?check('begin','对方明确表示已开始',s.begin):'')+
+ (!m.attach&&['阶段成果','交付'].includes(s.chosen)?check('original','已核实正文包含实际成果，并非只有通知或链接',s.original):'')+
+ '<div class="flow"><label for="proof"><strong>核对依据</strong></label><div class="tools">'+link('phone','已电话核实')+link('face','已当面核实')+'</div><input id="proof" value="'+esc(s.proof)+'" placeholder="请选择实际核实方式，或填写其他独立依据" maxlength="1000"></div>',
+ btn('task','暂不登记')+primary('confirm',s.chosen?'登记'+s.chosen:'确认登记',!s.chosen||!s.proof.trim()),'<small>不会自动改变任务状态</small>','reply','task');
+ }else if(next==='accept'){
+ frame('验收成果',title+' · 说明书 v3 · 交付 v1',summary()+'<div class="quote">'+esc(s.result.text)+'</div>'+(s.result.attach?'<div class="box flow"><strong>门店汇总.csv</strong><p>东区 46　西区 38　南区 36　合计 120</p></div>':'')+
+ check('verified','我已按说明书核对成果',false)+'<small>仅演示验收通过。要求补充、拒绝等沿用原验收流程。</small>',
+ btn('task','稍后验收')+primary('pass','验收通过',true),tag('待验收'),'check','task');
+ }else if(next==='auto'){
+ frame('邮件自主接单','高级选项 · 仅限已核实身份及授权的协作对象',
+ '<div class="flow"><strong>选择执行对象与工具</strong><div class="box files">'+line('<span>Mac mini<br><small>mini@example.org</small></span>','<div class="tools">'+['Codex','Qoder'].map(x=>btn('tool'+x,x,s.tool===x?'chosen':'')).join('')+'</div>')+line('<span>青禾研究<br><small>lab@example.net</small></span>',btn('hold','已暂停','',true))+'</div></div>'+summary()+material+
+ '<div class="tint flow"><strong>只允许回传本任务成果</strong><small>24 小时内启动，最长执行 2 小时。接单端仍须核对签名、授权和可用状态。</small></div><small>此处仅演示进入已有高级通道和选择工具，不启动工具。</small>',
+ btn('normal','返回直发')+primary('autoPreview','核对委托',!s.tool),tag('独立授权'),'bot','normal');
+ }else if(next==='autoPreview'){
+ frame('核对自主委托','高级选项 · 模拟预览',summary()+'<strong>Mac mini · '+esc(s.tool)+' · mini@example.org</strong>'+attachments()+note('正式执行沿用现有授权和签名确认。演示到此结束，不派单。'),btn('autoBack','返回选择')+primary('normal','返回直发'),tag('仅预览'),'bot','autoBack');
+ }else if(next==='demo'){
+ frame('演示场景','审核稿 R1 · 仅本页内存，刷新重置',
+ '<div class="flow"><strong>重新开始一个场景</strong><small>切换场景会清空本轮演示。</small></div>'+
+ ['正常外发','未连接邮箱','发件遇限流','发件回执丢失','已有普通回信','已承接并收到交付'].map((l,i)=>btn('scene'+i,l)).join('')+
+ '<small>建议依次体验预览、模拟回复、收取回信、核对承接、登记交付和验收。联系人、邮件、附件、核验和执行状态全部为合成数据。</small>',btn('resume','返回'),tag('无网络请求'),'file','resume');
+ }
+}
+function person(){const p=book.find(x=>x[1]===s.email);$('#person').textContent=p?p[0]+' · 普通邮件，由对方决定是否承接。':'仅用于本次外发，不自动保存联系人。'}
+function clear(){s.file=false;s.sync=false;s.tool='';s.showBook=false}
+function message(text){$('#msg').textContent=text}
+function receive(){if(!s.mail){message('本次核对未找到新回信。自动同步设置未变。');return}s.mail.visible=true;render('task')}
+function mail(text,attach){s.mail={text,attach,visible:s.sync&&!banner()};s.reply='';s.attach=false;s.proof='';s.chosen='';s.begin=false;s.original=false}
+function act(a){
+ if(!a)return;
+ if(a==='theme'){document.body.classList.toggle('dark');return}
+ if(a==='reset'){init();return}
+ if(a==='demo'){if(screen!=='demo'){previous=screen;render('demo')}else render(previous);return}
+ if(a==='resume'){render(previous);return}
+ if(a.startsWith('scene')){
+  const n=+a.slice(5);init();s.condition=['ok','offline','cool','unknown','ok','ok'][n];
+  if(n<4){render('edit');return}
+  s.sent=true;if(n===5){s.state='已承接 · 待开始';s.accepted=true;s.history=[{type:'承接',text:samples.承接,why:'已通过约定电话核实。'}]}
+  mail(n===5?samples.交付:samples.承接,n===5);receive();return;
+ }
+ if(a==='restore'){s.condition='ok';render(screen);return}
+ if(a==='leave'){clear();s.advanced=false;render('task');return}
+ if(a==='contacts'){s.showBook=!s.showBook;render('edit');return}
+ if(a.startsWith('pick')){clear();s.email=book[+a.slice(4)][1];render('edit');return}
+ if(a==='expand'){s.advanced=!s.advanced;render('edit');$('[data-a="expand"]').focus();return}
+ if(a==='other'||a==='manual'){message('此处沿用原产品流程，演示仅展示该入口。');return}
+ if(a==='auto'||a==='normal'){clear();s.advanced=false;render(a==='auto'?'auto':'edit');return}
+ if(a==='autoBack'){render('auto');return}
+ if(a.startsWith('tool')){s.tool=a.slice(4);s.file=false;render('auto');return}
+ if(a==='preview'){
+  if(!$('#email').validity.valid||!/^[^\s@,;<>]+@[^\s@,;<>]+\.[a-z0-9-]+$/i.test(s.email)||s.email.toLowerCase()==='book@example.org'){message('请输入一个有效的对方邮箱地址。');$('#email').focus();return}
+  if(banner())return;
+ }
+ if(a==='send'&&screen==='preview'){
+  if(s.condition==='unknown'){render('unknown');return}
+  s.sent=true;render('task');return
+ }
+ if(a==='resolve'){s.sent=true;s.condition='ok';render('task');message('模拟已找到唯一匹配原件。没有重发。');return}
+ if(a==='toggle'){s.sync=!s.sync;if(s.sync&&s.mail&&!banner())s.mail.visible=true;render('task');return}
+ if(a==='collect'){receive();return}
+ if(a==='reply'){s.reply=s.accepted?samples.交付:samples.承接;s.attach=s.accepted;render('reply');return}
+ if(a.startsWith('sample')){const v=a.slice(6);s.reply=samples[v];s.attach=v==='交付';render('reply');return}
+ if(a==='respond'){
+  if(!s.reply.trim()&&!s.attach){message('请填写回复或选择附件。');return}
+  mail(s.reply,s.attach);render('task');message(s.sync?'模拟已回复并同步到原任务。':'模拟收件人已回复。切回发单人视角，请点「收取回信」。');return;
+ }
+ if(a.startsWith('kind')){s.chosen=a.slice(4);s.begin=false;s.original=false;render('review');return}
+ if(a==='phone'||a==='face'){s.proof=(a==='phone'?'已电话核实':'已当面核实')+'对方身份与本次回复含义。';$('#proof').value=s.proof;$('[data-a="confirm"]').disabled=!s.chosen;return}
+ if(a==='confirm'){
+  const k=s.chosen,m=s.mail;if(!k||!s.proof.trim()||!m?.visible)return;
+  if(['阶段成果','交付'].includes(k)&&!m.attach&&(!s.accepted||!s.original||/^https?:/i.test(m.text.trim()))){message('请核实实际成果原文或原件，仅有通知或链接不足以登记。');return}
+  if(!m.text.trim()&&!['阶段成果','交付'].includes(k)){message('请先核实明确的回复正文。');return}
+  if(k==='承接'){s.accepted=true;s.state='已承接 · 待开始'}
+  if(k==='婉拒'){s.closed=true;s.sync=false;s.state='已婉拒'}
+  if(k==='提问')s.state='待答复';
+  if(k==='进展'){s.started=s.started||s.begin;s.state=s.started?'执行中':'已有进展'}
+  if(k==='阶段成果')s.state='已收阶段成果';
+  if(k==='交付'){s.delivered=true;s.result=m;s.state='待验收'}
+  s.history.unshift({type:k,text:m.text+(m.attach?'　附件 · 门店汇总.csv':''),why:s.proof});s.mail=null;render('task');return
+ }
+ if(a==='pass'&&$('#verified')?.checked){s.state='验收通过 · 待完成';s.closed=true;s.delivered=false;render('task');return}
+ render(a);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b.dataset.a)});
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.id==='email'){s.email=t.value.trim();clear();renderAddress();person()}
+ if(t.id==='file')s.file=t.checked;
+ if(t.id==='sync'){s.sync=t.checked;$('#syncNote').textContent=s.sync?'仅同步这一轮，收到回复后仍由你核对。':'默认只发邮件。需要时可在原任务收取回信。'}
+ if(t.id==='reply')s.reply=t.value;
+ if(t.id==='attach')s.attach=t.checked;
+ if(t.id==='proof'){s.proof=t.value;$('[data-a="confirm"]').disabled=!s.chosen||!s.proof.trim()}
+ if(t.id==='original')s.original=t.checked;
+ if(t.id==='begin')s.begin=t.checked;
+ if(t.id==='verified')$('[data-a="pass"]').disabled=!t.checked;
+});
+function renderAddress(){$('#file').checked=$('#sync').checked=false;$('#syncNote').textContent='默认只发邮件。需要时可在原任务收取回信。';message('')}
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||!back)return;
+ const was=screen;act(back);
+ const k={preview:'preview',review:'review',reply:'reply',auto:'expand',autoPreview:'autoPreview',demo:'demo',accept:'accept',edit:'edit'}[was];
+ if(k)$('[data-a="'+k+'"]')?.focus();
+});
+init();
+</script></body></html>
