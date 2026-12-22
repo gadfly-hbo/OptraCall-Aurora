@@ -39,7 +39,7 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
  device.setDirect(native.next,native.unsettled);
  function threads(){return records.threads().filter(t=>t.mode==='direct'&&t.sync&&t.entries[0]?.recorded&&valid(t));}
  function listen(){
-  pump.listen(!closed&&!!from&&claim()&&(native.enabled()||device.monitorEnabled()||threads().length>0));
+  pump.listen(!closed&&!!from&&claim()&&(native.enabled()||device.monitorEnabled()||threads().length>0),native.supervise());
  }
  function valid(t:Thread){
   const person=records.contacts().find(q=>q.key===t.contact.key);
@@ -308,8 +308,8 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
   const since=Math.min(native.since(),device.since(),...direct.map(t=>Math.max(0,Date.parse(t.lastSync??t.entries[0]!.at)-300000)));
   try{
    await round(since,async()=>{
-    await exclusive(()=>native.tick(from?device.mailNext():undefined,!occupied&&(due||native.work()&&!transport.delay?.(true))));
-    if(!from||occupied||closed)return;
+    await exclusive(()=>native.tick(from?device.mailNext():undefined,!occupied&&pump.remote(due,native)));
+    if(!from||occupied||closed||transport.delay?.()?.suspended)return;
     await device.tick(due);
     if(!direct.length)return;
     await exclusive(async()=>{

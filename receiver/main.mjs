@@ -39,14 +39,14 @@ function wake(){
   void serial(async()=>{
    if(closing||!core?.enabled())return;
    listen();
-   try{if(pump.due()||core.work()&&!mail.delay(true))await core.tick();}
+   try{if(pump.remote(pump.due(),core))await core.tick();}
    finally{listen();}
   });
  },1500);
 }
 function listen(){
  const active=!closing&&!!core?.enabled();
- pump.listen(active);
+ pump.listen(active,core?.supervise());
  if(active)timer??=setInterval(wake,checkInterval);
  else{clearInterval(timer);timer=undefined;}
 }

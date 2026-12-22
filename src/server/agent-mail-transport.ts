@@ -198,7 +198,7 @@ export function createMailTransport(workspace='default'):MailTransport {
  const pending=new Map<string,Pages>();
  let sender:string | undefined;
  return {
-  delay:budget.status,
+  delay:budget.schedule,
   async watch(signal,wake){
    await isolated(async cwd=>{
     if(signal.aborted)return;

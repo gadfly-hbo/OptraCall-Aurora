@@ -30,7 +30,8 @@ export function shareQueries(raw:MailTransport){
 
 export function mailPump(mail:MailTransport,wake:()=>void,now=Date.now){
  let watcher:AbortController|undefined,enabled=false,dirty=false,backup=0,reconnect=0,attempt=0;
- let timer:NodeJS.Timeout|undefined;
+ let timer:NodeJS.Timeout|undefined,stopTimer:NodeJS.Timeout|undefined;
+ let stopDue=0;
  function signal(){
   if(enabled&&!dirty){dirty=true;wake();}
  }
@@ -39,7 +40,9 @@ export function mailPump(mail:MailTransport,wake:()=>void,now=Date.now){
   timer=setTimeout(()=>{timer=undefined;if(enabled)wake();},Math.min(2147483647,Math.max(1000,at-now())));
   timer.unref();
  }
- function listen(active:boolean){
+ function listen(active:boolean,supervise=false){
+  clearTimeout(stopTimer);
+  stopTimer=undefined;
   if(!active){
    enabled=dirty=false;backup=reconnect=attempt=0;
    clearTimeout(timer);timer=undefined;watcher?.abort();return;
@@ -47,9 +50,11 @@ export function mailPump(mail:MailTransport,wake:()=>void,now=Date.now){
   if(!enabled){enabled=true;signal();}
   const delay=mail.delay?.();
   if(delay){
-   if(delay.provider)watcher?.abort();
+   if(delay.provider||delay.suspended)watcher?.abort();
+   if(delay.suspended){dirty=true;clearTimeout(timer);return;}
    dirty=true;schedule(delay.until);return;
   }
+  if(supervise)stopTimer=setTimeout(wake,Math.max(1000,stopDue-now())).unref();
   if(!mail.watch||watcher||now()<reconnect)return;
   const controller=watcher=new AbortController(),started=now();
   void mail.watch(controller.signal,signal).catch(()=>{}).finally(()=>{
@@ -57,17 +62,26 @@ export function mailPump(mail:MailTransport,wake:()=>void,now=Date.now){
    if(!enabled)return;
    if(now()-started>=60000)attempt=0;
    reconnect=now()+Math.min(900000,30000*2**Math.min(5,attempt++));
-   schedule(Math.max(reconnect,mail.delay?.()?.until??0));
+   const retry=mail.delay?.();
+   if(!retry?.suspended)schedule(Math.max(reconnect,retry?.until??0));
   });
   if(reconnect){dirty=true;reconnect=0;}
  }
  function due(){
   if(!enabled)return false;
   const delay=mail.delay?.();
-  if(delay){dirty=true;schedule(delay.until);return false;}
+  if(delay){dirty=true;if(!delay.suspended)schedule(delay.until);return false;}
   if(!dirty&&now()<backup)return false;
   dirty=false;backup=now()+900000;
   return true;
  }
- return {listen,due,signal};
+ // Send credits and idle backfill must not delay checking a running
+ // worker for a signed stop. Never bypass a provider or query limit.
+ function remote(due:boolean,core:{supervise:()=>boolean;work:()=>boolean}){
+  if(!enabled||mail.delay?.())return false;
+  if(!due&&!(core.supervise()&&now()>=stopDue)&&!(core.work()&&!mail.delay?.(true)))return false;
+  stopDue=now()+60000;
+  return true;
+ }
+ return {listen,due,signal,remote};
 }

@@ -87,6 +87,7 @@ for(const channel of ['local','open'])for(const scenario of [...channel==='open'
  if(scenario==='recovery'){
   await owner.tick();await owner.tick();
   assert.equal(runs,1);
+  assert.equal(owner.supervise(),!local,'an active remote job needs stop checks even without new pushes');
   owner.close();
   const resumed=instance(local?'alice@example.org':'bob@example.org');
   await resumed.command({action:'stop',binding,job:sent.jobs[0]!.key,...(local?{task}:{})});

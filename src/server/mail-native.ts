@@ -98,7 +98,7 @@ export function receiverCore(root:string,scope:string,t:MailTransport,from:()=>s
   return {command:async(x:Record<string,unknown>):Promise<NativeView>=>{
    check(x.action==='view',message);
    return {self:'',code:'',name:'',peer:'',binding:'',role:'',peers:[],enabled:[],paused:[],jobs:[],notice:message};
-  },tick:async()=>{},busy:()=>true,revoke:blocked,next:()=>undefined,pending:()=>true,localPending:()=>true,enabled:()=>false,since:()=>Infinity,work:()=>false,
+  },tick:async()=>{},busy:()=>true,revoke:blocked,next:()=>undefined,pending:()=>true,localPending:()=>true,enabled:()=>false,since:()=>Infinity,work:()=>false,supervise:()=>false,
   unsettled:()=>false,close:()=>{}};
  }
  const pairs=state.pairs??=[];
@@ -747,6 +747,6 @@ export function receiverCore(root:string,scope:string,t:MailTransport,from:()=>s
  }
  const work=()=>active().some(p=>p.announce)||state.jobs.some(j=>current(j)&&!local(j)&&
   (j.out.some(o=>o.state==='pending'||o.state==='unknown')||worker(j)&&!j.done&&!j.launched&&!j.stop));
- return {command,tick,busy,revoke,since,work,localPending:()=>state.jobs.some(j=>local(j)&&unresolved(j)),next:()=>nextJob()?.q.packet,pending,enabled:()=>active().length>0,unsettled:()=>!!running||state.jobs.some(j=>worker(j)&&!j.done&&j.uncertain),
+ return {command,tick,busy,revoke,since,work,supervise:()=>!!running&&!local(running.job),localPending:()=>state.jobs.some(j=>local(j)&&unresolved(j)),next:()=>nextJob()?.q.packet,pending,enabled:()=>active().length>0,unsettled:()=>!!running||state.jobs.some(j=>worker(j)&&!j.done&&j.uncertain),
   close:()=>{closed=true;running?.controller.abort();}};
 }

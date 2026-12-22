@@ -6,7 +6,7 @@ import {DatabaseSync} from 'node:sqlite';
 const minute=60000,hour=60*minute,day=24*hour;
 const defaults={minute:6,hour:120,day:40};
 type State={calls:number[];sends:number[];caps:typeof defaults;until:number;level:number;probe:number;limited:number};
-export type Delay={notice:string;until:number;provider:boolean};
+export type Delay={notice:string;until:number;provider:boolean;suspended?:boolean};
 
 // One conservative envelope per OS login, including workspace switches and
 // handover to the standalone receiver. Charge CLI launches, not estimated HTTP.
@@ -45,10 +45,14 @@ export function mailBudget(dir=join(homedir(),'Library/Application Support/Auror
   return Math.max(s.until,s.probe,bound(s.calls,s.caps.minute,minute),bound(s.calls,s.caps.hour,hour),
    send?bound(s.sends,s.caps.day,day):0);
  }
- function status(send=false):Delay|undefined{
+ function status(send=false,automatic=false):Delay|undefined{
   if(!existsSync(path))return;
   try{
    return transaction((s,at)=>{
+    if(automatic&&(s.caps.minute<4||s.caps.hour<4))return {
+     suspended:true,provider:false,until:0,
+     notice:'腾讯邮箱额度不足以安全完成一轮收发，已暂停自动检查。额度提高后请点「检查连接」。'
+    };
     const until=wait(s,at,send);
     if(until<=at)return;
     const provider=s.until>0;
@@ -86,5 +90,5 @@ export function mailBudget(dir=join(homedir(),'Library/Application Support/Auror
    s.until=Math.max(s.until,at+delay);s.probe=0;s.limited=at;
   });
  }
- return {take,identity,limit,status};
+ return {take,identity,limit,status,schedule:(send=false)=>status(send,true)};
 }

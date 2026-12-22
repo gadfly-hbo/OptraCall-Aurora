@@ -75,3 +75,30 @@ test('Q1/Q2 one subscription and one inbox snapshot across channels, 24h idle, b
  assert.ok(signals<=4);
  pump.listen(false);
 });
+
+test('Q1 a running receiver still checks for stop without a push and without send credits',t=>{
+ const c=clock(t);
+ let readBlocked=false;
+ const raw={delay:(send=false)=>readBlocked||send?{until:c.now()+60000,notice:'wait',provider:false}:undefined} as MailTransport;
+ const p=mailPump(raw,()=>{},c.now);
+ p.listen(true);
+ const core={work:()=>false,supervise:()=>true};
+ assert(p.remote(p.due(),core));
+ c.advance(1500);assert(!p.remote(p.due(),core));
+ c.advance(58500);assert(p.remote(p.due(),core));
+ c.advance(60000);readBlocked=true;assert(!p.remote(p.due(),core));
+ p.listen(false);
+});
+
+test('Q3 when a safe exchange cannot fit, background access stops until manual recheck',t=>{
+ const c=clock(t),a=c.open();
+ for(const requests_per_minute of [2,5]){
+  a.identity({requests_per_minute});
+  assert.match(c.open().schedule()?.notice??'',/不足.*暂停自动检查/);
+  c.advance(3600000);
+  assert.equal(a.schedule()?.suspended,true);
+  assert.ok(a.take('identity'));
+  a.identity({requests_per_minute:10});
+  assert.equal(a.schedule(),undefined);
+ }
+});
