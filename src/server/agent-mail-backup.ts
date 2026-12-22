@@ -5,7 +5,8 @@ import type {LocalActor} from '../shared/root-contracts.ts';
 import type {HandoffSnapshot} from '../shared/collaboration-contracts.ts';
 import type {MailContact} from '../shared/agent-mail.ts';
 import type {Entry,Thread} from './agent-mail-store.ts';
-import {address,mailSubject,containsResult,bundle,classify,contact,file,invitation,requireMail as ensure,safeName,same} from './agent-mail-message.ts';
+import {replyMeanings} from '../shared/agent-mail.ts';
+import {newReplyText,temporaryRecipient,address,mailSubject,containsResult,bundle,classify,contact,file,invitation,requireMail as ensure,safeName,same} from './agent-mail-message.ts';
 import {createContentCommands} from './content-commands.ts';
 import {parseStrictJson} from './json-input.ts';
 import {marketPackageData,validateMarketSeal,parseMarketConnection,type MarketConnection} from './market-records.ts';
@@ -23,7 +24,7 @@ function person(v:MailContact){
 }
 
 function verifyEntry(db:DatabaseSync,w:string,actor:string,t:Thread,e:Entry,previous:Map<string,Entry>){
- fields(e,'key kind at from subject body files status reason actions','deliveryId version rfc sourceId fingerprint registered replyFor requestId gap recorded disposition');
+ fields(e,'key kind at from subject body files status reason actions','deliveryId version rfc sourceId fingerprint registered replyFor requestId gap recorded disposition reply deferredDownload');
  const first=t.entries[0]!,outgoing=e.sourceId===undefined;
  ensure(uuid(e.key)&&!previous.has(e.key)&&typeof e.body==='string'&&typeof e.subject==='string'&&typeof e.reason==='string'&&
   (timestamp(e.at)||!outgoing&&e.at==='')&&Array.isArray(e.actions)&&new Set(e.actions).size===e.actions.length);
@@ -40,6 +41,7 @@ function verifyEntry(db:DatabaseSync,w:string,actor:string,t:Thread,e:Entry,prev
  }
  ensure(size<=20*1024**2);
  if(outgoing){
+  ensure(!e.reply&&!e.deferredDownload);
   ensure((e.recorded===undefined||e.recorded===true)&&e.from===t.sender&&e.body.trim()&&e.body.indexOf('\0')<0&&e.deliveryId===undefined&&e.version===undefined&&
    e.fingerprint===undefined&&e.registered===undefined&&e.rfc===undefined&&e.requestId===undefined&&e.disposition===undefined);
   if(e===first)ensure(!e.replyFor&&!e.gap);
@@ -61,26 +63,35 @@ function verifyEntry(db:DatabaseSync,w:string,actor:string,t:Thread,e:Entry,prev
   (e.rfc===undefined||typeof e.rfc==='string'&&!/[\p{Cc}\p{Cs}]/u.test(e.rfc))&&
   mailSubject(e.subject,first.subject));
  address(e.from);
+ if(e.deferredDownload!==undefined)ensure(e.deferredDownload===true&&['partial','excluded'].includes(e.status));
  if(mailSubject(e.subject,first.subject)==='bounce'||e.kind==='疑似退信'){
   ensure(mailSubject(e.subject,first.subject)==='bounce'&&e.kind==='疑似退信'&&!e.files.length&&e.body===''&&
    (e.status==='check'||e.status==='excluded')&&e.actions.every(a=>a==='exclude'));
  }
  const deliver=['交付','阶段交付','补交'].includes(e.kind);
- ensure(!e.files.length||deliver);
+ if(e.reply){
+  fields(e.reply,'text references attachments');
+  ensure(e.reply.text===newReplyText(e.body)&&Array.isArray(e.reply.references)&&e.reply.references.every(x=>typeof x==='string')&&
+   Array.isArray(e.reply.attachments)&&e.reply.attachments.length<=50&&e.reply.attachments.every(a=>safeName(a.name)&&Number.isSafeInteger(a.size)&&a.size>0)&&
+   e.reply.attachments.reduce((n,a)=>n+a.size,0)<=20*1024**2&&e.files.every((f,i)=>f.name===e.reply!.attachments[i]?.name&&f.size===e.reply!.attachments[i]?.size)&&
+   (e.status==='applied'?replyMeanings.some(k=>k===e.kind):e.kind==='普通回信'));
+  if(e.status==='applied'||e.actions.includes('confirm'))ensure(e.files.length===e.reply.attachments.length);
+ }
+ ensure(!e.files.length||deliver||e.reply);
  if(e.status==='applied'||e.status==='partial'||e.actions.includes('confirm')){
-  ensure(same(e.from,t.contact.email)&&e.kind!=='未分类'&&classify(e.body)===e.kind&&e.body.length<=100000&&!/[\0\p{Cs}]/u.test(e.body));
+  ensure(same(e.from,t.contact.email)&&(e.reply||e.kind!=='未分类'&&classify(e.body)===e.kind)&&e.body.length<=100000&&!/[\0\p{Cs}]/u.test(e.body));
  }
  if(e.status!=='applied'){
   ensure(!e.deliveryId&&!e.version&&!e.requestId&&!e.gap&&!e.disposition);
   if(e.status==='check')ensure(e.actions.every(a=>a==='confirm'||a==='exclude'));
-  else if(e.status==='partial')ensure(deliver&&e.actions.every(a=>a==='recover'||a==='exclude'));
+  else if(e.status==='partial')ensure((deliver||e.reply)&&e.actions.every(a=>a==='recover'||a==='exclude'));
   else ensure(e.status==='excluded'&&!e.actions.length);
   return;
  }
  ensure(timestamp(e.disposition)&&e.actions.every(a=>a==='reply'&&(e.kind==='提问'||deliver&&e.kind!=='阶段交付')));
- const body=e.body.slice(e.kind.length+2).trim();
+ const body=e.reply?.text??e.body.slice(e.kind.length+2).trim();
  if(deliver){
-  ensure(e.files.length||containsResult(body));
+  ensure(e.files.length||containsResult(body,!!e.reply));
   ensure(uuid(e.deliveryId)&&e.version&&!e.requestId&&db.prepare(
    'SELECT 1 FROM delivery_versions WHERE workspace_id=? AND task_id=? AND delivery_id=? AND version=? AND handoff_id=? AND operation_id=? AND actor_id=? AND kind=?')
    .get(w,t.task,e.deliveryId,e.version,t.handoffId,e.key,actor,e.kind==='阶段交付'?'stage':'final'));
@@ -141,9 +152,13 @@ export function verifyMailRecords(db:DatabaseSync,w:string,actor:LocalActor){
   ensure(r.kind==='thread');
   const t=record as Thread;
   fields(t,'key task mode sender version generation contact handoffId code sync lastSync status entries','failure');
-  person(t.contact);address(t.sender);
+  address(t.sender);
   const current=contacts.get(t.contact.key);
-  ensure(current&&t.contact.enabled&&(current.rev>t.contact.rev||equal(current,t.contact)));
+  if(t.contact.rev===0)ensure(t.mode==='direct'&&!same(t.contact.email,t.sender)&&equal(t.contact,temporaryRecipient(t.contact.email)));
+  else{
+   person(t.contact);
+   ensure(current&&t.contact.enabled&&(current.rev>t.contact.rev||equal(current,t.contact)));
+  }
   ensure(hash(t.generation)&&Number.isSafeInteger(t.version)&&t.version>=0&&typeof t.sync==='boolean'&&
    (t.lastSync===null||timestamp(t.lastSync))&&typeof t.status==='string'&&(t.failure===undefined||typeof t.failure==='string')&&
    Array.isArray(t.entries)&&t.entries.length&&typeof t.code==='string');
@@ -210,7 +225,7 @@ export async function verifyMailFiles(dir:string,db:DatabaseSync,w:string,actor:
   const t=parse(row.payload) as Thread;
   if(t.mode!=='direct')continue;
   const snapshot=selected(t.task,t.handoffId!,t.contact.email);
-  const original=await bundle(w,contents,snapshot,t.code,true),first=t.entries[0]!;
+  const original=await bundle(w,contents,snapshot,t.code,true,t.entries[0]!.body),first=t.entries[0]!;
   ensure(first.body===original.body&&equal(first.files,original.files));
   for(const e of t.entries.slice(1))for(const item of e.files){
    const {bytes}=await contents.read(w,item.contentId!);

@@ -1,3 +1,4 @@
+import {replyMeanings} from '../shared/agent-mail.ts';
 import {randomUUID} from 'node:crypto';
 import type {RootCommands} from './root-commands.ts';
 import type {ContentCommands} from '../shared/content-contracts.ts';
@@ -5,7 +6,7 @@ import type {ManualFactKind} from '../shared/collaboration-contracts.ts';
 import type {DeliveryMaterialInput} from '../shared/delivery-contracts.ts';
 import {MailTransportError,type MailTransport,type MailMessage} from './agent-mail-transport.ts';
 import type {Thread,Entry,MailRecords} from './agent-mail-store.ts';
-import {mailSubject,containsResult,classify,file,hash,messageText,now,requireMail,safeName,same} from './agent-mail-message.ts';
+import {mailSubject,containsResult,classify,file,hash,directText,newReplyText,now,requireMail,safeName,same} from './agent-mail-message.ts';
 
 export function mailInbox(w:string,r:RootCommands,contents:ContentCommands,records:MailRecords,transport:MailTransport){
  const c=r.collaboration;
@@ -61,13 +62,17 @@ export function mailInbox(w:string,r:RootCommands,contents:ContentCommands,recor
    mediaType:body?'text/plain':'application/octet-stream',representation:body?{kind:'text',coverage:'full'}:{kind:'original_bytes'}},b)).content.id;
  }
  async function receive(t:Thread,m:MailMessage,repair?:Entry){
-  const text=messageText(m),at=m.time===null?'':new Date(m.time).toISOString();
-  const fingerprint=hash(JSON.stringify([m.from,m.to,m.subject,m.messageId,text,m.attachments]));
+  const text=directText(m),at=m.time===null?'':new Date(m.time).toISOString();
+  const original=[m.from,m.to,m.subject,m.messageId,text,m.attachments];
+  const legacy=hash(JSON.stringify(original));
+  const fingerprint=hash(JSON.stringify([...original,m.time,m.replyTo,m.references,m.body,m.bodyFormat,!!m.copied,!!m.automatic]));
+  if(repair)requireMail(m.id===repair.sourceId&&(repair.fingerprint===fingerprint||!repair.reply&&repair.fingerprint===legacy),'原信或附件清单变化，不能补收。');
   const previous=t.entries.find(e=>e.sourceId===m.id||m.messageId&&e.rfc===m.messageId);
-  if(previous?.fingerprint!==undefined&&previous.fingerprint!==fingerprint){
+  if(previous?.fingerprint!==undefined&&previous.fingerprint!==fingerprint&&(previous.reply||previous.fingerprint!==legacy)){
    previous.reason='相同邮件标识的内容不一致，已隔离。';previous.actions=[];records.put(t);return;
   }
   if(previous&&!repair)return;
+  if(repair)requireMail(previous===repair&&repair.actions.includes('recover'));
   if(mailSubject(m.subject,t.entries[0]!.subject)==='bounce'){
    requireMail(!repair);
    t.entries.push({key:randomUUID(),sourceId:m.id,...(m.messageId?{rfc:m.messageId}:{}),fingerprint,
@@ -75,18 +80,32 @@ export function mailInbox(w:string,r:RootCommands,contents:ContentCommands,recor
     reason:'请在原邮箱核实退信与送达情况。保留原提交，不自动重发。',actions:['exclude']});
    records.put(t);return;
   }
+  const fresh=newReplyText(text??'');
   const ambiguous=/^(?:>+|-- $|On .*wrote:|发件人[：:]|-----Original Message-----)/mi.test(text??'');
-  const kind=ambiguous?'引文待核':classify(text??''),deliver=['交付','阶段交付','补交'].includes(kind);
+  const marked=classify(text??'');
+  const natural=classify(fresh)==='未分类'&&!/【(?:承接|婉拒|进展|提问|阶段交付|交付|补交)】/u.test(fresh);
+  const kind=natural?'普通回信':ambiguous?'引文待核':marked,deliver=['交付','阶段交付','补交'].includes(kind);
   const e:Entry=repair??{key:randomUUID(),sourceId:m.id,...(m.messageId?{rfc:m.messageId}:{}),fingerprint,kind,at,registered:now(),from:m.from,subject:m.subject,body:text??'',files:[],status:'check',reason:'',actions:[]};
   if(!repair)t.entries.push(e);
-  const valid=text!==null&&text.length<=100000&&!/[\0\p{Cs}]/u.test(text)&&same(m.from,t.contact.email)&&m.to.length===1&&same(m.to[0]!,t.sender)
-   &&(!m.replyTo||same(m.replyTo,t.contact.email))&&(!m.time||m.time>=Date.parse(t.entries[0]!.at)-60000)
+  const valid=!m.copied&&!m.automatic&&m.time!==null&&!/^\s*(?:自动回[复覆]|外出自动|auto(?:matic)?[ -]?reply|out of office|undeliverable|delivery status notification)/iu.test(fresh)&&
+   m.references.every(x=>typeof x==='string'&&x.length<=512)&&text!==null&&text.length<=100000&&!/[\0\p{Cs}]/u.test(text)&&same(m.from,t.contact.email)&&m.to.length===1&&same(m.to[0]!,t.sender)
+   &&(!m.replyTo||same(m.replyTo,t.contact.email))&&m.time>=Date.parse(t.entries[0]!.at)-60000&&m.time<=Date.now()+60000
    &&m.attachments.length<=50&&m.attachments.every(x=>safeName(x.name)&&x.size>0)&&m.attachments.reduce((n,x)=>n+x.size,0)<=20*1024**2;
   e.actions=['exclude'];
   if(!valid){
-   e.reason='收发身份、时间、格式或附件不安全，已隔离，不能登记。';e.body='';records.put(t);return;
+   e.reason='收发身份、自动回复、时间、格式或附件未通过检查，已隔离，不能登记。';
+   e.body='';records.put(t);return;
   }
-  if(deliver){
+  if(natural){
+   e.reply={text:fresh,references:m.references,attachments:m.attachments.map(({name,size})=>({name,size}))};
+   if((!fresh&&(!m.attachments.length||text.trim()))||/\n\s*>[^\n]*\n(?!\s*>)(?=.*\S)/.test(text)){
+    e.reason='无法分离本次回复，请查看原信后独立核实。';records.put(t);return;
+   }
+   if(!repair&&m.attachments.length){
+    e.status='partial';e.actions=['recover','exclude'];e.reason='请先核对原信、身份及附件权限，再收取原件。';records.put(t);return;
+   }
+  }
+  if(deliver||natural&&m.attachments.length){
    delete e.deferredDownload;e.status='partial';e.actions=['recover','exclude'];e.reason='附件未完整保存，请补收。';records.put(t);
    for(const a of m.attachments.slice(e.files.length)){
     let b;
@@ -100,7 +119,7 @@ export function mailInbox(w:string,r:RootCommands,contents:ContentCommands,recor
    }
   }
   e.status='check';e.reason='邮箱未提供可信身份与完整引用链，请独立核对原信与对方后登记。';
-  e.actions=ambiguous||kind==='未分类'||!deliver&&m.attachments.length?['exclude']:['confirm','exclude'];
+  e.actions=natural?['confirm','exclude']:ambiguous||kind==='未分类'||!deliver&&m.attachments.length?['exclude']:['confirm','exclude'];
   records.put(t);
  }
  // Only ids of rows completed in this interrupted traversal. The next
@@ -111,7 +130,7 @@ export function mailInbox(w:string,r:RootCommands,contents:ContentCommands,recor
   try{
    if(repair){
     requireMail(repair.sourceId&&repair.status==='partial');
-    await receive(t,await transport.read(repair.sourceId),repair);return;
+    await receive(t,await transport.read(repair.sourceId),repair);delete t.failure;return;
    }
    const after=Date.parse(t.lastSync??t.entries[0]!.at)-300000;
    const rows=await transport.list('inbox',Math.max(0,after));
@@ -121,7 +140,7 @@ export function mailInbox(w:string,r:RootCommands,contents:ContentCommands,recor
     if(done.has(row.id))continue;
     const m=await transport.read(row.id);
     requireMail(m.id===row.id&&m.subject===row.subject);
-    const partial=t.entries.find(e=>e.sourceId===m.id&&e.status==='partial'&&e.actions.includes('recover')&&e.deferredDownload);
+    const partial=t.entries.find(e=>e.sourceId===m.id&&e.status==='partial'&&e.actions.includes('recover')&&e.deferredDownload&&!e.reply);
     await receive(t,m,partial);
     done.add(m.id);
    }
@@ -135,7 +154,13 @@ export function mailInbox(w:string,r:RootCommands,contents:ContentCommands,recor
   }
   finally{records.put(t);}
  }
- async function confirm(t:Thread,e:Entry,why:string){
+ async function confirm(t:Thread,original:Entry,why:string,meaning?:string,start?:boolean){
+  const e={...original};
+  requireMail(start===undefined||start===true&&e.reply&&meaning==='进展');
+  if(e.reply){
+   requireMail(meaning&&replyMeanings.some(x=>x===meaning)&&e.kind==='普通回信','请先核对这封信的含义。');
+   e.kind=meaning;
+  }else requireMail(meaning===undefined||meaning===e.kind);
   const v=c.view(w,t.task),h=c.handoff(w,t.task,t.handoffId!);
   const adopting=h.handoff.kind==='update'&&v.currentHandoffId===h.handoff.predecessorId;
   if(adopting)requireMail(e.kind==='承接'&&h.state.send==='sent'&&!['done','terminated'].includes(v.item.status)&&
@@ -144,7 +169,7 @@ export function mailInbox(w:string,r:RootCommands,contents:ContentCommands,recor
   const key=e.key;
   requireMail(e.status==='check'&&e.actions.includes('confirm')&&why.trim()&&why.length<=1000);
   requireMail(!e.at||!state.lastOccurredAt||e.at>=state.lastOccurredAt,'事件早于当前进度，请核对原信后按历史登记。');
-  const body=e.body.slice(e.kind.length+2).trim(),evidence=why+'\n'+body;
+  const body=e.reply?.text??e.body.slice(e.kind.length+2).trim(),evidence=why+'\n'+body;
   if(e.kind==='承接'||e.kind==='婉拒'){
    requireMail(!state.accepted&&!state.started,'该轮已承接，停止须单独核实。');
    await fact(t,e,adopting?'adopted':e.kind==='承接'?'accepted':'declined',evidence);
@@ -155,11 +180,11 @@ export function mailInbox(w:string,r:RootCommands,contents:ContentCommands,recor
    t.status='待答复';
   }else if(e.kind==='进展'){
    requireMail(body&&state.accepted,'请先核对承接记录与进展正文。');
-   const started=!state.started&&/^已开始/u.test(body);
+   const started=!state.started&&(e.reply?start===true:/^已开始/u.test(body));
    await fact(t,e,started?'started':'progress',evidence);t.status=started||state.started?'执行中':'已有进展';
   }else{
    requireMail(state.accepted&&['交付','补交','阶段交付'].includes(e.kind)&&c.view(w,t.task).adoptedHandoffId===t.handoffId,'请先核实承接及采用版本。');
-   requireMail(e.files.length||containsResult(body),'只有通知、路径或链接，请补充实际成果正文或原件。');
+   requireMail(e.files.length||containsResult(body,!!e.reply),'只有通知、路径或链接，请补充实际成果正文或原件。');
    const materials:DeliveryMaterialInput[]=[];
    if(body)materials.push({kind:'body',contentId:await save('交付正文.txt',Buffer.from(body),true),required:true});
    for(const item of e.files)materials.push({kind:'file',contentId:item.contentId!,required:true});
@@ -176,7 +201,7 @@ export function mailInbox(w:string,r:RootCommands,contents:ContentCommands,recor
    e.deliveryId=result.delivery.id;e.version=result.delivery.version;t.status=stage?'阶段成果已收':'待验收';
   }
   e.status='applied';e.actions=e.requestId||e.deliveryId&&e.kind!=='阶段交付'?['reply']:[];
-  e.reason='人工核对 · '+why;e.disposition=now();records.put(t);
+  e.reason='人工核对 · '+why;e.disposition=now();Object.assign(original,e);records.put(t);
  }
  return {sync,confirm,register,gap,current};
 }

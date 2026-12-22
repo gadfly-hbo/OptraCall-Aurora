@@ -50,6 +50,8 @@ test('O01/03 initial handoff uses personal hints once, preserves intentionally c
  const open=async()=>{await page.goto(origin+'/tasks/'+task.item.id);await button('外发与进展').click();await button('外发任务').click();};
  await open();
  const name=page.locator('[name=handoffRecipient]'),channel=page.locator('[name=handoffChannel]');
+ assert.equal(await channel.inputValue(),'direct');
+ await channel.selectOption('manual');
  await page.waitForFunction(()=>document.querySelector('[name=handoffRecipient]')?.value==='资料组');
  assert.equal(await channel.inputValue(),'manual');assert.equal(await page.locator('[name=handoffVisibility]').inputValue(),'restricted');
  await name.fill('');await channel.selectOption('copy');await page.keyboard.press('Escape');
@@ -105,7 +107,7 @@ test('O03 slow preferences do not overwrite input, old drafts stay manual and of
  let release;
  const gate=new Promise(r=>release=r),url='**/api/workspace/local-settings';
  await page.route(url,async route=>{const r=await route.fetch();await gate;await route.fulfill({response:r});});
- try{await open(first);await name.fill('用户输入');}finally{release();}
+ try{await open(first);await channel.selectOption('copy');await name.fill('用户输入');}finally{release();}
  await page.waitForFunction(()=>document.querySelector('[name=handoffChannel]')?.value==='copy');
  assert.equal(await name.inputValue(),'用户输入');
  await page.keyboard.press('Escape');
@@ -116,7 +118,7 @@ test('O03 slow preferences do not overwrite input, old drafts stay manual and of
  await page.unroute(url);
  await page.route(url,route=>route.abort());
  await open(first);assert.equal(await name.inputValue(),'');assert.equal(await channel.inputValue(),'manual');
- await open(second);await page.getByText(/暂时读不到协作偏好/).waitFor();await name.fill('手工指定');
+ await open(second);await page.getByText(/暂时读不到协作偏好/).waitFor();await channel.selectOption('manual');await name.fill('手工指定');
  assert.equal(await name.inputValue(),'手工指定');
 });
 
@@ -402,7 +404,9 @@ test('MARKET daily settings follow Host, persist directed and open, never send o
   const {item}=await page.request.post(origin+'/api/tasks',{headers:{Origin:origin,'X-Aurora-Request':'1'},data:{
    workspaceId:workspace.id,operationId:crypto.randomUUID(),name:'市场交接验证',initialBrief:{body:'交付合成结果并验收',references:[],providedBy:''}}}).then(r=>r.json());
   const open=async()=>{await page.goto(origin+'/tasks/'+item.id+'?tab=dispatch');await button('外发任务').click();};
-  await open();await page.waitForFunction(c=>document.querySelector('[name=handoffChannel]')?.value===c,channel);
+  await open();assert.equal(await select.inputValue(),'direct');
+  await select.selectOption(channel);
+  await page.waitForFunction(c=>document.querySelector('[name=handoffChannel]')?.value===c,channel);
   if(channel==='directed')assert.equal(await page.locator('[name=handoffRecipient]').inputValue(),'example-member');
   else assert.equal(await page.locator('[name=handoffRecipient]').count(),0);
   await page.getByText(/准确正文、.*项资料与.*个文件已核对/).waitFor();

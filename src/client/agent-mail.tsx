@@ -7,7 +7,7 @@ import {announceLocalChange} from './local-change.ts';
 import {Dialog,Icon} from './ui.tsx';
 import './agent-mail.css';
 
-export const gapIntro='请按原要求补充，回复请以【补交】开头。';
+export const gapIntro='请直接回复原邮件并附上补充成果。';
 const collaboration=createCollaborationClient();
 const uncertain='提交结果待核。请先刷新本单往来核对原记录，不要重复发送。';
 function validFiles(files:MailFile[]){

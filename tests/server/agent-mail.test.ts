@@ -1,8 +1,10 @@
+import {DatabaseSync} from 'node:sqlite';
+import {verifyMailFiles,verifyMailRecords} from '../../src/server/agent-mail-backup.ts';
 import {openCoreStore} from '../../src/server/core-storage.ts';
 import assert from 'node:assert/strict';
 import {test,type TestContext} from 'node:test';
 import {randomUUID,createHash} from 'node:crypto';
-import {mkdtempSync,rmSync} from 'node:fs';
+import {mkdtempSync,realpathSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {startLocalHost} from '../../src/server/local-host.ts';
@@ -32,7 +34,12 @@ async function fixture(t:TestContext,prefix=''){
   return draft;
  }
  const receive=(body:string,files=false)=>inbox.push({id:randomUUID(),messageId:randomUUID(),from:to,to:[from],subject:'Re: '+out[0]!.subject,body,time:Date.now(),attachments:files?[{id:'file',name:'明细.csv',size:9}]:[],references:[],replyTo:null});
- return {dataDir,get app(){return app;},call,w,id,out,to,from,transport,inbox,receive,value,init,async reopen(){await app.close();app=await startLocalHost(opts);}};
+ async function verify(){
+  const db=new DatabaseSync(join(dataDir,'aurora.sqlite'),{readOnly:true});
+  const actor=app.management.collaboration.view(w,id).actor;
+  try{verifyMailRecords(db,w,actor);await verifyMailFiles(realpathSync(dataDir),db,w,actor);}finally{db.close();}
+ }
+ return {dataDir,verify,get app(){return app;},call,w,id,out,to,from,transport,inbox,receive,value,init,async reopen(){await app.close();app=await startLocalHost(opts);}};
 }
 
 test('C01–04/M01 invitation has no task data, attachments or automatic handoff',async t=>{
@@ -357,4 +364,138 @@ test('Q2 lost direct receipt resumes six original checks, invalidates changed ma
  assert.equal((await f.call(resolve)).threads[0]!.entries[0]!.status,'sent');
  assert.deepEqual(reads.slice(6),['3','4','5']);
  assert.equal(f.out.length,1);
+});
+
+test('MF02–04 one-time address is not a grant or a contact, cannot shadow an identity, preview binds sync',async t=>{
+ const f=await fixture(t),draft=await f.init();
+ draft.contact='';draft.rev=0;
+ for(const dest of [f.to,f.from,'a@example.com\nBcc:b@example.org','a@example.org,b@example.org']){
+  draft.input!.recipient=dest;
+  await f.call({action:'preview',draft},400);
+ }
+ draft.input!.recipient='guest@example.org';
+ const p=await f.call<MailPreview>({action:'preview',draft});
+ assert.doesNotMatch(p.body,/首行|【承接】/);
+ await f.call({action:'send',draft:{...draft,sync:true},token:p.token},400);
+ const thread=(await f.call({action:'send',draft,token:p.token})).threads[0]!;
+ assert.equal(thread.sync,false);assert.equal(thread.contact.email,draft.input!.recipient);
+ await f.reopen();
+ assert.equal((await f.call()).contacts.length,1);
+ await f.call({action:'toggle',thread:thread.key,enabled:true});
+ await f.call({action:'toggle',thread:thread.key,enabled:false});
+ assert.equal(f.out.length,1);await f.verify();
+});
+
+test('MF05–08 free replies need explicit evidence, preserve first sentence, lazy originals, no automatic acceptance',async t=>{
+ const f=await fixture(t),draft=await f.init();
+ const {token}=await f.call<MailPreview>({action:'preview',draft});
+ const thread=(await f.call({action:'send',draft,token})).threads[0]!.key;
+ const next=async()=>{
+  const x=(await f.call({action:'sync',thread})).threads[0]!;
+  assert(!x.sync);return x.entries.at(-1)!;
+ };
+ const text='可以，我明天开始。\n\nOn Tuesday wrote:\n> 这是原文';
+ f.receive(text);
+ const a=await next();
+ assert.equal(a.body,text);assert.equal(a.reply?.text,'可以，我明天开始。');
+ const cmd={action:'confirm',thread,entry:a.key,message:'已电话核实'};
+ await f.call(cmd,400);await f.call({...cmd,meaning:'承接',fingerprint:'changed'},400);
+ const accept={...cmd,meaning:'承接',fingerprint:a.fingerprint};
+ await f.call({...accept,message:''},400);
+ await f.call(accept);await f.call(accept,400);
+ f.receive('<p>总计八件。</p><blockquote>旧信</blockquote>',true);
+ f.inbox.at(-1)!.bodyFormat='HTML';
+ const b=await next();
+ assert.equal(b.reply?.text,'总计八件。');assert.equal(b.status,'partial');assert.equal(b.files.length,0);
+ const deliver={...cmd,entry:b.key,fingerprint:b.fingerprint,meaning:'交付'};
+ await f.call(deliver,400);await f.verify();
+ await f.reopen();
+ await f.call({action:'recover',thread,entry:b.key,fingerprint:b.fingerprint});
+ const done=(await f.call(deliver)).threads[0]!.entries.at(-1)!;
+ assert.equal(done.files.length,1);assert.equal(done.kind,'交付');
+ assert.equal(f.app.management.collaboration.view(f.w,f.id).item.status,'review');
+ assert.equal((await next()).key,done.key);await f.verify();
+});
+
+test('MF05–07 auto replies, wrong identities and unsafe HTML cannot advance; notices are not results',async t=>{
+ const f=await acceptedMail(t);
+ for(const body of ['自动回复：外出','<script>alert(1)</script>','> 仅历史','冒名','已经完成。']){
+  f.receive(body);
+  if(body.startsWith('<'))f.inbox.at(-1)!.bodyFormat='HTML';
+  if(body==='冒名')f.inbox.at(-1)!.from='other@example.org';
+ }
+ const entries=(await f.call({action:'sync',thread:f.thread})).threads[0]!.entries.slice(3);
+ assert.equal(entries.length,5);
+ for(const e of entries){
+  assert.equal(e.actions.includes('confirm'),e.body==='已经完成。');
+  await f.call({action:'confirm',thread:f.thread,entry:e.key,message:'另行确认',meaning:'交付',fingerprint:e.fingerprint},400);
+ }
+});
+
+test('MF04 24h idle, reopen, shared inbox with disabled thread and toggling the one allowed thread',async t=>{
+ const {openWorkspaceStore}=await import('../../src/server/storage.ts');
+ const {agentMailHost}=await import('../../src/server/agent-mail-http.ts');
+ const f=await fixture(t),draft=await f.init();
+ const {token}=await f.call<MailPreview>({action:'preview',draft});
+ const first=(await f.call({action:'send',draft,token})).threads[0]!;
+ const actor=f.app.management.collaboration.view(f.w,f.id).actor;
+ f.receive('请问统计时间？');
+ await f.app.close();
+ const store=openWorkspaceStore(f.dataDir),r=store.forActor(actor),records=store.mailForActor(actor);
+ const reads:string[]=[];
+ let queries=0,watches=0;
+ const transport:MailTransport={...f.transport,async watch(signal){
+  watches++;await new Promise<void>(resolve=>signal.addEventListener('abort',()=>resolve(),{once:true}));
+ },async me(){queries++;return f.from;},async read(id){reads.push(id);return f.transport.read(id);}};
+ const host=agentMailHost(r,store.contentsForActor(actor),records,f.w,actor.id,store.rootDir,store.dataDir,{},transport);
+ const clock=Date.now;let now=clock();Date.now=()=>now;
+ try{
+  for(let i=0;i<1440;i++){now+=60000;await host.tick();}
+  assert.equal(queries,0);assert.equal(watches,0);
+  const disabled=records.threads().find(x=>x.key===first.key)!;
+  const allowed=structuredClone(disabled);
+  allowed.key=randomUUID();allowed.sync=true;allowed.entries[0]!.subject='另一轮授权';
+  records.put(allowed);await host.tick();
+  assert(queries>0);assert.equal(watches,1);assert.deepEqual(reads,[]);
+  const count=queries;
+  records.put({...allowed,sync:false});now+=3600000;
+  await host.tick();assert.equal(queries,count);
+  assert.equal(records.threads().find(x=>x.key===first.key)!.lastSync,null);
+ }finally{Date.now=clock;host.close();store.close();}
+});
+
+test('MF06–08 simultaneous decisions, refusal after acceptance, altered originals remain blocked',async t=>{
+ const f=await fixture(t),draft=await f.init(),{token}=await f.call<MailPreview>({action:'preview',draft});
+ const thread=(await f.call({action:'send',draft,token})).threads[0]!.key;
+ const latest=async()=>(await f.call({action:'sync',thread})).threads[0]!.entries.at(-1)!;
+ f.receive('我可以处理。');const e=await latest();
+ const cmd={action:'confirm',thread,entry:e.key,message:'已电话核实',meaning:'承接',fingerprint:e.fingerprint};
+ const decisions=await Promise.allSettled([f.call(cmd),f.call(cmd)]);
+ assert.equal(decisions.filter(d=>d.status==='fulfilled').length,1);
+ assert.equal(f.app.management.collaboration.view(f.w,f.id).facts.filter(x=>x.kind==='accepted').length,1);
+ f.receive('现在不方便做。');const later=await latest();
+ await f.call({...cmd,entry:later.key,meaning:'婉拒',fingerprint:later.fingerprint},400);
+ f.receive('请看表格',true);const attached=await latest();
+ const recover={action:'recover',thread,entry:attached.key,fingerprint:attached.fingerprint};
+ f.inbox.at(-1)!.attachments[0]!.name='被替换.csv';
+ const changed=(await f.call(recover)).threads[0]!;
+ assert.equal(changed.entries.at(-1)!.files.length,0);
+ assert.equal(changed.entries.at(-1)!.status,'partial');
+ await f.call({...cmd,meaning:'交付',entry:attached.key,fingerprint:attached.fingerprint},400);
+});
+
+test('MF05–07 plain-text signatures, hesitation and questions are evidence only until confirmation',async t=>{
+ const f=await fixture(t),draft=await f.init(),{token}=await f.call<MailPreview>({action:'preview',draft});
+ const thread=(await f.call({action:'send',draft,token})).threads[0]!.key;
+ const text='不一定能完成，范围包含郊区吗？';
+ f.receive(text+'\n-- \n【交付】旧签名');
+ const pending=(await f.call({action:'sync',thread})).threads[0]!.entries.at(-1)!;
+ assert.equal(pending.reply?.text,text);
+ const confirm={action:'confirm',thread,entry:pending.key,message:'已与对方电话确认',fingerprint:pending.fingerprint};
+ for(const meaning of ['进展','交付','补交','阶段交付'])await f.call({...confirm,meaning},400);
+ const question=(await f.call({...confirm,meaning:'提问'})).threads[0]!;
+ assert.equal(question.status,'待答复');
+ const v=f.app.management.collaboration.view(f.w,f.id);
+ assert.equal(v.requests.at(-1)!.message,text);assert.equal(v.adoptedHandoffId,null);
+ await f.verify();
 });

@@ -1,6 +1,6 @@
 import {PermissionRequest} from './agent-mail-device.tsx';
 import {useState} from 'react';
-import {sameMailRecipient,type MailThread,type MailEntry} from '../shared/agent-mail.ts';
+import {replyMeanings,sameMailRecipient,type MailThread,type MailEntry} from '../shared/agent-mail.ts';
 import type {CollaborationView} from '../shared/collaboration-contracts.ts';
 import {Dialog} from './ui.tsx';
 import {gapIntro,MailEnvelope,type AgentMail} from './agent-mail.tsx';
@@ -10,17 +10,29 @@ import {Hosting} from './agent-mail-queue.tsx';
 const label={direct:'邮件直发',invite:'仅邀请',notice:'市场提醒'};
 const states={pending:'待发送',unknown:'结果待核',failed:'明确未提交',sent:'已提交',check:'待核对',excluded:'已排除',applied:'已登记',partial:'内容不完整'};
 type Detail={thread:MailThread;entry:MailEntry;action:'read'|'inspect'|'reply'|'stop'|'retry'|'cancel'};
-function MailDetail({detail,mail,onClose,disabled}:{detail:Detail;mail:AgentMail;onClose():void;disabled:boolean}){
+function MailDetail({detail,mail,onClose,disabled,collaboration:v}:{collaboration:CollaborationView;detail:Detail;mail:AgentMail;onClose():void;disabled:boolean}){
  const {thread,entry,action}=detail;
  const inspect=action==='inspect',reply=action==='reply',stop=action==='stop',retry=action==='retry',cancel=action==='cancel';
  const supplement=!!entry.deliveryId&&reply;
  const key='aurora.agent-mail.'+thread.key+'.'+entry.key+'.'+action;
  const [message,edit]=useState(()=>{try{return sessionStorage.getItem(key)??'';}catch{return '';}}),[trusted,verify]=useState(false);
+ const [meaning,choose]=useState(''),[start,setStart]=useState(false);
+ const h=v.handoffs.find(x=>x.id===thread.handoffId);
+ const adopting=h?.kind==='update'&&h.predecessorId===v.currentHandoffId;
+ const options=replyMeanings.filter(k=>{
+  if(!h||['done','terminated'].includes(v.item.status))return false;
+  if(adopting)return k==='承接';
+  if(h.id!==v.currentHandoffId)return false;
+  if(k==='提问')return true;
+  if(!h.state.accepted)return k==='承接'||k==='婉拒';
+  if(k==='进展')return true;
+  return v.adoptedHandoffId===h.id&&(thread.entries.some(x=>x.kind==='退回补充'&&x.status==='sent'&&!thread.entries.some(y=>y.kind==='补交'&&y.status==='applied'&&y.at>=x.at))?k==='补交':['阶段交付','交付'].includes(k));
+ });
  const blocked=disabled||mail.busy||(!retry&&!message.trim());
  const confirm=entry.actions.includes('confirm');
  async function apply(cmd:'confirm'|'exclude'|'retry'|'reply'|'stop'|'cancel'){
-  if(blocked||cmd==='confirm'&&!trusted)return;
-  const result=await mail.run({action:cmd,thread:thread.key,entry:entry.key,...(retry?{}:{message})});
+  if(blocked||cmd==='confirm'&&(!trusted||entry.reply&&!options.some(x=>x===meaning)))return;
+  const result=await mail.run({action:cmd,thread:thread.key,entry:entry.key,...(entry.reply&&cmd==='confirm'?{meaning,fingerprint:entry.fingerprint!,...(start&&meaning==='进展'?{start:true}:{})}:{}),...(retry?{}:{message})});
   if(result){
    try{sessionStorage.removeItem(key);}catch{/* Nothing saved. */}
    onClose();
@@ -30,10 +42,28 @@ function MailDetail({detail,mail,onClose,disabled}:{detail:Detail;mail:AgentMail
  const description=cancel?'原邮件明确未提交。取消后不再补发，保留原记录和取消原因。':inspect?'发件地址或主题相同，不能单独证明身份。':reply||stop?'仅发送下方正文给原收件人，不带历史附件。':'邮件提交与对方收件、承接分别核对。';
  return <Dialog title={title} description={description} wide className="agent-mail-dialog" busy={mail.busy} onClose={onClose}>
   <div className="dialog-body">
-   <MailEnvelope message={entry} {...(cancel||retry||entry.from===mail.view?.from?{to:thread.contact.email}:{})}/>
+   {entry.reply?<div className="mf-reply">
+    <strong>{entry.from} · {time(entry.at)}</strong>
+    <div className="callout body-copy">{entry.reply.text||'请核对原文与附件。'}</div>
+    <div>{thread.code} · 说明书 v{h?.briefVersion} · 收件人 {thread.entries[0]?.from}</div>
+    {entry.reply.attachments.map((a,i)=><p key={i}>{a.name} · {a.size} 字节 · {entry.files[i]?'已保存原件':'待核对收取'}</p>)}
+    <details><summary>查看原文、引用与来源</summary>
+     <MailEnvelope message={entry}/>
+     <p>原信编号　{entry.rfc||entry.sourceId}</p>
+     <p>引用链　{entry.reply.references.join(' → ')||'邮箱未提供完整引用，请独立核实。'}</p>
+     {entry.disposition&&<p>登记于 {time(entry.disposition)}</p>}
+    </details>
+   </div>:<MailEnvelope message={entry} {...(cancel||retry||entry.from===mail.view?.from?{to:thread.contact.email}:{})}/>}
    {entry.reason&&<p className="callout warning">{entry.reason}</p>}
    {inspect&&thread.entries[0]&&entry!==thread.entries[0]&&<details><summary>对照本轮原信</summary><MailEnvelope message={thread.entries[0]} to={thread.contact.email}/></details>}
    {(inspect||reply||stop||cancel)&&<>
+    {inspect&&confirm&&entry.reply&&<section className="mf-reply">
+     <strong>这封回复表达了什么？</strong>
+     <div className="collaboration-actions">{options.map(x=><button key={x} type="button" aria-pressed={meaning===x} className={'btn small '+(meaning===x?'primary':'secondary')} onClick={()=>{setStart(false);choose(x);}}>{x==='阶段交付'?'阶段成果':x}</button>)}</div>
+     {meaning==='进展'&&!h?.state.started&&<label className="checkbox-row"><input type="checkbox" checked={start} onChange={e=>setStart(e.target.checked)}/>对方已明确开工，本次登记开始执行</label>}
+     <small>拿不准可暂不登记。承接和开工分开，阶段成果只记进展。前序缺失时请先在原交接人工登记。</small>
+     <div className="collaboration-actions">{['已电话核实','已当面核实'].map(x=><button key={x} className="text-link" type="button" onClick={()=>{edit(x+'对方身份、原信与本次回复含义。');verify(true);}}>{x}</button>)}</div>
+    </section>}
     {inspect&&confirm&&<label className="checkbox-row"><input type="checkbox" checked={trusted} disabled={mail.busy} onChange={e=>verify(e.target.checked)}/>我已在其他可信渠道确认对方身份与本次回复</label>}
     {(reply||stop)&&<p className="small muted">本次收件人　{thread.contact.name} · {thread.contact.email} · {thread.code}<br/>邮件主题　Re: {thread.entries[0]?.subject}</p>}
     {stop&&<p>请停止本次委托并回复确认，说明原件处置情况。</p>}
@@ -45,9 +75,9 @@ function MailDetail({detail,mail,onClose,disabled}:{detail:Detail;mail:AgentMail
    </>}
    {mail.error&&<p role="alert" className="callout warning">{mail.error}</p>}
   </div>
-  <footer className="dialog-footer"><button className="btn secondary" disabled={mail.busy} onClick={onClose}>{inspect?'稍后':'返回'}</button>
+  <footer className="dialog-footer"><button className="btn secondary" disabled={mail.busy} onClick={onClose}>{inspect?entry.reply?'暂不登记':'稍后':'返回'}</button>
    {inspect&&entry.actions.includes('exclude')&&<button className="btn secondary" disabled={blocked} onClick={()=>void apply('exclude')}>排除此信</button>}
-   {inspect&&confirm&&<button className="btn primary" disabled={blocked||!trusted} onClick={()=>void apply('confirm')}>按人工核对登记</button>}
+   {inspect&&confirm&&<button className="btn primary" disabled={blocked||!trusted||!!entry.reply&&!meaning} onClick={()=>void apply('confirm')}>{entry.reply?'登记'+(meaning||'所选含义'):'按人工核对登记'}</button>}
    {cancel&&<button className="btn primary" disabled={blocked} onClick={()=>void apply('cancel')}>确认取消发送</button>}
    {(reply||stop||retry)&&<button className="btn primary" disabled={blocked} onClick={()=>void apply(action)}>{retry?'确认补发':stop?'发送停止请求':'发送回复'}</button>}
   </footer>
@@ -72,7 +102,7 @@ export function MailHistory({mail,collaboration:v,disabled}:{mail:AgentMail;coll
   {view?.threads.map(thread=>{
    const first=thread.entries[0],pending=thread.entries.filter(e=>['check','unknown','partial'].includes(e.status)).length;
    const h=v.handoffs.find(x=>x.id===thread.handoffId),direct=thread.mode==='direct';
-   const reachable=view.contacts.some(x=>x.enabled&&sameMailRecipient(x,thread.contact));
+   const reachable=thread.contact.rev===0?!view.contacts.some(x=>!x.enabled&&x.email.toLowerCase()===thread.contact.email.toLowerCase()):view.contacts.some(x=>x.enabled&&sameMailRecipient(x,thread.contact));
    const current=direct&&reachable&&h&&h.id===v.currentHandoffId&&!['done','terminated'].includes(v.item.status);
    function open(entry:MailEntry,action:Detail['action']){mail.clearError();show({thread,entry,action});}
    return <section className="am-history" key={thread.key}>
@@ -86,7 +116,7 @@ export function MailHistory({mail,collaboration:v,disabled}:{mail:AgentMail;coll
     {thread.hosting?.authorization&&<PermissionRequest project={!!thread.hosting.access?.development} share={!!thread.hosting.access?.share} release={!!thread.hosting.access?.compute&&!thread.hosting.access.share} workspaceId={v.item.workspaceId} job={v.item.id} notice={thread.hosting.authorization} disabled={disabled}/>}
     {direct&&first&&!['failed','unknown','excluded','pending'].includes(first.status)&&<>
     {reachable?<div className="am-row">
-     <span>{thread.lastSync?'最近成功同步 '+time(thread.lastSync):'暂无成功同步记录'}</span>
+     <span>{thread.lastSync?(thread.entries.length===1?'暂无回信 · 截至 ':'最近成功同步 ')+time(thread.lastSync):'暂无成功同步记录'}</span>
      <div className="collaboration-actions">
       <button className="text-link" disabled={blocked} onClick={()=>void run({action:'toggle',thread:thread.key,enabled:!thread.sync})}>{thread.sync?'关闭回信同步':'开启回信同步'}</button>
       <button className="btn secondary small" disabled={blocked} onClick={()=>void run({action:'sync',thread:thread.key})}>收取回信</button>
@@ -114,13 +144,13 @@ export function MailHistory({mail,collaboration:v,disabled}:{mail:AgentMail;coll
         {entry.status==='failed'&&can.includes('retry')&&<button className="btn secondary small" disabled={blocked} onClick={()=>open(entry,'retry')}>补发原邮件</button>}
         {cancel&&<button className="btn secondary small" disabled={blocked} onClick={()=>open(entry,'cancel')}>取消本次发送</button>}
         {reply&&<button className="btn secondary small" disabled={blocked} onClick={()=>open(entry,'reply')}>{entry.deliveryId?'发送已记录的补充要求':'回复原邮件'}</button>}
-        {can.includes('recover')&&<button className="btn secondary small" disabled={blocked} onClick={()=>void run({action:'recover',thread:thread.key,entry:entry.key})}>补收原件</button>}
+        {can.includes('recover')&&<button className="btn secondary small" disabled={blocked} onClick={()=>void run({action:'recover',thread:thread.key,entry:entry.key,...(entry.reply?{fingerprint:entry.fingerprint!}:{})})}>{entry.reply?'已核对权限，收取原件':'补收原件'}</button>}
        </div>
       </article>;
      })}
     </details>
    </section>;
   })}
-  {detail&&<MailDetail detail={detail} mail={mail} disabled={disabled} onClose={()=>{mail.clearError();show(undefined);}}/>}
+  {detail&&<MailDetail detail={detail} collaboration={v} mail={mail} disabled={disabled} onClose={()=>{mail.clearError();show(undefined);}}/>}
  </div>;
 }

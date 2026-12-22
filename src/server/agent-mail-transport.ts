@@ -15,7 +15,7 @@ export function productMailWorkspace(dataDir:string,env:NodeJS.ProcessEnv){
 export interface MailMessage {
  id:string; from:string; to:string[]; subject:string; body:string; bodyFormat?:string; time:number|null;
  attachments:{id:string; name:string; size:number}[];
- messageId:string|null; references:string[]; replyTo:string|null;
+ messageId:string|null; references:string[]; replyTo:string|null; copied?:boolean;automatic?:boolean;
 }
 
 export interface MailTransport {
@@ -214,7 +214,8 @@ export function createMailTransport(workspace='default'):MailTransport {
   const from = address(row(x.from).email);
   const to = x.to.map(t=>address(row(t).email));
   manifest = {id,attachments:structuredClone(attachments)};
-  return {id,from,to,subject:x.subject,body:x.body,
+  return {id,from,to,...([x.cc,x.bcc].some(v=>v!=null&&(!Array.isArray(v)||v.length))?{copied:true}:{}),
+   ...(x.auto_reply===true||x.auto_submitted&&x.auto_submitted!=='no'?{automatic:true}:{}),subject:x.subject,body:x.body,
    ...(typeof x.body_format === 'string' ? {bodyFormat:x.body_format} : {}),
    time:Number.isFinite(time) ? time : null,attachments,
    messageId:typeof x.rfc_message_id === 'string' && x.rfc_message_id ? x.rfc_message_id : null,

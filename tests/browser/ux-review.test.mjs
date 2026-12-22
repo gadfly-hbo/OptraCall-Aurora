@@ -174,7 +174,7 @@ async function prepare(t,draft=false){
   await button('退出编辑，保留稿').click();
  }
  await button('外发与进展').click();
- await button('外发任务').click();
+ await button('外发任务').click();await page.locator('[name=handoffChannel]').selectOption('manual');
  await page.locator('[name=handoffRecipient]').fill('合成接收人');
  if(draft)await page.locator('[name=useSavedBrief]').check();
  await page.locator('[name=requirementsConfirmed]').waitFor();

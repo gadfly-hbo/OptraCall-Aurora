@@ -2,7 +2,7 @@
 
 [设计工单 #191](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/191) · [演示](demo.html) · [执行清单](tasks.md) · [对照与验证](result.md)
 
-2026-12-22，**待用户审核**。基线 `db06ecf6487033a9a47dc6e465fdd70d76c2116f`。普通协作只要求收件人有邮箱。发单人交给一个明确地址，收件人可不接、自己做或自行选择工具，不必注册 Aurora、GitHub 或腾讯专用邮箱。发件端沿用已连接的腾讯 Agent Mail。外域实收未验证。
+2026-12-22，**已确认 R1**。基线 `db06ecf6487033a9a47dc6e465fdd70d76c2116f`。普通协作只要求收件人有邮箱。发单人交给一个明确地址，收件人可不接、自己做或自行选择工具，不必注册 Aurora、GitHub 或腾讯专用邮箱。发件端沿用已连接的腾讯 Agent Mail。外域实收未验证。
 
 ## 这次请审核的决定
 
@@ -27,7 +27,7 @@
 
 ## 实施范围与四原则
 
-- 本轮只写 `openspec/changes/mail-first/`。确认后允许改 `src/client/` 的任务外发、邮件设置与历史组件和相应样式，`src/shared/` 邮件合同，`src/server/agent-mail-{http,message,inbox,store,transport}.ts` 和相关协作接缝、`tests/{server,browser}/` 对应测试与本变更记录。需改业务状态机、身份信任或授权边界时另提决定。旧 Demo、已批准规格和历史结论保留。
+- 设计阶段只写 `openspec/changes/mail-first/`。用户已确认实施，允许改 `src/client/` 的任务外发、邮件设置与历史组件和相应样式，`src/shared/` 邮件合同，`src/server/agent-mail-{http,message,inbox,store,transport,backup}.ts` 和相关协作接缝、`tests/{server,browser}/` 对应测试与本变更记录。需改业务状态机、身份信任或授权边界时另提决定。旧 Demo、已批准规格和历史结论保留。
 - Host 复用准确版本、选材授权、交接、原件、配额、去重和验收。临时收件人与已有联系人分支校验，预览和提交使用相同地址及资格。核对动作传明确含义、依据与消息指纹，服务器重核，不接受客户端直接改状态。回退保留已发快照和未分类原文，旧版不能解释的记录保持只读。
 - Agent 仅在既有签名自主接单链工作。普通邮件无模型调用，无需增加工具权限。现有官方 Pi 1.10.0 无需介入发信或事实判定。复用官方邮箱 CLI，不改 SDK、不新建邮箱、通知服务或意图分类系统。
 - 保留一次不可逆外发核对和必要的业务确认。无需先绑定对方、学习格式、重复录入原文或每次取消同步。手动收信和验收按需操作。原有已启用通道保持。单任务关闭不等于全机禁用邮箱。
@@ -35,4 +35,4 @@
 
 ## 依据和核验
 
-沿 [工程规范](../../../docs/engineering-workflow.md)、[04 与增量](../../../docs/ui-baseline.md)、[邮件直发](../agent-mail/spec.md)、[自主接单](../mail-native/spec.md)、[多对象](../mail-multi/spec.md)、[限流](../mail-throttle/spec.md)。R1 只调整新直发的入口、同步默认、地址输入与自由回信核对。执行顺序和检查见[清单](tasks.md)。待审决定为上述三项，尤其是普通回信由发单人点选确认。
+沿 [工程规范](../../../docs/engineering-workflow.md)、[04 与增量](../../../docs/ui-baseline.md)、[邮件直发](../agent-mail/spec.md)、[自主接单](../mail-native/spec.md)、[多对象](../mail-multi/spec.md)、[限流](../mail-throttle/spec.md)。R1 只调整新直发的入口、同步默认、地址输入与自由回信核对。执行顺序和检查见[清单](tasks.md)。用户已确认上述三项。采用历史发件快照兼容原信校验。调整备份核验以支持一次性地址、回信全文与已确认的新正文，不改旧存储。实信待通知，设备采用须另核。
