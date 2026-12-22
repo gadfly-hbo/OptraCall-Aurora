@@ -152,7 +152,7 @@ test('UX-019 invalid reply retains draft, UTC seconds save as the exact instant'
  const {item}=await post('/api/tasks',{name:'合成澄清',workspaceId,initialBrief:{body:'请交付书面成果，验收以回执为准。',references:[],providedBy:''}});
  const f=name=>page.locator('[name='+name+']');
  await page.goto(origin+'/tasks/'+item.id+'?tab=dispatch');
- await button('外发任务').click();await f('handoffRecipient').fill('仅合成登记');
+ await button('外发任务').click();await page.locator('[name=handoffChannel]').selectOption('manual');await f('handoffRecipient').fill('仅合成登记');
  await page.getByText(/准确正文、.*项资料与.*个文件已核对/).waitFor();
  if(await f('requirementsConfirmed').isVisible())await f('requirementsConfirmed').check();
  await button('准备手工交接材料').click();await button('关闭详情').click();

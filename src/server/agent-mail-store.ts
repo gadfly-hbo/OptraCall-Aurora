@@ -28,8 +28,11 @@ export function mailRecords(db:DatabaseSync,w:string,actor:string){
    requireMail(!list.some(c=>c.key!==v.key&&same(c.email,fields.email)),'该邮箱已添加，请选择或恢复原联系人。');
    if(fields.preferred)for(const c of list)if(c.key!==v.key&&c.preferred)write('contact',{...c,preferred:false,rev:c.rev+1},null);
    write('contact',{...fields,key:prev?.key??randomUUID(),rev:v.rev+1},null);
-   if(prev&&(!fields.enabled||!sameMailRecipient(prev,{...v,...fields}))){
-    for(const x of threads())if(x.contact.key===v.key&&x.sync)write('thread',{...x,sync:false},x.task);
+   if(!fields.enabled||prev&&!sameMailRecipient(prev,{...v,...fields})){
+    for(const x of threads()){
+     const sameAddress=x.contact.rev===0&&(same(x.contact.email,fields.email)||prev&&same(x.contact.email,prev.email));
+     if(x.sync&&(x.contact.key===v.key||sameAddress))write('thread',{...x,sync:false},x.task);
+    }
    }
   },()=>{throw Error('STORAGE_UNKNOWN');});
  }

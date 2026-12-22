@@ -10,7 +10,7 @@ import {sameMailRecipient,type MailCommand,type MailDraft,type MailView,type Mai
 import type {Entry,MailRecords,Thread} from './agent-mail-store.ts';
 import {body,json,RequestError} from './collaboration-http.ts';
 import {createMailTransport,MailTransportError,type MailTransport} from './agent-mail-transport.ts';
-import {hash,requireMail,same,MailError,invitation,now,bundle,messageText} from './agent-mail-message.ts';
+import {hash,requireMail,same,MailError,invitation,now,bundle,messageText,temporaryRecipient} from './agent-mail-message.ts';
 import {mailInbox} from './agent-mail-inbox.ts';
 import {uuid} from './market-protocol.ts';
 import {mailDevice} from './agent-mail-device.ts';
@@ -42,6 +42,9 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
   pump.listen(!closed&&!!from&&claim()&&(native.enabled()||device.monitorEnabled()||threads().length>0),native.supervise());
  }
  function valid(t:Thread){
+  if(t.contact.rev===0)return t.mode==='direct'&&t.generation===scope&&from===t.sender&&
+   sameMailRecipient(temporaryRecipient(t.contact.email),t.contact)&&!same(t.sender,t.contact.email)&&
+   !device.reserved().some(x=>same(x,t.contact.email))&&!records.contacts().some(q=>same(q.email,t.contact.email)&&!q.enabled);
   const person=records.contacts().find(q=>q.key===t.contact.key);
   return t.generation===scope&&from===t.sender&&person?.enabled&&sameMailRecipient(person,t.contact);
  }
@@ -68,7 +71,7 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
   requireMail(source);
   if(e.gap){
    const gap=inbox.gap(t,source);
-   requireMail(gap.id===e.gap&&gap.note.trim()&&e.body==='请按原要求补充，回复请以【补交】开头。\n'+gap.note.trim(),
+   requireMail(gap.id===e.gap&&gap.note.trim()&&['请按原要求补充，回复请以【补交】开头。','请直接回复原邮件并附上补充成果。'].some(line=>e.body===line+'\n'+gap.note.trim()),
     '原补充要求已变化，请核对当前结论。');
   }else{
    const q=c.view(w,t.task).requests.find(x=>x.id===source.requestId);
@@ -94,13 +97,19 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
   return {contacts:records.contacts(),from,notice:transport.delay?.(true)?.notice||notice||threads.find(t=>t.failure)?.failure||'',threads:threads.map(t=>({
    key:t.key,mode:t.mode,handoffId:t.handoffId,code:t.code,contact:t.contact,sync:!!valid(t)&&t.sync,lastSync:t.lastSync,
    status:status(t),entries:t.entries.map(e=>({key:e.key,kind:e.kind,at:e.at,from:e.from,subject:e.subject,body:e.body,
-    status:e.status,reason:e.reason,files:e.files,actions:actions(t,e),
+    status:e.status,reason:e.reason,files:e.files,
+    ...(e.sourceId?{sourceId:e.sourceId,rfc:e.rfc,reply:e.reply,fingerprint:e.fingerprint,disposition:e.disposition}:{}),
+    actions:actions(t,e),
     ...(e.deliveryId?{deliveryId:e.deliveryId,version:e.version!}:{})}))
   })).concat(task?device.threads(task):[])};
  }
  async function preview(id:string,d:MailDraft){
-  const person=records.contacts().find(x=>x.key===d.contact&&x.rev===d.rev&&x.enabled);
+  const once=d.mode==='direct'&&d.contact===''&&d.rev===0&&d.input;
+  const person=once?temporaryRecipient(once.recipient):records.contacts().find(x=>x.key===d.contact&&x.rev===d.rev&&x.enabled);
   requireMail(person&&from&&typeof d.sync==='boolean'&&['direct','invite'].includes(d.mode),'请先检查发件邮箱和收件人。');
+  requireMail(!same(person.email,from)&&!device.reserved().some(x=>same(x,person.email)),'不能发送给本人或设备保留地址。');
+  const existing=once&&records.contacts().find(x=>same(x.email,person.email));
+  requireMail(!existing||existing.enabled&&once&&once.kind==='update','此地址已登记，请选择或恢复原联系人。');
   const v=c.view(w,id),version=r.briefs.view(w,id).current?.version??0;
   const direct=d.mode==='direct';
   requireMail(!['terminated','done'].includes(v.item.status));
@@ -122,7 +131,7 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
    requireMail(!d.input&&!d.sync);
    env={to,from,subject:'Aurora 协作邀请 · '+code,body:invitation(d.line),files:[],warnings:[]};
   }
-  const token=sign([id,d,v.item.revision,v.revision,version,env]);
+  const token=sign([id,d,v.item.revision,v.revision,version,env,existing||null]);
   return {version,code,person,preview:{...env,token},data};
  }
  async function submit(t:Thread,e:Entry,data:{name:string;bytes:Buffer}[],verify=()=>{}){
@@ -227,7 +236,8 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
   }
   requireMail(valid(t),'请核对原收发邮箱、联系人状态与当前工作空间。');
   if(x.action==='confirm'){
-   requireMail(e);return inbox.confirm(t,e,why);
+   requireMail(e&&(!e.reply||x.fingerprint===e.fingerprint),'原信已变化，请重新核对。');
+   return inbox.confirm(t,e,why,x.meaning,x.start,x.bodyVerified);
   }
   if(x.action==='toggle'){
    requireMail(typeof x.enabled==='boolean'&&t.mode==='direct'&&t.entries[0]?.status==='sent'&&t.entries[0]?.recorded);
@@ -235,14 +245,14 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
   }
   await account();
   if(x.action==='sync'||x.action==='recover'){
-   requireMail(t.mode==='direct'&&t.entries[0]?.recorded&&(x.action==='sync'||e?.status==='partial'));
+   requireMail(t.mode==='direct'&&t.entries[0]?.status==='sent'&&t.entries[0].recorded&&(x.action==='sync'||e?.status==='partial'&&e.actions.includes('recover')&&(!e.reply||x.fingerprint===e.fingerprint)));
    return inbox.sync(t,x.action==='recover'?e:undefined);
   }
 
   if(x.action==='retry'){
    requireMail(e?.status==='failed'&&e.actions.includes('retry')&&t.version===r.briefs.view(w,id).current?.version);
    if(t.handoffId&&e===t.entries[0]){
-    const h=c.handoff(w,id,t.handoffId).handoff,b=await bundle(w,contents,h.snapshot,t.code);
+    const h=c.handoff(w,id,t.handoffId).handoff,b=await bundle(w,contents,h.snapshot,t.code,false,e.body);
     requireMail(b.body===e.body&&JSON.stringify(b.files)===JSON.stringify(e.files));
     return submit(t,e,b.data,await r.mailCollaboration.verifyMarket(h));
    }
@@ -262,7 +272,7 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
    reply.replyFor=e.key;
    if(e.deliveryId){
     const gap=inbox.gap(t,e);requireMail(gap.note.trim()===why,'补充要求与验收记录不一致。');
-    reply.gap=gap.id;reply.kind='退回补充';reply.body='请按原要求补充，回复请以【补交】开头。\n'+why;
+    reply.gap=gap.id;reply.kind='退回补充';reply.body='请直接回复原邮件并附上补充成果。\n'+why;
    }
    e.actions=[];
   }

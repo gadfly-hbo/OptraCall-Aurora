@@ -78,7 +78,8 @@ test('EM01–EM04 外发确认单提供直发和仅邀请，换渠道清选材�
  await page.locator('[name=handoffFile]').setInputFiles({name:'触达明细.csv',mimeType:'text/csv',buffer:Buffer.from('汇总,120')});
  await button('保全所选原文件').click();
  const file=page.locator('[name=handoffContent]');await file.waitFor();
- assert.ok(await file.isChecked());
+ assert.equal(await file.isChecked(),false);
+ await file.check();assert.ok(await file.isChecked());
  await channel.selectOption('invite');assert.equal(await file.count(),0);
  await channel.selectOption('direct');assert.ok(!await file.isChecked());
  const warnings=page.locator('[name=requirementsConfirmed]');
@@ -93,11 +94,14 @@ test('EM01–EM04 外发确认单提供直发和仅邀请，换渠道清选材�
  await dialog.getByText('完整要求',{exact:true}).waitFor();
  await page.setViewportSize({width:390,height:844});
  assert.equal(await dialog.evaluate(el=>el.scrollWidth>el.clientWidth),false);
- await button('返回修改').click();assert.equal(writes.length,1);
+ await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
+ await page.waitForFunction(()=>document.activeElement?.textContent?.trim()==='预览邮件');
+ await button('预览邮件').click();
+ await button('返回修改').click();assert.equal(writes.length,2);
  await button('预览邮件').click();await button('发送任务邮件').click();
  await dialog.waitFor({state:'hidden'});await page.getByRole('dialog',{name:'确认外发任务'}).waitFor({state:'hidden'});
- assert.deepEqual(writes.map(x=>x.action),['preview','preview','send']);
- assert.deepEqual(writes[1].draft,writes[2].draft);assert.equal(writes[2].token,'preview-1');
+ assert.deepEqual(writes.map(x=>x.action),['preview','preview','preview','send']);
+ assert.deepEqual(writes[2].draft,writes[3].draft);assert.equal(writes[3].token,'preview-1');
 });
 
 test('EM05–08 本机读取不收信，待核须有依据，未知仅可核对，原文不执行（合成邮件接口）',async t=>{
@@ -223,7 +227,7 @@ test('EM11 准确交付原要求内补充，先记本地结论再回原线程，
  await button('记录并发送补充要求').waitFor();
  assert.equal(await button('记录并发送补充要求').isDisabled(),true);
  await page.getByLabel('验收说明',{exact:true}).fill(note);
- assert.match(await dialog.innerText(),/请按原要求补充，回复请以【补交】开头。/);
+ assert.match(await dialog.innerText(),/请直接回复原邮件并附上补充成果。/);
  await button('记录并发送补充要求').waitFor();assert.match(await dialog.innerText(),/记录并发送补充要求/);
  assert.match(await dialog.innerText(),/lan@example.org/);
  assert.deepEqual(writes,[]);
@@ -524,7 +528,7 @@ test('EM03 勾选必需文件后清除上次预览错误，按新选材生成预
  const {content}=await (await uploaded).json();
  assert.equal(content.name,'触达明细.csv');
  const file=page.locator('[name=handoffContent]'),dialog=page.getByRole('dialog',{name:'确认外发任务'});
- await file.uncheck();
+ await file.waitFor();assert.equal(await file.isChecked(),false);
  await dialog.getByText(/准确正文、/).waitFor();
  await button('预览邮件').click();
  const warning=dialog.getByText('请勾选必需文件：触达明细.csv',{exact:true});
@@ -762,4 +766,88 @@ test('W6 device updates, single approval and release return to the original disp
   await page.waitForURL(origin+'/tasks/'+job+'?tab=dispatch');
  }
  assert.deepEqual(deviceWrites,[]);
+});
+
+for(const width of [1440,1024,390])test('MF01–04/10 直接填写本次地址、默认只发、改地址清除许可 '+width,async t=>{
+ const {page,open}=await fixture(t);
+ await page.setViewportSize({width,height:844});
+ await page.addInitScript(theme=>localStorage.setItem('aurora.device',JSON.stringify({theme})),width===390?'dark':'light');
+ await page.route('**/agent-mail',r=>r.fulfill({json:{contacts:[],threads:[],from:'sender@example.org',notice:''}}));
+ await open();
+ assert.equal(await page.locator('[name=handoffChannel]').inputValue(),'direct');
+ const dest=page.getByLabel('收件人邮箱',{exact:true}),sync=page.getByLabel(/自动同步本次任务/);
+ await dest.fill('once@example.org');assert.equal(await sync.isChecked(),false);
+ await sync.check();await dest.fill('new@example.org');assert.equal(await sync.isChecked(),false);
+ assert(await page.getByText('高级选项',{exact:true}).isVisible());
+ assert(await page.locator('dialog').evaluate(d=>d.scrollWidth<=d.clientWidth+1));
+ for(const kind of ['manual','copy']){
+  await page.locator('[name=handoffChannel]').selectOption(kind);
+  assert.equal(await sync.count(),0);
+ }
+ await page.keyboard.press('Escape');
+ await page.locator('dialog[open]').waitFor({state:'hidden'});
+});
+
+test('MF01–08 原任务直发与普通回复 · 真实 Host 与隔离邮箱，重开后人工登记成果',async t=>{
+ const {startLocalHost}=await import('../../src/server/local-host.ts');
+ const dir=mkdtempSync(join(tmpdir(),'mail-first-'));
+ const out=[],inbox=[],from='dispatch@example.org',to='reader@example.org';
+ let calls=0;
+ const host=await startLocalHost({dataDir:dir,port:0,modelEnvironment:{},cloudEnvironment:{},mailTransport:{
+  async me(){return from;},async send(x){out.push(x);},async list(){calls++;return inbox;},async read(id){return inbox.find(x=>x.id===id);},
+  async download(){return Buffer.from('项目,件数\n合计,120');}
+ }});
+ t.after(async()=>{await host.close();rmSync(dir,{recursive:true,force:true});});
+ const workspaceId=host.workspace.id;
+ const task=host.management.createTask({workspaceId,operationId:crypto.randomUUID(),name:'门店回访汇总',initialBrief:{
+  body:'请整理三家门店的回访人数，按门店列出明细和总计。交付汇总表，验收时逐行核对合计。',providedBy:'',references:[]}});
+ const browser=await chromium.launch({executablePath:process.env.AURORA_BROWSER_EXECUTABLE,headless:true});
+ t.after(()=>browser.close());
+ const page=await browser.newPage({viewport:{width:1440,height:940}});
+ page.setDefaultTimeout(5500);
+ const button=name=>page.getByRole('button',{name,exact:true});
+ const shot=async name=>{if(process.env.MF_SHOTS)await page.screenshot({path:join(process.env.MF_SHOTS,name+'.png')});};
+ await page.goto(host.origin+'/tasks/'+task.id+'?tab=dispatch');
+ await button('外发任务').click();await button('检查连接').click();
+ await page.getByText(/发件人.*dispatch/).first().waitFor();
+ await page.getByLabel('收件人邮箱').fill(to);
+ await page.locator('dialog').getByText(/准确正文、/).waitFor();
+ const warnings=page.locator('[name=requirementsConfirmed]');
+ if(await warnings.count())await warnings.check();
+ await shot('compose');
+ await button('预览邮件').click();
+ await page.getByText(/仅主动收取回信/).waitFor();
+ await shot('preview');
+ await button('发送任务邮件').click();
+ await button('收取回信').waitFor();assert.equal(calls,0);
+ assert.equal(out.length,1);assert.equal(out[0].to,to);
+ for(const [kind,text] of [['承接','我可以承接，预计明天交付。'],['进展','已核对两家，第三家正在汇总。'],['交付','东区 46 人，西区 38 人，南区 36 人，合计 120 人。']]){
+  inbox.push({from:to,to:[from],subject:'Re: '+out[0].subject,id:crypto.randomUUID(),time:Date.now(),body:text+'\n> 原任务说明书',
+   attachments:kind==='交付'?[{id:'csv',name:'明细.csv',size:Buffer.byteLength('项目,件数\n合计,120')}]:[],messageId:null,references:[],replyTo:null});
+  await button('收取回信').click();
+  if(kind==='交付'){
+   await button('已核对权限，收取原件').click();
+   await button('已核对权限，收取原件').waitFor({state:'hidden'});
+   await page.reload();
+  }
+  await button('核对回信').click();
+  const dialog=page.getByRole('dialog');
+  await dialog.getByText(text,{exact:true}).waitFor();
+  assert.equal(await dialog.locator('[aria-pressed=true]').count(),0);
+  if(kind==='承接'){
+   await button('暂不登记').click();await button('核对回信').click();
+  }
+  await dialog.getByRole('button',{name:kind,exact:true}).click();
+  assert(await button('登记'+kind).isDisabled());
+  if(kind==='进展')await page.getByLabel(/明确开工/).check();
+  await button('已电话核实').click();
+  await shot(kind);
+  await button('登记'+kind).click();
+  await button('核对回信').waitFor({state:'hidden'});
+  if(kind==='进展')assert.equal(host.management.collaboration.view(workspaceId,task.id).item.status,'running');
+ }
+ await button('开启回信同步').waitFor();
+ assert.equal(calls,3);assert.equal(out.length,1);
+ assert.equal(host.management.collaboration.view(workspaceId,task.id).item.status,'review');
+ await shot('review');
 });

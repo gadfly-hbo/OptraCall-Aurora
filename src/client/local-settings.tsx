@@ -217,13 +217,13 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
      {base&&<form onSubmit={e=>{e.preventDefault();void save('save');}}>
       <div className="ol-grid">
        <label className="field"><span>默认协作者提示</span><input disabled={disabled} value={draft.recipient} placeholder="团队、外部 Agent 或人工名称" maxLength={200} onChange={e=>change({recipient:e.target.value})}/><small>提示文字不代表身份或授权。</small></label>
-       <label className="field"><span>默认交接方式</span><select disabled={disabled} value={draft.channel} onChange={e=>change({channel:e.target.value as LocalValues['channel']})}>
+       <label className="field"><span>默认交接方式（高级选项偏好）</span><select disabled={disabled} value={draft.channel} onChange={e=>change({channel:e.target.value as LocalValues['channel']})}>
         <option value="copy">{channels.copy}</option><option value="manual">{channels.manual}</option>
         <option value="directed" disabled={!marketAvailable}>{channels.directed}</option>
         <option value="open" disabled={!marketAvailable}>{channels.open}</option>
        </select>{!marketAvailable&&<small>市场暂不可选，可在下方检查市场连接。原有偏好保留。</small>}</label>
       </div>
-      <p className="callout">只预填新交接草稿中尚未选择的字段。你可以修改，已有稿件和准确交接保持原样。</p>
+      <p className="callout">新外发默认邮件直发。主动选择与偏好一致的高级交接方式时，可预填协作者提示。已有草稿和交接不变。</p>
       {actions}
       <p>仅用于你在「{workspace.name}」中的交接。保存不会发送任务、领取、改派、启动外部 Agent 或授予知识访问。</p>
      </form>}

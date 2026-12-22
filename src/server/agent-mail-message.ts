@@ -18,6 +18,10 @@ export function address(raw:string){
   &&!/^\.|\.\.|\.$/.test(user)&&domain.includes('.')&&domain.split('.').every(x=>x&&x.length<=63&&!/^-|-$/.test(x)),'请输入一个有效邮箱地址。');
  return user+'@'+domain.toLowerCase();
 }
+export function temporaryRecipient(raw:string):MailContact{
+ const email=address(raw);
+ return {key:'once-'+hash(email),rev:0,name:'本次收件人',email,github:'',type:'person',enabled:true,preferred:false};
+}
 export function contact(v:MailContact){
  requireMail(v&&typeof v.name==='string'&&v.name.trim()&&v.name.length<=80&&!/[\p{C}\u2028\u2029]/u.test(v.name)
   &&typeof v.github==='string'&&(!v.github||/^[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i.test(v.github))
@@ -31,12 +35,22 @@ export function invitation(line:string,legacyCode?:string){
 }
 // A locator or upload notice is not an artifact. Keep the original message
 // for inspection, but don't let confirmation alone make it a delivery.
-export function containsResult(body:string){
+export function containsResult(body:string,direct=false){
  return body.split(/\r?\n/u).some(raw=>{
   const line=raw.trim().replace(/^[。！!，,、；;：:\s]+/u,'');
   if(!line||/^(?:\[[^\]]*\]\([^)]+\)|[^\s/\\]+\.[a-z][a-z0-9]{0,7}[。！!，,、；;：:\s]*)$/iu.test(line))return false;
   if(/^(?:请|结果|具体|详见|查看|见|文件|附件|成果|在|链接|地址|下载|已上传|保存于|位于|报告|路径|参见|[：:\s])*(?:[a-z]+:\/\/|www\.|\.{0,2}\/|~\/|[a-z]:\\|\\\\)/iu.test(line))return false;
   const rest=line.replace(/^(?:请|详见|参见|查看|结果|成果|具体|全部|见|附上|已|发送|发出|上传|交付|提交|完成|附件|文件|查收|报告|如|在|中|[。！!，,、；;：:\s])+/u,'');
+  if(direct){
+   // Apply to both marked and ordinary direct replies. A locator with
+   // handover instructions is not an artifact. Keep the original untouched.
+   const withoutLinks=line
+    .replace(/\[[^\]\n]{0,500}\]\([^)\n]{1,4096}\)/gu,' ')
+    .replace(/(?:https?:\/\/|ftp:\/\/|www\.|(?<=^|[\s：:\u4e00-\u9fff])(?:\.{0,2}\/|~\/|[a-z]:\\|\\\\))[^\s，。！？；]+/giu,' ')
+    .replace(/[^\s/\\，。！？；:：]{1,240}\.(?:csv|txt|md|pdf|xlsx?|docx?|pptx?|zip|png|jpg|json)\b/giu,' ');
+   const substantive=withoutLinks.replace(/(?:这是|本次|以下|通知|报告|工作|文档|材料|明细|文件|见|附件|请|查看|查阅|查收|接收|验收|结果|成果|交付|我们|我|这项|任务|已经|已|都|全部|做|完成|完|好|处理|搞定|提交|上传|发送|了|啦|参见|详见|路径|地址|网址|链接|下载|保存|在|于|如下|这里|点击|打开|位于|[：:，,。！!；;、\\/\s])/gu,'');
+   if(!substantive||!withoutLinks.replace(/\b(?:please|see|check|download|find|attached|the|file|report|link|results?|delivery|uploaded|submitted|done|completed|at|here)\b|[\s:,.!]/gi,''))return false;
+  }
   if(!rest||/^[^\s/\\]+\.[a-z][a-z0-9]{0,7}[。！!，,、；;：:\s]*$/iu.test(rest))return false;
   return !/^(?:(?:please )?(?:see|find) (?:the )?|(?:delivery|results?|files?) )?(?:attached|attachment|sent|submitted|completed|delivered|done)\.?$/iu.test(line);
  });
@@ -60,7 +74,7 @@ export function mailSubject(subject:string,original:string){
  const bounce=/^(?:退信|退件|投递失败|undeliverable|delivery status notification \(failure\)|returned mail)\s*[:：]\s*/iu;
  return bounce.test(subject)&&subject.replace(bounce,'')===original?'bounce':null;
 }
-export async function bundle(w:string,contents:ContentCommands,s:HandoffSnapshot,code:string,archived=false){
+export async function bundle(w:string,contents:ContentCommands,s:HandoffSnapshot,code:string,archived=false,previousBody?:string){
  if(!archived){
   for(const item of requiredMailItems(s.brief.body)){
    const names=s.contents.map(f=>f.name);
@@ -86,8 +100,9 @@ export async function bundle(w:string,contents:ContentCommands,s:HandoffSnapshot
  }
  // References can contain unrelated record metadata. Never serialise their internal objects into mail.
  requireMail(!s.references.length,'来源指针不能作为邮件附件，请改选原件或经授权的原文范围。');
+ const legacy='请直接回复此邮件，保留原主题。首行以【承接】【婉拒】【进展】【提问】【阶段交付】【交付】或【补交】之一开头。开工请写「【进展】已开始」。交付请附正文或成果原件。无需 GitHub 账号。';
  const body=[`任务委托 · ${code} · 说明书 v${s.brief.version}`,s.brief.body,
-  '请直接回复此邮件，保留原主题。首行以【承接】【婉拒】【进展】【提问】【阶段交付】【交付】或【补交】之一开头。开工请写「【进展】已开始」。交付请附正文或成果原件。无需 GitHub 账号。'].join('\n\n');
+  previousBody?.endsWith(legacy)?legacy:'请直接回复这封邮件，保留原主题。告诉我能否承接、预计完成时间或需要澄清的问题。后续进展和成果也请回复原邮件，附上实际内容或原件。无需特定格式或账号。'].join('\n\n');
  withinLimit(body,files);
  return {body,data,files};
 }
@@ -102,6 +117,24 @@ export function messageText(m:MailMessage){
   s=s.replace(/&(amp|lt|gt|quot|#39|#34|#x27|nbsp);/g,(_,x:string)=>({amp:'&',lt:'<',gt:'>',quot:'"','#39':"'",'#34':'"','#x27':"'",nbsp:' '}[x]!));
  }
  return s.replace(/\r\n?/g,'\n');
+}
+// Only for the direct inbox. Never relax exact outgoing receipt comparison.
+export function directText(m:MailMessage){
+ if(m.bodyFormat?.toUpperCase()!=='HTML')return messageText(m);
+ if(m.body.length>200000||/<(?:script|style|iframe|svg|object|embed|form|input|meta|link|audio|video)\b|\son\w+\s*=/i.test(m.body))return null;
+ // A nested provider envelope often belongs to the quoted sender. Preserve
+ // the entire conversation here; only exact sent-copy verification unwraps it.
+ const text=m.body.replace(/<(?:div|span)\b[^>]*class=["'][^"']*(?:gmail_signature|qqmail_signature|moz-signature)[^"']*["'][^>]*>/ig,'\n-- \n')
+  .replace(/<(?:blockquote\b|div\b[^>]*class=["'](?:gmail_quote|qqmail_quote))[^>]*>/ig,'\n&gt; ')
+  .replace(/<(?:br\b|\/(?:p|div|li)\b)[^>]*>/ig,'\n')
+  .replace(/<\/?(?:html|body|div|span|p|b|i|u|em|strong|ul|ol|li|a|img|blockquote|table|tbody|tr|td|font)\b[^>]*>/ig,'');
+ if(/[<>]/.test(text))return null;
+ return text.replace(/&(amp|lt|gt|quot|#39|#34|#x27|nbsp);/g,(_,x:string)=>({amp:'&',lt:'<',gt:'>',quot:'"','#39':"'",'#34':'"','#x27':"'",nbsp:' '}[x]!)).replace(/\r\n?/g,'\n').trim();
+}
+export function newReplyText(body:string){
+ const lines=body.split('\n');
+ const index=lines.findIndex(line=>/^\s*(?:>|--\s*$|On .+wrote:|发件人[：:]|.+写道[：:]|[- ]{2,}(?:Original Message|原始邮件|原邮件)|Sent from my |发自我的|来自我的)/iu.test(line));
+ return (index<0?body:lines.slice(0,index).join('\n')).trim();
 }
 export function classify(text:string){
  const marks=text.match(/【(?:承接|婉拒|进展|提问|阶段交付|交付|补交)】/gu);
