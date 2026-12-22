@@ -103,27 +103,43 @@ export function createMailTransport(workspace='default'):MailTransport {
   budget.limit(Number(e.retry_after??e.retry_after_seconds));
   stopWatch?.();return true;
  }
+ // Track structure even after dropping an oversized event, so a nested
+ // field can never become a top-level error. Chunks need not end at lines.
  function frames(event?:()=>void){
-  let pending='',limited=false;
-  return (line:string)=>{
-   if(limited)return true;
-   const text=line.trim();
-   if(!pending&&!text.startsWith('{'))return false;
-   pending=pending?pending+'\n'+text:text;
-   if(pending.length>8192){pending='';event?.();return false;}
-   if(!text.endsWith('}'))return false;
-   let value;
-   try{value=JSON.parse(pending);}catch{return false;}
-   pending='';
-   limited=rejected(value);
-   if(!limited)event?.();
-   return limited;
+  let depth=0,quoted=false,escape=false,skip=false,large=false,pending='';
+  return (chunk:string)=>{
+   for(const c of chunk){
+    if(!depth){
+     if(c==='\n'){skip=false;continue;}
+     if(skip||/\s/.test(c))continue;
+     if(c!=='{'&&c!=='['){skip=true;continue;}
+    }
+    if(pending.length>=65536){pending='';large=true;}
+    if(!large)pending+=c;
+    if(quoted){
+     if(escape)escape=false;
+     else if(c==='\\')escape=true;
+     else if(c==='"')quoted=false;
+    }else if(c==='"')quoted=true;
+    else if(c==='{'||c==='[')depth++;
+    else if(c==='}'||c===']'){
+     if(--depth)continue;
+     const raw=pending;
+     pending='';
+     if(large){large=false;event?.();continue;}
+     let value;
+     try{value=JSON.parse(raw);}catch{continue;}
+     if(rejected(value))return true;
+     event?.();
+    }
+   }
+   return false;
   };
  }
  function throttled(text:unknown){
   if(typeof text!=='string'||!text)return false;
   let value;
-  try{value=JSON.parse(text);}catch{return text.split('\n').some(frames());}
+  try{value=JSON.parse(text);}catch{return frames()(text);}
   return rejected(value);
  }
  async function isolated<T>(action:(cwd:string)=>Promise<T>,manual=false):Promise<T> {
@@ -149,16 +165,16 @@ export function createMailTransport(workspace='default'):MailTransport {
   const local=args[0]==='--version';
   if(!local)ensure(budget.take(args[0]==='+me'?manual?'manual':'identity':launch?'send':'query'),'throttled');
   launch?.();
-  let stdout;
+  let stdout,stderr;
   try {
-   ({stdout}=await exec(binary,args,{cwd,env:{HOME:home,AGENTLY_WORKSPACE:workspace,AGENTLY_CLI_NO_UPDATE_NOTIFIER:'1',AGENTLY_DISABLE_TELEMETRY:'1',PATH:'/usr/bin:/bin',LANG:'en_US.UTF-8'},
+   ({stdout,stderr}=await exec(binary,args,{cwd,env:{HOME:home,AGENTLY_WORKSPACE:workspace,AGENTLY_CLI_NO_UPDATE_NOTIFIER:'1',AGENTLY_DISABLE_TELEMETRY:'1',PATH:'/usr/bin:/bin',LANG:'en_US.UTF-8'},
     timeout:30_000, killSignal:'SIGKILL', maxBuffer:8*1024*1024}));
   } catch(error) {
    const e=error as {stdout?:string;stderr?:string};
    if(!local&&(throttled(e.stdout)||throttled(e.stderr)))throw new MailTransportError('throttled');
    throw new MailTransportError('offline');
   }
-  if(!local&&throttled(stdout))throw new MailTransportError('throttled');
+  if(!local&&(throttled(stdout)||throttled(stderr)))throw new MailTransportError('throttled');
   return stdout;
  }
  async function data(cwd:string,args:string[],manual=false) {
@@ -220,19 +236,13 @@ export function createMailTransport(workspace='default'):MailTransport {
      env:{HOME:home,AGENTLY_WORKSPACE:workspace,AGENTLY_CLI_NO_UPDATE_NOTIFIER:'1',AGENTLY_DISABLE_TELEMETRY:'1',PATH:'/usr/bin:/bin',LANG:'en_US.UTF-8'},
      stdio:['ignore','pipe','pipe']});
     stopWatch=()=>{child.kill();wake();};
+    let limited=false;
     for(const stream of [child.stdout,child.stderr]){
      const accept=frames(stream===child.stdout?wake:undefined);
-     let tail='';
      stream.setEncoding('utf8').on('data',(chunk:string)=>{
-      const lines=(tail+chunk).split('\n');
-      tail=lines.pop()!;
-      try{
-       if(lines.some(accept))return;
-       if(tail.length>8192){tail='';if(stream===child.stdout)wake();}
-       else if(tail.trimEnd().endsWith('}')){accept(tail);tail='';}
-      }catch{stopWatch?.();}
+      if(limited)return;
+      try{limited=accept(chunk);}catch{limited=true;stopWatch?.();}
      });
-     stream.on('end',()=>{try{if(tail)accept(tail);}catch{stopWatch?.();}});
     }
     await new Promise<void>(resolve=>{child.on('error',()=>{});child.once('close',()=>resolve());});
     stopWatch=undefined;

@@ -361,3 +361,45 @@ test('Q4 watch emits one wake per complete event and stops on a multiline error 
  assert.equal(wakes,2);
  assert(mail.delay?.()?.provider);
 });
+
+test('Q4 zero exit with only a multiline stderr rejection cools other clients',async t=>{
+ const {mail,calls}=mailbox(t,`process.stderr.write(${JSON.stringify(multiline)});`);
+ await assert.rejects(mail.me(),{code:'throttled'});
+ await assert.rejects(createMailTransport().me(),{code:'throttled'});
+ assert.equal(calls().length,1);
+});
+
+test('Q4 watch preserves quoted braces across chunks and consumes the next rejection once',async t=>{
+ const {mail}=mailbox(t,`
+  const msg=JSON.stringify({ok:true,data:{text:'quoted } brace'}},null,2);
+  const at=msg.indexOf('}')+1;
+  process.stdout.write(msg.slice(0,at));
+  setTimeout(()=>console.log(msg.slice(at)),15);
+  setTimeout(()=>console.log(${JSON.stringify(multiline)}),45);
+ `);
+ let wakes=0;
+ await mail.watch!(AbortSignal.timeout(5000),()=>{wakes++;});
+ assert(mail.delay?.()?.provider);
+ assert.equal(wakes,2);
+});
+
+test('Q4 watch ignores nested error fields even after exceeding its frame buffer',async t=>{
+ const {mail}=mailbox(t,`
+  console.log(JSON.stringify({ok:true,data:{text:'x'.repeat(80000),nested:[{error:{code:429}}]}},null,2));
+ `);
+ let wakes=0;
+ await mail.watch!(AbortSignal.timeout(5000),()=>{wakes++;});
+ assert.equal(mail.delay?.(),undefined);
+ assert.equal(wakes,1);
+});
+
+test('Q4 watch coalesces one rejection on both output streams',async t=>{
+ const {mail}=mailbox(t,`
+  const text=${JSON.stringify(multiline)};
+  process.stdout.write(text);process.stderr.write(text);
+ `);
+ let wakes=0;
+ await mail.watch!(AbortSignal.timeout(5000),()=>{wakes++;});
+ assert(mail.delay?.()?.provider);
+ assert.equal(wakes,1);
+});
