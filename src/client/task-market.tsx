@@ -1,3 +1,4 @@
+import {useDispatchReceipt} from './dispatch-receipt.ts';
 import {useEffect,useRef,useState} from 'react';
 import type {CollaborationController} from './collaboration-state.ts';
 import {createManagementClient,ManagementClientError} from './management-api.ts';
@@ -54,6 +55,7 @@ export function MarketSettings({w,a,channel}:{w:string;a:string;channel:ReturnTy
 export function useMarket(c:CollaborationController,onChanged?:()=>void){
  const {data}=useChannel(),v=c.view,id=v?.item.id,w=v?.item.workspaceId;
  const [saved,set]=useState<Ticket>(),[notice,note]=useState(''),[error,fail]=useState(''),[busy,wait]=useState(false);
+ const receipt=useDispatchReceipt(w,id,'market');
  const generation=useRef(0),sending=useRef(false);
  const value=saved?.taskId===id?saved:undefined;
  useEffect(()=>{
@@ -65,13 +67,13 @@ export function useMarket(c:CollaborationController,onChanged?:()=>void){
   return ()=>a.abort();
  },[id,v?.revision]);
  async function run(action:string,extra:object={}){
-  if(!id||!v||!w||sending.current)return false;
+  if(!id||!v||!w||sending.current||action==='publish'&&receipt.pending)return false;
   sending.current=true;wait(true);fail('');note('');const n=++generation.current;
   const route=data?.route;
   try{
    const result=await api.request(path+'/'+id,ticket(id),{workspaceId:w,actorId:v.actor.id,action,
     repositoryId:route?.repositoryId,publisher:route?.publisher,anchor:route?.anchor,...extra});
-   if(n!==generation.current)return false;
+   if(n!==generation.current){if(action==='publish')receipt.hold();return false;}
    set(result);
    if('prompt' in extra){
     if(result.current?.head!==value?.current?.head||result.intent||result.current?.worker||result.current?.stopping)
@@ -87,6 +89,7 @@ export function useMarket(c:CollaborationController,onChanged?:()=>void){
    }
    return result;
   }catch(error){
+   if(action==='publish'&&(!(error instanceof ManagementClientError)||error.code==='OUTCOME_UNKNOWN'))receipt.hold();
    if(n!==generation.current)return false;
    const offline=!navigator.onLine||error instanceof ManagementClientError&&error.code==='MARKET_NETWORK';
    fail(offline?'无法连接市场，请联网后核对原操作。已有快照和接收内容保留。':action==='issue'?'未确认 Issue，请先更新市场进展，再找回原链接。若仍失败，请联系仓主核对原单，勿重复新建。':action==='collect'?'接收未完全成功，已收到的内容保留。请核对网络与原交付后重试。':action==='refresh'?'市场暂不可读，请核对网络和原账号。保留上次已知进展。':'未确认市场结果，请核对原账号、接收者、材料与当前记录。保留上次已知进展。');
@@ -97,7 +100,14 @@ export function useMarket(c:CollaborationController,onChanged?:()=>void){
  }
  const linked=(h:string)=>!!value?.ops.some(o=>o.handoff_id===h)||!!v?.facts.some(f=>f.handoffId===h&&f.source==='github');
  const match=!!value?.route&&!!data?.route&&value.route.login===data.route.login&&value.route.repo===data.route.repo&&value.route.repositoryId===data.route.repositoryId&&value.route.publisher===data.route.publisher&&value.route.anchor===data.route.anchor;
- return {value,route:data?.route,run,error,busy,linked,match,notice};
+ async function readLocal(){
+  if(!id||sending.current)return false;
+  const n=++generation.current;
+  const snapshot=await api.request(path+'/'+id,ticket(id));
+  if(n!==generation.current)return false;
+  set(snapshot);fail('');return true;
+ }
+ return {value,route:data?.route,run,error,busy,linked,match,notice,receipt,readLocal};
 }
 export type MarketController=ReturnType<typeof useMarket>;
 // Start the write in the click gesture even when GitHub still needs to verify the publication.

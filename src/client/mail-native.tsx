@@ -1,3 +1,4 @@
+import {useDispatchReceipt} from './dispatch-receipt.ts';
 import {useEffect,useRef,useState} from 'react';
 import {agentNames,type Agent,type DeviceFile} from '../shared/devices.ts';
 import {outputs,type NativeView} from '../shared/mail-native.ts';
@@ -7,9 +8,10 @@ import './my-devices.css';
 
 export function useNative(w?:string,task?:string,choosing=false){
  const [data,set]=useState<NativeView>(),[error,fail]=useState(''),[busy,lock]=useState(false);
+ const receipt=useDispatchReceipt(w,task,'native');
  const seq=useRef(0),writing=useRef(false);
  async function run(action='view',params:object={}){
-  if(!w||busy||writing.current)return false;
+  if(!w||busy||writing.current||action==='send'&&receipt.pending)return false;
   const n=++seq.current;
   if(action!=='view'){writing.current=true;lock(true);fail('');}
   try{
@@ -17,9 +19,17 @@ export function useNative(w?:string,task?:string,choosing=false){
     body:JSON.stringify({workspaceId:w,operationId:crypto.randomUUID(),binding:data?.binding,task,action,...params})});
    const x=await r.json();
    if(n!==seq.current)return false;
-   if(!r.ok){fail(x.error.message);return false;}
+   if(!r.ok){
+    if(r.status>=500)throw Error();
+    fail(x.error.message);return false;
+   }
+   if(!Array.isArray(x?.jobs)||!Array.isArray(x.peers))throw Error();
    set(x);return true;
-  }catch{fail('未取得回执，请先核对原记录。');return false;}
+  }catch{
+   if(action==='send')receipt.hold();
+   if(n===seq.current)fail('未取得回执，请先核对原记录。');
+   return false;
+  }
   finally{if(action!=='view'){writing.current=false;lock(false);}}
  }
  useEffect(()=>{set(undefined);fail('');return()=>{seq.current++;};},[w,task]);
@@ -36,7 +46,7 @@ export function useNative(w?:string,task?:string,choosing=false){
    document.removeEventListener('visibilitychange',refresh);
   };
  },[w,task,busy,choosing,data?.peers.length,data?.jobs.some(j=>j.canStop)]);
- return {data,error,busy,run};
+ return {data,error,busy,run,receipt,clearError:()=>fail('')};
 }
 type Controller=ReturnType<typeof useNative>;
 const tools:Agent[]=['codex','qoder'];
@@ -267,8 +277,8 @@ export function SendNative({d,v,brief,onClose,external,done,blockedByTask}:{bloc
     <div className="am-name"><strong>{p.name}</strong><p>{p.peer||'当前电脑 · 不发邮件'}</p></div>
     <div className="dv-actions">{choices(p).map(t=>{
      const denied=reason(p,t);
-     const why=denied&&p.binding==='local'&&t!=='delegate'?a?.local?.states[t]||denied:denied;
-     return <button key={t} aria-label={p.name+' · '+names[t]} className={selected===p&&tool===t?'btn primary small':'btn secondary small'} type="button" aria-pressed={selected===p&&tool===t} disabled={!!why||d.busy} onClick={()=>{
+     const why=denied&&p.binding==='local'&&t!=='delegate'?a?.local?.states?.[t]||denied:denied;
+     return <button key={t} aria-label={p.name+' · '+names[t]} className="btn secondary small" type="button" aria-pressed={selected===p&&tool===t} disabled={!!why||d.busy} onClick={()=>{
       if(choice?.binding!==p.binding||choice.revision!==p.revision||t!==tool)reset();
       choose(p);select(t);collapse(true);
      }}>{names[t]}{why&&' · '+why}</button>;

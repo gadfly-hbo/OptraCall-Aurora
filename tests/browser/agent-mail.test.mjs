@@ -14,7 +14,8 @@ async function fixture(t){
  const executablePath=process.env.AURORA_BROWSER_EXECUTABLE||(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined);
  const browser=await chromium.launch({executablePath,headless:true}),errors=[];
  t.after(async()=>{await browser.close();assert.deepEqual(errors,[]);});
- const page=await browser.newPage({viewport:{width:1440,height:940}}),button=name=>page.getByRole('button',{name,exact:true});
+ const context=await browser.newContext({viewport:{width:1440,height:940}});
+ const page=await context.newPage(),button=name=>page.getByRole('button',{name,exact:true});
  page.setDefaultTimeout(6000);
  page.on('pageerror',e=>errors.push(e.message));
  const {workspace}=await page.request.get(host.origin+'/api/management').then(r=>r.json());
@@ -898,7 +899,8 @@ for(const width of [1440,1024,390])test('DS01–09 三入口切换只准备不�
 test('DS04–05 本机不依赖邮箱，改选同名对象清空旧约定，按所选绑定唯一提交',async t=>{
  const {page,button,open}=await fixture(t);
  const sent=[],mail=[],peer={name:'本机',peer:'another@example.org',binding:'bound-peer',role:'sender',held:false,ready:true,enabled:['codex'],paused:['qoder'],pending:[],revision:'b1'};
- const data={local:{enabled:['codex'],revision:'here-1'},peers:[peer],jobs:[],binding:'bound-peer'};
+ await page.addInitScript(()=>localStorage.setItem('aurora.device',JSON.stringify({theme:'dark'})));
+ const data={local:{enabled:['codex'],revision:'here-1',states:{codex:'已启用',qoder:'需登录'}},peers:[peer],jobs:[],binding:'bound-peer'};
  await page.route('**/agent-mail',r=>{if(r.request().method()!=='GET')mail.push(r.request().method());return r.fulfill({json:{from:'',threads:[],contacts:[],notice:''}});});
  await page.route('**/agent-mail/native',r=>{
   const req=r.request().postDataJSON();
@@ -909,11 +911,23 @@ test('DS04–05 本机不依赖邮箱，改选同名对象清空旧约定，按�
  const list=page.locator('.mm-list');
  const local=list.getByText('当前电脑 · 不发邮件',{exact:true});
  await local.waitFor();assert.equal(await list.getByText('本机',{exact:true}).count(),2);
+ assert.ok(await list.getByText('Qoder · 需登录',{exact:true}).isDisabled());
  await list.locator('.am-row').filter({hasText:peer.peer}).getByRole('button',{name:/Codex/}).click();
  await page.getByLabel('允许回传').selectOption('result.csv');
  await button('更换对象').click();
  await list.locator('.am-row').filter({hasText:'当前电脑'}).getByRole('button',{name:/Codex/}).click();
  assert.equal(await page.getByLabel('允许回传').inputValue(),'');
+ const selected=list.locator('button[aria-pressed=true]');
+ await selected.hover();
+ const contrast=await selected.evaluate(el=>{
+  const luminance=rgb=>rgb.match(/\d+/g).slice(0,3).map(Number).reduce((sum,n,i)=>{
+   const v=n/255;
+   return sum+[.2126,.7152,.0722][i]*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+  },0);
+  const style=getComputedStyle(el),a=luminance(style.color),b=luminance(style.backgroundColor);
+  return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+ });
+ assert.ok(contrast>=4.5,'所选工具文字对比度 '+contrast);
  await button('交给本机执行').click();await page.locator('dialog[open]').waitFor({state:'hidden'});
  assert.deepEqual(sent.map(x=>[x.action,x.binding,x.revision,x.order.tool,x.order.output]),[['send','local','here-1','codex','']]);
  assert.deepEqual(mail,[]);
@@ -928,4 +942,100 @@ test('DS09 原委托首封投递待核时不能换通道补发',async t=>{
  await page.goto(origin+'/tasks/'+item.id+'?tab=dispatch');
  await page.getByText('待核对提交结果',{exact:true}).first().waitFor();
  assert.equal(await button('外发任务').count(),0);
+});
+
+test('DS02 重选同一联系人仍能核对来源和预览',async t=>{
+ const {page,open,button}=await fixture(t);
+ const contact={key:'lan',rev:1,name:'林岚',email:'lan@example.org',github:'',type:'person',enabled:true,preferred:false};
+ await page.route('**/agent-mail',r=>r.fulfill({json:{from:'sender@example.org',contacts:[contact],threads:[],notice:''}}));
+ await open();
+ for(let i=0;i<2;i++){
+  await button('联系人').click();await button('林岚 · lan@example.org').click();
+  const ack=page.locator('[name=requirementsConfirmed]');
+  await ack.or(button('预览邮件').and(page.locator(':enabled'))).first().waitFor({timeout:2000});
+  if(await ack.count())await ack.check();
+  assert(await button('预览邮件').isEnabled());
+ }
+});
+
+test('DS06 市场未连接时直接定位外部协作设置',async t=>{
+ const {page,open,button}=await fixture(t);
+ await open();await button('更多方式').click();await button('GitHub 任务市场').click();
+ const link=page.getByRole('link',{name:'打开市场设置'});
+ const [settings]=await Promise.all([page.context().waitForEvent('page',{timeout:5000}),link.click({timeout:3000})]);
+ await settings.getByRole('button',{name:'检查市场连接'}).waitFor({timeout:4000});
+});
+
+test('DS09 Agent 提交失联，跨窗口、重开和回读失败不允许补投，只核本地记录',async t=>{
+ const {page,open,button}=await fixture(t);
+ const data={local:{enabled:['codex','qoder'],states:{codex:'已启用',qoder:'已启用'},revision:'here-1'},peers:[],jobs:[],binding:''};
+ let sends=0,recovered=false;
+ await page.context().route('**/agent-mail/native',r=>{
+  if(r.request().postDataJSON().action==='send')sends++;
+  return sends&&!recovered?r.abort():r.fulfill({json:data});
+ });
+ await open();
+ const other=await page.context().newPage();other.setDefaultTimeout(4000);
+ await other.goto(page.url());await other.getByRole('button',{name:'外发任务',exact:true}).first().click();
+ await button('交给 Agent').click();await button('本机 · Codex').click();await button('交给本机执行').click();
+ const verify=button('核对 Agent 派单记录');
+ await verify.waitFor({timeout:3000});
+ await other.getByRole('button',{name:'核对 Agent 派单记录'}).waitFor();
+ for(const p of [page,other]){
+  assert.equal(await p.locator('dialog[open]').count(),0);
+  assert.equal(await p.getByRole('button',{name:'外发任务',exact:true}).count(),0);
+ }
+ await page.reload();await verify.waitFor();
+ const failed=page.waitForEvent('requestfailed',r=>r.url().endsWith('/agent-mail/native'));
+ await verify.click();await failed;
+ assert.equal(await button('外发任务').count(),0);
+ recovered=true;await verify.click();await button('外发任务').first().waitFor();
+ assert.equal(await other.getByRole('button',{name:'外发任务',exact:true}).count(),0);
+ await other.getByRole('button',{name:'核对 Agent 派单记录'}).click();
+ await other.getByRole('button',{name:'外发任务',exact:true}).first().waitFor();
+ assert.equal(sends,1);
+});
+
+test('DS09 市场发单失联不重复发布，不换方式绕过，核对不访问 GitHub',async t=>{
+ const {page,open,button,item}=await fixture(t);
+ const route={repo:'lab/private',login:'dev',publisher:1,repositoryId:'fake',anchor:'fixed'};
+ let sends=0,recovered=false;
+ await page.route('**/api/market',r=>r.fulfill({json:{contract:'aurora.market-connection/1',route,state:'verified'}}));
+ await page.route('**/api/market/'+item.id,r=>{
+  if(r.request().method()==='POST')sends++;
+  if(sends&&!recovered)return r.abort();
+  return r.fulfill({json:{contract:'aurora.market-view/1',taskId:item.id,route,revision:item.revision,current:null,intent:null,events:[],received:[],ops:[]}});
+ });
+ await open();await button('更多方式').click();await button('GitHub 任务市场').click();await button('开放领取').click();
+ const ack=page.locator('[name=requirementsConfirmed]');
+ await ack.or(button('预览发布').and(page.locator(':enabled'))).first().waitFor();
+ if(await ack.count())await ack.check();
+ await button('预览发布').click();await button('发送 / 发布到市场').click();
+ const verify=button('核对市场派单记录');await verify.waitFor({timeout:2500});
+ assert.equal(await page.locator('dialog[open]').count(),0);assert.equal(await button('外发任务').count(),0);
+ recovered=true;await verify.click();await button('外发任务').first().waitFor();
+ assert.equal(sends,1);
+});
+
+test('DS09 邮件提交回执失联后只核本地，已知拒绝允许修正',async t=>{
+ const {page,open,button}=await fixture(t);
+ const view={from:'sender@example.org',notice:'',contacts:[],threads:[]};
+ const actions=[];
+ await page.route('**/agent-mail',r=>{
+  if(r.request().method()==='GET')return r.fulfill({json:view});
+  const x=r.request().postDataJSON();actions.push(x.action);
+  if(x.action==='preview')return r.fulfill({json:{to:'partner@example.org',from:view.from,body:'回访要求',subject:'任务委托',token:'t',warnings:[],files:[]}});
+  return actions.length===2?r.fulfill({status:409,json:{error:{message:'收件人已变化'}}}):r.abort();
+ });
+ await open();await page.getByLabel('收件人邮箱').fill('partner@example.org');
+ const ack=page.locator('[name=requirementsConfirmed]');
+ await ack.or(button('预览邮件').and(page.locator(':enabled'))).first().waitFor();
+ if(await ack.count())await ack.check();
+ await button('预览邮件').click();await button('发送任务邮件').click();
+ await page.getByText('收件人已变化',{exact:true}).first().waitFor();
+ await button('返回修改').click();await button('预览邮件').click();await button('发送任务邮件').click();
+ const verify=button('核对邮件投递记录');await verify.waitFor();
+ await page.reload();await verify.waitFor();assert.equal(await button('外发任务').count(),0);
+ await verify.click();await button('外发任务').first().waitFor();
+ assert.deepEqual(actions,['preview','send','preview','send']);
 });

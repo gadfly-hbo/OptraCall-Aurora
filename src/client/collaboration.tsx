@@ -52,7 +52,21 @@ export function CollaborationPanel({c,b,canNew,recoveryId,onReadBrief,onEditBrie
  const reloadCollaboration=()=>{if(v)void createCollaborationClient().view(v.item.workspaceId,v.item.id).then(c.acceptMarket,c.refresh);};
  useEffect(()=>{if(native.data?.jobs.length)reloadCollaboration();},[native.data?.jobs[0]?.updated]);
  const mail=useAgentMail(v?.item.workspaceId,c),market=useMarket(c,()=>{void mail.run();});
- const verifyFirst=mail.sendUnknown||mail.view?.threads.some(t=>t.mode==='direct'&&['pending','unknown'].includes(t.entries[0]?.status??''));
+ const [checkingReceipt,checking]=useState(false),[unread,warn]=useState(false);
+ const held=native.receipt.pending?native.receipt:market.receipt.pending?market.receipt:mail.receipt.pending?mail.receipt:null;
+ async function verify(){
+  if(!v||!held||checkingReceipt)return;
+  checking(true);warn(false);
+  try{
+   const read=held===native.receipt?await native.run():held===market.receipt?await market.readLocal():await mail.run();
+   if(!read)throw Error();
+   const latest=await createCollaborationClient().view(v.item.workspaceId,v.item.id);
+   c.acceptMarket(latest);
+   if(held===native.receipt)native.clearError();
+   held.release();
+  }catch{warn(true);}finally{checking(false);}
+ }
+ const verifyFirst=!!held||mail.view?.threads.some(t=>t.mode==='direct'&&['pending','unknown'].includes(t.entries[0]?.status??''));
  useEffect(()=>{if(verifyFirst){setPreparing(null);autonomous(false);}},[verifyFirst]);
  const mailed=(id:string|undefined)=>mail.view?.threads.find(t=>t.mode==='direct'&&t.handoffId===id);
  const requested=target?.request??target?.fact;
@@ -77,7 +91,10 @@ export function CollaborationPanel({c,b,canNew,recoveryId,onReadBrief,onEditBrie
  {v&&<NativeProgress d={native} task={v.item.id}/>}
  {!v?<p className="card-body" role="status">正在读取准确交接…</p>:<><div className="collaboration-status"><div><span>本地管理</span><strong className="badge subtle">{v.item.status==='queued'&&current?.state.accepted?'已承接待开始':localLabels[v.item.status]}</strong></div><div><span>外部最后已知</span><strong>{known?externalLabels[known.state.external]:latest?externalLabels[latest.state.external]:v.priorHistoryUnknown?'原外部交接待核对':'尚无已记录的外部交接'}</strong><small>{known?.state.lastRecordedAt?`${channel} · ${formatTime(known.state.lastRecordedAt)}`:'没有可信渠道实时回执'}{current?.state.paused?' · 外部暂停':''}{current?.state.blocked?' · 有阻塞':''}</small></div></div>
  <div className="collaboration-refresh"><div><strong>进展按需接收到本地</strong><p>手工事实按实际依据登记。外部进展以上次核对为准。</p><small>本地记录时间 {known?.state.lastRecordedAt?formatTime(known.state.lastRecordedAt):'尚无准确记录'}</small></div><button className="btn secondary small" onClick={c.refresh}><Icon name="refresh" size={12}/>核对本地记录</button></div>
- {verifyFirst&&<p className="callout warning" role="status">投递结果待核，请先刷新本地往来并核对原记录。核对前暂停新外发。</p>}
+ {held?<div className="callout warning" role="status">未取得提交回执。核对前暂停新外发，不会重新提交。
+  <button className="text-link" disabled={checkingReceipt} onClick={()=>void verify()}>{native.receipt.pending?'核对 Agent 派单记录':market.receipt.pending?'核对市场派单记录':'核对邮件投递记录'}</button>
+  {unread&&<p>暂时读不到完整记录，请稍后重试核对。</p>}
+ </div>:verifyFirst&&<p className="callout warning" role="status">投递结果待核，请先刷新本地往来并核对原记录。核对前暂停新外发。</p>}
  <MailHistory mail={mail} collaboration={v} disabled={!c.canWrite}/>
  {mail.view&&!mail.error&&market.value?.current?.active&&!mail.view.threads.some(t=>t.mode==='notice'&&t.handoffId===market.value?.current?.active)&&
   <p className="small muted">本版市场提醒 · 本机未选或无可核记录</p>}
@@ -162,6 +179,7 @@ function PrepareDialog({auto,native,autonomous,onDispatched,market,mail,c,b,kind
   patch({recipient,visibility:'restricted',publicSummary:'',contentIds:[],referenceKeys:[]});
  }
  function selectContact(next:MailContact|undefined,channel:'direct'|'invite'='direct'){
+  if(next&&channel===localChannel&&next.key===mailKey&&next.rev===mailRevision&&next.email===d.recipient&&contact)return;
   chosen.current={channel:true,recipient:true};
   mail.clearError();setFile(null);setSync(false);invalidAddress('');
   change({mailKey:next?.key??'',mailRevision:next?.rev??0,localChannel:channel,inviteLine:''});
@@ -301,6 +319,7 @@ function PrepareDialog({auto,native,autonomous,onDispatched,market,mail,c,b,kind
  {!inviting&&<>
  {canNotify&&notice.address(login=>{chosen.current.recipient=true;patch({recipient:login,referenceKeys:[],contentIds:[]});})}
  {remote&&<div className="callout"><strong>{market.route?market.route.login+' · '+market.route.repo:'请先在设置中核对原市场连接'}</strong>
+ {!market.route&&<> · <a href="/settings#mail-collaborators" target="_blank" rel="noreferrer">打开市场设置</a></>}
  <p>私有仓成员可读本次说明书和选中材料。{updatingMarket?'沿原发布范围与承接身份。':localChannel==='open'?'允许一名成员领取。':'仅指定账号可以领取，定向不会隐藏仓内材料。'}</p>
  <p>文件合计上限 700 KB，含正文及编码的完整包须小于 980 KB。只在点击发布后发送。</p></div>}
  {localChannel==='copy'&&<p className="small muted">准备后在准确材料中复制或导出 Markdown，再自行交给接收对象。</p>}

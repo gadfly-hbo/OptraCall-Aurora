@@ -133,7 +133,7 @@
 .dispatch-contact .text-link{overflow-wrap:anywhere;text-align:left}
 .dispatch-dialog .dv-card{background:var(--accent-soft)}
 .dispatch-dialog .mm-list{max-height:none;overflow:visible}
-.dispatch-dialog .mm-list .btn[aria-pressed=true]{color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
+.dispatch-dialog .mm-list .btn[aria-pressed=true]{color:var(--ink);background:var(--accent-soft);border-color:var(--accent);font-weight:650}
 .dispatch-dialog .mm-list [data-selected=true]{background:transparent}
 .dispatch-dialog .form-grid{align-items:start}
 .dispatch-dialog .form-grid>.field{min-width:0}
