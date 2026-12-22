@@ -1,5 +1,5 @@
 import {mailPump,shareQueries} from './mail-pump.ts';
-import {mailboxOwner} from './mailbox-owner.ts';
+import {receiverOwner} from './mailbox-owner.ts';
 import {nativeMail} from './mail-native.ts';
 import {createHmac,randomUUID} from 'node:crypto';
 import {deviceFile} from './agent-mail-private.ts';
@@ -28,7 +28,7 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
  let busy=false,notice='',closed=false;
  let notify=()=>{};
  const pump=mailPump(transport,()=>notify());
- const owner=injected?undefined:mailboxOwner('完整端');
+ const owner=injected?undefined:receiverOwner('完整端',workspace);
  let occupied='';
  function claim(){
   if(!from||closed)return false;

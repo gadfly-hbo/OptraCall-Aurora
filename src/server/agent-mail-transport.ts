@@ -1,3 +1,4 @@
+import {mailboxOwner} from './mailbox-owner.ts';
 import {mailBudget,type Delay} from './mail-budget.ts';
 import {launcherSetting} from './launcher-setting.ts';
 import {execFile,spawn} from 'node:child_process';
@@ -93,12 +94,15 @@ const mailBinary=()=>join(homedir(),'Library/Application Support/OptraCall-Auror
 
 export async function mailLogin(workspace:string){
  ensure(workspace==='default'||workspace==='codex');
- const binary=mailBinary(),info=await lstat(binary);
- ensure(info.isFile()&&info.uid===process.getuid?.()&&!(info.mode&0o022)&&await realpath(binary)===binary);
- await exec(binary,['auth','login'],{env:{HOME:homedir(),PATH:'/usr/bin:/bin',AGENTLY_WORKSPACE:workspace,
-  AGENTLY_CLI_NO_UPDATE_NOTIFIER:'1',AGENTLY_DISABLE_TELEMETRY:'1'},timeout:180000,killSignal:'SIGKILL'});
+ const slot=mailboxOwner('接单助手');
+ slot.acquire('workspace:'+workspace);
+ try{await transportFor(workspace).login();}
+ finally{slot.release();}
 }
 export function createMailTransport(workspace='default'):MailTransport {
+ return transportFor(workspace);
+}
+function transportFor(workspace:string):MailTransport&{login:()=>Promise<void>}{
  const home=homedir(),binary=mailBinary();
  const budget=mailBudget();
  let stopWatch:(()=>void)|undefined;
@@ -176,7 +180,7 @@ export function createMailTransport(workspace='default'):MailTransport {
   let stdout,stderr;
   try {
    ({stdout,stderr}=await exec(binary,args,{cwd,env:{HOME:home,AGENTLY_WORKSPACE:workspace,AGENTLY_CLI_NO_UPDATE_NOTIFIER:'1',AGENTLY_DISABLE_TELEMETRY:'1',PATH:'/usr/bin:/bin',LANG:'en_US.UTF-8'},
-    timeout:30_000, killSignal:'SIGKILL', maxBuffer:8*1024*1024}));
+    timeout:args[0]==='auth'?180_000:30_000, killSignal:'SIGKILL', maxBuffer:8*1024*1024}));
   } catch(error) {
    const e=error as {stdout?:string;stderr?:string};
    if(!local&&(throttled(e.stdout)||throttled(e.stderr)))throw new MailTransportError('throttled');
@@ -235,6 +239,7 @@ export function createMailTransport(workspace='default'):MailTransport {
  const pending=new Map<string,Pages>();
  let sender:string | undefined;
  return {
+  login:()=>isolated(async cwd=>{await run(cwd,['auth','login']);}),
   delay:budget.schedule,
   async watch(signal,wake){
    await isolated(async cwd=>{

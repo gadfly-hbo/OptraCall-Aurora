@@ -39,3 +39,18 @@ export function mailboxOwner(owner:'完整端'|'接单助手',directory=join(hom
  }
  return {acquire,release};
 }
+
+// A QR login mutates a CLI workspace before its primary address is known.
+// Hold both keys for a receiver and only the workspace during interactive login.
+export function receiverOwner(label:'完整端'|'接单助手',workspace:string){
+ const account=mailboxOwner(label),slot=mailboxOwner(label);
+ let active=false;
+ return {
+  acquire(email:string){
+   slot.acquire('workspace:'+workspace);
+   try{account.acquire(email);active=true;}
+   catch(error){if(!active)slot.release();throw error;}
+  },
+  release(){account.release();slot.release();active=false;}
+ };
+}

@@ -6,7 +6,7 @@ import {createInterface} from 'node:readline';
 import {lstatSync,mkdirSync,readFileSync,realpathSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {receiverCore} from '../src/server/mail-native.ts';
-import {mailboxOwner} from '../src/server/mailbox-owner.ts';
+import {receiverOwner} from '../src/server/mailbox-owner.ts';
 import {createMailTransport,mailLogin} from '../src/server/agent-mail-transport.ts';
 import {executeReceived,inspect} from '../src/server/device-execute.ts';
 import {digest} from '../src/server/market-protocol.ts';
@@ -20,7 +20,7 @@ const root=resolve(folder||join(homedir(),'Library/Application Support/Aurora-Re
 mkdirSync(root,{recursive:true,mode:0o700});
 const dir=lstatSync(root);
 requireMail(dir.isDirectory()&&realpathSync(root)===root&&dir.uid===process.getuid()&&!(dir.mode&0o077),'请选择本人独占的接单目录');
-const owner=mailboxOwner('接单助手'),mail=createMailTransport(workspace);
+const owner=receiverOwner('接单助手',workspace),mail=createMailTransport(workspace);
 let email='',core,timer,wakeTimer,closing=false,server;
 const pump=mailPump(mail,wake);
 const account=async()=>{

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {existsSync, realpathSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {test, type TestContext} from 'node:test';
@@ -403,4 +403,18 @@ test('Q4 watch coalesces one rejection on both output streams',async t=>{
  await mail.watch!(AbortSignal.timeout(5000),()=>{wakes++;});
  assert(mail.delay?.()?.provider);
  assert.equal(wakes,1);
+});
+
+test('PL02 shared cooldown and occupied CLI workspace block interactive reauthorization',async t=>{
+ const {mail,calls}=mailbox(t,"emit({ok:false,error:{code:429,retry_after:300}})");
+ process.env.HOME=realpathSync(process.env.HOME!);
+ const {mailLogin}=await import('../../src/server/agent-mail-transport.ts');
+ const {mailboxOwner}=await import('../../src/server/mailbox-owner.ts');
+ const host=mailboxOwner('完整端');
+ host.acquire('workspace:default');
+ try{await assert.rejects(mailLogin('default'),/完整端/);}finally{host.release();}
+ assert.equal(calls().length,0);
+ await assert.rejects(mail.me(true),/throttled/);
+ await assert.rejects(mailLogin('default'),/throttled/);
+ assert.deepEqual(calls().map(x=>x.args),[['+me']]);
 });

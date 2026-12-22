@@ -33,7 +33,12 @@ async function run(action,extra={}){
   const {error,value}=await res.json();if(error)throw Error(error);
   if(action==='exit'){try{sessionStorage.removeItem(slot)}catch{}key='';panel.textContent='助手已退出，未再监听。';el('status').textContent='已退出';el('exit').hidden=true;return}
   state=value;step=value.self?(value.peers.length?4:3):2;render();
- }catch(e){el('error').textContent=e.message;el('status').textContent='请核对接入状态';}
+ }catch(e){
+  if(step===2&&/正在使用该邮箱/.test(e.message)){
+   panel.replaceChildren();node('h2','请在原接收端管理邮箱');
+   button('原端已退出，重新检查',()=>run('check'),row());
+  }
+  el('error').textContent=e.message;el('status').textContent='请核对接入状态';}
  finally{panel.inert=false;busy=false}
 }
 function render(){
