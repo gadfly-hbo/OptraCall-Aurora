@@ -78,7 +78,8 @@ test('EM01–EM04 外发确认单提供直发和仅邀请，换渠道清选材�
  await page.locator('[name=handoffFile]').setInputFiles({name:'触达明细.csv',mimeType:'text/csv',buffer:Buffer.from('汇总,120')});
  await button('保全所选原文件').click();
  const file=page.locator('[name=handoffContent]');await file.waitFor();
- assert.ok(await file.isChecked());
+ assert.equal(await file.isChecked(),false);
+ await file.check();assert.ok(await file.isChecked());
  await channel.selectOption('invite');assert.equal(await file.count(),0);
  await channel.selectOption('direct');assert.ok(!await file.isChecked());
  const warnings=page.locator('[name=requirementsConfirmed]');
@@ -527,7 +528,7 @@ test('EM03 勾选必需文件后清除上次预览错误，按新选材生成预
  const {content}=await (await uploaded).json();
  assert.equal(content.name,'触达明细.csv');
  const file=page.locator('[name=handoffContent]'),dialog=page.getByRole('dialog',{name:'确认外发任务'});
- await file.uncheck();
+ await file.waitFor();assert.equal(await file.isChecked(),false);
  await dialog.getByText(/准确正文、/).waitFor();
  await button('预览邮件').click();
  const warning=dialog.getByText('请勾选必需文件：触达明细.csv',{exact:true});
