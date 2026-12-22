@@ -1,3 +1,4 @@
+import {chooseDispatch} from './dispatch-controls.mjs';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {mkdtempSync,rmSync,existsSync} from 'node:fs';
@@ -42,19 +43,19 @@ test('C01/C02 在原设置管理本机对象，停用、恢复、默认和快捷
  await button('停用').click();await button('恢复').click();await button('设为默认').click();
  await page.getByText('默认对象',{exact:true}).waitFor();
  await open();
- const channel=page.locator('[name=handoffChannel]');
- await page.waitForFunction(()=>document.querySelector('[name=handoffChannel]')?.value==='direct');
- await channel.selectOption('invite');await page.getByLabel('邀请短句',{exact:true}).fill('请问本周可以安排吗？');
+ const channel=page.locator('form[data-channel]');
+ await page.locator('form[data-channel=direct]').waitFor();
+ await button('联系人').click();await button('仅邀请').first().click();await page.getByLabel('邀请短句',{exact:true}).fill('请问本周可以安排吗？');
  await button('添加对象').click();await page.keyboard.press('Escape');
- assert.equal(await channel.inputValue(),'invite');
+ assert.equal(await channel.getAttribute('data-channel'),'invite');
  assert.equal(await page.getByLabel('邀请短句',{exact:true}).inputValue(),'请问本周可以安排吗？');
  await button('添加对象').click();
  await page.getByLabel('名称',{exact:true}).fill('林岚');
  await page.getByLabel('邮箱',{exact:true}).fill('other@example.net');
  await button('保存并选用').click();
  await page.getByText('other@example.net',{exact:true}).waitFor();
- assert.equal(await channel.inputValue(),'direct');
- await channel.selectOption('invite');
+ assert.equal(await channel.getAttribute('data-channel'),'direct');
+ await button('联系人').click();await button('仅邀请').first().click();
  assert.equal(await page.getByLabel('邀请短句',{exact:true}).inputValue(),'');
  assert.deepEqual(writes,['save','save','save','save','save']);
 });
@@ -70,18 +71,17 @@ test('EM01–EM04 外发确认单提供直发和仅邀请，换渠道清选材�
   return route.fulfill({json:view});
  });
  await open();
- const channel=page.locator('[name=handoffChannel]');
- assert.match(await channel.innerText(),/邮件直发/);assert.match(await channel.innerText(),/仅邀请/);
- await channel.selectOption('direct');
- const recipient=page.getByLabel('协作对象',{exact:true});
- await recipient.selectOption('lan');
+ const channel=page.locator('form[data-channel]');
+ assert.equal(await channel.getAttribute('data-channel'),'direct');
+ await button('联系人').click();assert(await button('仅邀请').isVisible());
+ await button('林岚 · lan@example.org').click();
  await page.locator('[name=handoffFile]').setInputFiles({name:'触达明细.csv',mimeType:'text/csv',buffer:Buffer.from('汇总,120')});
  await button('保全所选原文件').click();
  const file=page.locator('[name=handoffContent]');await file.waitFor();
  assert.equal(await file.isChecked(),false);
  await file.check();assert.ok(await file.isChecked());
- await channel.selectOption('invite');assert.equal(await file.count(),0);
- await channel.selectOption('direct');assert.ok(!await file.isChecked());
+ await button('联系人').click();await button('仅邀请').first().click();assert.equal(await file.count(),0);
+ await button('返回直发').click();assert.ok(!await file.isChecked());
  const warnings=page.locator('[name=requirementsConfirmed]');
  await page.locator('dialog').getByText(/准确正文、/).waitFor();
  if(await warnings.count())await warnings.check();
@@ -99,7 +99,7 @@ test('EM01–EM04 外发确认单提供直发和仅邀请，换渠道清选材�
  await button('预览邮件').click();
  await button('返回修改').click();assert.equal(writes.length,2);
  await button('预览邮件').click();await button('发送任务邮件').click();
- await dialog.waitFor({state:'hidden'});await page.getByRole('dialog',{name:'确认外发任务'}).waitFor({state:'hidden'});
+ await dialog.waitFor({state:'hidden'});await page.getByRole('dialog',{name:'外发任务',exact:true}).waitFor({state:'hidden'});
  assert.deepEqual(writes.map(x=>x.action),['preview','preview','preview','send']);
  assert.deepEqual(writes[2].draft,writes[3].draft);assert.equal(writes[3].token,'preview-1');
 });
@@ -176,7 +176,7 @@ async function changedMailContact(t,change){
 test('EM12 同一联系人仅修改名称，可核对原邮箱并以当前联系人版本交接新版（合成邮件接口）',async t=>{
  const {page,button,writes}=await changedMailContact(t,{name:'林岚新称'});
  await button('核对并交接新版要求').click();
- const dialog=page.getByRole('dialog');await page.getByLabel('协作对象',{exact:true}).waitFor();
+ const dialog=page.getByRole('dialog');await page.locator('form[data-channel=direct]').waitFor();assert.equal(await button('联系人').count(),0);
  assert.equal(await button('预览邮件').isDisabled(),true);
  assert.equal(await button('重新核对原对象').count(),1);
  assert.match(await dialog.innerText(),/林岚新称 · lan@example.org/);
@@ -194,7 +194,7 @@ for(const change of [{enabled:false},{email:'other@example.org'},{key:'different
   assert.equal(await history.getByRole('button',{name:/收取回信|开启回信同步|请求停止/}).count(),0);
   assert.equal(await history.getByRole('button',{name:'查看邮件与附件',exact:true}).count(),1);
   assert.equal(await history.getByRole('link',{name:'前往交付与验收'}).count(),1);
-  await button('核对并交接新版要求').click();await page.getByLabel('协作对象',{exact:true}).waitFor();
+  await button('核对并交接新版要求').click();await page.locator('form[data-channel=direct]').waitFor();assert.equal(await button('联系人').count(),0);
   assert.equal(await button('重新核对原对象').count(),0);
   assert.equal(await button('预览邮件').isDisabled(),true);assert.deepEqual(writes,[]);
  });
@@ -325,9 +325,7 @@ test('A01 默认关闭，配对后明确启用单一工具、暂停和解除（�
 for(const mode of ['none','ordinary','codex','qoder'])test('M03/A02 市场定向与本次提醒范围 '+mode+'（合成设备与市场接口）',async t=>{
  const {page,open,button,published}=await marketFixture(t);
  await open();
- const channels=page.locator('[name=handoffChannel]');
- await page.waitForFunction(()=>!document.querySelector('[name=handoffChannel] option[value=directed]')?.disabled);
- await channels.selectOption('directed');
+ await chooseDispatch(page,'directed');
  const dialog=page.getByRole('dialog');
  assert.match(await dialog.innerText(),/发布成功后发送邮件提醒/);
  const recipient=page.getByLabel('市场协作对象',{exact:true}),notice=page.getByLabel('发布成功后发送邮件提醒',{exact:true});
@@ -335,6 +333,12 @@ for(const mode of ['none','ordinary','codex','qoder'])test('M03/A02 市场定向
  assert.equal(await notice.isChecked(),false);
  await notice.check();await page.getByLabel(/允许 Mac mini 自动领取并用 Codex/).check();await page.getByLabel('自动接收本轮交付',{exact:true}).check();
  if(mode==='none'){
+  await button('开放领取').click();
+  assert.equal(await notice.count(),0);assert.equal(await recipient.count(),0);
+  await button('定向安排').click();assert.equal(await recipient.inputValue(),'');
+  await recipient.selectOption('mini:codex');
+  assert(!await notice.isChecked());assert(!await page.getByLabel(/允许 Mac mini 自动领取并用 Codex/).isChecked());
+  await notice.check();await page.getByLabel(/允许 Mac mini 自动领取并用 Codex/).check();
   await dialog.locator('[name=handoffNote]').fill('更新选材说明');
   assert.equal(await notice.isChecked(),false);assert.equal(await page.getByLabel(/允许 Mac mini 自动领取并用 Codex/).isChecked(),false);
   assert.equal(await page.getByLabel('自动接收本轮交付',{exact:true}).isChecked(),false);
@@ -350,7 +354,7 @@ for(const mode of ['none','ordinary','codex','qoder'])test('M03/A02 市场定向
  await dialog.getByText(/准确正文、/).waitFor();
  const warn=page.locator('[name=requirementsConfirmed]');if(await warn.count())await warn.check();
  assert.deepEqual(published,[]);
- await button('发送 / 发布到市场').click();await dialog.waitFor({state:'hidden'});
+ await button('预览发布').click();await button('发送 / 发布到市场').click();await dialog.waitFor({state:'hidden'});
  if(mode==='ordinary'){
   for(const reload of [false,true]){
    if(reload)await page.reload();
@@ -407,8 +411,7 @@ test('EM04 仅可取消明确未提交且可撤销的原委托与邀请，保留
 test('M03 换市场对象同时清除已选与待保全材料、执行授权，重开不复用选项（合成设备与市场接口）',async t=>{
  const {page,open,button,published}=await marketFixture(t);
  await open();
- await page.waitForFunction(()=>!document.querySelector('[name=handoffChannel] option[value=directed]')?.disabled);
- await page.locator('[name=handoffChannel]').selectOption('directed');
+ await chooseDispatch(page,'directed');
  const target=page.getByLabel('市场协作对象',{exact:true}),notice=page.getByLabel('发布成功后发送邮件提醒',{exact:true});
  await target.selectOption('mini:codex');
  const file=page.locator('[name=handoffFile]'),picked=page.locator('[name=handoffContent]');
@@ -520,14 +523,14 @@ test('EM03 勾选必需文件后清除上次预览错误，按新选材生成预
   if(!data.draft?.input.contentIds.length)return route.fulfill({status:400,json:{error:{message:'请勾选必需文件：触达明细.csv'}}});
   return route.fulfill({json:{from:view.from,to:contact.email,subject:'任务委托',body:'完整要求',files:[],token:'review',warnings:[]}});
  });
- await open();await page.locator('[name=handoffChannel]').selectOption('direct');
- await page.getByLabel('协作对象',{exact:true}).selectOption('lan');
+ await open();await page.locator('form[data-channel=direct]').waitFor();
+ await button('联系人').click();await button('林岚 · lan@example.org').click();
  await page.locator('[name=handoffFile]').setInputFiles({name:'触达明细.csv',mimeType:'text/csv',buffer:Buffer.from('合计,120')});
  const uploaded=page.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname==='/api/contents');
  await button('保全所选原文件').click();
  const {content}=await (await uploaded).json();
  assert.equal(content.name,'触达明细.csv');
- const file=page.locator('[name=handoffContent]'),dialog=page.getByRole('dialog',{name:'确认外发任务'});
+ const file=page.locator('[name=handoffContent]'),dialog=page.getByRole('dialog',{name:'外发任务',exact:true});
  await file.waitFor();assert.equal(await file.isChecked(),false);
  await dialog.getByText(/准确正文、/).waitFor();
  await button('预览邮件').click();
@@ -545,7 +548,7 @@ test('EM03 勾选必需文件后清除上次预览错误，按新选材生成预
 test('Q01 定向时限改选须重授权，指定过期时间阻止外发',async t=>{
  const {page,open,button,published}=await marketFixture(t);
  await open();
- await page.locator('[name=handoffChannel]').selectOption('directed');
+ await chooseDispatch(page,'directed');
  await page.getByLabel('市场协作对象',{exact:true}).selectOption('mini:codex');
  const execute=page.getByLabel(/允许 Mac mini 自动领取并用/),receive=page.getByLabel('自动接收本轮交付',{exact:true});
  const details=page.locator('.am-schedule');
@@ -557,13 +560,13 @@ test('Q01 定向时限改选须重授权，指定过期时间阻止外发',async
  const duration=page.getByLabel('执行时长上限',{exact:true}),ttl=page.getByLabel('领取有效期',{exact:true});
  assert.equal(await duration.inputValue(),'120');assert.equal(await ttl.inputValue(),'24');
  await ttl.selectOption('custom');await page.getByLabel(/最晚启动时间/).fill('2024-01-01T10:00');
- assert(await button('发送 / 发布到市场').isDisabled());
+ assert(await button('预览发布').isDisabled());
  assert(!await execute.isChecked()&&!await receive.isChecked());
  await ttl.selectOption('12');await execute.check();await duration.selectOption('480');
  assert(!await execute.isChecked());await execute.check();
  await page.getByText(/准确正文、/).first().waitFor();
  const warn=page.locator('[name=requirementsConfirmed]');if(await warn.count())await warn.check();
- await button('发送 / 发布到市场').click();await page.getByRole('dialog').waitFor({state:'hidden'});
+ await button('预览发布').click();await button('发送 / 发布到市场').click();await page.getByRole('dialog').waitFor({state:'hidden'});
  assert.deepEqual(published[0].mail.schedule,{hours:12,runMinutes:480});
 });
 test('Q04 Mini 已核队列、当前执行和超时分开，刷新不启用或派发',async t=>{
@@ -591,7 +594,7 @@ test('Q02 本机时区拒绝夏令时跳过和重复的分钟，接受明确的�
  await session.send('Emulation.setTimezoneOverride',{timezoneId:'America/New_York'});
  for(const [day,hour] of [['2027-03-14','02:15'],['2027-11-07','01:15']]){
   await page.clock.setFixedTime(new Date(day+'T05:00:00Z'));
-  await open();await page.locator('[name=handoffChannel]').selectOption('directed');
+  await open();await chooseDispatch(page,'directed');
   await page.getByLabel('市场协作对象',{exact:true}).selectOption('mini:codex');
   await page.getByLabel('发布成功后发送邮件提醒').check();
   await page.locator('.am-schedule summary').click();
@@ -609,7 +612,7 @@ test('P52 单次授权与市场接收分开，资源、查询和工具变更清�
  const resource={kind:'mdn',label:'技术文档',id:crypto.randomUUID(),enabled:true,revision:crypto.randomUUID()};
  state.access={ready:true,requested:true,pending:[],history:[],message:'',catalog:{resources:[resource],at:Date.now(),serial:1,tools:['codex','qoder']}};
  await open();
- await page.locator('[name=handoffChannel]').selectOption('directed');
+ await chooseDispatch(page,'directed');
  const who=page.getByLabel('市场协作对象',{exact:true});
  await who.selectOption('mini:codex');
  const mode=page.getByLabel('任务模式',{exact:true});
@@ -637,7 +640,7 @@ test('P52 Esc retains non-authorizing choices only and permits a reminder withou
  const resource={kind:'mdn',label:'技术文档',id:crypto.randomUUID(),enabled:true,revision:crypto.randomUUID()};
  state.access={ready:true,requested:true,pending:[],history:[],message:'',catalog:{resources:[resource],at:Date.now(),serial:1,tools:['codex','qoder']}};
  await open();
- await page.locator('[name=handoffChannel]').selectOption('directed');
+ await chooseDispatch(page,'directed');
  const who=page.getByLabel('市场协作对象',{exact:true});
  await who.selectOption('mini:qoder');
  const config=page.locator('.am-schedule summary'),mode=page.getByLabel('任务模式',{exact:true});
@@ -656,7 +659,7 @@ test('P52 Esc retains non-authorizing choices only and permits a reminder withou
  await notice.check();
  await page.getByText(/准确正文、/).first().waitFor();
  const warn=page.locator('[name=requirementsConfirmed]');if(await warn.count())await warn.check();
- await button('发送 / 发布到市场').click();await page.getByRole('dialog').waitFor({state:'hidden'});
+ await button('预览发布').click();await button('发送 / 发布到市场').click();await page.getByRole('dialog').waitFor({state:'hidden'});
  assert.equal(published.length,1);assert.equal(published[0].mail.execute,false);
  assert(!('access' in published[0].mail)&&!('schedule' in published[0].mail)&&!('executionDraft' in published[0].input));
 });
@@ -704,7 +707,7 @@ test('S61 S65 changing data purpose or guest clears authorization, no silent mod
  const {page,open,state}=await marketFixture(t);
  const resources=['dataset','output','guest'].map((kind,i)=>({kind,label:['门店明细','分析成果','离线环境'][i],id:crypto.randomUUID(),enabled:true,revision:crypto.randomUUID()}));
  state.access={ready:true,requested:true,pending:[],history:[],message:'',catalog:{resources,at:Date.now(),serial:1,tools:['codex','qoder']}};
- await open();await page.locator('[name=handoffChannel]').selectOption('directed');
+ await open();await chooseDispatch(page,'directed');
  await page.getByLabel('市场协作对象',{exact:true}).selectOption('mini:codex');
  await page.locator('.am-schedule summary').click();
  const mode=page.getByLabel('任务模式',{exact:true});
@@ -729,7 +732,7 @@ test('G71 G74 project grants spell out immutable scope, never cascade writes upw
   max:'pr',ci:true,scope:['src/a.py','tests/test_a.py'],write:['src/a.py','tests/test_a.py']};
  const resources=['project','guest'].map((kind,i)=>({kind,label:i?'客体':'订单',...(i?{}:{project}),id:crypto.randomUUID(),enabled:true,revision:crypto.randomUUID()}));
  state.access={ready:true,requested:true,pending:[],history:[],message:'',catalog:{resources,at:Date.now(),serial:1,tools:['codex','qoder']}};
- await open();await page.locator('[name=handoffChannel]').selectOption('directed');
+ await open();await chooseDispatch(page,'directed');
  const label=s=>page.getByLabel(s,{exact:typeof s==='string'});
  await label('市场协作对象').selectOption('mini:codex');
  await page.locator('.am-schedule summary').click();
@@ -774,14 +777,14 @@ for(const width of [1440,1024,390])test('MF01–04/10 直接填写本次地址�
  await page.addInitScript(theme=>localStorage.setItem('aurora.device',JSON.stringify({theme})),width===390?'dark':'light');
  await page.route('**/agent-mail',r=>r.fulfill({json:{contacts:[],threads:[],from:'sender@example.org',notice:''}}));
  await open();
- assert.equal(await page.locator('[name=handoffChannel]').inputValue(),'direct');
+ assert.equal(await page.locator('form[data-channel]').getAttribute('data-channel'),'direct');
  const dest=page.getByLabel('收件人邮箱',{exact:true}),sync=page.getByLabel(/自动同步本次任务/);
  await dest.fill('once@example.org');assert.equal(await sync.isChecked(),false);
  await sync.check();await dest.fill('new@example.org');assert.equal(await sync.isChecked(),false);
- assert(await page.getByText('高级选项',{exact:true}).isVisible());
+ assert(await page.getByRole('button',{name:'更多方式',exact:true}).isVisible());
  assert(await page.locator('dialog').evaluate(d=>d.scrollWidth<=d.clientWidth+1));
  for(const kind of ['manual','copy']){
-  await page.locator('[name=handoffChannel]').selectOption(kind);
+  await chooseDispatch(page,kind);
   assert.equal(await sync.count(),0);
  }
  await page.keyboard.press('Escape');
@@ -850,4 +853,79 @@ test('MF01–08 原任务直发与普通回复 · 真实 Host 与隔离邮箱，
  assert.equal(calls,3);assert.equal(out.length,1);
  assert.equal(host.management.collaboration.view(workspaceId,task.id).item.status,'review');
  await shot('review');
+});
+
+for(const width of [1440,1024,390])test('DS01–09 三入口切换只准备不投递，邀请和手工均清除旧许可 '+width,async t=>{
+ const {page,open,button}=await fixture(t);
+ await page.setViewportSize({width,height:width===1440?940:width===1024?768:844});
+ const writes=[];
+ const contact={key:'lan',rev:1,name:'林岚',email:'lan@example.org',github:'',type:'person',enabled:true,preferred:false};
+ await page.route('**/agent-mail',r=>{
+  if(r.request().method()!=='GET')writes.push(r.request().postDataJSON().action);
+  return r.fulfill({json:{from:'sender@example.org',notice:'',contacts:[contact],threads:[]}});
+ });
+ await open();
+ const tabs=page.getByRole('group',{name:'外发方式'});
+ assert.deepEqual(await tabs.getByRole('button').allTextContents(),['发给邮箱','交给 Agent','更多方式']);
+ assert.equal(await button('发给邮箱').getAttribute('aria-pressed'),'true');
+ const addr=page.getByLabel('收件人邮箱'),sync=page.getByLabel(/自动同步本次任务/);
+ await addr.fill('trial@example.net');await sync.check();
+ await button('联系人').click();await button('仅邀请').click();
+ assert.equal(await sync.count(),0);assert.equal(await page.locator('[name=handoffFile]').count(),0);
+ await page.getByLabel('邀请短句',{exact:true}).fill('请问本周方便吗？');
+ await page.keyboard.press('Escape');await open();
+ assert.equal(await page.getByLabel('邀请短句',{exact:true}).inputValue(),'请问本周方便吗？');
+ await button('返回直发').click();assert(!await sync.isChecked());
+ await button('交给 Agent').click();await page.getByLabel('搜索接单对象').fill('无此对象');
+ await button('清空搜索').click();await button('更多方式').click();
+ assert.equal(await page.locator('[name=handoffRecipient]').count(),0);
+ await button('手工交接').click();await page.locator('[name=handoffRecipient]').fill('本地交接');
+ await page.locator('[name=handoffFile]').setInputFiles({name:'名单.csv',mimeType:'text/csv',buffer:Buffer.from('样本,120')});
+ await button('保全所选原文件').click();
+ const file=page.locator('[name=handoffContent]');
+ await file.waitFor();assert(await file.isChecked());
+ await page.locator('[name=handoffRecipient]').fill('另一位');
+ assert(!await file.isChecked());await file.check();
+ await button('复制／导出').click();assert(!await file.isChecked());
+ await button('预览材料').click();await button('准备手工交接材料').waitFor();
+ await page.keyboard.press('Escape');await button('发给邮箱').click();
+ assert(!await sync.isChecked());assert(!await file.isChecked());
+ assert.equal(await page.locator('[name=handoffChannel]').count(),0);
+ assert(await page.locator('dialog[open]').evaluate(d=>d.scrollWidth<=d.clientWidth+1));
+ assert.deepEqual(writes,[]);
+});
+
+test('DS04–05 本机不依赖邮箱，改选同名对象清空旧约定，按所选绑定唯一提交',async t=>{
+ const {page,button,open}=await fixture(t);
+ const sent=[],mail=[],peer={name:'本机',peer:'another@example.org',binding:'bound-peer',role:'sender',held:false,ready:true,enabled:['codex'],paused:['qoder'],pending:[],revision:'b1'};
+ const data={local:{enabled:['codex'],revision:'here-1'},peers:[peer],jobs:[],binding:'bound-peer'};
+ await page.route('**/agent-mail',r=>{if(r.request().method()!=='GET')mail.push(r.request().method());return r.fulfill({json:{from:'',threads:[],contacts:[],notice:''}});});
+ await page.route('**/agent-mail/native',r=>{
+  const req=r.request().postDataJSON();
+  if(req.action!=='view')sent.push(req);
+  return r.fulfill({json:data});
+ });
+ await open();await button('交给 Agent').click();
+ const list=page.locator('.mm-list');
+ const local=list.getByText('当前电脑 · 不发邮件',{exact:true});
+ await local.waitFor();assert.equal(await list.getByText('本机',{exact:true}).count(),2);
+ await list.locator('.am-row').filter({hasText:peer.peer}).getByRole('button',{name:/Codex/}).click();
+ await page.getByLabel('允许回传').selectOption('result.csv');
+ await button('更换对象').click();
+ await list.locator('.am-row').filter({hasText:'当前电脑'}).getByRole('button',{name:/Codex/}).click();
+ assert.equal(await page.getByLabel('允许回传').inputValue(),'');
+ await button('交给本机执行').click();await page.locator('dialog[open]').waitFor({state:'hidden'});
+ assert.deepEqual(sent.map(x=>[x.action,x.binding,x.revision,x.order.tool,x.order.output]),[['send','local','here-1','codex','']]);
+ assert.deepEqual(mail,[]);
+});
+
+test('DS09 原委托首封投递待核时不能换通道补发',async t=>{
+ const {page,button,origin,item}=await fixture(t);
+ const person={key:'lan',rev:1,name:'林岚',email:'lan@example.org',github:'',type:'person',enabled:true,preferred:false};
+ const entry={from:'sender@example.org',at:new Date().toISOString(),subject:'任务委托',kind:'邮件委托',body:'原要求',files:[],status:'unknown',reason:'待核',actions:['resolve'],key:'first'};
+ const pending={contact:person,key:'one',mode:'direct',code:'EM-41',handoffId:null,sync:false,lastSync:null,status:'待核对提交结果',entries:[entry]};
+ await page.route('**/agent-mail',r=>r.fulfill({json:{from:'sender@example.org',contacts:[person],threads:[pending],notice:''}}));
+ await page.goto(origin+'/tasks/'+item.id+'?tab=dispatch');
+ await page.getByText('待核对提交结果',{exact:true}).first().waitFor();
+ assert.equal(await button('外发任务').count(),0);
 });

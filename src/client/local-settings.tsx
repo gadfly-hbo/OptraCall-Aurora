@@ -32,7 +32,7 @@ const channels={manual:'人工交接',copy:'复制任务说明书 / 本地导出
 const date=(s:string)=>new Intl.DateTimeFormat('zh-CN',{dateStyle:'long',timeStyle:'long'}).format(new Date(s));
 type Props={workspace:{id:string;name:string};actor:{id:string;name:string};theme:Theme;appearance():void};
 function exportText(values:LocalValues){
- const text=['当前偏好输入 · 仅供本人留存','旧版偏好：'+values.assistant,'默认协作者提示：'+values.recipient,'默认交接方式：'+channels[values.channel]].join('\n');
+ const text=['当前偏好输入 · 仅供本人留存','旧版偏好：'+values.assistant,'默认协作者提示：'+values.recipient,'更多方式偏好：'+channels[values.channel]].join('\n');
  const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
  const a=document.createElement('a');a.href=url;a.download='本地偏好输入.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
@@ -217,13 +217,13 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
      {base&&<form onSubmit={e=>{e.preventDefault();void save('save');}}>
       <div className="ol-grid">
        <label className="field"><span>默认协作者提示</span><input disabled={disabled} value={draft.recipient} placeholder="团队、外部 Agent 或人工名称" maxLength={200} onChange={e=>change({recipient:e.target.value})}/><small>提示文字不代表身份或授权。</small></label>
-       <label className="field"><span>默认交接方式（高级选项偏好）</span><select disabled={disabled} value={draft.channel} onChange={e=>change({channel:e.target.value as LocalValues['channel']})}>
+       <label className="field"><span>更多方式偏好</span><select disabled={disabled} value={draft.channel} onChange={e=>change({channel:e.target.value as LocalValues['channel']})}>
         <option value="copy">{channels.copy}</option><option value="manual">{channels.manual}</option>
         <option value="directed" disabled={!marketAvailable}>{channels.directed}</option>
         <option value="open" disabled={!marketAvailable}>{channels.open}</option>
        </select>{!marketAvailable&&<small>市场暂不可选，可在下方检查市场连接。原有偏好保留。</small>}</label>
       </div>
-      <p className="callout">新外发默认邮件直发。主动选择与偏好一致的高级交接方式时，可预填协作者提示。已有草稿和交接不变。</p>
+      <p className="callout">新外发默认「发给邮箱」。在「更多方式」选择市场或手工交接时，优先使用对应偏好。已有草稿和交接不变。</p>
       {actions}
       <p>仅用于你在「{workspace.name}」中的交接。保存不会发送任务、领取、改派、启动外部 Agent 或授予知识访问。</p>
      </form>}

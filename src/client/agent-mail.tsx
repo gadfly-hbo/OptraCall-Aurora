@@ -28,9 +28,10 @@ function validView(v:MailView){
 export function useAgentMail(workspaceId:string|undefined,c?:CollaborationController,taskId?:string){
  const id=taskId??c?.view?.item.id,path=id?'/api/tasks/'+id+'/agent-mail':'/api/agent-mail';
  const [view,set]=useState<MailView>(),[error,setError]=useState(''),[busy,wait]=useState(false);
+ const [sendUnknown,markUnknown]=useState(false);
  const epoch=useRef(0),locked=useRef(false),previewError=useRef(false);
  async function run(command?:MailCommand,onError?:(message:string)=>void){
-  function fail(message:string){previewError.current=preview&&!!message;setError(message);if(message)onError?.(message);}
+  function fail(message:string){if(command?.action==='send'&&message===uncertain)markUnknown(true);previewError.current=preview&&!!message;setError(message);if(message)onError?.(message);}
   if(!workspaceId||locked.current)return;
   const n=++epoch.current;
   const preview=command?.action==='preview';
@@ -56,7 +57,7 @@ export function useAgentMail(workspaceId:string|undefined,c?:CollaborationContro
    }
    const v:MailView=value;
    if(!validView(v))throw Error();
-   set(v);
+   set(v);markUnknown(false);
    return v;
   }catch{
    if(n===epoch.current)fail(mutating?failureHint:preview?'无法取得准确预览，未发送。请核对邮箱后重试。':'邮件记录暂不可读，请重新核对。');
@@ -72,11 +73,11 @@ export function useAgentMail(workspaceId:string|undefined,c?:CollaborationContro
   }
  }
  useEffect(()=>{
-  set(undefined);setError('');wait(false);locked.current=false;
+  set(undefined);setError('');wait(false);markUnknown(false);locked.current=false;
   if(workspaceId&&(!c||id))void run();
   return ()=>{epoch.current++;};
  },[workspaceId,id]);
- return {view,error,busy,clearError:()=>setError(''),clearPreviewError:()=>{if(previewError.current)setError('');},run};
+ return {view,error,busy,sendUnknown,clearError:()=>setError(''),clearPreviewError:()=>{if(previewError.current)setError('');},run};
 }
 export type AgentMail=ReturnType<typeof useAgentMail>;
 const emptyContact:MailContact={key:'',rev:0,name:'',email:'',type:'person',github:'',enabled:true,preferred:false};

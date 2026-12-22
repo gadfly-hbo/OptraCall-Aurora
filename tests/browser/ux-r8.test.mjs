@@ -1,3 +1,4 @@
+import {chooseDispatch} from './dispatch-controls.mjs';
 import {test} from 'node:test';
 import {confirmedGoalFields} from './goal-fixture.mjs';
 import {deliveryVersion} from '../../src/client/delivery-api.ts';
@@ -152,10 +153,10 @@ test('UX-019 invalid reply retains draft, UTC seconds save as the exact instant'
  const {item}=await post('/api/tasks',{name:'合成澄清',workspaceId,initialBrief:{body:'请交付书面成果，验收以回执为准。',references:[],providedBy:''}});
  const f=name=>page.locator('[name='+name+']');
  await page.goto(origin+'/tasks/'+item.id+'?tab=dispatch');
- await button('外发任务').click();await page.locator('[name=handoffChannel]').selectOption('manual');await f('handoffRecipient').fill('仅合成登记');
+ await button('外发任务').click();await chooseDispatch(page,'manual');await f('handoffRecipient').fill('仅合成登记');
  await page.getByText(/准确正文、.*项资料与.*个文件已核对/).waitFor();
  if(await f('requirementsConfirmed').isVisible())await f('requirementsConfirmed').check();
- await button('准备手工交接材料').click();await button('关闭详情').click();
+ await button('预览材料').click();await button('准备手工交接材料').click();await button('关闭详情').click();
  await button('登记手工交接与进展').click();await f('manualFactKind').selectOption('sent');
  await f('manualFactEvidence').fill('本地合成事实');await f('materialsProvided').check();await button('记录这一事实').click();
  await button('记录澄清 / 阻塞').click();await f('collaborationMessage').fill('请核对样本');
