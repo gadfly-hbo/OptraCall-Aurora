@@ -22,7 +22,8 @@ test('PL01–03 separate bundled onboarding, untrusted pages and wrong account c
  assert.equal((await fetch(origin,{method:'POST',body:'{}'})).status,403);
  browser=await chromium.launch({executablePath:process.env.AURORA_BROWSER_EXECUTABLE});
  for(const [width,height] of [[1440,940],[1024,768],[390,844]]){
-  const p=await browser.newPage({viewport:{width,height},colorScheme:width===390?'dark':'light'});
+  const context=await browser.newContext({viewport:{width,height},colorScheme:width===390?'dark':'light'});
+  const p=await context.newPage();
   p.setDefaultTimeout(6000);
   const click=name=>p.getByRole('button',{name,exact:true}).click();
   await p.goto(url);
@@ -35,9 +36,18 @@ test('PL01–03 separate bundled onboarding, untrusted pages and wrong account c
   await p.getByText('helper@example.org',{exact:true}).waitFor();await shot('address');
   assert.equal(await p.getByText('尚未监听',{exact:true}).count(),1);
   if(width===390){
+   const mismatch=await p.evaluate(async key=>(await fetch('/',{method:'POST',headers:{'x-receiver':key},body:JSON.stringify({action:'connect',primary:'other@example.org',confirmed:true})})).json(),new URL(url).hash.slice(1));
+   assert.match(mismatch.error,/邮箱已变化/);
    await click('确认使用该邮箱');await p.getByLabel('我的公开名片').waitFor();await shot('cards');
+   assert.equal(new URL(p.url()).hash,'');
+   await p.reload();
+   await p.getByLabel('我的公开名片').waitFor();
+   const other=await p.context().newPage();
+   await other.goto(origin);
+   await other.getByText('请从本机助手启动入口打开此页。',{exact:true}).waitFor({timeout:3000});
+   await other.close();
    await click('退出助手');await closed;
   }
-  await p.close();
+  await context.close();
  }
 });

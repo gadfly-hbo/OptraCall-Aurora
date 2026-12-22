@@ -125,7 +125,8 @@ export function receiverCore(root:string,scope:string,t:MailTransport,from:()=>s
  const unresolved=(j:Job)=>!j.done||!!j.receipt||!!j.waiting||!!(j.question||j.stage)&&!j.continued||
   !!(j.task&&j.done&&!j.continued&&j.status.startsWith('已交付')&&tasks.gap(j.task,get(j).packet,j.ops[0]))||
   j.out.some(o=>o.state!=='sent'&&!(o.state==='failed'&&o.kind==='order'));
- const pending=(pair?:Pair)=>state.jobs.some(j=>!local(j)&&(pair?j.binding===binding(pair):current(j))&&unresolved(j));
+ // Losing the mailbox lock pauses listening. It does not settle earlier orders.
+ const pending=(pair?:Pair)=>state.jobs.some(j=>!local(j)&&(pair?j.binding===binding(pair):pairs.some(p=>j.binding===binding(p)))&&unresolved(j));
  const ready=(p:Pair)=>(!p.nonce||!!p.remote)&&(p.role==='receiver'||!!p.availability);
  const revision=(p:Pair)=>digest(JSON.stringify([binding(p),p.revision,p.remote,p.availability]));
  const stamp=(p:Pair,e:Event):Event=>p.nonce?{...e,route:{source:p.nonce,target:p.remote??''}}:e;
@@ -342,7 +343,7 @@ export function receiverCore(root:string,scope:string,t:MailTransport,from:()=>s
    cleanText(out.body);check(out.files.length===Number(!!output)&&(!output||out.files[0]?.name===output));
    for(const f of out.files)cleanText(Buffer.from(f.base64,'base64').toString('utf8'));
    if(out.kind==='final'){
-    await tasks.deliver(j.task,p,e.data,j.ops);
+    await tasks.deliver(j.task,p,e.data,j.ops,local(j));
     if(j.open)queue(j,'received');
    }
    else{
@@ -408,7 +409,12 @@ export function receiverCore(root:string,scope:string,t:MailTransport,from:()=>s
   if(local(j)&&!j.sent){log(j,'停止待核');wake();}
   else if(!worker(j)){log(j,'停止待核',false);queue(j,'stop');}
   else if(running?.job===j){running.controller.abort();log(j,'停止待核');}
-  else if(!j.uncertain)reply(j,'stopped','未启动');
+  else if(!j.launched&&!j.uncertain)reply(j,'stopped','未启动');
+  else{
+   // A missing in-memory process after restart does not prove exit. Drain
+   // persisted results before deciding whether we lack a terminal receipt.
+   log(j,j.uncertain?'退出待核':'停止待核');wake();
+  }
  }
  async function scan(peers:Pair[]){
   const at=Date.now(),rows=await t.list('inbox',Math.max(Math.min(...peers.map(p=>p.since))-60000,state.cursor-300000));
@@ -554,6 +560,7 @@ export function receiverCore(root:string,scope:string,t:MailTransport,from:()=>s
    role:p?.role??'',paused:p?.availability?.paused??[],enabled:p?tools.filter(k=>valid(p,k,Date.now())):[],jobs,notice,binding:p?binding(p):''};
  }
  function revoke(){
+  check(!pending(),'请先核对在途委托。');
   if(running&&!local(running.job))running.controller.abort();
   pairs.splice(0);state.key=deviceKey();state.cursor=0;state.seen=[];save();
  }

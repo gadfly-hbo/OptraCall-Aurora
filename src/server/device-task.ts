@@ -83,7 +83,7 @@ export function deviceTask(w:string,r:RootCommands,contents:ContentCommands,mail
   ensure(h.snapshot.brief.version===p.version&&h.snapshot.brief.body===p.body&&p.workspace===w);
   return r.mailCollaboration.verifyMarket(h);
  }
- async function deliver(id:string,p:Packet,result:string,ops:string[]){
+ async function deliver(id:string,p:Packet,result:string,ops:string[],local=false){
   const out=p.permit?.choice.compute&&!p.permit.choice.share?parseDelivery(result):deviceResult(result);
   const author=c.handoff(w,id,p.handoff).handoff.recipient;
   const d=r.deliveries;
@@ -93,7 +93,7 @@ export function deviceTask(w:string,r:RootCommands,contents:ContentCommands,mail
   const b=base(id);
   await d.receive({workspaceId:w,taskId:id,expectedRevision:b.expectedRevision,expectedCollaborationRevision:b.expectedCollaborationRevision,
     operationId:ops[0]!,title:out.title,kind:out.kind,summary:out.summary,done:'',notDone:'',limits:'',source:{author,occurredAt:null},
-    evidence:(mail?'邮件自主接单':'我的设备')+' · 已核对本轮回传正文与原件',basis:{kind:'handoff',handoffId:p.handoff},materials,...(p.follow?{respondsTo:p.follow.gap,replaces:{deliveryId:p.follow.deliveryId,version:p.follow.version}}:{replaces:null})},{channelReceipt:true});
+    evidence:(local?'本机 Agent · '+agentNames[p.tool]:mail?'邮件自主接单':'我的设备')+' · 已核对本轮回传正文与原件',basis:{kind:'handoff',handoffId:p.handoff},materials,...(p.follow?{respondsTo:p.follow.gap,replaces:{deliveryId:p.follow.deliveryId,version:p.follow.version}}:{replaces:null})},{channelReceipt:true});
  }
  return {send,verify,fact,deliver,gap,follow};
 }

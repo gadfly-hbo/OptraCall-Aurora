@@ -9,15 +9,16 @@ import {nativeMail,receiverCore} from '../../src/server/mail-native.ts';
 import type {execute} from '../../src/server/device-execute.ts';
 import type {MailTransport} from '../../src/server/agent-mail-transport.ts';
 
-for(const channel of ['local','open'])for(const scenario of ['delivery','pause','question','cancel','replaced'])test('R2 independent grant, exclusive claim, reopen and original task '+channel+' '+scenario,async t=>{
+for(const channel of ['local','open'])for(const scenario of ['delivery','pause','question','cancel','replaced','recovery'])test('R2 independent grant, exclusive claim, reopen and original task '+channel+' '+scenario,async t=>{
  const root=mkdtempSync(join(realpathSync(tmpdir()),'op-'));
  const h=await startLocalHost({dataDir:root,port:0,modelEnvironment:{},cloudEnvironment:{}});
  t.after(async()=>{await h.close();rmSync(root,{recursive:true});});
  const r=h.management,w=h.workspace.id,local=channel==='local';
  const messages:({from:string}&Parameters<MailTransport['send']>[0])[]=[];
- let calls=0,runs=0;
+ let calls=0,runs=0,occupied=false;
  const run:typeof execute=async(_d,p,_r,allowed,_s,_scope,m)=>{
   ++runs;assert(allowed());assert.equal(p.tool,'qoder');m!.started();m!.report('核实两行');
+  if(scenario==='recovery')await new Promise<void>(()=>{}); // No exit receipt before interruption.
   if(scenario==='question'&&runs===1)return {status:'stopped',detail:'【提问】请确认范围'};
   if(scenario==='question')assert.match(p.body,/全部区域/);
   return {status:'finished',detail:'',result:'【交付】\n合计为七件。'};
@@ -32,7 +33,7 @@ for(const channel of ['local','open'])for(const scenario of ['delivery','pause',
   };
   const dir=join(root,self.split('@')[0]!);mkdirSync(dir,{recursive:true});
   if(!local&&self.startsWith('bob'))return receiverCore(dir,'bob',mail,()=>self,mail.me,()=>{},run,()=>self);
-  return nativeMail(dir,self.split('@')[0]!,w,r,h.contents,mail,()=>local?null:self,mail.me,()=>{},run,()=>self);
+  return nativeMail(dir,self.split('@')[0]!,w,r,h.contents,mail,()=>local||occupied?null:self,mail.me,()=>{},run,()=>self);
  }
  const s=instance('alice@example.org'),b=instance('bob@example.org');
  let binding='local';
@@ -58,10 +59,28 @@ for(const channel of ['local','open'])for(const scenario of ['delivery','pause',
  assert.equal(sent.jobs[0]?.tool,local?'qoder':'delegate');
  await assert.rejects(s.command(send));
  if(!local){
+  if(scenario==='delivery'){
+   occupied=true;
+   assert(s.pending(),'Mailbox contention cannot release pending work');
+   assert.throws(()=>s.revoke());
+   occupied=false;
+  }
   const row=messages.at(-1)!;assert.match(row.subject,/^Aurora OT1 /);
   const bytes=row.files[0]!.bytes.toString();
   for(const secret of [w,task,'codex','qoder'])assert(!bytes.includes(secret));
   messages.push(row);
+ }
+ if(scenario==='recovery'){
+  await owner.tick();await owner.tick();
+  assert.equal(runs,1);
+  owner.close();
+  const resumed=instance(local?'alice@example.org':'bob@example.org');
+  await resumed.command({action:'stop',binding,job:sent.jobs[0]!.key,...(local?{task}:{})});
+  await resumed.tick();await resumed.tick();
+  const record=(await resumed.command({action:'view',...(local?{task}:{})})).jobs[0]!;
+  assert.equal(record.status,'退出待核');
+  assert(resumed.unsettled());assert.equal(runs,1);
+  resumed.close();s.close();b.close();return;
  }
  if(scenario==='pause'||scenario==='replaced'){
   await owner.command({...grant,confirmed:true,enabled:false});
@@ -94,6 +113,8 @@ for(const channel of ['local','open'])for(const scenario of ['delivery','pause',
  assert(job.delivery,JSON.stringify(job.events));assert(job.events.some(x=>x.includes('核实两行')));
  if(local){assert.equal(calls,0);assert.equal(job.peer,'');}
  assert.equal(r.deliveries.list(w,task).deliveries.length,1);
+ const d=r.deliveries.metadata(w,task,job.delivery.id,job.delivery.version);
+ assert.match(d.evidence,local?/^本机 Agent · Qoder/:/^邮件自主接单/);
  again.close();
 });
 

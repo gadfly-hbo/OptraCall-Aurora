@@ -15,8 +15,12 @@ textarea,input{width:100%;margin:6px 0}textarea{height:90px;resize:vertical}arti
 <nav><b>1　安装助手</b><b>2　微信授权</b><b>3　交换名片</b><b>4　开启接单</b></nav>
 <section id="panel"></section><p role="alert" id="error"></p><footer class="row"><small>仅在助手运行期间接单。电脑休眠可能延迟处理。</small><button id="exit">退出助手</button></footer></main>
 <script nonce="NONCE">
-const key=location.hash.slice(1),el=id=>document.getElementById(id),panel=el('panel');
+// The loopback capability only authorizes this running process. Keep the
+// tab session across reloads, never in localStorage or the visible URL.
+const launch=location.hash.slice(1),slot='aurora.receiver',el=id=>document.getElementById(id),panel=el('panel');
 history.replaceState(null,'','/');
+let key=launch;
+try{if(launch)sessionStorage.setItem(slot,launch);else key=sessionStorage.getItem(slot)}catch{}
 let state={},step=1,busy=false;
 function node(tag,label,parent=panel){const n=document.createElement(tag);n.textContent=label;parent.append(n);return n}
 function button(name,fn,parent,primary=false){const n=node('button',name,parent);n.onclick=fn;if(primary)n.className='primary'}
@@ -27,7 +31,7 @@ async function run(action,extra={}){
  try{
   const res=await fetch('/',{method:'POST',headers:{'x-receiver':key},body:JSON.stringify({action,...extra})});
   const {error,value}=await res.json();if(error)throw Error(error);
-  if(action==='exit'){panel.textContent='助手已退出，未再监听。';el('status').textContent='已退出';el('exit').hidden=true;return}
+  if(action==='exit'){try{sessionStorage.removeItem(slot)}catch{}key='';panel.textContent='助手已退出，未再监听。';el('status').textContent='已退出';el('exit').hidden=true;return}
   state=value;step=value.self?(value.peers.length?4:3):2;render();
  }catch(e){el('error').textContent=e.message;el('status').textContent='请核对接入状态';}
  finally{panel.inert=false;busy=false}
@@ -76,5 +80,11 @@ function render(){
   if(state.notice)node('p',state.notice);
  }
 }
-el('exit').onclick=()=>run('exit');render();
+if(key){
+ el('exit').onclick=()=>run('exit');
+ if(launch)render();else run('view');
+}else{
+ el('exit').hidden=true;
+ panel.textContent='请从本机助手启动入口打开此页。';
+}
 </script></html>
