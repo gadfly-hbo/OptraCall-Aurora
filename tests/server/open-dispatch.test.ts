@@ -7,29 +7,43 @@ import {tmpdir} from 'node:os';
 import {startLocalHost} from '../../src/server/local-host.ts';
 import {nativeMail,receiverCore} from '../../src/server/mail-native.ts';
 import type {execute} from '../../src/server/device-execute.ts';
-import type {MailTransport} from '../../src/server/agent-mail-transport.ts';
+import {digest} from '../../src/server/market-protocol.ts';
+import {MailTransportError,type MailTransport} from '../../src/server/agent-mail-transport.ts';
 
-for(const channel of ['local','open'])for(const scenario of ['delivery','pause','question','cancel','replaced','recovery'])test('R2 independent grant, exclusive claim, reopen and original task '+channel+' '+scenario,async t=>{
+for(const channel of ['local','open'])for(const scenario of [...channel==='open'?['burst']:[],'delivery','pause','question','cancel','replaced','recovery'])test('R2 independent grant, exclusive claim, reopen and original task '+channel+' '+scenario,async t=>{
  const root=mkdtempSync(join(realpathSync(tmpdir()),'op-'));
  const h=await startLocalHost({dataDir:root,port:0,modelEnvironment:{},cloudEnvironment:{}});
  t.after(async()=>{await h.close();rmSync(root,{recursive:true});});
  const r=h.management,w=h.workspace.id,local=channel==='local';
  const messages:({from:string}&Parameters<MailTransport['send']>[0])[]=[];
  let calls=0,runs=0,occupied=false;
+ const burst=scenario==='burst';
+ const credits=new Map<string,number>();
+ const files=burst?Array.from({length:8},(_,i)=>{
+  const bytes=Buffer.from('row-'+i);
+  return {name:'part-'+i+'.txt',sizeBytes:bytes.length,sha256:digest(bytes),base64:bytes.toString('base64')};
+ }):[];
  const run:typeof execute=async(_d,p,_r,allowed,_s,_scope,m)=>{
-  ++runs;assert(allowed());assert.equal(p.tool,'qoder');m!.started();m!.report('核实两行');
+  ++runs;assert(allowed());if(burst)assert.deepEqual(p.files,files);assert.equal(p.tool,'qoder');m!.started();m!.report('核实两行');
   if(scenario==='recovery')await new Promise<void>(()=>{}); // No exit receipt before interruption.
   if(scenario==='question'&&runs===1)return {status:'stopped',detail:'【提问】请确认范围'};
   if(scenario==='question')assert.match(p.body,/全部区域/);
   return {status:'finished',detail:'',result:'【交付】\n合计为七件。'};
  };
  function instance(self:string){
+  function charge(n=1){
+   calls++;
+   if(!burst)return;
+   const remaining=credits.get(self)??6;
+   if(remaining<n)throw new MailTransportError('throttled',true);
+   credits.set(self,remaining-n);
+  }
   const mail:MailTransport={
-   me:async()=>{calls++;return self;},send:async(m,verify)=>{calls++;await verify?.();messages.push({...m,from:self});},
-   list:async folder=>{calls++;return messages.map((m,i)=>({id:String(i),...m})).filter(m=>folder==='sent'?m.from===self:m.to===self).reverse();},
-   async read(id){const m=messages[+id]!;return {id,from:m.from,to:[m.to],body:'',bodyFormat:'TEXT',time:Date.now(),messageId:null,
+   me:async()=>{charge();return self;},send:async(m,verify)=>{charge(2);await verify?.();messages.push({...m,from:self});},
+   list:async folder=>{charge();return messages.map((m,i)=>({id:String(i),...m})).filter(m=>folder==='sent'?m.from===self:m.to===self).reverse();},
+   async read(id){charge();const m=messages[+id]!;return {id,from:m.from,to:[m.to],body:'',bodyFormat:'TEXT',time:Date.now(),messageId:null,
     replyTo:null,references:[],subject:m.subject,attachments:m.files.map((f,i)=>({name:f.name,size:f.bytes.length,id:String(i)}))};},
-   async download(id,n){return messages[+id]!.files[+n]!.bytes;}
+   async download(id,n){charge();return messages[+id]!.files[+n]!.bytes;}
   };
   const dir=join(root,self.split('@')[0]!);mkdirSync(dir,{recursive:true});
   if(!local&&self.startsWith('bob'))return receiverCore(dir,'bob',mail,()=>self,mail.me,()=>{},run,()=>self);
@@ -40,19 +54,19 @@ for(const channel of ['local','open'])for(const scenario of ['delivery','pause',
  if(!local){
   binding=(await b.command({action:'bind',code:(await s.command({action:'card'})).code,name:'委托方',role:'receiver',confirmed:true})).binding;
   await s.command({action:'bind',code:(await b.command({action:'card'})).code,name:'助手',role:'sender',confirmed:true});
-  for(let i=0;i<3;i++){await s.tick();await b.tick();}
+  for(let i=0;i<(burst?6:3);i++){credits.clear();await s.tick();await b.tick();}credits.clear();
  }
  const grant={action:local?'local':'delegate',binding,tool:'qoder',enabled:true};
  await assert.rejects(b.command(grant));
  await (local?s:b).command({...grant,confirmed:true});
- if(!local){await b.tick();await s.tick();}
+ if(!local){await b.tick();await s.tick();credits.clear();}
  const view=await s.command({action:'view'}),target=local?view.local:view.peers[0];
  assert(target);
  if(!local){assert(view.peers[0]?.delegated);assert.equal(view.peers[0]?.paused.length,2);}
  const task=r.createTask({workspaceId:w,operationId:randomUUID(),name:'区域核对',initialBrief:{body:'请核算合计。',references:[],providedBy:''}}).id;
  const v=r.collaboration.view(w,task);
  const send={action:'send',task,revision:target.revision,binding:local?'local':view.peers[0]?.binding,
-  order:{task,version:1,revision:v.item.revision,collaboration:v.revision,tool:local?'qoder':'delegate',files:[],materials:[],confirmed:true,output:'',schedule:{hours:24,runMinutes:120}}};
+  order:{task,version:1,revision:v.item.revision,collaboration:v.revision,tool:local?'qoder':'delegate',files,materials:[],confirmed:true,output:'',schedule:{hours:24,runMinutes:120}}};
  await assert.rejects(s.command({...send,revision:'expired'}));
  const owner=local?s:b;
  const sent=await s.command(send);
@@ -90,7 +104,7 @@ for(const channel of ['local','open'])for(const scenario of ['delivery','pause',
   await s.command({action:'stop',binding:send.binding,task,job:sent.jobs[0]!.key});await s.tick();
  }
  async function pump(){
-  for(let i=0;i<5;i++){await b.tick();await s.tick();await new Promise<void>(resolve=>setImmediate(resolve));}
+  for(let i=0;i<(burst?16:5);i++){credits.clear();await b.tick();await s.tick();await new Promise<void>(resolve=>setImmediate(resolve));}
  }
  await pump();
  if(scenario==='question'){
@@ -99,7 +113,7 @@ for(const channel of ['local','open'])for(const scenario of ['delivery','pause',
   await s.command({...send,action:'answer',job:ask.key,answer:'全部区域'});
   await pump();
  }
- if(!['delivery','question'].includes(scenario)){
+ if(!['delivery','question','burst'].includes(scenario)){
   assert.equal(runs,0);assert.equal(r.deliveries.list(w,task).deliveries.length,0);
   assert(!(await s.command({action:'view',task})).jobs[0]?.canStop);
   s.close();b.close();return;

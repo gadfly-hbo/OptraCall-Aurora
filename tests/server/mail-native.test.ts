@@ -57,6 +57,7 @@ test('AM04–10 real workspace, no market or device pairing, duplicate, restart,
   const mail:({from:string}&Parameters<MailTransport['send']>[0])[]=[];
   const transport=(from:string):MailTransport=>({
    me:async()=>from,send:async(m,verify)=>{await verify?.();
+    if(freeze&&m.subject.endsWith(' claimed')){freeze=false;throw new MailTransportError('throttled',true);}
     if(refuse&&m.subject.endsWith(' claimed')){refuse=false;throw new MailTransportError('offline',true);}
     if(mode==='refuseDelivery'&&m.subject.endsWith(' delivery'))throw new MailTransportError('offline',true);
     mail.push({...m,from});if(unknown||mode==='lostDelivery'&&m.subject.endsWith(' delivery')){unknown=false;throw Error('lost receipt');}},
@@ -66,7 +67,7 @@ test('AM04–10 real workspace, no market or device pairing, duplicate, restart,
    async download(id,n){return mail[+id]!.files[+n]!.bytes;}
   });
   const w=host.workspace.id,r=host.management;
-  let count=0,unread=-1,mode='',unknown=false,refuse=false;
+  let freeze=false,count=0,unread=-1,mode='',unknown=false,refuse=false;
   let unblock!:()=>void;const hold=new Promise<void>(resolve=>{unblock=resolve;});
   const runner:typeof execute=async(_d,_a,_p,_g,_s,_scope,options)=>{
    count++;options!.started();options!.report('正在核算');
@@ -136,6 +137,9 @@ test('AM04–10 real workspace, no market or device pairing, duplicate, restart,
   const order=mail.find(m=>m.subject.endsWith(' order'))!;
   mail.push(order);
   mail.push({...order,subject:order.subject+' changed'});
+  freeze=true;await receiver.tick();
+  assert.equal(count,0,'no launch before the deferred claim is confirmed');
+  assert.equal(receiver.pending(),true);
   await receiver.tick();await new Promise(resolve=>setImmediate(resolve));await receiver.tick();await sender.tick();
   assert.equal(count,1);assert.equal(r.deliveries.list(w,one.task).deliveries.length,1);
   assert.deepEqual(r.collaboration.view(w,one.task).facts.map(f=>f.kind),['sent','accepted','started','progress']);

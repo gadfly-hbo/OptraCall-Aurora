@@ -3,7 +3,7 @@ import type {RootCommands} from './root-commands.ts';
 import type {ContentCommands} from '../shared/content-contracts.ts';
 import type {ManualFactKind} from '../shared/collaboration-contracts.ts';
 import type {DeliveryMaterialInput} from '../shared/delivery-contracts.ts';
-import type {MailTransport,MailMessage} from './agent-mail-transport.ts';
+import {MailTransportError,type MailTransport,type MailMessage} from './agent-mail-transport.ts';
 import type {Thread,Entry,MailRecords} from './agent-mail-store.ts';
 import {mailSubject,containsResult,classify,file,hash,messageText,now,requireMail,safeName,same} from './agent-mail-message.ts';
 
@@ -87,9 +87,14 @@ export function mailInbox(w:string,r:RootCommands,contents:ContentCommands,recor
    e.reason='收发身份、时间、格式或附件不安全，已隔离，不能登记。';e.body='';records.put(t);return;
   }
   if(deliver){
-   e.status='partial';e.actions=['recover','exclude'];e.reason='附件未完整保存，请补收。';records.put(t);
+   delete e.deferredDownload;e.status='partial';e.actions=['recover','exclude'];e.reason='附件未完整保存，请补收。';records.put(t);
    for(const a of m.attachments.slice(e.files.length)){
-    const b=Buffer.from(await transport.download(m.id,a.id));
+    let b;
+    try{b=Buffer.from(await transport.download(m.id,a.id));}
+    catch(err){
+     if(err instanceof MailTransportError&&err.code==='throttled'){e.deferredDownload=true;e.reason='等待邮件额度后补收附件。';}
+     throw err;
+    }
     requireMail(b.length===a.size,'附件字节长度不一致。');
     const item=file(a.name,b,null);item.contentId=await save(a.name,b);e.files.push(item);records.put(t);
    }
@@ -98,8 +103,11 @@ export function mailInbox(w:string,r:RootCommands,contents:ContentCommands,recor
   e.actions=ambiguous||kind==='未分类'||!deliver&&m.attachments.length?['exclude']:['confirm','exclude'];
   records.put(t);
  }
+ // Only ids of rows completed in this interrupted traversal. The next
+ // independent sync verifies duplicate fingerprints again.
+ const interrupted=new Map<string,Set<string>>();
  async function sync(t:Thread,repair?:Entry){
-  const start=Date.now();
+  const start=Date.now(),done=interrupted.get(t.key)??new Set<string>();
   try{
    if(repair){
     requireMail(repair.sourceId&&repair.status==='partial');
@@ -110,12 +118,21 @@ export function mailInbox(w:string,r:RootCommands,contents:ContentCommands,recor
    const matches=rows.filter(x=>mailSubject(x.subject,t.entries[0]!.subject));
    requireMail(matches.length<=150,'往来数量超过本次上限，请核对邮箱。');
    for(const row of matches.reverse()){
+    if(done.has(row.id))continue;
     const m=await transport.read(row.id);
     requireMail(m.id===row.id&&m.subject===row.subject);
-    await receive(t,m);
+    const partial=t.entries.find(e=>e.sourceId===m.id&&e.status==='partial'&&e.actions.includes('recover')&&e.deferredDownload);
+    await receive(t,m,partial);
+    done.add(m.id);
    }
+   interrupted.delete(t.key);
    t.lastSync=new Date(start).toISOString();delete t.failure;
-  }catch{t.failure='本次收取不完整，请检查邮箱连接并重新收取。';}
+  }catch(err){
+   if(err instanceof MailTransportError&&err.code==='throttled'){
+    if(!repair&&done.size)interrupted.set(t.key,done);
+    t.failure=transport.delay?.()?.notice??'邮件额度暂不可用，本次收取尚未完成。';
+   }else t.failure='本次收取不完整，请检查邮箱连接并重新收取。';
+  }
   finally{records.put(t);}
  }
  async function confirm(t:Thread,e:Entry,why:string){

@@ -11,6 +11,7 @@ import {createMailTransport,mailLogin} from '../src/server/agent-mail-transport.
 import {executeReceived,inspect} from '../src/server/device-execute.ts';
 import {digest} from '../src/server/market-protocol.ts';
 import {requireMail,MailError} from '../src/server/agent-mail-message.ts';
+import {mailPump} from '../src/server/mail-pump.ts';
 import {checkInterval} from '../src/server/channel-checks.ts';
 
 process.umask(0o077);
@@ -20,7 +21,8 @@ mkdirSync(root,{recursive:true,mode:0o700});
 const dir=lstatSync(root);
 requireMail(dir.isDirectory()&&realpathSync(root)===root&&dir.uid===process.getuid()&&!(dir.mode&0o077),'请选择本人独占的接单目录');
 const owner=mailboxOwner('接单助手'),mail=createMailTransport(workspace);
-let email='',core,watcher,timer,wakeTimer,closing=false,server,watchRetry;
+let email='',core,timer,wakeTimer,closing=false,server;
+const pump=mailPump(mail,wake);
 const account=async()=>{
  requireMail(email&&await mail.me()===email,'邮箱已变化，请先核对原账号。');
  owner.acquire(email);return email;
@@ -34,21 +36,19 @@ function serial(fn){
 function wake(){
  if(!wakeTimer&&!closing)wakeTimer=setTimeout(()=>{
   wakeTimer=undefined;
-  void serial(async()=>{if(!closing&&core?.enabled())await core.tick();});
+  void serial(async()=>{
+   if(closing||!core?.enabled())return;
+   listen();
+   try{if(pump.due()||core.work()&&!mail.delay(true))await core.tick();}
+   finally{listen();}
+  });
  },1500);
 }
 function listen(){
- if(closing||!core?.enabled()){
-  clearInterval(timer);timer=undefined;clearTimeout(watchRetry);
-  watcher?.abort();return;
- }
- timer??=setInterval(wake,checkInterval);
- if(watcher)return;
- watcher=new AbortController();
- void mail.watch(watcher.signal,wake).catch(()=>{}).finally(()=>{
-  watcher=undefined;
-  if(!closing&&core?.enabled())watchRetry=setTimeout(listen,30000);
- });
+ const active=!closing&&!!core?.enabled();
+ pump.listen(active);
+ if(active)timer??=setInterval(wake,checkInterval);
+ else{clearInterval(timer);timer=undefined;}
 }
 async function command(x){
  requireMail(!closing);
@@ -78,7 +78,7 @@ async function command(x){
 }
 async function handle(x){
  try{return {value:await serial(()=>command(x))};}
- catch(e){return {error:e instanceof MailError?e.message:e.code==='throttled'?'腾讯邮箱请求受限，请稍后重试。无需重新授权。':'无法核验邮箱、工具或当前记录。请检查腾讯 CLI、微信登录、收发权限和组件版本。'};}
+ catch(e){return {error:e instanceof MailError?e.message:e.code==='throttled'?mail.delay(true)?.notice||'腾讯邮箱请求受限，请稍后重试。无需重新授权。':'无法核验邮箱、工具或当前记录。请检查腾讯 CLI、微信登录、收发权限和组件版本。'};}
 }
 async function close(){
  if(closing)return;

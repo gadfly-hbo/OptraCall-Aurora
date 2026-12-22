@@ -23,7 +23,7 @@ import {recoverMini,releaseRecoveredMini,type MiniRecoveryRef} from './agent-mai
 import {runAuthorized} from './agent-mail-execute.ts';
 import type {RootCommands} from './root-commands.ts';
 
-import {scanQueue,reminderTitle as title,eligibleTime,type Reminder,type QueueEntry} from './agent-mail-queue.ts';
+import {queueSince,scanQueue,reminderTitle as title,eligibleTime,type Reminder,type QueueEntry} from './agent-mail-queue.ts';
 import {compareJobs,schedule,validPlan,legacyWindow,type Schedule} from './agent-mail-schedule.ts';
 
 type Tool='codex'|'qoder';
@@ -104,7 +104,7 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
    timeouts:mini?state.timeouts?.map(t=>({...summary(t.entry),draft:!!t.draft}))??[]:[],
    failed:!!state.failed,self:self(),peer:p?code(p.peer):null,peerLogin:p?.peer.login??null,role:p?.role??null,
    enabled:{codex:!!p&&!!enabled.codex,qoder:!!p&&!!enabled.qoder},paused:state.paused,last,login:route?.login??'',
-   email:p?.peer.email??null,notice:state.message||(route?'检查后交换配对码，首次自动接单关闭。':'未配置市场，邮件直发仍可使用。')};
+   email:p?.peer.email??null,notice:transport.delay?.(true)?.notice||state.message||(route?'检查后交换配对码，首次自动接单关闭。':'未配置市场，邮件直发仍可使用。')};
  }
  function draft(id:unknown){
   const match=state.timeouts?.find(x=>x.entry.grant.authorizationId===id);
@@ -365,12 +365,13 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
   ensure(ch&&route&&key);
   const stale=()=>running.signal.aborted||active()!==p||state.paused||state.key!==key;
   const scan=async()=>{
+   const began=now();
    const cache={...state,deferred:{...state.deferred}};
    const {queue,failed,incomplete}=await scanQueue({ch,transport,issuer:p.peer.key,receiver:key.publicKey,
     since:p.at,enabled:state.enabled,sender:p.sender,other:p.peer.email,stale},cache);
    if(stale())return;
    state.deferred=cache.deferred;state.queue=queue;state.failed=failed;
-   if(!failed)state.checkedAt=state.last=now();
+   if(!failed&&!incomplete)state.checkedAt=state.last=began;
    save();
    if(incomplete)return;
    return queue.find(item=>!item.pending&&eligibleTime(item.grant,p.at,state.enabled));
@@ -458,10 +459,11 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
    try{save();}finally{await drained;}
   }
  }
- async function tick(){
+ const since=()=>monitorEnabled()?queueSince(active()!.at,state.checkedAt):Infinity;
+ async function tick(remote=true){
   if(!ch||checking||publishing||running.signal.aborted)return;
   const p=active(),jobs=state.out.filter(o=>eligible(o)&&(!o.thread&&deadline(o)>Date.now()||o.execute&&o.thread));
-  const monitor=p?.role==='mini'&&(!state.paused||!!state.recovery)&&(state.enabled.codex||state.enabled.qoder);
+  const monitor=(remote||state.queue?.length||state.recovery)&&p?.role==='mini'&&(!state.paused||!!state.recovery)&&(state.enabled.codex||state.enabled.qoder);
   if(!monitor&&!jobs.length)return;
   checking=true;
   try{
@@ -509,7 +511,7 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
   });
  }
  return {registered:access.registered,previousCounts:access.previousCounts,mailNext,unsettled:()=>!!(checking||publishing||executing||state.current||state.recovery),
-  setDirect:(get:typeof direct,hold:()=>boolean)=>{direct=get;blocked=hold;},view,projectDetail:(id:unknown,proof:unknown)=>projectDetail(root,access,id,proof),report:access.report,draft,configure,tick,connect,monitorEnabled,publish,authorizeSeal,disconnect,threads,close:()=>running.abort(),
+  setDirect:(get:typeof direct,hold:()=>boolean)=>{direct=get;blocked=hold;},view,projectDetail:(id:unknown,proof:unknown)=>projectDetail(root,access,id,proof),report:access.report,draft,configure,tick,since,connect,monitorEnabled,publish,authorizeSeal,disconnect,threads,close:()=>running.abort(),
   reserved:()=>state.pair?[state.pair.peer.email]:[],
   async action(task:string,id:string,action:string){
    const item=state.out.find(o=>o.job===task&&o.notice===id);

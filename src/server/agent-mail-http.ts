@@ -1,3 +1,4 @@
+import {mailPump,shareQueries} from './mail-pump.ts';
 import {mailboxOwner} from './mailbox-owner.ts';
 import {nativeMail} from './mail-native.ts';
 import {createHmac,randomUUID} from 'node:crypto';
@@ -20,11 +21,13 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
  const binding=deviceFile<Bound>(root,'sender');
  const bound=binding.get(),workspace=bound?.scope===scope&&bound.email?bound.workspace:env.AURORA_MAIL_WORKSPACE??'default';
  let from=bound?.scope===scope?bound.email:null;
- const transport=injected??createMailTransport(workspace),inbox=mailInbox(w,r,contents,records,transport);
+ const {mail:transport,round}=shareQueries(injected??createMailTransport(workspace));
+ const inbox=mailInbox(w,r,contents,records,transport);
  const c=r.collaboration;
  const device=mailDevice(root,scope,env,r.market,records,transport,()=>from,account);
  let busy=false,notice='',closed=false;
- let watcher:AbortController|undefined,notify=()=>{};
+ let notify=()=>{};
+ const pump=mailPump(transport,()=>notify());
  const owner=injected?undefined:mailboxOwner('完整端');
  let occupied='';
  function claim(){
@@ -34,11 +37,9 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
  }
  const native=nativeMail(root,scope,w,r,contents,transport,()=>occupied?null:from,account,()=>notify());
  device.setDirect(native.next,native.unsettled);
+ function threads(){return records.threads().filter(t=>t.mode==='direct'&&t.sync&&t.entries[0]?.recorded&&valid(t));}
  function listen(){
-  if(closed||!from||!claim()||!native.enabled()){watcher?.abort();return;}
-  if(watcher||!transport.watch)return;
-  watcher=new AbortController();
-  void transport.watch(watcher.signal,()=>notify()).catch(()=>{}).finally(()=>{watcher=undefined;});
+  pump.listen(!closed&&!!from&&claim()&&(native.enabled()||device.monitorEnabled()||threads().length>0));
  }
  function valid(t:Thread){
   const person=records.contacts().find(q=>q.key===t.contact.key);
@@ -90,7 +91,7 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
  function view(task?:string):MailView{
   if(task)c.view(w,task);
   const threads=task?records.threads(task):[];
-  return {contacts:records.contacts(),from,notice:notice||threads.find(t=>t.failure)?.failure||'',threads:threads.map(t=>({
+  return {contacts:records.contacts(),from,notice:transport.delay?.(true)?.notice||notice||threads.find(t=>t.failure)?.failure||'',threads:threads.map(t=>({
    key:t.key,mode:t.mode,handoffId:t.handoffId,code:t.code,contact:t.contact,sync:!!valid(t)&&t.sync,lastSync:t.lastSync,
    status:status(t),entries:t.entries.map(e=>({key:e.key,kind:e.kind,at:e.at,from:e.from,subject:e.subject,body:e.body,
     status:e.status,reason:e.reason,files:e.files,actions:actions(t,e),
@@ -182,7 +183,7 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
   if(x.action==='check'||x.action==='disconnect'){
    const next=x.action==='check'?await transport.me():null;
    if(from!==next)requireMail(!native.pending(),'请先停止并核对在途邮件委托，再更换或断开邮箱。');
-   if(from&&from!==next){await device.disconnect();native.revoke();watcher?.abort();owner?.release();occupied='';}
+   if(from&&from!==next){await device.disconnect();native.revoke();pump.listen(false);owner?.release();occupied='';}
    if(from!==next)for(const t of records.threads())if(t.sync)records.put({...t,sync:false});
    binding.set({scope,workspace,email:next});from=next;
    listen();
@@ -283,13 +284,13 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
     if(devices&&raw.action==='projectDetail'){json(res,200,device.projectDetail(raw.selection,raw.proof));return true;}
     if(devices&&raw.action==='report'){json(res,200,device.report(raw.selection));return true;}
     if(devices&&raw.action==='draft'){json(res,200,device.draft(raw.selection));return true;}
-    if(devices){await exclusive(()=>device.configure(raw));json(res,200,device.view());return true;}
+    if(devices){await exclusive(()=>device.configure(raw));listen();json(res,200,device.view());return true;}
     const result=await exclusive(()=>command(task,raw as unknown as MailCommand));
-    json(res,200,result??view(task));
+    listen();json(res,200,result??view(task));
    }
   }catch(err){
    const message=err instanceof MailError?err.message:err instanceof MailTransportError?
-    err.code==='throttled'?'腾讯邮箱请求受限，已暂停检查，请稍后重试。无需重新授权。':
+    err.code==='throttled'?transport.delay?.(true)?.notice||'腾讯邮箱请求受限，已暂停检查，请稍后重试。无需重新授权。':
     err.missing==='send'?'已确认收信授权，缺少发信授权。请重新授权后检查。':
     err.missing==='read'?'已确认发信授权，缺少收信授权。请重新授权后检查。':
     err.code==='auth'?'无法确认发信与收信授权，请重新登录专用邮箱后检查。':
@@ -303,14 +304,22 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
  async function tick(){
   if(busy)return;
   listen();
-  await exclusive(()=>native.tick(from?device.mailNext():undefined));
-  if(!from||occupied)return;
-  await device.tick();
-  await exclusive(async()=>{
-   for(const t of records.threads().filter(t=>t.mode==='direct'&&t.sync&&t.entries[0]?.recorded&&valid(t))){
-    try{await account();await inbox.sync(t);}catch{t.failure='邮箱连接失效，请重新检查。';records.put(t);}
-   }
-  });
+  const due=pump.due(),direct=due?threads():[];
+  const since=Math.min(native.since(),device.since(),...direct.map(t=>Math.max(0,Date.parse(t.lastSync??t.entries[0]!.at)-300000)));
+  try{
+   await round(since,async()=>{
+    await exclusive(()=>native.tick(from?device.mailNext():undefined,!occupied&&(due||native.work()&&!transport.delay?.(true))));
+    if(!from||occupied||closed)return;
+    await device.tick(due);
+    if(!direct.length)return;
+    await exclusive(async()=>{
+     for(const t of threads()){
+      try{await account();await inbox.sync(t);}
+      catch{t.failure=transport.delay?.()?.notice??'邮箱连接失效，请重新检查。';records.put(t);}
+     }
+    });
+   });
+  }finally{listen();}
  }
  return {pendingNative:()=>native.pending()||native.localPending(),nativeBusy:native.busy,setWake:(fn:()=>void)=>{notify=fn;listen();},registered:device.registered,previousCounts:device.previousCounts,handle,tick,busy:()=>busy,unsettled:()=>native.unsettled()||device.unsettled(),authorizeSeal:device.authorizeSeal,connect:device.connect,monitorEnabled:device.monitorEnabled,close:()=>{closed=true;listen();native.close();device.close();if(!native.unsettled())owner?.release();},publish:(...args:Parameters<typeof device.publish>)=>exclusive(()=>device.publish(...args))};
 }

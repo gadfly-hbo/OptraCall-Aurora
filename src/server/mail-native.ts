@@ -98,7 +98,7 @@ export function receiverCore(root:string,scope:string,t:MailTransport,from:()=>s
   return {command:async(x:Record<string,unknown>):Promise<NativeView>=>{
    check(x.action==='view',message);
    return {self:'',code:'',name:'',peer:'',binding:'',role:'',peers:[],enabled:[],paused:[],jobs:[],notice:message};
-  },tick:async()=>{},busy:()=>true,revoke:blocked,next:()=>undefined,pending:()=>true,localPending:()=>true,enabled:()=>false,
+  },tick:async()=>{},busy:()=>true,revoke:blocked,next:()=>undefined,pending:()=>true,localPending:()=>true,enabled:()=>false,since:()=>Infinity,work:()=>false,
   unsettled:()=>false,close:()=>{}};
  }
  const pairs=state.pairs??=[];
@@ -179,7 +179,11 @@ export function receiverCore(root:string,scope:string,t:MailTransport,from:()=>s
   try{
    await t.send({to:p.peer.email,subject:subject(e),body:'Aurora 邮件自主接单 · 工具接单状态更新',
     files:[{name:'aurora-am1.txt',bytes}]},()=>check(!closed&&active().includes(p)));
-  }catch{notice='接单状态通知未核实，对方可能仍看到旧状态。';}
+  }catch(err){
+   if(err instanceof MailTransportError&&err.notSubmitted&&err.code==='throttled'){
+    p.announce??=e;save();return;
+   }
+   notice='接单状态通知未核实，对方可能仍看到旧状态。';}
  }
  function log(j:Job,status:string,persist=true){
   j.status=status;j.updated=Date.now();j.events.push(status);if(persist)save();
@@ -268,13 +272,37 @@ export function receiverCore(root:string,scope:string,t:MailTransport,from:()=>s
    if(await apply(j,e)){o.state='sent';save();}
   }
  }
+ // A signed packet can have more attachments than the minute allowance.
+ // Resume only the same message and manifest. Recheck signature, destination
+ // and digest on every attempt. Never persist these bytes or cache bodies.
+ const partial=new Map<string,Map<string,Uint8Array>>();
+ async function packet(id:string,a:Pair['self'],b:Pair['peer'],open:boolean,tool:Agent,m?:Awaited<ReturnType<MailTransport['read']>>){
+  m??=await t.read(id);
+  const key=digest(JSON.stringify([a,b,id,m.from,m.to,m.subject,m.attachments]));
+  const bytes=partial.get(key)??new Map<string,Uint8Array>();
+  partial.delete(key);
+  const transport={...t,async download(msg:string,att:string){
+   check(msg===id);
+   const data=bytes.get(att)??await t.download(msg,att);
+   if(bytes.size<21&&data.byteLength<=1600000)bytes.set(att,data);
+   return data;
+  }};
+  try{return open?await readOpen(transport,m,a,b,tool):await receive(transport,id,a,b,m);}
+  catch(err){
+   if(err instanceof MailTransportError&&err.code==='throttled'&&bytes.size){
+    partial.set(key,bytes);
+    if(partial.size>2)partial.delete(partial.keys().next().value!);
+   }
+   throw err;
+  }
+ }
  async function flush(p:Pair,j:Job){
   for(const o of j.out){
    if(o.state==='sent'&&(o.kind!=='order'||j.sent))continue;
    const e=event(j,o.seq).get()!;
    const submitted=()=>{
     o.state='sent';
-    if(e.kind!=='order'&&o.seq===j.out.length-1&&/^(未提交|提交结果待核)/.test(j.status))
+    if(e.kind!=='order'&&o.seq===j.out.length-1&&/^(未提交|提交结果待核|等待邮件额度)/.test(j.status))
      log(j,label[e.kind]+' · 回信已核实',false);
     save();
    };
@@ -295,6 +323,9 @@ export function receiverCore(root:string,scope:string,t:MailTransport,from:()=>s
      await t.send({to:p.peer.email,...mail,body:'Aurora 邮件自主接单 · '+label[e.kind]+'。请由原接单程序核对签名与附件。'},()=>{check(current(j)&&!closed);verify();});
      submitted();
     }catch(err){
+     if(err instanceof MailTransportError&&err.notSubmitted&&err.code==='throttled'){
+      o.state='pending';log(j,'等待邮件额度 · 尚未提交');return;
+     }
      if(err instanceof MailTransportError&&err.notSubmitted){o.state='failed';log(j,'未提交 · 请核对邮箱和附件');}
      else log(j,'提交结果待核 · 请勿重发');
     }
@@ -302,11 +333,11 @@ export function receiverCore(root:string,scope:string,t:MailTransport,from:()=>s
     const hits=await t.list('sent',p.since-60000);
     for(const hit of hits.filter(h=>h.subject===(e.open?openSubject(e.open.eventId):subject(e)))){
      if(e.open){
-      const m=await t.read(hit.id),found=await readOpen(t,m,p.self,p.peer,'codex');
+      const found=await packet(hit.id,p.self,p.peer,true,'codex');
       if(found?.open?.eventId===e.open.eventId&&found.hash===e.hash&&found.kind===e.kind){submitted();break;}
       continue;
      }
-     const found=await receive(t,hit.id,p.self,p.peer);
+     const found=await packet(hit.id,p.self,p.peer,false,'codex');
      if(JSON.stringify(found)===JSON.stringify(e)){submitted();break;}
     }
    }
@@ -416,12 +447,15 @@ export function receiverCore(root:string,scope:string,t:MailTransport,from:()=>s
    log(j,j.uncertain?'退出待核':'停止待核');wake();
   }
  }
+ const since=()=>Math.max(Math.min(...active().map(p=>p.since))-60000,state.cursor-300000);
  async function scan(peers:Pair[]){
-  const at=Date.now(),rows=await t.list('inbox',Math.max(Math.min(...peers.map(p=>p.since))-60000,state.cursor-300000));
+  const at=Date.now(),rows=await t.list('inbox',since());
   const inbox:{msg:string;p:Pair;e:Event}[]=[];
   const unreadStops=new Set<Pair>();
   let complete=true;
-  for(const row of rows){
+  // Tencent returns newest first. On a tight budget process earlier sequence
+  // numbers first, but still block launch for every unread potential stop.
+  for(const row of rows.slice().reverse()){
    const open=row.subject.startsWith('Aurora OT1 ');
    if(!open&&!row.subject.startsWith('Aurora AM1 ')||state.seen.includes(row.id))continue;
    let p:Pair|undefined;
@@ -429,7 +463,7 @@ export function receiverCore(root:string,scope:string,t:MailTransport,from:()=>s
     const m=await t.read(row.id);
     p=peers.find(x=>x.peer.email===m.from);
     if(!p)continue; // A peer may bind after the first confirmation arrived.
-    const e=open?await readOpen(t,m,p.peer,p.self,p.choice?.tool??'codex'):await receive(t,row.id,p.peer,p.self,m);
+    const e=await packet(row.id,p.peer,p.self,open,p.choice?.tool??'codex',m);
     if(e)inbox.push({msg:row.id,p,e});else state.seen.push(row.id);
    }catch{
     complete=false;
@@ -507,7 +541,7 @@ export function receiverCore(root:string,scope:string,t:MailTransport,from:()=>s
   }).catch(()=>reply(j,existsSync(join(root,'agent-mail-runner','active'))?'unknown':'blocked','执行环境待核'))
     .finally(()=>{running=undefined;wake();});
  }
- async function tick(other?:Parameters<typeof compareJobs>[0]){
+ async function tick(other?:Parameters<typeof compareJobs>[0],remote=true){
   if(closed)return;
   const peers=active();
   notice='';
@@ -517,7 +551,7 @@ export function receiverCore(root:string,scope:string,t:MailTransport,from:()=>s
    if(worker(j)&&!j.done&&running?.job!==j&&j.launched&&!j.uncertain)reply(j,'unknown');
   }
   let unread=new Set(peers);
-  if(peers.length)try{
+  if(remote&&peers.length)try{
    check(await account()===peers[0]!.self.email);
    for(const p of peers){
     if(p.choice&&!p.announce&&p.availability&&Date.now()>=p.availability.at+capabilityLifetime-86400000)announce(p);
@@ -557,12 +591,12 @@ export function receiverCore(root:string,scope:string,t:MailTransport,from:()=>s
   }).reverse();
   return {peers,...(origin?{local:{revision:localRevision(),enabled:tools.filter(t=>available(t,localGrants[t])),
     states:{codex:localState('codex'),qoder:localState('qoder')}}}:{}),self,code:self&&store.get()?JSON.stringify(card(state.key.publicKey,self)):'',peer:p?.peer.email??'',name:p?.name??'',
-   role:p?.role??'',paused:p?.availability?.paused??[],enabled:p?tools.filter(k=>valid(p,k,Date.now())):[],jobs,notice,binding:p?binding(p):''};
+   role:p?.role??'',paused:p?.availability?.paused??[],enabled:p?tools.filter(k=>valid(p,k,Date.now())):[],jobs,notice:t.delay?.(true)?.notice||notice,binding:p?binding(p):''};
  }
  function revoke(){
   check(!pending(),'请先核对在途委托。');
   if(running&&!local(running.job))running.controller.abort();
-  pairs.splice(0);state.key=deviceKey();state.cursor=0;state.seen=[];save();
+  partial.clear();pairs.splice(0);state.key=deviceKey();state.cursor=0;state.seen=[];save();
  }
  async function command(x:Record<string,unknown>){
   const task=typeof x.task==='string'?x.task:undefined;
@@ -600,7 +634,10 @@ export function receiverCore(root:string,scope:string,t:MailTransport,from:()=>s
    for(const j of state.jobs)if(!j.open&&j.binding===binding(p)&&!j.done&&running?.job!==j&&get(j).packet.tool===tool)stop(j);
    announce(p);return view(undefined,p);
   }
-  const email=here?'':await account();
+  if(x.action==='sync'){await tick();return view(task,p);}
+  // Local stop and hold must be possible even during provider cooldown.
+  // Pending wire events still require a fresh account check in tick and send.
+  const email=here||x.action==='stop'||x.action==='hold'?'':await account();
   if(x.action==='card'){save();return view();}
   if(x.action==='bind'){
    check(x.confirmed===true&&typeof x.code==='string'&&typeof x.name==='string'&&x.name.trim()&&x.name.length<=40);
@@ -610,7 +647,6 @@ export function receiverCore(root:string,scope:string,t:MailTransport,from:()=>s
    const next:Pair={peer,self:card(state.key.publicKey,email),name:x.name.trim(),role:x.role,since:Date.now(),grants:{},nonce:randomUUID()};
    pairs.push(next);announce(next);return view(undefined,next);
   }
-  if(x.action==='sync'){await tick();return view(task,p);}
   if(here)check(task&&['send','follow','continue','answer','stop'].includes(String(x.action)));
   else check(p&&binding(p)===x.binding,'收发关系已变化，请先核对邮箱和身份。');
   if(p&&x.action==='refresh'){check(p.nonce||p.role==='receiver','请在接单端重新发送状态。');announce(p);return view(undefined,p);}
@@ -709,6 +745,8 @@ export function receiverCore(root:string,scope:string,t:MailTransport,from:()=>s
   }
   check(row);if(p)await flush(p,row);else await flushLocal(row);wake();return view(task);
  }
- return {command,tick,busy,revoke,localPending:()=>state.jobs.some(j=>local(j)&&unresolved(j)),next:()=>nextJob()?.q.packet,pending,enabled:()=>active().length>0,unsettled:()=>!!running||state.jobs.some(j=>worker(j)&&!j.done&&j.uncertain),
+ const work=()=>active().some(p=>p.announce)||state.jobs.some(j=>current(j)&&!local(j)&&
+  (j.out.some(o=>o.state==='pending'||o.state==='unknown')||worker(j)&&!j.done&&!j.launched&&!j.stop));
+ return {command,tick,busy,revoke,since,work,localPending:()=>state.jobs.some(j=>local(j)&&unresolved(j)),next:()=>nextJob()?.q.packet,pending,enabled:()=>active().length>0,unsettled:()=>!!running||state.jobs.some(j=>worker(j)&&!j.done&&j.uncertain),
   close:()=>{closed=true;running?.controller.abort();}};
 }

@@ -11,15 +11,18 @@ export type Reminder={v:1;notice:string;job:string;handoff:string;head:string;ta
 export type QueueEntry={grant:VerifiedGrant;title:string;pending?:boolean;retryAt?:number};
 type Context={sender:string;other:string;issuer:string;receiver:string;since:number;enabled:Record<Tool,number>;
  transport:Pick<MailTransport,'read'|'list'>;ch:Pick<AgentChannel,'connection'|'read'|'download'|'activation'>;stale?:()=>boolean};
-type Cache={seen:Record<string,string>;deferred?:Record<string,number>;queue?:QueueEntry[]};
+type Cache={checkedAt?:string;seen:Record<string,string>;deferred?:Record<string,number>;queue?:QueueEntry[]};
 export const reminderTitle=(id:string)=>'【Aurora 市场提醒】'+id;
 export const eligibleTime=(g:VerifiedGrant,since:number,enabled:Record<Tool,number>)=>
  !!enabled[g.tool]&&enabled[g.tool]<=g.confirmedAt&&since<=g.confirmedAt&&g.confirmedAt<=Date.now()&&Date.now()<g.expiresAt;
 
 // A saved queue entry is only a hint. Re-read the exact signed source, even after a restart.
+export function queueSince(since:number,checkedAt?:string){
+ return Math.max(since-60000,Date.now()-maxWindow-60000,checkedAt?Date.parse(checkedAt)-300000:0);
+}
 export async function scanQueue(c:Context,state:Cache){
  const {ch,transport,enabled,since}=c;
- const rows=await transport.list('inbox',Math.max(since-60000,Date.now()-maxWindow-60000));
+ const rows=await transport.list('inbox',queueSince(since,state.checkedAt));
  const prefix=reminderTitle('');
  const candidates=rows.filter(row=>row.subject.startsWith(prefix)&&uuid(row.subject.slice(prefix.length)));
  const pending=new Set(candidates.map(row=>digest(row.id)));

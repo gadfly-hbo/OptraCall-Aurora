@@ -564,6 +564,7 @@ test('Q04 Mini 已核队列、当前执行和超时分开，刷新不启用或�
  Object.assign(state,{role:'mini',enabled:{qoder:true,codex:true},queue:[entry],current:{...entry,id:'run',title:'七日回访'},timeouts:[{...entry,id:'late',title:'上次交付',draft:false}],last:new Date().toISOString()});
  await page.goto(origin+'/mail');await button('设置').click();await button('外部协作').click();
  const list=page.locator('.am-queue');await list.waitFor();
+ assert.match(await list.innerText(),/本机每 60 秒检查/);assert.match(await list.innerText(),/邮箱优先接收推送/);
  assert.match(await list.innerText(),/七日回访/);assert.match(await list.innerText(),/核对门店费用/);
  assert.match(await list.innerText(),/没有可保留/);
  await page.setViewportSize({width:390,height:844});

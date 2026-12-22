@@ -287,3 +287,42 @@ test('B05 an uncertain mail submission cannot be reassigned, recorded as sent or
  assert.equal(after.threads[0]!.entries[0]!.status,'unknown');
  assert.equal(f.out.length,1);
 });
+
+test('Q2 a direct thread larger than one minute resumes without moving lastSync or duplicating replies',async t=>{
+ const {MailTransportError}=await import('../../src/server/agent-mail-transport.ts');
+ const f=await fixture(t),draft=await f.init();
+ const {token}=await f.call<MailPreview>({action:'preview',draft});
+ const thread=(await f.call({action:'send',draft,token})).threads[0]!.key;
+ for(let i=0;i<9;i++)f.receive('【进展】第'+i+'行');
+ const read=f.transport.read;
+ let allowance=0;
+ f.transport.read=async id=>{
+  if(--allowance<0)throw new MailTransportError('throttled');
+  return read(id);
+ };
+ for(let n=1;n<=3;n++){
+  allowance=3;
+  const value=(await f.call({action:'sync',thread})).threads[0]!;
+  assert.equal(value.entries.length,1+3*n);
+  assert.equal(!!value.lastSync,n===3);
+ }
+});
+
+test('Q2 a deferred direct attachment resumes against the original fingerprint',async t=>{
+ const {MailTransportError}=await import('../../src/server/agent-mail-transport.ts');
+ const f=await fixture(t),draft=await f.init();
+ const {token}=await f.call<MailPreview>({action:'preview',draft});
+ const thread=(await f.call({action:'send',draft,token})).threads[0]!.key;
+ f.receive('【交付】明细',true);
+ const download=f.transport.download;
+ f.transport.download=async()=>{throw new MailTransportError('throttled');};
+ const first=(await f.call({action:'sync',thread})).threads[0]!;
+ assert.equal(first.entries.at(-1)!.status,'partial');
+ assert(!first.lastSync);
+ f.transport.download=download;
+ await f.reopen();
+ const second=(await f.call({action:'sync',thread})).threads[0]!;
+ assert.equal(second.entries.length,2);
+ assert.equal(second.entries[1]!.files.length,1);
+ assert.equal(second.entries[1]!.status,'check');
+});
