@@ -169,7 +169,7 @@ async function acceptedMail(t:TestContext){
 
 test('EM09 a missing file notice, path or link alone cannot enter acceptance',async t=>{
  const f=await acceptedMail(t);
- for(const text of ['结果见附件。','成果已发送，请查收。','请查看 https://example.org/result','[验收报告](https://example.org/r)','文件在 /tmp/result.csv','详见附件 明细.csv','delivery attached']){
+ for(const text of ['交付见 https://example.org/file','这是通知：报告已经上传，请查收。','文件路径：/tmp/result.csv','结果见附件。','成果已发送，请查收。','请查看 https://example.org/result','[验收报告](https://example.org/r)','文件在 /tmp/result.csv','详见附件 明细.csv','delivery attached']){
   await f.confirm('【交付】'+text,400);
   assert.equal(f.app.management.collaboration.view(f.w,f.id).item.status,'running');
  }
@@ -512,7 +512,7 @@ test('MF05/07 quoted vendor envelope and signatures are not the reply, notificat
  const signed=await incoming('<div>请查收</div><div class="gmail_signature">历史结果共 200 例</div>',true);
  assert.equal(signed.reply?.text,'请查收');
  const deliver={action:'confirm',thread:f.thread,meaning:'交付',message:'已电话核实'};
- for(const body of ['这是通知：报告已经上传，请查收。','我已经做完了。','https://example.org/result','成果在 /tmp/example.csv']){
+ for(const body of ['这是通知：报告已经上传，请查收。','我已经做完了。','交付见 https://example.org/file','文件路径：/tmp/result.csv','附件见 https://example.org/file','https://example.org/result','成果在 /tmp/example.csv']){
   const e=await incoming(body);
   await f.call({...deliver,entry:e.key,fingerprint:e.fingerprint,bodyVerified:true},400);
  }

@@ -780,6 +780,10 @@ for(const width of [1440,1024,390])test('MF01–04/10 直接填写本次地址�
  await sync.check();await dest.fill('new@example.org');assert.equal(await sync.isChecked(),false);
  assert(await page.getByText('高级选项',{exact:true}).isVisible());
  assert(await page.locator('dialog').evaluate(d=>d.scrollWidth<=d.clientWidth+1));
+ for(const kind of ['manual','copy']){
+  await page.locator('[name=handoffChannel]').selectOption(kind);
+  assert.equal(await sync.count(),0);
+ }
  await page.keyboard.press('Escape');
  await page.locator('dialog[open]').waitFor({state:'hidden'});
 });

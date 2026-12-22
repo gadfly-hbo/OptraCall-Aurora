@@ -185,7 +185,7 @@ export function mailInbox(w:string,r:RootCommands,contents:ContentCommands,recor
    await fact(t,e,started?'started':'progress',evidence);t.status=started||state.started?'执行中':'已有进展';
   }else{
    requireMail(state.accepted&&['交付','补交','阶段交付'].includes(e.kind)&&c.view(w,t.task).adoptedHandoffId===t.handoffId,'请先核实承接及采用版本。');
-   requireMail(e.files.length||containsResult(body,!!e.reply),'只有通知、路径或链接，请补充实际成果正文或原件。');
+   requireMail(e.files.length||containsResult(body,true),'只有通知、路径或链接，请补充实际成果正文或原件。');
    requireMail(!e.reply||e.files.length||bodyVerified===true,'请核实正文包含实际成果。');
    const materials:DeliveryMaterialInput[]=[];
    if(body)materials.push({kind:'body',contentId:await save('交付正文.txt',Buffer.from(body),true),required:true});

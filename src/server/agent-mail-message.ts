@@ -35,15 +35,21 @@ export function invitation(line:string,legacyCode?:string){
 }
 // A locator or upload notice is not an artifact. Keep the original message
 // for inspection, but don't let confirmation alone make it a delivery.
-export function containsResult(body:string,ordinary=false){
+export function containsResult(body:string,direct=false){
  return body.split(/\r?\n/u).some(raw=>{
   const line=raw.trim().replace(/^[。！!，,、；;：:\s]+/u,'');
   if(!line||/^(?:\[[^\]]*\]\([^)]+\)|[^\s/\\]+\.[a-z][a-z0-9]{0,7}[。！!，,、；;：:\s]*)$/iu.test(line))return false;
   if(/^(?:请|结果|具体|详见|查看|见|文件|附件|成果|在|链接|地址|下载|已上传|保存于|位于|报告|路径|参见|[：:\s])*(?:[a-z]+:\/\/|www\.|\.{0,2}\/|~\/|[a-z]:\\|\\\\)/iu.test(line))return false;
   const rest=line.replace(/^(?:请|详见|参见|查看|结果|成果|具体|全部|见|附上|已|发送|发出|上传|交付|提交|完成|附件|文件|查收|报告|如|在|中|[。！!，,、；;：:\s])+/u,'');
-  if(ordinary){
-   const notice=line.replace(/(?:这是|本次|通知|报告|工作|文档|材料|明细|文件|见|附件|请|查看|查阅|查收|接收|验收|结果|成果|交付|我们|我|这项|任务|已经|已|都|全部|做|完成|完|好|处理|搞定|提交|上传|发送|了|啦|[：:，,。！!\s])/gu,'');
-   if(!notice)return false;
+  if(direct){
+   // Apply to both marked and ordinary direct replies. A locator with
+   // handover instructions is not an artifact. Keep the original untouched.
+   const withoutLinks=line
+    .replace(/\[[^\]\n]{0,500}\]\([^)\n]{1,4096}\)/gu,' ')
+    .replace(/(?:https?:\/\/|ftp:\/\/|www\.|(?<=^|[\s：:\u4e00-\u9fff])(?:\.{0,2}\/|~\/|[a-z]:\\|\\\\))[^\s，。！？；]+/giu,' ')
+    .replace(/[^\s/\\，。！？；:：]{1,240}\.(?:csv|txt|md|pdf|xlsx?|docx?|pptx?|zip|png|jpg|json)\b/giu,' ');
+   const substantive=withoutLinks.replace(/(?:这是|本次|以下|通知|报告|工作|文档|材料|明细|文件|见|附件|请|查看|查阅|查收|接收|验收|结果|成果|交付|我们|我|这项|任务|已经|已|都|全部|做|完成|完|好|处理|搞定|提交|上传|发送|了|啦|参见|详见|路径|地址|网址|链接|下载|保存|在|于|如下|这里|点击|打开|位于|[：:，,。！!；;、\\/\s])/gu,'');
+   if(!substantive||!withoutLinks.replace(/\b(?:please|see|check|download|find|attached|the|file|report|link|results?|delivery|uploaded|submitted|done|completed|at|here)\b|[\s:,.!]/gi,''))return false;
   }
   if(!rest||/^[^\s/\\]+\.[a-z][a-z0-9]{0,7}[。！!，,、；;：:\s]*$/iu.test(rest))return false;
   return !/^(?:(?:please )?(?:see|find) (?:the )?|(?:delivery|results?|files?) )?(?:attached|attachment|sent|submitted|completed|delivered|done)\.?$/iu.test(line);
