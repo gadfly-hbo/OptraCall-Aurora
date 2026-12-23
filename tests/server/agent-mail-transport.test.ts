@@ -3,7 +3,7 @@ import {existsSync, realpathSync, mkdirSync, mkdtempSync, readFileSync, rmSync, 
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {test, type TestContext} from 'node:test';
-import {createMailTransport, MailTransportError} from '../../src/server/agent-mail-transport.ts';
+import {createMailTransport, MailTransportError} from './legacy-dispatch/agent-mail-transport.ts';
 
 const previous = process.env.HOME;
 // Exercise the process boundary under a disposable HOME, without account or network access.
@@ -221,7 +221,7 @@ test('insufficient scopes and unverifiable reply routes are never sent',async t 
 });
 
 test('M01 product reads only private local mail workspace selection and blocks invalid fallback',async t=>{
- const {productMailWorkspace}=await import('../../src/server/agent-mail-transport.ts');
+ const {productMailWorkspace}=await import('./legacy-dispatch/agent-mail-transport.ts');
  const {chmodSync,realpathSync}=await import('node:fs');
  const root=realpathSync(mkdtempSync(join(tmpdir(),'product-mail-')));
  t.after(()=>rmSync(root,{recursive:true,force:true}));
@@ -408,8 +408,8 @@ test('Q4 watch coalesces one rejection on both output streams',async t=>{
 test('PL02 shared cooldown and occupied CLI workspace block interactive reauthorization',async t=>{
  const {mail,calls}=mailbox(t,"emit({ok:false,error:{code:429,retry_after:300}})");
  process.env.HOME=realpathSync(process.env.HOME!);
- const {mailLogin}=await import('../../src/server/agent-mail-transport.ts');
- const {mailboxOwner}=await import('../../src/server/mailbox-owner.ts');
+ const {mailLogin}=await import('./legacy-dispatch/agent-mail-transport.ts');
+ const {mailboxOwner}=await import('./legacy-dispatch/mailbox-owner.ts');
  const host=mailboxOwner('完整端');
  host.acquire('workspace:default');
  try{await assert.rejects(mailLogin('default'),/完整端/);}finally{host.release();}

@@ -49,17 +49,18 @@ test('market freezes pending updates and lease expiry never releases a second ex
 });
 
 import {openWorkspaceStore} from '../../src/server/storage.ts';
+import {legacyMarketStore} from './legacy-market-store.ts';
 import {DatabaseSync} from 'node:sqlite';
 import {mkdtempSync,realpathSync,rmSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
-import type {Channel} from '../../src/server/market-github.ts';
+import type {Channel} from './legacy-dispatch/market-github.ts';
 import {digest} from '../../src/server/market-protocol.ts';
 import type {TestContext} from 'node:test';
 
 function fixture(t:TestContext){
  const dir=realpathSync(mkdtempSync(join(tmpdir(),'aurora-market-'))),actor={kind:'local' as const,id:'synthetic:publisher',name:'发布人'};
- let store=openWorkspaceStore(dir);
+ let store=legacyMarketStore(dir);
  t.after(()=>{store.close();rmSync(dir,{recursive:true,force:true});});
  const r=store.forActor(actor),workspaceId=store.workspace.id;
  const task=r.createTask({workspaceId,operationId:randomUUID(),caseId:null,name:'验证回执',initialBrief:{body:'核验市场回执。交付要求：提供说明。',references:[],providedBy:'合成'}});
@@ -73,7 +74,7 @@ function fixture(t:TestContext){
  const channel:Channel={connection,async verify(){},async lookup(){return 2;},async read(){return structuredClone(rows);},
   async append(e,h,data){assert.equal(h,rows.at(-1)?.sha??base);if(data)payload.set(e.operation,data);return push(e,1);},
   async download(row){return payload.get(row.event.operation)!;}};
- return {channel,input,r,rows,payload,push,dir,actor,close:()=>store.close(),reopen(){store.close();store=openWorkspaceStore(dir);return store.forActor(actor);}};
+ return {channel,input,r,rows,payload,push,dir,actor,close:()=>store.close(),reopen(){store.close();store=legacyMarketStore(dir);return store.forActor(actor);}};
 }
 test('market unknown persists an exact publication, recovers by reading original, preserves delivery and single worker',async t=>{
  const f=fixture(t),id=f.input.id,m=f.r.market;
@@ -274,7 +275,7 @@ test('market cancelling an uncertain answer preserves the question and signs no 
 });
 
 test('product market metadata is local to the instance, explicitly overridable and never a credential file',async t=>{
- const {productMarket,connectionFrom}=await import('../../src/server/market-github.ts');
+ const {productMarket,connectionFrom}=await import('./legacy-dispatch/market-github.ts');
  const {mkdirSync,writeFileSync,symlinkSync,unlinkSync,chmodSync}=await import('node:fs');
  const dir=realpathSync(mkdtempSync(join(tmpdir(),'market-config-')));
  t.after(()=>rmSync(dir,{recursive:true,force:true}));
@@ -295,7 +296,7 @@ test('product market metadata is local to the instance, explicitly overridable a
  symlinkSync(join(root,'other'),file);assert.throws(()=>read());
 });
 
-import {marketAgent} from '../../src/server/market-agent.ts';
+import {marketAgent} from './legacy-dispatch/market-agent.ts';
 test('same account open publication → Qoder tool → original delivery bytes survive publisher reopen',async t=>{
  const f=fixture(t),{id,workspaceId}=f.input;
  await f.r.market.publish(f.channel,{...f.input,recipient:'开放领取'},'open');
@@ -559,4 +560,27 @@ for(const mode of ['standalone','offline'] as const)test('B05 '+mode+' prepares 
   assert.equal(restored.currentHandoffId,handoffId);
   assert.equal(f.rows.length,3);
  }
+});
+
+test('A16 old market follow-up requires independent evidence and cannot project a new market receipt',async t=>{
+ const f=fixture(t),{id,workspaceId}=f.input;
+ await f.r.market.publish(f.channel,f.input,'directed');
+ const handoffId=f.rows[0]!.event.handoff;
+ for(const k of ['claim','start'] as const)f.push({...make(k,2,handoffId,1).event,job:id});
+ await f.r.market.refresh(f.channel,id);
+ const r=f.reopen(),c=r.collaboration,prior=r.market.view(id),before=c.view(workspaceId,id);
+ assert.equal(before.adoptedHandoffId,handoffId);
+ const evidence={workspaceId,id,operationId:randomUUID(),expectedRevision:before.item.revision,expectedCollaborationRevision:before.revision,
+  handoffId,kind:'stopped' as const,evidence:'原执行方已书面确认停妥',occurredAt:null,materialsProvided:false,rightsDisposition:'访问已撤回',priorStateBasis:''};
+ await assert.rejects(c.fact(evidence),{code:'HANDOFF_CONFLICT'});
+ const stop={...evidence,priorStateBasis:'人工核对原仓库和执行记录，确认没有其他进行中的任务'};
+ await assert.rejects(c.fact({...stop,kind:'resend',materialsProvided:true}),{code:'HANDOFF_CONFLICT'});
+ await assert.rejects(c.fact({...stop,rightsDisposition:''}));
+ assert.deepEqual(c.view(workspaceId,id),before);
+ await c.fact(stop);await c.fact(stop);
+ const reopened=f.reopen(),v=reopened.collaboration.view(workspaceId,id);
+ assert.equal(v.currentHandoffId,null);assert.equal(v.adoptedHandoffId,null);
+ assert.equal(v.facts.length,before.facts.length+1);
+ assert.equal(v.facts.at(-1)?.source,'manual');assert.equal(v.facts.at(-1)?.kind,'stopped');
+ assert.deepEqual(reopened.market.view(id).events,prior.events);assert.equal(f.rows.length,3);
 });

@@ -20,10 +20,11 @@ export interface Handoff {
  snapshot:HandoffSnapshot;actor:LocalActor;preparedAt:string;
 }
 export type ManualFactKind='copied'|'exported'|'sent'|'resend'|'received'|'accepted'|'started'|'adopted'
- |'declined'|'expired'|'stopped'|'withdrawn'|'progress'|'blocked'|'unblocked'|'paused'|'resumed'|'local_terminated';
+ |'declined'|'expired'|'stopped'|'withdrawn'|'progress'|'question'|'awaiting_reply'|'blocked'|'unblocked'|'paused'|'resumed'|'local_terminated';
 export interface ManualFact {
+ undelivered?:true;
  id:string;workspaceId:string;taskId:string;handoffId:string;kind:ManualFactKind;revision:number;
- actor:LocalActor;source:'manual'|'local-preparation'|'github'|'device';supersedes?:string;
+ actor:LocalActor;source:'manual'|'email'|'local-preparation'|'github'|'device';supersedes?:string;
  github?:{actor:number;login:string;sha:string;kind:string;continued:boolean;inheritedFrom?:string};evidence:string;occurredAt:string|null;recordedAt:string;
  materialsProvided:boolean;rightsDisposition:string;priorStateBasis:string;applied:boolean;
 }
@@ -33,6 +34,7 @@ export interface HandoffState {
 }
 export type CollaborationRequestKind='stop'|'withdraw'|'clarification';
 export interface CollaborationRequest {
+ email?:import('./dispatch.ts').GapStatus;
  id:string;workspaceId:string;taskId:string;handoffId:string;sequence:number;kind:CollaborationRequestKind;
  message:string;waitingFor:'local'|'external';actor:LocalActor;createdAt:string;
  state:'prepared'|'sent'|'answered'|'cancelled';response:string|null;updatedAt:string;
@@ -55,6 +57,7 @@ export interface CollaborationPreflight {
  contract:'aurora.handoff-preflight/1';snapshot:HandoffSnapshot;warnings:string[];item:TaskRoot;revision:number;
 }
 export interface ManualFactInput {
+ undelivered?:true;
  workspaceId:string;operationId:string;id:string;expectedRevision:number;expectedCollaborationRevision:number;
  handoffId:string;kind:ManualFactKind;evidence:string;occurredAt:string|null;materialsProvided:boolean;rightsDisposition:string;priorStateBasis:string;
 }

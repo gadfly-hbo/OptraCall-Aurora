@@ -7,11 +7,11 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
-import {manualMini} from '../../src/server/agent-mail-manual.ts';
-import {miniRunner} from '../../src/server/agent-mail-runner.ts';
-import {runAuthorized} from '../../src/server/agent-mail-execute.ts';
-import {deviceKey,sealGrant,sealResult,verifyGrant} from '../../src/server/agent-mail-signature.ts';
-import {marketAgent} from '../../src/server/market-agent.ts';
+import {manualMini} from './legacy-dispatch/agent-mail-manual.ts';
+import {miniRunner} from './legacy-dispatch/agent-mail-runner.ts';
+import {runAuthorized} from './legacy-dispatch/agent-mail-execute.ts';
+import {deviceKey,sealGrant,sealResult,verifyGrant} from './legacy-dispatch/agent-mail-signature.ts';
+import {marketAgent} from './legacy-dispatch/market-agent.ts';
 import {contract,digest,type MarketEvent,type SignedEvent} from '../../src/server/market-protocol.ts';
 import type {Handoff} from '../../src/shared/collaboration-contracts.ts';
 
@@ -21,7 +21,7 @@ function privateRoot(t:TestContext){
  return root;
 }
 
-test('A07 --mini is explicit, local only, cannot list, claim, start or retry, and keeps the ordinary CLI',t=>{
+test('A17 neither ordinary nor --mini CLI can query, claim, start or retry',t=>{
  const root=privateRoot(t),job=randomUUID(),head='a'.repeat(40);
  const cli=fileURLToPath(new URL('../../src/server/market-agent-cli.ts',import.meta.url));
  function run(...args:string[]){
@@ -30,13 +30,13 @@ test('A07 --mini is explicit, local only, cannot list, claim, start or retry, an
   assert.equal(result.stdout,'');
   return result.stderr.trim();
  }
- assert.equal(run('status',job),'NOT_CONFIGURED');
- assert.equal(run('--mini','status',job),'NOT_CONFIGURED');
- assert.equal(run('--mini','stopped',job,head),'NOT_CONFIGURED');
- assert.equal(run('--mini','--market','test/private','status',job),'USAGE');
- assert.equal(run('--market','test/private','--mini','status',job),'USAGE');
- assert.equal(run('--mini','list'),'USAGE');
- for(const action of ['claim','start','retry'])assert.equal(run('--mini',action,job,head),'USAGE');
+ assert.equal(run('status',job),'DISPATCH_RETIRED');
+ assert.equal(run('--mini','status',job),'DISPATCH_RETIRED');
+ assert.equal(run('--mini','stopped',job,head),'DISPATCH_RETIRED');
+ assert.equal(run('--mini','--market','test/private','status',job),'DISPATCH_RETIRED');
+ assert.equal(run('--market','test/private','--mini','status',job),'DISPATCH_RETIRED');
+ assert.equal(run('--mini','list'),'DISPATCH_RETIRED');
+ for(const action of ['claim','start','retry'])assert.equal(run('--mini',action,job,head),'DISPATCH_RETIRED');
 });
 
 const write=(path:string,value:object)=>writeFileSync(path,JSON.stringify(value),{mode:0o600});

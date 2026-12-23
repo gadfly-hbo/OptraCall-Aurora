@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {createPrivateKey,createPublicKey,randomUUID} from 'node:crypto';
 import {test} from 'node:test';
 import {contract,digest,type MarketEvent,type SignedEvent} from '../../src/server/market-protocol.ts';
-import {deviceKey,fingerprint} from '../../src/server/agent-mail-signature.ts';
+import {deviceKey,fingerprint} from './legacy-dispatch/agent-mail-signature.ts';
 
 test('device identity uses matching Ed25519 PKCS8 and SPKI keys with one canonical public fingerprint',()=>{
  const key=deviceKey(),bytes=Buffer.from(key.publicKey,'base64url');
@@ -15,7 +15,7 @@ test('device identity uses matching Ed25519 PKCS8 and SPKI keys with one canonic
 });
 
 import type {Handoff} from '../../src/shared/collaboration-contracts.ts';
-import {sealGrant,verifyGrant} from '../../src/server/agent-mail-signature.ts';
+import {sealGrant,verifyGrant} from './legacy-dispatch/agent-mail-signature.ts';
 const route={repo:'owner/market',repositoryId:'R_market',login:'owner',publisher:73,anchor:'a'.repeat(40)};
 const instant=Date.UTC(2026,11,17)+350;
 const stamp=(n:number)=>new Date(Math.floor(n/1000)*1000).toISOString();
@@ -77,7 +77,7 @@ test('signing rejects a mismatched keypair, open offers, a second account or mat
  }
 });
 
-import {sealResult,verifyResult} from '../../src/server/agent-mail-signature.ts';
+import {sealResult,verifyResult} from './legacy-dispatch/agent-mail-signature.ts';
 const outcome=JSON.stringify({title:'结果',summary:'已核对',kind:'final',body:'完成',files:[]});
 const started=instant+2300,ended=instant+4200;
 function executed(tool:'codex'|'qoder'='codex',schedule?:Parameters<typeof sealGrant>[6],end=ended){
@@ -164,7 +164,7 @@ test('Q02–03 signed daily plan accepts a 24h queue and 8h cap without upgradin
 });
 
 test('Q04–05 signed queue survives a reopen, deduplicates, skips stale heads and honors priority',async()=>{
- const {scanQueue}=await import('../../src/server/agent-mail-queue.ts');
+ const {scanQueue}=await import('./legacy-dispatch/agent-mail-queue.ts');
  const book=deviceKey(),mini=deviceKey(),at=Date.now()-10000;
  const records=new Map<string,{row:SignedEvent;packet:string;mail:string}>();
  for(const [i,priority] of (['low','normal','high'] as const).entries()){

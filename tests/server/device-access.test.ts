@@ -1,8 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
-import {catalogFor,share,resolveScope,authorize,validateProof,type Sharing} from '../../src/server/device-access.ts';
-import type {Source} from '../../src/server/agent-mail-resources.ts';
+import {catalogFor,share,resolveScope,authorize,validateProof,type Sharing} from './legacy-dispatch/device-access.ts';
+import type {Source} from './legacy-dispatch/agent-mail-resources.ts';
 import type {Access} from '../../src/shared/agent-mail-access.ts';
 
 function source(kind:Source['kind']='mdn'):Source{
@@ -45,12 +45,12 @@ test('DA04 / DA08 no mixed scopes, changed query, or delivery to an unapproved p
 import {mkdtempSync,writeFileSync,renameSync,rmSync,realpathSync} from 'node:fs';
 import {join} from 'node:path';
 import {homedir,tmpdir} from 'node:os';
-import {selectedPath} from '../../src/server/agent-mail-resources.ts';
-import {directory,reconcile} from '../../src/server/device-directory.ts';
-import {delegation,newActivity,decisionKey,verifyReleased,type DeviceJob} from '../../src/server/device-delegation.ts';
+import {selectedPath} from './legacy-dispatch/agent-mail-resources.ts';
+import {directory,reconcile} from './legacy-dispatch/device-directory.ts';
+import {delegation,newActivity,decisionKey,verifyReleased,type DeviceJob} from './legacy-dispatch/device-delegation.ts';
 import {digest} from '../../src/server/market-protocol.ts';
-import type {Packet} from '../../src/server/device-transfer.ts';
-import {recordDisclosure} from '../../src/server/agent-mail-access.ts';
+import type {Packet} from './legacy-dispatch/device-transfer.ts';
+import {recordDisclosure} from './legacy-dispatch/agent-mail-access.ts';
 
 test('DA02 heartbeat invalidates even same-name, same-byte replacements and the renewal is explicit',async t=>{
  const dir=mkdtempSync(join(realpathSync(homedir()),'aurora-source-'));
@@ -142,8 +142,8 @@ test('DA01/02 adjacent change, missing serial, duplicate receipt and local remov
  reconcile(book,d.update(a,1));assert.equal(book.catalog.resources.length,0);
 });
 
-import {downloadResult} from '../../src/server/device-delegation.ts';
-import {part,width} from '../../src/server/device-transfer.ts';
+import {downloadResult} from './legacy-dispatch/device-delegation.ts';
+import {part,width} from './legacy-dispatch/device-transfer.ts';
 
 test('DA05/07 original receipt resumes exactly at a verified boundary, corrupt bytes never imported',async()=>{
  const raw='甲'.repeat(width*2+3),hash=digest(raw),j={received:true} as DeviceJob;
@@ -170,7 +170,7 @@ test('DA02 / DA07 a changed executor login or guest cannot reuse the previous pr
 });
 
 import {X509Certificate} from 'node:crypto';
-import {identity,signOrder,verifyOrder} from '../../src/server/device-link.ts';
+import {identity,signOrder,verifyOrder} from './legacy-dispatch/device-link.ts';
 test('DA03 the exact job, timing, audience and material bytes require the original paired sender',t=>{
  const dir=mkdtempSync(join(realpathSync(tmpdir()),'aurora-order-'));
  t.after(()=>rmSync(dir,{recursive:true,force:true}));
@@ -182,7 +182,7 @@ test('DA03 the exact job, timing, audience and material bytes require the origin
  for(const key of Object.keys(data))assert.throws(()=>verifyOrder(cert,JSON.stringify({...data,[key]:'other'}),signature));
 });
 
-import {activity} from '../../src/server/device-delegation.ts';
+import {activity} from './legacy-dispatch/device-delegation.ts';
 test('DA05 private calculation results and error states stay on receiver',()=>{
  const {grant}=create();
  const payload=activity({choice:{...grant(),mode:'analysis',compute:{engine:'node',local:true,visibility:'local'}},labels:['input'],history:['隔离计算受阻','隔离计算完成','stderr']});
@@ -205,7 +205,7 @@ test('DA08 legacy readers cannot dispatch or return protected jobs, new occupanc
  assert.equal(unsettledDevice(root,root,'workspace'),true);
 });
 
-import {encodePacket,decodePacket} from '../../src/server/device-transfer.ts';
+import {encodePacket,decodePacket} from './legacy-dispatch/device-transfer.ts';
 import {validPlan} from '../../src/server/agent-mail-schedule.ts';
 test('DA08 old schedule parser cannot accept the signed enhanced envelope',()=>{
  const p={plan:{priority:'normal',runMinutes:30},permit:{}} as Packet;
@@ -225,7 +225,7 @@ test('DA05 plain text does not qualify as CSV merely because the model may read 
   share:false,compute:{engine:'python',visibility:'model',local:true}},'codex'),/CSV/);
 });
 
-import {directorySignals} from '../../src/server/device-directory.ts';
+import {directorySignals} from './legacy-dispatch/device-directory.ts';
 test('DA02 a pending heartbeat wakes only for its own changed revision or shutdown',async()=>{
  const notices=directorySignals(),a=create().a,b=create().a;
  const first=notices.wait(a),other=notices.wait(b);

@@ -6,7 +6,7 @@ import {connect} from 'node:net';
 import {existsSync,lstatSync,mkdirSync,mkdtempSync,readFileSync,realpathSync,rmSync,symlinkSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname,join} from 'node:path';
-import {mailWake} from '../../src/server/agent-mail-launch.ts';
+import {mailWake} from './legacy-dispatch/agent-mail-launch.ts';
 
 function setup(t:TestContext){
  const base=mkdtempSync(join(realpathSync(tmpdir()),'mail-test-'));

@@ -1,10 +1,8 @@
+import {accountHttp} from './dispatch-accounts-http.ts';
 import {mountChannels} from './channel-host.ts';
-import {mailChecks,checkInterval} from './channel-checks.ts';
 import {restrictedAccess,type Active,type HostGrant,type Grant,type ReadGrant,type DecisionGrant} from './core-access.ts';
 import {savedReportsHttp} from './saved-reports-http.ts';
 import {backupHttp,backupRoute} from './backup-http.ts';
-import {mailWake} from './agent-mail-launch.ts';
-import type {MailTransport} from './agent-mail-transport.ts';
 import {activate,generation,regular} from './workspace-generation.ts';
 import {join} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
@@ -94,7 +92,7 @@ function headerCount(request: IncomingMessage, name: string): number {
   return count;
 }
 
-export async function startLocalHost(options: { dataDir: string; port?: number; mailTransport?:MailTransport; host?: '127.0.0.1'; cloudEnvironment?:NodeJS.ProcessEnv; modelEnvironment?:NodeJS.ProcessEnv }): Promise<LocalHost> {
+export async function startLocalHost(options: { dataDir: string; port?: number; host?: '127.0.0.1'; cloudEnvironment?:NodeJS.ProcessEnv; modelEnvironment?:NodeJS.ProcessEnv }): Promise<LocalHost> {
   const dataDir = validateDataDirectory(options.dataDir);
   const port = validatePort(options.port ?? 4319);
   if (options.host !== undefined && options.host !== '127.0.0.1') throw new Error('Aurora local host must bind to 127.0.0.1.');
@@ -118,12 +116,13 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
       receptions:{declaredSource:receptions.declaredSource,readDeclarations:receptions.readDeclarations}});
     const contents=store.contentsForActor(actor);
     const packages=store.packagesForActor(actor),handlePackages=createKnowledgePackageHttp(packages,store.workspace.id,receptions);
-    const {cloud,mail,market,legacyBusy}=mountChannels(store,actor,management,contents,options.cloudEnvironment??process.env,options.mailTransport);
+    const {cloud,legacy,legacyBusy}=mountChannels(store,actor,management,options.cloudEnvironment??process.env);
     const {view,prepareReview,context,write,communicate}=management.acceptance;
     const acceptanceHttp={view,prepareReview,context,write,communicate};
     const deliveryHttp={list:management.deliveries.list,detail:management.deliveries.detail,caseFacts:management.deliveries.caseFacts,receive:management.deliveries.receive,repair:management.deliveries.repair};
     const knowledgeSourceHttp={read:management.knowledge.sources.read,directory:management.knowledge.sources.directory};
-    return {acceptanceHttp,knowledgeSourceHttp,deliveryHttp,store,management,http:managementAccess(management),mail,legacyBusy,market,cloud,pi,semantic,contents,handlePackages};
+    const handleAccounts=accountHttp(management,store.workspace.id,actor.id,dataDir,process.env,store.rootDir);
+    return {handleAccounts,acceptanceHttp,knowledgeSourceHttp,deliveryHttp,store,management,http:managementAccess(management),legacyBusy,legacy,cloud,pi,semantic,contents,handlePackages};
    }catch(error){store.close();throw error;}
   }
   // A restored generation belongs to its parent, including while it is being prepared.
@@ -181,25 +180,24 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
    const ticket=maintenance=Symbol();
    return {
     ready:()=>maintenance===ticket&&!stopping&&!exclusive&&!requests&&runtime.store.available&&
-     !runtime.mail.busy()&&!runtime.mail.unsettled()&&!runtime.legacyBusy()&&
+     !runtime.legacyBusy()&&
      runnerFree(),
     resume(){
      if(maintenance!==ticket||stopping)return;
      maintenance=undefined;
-     checks.resume();
     }
    };
   }
   async function retire(old:typeof runtime){
    // A synchronous cleanup failure must not skip the remaining components.
    const results=await Promise.allSettled([
-    ()=>old.mail.close(),()=>old.semantic.close(),()=>old.pi.close()
+    ()=>old.semantic.close(),()=>old.pi.close()
    ].map(async close=>close()));
    if(results.some(r=>r.status==='rejected'))console.warn('Prior workspace cleanup incomplete.');
    try{old.store.close();}catch{console.warn('Prior workspace handle retained.');}
   }
   async function switchTo(path:string,id:string){
-   if(stopping||requests!==1||runtime.legacyBusy()||runtime.mail.pendingNative()||runtime.mail.busy()||runtime.mail.unsettled()||!runnerFree())throw new RequestError(503,'BUSY');
+   if(stopping||requests!==1||runtime.legacyBusy()||!runnerFree())throw new RequestError(503,'BUSY');
    const next=mount(path),old=runtime;
    let durable:boolean;
    try{
@@ -211,9 +209,6 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
     if(actual!==path){
      if(actual!==old.store.dataDir){
       ready=false;
-      clearInterval(mailTimer);clearTimeout(messageTimer);
-      void checks.stop();
-      old.mail.close();
      }
      await retire(next);
      throw error;
@@ -224,10 +219,6 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
    // the previous generation may commit a result into the new one.
    runtime=next;token=id;
    await retire(old);
-   if(!stopping){
-    try{await next.mail.connect(schedule);next.mail.setWake(messageWake);}
-    catch{console.warn('Restored workspace channel reconnect incomplete.');}
-   }
    return durable;
   }
   const allowedHosts = new Set<string>();
@@ -247,7 +238,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
         request.resume();
         return;
       }
-      const {store,management,market,cloud,pi,semantic,contents,handlePackages}=runtime;
+      const {store,management,cloud,pi,semantic,contents,handlePackages}=runtime;
       const isBackup=request.url?.startsWith(backupRoute);
       const snapshot=request.method==='GET'&&(request.url===API_ROUTES.health||request.url===API_ROUTES.workspace);
       if(!ready||stopping||exclusive||isBackup&&requests>0||maintenance&&!snapshot){
@@ -263,11 +254,8 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
         await backup(request,response,{dir:store.dataDir,actor,w:store.workspace.id,pi:pi.backup,switchTo});
         return;
       }
-      if(request.url==='/api/my-devices'){
-        sendError(response,410,'NOT_FOUND','设备直传已停用。请重新打开外发任务，选择邮件自主接单。');request.resume();return;
-      }
-      if(await runtime.mail.handle(request,response))return;
-      if(await market(request,response))return;
+      if(await runtime.handleAccounts(request,response))return;
+      if(runtime.legacy(request,response))return;
       if(await cloud.handle(request,response))return;
       if(await pi.handle(request,response))return;
       if(await handleSemanticRequest(request,response,semantic))return;
@@ -277,7 +265,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
       if(await savedReportsHttp(request,response,management,contents,store.workspace.id,actor,store.dataDir))return;
       if(await handleDeliveryRequest(request,response,runtime.deliveryHttp,store.workspace.id))return;
       if(await handleKnowledgeSourceRequest(request,response,runtime.knowledgeSourceHttp,store.workspace.id))return;
-      if(await handleCollaborationRequest(request,response,{collaboration:management.collaboration,workspace:store.workspace}))return;
+      if(await handleCollaborationRequest(request,response,{collaboration:management.collaboration,workspace:store.workspace,dispatch:management.mailCollaboration.dispatch}))return;
       if(await handleKnowledgeManagementRequest(request,response,management.knowledge.management,store.workspace.id))return;
       if (await handleManagementRequest(request, response, { commands: runtime.http, workspace: store.workspace, actor })) return;
       if (request.method !== 'GET') {
@@ -308,7 +296,6 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
     } finally {
       if(entered)leave();
       if(ownsBackup)exclusive=false;
-      if(entered)checks.resume();
     }
   });
   server.headersTimeout = 10_000;
@@ -325,32 +312,9 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
     if (socket.writable) socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\nContent-Length: 0\r\n\r\n');
     else socket.destroy();
   });
-  // Background work excludes backup/switch, not ordinary foreground reads.
-  const checks=mailChecks(()=>exclusive||maintenance?'maintenance':runtime.mail.busy()?'mail':null,async()=>{
-    requests++;
-    try{await runtime.mail.tick();}finally{leave();}
-  });
-  function wake(){if(ready&&!stopping)checks.wake();}
-  let messageTimer:NodeJS.Timeout|undefined;
-  function messageWake(){
-    if(messageTimer||stopping)return;
-    messageTimer=setTimeout(()=>{
-      messageTimer=undefined;
-      if(ready&&!stopping)checks.wake(performance.now(),true);
-    },2000);
-  }
-  const agent=mailWake(root,wake);
-  async function schedule(enabled:boolean){
-    if(enabled&&!stopping)await agent.start();else await agent.close();
-  }
-  let mailTimer:NodeJS.Timeout|undefined;
   let closing:Promise<void>|undefined;
-  let connected=false;
   async function shutdown(){
     stopping=true;
-    clearInterval(mailTimer);clearTimeout(messageTimer);
-    const background=checks.stop();
-    runtime.mail.close();
     const {store,semantic,pi}=runtime;
     // A failed bind owns no listener. A failed assembly must not leave a healthy socket.
     const listener=new Promise<void>((resolve,reject)=>{
@@ -367,8 +331,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
       // A disconnected socket can outlive its HTTP response handler or vice versa.
       // Keep the store and root lease until accepted commands have settled.
       const handlers=new Promise<void>(resolve=>{if(requests)drained=resolve;else resolve();});
-      const results=await Promise.allSettled([listener,handlers,background,
-        connected?agent.close():undefined,semantic.close(),pi.close()]);
+      const results=await Promise.allSettled([listener,handlers,semantic.close(),pi.close()]);
       if(results.some(r=>r.status==='rejected'))throw Error('Host cleanup failed.');
     }finally{
       try{store.close();}finally{lease.close();}
@@ -387,17 +350,13 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
     if(!address||typeof address==='string')throw Error('Aurora local host did not bind.');
     allowedHosts.add(`127.0.0.1:${address.port}`);
     allowedHosts.add(`localhost:${address.port}`);
-    connected=true;
-    await runtime.mail.connect(schedule);runtime.mail.setWake(messageWake);
-    mailTimer=setInterval(()=>{if(!runtime.mail.monitorEnabled())wake();},checkInterval);
-    mailTimer.unref();
     ready=true;
     const host:LocalHost={
       origin: `http://127.0.0.1:${address.port}`,
       get workspace(){return runtime.store.workspace;},
       get management(){return runtime.management;},
       get contents(){return runtime.contents;},
-      beginUpdate,recheckAfterUpdate:wake,close(){return closing??=shutdown();},
+      beginUpdate,recheckAfterUpdate(){ /* Old launchers may still ping. */ },close(){return closing??=shutdown();},
     };
     const active=()=>ready&&!exclusive&&!maintenance&&!stopping&&runtime.store.available?
       {commands:runtime.management,workspaceId:runtime.store.workspace.id,actorId:actor.id,generation:token}:null;

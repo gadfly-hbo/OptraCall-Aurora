@@ -1,0 +1,204 @@
+import {type SelectedHeader,decodeOriginal,gmailOriginal,qqOriginal} from './dispatch-original.ts';
+import {randomUUID} from 'node:crypto';
+import {ImapFlow} from 'imapflow';
+import type {ReplyCheck,ReplyDecision,ReplyHint} from '../shared/dispatch.ts';
+import type {RootCommands} from './root-commands.ts';
+import type {accounts} from './dispatch-accounts.ts';
+import type {GoogleDesktop} from './dispatch-gmail.ts';
+import {qqOptions} from './dispatch-qq.ts';
+import {gmailHints,qqHints,type Round,type Header,type Scan} from './dispatch-inbox.ts';
+import {hash} from './dispatch-files.ts';
+
+export function associate(rounds:Round[],headers:Header[]):ReplyHint[]{
+ const items:ReplyHint[]=[];
+ const messages=[...new Map(headers.map(h=>[h.key,h])).values()];
+ const seen=new Set<string>(),duplicates=new Set<string>();
+ for(const h of messages){
+  if(seen.has(h.messageId))duplicates.add(h.messageId);
+  seen.add(h.messageId);
+ }
+ for(const h of messages){
+  const subject=h.subject.replace(/^(?:(?:re|回复|答复)[:：]\s*)+/iu,'');
+  const candidates=rounds.filter(r=>h.to.includes(r.from.toLowerCase())&&h.from!==r.from.toLowerCase()&&
+   (h.references.includes(r.messageId)||!!r.thread&&h.thread===r.thread||h.subject.toUpperCase().includes(r.operation.slice(0,8).toUpperCase())));
+  for(const r of candidates){
+   const reason=h.junk?'垃圾邮件，需独立核实':h.automatic?/^(?:mailer-daemon|postmaster)@/iu.test(h.from)?'疑似退信，请核对原邮箱':'自动通知或转发':candidates.length!==1?'涉及多个轮次':
+    !h.messageId||duplicates.has(h.messageId)?'原信标识缺失或重复':
+    h.from!==r.to.toLowerCase()||h.to.length!==1?'收发地址变化':
+    Date.parse(h.at)<Date.parse(r.at)?'时间早于发出':subject!==r.subject?'主题或版次变化':
+    r.thread&&h.thread!==r.thread?'会话不一致':
+    !h.references.includes(r.messageId)&&(!r.thread||r.thread!==h.thread)?'原信引用不足':'';
+   items.push({key:hash(r.account+':'+h.key),task:r.task,operation:r.operation,at:h.at,from:h.from,
+    originalSubject:r.subject,recipient:r.from,subject:h.subject.slice(0,500),junk:h.junk,matched:!reason,reason:reason||'双方、版次与原信线索相符'});
+  }
+ }
+ return items;
+}
+type Credential=Awaited<ReturnType<ReturnType<typeof accounts>['credential']>>;
+async function connection({entry,secret,google}:Credential,client:GoogleDesktop,valid:()=>void){
+ if(entry.provider==='gmail'){
+  const grant=await google(client,true);
+  valid();
+  if(!grant.read)throw Error('REAUTHORIZE');
+  return grant.accessToken;
+ }
+ const imap=new ImapFlow(qqOptions(entry.email,secret).imap);
+ imap.on('error',()=>imap.close());
+ return imap;
+}
+async function lookup(cred:Credential,rounds:Round[],client:GoogleDesktop,valid:()=>void){
+ const port=await connection(cred,client,valid);
+ return typeof port==='string'?gmailHints(port,rounds,fetch,valid):qqHints(port,rounds,valid);
+}
+async function fetchOriginal(cred:Credential,h:SelectedHeader,client:GoogleDesktop,valid:()=>void){
+ const port=await connection(cred,client,valid);
+ return typeof port==='string'?gmailOriginal(h,port):qqOriginal(h,port);
+}
+type Result=ReplyCheck['results'][number];
+export function replies(root:RootCommands,book:ReturnType<typeof accounts>,client:GoogleDesktop,scan:typeof lookup=lookup,read:typeof fetchOriginal=fetchOriginal){
+ const pending=new Map<string,{operations:Set<string>;scan:Promise<Scan>}>();
+ const records=root.dispatchDirectory;
+ const selections=new Map<string,{item:ReplyHint;h:Header;round:Round;expires:number;revision:number}>();
+ function fingerprint(h:Header){
+  return hash(JSON.stringify([h.key,h.messageId,h.at,h.from,h.to,h.subject,h.references,h.thread,h.junk,h.automatic]));
+ }
+ function project(workspace:string,item:ReplyHint,h:Header,moved:boolean):ReplyHint{
+  const last=records.latestReview(workspace,item.key);
+  if(!last)return moved?{...item,matched:false,reason:'疑似跨目录或标识变化，请核对已收原信'}:item;
+  if(last.fingerprint!==fingerprint(h))return {...item,matched:false,reason:'原信标识冲突，请在邮箱核对'};
+  const {revision,action,at,reason,roundId}=last;
+  const matched=action==='link'&&roundId===item.operation&&last.task===item.task;
+  return {...item,matched,review:{revision,action,roundId,at,reason},
+   reason:action==='exclude'?'已排除':matched?'已人工核实并关联':'已关联其他轮次'};
+ }
+ function purge(){
+  for(const [key,value] of selections)if(value.expires<=Date.now())selections.delete(key);
+  while(selections.size>256)selections.delete(selections.keys().next().value!);
+ }
+ function targets(w:string,id?:string){
+  const groups=new Map<string,Round[]>();
+  for(const task of id?[id]:records.sentTasks(w)){
+   const view=root.collaboration.view(w,task);
+   if(!id&&['done','terminated'].includes(view.item.status))continue;
+   for(const {intent:i,outcome:o,registered} of records.sends(w,task)){
+    if(!registered||o?.state!=='accepted')continue;
+    const handoff=view.handoffs.find(h=>h.id===i.operationId);
+    if(!handoff||!id&&['declined','expired','stopped','withdrawn','superseded'].includes(handoff.state.external))continue;
+    const rounds=groups.get(i.account)??[];
+    rounds.push({account:i.account,task,operation:i.operationId,from:i.from,to:i.to,at:i.at,subject:i.subject,messageId:i.messageId,thread:o.thread??''});
+    groups.set(i.account,rounds);
+   }
+  }
+  return groups;
+ }
+ async function check(workspaceId:string,id?:string):Promise<ReplyCheck>{
+  const at=new Date().toISOString(),results:Result[]=[];
+  purge();
+  const groups=targets(workspaceId,id);
+  if(id)for(const [key,value] of selections)if(value.round.task===id)selections.delete(key);
+  for(const [account,rounds] of groups){
+   const {revision,accounts}=book.read();
+   const original=accounts.find(a=>a.id===account&&a.active&&a.read&&rounds.every(r=>r.from===a.email));
+   const scope=original?.provider==='gmail'?'Gmail 常规与垃圾邮件，不含已删除':original?'QQ 收件箱和垃圾邮件':'未查询';
+   const result:Result={email:rounds[0]!.from,scope,state:'authorization',items:[]};
+   results.push(result);
+   if(!original)continue;
+   const validate=()=>{if(book.read().revision!==revision)throw Error('REAUTHORIZE');};
+   const key=account+':'+revision+':'+hash(JSON.stringify([workspaceId,rounds.map(r=>r.operation).sort()]));
+   try{
+    // A simultaneous task check can reuse the containing mailbox scan.
+    // Only this request's own rounds participate in the response.
+    let current=pending.get(key)?.scan;
+    if(!current&&id)current=[...pending.entries()].find(([k,group])=>
+     k.startsWith(account+':'+revision+':')&&rounds.every(r=>group.operations.has(r.operation)))?.[1].scan;
+    if(!current){
+     current=(async()=>{
+      const credential=await book.credential({workspaceId,expectedRevision:revision,operationId:randomUUID()},account);
+      validate();
+      if(!credential.entry.read)throw Error('REAUTHORIZE');
+      const items:Header[]=[];
+      let partial=false;
+      for(let i=0;i<rounds.length;i+=8){
+       validate();
+       const batch=await scan(credential,rounds.slice(i,i+8),client,validate);
+       items.push(...batch.items);partial||=batch.partial;
+      }
+      return {items,partial};
+     })().finally(()=>pending.delete(key));
+     pending.set(key,{operations:new Set(rounds.map(r=>r.operation)),scan:current});
+    }
+    const found=await current;
+    validate();
+    const byKey=new Map(found.items.map(h=>[hash(account+':'+h.key),h]));
+    const moved=records.priorMessages(workspaceId,account);
+    result.items=associate(rounds,found.items).map(item=>{
+     const h=byKey.get(item.key)!;
+     const round=rounds.find(r=>r.operation===item.operation)!;
+     if(id)selections.set(item.key+item.operation,{item,h,round,expires:Date.now()+600000,revision});
+     return project(workspaceId,item,h,moved(h.messageId,item.key));
+    });
+    purge();
+    result.state=found.partial?'partial':'checked';
+   }catch(e){
+    const code=e instanceof Error?e.message:'';
+    if(code==='RATE_LIMIT'&&e instanceof Error&&'retryAt' in e&&typeof e.retryAt==='string'&&Number.isFinite(Date.parse(e.retryAt))){
+     result.retryAt=new Date(e.retryAt).toISOString();
+    }
+    result.state=code==='RATE_LIMIT'?'limited':['IDENTITY_MISMATCH','SEND_DENIED','REAUTHORIZE','REVISION_CONFLICT'].includes(code)||
+     !!(e&&typeof e==='object'&&'authenticationFailed' in e&&e.authenticationFailed)?'authorization':'failed';
+   }
+  }
+  return {at,results};
+ }
+ function choose(workspace:string,task:string,operation:string,key:string){
+  purge();
+  const chosen=selections.get(key+operation);
+  if(!chosen||chosen.round.task!==task||chosen.round.operation!==operation||chosen.item.key!==key||
+   book.read().revision!==chosen.revision)throw Error('CHECK_ORIGINAL');
+  const rounds=targets(workspace,task).get(chosen.round.account)??[];
+  if(!rounds.some(r=>r.operation===operation))throw Error('CHECK_ORIGINAL');
+  return chosen;
+ }
+ function review(task:string,input:ReplyDecision){
+  const {item,h}=choose(input.workspaceId,task,input.roundId,input.key);
+  if(input.action==='link'&&(h.automatic||h.to.length!==1||!h.messageId))throw Error('CHECK_ORIGINAL');
+  records.review(input,task,fingerprint(h),hash(h.messageId));
+  return project(input.workspaceId,item,h,false);
+ }
+ async function receive(workspaceId:string,task:string,operation:string,key:string){
+  const chosen=choose(workspaceId,task,operation,key);
+  const {h,round,revision,item}=chosen;
+  const hint=project(workspaceId,item,h,records.priorMessages(workspaceId,round.account)(h.messageId,item.key));
+  if(!hint.matched||h.automatic)throw Error('CHECK_ORIGINAL');
+  const selected:SelectedHeader=hint.review?{...h,independentlyVerified:true}:h;
+  const validate=()=>{
+   if(selections.get(key+operation)!==chosen||Date.now()>=chosen.expires||book.read().revision!==revision||
+    records.latestReview(workspaceId,key)?.revision!==hint.review?.revision)throw Error('REAUTHORIZE');
+  };
+  validate();
+  const cred=await book.credential({workspaceId,expectedRevision:revision,operationId:randomUUID()},round.account);
+  if(!cred.entry.read||cred.entry.email!==round.from)throw Error('REAUTHORIZE');
+  validate();
+  const raw=await read(cred,selected,client,validate);
+  validate();
+  const value=await decodeOriginal(selected,raw);
+  validate();
+  return {raw,selected,value,validate};
+ }
+ async function original(workspace:string,task:string,round:string,key:string){
+  return (await receive(workspace,task,round,key)).value;
+ }
+ const {saved,stored,part}=records.archive;
+ async function save(workspace:string,task:string,round:string,key:string,digest:string){
+  const archived=saved(workspace,task).find(a=>a.key===key);
+  if(archived){
+   if(archived.operation!==round||archived.digest!==digest)throw Error('CHECK_ORIGINAL');
+   return stored(workspace,task,key);
+  }
+  const {raw,selected,value,validate}=await receive(workspace,task,round,key);
+  if(value.digest!==digest)throw Error('CHECK_ORIGINAL');
+  const version=root.collaboration.handoff(workspace,task,round).handoff.snapshot.brief.version;
+  return records.archive.save(workspace,task,round,key,version,selected,raw,value,validate);
+ }
+ return {check,original,review,save,saved,stored,part};
+}

@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {developmentConflict,type Project,type Development} from '../../src/shared/agent-mail-development.ts';
-import {candidateFiles,projectPaths,assertReview,publicationStep} from '../../src/server/agent-mail-development.ts';
+import {candidateFiles,projectPaths,assertReview,publicationStep} from './legacy-dispatch/agent-mail-development.ts';
 
 const base='a'.repeat(40),repo='owner/private',head='b'.repeat(40);
 const profile:Project={ref:'main',repo,base,owner:1,repository:2,issue:7,issueHash:base,scope:['src/a.py','tests/test_a.py'],write:['src/a.py','tests/test_a.py'],max:'pr',ci:true};
@@ -35,7 +35,7 @@ test('G75 G76 exact review and native evidence, no replay on uncertain publicati
  assert.equal(publicationStep({...plan,commit:false,push:false,pr:false},'reviewed',false),'deliver');
 });
 
-import {checkTree,checkRegistration} from '../../src/server/agent-mail-engineering-git.ts';
+import {checkTree,checkRegistration} from './legacy-dispatch/agent-mail-engineering-git.ts';
 test('G71 G72 block unsafe git entries and targets before any checkout',()=>{
  const entry=(path:string)=>({path,mode:'100644',type:'blob',size:8,sha:base});
  const tree=['AGENTS.md','SPEC.md',...profile.scope].map(entry);
@@ -46,7 +46,7 @@ test('G71 G72 block unsafe git entries and targets before any checkout',()=>{
   assert.throws(()=>checkRegistration({...profile,ref:'main',repo}));
 });
 test('G73 replay failing test before source changes and pin passing evidence',async()=>{
- const {iterate}=await import('../../src/server/agent-mail-engineering-check.ts');
+ const {iterate}=await import('./legacy-dispatch/agent-mail-engineering-check.ts');
  const files={'src/a.py':'wrong','tests/test_a.py':'old'};
  const inputs:string[]=[],a=iterate(profile,files,true,async candidate=>{
   inputs.push(candidate['src/a.py']!);
@@ -67,7 +67,7 @@ test('G73 replay failing test before source changes and pin passing evidence',as
 });
 
 test('G71 project access accepted with exact keys from the public dispatch form',async()=>{
- const {validateAccess}=await import('../../src/server/agent-mail-access.ts');
+ const {validateAccess}=await import('./legacy-dispatch/agent-mail-access.ts');
  const resources=(['project','guest'] as const).map(kind=>({kind,label:kind,id:randomUUID(),revision:randomUUID(),enabled:true,...(kind==='project'?{project:profile}:{})}));
  const catalog={at:Date.now(),serial:3,resources,tools:['codex' as const]};
  const input={mode:'development' as const,development:plan,confirmed:true as const,serial:3,query:'',share:true,resources:resources.map(r=>r.id)};
@@ -76,7 +76,7 @@ test('G71 project access accepted with exact keys from the public dispatch form'
 });
 
 test('G76 reconcile only the original branch or PR, never resubmit in the same action',async()=>{
- const {reconcilePublication}=await import('../../src/server/agent-mail-development.ts');
+ const {reconcilePublication}=await import('./legacy-dispatch/agent-mail-development.ts');
  const probes:string[]=[];
  const check=async()=>{probes.push('lookup');return head;};
  assert.equal(await reconcilePublication('push?',head,check),'pushed');
@@ -100,7 +100,7 @@ test('G76 restart indexes a staged project only once and binds the actual execut
  const root=realpathSync(mkdtempSync(tmpdir()+'/aurora-stage-'));
  t.after(()=>rmSync(root,{recursive:true,force:true}));
  const {deviceFile}=await import('../../src/server/agent-mail-private.ts');
- const {retainProject}=await import('../../src/server/agent-mail-engineering.ts');
+ const {retainProject}=await import('./legacy-dispatch/agent-mail-engineering.ts');
  const id=randomUUID(),job=randomUUID(),startedAt=Date.now()-5000,endedAt=Date.now();
  const grant={authorizationId:id,job,tool:'codex',plan:{runMinutes:30}};
  const file=deviceFile(root,'engineering-'+id);
@@ -114,7 +114,7 @@ test('G76 restart indexes a staged project only once and binds the actual execut
 });
 
 test('G74 G75 bind push budget and CI proof to one successful run for this exact ref',async()=>{
- const {checkAllowance,checkRun}=await import('../../src/server/agent-mail-engineering-git.ts');
+ const {checkAllowance,checkRun}=await import('./legacy-dispatch/agent-mail-engineering-git.ts');
  const run={event:'push',repository:{id:profile.repository},run_attempt:1,head_sha:head,head_branch:'aurora/task',conclusion:'success',status:'completed'};
  const receipt={commit:head,project:profile,branch:run.head_branch};
  const pack={total_count:1,workflow_runs:[run]};
@@ -128,7 +128,7 @@ test('G74 G75 bind push budget and CI proof to one successful run for this exact
 });
 
 test('G76 new CI failure under the same phase replaces waiting, repeated status is quiet',async()=>{
- const {projectChanged}=await import('../../src/server/agent-mail-development.ts');
+ const {projectChanged}=await import('./legacy-dispatch/agent-mail-development.ts');
  assert(projectChanged('pushed','等待','pushed','失败'));
  assert(!projectChanged('pushed','失败','pushed','失败'));
  assert(!projectChanged('pushed','失败 配对进展未确认，工程操作以本机记录为准。','pushed','失败'));

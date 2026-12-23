@@ -4,10 +4,10 @@ import {randomUUID} from 'node:crypto';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {mkdtempSync,realpathSync,mkdirSync,rmSync,writeFileSync,readdirSync,existsSync,linkSync,symlinkSync,readFileSync} from 'node:fs';
-import {miniRunner} from '../../src/server/agent-mail-runner.ts';
+import {miniRunner} from './legacy-dispatch/agent-mail-runner.ts';
 import {contract,digest,type MarketEvent,type SignedEvent} from '../../src/server/market-protocol.ts';
-import {deviceKey,fingerprint,sealResult,verifyResult} from '../../src/server/agent-mail-signature.ts';
-import {runAuthorized} from '../../src/server/agent-mail-execute.ts';
+import {deviceKey,fingerprint,sealResult,verifyResult} from './legacy-dispatch/agent-mail-signature.ts';
+import {runAuthorized} from './legacy-dispatch/agent-mail-execute.ts';
 
 function fixture(t:TestContext,text='【交付】\n结果是 5'){
  const root=mkdtempSync(join(realpathSync(tmpdir()),'execute-'));

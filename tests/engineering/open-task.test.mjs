@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {webcrypto} from 'node:crypto';
 import {Ajv2020} from 'ajv/dist/2020.js';
-import {verifyOpen} from '../../src/server/open-task.ts';
+import {verifyOpen} from '../server/legacy-dispatch/open-task.ts';
 
 const json=name=>JSON.parse(readFileSync(new URL('../../receiver/protocol/'+name,import.meta.url),'utf8'));
 const {a,b,raw}=json('public-vector.json');
@@ -46,7 +46,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {mkdtempSync,realpathSync,rmSync} from 'node:fs';
 import {startLocalHost} from '../../src/server/local-host.ts';
-import {nativeMail} from '../../src/server/mail-native.ts';
+import {nativeMail} from '../server/legacy-dispatch/mail-native.ts';
 
 test('OP05 independent resident consumer verifies an order and returns only to the signed issuer',async t=>{
  const root=mkdtempSync(join(realpathSync(tmpdir()),'ot1-reference-'));

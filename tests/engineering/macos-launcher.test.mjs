@@ -61,7 +61,8 @@ return original(file,args,options,callback);};syncBuiltinESMExports();`);
   initialInstance=instance;
   const workspace=JSON.parse(first.stdout.trim()).workspace;
   const readMarket=async()=>fetch('http://127.0.0.1:'+port+'/api/market').then(r=>r.json());
-  assert.deepEqual((await readMarket()).route,market);
+  assert.deepEqual(await readMarket(),{contract:'aurora.market-connection/1',state:'absent',route:null});
+  assert.deepEqual(JSON.parse(readFileSync(join(data,'launcher/market.json'),'utf8')),market);
   const model=await (await fetch(`http://127.0.0.1:${port}/api/workspace/model`)).json();
   assert.equal(model.routes.find(r=>r.route==='official').available,true,'product Host discovers the dedicated reference');
   assert.equal(model.saved,null);
@@ -230,7 +231,7 @@ syncBuiltinESMExports();`);
   assert.equal(entry('启动').status,1); assert.ok(existsSync(join(data,'launcher/operation.lock')));
   rmSync(join(data,'launcher/operation.lock'),{recursive:true}); // this setup exited42 without children
   // Resume from a confirmed failed installation on the same compatible build.
-  // Only a successful live handoff gets one immediate eligibility check.
+  // A17. Neither a cold restart nor a live handoff may reconnect the retired channel.
   const checks=join(root,'checks.txt'),observe=join(root,'checks.mjs');
   writeFileSync(observe,`import {channel} from 'node:diagnostics_channel';import {appendFileSync} from 'node:fs';
     channel('aurora.mail.check').subscribe(e=>{
@@ -249,7 +250,7 @@ syncBuiltinESMExports();`);
   assert.equal(updatedHost.workspace,workspace);
   for(let i=0;i<100&&!existsSync(checks);i++)await new Promise(r=>setTimeout(r,40));
   assert.equal(entry('停止').status,0);
-  assert.deepEqual(readFileSync(checks,'utf8').trim().split('\n').map(line=>Number(line.split(' ')[0])),[updatedHost.pid]);
+  assert.equal(existsSync(checks),false,'unexpected Agent Mail wake');
   const timeoutFault=join(root,'setup-timeout.mjs');
   writeFileSync(timeoutFault,`const original=setTimeout;globalThis.setTimeout=(fn,ms,...args)=>original(fn,ms===600000?200:ms,...args);`);
   const setupChildFile=join(root,'setup-child.pid');

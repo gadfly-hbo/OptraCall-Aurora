@@ -175,7 +175,8 @@ export function createManagementClient(fetchRequest: typeof fetch = globalThis.f
       ?operationScope(payload.workspaceId,payload.operationId):undefined;
     scope?.start();
     let response: Response;
-    const activeSignal = signal ? AbortSignal.any([signal, AbortSignal.timeout(15_000)]) : AbortSignal.timeout(15_000);
+    const timeout=AbortSignal.timeout(path==='/api/dispatch/accounts'?315_000:path.startsWith('/api/dispatch/mail/')||path.startsWith('/api/dispatch/replies')?120_000:15_000);
+    const activeSignal = signal ? AbortSignal.any([signal,timeout]) : timeout;
     try {
       response = await fetchRequest(path, { method: payload === undefined ? 'GET' : 'POST',
         ...(payload === undefined ? {} : { headers: { 'Content-Type': 'application/json', 'X-Aurora-Request': '1' }, body: JSON.stringify(payload) }),
@@ -186,7 +187,7 @@ export function createManagementClient(fetchRequest: typeof fetch = globalThis.f
     try { value = await response.json(); }
     catch { throw new ManagementClientError(payload ? 'OUTCOME_UNKNOWN' : 'INVALID_RESPONSE', response.status); }
     if (!response.ok) {
-      const allowedCodes = ['MARKET_NETWORK','PROJECT_RETIRED','INVALID_INPUT', 'INVALID_HOST', 'INVALID_ORIGIN', 'INVALID_MEDIA_TYPE', 'BODY_TOO_LARGE', 'FORBIDDEN', 'NOT_FOUND', 'PARENT_CLOSED', 'INVALID_STATE', 'REVISION_CONFLICT', 'OPERATION_CONFLICT', 'STORAGE_UNKNOWN','OUTBOUND_BLOCKED','MATERIAL_UNAVAILABLE','REQUIREMENTS_CONFIRMATION','ACTIVE_EXECUTOR','INVALID_REFERENCE','HANDOFF_CONFLICT','CONTENT_NOT_READY','CONTENT_CHANGED','CONTENT_MISSING','ABORTED'];
+      const allowedCodes = ['MARKET_NETWORK','PROJECT_RETIRED','INVALID_INPUT', 'INVALID_HOST', 'INVALID_ORIGIN', 'INVALID_MEDIA_TYPE', 'BODY_TOO_LARGE', 'FORBIDDEN', 'NOT_FOUND', 'PARENT_CLOSED', 'INVALID_STATE', 'REVISION_CONFLICT', 'OPERATION_CONFLICT', 'STORAGE_UNKNOWN','OUTBOUND_BLOCKED','MATERIAL_UNAVAILABLE','REQUIREMENTS_CONFIRMATION','ACTIVE_EXECUTOR','INVALID_REFERENCE','HANDOFF_CONFLICT','MAIL_IN_FLIGHT','CONTENT_NOT_READY','CONTENT_CHANGED','CONTENT_MISSING','ABORTED'];
       const code = record(value) && record(value.error) && str(value.error.code) && allowedCodes.includes(value.error.code) ? value.error.code : 'HTTP_ERROR';
       const current = record(value) && root(value.current) ? value.current : undefined;
       if(response.status<500&&code!=='STORAGE_UNKNOWN')scope?.finish();

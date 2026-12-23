@@ -2,9 +2,11 @@ import type {TaskDetail} from '../shared/task-contracts.ts';
 export interface TaskWorkQuery {query:string;status:string;scope:string;caseId:string;projectId:string;person:string;sort:string;view:'list'|'kanban'}
 export const cleanTaskWork:TaskWorkQuery={query:'',status:'unfinished',scope:'all',caseId:'',projectId:'',person:'',sort:'recent',view:'list'};
 const normalize=(s:string)=>s.normalize('NFKC').trim().toLocaleLowerCase();
-export function taskWorkMetrics(rows:TaskDetail[]){return {all:rows.length,ready:rows.filter(t=>t.item.status==='ready').length,collaborating:rows.filter(t=>['queued','running'].includes(t.item.status)).length,review:rows.filter(t=>t.item.status==='review').length};}
+export const externalWork=(task:TaskDetail)=>task.externalHistory==='recorded'||task.item.status==='ready'||task.externalHistory==='unknown'&&['queued','running','review','changes','done'].includes(task.item.status);
+export function uniqueTasks(rows:TaskDetail[]){return [...new Map(rows.map(t=>[t.item.id,t])).values()];}
+export function taskWorkMetrics(input:TaskDetail[]){const rows=uniqueTasks(input);return {all:rows.length,ready:rows.filter(t=>t.item.status==='ready').length,collaborating:rows.filter(t=>['queued','running'].includes(t.item.status)).length,review:rows.filter(t=>t.item.status==='review').length};}
 /** One Task row per identity; reminder count is separate and never becomes a Task count. */
-export function queryTaskWork(rows:TaskDetail[],actorId:string,q:TaskWorkQuery,needs:Set<string>):TaskDetail[]{const needle=normalize(q.query),person=normalize(q.person);return [...new Map(rows.map(t=>[t.item.id,t])).values()].filter(t=>{
+export function queryTaskWork(rows:TaskDetail[],actorId:string,q:TaskWorkQuery,needs:Set<string>):TaskDetail[]{const needle=normalize(q.query),person=normalize(q.person);return uniqueTasks(rows).filter(t=>{
  const i=t.item;if(q.status==='unfinished'&&['done','terminated'].includes(i.status)||q.status==='collaborating'&&!['queued','running'].includes(i.status)||!['all','unfinished','collaborating'].includes(q.status)&&i.status!==q.status||q.caseId&&(q.caseId==='none'?i.caseId!==null:q.caseId==='case'?i.caseId===null:i.caseId!==q.caseId)||q.projectId&&(q.projectId==='direct'?i.projectId!==null:i.projectId!==q.projectId))return false;
  if(q.scope==='mine'&&!(i.owner?.kind==='local'&&i.owner.id===actorId)||q.scope==='needs'&&!needs.has(i.id))return false;
  const text=normalize([i.name,i.code,i.summary,i.owner?.name,t.executor,t.parent.state==='ready'?t.parent.item.name:'',t.project?.state==='ready'?t.project.item.name:''].join(' '));return (!needle||text.includes(needle))&&(!person||normalize([i.owner?.name,t.executor].join(' ')).includes(person));

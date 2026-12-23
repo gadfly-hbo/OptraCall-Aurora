@@ -1,3 +1,4 @@
+import {acceptableEvidence} from '../shared/delivery-verification.ts';
 import {randomUUID} from 'node:crypto';
 import type {DatabaseSync,SQLInputValue,SQLOutputValue} from 'node:sqlite';
 import type {TaskRoot,CaseRoot,LocalActor,CreateTaskInput} from '../shared/root-contracts.ts';
@@ -42,7 +43,7 @@ export function createAcceptanceCommands(db:DatabaseSync,p:Port):HostAcceptance 
    !!db.prepare('SELECT 1 FROM task_origins WHERE workspace_id=? AND task_id=?').get(w,t.id);
  }
  function completionReason(d:DeliveryDetail,t:TaskRoot):string{
-  if(!d.completeOriginal)return '关键原件缺失或不可读';if(d.supersededBy)return '此份已被新版替换';if(d.delivery.kind!=='final')return '阶段成果只记录本份结论';if(['done','terminated'].includes(t.status))return 'Task 已结束，不能重复完成或自动重开';
+  if(!acceptableEvidence(d))return '关键原件缺失或不可读';if(d.supersededBy)return '此份已被新版替换';if(d.delivery.kind!=='final')return '阶段成果只记录本份结论';if(['done','terminated'].includes(t.status))return 'Task 已结束，不能重复完成或自动重开';
   if(!db.prepare('SELECT 1 FROM task_origins WHERE workspace_id=? AND task_id=?').get(w,t.id))return '原任务历史资格未知';
   const c=p.collaboration.view(w,t.id),b=d.delivery.basis;
   if(b.kind==='handoff')return c.adoptedHandoffId===b.handoffId?'':'历史交接不能完成当前 Task';
@@ -63,7 +64,7 @@ export function createAcceptanceCommands(db:DatabaseSync,p:Port):HostAcceptance 
  }
  return {
   view(space,taskId,deliveryId,version){return view(space,{taskId,deliveryId,version});},
-  async context(space,taskId,deliveryId,version,options={}){const detail=await p.deliveries.detail(space,taskId,deliveryId,version,options);let basisState:'ready'|'forbidden'|'unavailable'='ready';try{await verifyBasis(detail,options.signal);}catch(e){if(options.signal?.aborted||e&&typeof e==='object'&&'code'in e&&e.code==='STORAGE_UNKNOWN')throw e;basisState=e&&typeof e==='object'&&'code'in e&&e.code==='FORBIDDEN'?'forbidden':'unavailable';}const result=view(space,{taskId,deliveryId,version});if(result.item.revision!==detail.item.revision)p.fail('REVISION_CONFLICT',result.item);const canAccept=detail.completeOriginal&&basisState==='ready'&&mailEligible(detail,result.item),reason=canAccept?completionReason(detail,result.item):'关键原件或准确依据暂不可核，不能通过或完成';return {...result,detail,canAccept,basisState,canComplete:reason==='',completionReason:reason,canReopen:canReopen(result.item,{taskId,deliveryId,version})};},
+  async context(space,taskId,deliveryId,version,options={}){const detail=await p.deliveries.detail(space,taskId,deliveryId,version,options);let basisState:'ready'|'forbidden'|'unavailable'='ready';try{await verifyBasis(detail,options.signal);}catch(e){if(options.signal?.aborted||e&&typeof e==='object'&&'code'in e&&e.code==='STORAGE_UNKNOWN')throw e;basisState=e&&typeof e==='object'&&'code'in e&&e.code==='FORBIDDEN'?'forbidden':'unavailable';}const result=view(space,{taskId,deliveryId,version});if(result.item.revision!==detail.item.revision)p.fail('REVISION_CONFLICT',result.item);const canAccept=acceptableEvidence(detail)&&basisState==='ready'&&mailEligible(detail,result.item),reason=canAccept?completionReason(detail,result.item):'关键原件或准确依据暂不可核，不能通过或完成';return {...result,detail,canAccept,basisState,canComplete:reason==='',completionReason:reason,canReopen:canReopen(result.item,{taskId,deliveryId,version})};},
   async write(value,options={}){
    keys(value,['workspaceId','operationId','taskId','deliveryId','version','expectedRevision','expectedCollaborationRevision','decision','note','completeTask','previousReviewId','correctionReason','stateEffect','supplementAndSend','opinions']);
    p.scope(value.workspaceId);p.uuid(value.operationId);p.uuid(value.taskId);p.uuid(value.deliveryId);integer(value.version);integer(value.expectedRevision);integer(value.expectedCollaborationRevision,0);
@@ -73,7 +74,7 @@ export function createAcceptanceCommands(db:DatabaseSync,p:Port):HostAcceptance 
    if(new Set(value.opinions.map(o=>p.canonical(o))).size!==value.opinions.length)p.fail('INVALID_INPUT');
    const i=structuredClone(value),old=replay<AcceptanceReceipt>(i,'delivery-acceptance');if(old)return old;baseline(i);const detail=await p.deliveries.detail(w,i.taskId,i.deliveryId,i.version,options),initial=view(w,i),initialCurrent=initial.current?.id??null;
    if(initialCurrent!==i.previousReviewId)p.fail('REVISION_CONFLICT',initial.item);
-   const checked=i.decision==='accepted'?await verifyBasis(detail,options.signal):[];if(i.decision==='accepted'&&!detail.completeOriginal)p.fail('INVALID_STATE');
+   const checked=i.decision==='accepted'?await verifyBasis(detail,options.signal):[];if(i.decision==='accepted'&&!acceptableEvidence(detail))p.fail('INVALID_STATE');
    const opinionDetails:DeliveryDetail[]=[];for(const o of i.opinions){validateOpinion(i,o);if(o.deliveryId!==null){const read=await p.deliveries.detail(w,o.taskId,o.deliveryId,o.version!,options);if(!read.completeOriginal)p.fail('INVALID_STATE');opinionDetails.push(read);}}
    checkContentSignal(options.signal);
    return p.operation(i.operationId,{action:'delivery-acceptance',input:i},()=>{

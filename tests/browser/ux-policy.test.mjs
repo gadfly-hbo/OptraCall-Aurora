@@ -1,4 +1,4 @@
-import {chooseDispatch} from './dispatch-controls.mjs';
+import {chooseDispatch,preparePacket,registerPrepared} from './dispatch-controls.mjs';
 import {test} from 'node:test';
 import {emptyKnowledgeSnapshot} from '../../src/shared/knowledge-contracts.ts';
 import assert from 'node:assert/strict';
@@ -153,38 +153,45 @@ test('B03 stale selection blocks even metadata and snapshot export, deselection 
  await page.goto(origin+'/tasks/'+task.id);
  await button('外发与进展').click();
  await button('外发任务').click();await chooseDispatch(page,'manual');
- await page.locator('[name=handoffRecipient]').fill('合成接收人');
- await page.locator('[name=requirementsConfirmed]').waitFor();
+ await button('＋ 添加材料').click();
+ const check=page.getByRole('checkbox',{name:/首次体验口径/});
+ await check.check();await button('确定').click();
  await post('/api/knowledge/'+reference.id+'/manage',{workspaceId,action:'restrict',text:'仅限本地',expectedRevision:2,expectedVersion:2,baseVersion:1});
  const raw=origin+'/api/knowledge/'+reference.id+'/versions/1';
  assert.equal((await page.request.get(raw)).status(),200);
  const denial=await page.request.get(raw+'?purpose=outbound');
  assert.equal(denial.status(),409);
  assert.equal((await denial.json()).error.code,'OUTBOUND_BLOCKED');
- const check=page.locator('[name=handoffMaterial]');
- await check.check();
- await page.getByText(/所选知识或原件已禁止外发/).waitFor();
- assert(await button('预览材料').isDisabled());
- await snap('B03-blocked',page.locator('.collaboration-dialog'));
- await check.uncheck();
- await page.locator('[name=requirementsConfirmed]').check();
- assert(await button('预览材料').isEnabled());
+ await button('查看').click();
+ await page.getByText(/有内容不允许外发/).waitFor();
+ const downloads=[];page.on('download',d=>downloads.push(d));
+ await Promise.all([page.waitForResponse(r=>r.url().endsWith('/collaboration/packets')&&r.request().method()==='POST'&&r.status()===409),button('仅下载说明书').click()]);
+ assert.deepEqual(downloads,[]);
+ await snap('B03-blocked',page.locator('.dispatch-sheet'));
+ await button('移除').click();await button('查看').click();
+ assert.doesNotMatch(await page.locator('dialog dialog pre').innerText(),/首次体验口径/);
 });
 
-test('T02 existing preparation prevents first association even on a still independent task',async t=>{
+test('T02 an independent task stays eligible after download and locks first association on actual transfer',async t=>{
  const {page,origin,post,button}=await trial(t);
  const {workspaceId}=await releaseScenario(origin);
  const task=(await post('/api/tasks',{workspaceId,name:'外发准备已留痕',initialBrief:{body:'核对数据',references:[],providedBy:''}})).item;
  await page.goto(origin+'/tasks/'+task.id);
  await button('外发与进展').click();
  await button('外发任务').click();await chooseDispatch(page,'manual');
- await page.locator('[name=handoffRecipient]').fill('合成接收人');
- await page.locator('[name=requirementsConfirmed]').check();
- await button('预览材料').click();await button('准备手工交接材料').click();
- await page.locator('.collaboration-dialog').waitFor({state:'hidden'});
+ await preparePacket(page);
+ await page.reload();
+ const read=async()=> (await page.request.get(origin+'/api/tasks/'+task.id)).json();
+ assert.equal((await read()).canAssociate,true);
+ await button('编辑基本信息').click();
+ assert(await button('前往关联 Case').isEnabled());
+ await page.keyboard.press('Escape');
+ await button('外发与进展').click();
+ await button('外发任务').click();await chooseDispatch(page,'manual');
+ await registerPrepared(page,'合成接收人');
  await page.reload();
  await button('编辑基本信息').click();
- await page.getByText(/未准备交接且无协作记录/).waitFor();
+ await page.getByText(/当前状态不允许关联|尚未转交且无协作记录/).waitFor();
  assert(await button('前往关联 Case').isDisabled());
  const view=await (await page.request.get(origin+'/api/tasks/'+task.id)).json();
  assert.equal(view.item.caseId,null);
@@ -205,7 +212,7 @@ test('B03 W01 narrow and desktop handoff choices separate same-title assets with
  await page.goto(origin+'/tasks/'+task.id);
  await button('外发与进展').click();
  await button('外发任务').click();await chooseDispatch(page,'manual');
- const rows=page.locator('.handoff-choice').filter({has:page.locator('[name=handoffMaterial]')});
+ await button('＋ 添加材料').click();const rows=page.locator('dialog dialog label.packet-file');
  await rows.nth(1).waitFor();
  for(const width of [390,1024,1440]){
   await page.setViewportSize({width,height:width===390?844:900});
@@ -214,7 +221,7 @@ test('B03 W01 narrow and desktop handoff choices separate same-title assets with
    const r=item.getBoundingClientRect();
    return {top:r.top,bottom:r.bottom,overflow:item.scrollWidth-item.clientWidth};
   }));
-  await snap('B03-choices-'+width,page.locator('.collaboration-dialog'));
+  await snap('B03-choices-'+width,page.locator('dialog dialog'));
   assert(a.bottom<=b.top&&a.overflow<=1&&b.overflow<=1,'Each checkbox owns its row at '+width);
  }
  assert.match(await rows.first().innerText(),/指标口径/);

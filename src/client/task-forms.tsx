@@ -183,7 +183,7 @@ export function TaskForm({request,directory,onClose,onSaved,refreshDirectory,onC
  const newWork=(mode==='create'||mode==='associate'||mode==='restore')&&(!!values.caseId&&(!currentCase||currentCase.status==='closed')||mode==='associate'&&!values.caseId);
  const field=(key:keyof Fields,label:string,kind='text')=><label className="field"><span>{label}</span>{kind==='textarea'?<textarea name={key} value={values[key]} rows={key==='reason'?4:3} onChange={e=>change(key,e.target.value)} required={key==='reason'&&(mode==='terminate'||mode==='restore'||correction)}/>:<input name={key} type={kind} value={values[key]} onChange={e=>change(key,e.target.value)} maxLength={key==='name'?200:undefined} required={key==='name'}/>}</label>;
  const associationHint=root?.caseId?'主 Case 已固定，不能改挂。':!request.task?.canAssociate?
-  (root&&!['draft','ready'].includes(root.status)?'当前状态不允许关联。仅待完善或待外发的独立任务可首次关联。':'仅可首次关联来源可核、未准备交接且无协作记录的独立任务。'):
+  (root&&!['draft','ready'].includes(root.status)?'当前状态不允许关联。仅待完善或待外发的独立任务可首次关联。':'仅可首次关联来源可核、尚未转交且无协作记录的独立任务。'):
   conflict||revision!==root?.revision?'任务已有变化，请核对后重新打开。':
   storageFailed||ordinaryUnreadable?'草稿未核对，请先恢复本机存储。':
   ownerEdited||referenceEdited||JSON.stringify(values)!==JSON.stringify(basis)?'请先保存任务信息，再关联 Case。':'';

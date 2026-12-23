@@ -7,9 +7,9 @@ import {randomUUID,createHash} from 'node:crypto';
 import {mkdtempSync,realpathSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {startLocalHost} from '../../src/server/local-host.ts';
+import {legacyMailFixture} from './legacy-mail-fixture.ts';
 import type {MailDraft,MailPreview,MailView,MailContact} from '../../src/shared/agent-mail.ts';
-import type {MailMessage,MailTransport} from '../../src/server/agent-mail-transport.ts';
+import type {MailMessage,MailTransport} from './legacy-dispatch/agent-mail-transport.ts';
 
 async function fixture(t:TestContext,prefix=''){
  const dataDir=mkdtempSync(join(tmpdir(),'aurora-mail-')),from='dispatch@example.org',to='reader@example.net';
@@ -17,7 +17,7 @@ async function fixture(t:TestContext,prefix=''){
  const transport:MailTransport={async me(){return from;},async send(x){out.push(x);},async list(dir){return dir==='inbox'?inbox:[];},
   async read(id){return inbox.find(m=>m.id===id)!;},async download(){return Buffer.from('成果一');}};
  const opts={dataDir,port:0,mailTransport:transport};
- let app=await startLocalHost(opts);
+ let app=await legacyMailFixture(opts);
  t.after(async()=>{await app.close();rmSync(dataDir,{recursive:true,force:true});});
  const w=app.workspace.id,id=app.management.createTask({workspaceId:w,operationId:randomUUID(),name:'未授权标题',initialBrief:{body:prefix+'交付两组数量，验收检查总计。\n'+'要求'.repeat(55),references:[],providedBy:''}}).id;
  async function call<T=MailView>(x?:object,status=200,task=true):Promise<T>{
@@ -39,7 +39,7 @@ async function fixture(t:TestContext,prefix=''){
   const actor=app.management.collaboration.view(w,id).actor;
   try{verifyMailRecords(db,w,actor);await verifyMailFiles(realpathSync(dataDir),db,w,actor);}finally{db.close();}
  }
- return {dataDir,verify,get app(){return app;},call,w,id,out,to,from,transport,inbox,receive,value,init,async reopen(){await app.close();app=await startLocalHost(opts);}};
+ return {dataDir,verify,get app(){return app;},call,w,id,out,to,from,transport,inbox,receive,value,init,async reopen(){await app.close();app=await legacyMailFixture(opts);}};
 }
 
 test('C01–04/M01 invitation has no task data, attachments or automatic handoff',async t=>{
@@ -114,7 +114,7 @@ test('EM04/06 uncertain receipt never authorizes retry and unverified mail never
 
 test('EM04 definite refusal can be cancelled without forcing the obsolete version to send',async t=>{
  const f=await fixture(t),draft=await f.init();
- const {MailTransportError}=await import('../../src/server/agent-mail-transport.ts');
+ const {MailTransportError}=await import('./legacy-dispatch/agent-mail-transport.ts');
  f.transport.send=async()=>{throw new MailTransportError('auth',true);};
  const {token}=await f.call<MailPreview>({action:'preview',draft});
  const v=await f.call({action:'send',draft,token});
@@ -190,7 +190,7 @@ test('EM11 a corrected decision invalidates a previously unsent supplement',asyn
    previousReviewId,correctionReason:previousReviewId?'原补充要求撤销':null,stateEffect:'keep',supplementAndSend:false,opinions:[]});
  };
  await review('supplement',null);
- const {MailTransportError}=await import('../../src/server/agent-mail-transport.ts');
+ const {MailTransportError}=await import('./legacy-dispatch/agent-mail-transport.ts');
  const send=f.transport.send;
  f.transport.send=async()=>{throw new MailTransportError('offline',true);};
  const item=(await f.call({action:'reply',thread,entry:e.key,message:'补齐分组'})).threads[0]!.entries.at(-1)!;
@@ -204,7 +204,7 @@ test('EM11 a corrected decision invalidates a previously unsent supplement',asyn
 
 test('EM12 same address with another identity cannot reuse old mail or sync permission',async t=>{
  const f=await fixture(t),draft=await f.init();
- const {MailTransportError}=await import('../../src/server/agent-mail-transport.ts');
+ const {MailTransportError}=await import('./legacy-dispatch/agent-mail-transport.ts');
  const {token}=await f.call<MailPreview>({action:'preview',draft});
  const send=f.transport.send;
  f.transport.send=async()=>{throw new MailTransportError('offline',true);};
@@ -296,7 +296,7 @@ test('B05 an uncertain mail submission cannot be reassigned, recorded as sent or
 });
 
 test('Q2 a direct thread larger than one minute resumes without moving lastSync or duplicating replies',async t=>{
- const {MailTransportError}=await import('../../src/server/agent-mail-transport.ts');
+ const {MailTransportError}=await import('./legacy-dispatch/agent-mail-transport.ts');
  const f=await fixture(t),draft=await f.init();
  const {token}=await f.call<MailPreview>({action:'preview',draft});
  const thread=(await f.call({action:'send',draft,token})).threads[0]!.key;
@@ -316,7 +316,7 @@ test('Q2 a direct thread larger than one minute resumes without moving lastSync 
 });
 
 test('Q2 a deferred direct attachment resumes against the original fingerprint',async t=>{
- const {MailTransportError}=await import('../../src/server/agent-mail-transport.ts');
+ const {MailTransportError}=await import('./legacy-dispatch/agent-mail-transport.ts');
  const f=await fixture(t),draft=await f.init();
  const {token}=await f.call<MailPreview>({action:'preview',draft});
  const thread=(await f.call({action:'send',draft,token})).threads[0]!.key;
@@ -335,7 +335,7 @@ test('Q2 a deferred direct attachment resumes against the original fingerprint',
 });
 
 test('Q2 lost direct receipt resumes six original checks, invalidates changed manifests and never resends',async t=>{
- const {MailTransportError}=await import('../../src/server/agent-mail-transport.ts');
+ const {MailTransportError}=await import('./legacy-dispatch/agent-mail-transport.ts');
  const f=await fixture(t),draft=await f.init();
  for(let i=0;i<5;i++){
   const bytes=Buffer.from('test-'+i);
@@ -433,15 +433,15 @@ test('MF05–07 auto replies, wrong identities and unsafe HTML cannot advance; n
 });
 
 test('MF04 24h idle, reopen, shared inbox with disabled thread and toggling the one allowed thread',async t=>{
- const {openWorkspaceStore}=await import('../../src/server/storage.ts');
- const {agentMailHost}=await import('../../src/server/agent-mail-http.ts');
+ const {legacyMarketStore}=await import('./legacy-market-store.ts');
+ const {agentMailHost}=await import('./legacy-dispatch/agent-mail-http.ts');
  const f=await fixture(t),draft=await f.init();
  const {token}=await f.call<MailPreview>({action:'preview',draft});
  const first=(await f.call({action:'send',draft,token})).threads[0]!;
  const actor=f.app.management.collaboration.view(f.w,f.id).actor;
  f.receive('请问统计时间？');
  await f.app.close();
- const store=openWorkspaceStore(f.dataDir),r=store.forActor(actor),records=store.mailForActor(actor);
+ const store=legacyMarketStore(f.dataDir),r=store.forActor(actor),records=store.mailForActor(actor);
  const reads:string[]=[];
  let queries=0,watches=0;
  const transport:MailTransport={...f.transport,async watch(signal){

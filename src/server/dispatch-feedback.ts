@@ -1,0 +1,90 @@
+import {validExternal} from '../shared/delivery-verification.ts';
+import {substantiveBody} from './delivery-body.ts';
+import {randomUUID} from 'node:crypto';
+import type {ReplyFeedback} from '../shared/dispatch.ts';
+import type {ManualFactKind} from '../shared/collaboration-contracts.ts';
+import type {DeliveryMaterialInput} from '../shared/delivery-contracts.ts';
+import type {RootCommands} from './root-commands.ts';
+import {uuid} from '../shared/cloud-knowledge.ts';
+
+function ensure(ok:unknown):asserts ok{if(!ok)throw Error('CHECK_FEEDBACK');}
+const actions=['accepted','declined','started','progress','question','awaiting_reply','blocked','paused','stage','final'];
+export async function feedback(root:RootCommands,task:string,value:ReplyFeedback){
+ const input=structuredClone(value);
+ const {workspaceId:w,key,roundId,action,digest}=input;
+ ensure(uuid(task)&&uuid(w)&&uuid(roundId)&&typeof key==='string'&&/^[a-f0-9]{64}$/u.test(key)&&
+  typeof digest==='string'&&/^[a-f0-9]{64}$/u.test(digest)&&input.verified===true&&typeof input.body==='boolean'&&actions.includes(action));
+ const records=root.dispatchDirectory;
+ const delivery=action==='final'||action==='stage';
+ const response=input.response;
+ if(response!==undefined)ensure(delivery&&response&&Object.keys(response).sort().join()==='deliveryId,gapId,version'&&
+  uuid(response.deliveryId)&&uuid(response.gapId)&&Number.isSafeInteger(response.version)&&response.version>0);
+ const msg=await records.archive.stored(w,task,key);
+ const sent=records.sends(w,task,roundId)[0];
+ ensure(sent?.registered&&sent.outcome?.state==='accepted'&&msg.digest===digest&&msg.to===sent.intent.from.toLowerCase()&&msg.from.length<=200);
+ const review=records.latestReview(w,key);
+ function valid(){
+  const latest=records.latestReview(w,key);
+  ensure(latest?.revision===review?.revision&&(!latest||latest.roundId===roundId&&latest.action==='link'&&latest.task===task));
+ }
+ valid();
+ const materials:DeliveryMaterialInput[]=[];
+ if(input.external!==undefined){
+  ensure(delivery&&validExternal(input.external));
+  materials.push({kind:'link',name:'外部成果',url:input.external.url,required:false});
+ }
+ if(delivery){
+  for(const f of msg.files){
+   ensure(f.contentId);
+   materials.push({kind:'file',contentId:f.contentId,required:true});
+  }
+  if(input.body){
+   ensure(substantiveBody(msg.text));
+  }else ensure(materials.length>0);
+ }else ensure(!input.body);
+ const plan=records.archive.plan(task,input,()=>{
+  const view=root.collaboration.view(w,task),h=view.handoffs.find(row=>row.id===roundId);
+  // The current pointer still names the previous requirements until adoption.
+  const previous=view.handoffs.find(row=>row.id===view.currentHandoffId);
+  const proposed=h?.kind==='update'&&previous&&h.predecessorId===previous.id&&previous.recipient===h.recipient&&
+   (delivery||action==='accepted'||action==='declined');
+  ensure(h&&(view.currentHandoffId===roundId||proposed)&&h.state.send==='sent'&&!['done','terminated'].includes(view.item.status)&&
+   !['declined','expired','stopped','withdrawn','superseded'].includes(h.state.external));
+  if(response){
+   const {deliveryId,version,gapId}=response;
+   const prev=root.deliveries.list(w,task).deliveries.find(d=>d.id===deliveryId&&d.version===version);
+   ensure(prev&&!prev.supersededBy&&prev.handoffId===roundId&&prev.review?.decision==='supplement'&&view.adoptedHandoffId===roundId);
+   const original=root.acceptance.view(w,task,deliveryId,version);
+   ensure(original.gaps.some(g=>g.id===gapId&&g.reviewId===original.current?.id)&&!original.responses.some(r=>r.gapId===gapId));
+  }
+  if(action==='started')ensure(h.state.accepted&&!h.state.started);
+  if(action==='declined')ensure(!h.state.accepted);
+  if(action==='accepted')ensure(!h.state.accepted);
+  const accepting=delivery||action==='accepted';
+  return {revision:view.item.revision,collaboration:view.revision,
+   accept:accepting&&!h.state.accepted&&h.kind!=='update'?randomUUID():null,
+   adopt:accepting&&view.adoptedHandoffId!==h.id?randomUUID():null};
+ });
+ if(input.body)materials.unshift({kind:'body',contentId:await records.archive.body(plan.body,msg.text),required:true});
+ const evidence='回信 '+msg.from+' · '+msg.at+' · '+msg.subject.slice(0,200)+' · SHA-256 '+digest;
+ let expectedRevision=plan.revision,expectedCollaborationRevision=plan.collaboration;
+ async function record(kind:ManualFactKind,operationId:string){
+  valid();
+  const receipt=await root.mailCollaboration.dispatch.feedbackFact({workspaceId:w,id:task,operationId,expectedRevision,expectedCollaborationRevision,
+   kind,handoffId:roundId,evidence:kind+' · '+evidence,occurredAt:null,materialsProvided:false,rightsDisposition:'',priorStateBasis:''});
+  expectedRevision=receipt.item.revision;expectedCollaborationRevision=receipt.revision;
+ }
+ if(plan.accept)await record('accepted',plan.accept);
+ if(plan.adopt)await record('adopted',plan.adopt);
+ if(action==='stage'||action==='final'){
+  valid();
+  const result=await root.deliveries.receive({workspaceId:w,taskId:task,operationId:plan.delivery,expectedRevision,expectedCollaborationRevision,
+   basis:{kind:'handoff',handoffId:roundId},kind:action,title:(action==='stage'?'阶段成果':'邮件交付')+' · '+msg.subject.slice(0,160),
+   ...(input.external?{external:input.external}:{}),source:{author:msg.from,occurredAt:null},summary:msg.text.slice(0,1000),done:'',notDone:'',limits:'',evidence,materials,
+   ...(response?{respondsTo:response.gapId,replaces:{deliveryId:response.deliveryId,version:response.version}}:{replaces:null})},
+   {beforeCommit:valid});
+  return {action,delivery:result.delivery.id};
+ }
+ if(action!=='accepted')await record(action,plan.fact);
+ return {action,delivery:null};
+}

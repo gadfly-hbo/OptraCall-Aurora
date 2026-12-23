@@ -1,0 +1,252 @@
+import {substantiveBody} from './markdown.tsx';
+import {MailAccounts} from './dispatch-accounts.tsx';
+import {createDeliveryClient} from './delivery-api.ts';
+import {createAcceptanceClient} from './acceptance-api.ts';
+import {emptyProof,externalProof,ExternalFields} from './delivery-external.tsx';
+import {useEffect,useRef,useState} from 'react';
+import type {ReplyCheck,ReplyDecision,ReplyFeedback,ReplyHint,ReplyOriginal,SavedReply} from '../shared/dispatch.ts';
+import {createManagementClient,managementValidation as v} from './management-api.ts';
+import {Dialog,Icon} from './ui.tsx';
+
+const api=createManagementClient();
+const labels={
+ checked:'已查',partial:'仅查到部分范围，请稍后重查或到邮箱核对',failed:'未查成，请稍后重试',
+ authorization:'请在设置中核对原邮箱的读取授权',limited:'邮箱检查受限，请稍后再试',
+};
+const meanings={final:'交付',stage:'阶段成果',accepted:'承接',started:'开工',progress:'进展',question:'问题',awaiting_reply:'待答复',blocked:'阻塞',paused:'暂停',declined:'婉拒'};
+type GapChoice={response:NonNullable<ReplyFeedback['response']>;label:string};
+async function openGaps(w:string,taskId:string,round:string,signal:AbortSignal){
+ const {deliveries}=await createDeliveryClient().list(w,taskId,signal),reviews=createAcceptanceClient();
+ const candidates=deliveries.filter(d=>d.handoffId===round&&!d.supersededBy&&d.review?.decision==='supplement');
+ const choices:GapChoice[]=[];
+ for(const {id:deliveryId,version,title,review} of candidates){
+  const view=await reviews.view(w,{taskId,deliveryId,version},signal);
+  for(const g of view.gaps){
+   if(g.reviewId===review?.id&&g.reviewId===view.current?.id&&!view.responses.some(r=>r.gapId===g.id))
+    choices.push({response:{gapId:g.id,deliveryId,version},label:title+' v'+version+' · '+g.note});
+  }
+ }
+ return choices;
+}
+type Changed={changed?:(()=>void)|undefined};
+function Feedback({workspaceId,task,hint,message,changed}:{workspaceId:string;task:string;hint:ReplyHint|SavedReply;message:ReplyOriginal}&Changed){
+ const [action,choose]=useState<ReplyFeedback['action']|''>(''),[verified,verify]=useState(false),[body,include]=useState(false);
+ const [busy,wait]=useState(false),[error,warn]=useState(false),[done,finish]=useState(message.registered);
+ const delivery=action==='stage'||action==='final';
+ const [gaps,options]=useState<GapChoice[]|null>(),[selected,select]=useState('');
+ useEffect(()=>{
+  if(!delivery||done)return;
+  const controller=new AbortController(),{signal}=controller;
+  options(undefined);
+  openGaps(workspaceId,task,hint.operation,signal).then(list=>{if(!signal.aborted)options(list);},()=>{if(!signal.aborted)options(null);});
+  return ()=>controller.abort();
+ },[delivery,done,workspaceId,task,hint.operation]);
+ const response=delivery?gaps?.find(g=>g.response.gapId===selected)?.response:undefined;
+ const [draft,edit]=useState(emptyProof),[confirmed,confirm]=useState(false);
+ const external=delivery?externalProof(draft,confirmed):null;
+ const noticeOnly=delivery&&body&&!substantiveBody(message.text);
+ const ready=!delivery||!noticeOnly&&!!gaps&&(!selected||!!response)&&(!(confirmed||Object.values(draft).some(Boolean))||!!external)&&
+  (message.files.length>0||body||!!external)&&message.files.every(f=>f.contentId);
+ async function register(){
+  if(!action||!ready||!verified)return;
+  wait(true);warn(false);
+  try{
+   const input:ReplyFeedback={workspaceId,roundId:hint.operation,key:hint.key,digest:message.digest,action,body:delivery&&body,verified,...(response?{response}:{}),...(external?{external}:{})};
+   await api.request('/api/dispatch/replies/'+task+'/feedback',(x):x is {action:string}=>v.record(x)&&x.action===action&&
+    (delivery?v.id(x.delivery)&&(!response||response.deliveryId===x.delivery):x.delivery===null),input);
+   finish(action);changed?.();
+  }catch{warn(true);}finally{wait(false);}
+ }
+ if(done)return <p role="status">已登记{response||message.supplement?'补交':meanings[done]}{done==='final'?' · 验收另行确认':''}</p>;
+ return <div className="reply-feedback">
+  <label>按回信内容登记
+   <select disabled={busy} value={action} onChange={e=>{choose(e.target.value as ReplyFeedback['action']|'');verify(false);warn(false);include(false);confirm(false);select('');}}>
+    <option value="">请选择</option>
+    {Object.entries(meanings).map(([id,label])=><option key={id} value={id}>{label}</option>)}
+   </select>
+  </label>
+  {delivery&&gaps===null&&<p role="alert">无法核对原交付，请重新打开原信。</p>}
+  {delivery&&gaps?.map(({response:r,label})=><label key={r.gapId}>
+   <input type="checkbox" disabled={busy} checked={selected===r.gapId} onChange={e=>{select(e.target.checked?r.gapId:'');verify(false);}}/> 补交给 {label}
+  </label>)}
+  {delivery&&<ExternalFields disabled={busy} draft={draft} edit={edit} confirmed={confirmed} confirm={b=>{confirm(b);verify(false);}}/>}
+  {delivery&&message.text&&<label><input type="checkbox" disabled={busy} checked={body} onChange={e=>{include(e.target.checked);verify(false);}}/> 正文包含实质成果，作为交付原文</label>}
+  {delivery&&gaps&&!ready&&<p>{message.files.length?'请先收齐本次附件。':'仅有通知或链接时，请先核对实际成果。'}</p>}
+  {noticeOnly&&<p role="alert">通知和链接不能作为完整正文，请取消勾选并核对原件或外部成果。</p>}
+  {action&&<label><input type="checkbox" disabled={busy||!ready} checked={verified} onChange={e=>verify(e.target.checked)}/>
+   {delivery?' 已核实承接人、采用的 v'+message.briefVersion+' 和本次'+meanings[action]:action==='accepted'?' 已核实承接人和采用的 v'+message.briefVersion:' 已核实本轮委托及'+meanings[action]+'依据'}
+  </label>}
+  {error&&<p role="alert">登记未确认，请核对本轮要求、来信和材料，已登记的事实会保留。</p>}
+  {action&&<button className="btn primary small" disabled={busy||!verified||!ready} onClick={register}>登记{response?'补交':meanings[action]}</button>}
+ </div>;
+}
+function isOriginal(value:unknown):value is ReplyOriginal{
+ return v.record(value)&&(value.briefVersion===undefined||v.integer(value.briefVersion))&&(value.registered===undefined||v.str(value.registered)&&Object.hasOwn(meanings,value.registered))&&v.str(value.digest)&&v.str(value.from)&&v.str(value.to)&&v.instant(value.at)&&v.str(value.subject)&&v.str(value.text)&&
+  Array.isArray(value.files)&&value.files.every(f=>v.record(f)&&v.str(f.name)&&v.integer(f.size)&&v.integer(f.part)&&v.str(f.sha256)&&(f.contentId===undefined||v.id(f.contentId)));
+}
+function Original({workspaceId,task,hint,local=false,refresh,changed}:{workspaceId:string;task:string;hint:ReplyHint|SavedReply;local?:boolean;refresh?():void}&Changed){
+ const [message,show]=useState<ReplyOriginal>(),[busy,wait]=useState(false),[failed,warn]=useState(false),[saved,keep]=useState(local);
+ async function read(part?:number){
+  wait(true);warn(false);
+  const url='/api/dispatch/replies/'+task+'/';
+  const base={workspaceId,key:hint.key};
+  try{
+   if(!message){
+    show(await api.request(url+(local?'stored':'original'),isOriginal,local?base:{...base,operationId:hint.operation}));
+   }else{
+    const payload={...base,digest:message.digest};
+    show(await api.request(url+(part?'part':'save'),isOriginal,part?{...payload,part}:{...payload,roundId:hint.operation}));
+    keep(true);refresh?.();
+   }
+  }catch{warn(true);}finally{wait(false);}
+ }
+ if(!message)return <div>
+  <button className="text-link" disabled={busy} onClick={()=>read()}>{busy?'读取中…':local?'查看已收原信':'查看原信和附件清单'}</button>
+  {!local&&<p>仅读取这一封完整邮件，不保存或打开附件。</p>}
+  {failed&&<p role="alert">{local?'已保存原信暂不可读。':'无法核对原信，请重新检查或在原邮箱查看。'}</p>}
+ </div>;
+ const quote=message.text.search(/(?:^|\n)>(?:[^\n]*\n>)*[^\n]*\s*$/u);
+ return <div>
+  <p><bdi>{message.from}</bdi> → <bdi>{message.to}</bdi></p>
+  <div className="reply-text">{message.text?(quote<0?message.text:message.text.slice(0,quote)):'无可显示的纯文本，请在原邮箱核对。'}</div>
+  {quote>=0&&<details><summary>查看引用</summary><div className="reply-text">{message.text.slice(quote)}</div></details>}
+  {!!message.files.length&&<p>附件清单 · {message.files.length} 件</p>}
+  {message.files.map(f=><div key={f.part} className="reply-part">
+   <details><summary><bdi>{f.name}</bdi> · {f.size} 字节</summary>分件 {f.part} · SHA-256 {f.sha256}</details>
+   {saved&&(f.contentId?<a className="text-link" href={'/api/contents/'+f.contentId+'/bytes'} download>下载原件</a>:
+    <button className="text-link" disabled={busy} onClick={()=>read(f.part)}>收取此件</button>)}
+  </div>)}
+  {!saved&&<button className="btn secondary small" disabled={busy} onClick={()=>read()}>保存原信{message.files.length?'（含附件）':''}</button>}
+  {saved&&<><p>原信已保存 · 可离线查看</p>{message.briefVersion&&<Feedback workspaceId={workspaceId} task={task} hint={hint} message={message} changed={changed}/>}</>}
+  {failed&&<p role="alert">{saved?'此件未收取，请核对文件和格式。已收原件保留。':'无法确认原信一致或保存结果，请先核对已收原信。'}</p>}
+ </div>;
+}
+function Saved({workspaceId,task,version,changed}:{workspaceId:string;task:string;version:number}&Changed){
+ const [items,list]=useState<SavedReply[]>([]),[error,warn]=useState(false),[open,toggle]=useState(false);
+ useEffect(()=>{
+  const c=new AbortController();
+  api.request('/api/dispatch/replies/'+task+'/saved',(x):x is {items:SavedReply[]}=>v.record(x)&&Array.isArray(x.items)&&x.items.every(a=>
+   v.record(a)&&v.str(a.key)&&v.id(a.operation)&&v.str(a.subject)&&v.str(a.from)&&v.instant(a.at)&&v.str(a.digest)),undefined,c.signal)
+   .then(r=>{if(!c.signal.aborted){list(r.items);warn(false);}},()=>{if(!c.signal.aborted)warn(true);});
+  return ()=>c.abort();
+ },[task,version]);
+ if(error)return <span>已收原信列表暂不可读</span>;
+ if(!items.length)return null;
+ return <><button className="text-link" onClick={()=>toggle(true)}>已收原信（{items.length}）</button>
+  {open&&<Dialog title="已收原信" className="dispatch-sheet" onClose={()=>toggle(false)}>
+   <div className="dialog-body reply-check">
+    {items.map(h=><article key={h.key} className="reply-group">
+     <strong><bdi>{h.subject}</bdi></strong><p><bdi>{h.from}</bdi> · {new Date(h.at).toLocaleString()}</p>
+     <Original workspaceId={workspaceId} task={task} hint={h} local changed={changed}/>
+    </article>)}
+   </div>
+   <footer className="dialog-footer"><button className="btn primary" onClick={()=>toggle(false)}>关闭</button></footer>
+  </Dialog>}
+ </>;
+}
+function isHint(h:unknown):h is ReplyHint{
+ return v.record(h)&&v.id(h.task)&&v.id(h.operation)&&v.str(h.key)&&v.str(h.subject)&&v.instant(h.at)&&v.str(h.from)&&
+  v.str(h.recipient)&&v.str(h.originalSubject)&&typeof h.junk==='boolean'&&typeof h.matched==='boolean'&&v.str(h.reason)&&
+  (h.review===undefined||v.record(h.review)&&v.id(h.review.roundId)&&v.integer(h.review.revision)&&v.instant(h.review.at)&&
+    v.str(h.review.reason)&&(h.review.action==='exclude'||h.review.action==='link'));
+}
+function valid(value:unknown):value is ReplyCheck{
+ return v.record(value)&&v.instant(value.at)&&Array.isArray(value.results)&&value.results.every(r=>
+  v.record(r)&&v.str(r.email)&&v.str(r.scope)&&(r.retryAt===undefined||v.instant(r.retryAt))&&v.str(r.state)&&Object.hasOwn(labels,r.state)&&Array.isArray(r.items)&&r.items.every(isHint));
+}
+function Verify({workspaceId,hint:h,close,save}:{workspaceId:string;hint:ReplyHint;close():void;save(h:ReplyHint):void}){
+ const [verified,verify]=useState(false),[reason,explain]=useState(''),[busy,wait]=useState(false),[failed,warn]=useState(false);
+ const prior=h.review,ready=!busy&&(!prior||!!reason.trim());
+ async function submit(action:ReplyDecision['action']){
+  wait(true);warn(false);
+  const input:ReplyDecision={workspaceId,roundId:h.operation,key:h.key,operationId:crypto.randomUUID(),expectedRevision:prior?.revision??0,
+   action,verified:action==='link'&&verified,reason:reason.trim()};
+  try{
+   const result=await api.request('/api/dispatch/replies/'+h.task+'/review',isHint,input);
+   if(result.operation!==h.operation||result.key!==h.key||result.review?.action!==action)throw Error();
+   save(result);
+  }catch{warn(true);}finally{wait(false);}
+ }
+ return <Dialog title={prior?'更正关联':'核对疑似回信'} className="dispatch-sheet" busy={busy} onClose={close} isolateCancel>
+  <div className="dialog-body reply-check">
+   <p className="callout warning">{h.junk?'来自垃圾邮件。':''}请先独立核实发件人和任务，不会自动收取材料。</p>
+   <strong><bdi>{h.subject||'无主题'}</bdi></strong>
+   <p><bdi>{h.from}</bdi> → <bdi>{h.recipient}</bdi> · {new Date(h.at).toLocaleString()}</p>
+   <p>原交接　<bdi>{h.originalSubject}</bdi></p>
+   {prior&&<><p>{h.reason} · {new Date(prior.at).toLocaleString()} {prior.reason}</p>
+    <label>更正原因<input className="field-input" maxLength={200} value={reason} onChange={e=>explain(e.target.value)}/></label></>}
+   {!h.matched&&<label><input type="checkbox" checked={verified} onChange={e=>verify(e.target.checked)}/> 已独立核实身份和本轮委托，确认属于本任务</label>}
+   {failed&&<p role="alert">未能确认关联结果，请返回原任务重新检查。</p>}
+  </div>
+  <footer className="dialog-footer">
+   {prior?.action!=='exclude'&&<button className="text-link" disabled={!ready} onClick={()=>submit('exclude')}>排除</button>}
+   <button className="text-link" disabled={busy} onClick={close}>暂不登记</button>
+   {!h.matched&&<button className="btn primary" disabled={!verified||!ready} onClick={()=>submit('link')}>关联到本轮</button>}
+  </footer>
+ </Dialog>;
+}
+export function ReplyButton({workspaceId,task,navigate,changed,sender}:{workspaceId:string;sender?:{account?:string;from:string};task?:string;navigate?(path:string):void}&Changed){
+ const [data,show]=useState<ReplyCheck>(),[previous,keep]=useState<ReplyCheck>();
+ const [busy,wait]=useState(false),[error,warn]=useState(false),[open,toggle]=useState(false);
+ const [selected,select]=useState<ReplyHint>(),[version,refresh]=useState(0);
+ function update(result:ReplyHint){
+  if(!data)return;
+  const {review}=result;
+  const next={...data,results:data.results.map(r=>({...r,items:r.items.map(h=>{
+   if(h.key!==result.key||!review)return h;
+   if(h.operation===result.operation)return result;
+   return {...h,matched:false,review,reason:review.action==='link'?'已关联其他轮次':'已排除'};
+  })}))};
+  if(previous===data)keep(next);
+  show(next);select(undefined);
+ }
+ const title=task?'收取回信':'检查新回复';
+ async function check(){
+  wait(true);warn(false);toggle(true);
+  try{
+   const result=await api.request('/api/dispatch/replies'+(task?'/'+task:''),valid,{workspaceId});
+   show(result);
+   if(result.results.every(r=>r.state==='checked'))keep(result);
+  }catch{warn(true);show(undefined);}finally{wait(false);}
+ }
+ function list(check:ReplyCheck){
+  return <><p>截至 {new Date(check.at).toLocaleString()} · 仅查邮件头，未改变已读状态</p>
+   {!check.results.length&&<p>没有可检查的邮件外发记录。</p>}
+   {check.results.map((r,i)=><section className="reply-group" key={i}>
+    <strong>{r.email}</strong><p>{r.scope} · {labels[r.state]}</p>
+    {r.state==='limited'&&r.retryAt&&<p>建议重试时间 · {new Date(r.retryAt).toLocaleString()}</p>}
+    {r.state==='checked'&&!r.items.length&&<p>本次未找到匹配回信。新邮件可能尚未被索引。</p>}
+    {!!r.items.length&&<p>{new Set(r.items.map(h=>h.key)).size} 封线索 · {new Set(r.items.filter(h=>!h.matched&&!h.review).map(h=>h.key)).size} 封待核</p>}
+    {[false,true].map(junk=>r.items.some(h=>h.junk===junk)&&<div key={String(junk)}>
+     <strong>{junk?'垃圾邮件 · 请先独立核实':'常规邮件'}</strong>
+     {r.items.filter(h=>h.junk===junk).map(h=><article key={h.key+h.operation}>
+      <bdi>{h.subject||'无主题'}</bdi><p><bdi>{h.from}</bdi> · {new Date(h.at).toLocaleString()}</p>
+      <span>协作 {h.operation.slice(0,8).toUpperCase()} · {!h.matched&&!h.review&&'待核 · '}{h.reason}</span>
+      {task&&data===check&&<>
+       {h.matched&&<Original workspaceId={workspaceId} task={task} hint={h} changed={changed} refresh={()=>refresh(n=>n+1)}/>}
+       <button className="text-link" onClick={()=>select(h)}>{h.review?'更正关联':h.matched?'核对归属':'核对回信'}</button>
+      </>}
+      {navigate&&<button className="text-link" onClick={()=>{toggle(false);navigate('/tasks/'+h.task+'?tab=dispatch');}}>回原任务</button>}
+     </article>)}
+    </div>)}
+   </section>)}</>;
+ }
+ const trigger=useRef<HTMLButtonElement>(null);
+ const receive=<button ref={trigger} className={task?'btn primary small':'text-link'} aria-disabled={busy} onClick={()=>{if(!busy)void check();}}><Icon name={task?'mail':'refresh'}/>{busy?'检查中…':title}</button>;
+ return <>
+  {task&&sender?.account?<MailAccounts workspace={workspaceId} original={{id:sender.account,email:sender.from,receive}}/>:receive}
+  {task&&<Saved workspaceId={workspaceId} task={task} version={version} changed={changed}/>}
+  {open&&selected&&<Verify workspaceId={workspaceId} hint={selected} close={()=>select(undefined)} save={update}/>}
+  {open&&!selected&&<Dialog opener={trigger.current} title={title} className="dispatch-sheet" onClose={()=>toggle(false)}>
+   <div className="dialog-body reply-check">
+    {busy?<p role="status">正在检查原发件邮箱…</p>:<>
+     {error&&<p role="alert">检查未完成，请稍后重试。</p>}
+     {data&&list(data)}
+     {previous&&previous!==data&&<details><summary>上次完整检查</summary>{list(previous)}</details>}
+    </>}
+   </div>
+   <footer className="dialog-footer"><button className="btn secondary" onClick={()=>toggle(false)}>关闭</button>
+    <button className="btn primary" disabled={busy} onClick={check}>重新检查</button></footer>
+  </Dialog>}
+ </>;
+}

@@ -1,16 +1,14 @@
+import {MailAccounts} from './dispatch-accounts.tsx';
 import {AssistanceSettings} from './assistant-policy.tsx';
-import {MailDeviceSettings} from './agent-mail-device.tsx';
-import {MailSettings,useAgentMail} from './agent-mail.tsx';
+import {Contacts} from './dispatch-contacts.tsx';
 import {WorkspaceBackup,HistoryBoundary} from './workspace-backup.tsx';
-import {MarketSettings,useChannel} from './task-market.tsx';
 import {Card,Row} from './settings-card.tsx';
 import {CloudSettings} from './cloud-settings.tsx';
 import {ModelSettings} from './model-settings.tsx';
 import {SemanticStatus} from './semantic-search.tsx';
 import {useEffect,useRef,useState} from 'react';
-import {validValues,type LocalSettings,type LocalValues,type SaveSettings} from '../shared/local-settings.ts';
-import {checkSettings,readSettings,saveSettings,validInput} from './local-settings-api.ts';
-import {ManagementClientError} from './management-api.ts';
+import type {LocalSettings,LocalValues,SaveSettings} from '../shared/local-settings.ts';
+import {checkSettings,readSettings,validInput} from './local-settings-api.ts';
 import type {Theme} from './device-preferences.ts';
 import {Icon} from './ui.tsx';
 
@@ -39,14 +37,10 @@ function exportText(values:LocalValues){
 
 export function SettingsPage({workspace,actor,theme,appearance}:Props){
  const w=workspace.id,a=actor.id,key='aurora.settings.'+w+'.'+a;
- const market=useChannel();
- const marketAvailable=!!market.data?.route&&!market.error&&!['unavailable','invalid'].includes(market.data.state);
  const [section,select]=useState(location.hash==='#mail-collaborators'?1:0),[base,setBase]=useState<LocalSettings|null>(null);
- const mail=useAgentMail(section===1?w:undefined);
  const [draft,edit]=useState<LocalValues>({assistant:'',recipient:'',channel:'copy'});
  const [error,fail]=useState(''),[busy,working]=useState(false),[pending,track]=useState<Pending|null>(null);
  const [conflict,compare]=useState<LocalSettings|null>(null),[reload,retry]=useState(0),[missing,setMissing]=useState(false);
- const [choice,setChoice]=useState<LocalSettings|null>(null);
  const [storageError,setStorageError]=useState(false);
  const prefix=key+'.pending.';
  // Navigation leaves the operation on disk for explicit reconciliation by the next page.
@@ -67,7 +61,7 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
   const ctl=new AbortController();
   void readSettings(w,a,ctl.signal).then(value=>{
    if(ctl.signal.aborted)return;
-   setBase(value);edit(value);fail('');compare(null);setChoice(null);
+   setBase(value);edit(value);fail('');compare(null);
    try{
     setStorageError(false);
     const input=original();
@@ -98,12 +92,18 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
    return true;
   }catch{unwritten.current=true;setStorageError(true);return false;}
  }
+ function discardLegacy(next:LocalValues){
+  if(!base||busy||pending||conflict||storageError)return;
+  if(!remember(next,base)){
+   // Failed removal leaves the original visible and exportable.
+   edit(draft);unwritten.current=false;
+  }
+ }
  function recoverStorage(){
   if(rereading||busy)return;
   if(unwritten.current&&base&&!remember(draft,base))return;
   setRereading(true);retry(n=>n+1);
  }
- function change(patch:Partial<LocalValues>){if(base){remember({...draft,...patch},base);if(!conflict)fail('');}}
  function release(input:SaveSettings){
   try{
    localStorage.removeItem(prefix+input.operationId);
@@ -112,29 +112,16 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
   }
   catch{setStorageError(true);}
  }
- function resolveDraft(useOriginal:boolean){
-  if(!choice||!pending||!base)return;
-  const next=useOriginal?restore(pending,draft):draft;
-  if(!remember(next,base))return;
-  compare(choice);setChoice(null);release(pending);
- }
- async function save(mode:'save'|'check'|'retry'){
-  if(!base||busy||conflict||choice||mode==='save'&&(pending||storageError))return;
-  const input=pending?requestOf(pending):{workspaceId:w,actorId:a,operationId:crypto.randomUUID(),expectedRevision:base.revision,
-   assistant:base.assistant,recipient:draft.recipient.trim(),channel:draft.channel};
-  if(!validValues(input)){fail('请检查协作者提示，使用不含控制字符的单行文字。');return;}
-  const entry=pending??{...input,...changes(input,base)};
+ // Personal channel preferences have retired. Only check the old operation.
+ async function checkOriginal(){
+  if(!base||busy||!pending||conflict)return;
+  const input=requestOf(pending);
+  working(true);fail('');setMissing(false);
   try{
-   const item=prefix+input.operationId,stored=localStorage.getItem(item);
-   if(stored!==null&&stored!==JSON.stringify(entry))throw Error();
-   localStorage.setItem(item,JSON.stringify(entry));
-  }catch{setStorageError(true);return;}
-  track(entry);working(true);fail('');setMissing(false);
-  try{
-   const result=mode==='check'?await checkSettings(input):await saveSettings(input);
+   const result=await checkSettings(input);
    if(!active.current)return;
    if(!result){setMissing(true);return;}
-   const current=mode==='save'?result:await readSettings(w,a);
+   const current=await readSettings(w,a);
    if(!active.current)return;
    const next={assistant:draft.assistant.trim()===result.assistant?current.assistant:draft.assistant,
     recipient:draft.recipient.trim()===result.recipient?current.recipient:draft.recipient,channel:draft.channel===result.channel?current.channel:draft.channel};
@@ -142,42 +129,13 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
    if(!remember(next,current))return;
    release(input);
    if(current.revision!==result.revision)fail('原操作已经保存，此后又有更新。当前显示最新保存值和保留的输入。');
-  }catch(e){
-   if(!active.current)return;
-   if(mode==='check'||!(e instanceof ManagementClientError)||e.code==='OUTCOME_UNKNOWN'||(mode==='retry'&&e.code!=='REVISION_CONFLICT')){
-    fail('保存结果待核对。请检查本地空间和写入权限，恢复连接后核对原操作。');return;
-   }
-   if(mode==='retry'&&e.code==='REVISION_CONFLICT'&&(
-      entry.changedAssistant&&entry.assistant!==draft.assistant.trim()||
-      entry.changedRecipient&&entry.recipient!==draft.recipient.trim()||
-      entry.changedChannel&&entry.channel!==draft.channel)){
-    try{setChoice(await readSettings(w,a));}
-    catch{fail('无法核对最新版本。请恢复连接，原操作和当前输入均已保留。');}
-    return;
-   }
-   // A reopened tab can have only the original operation. Preserve its unsaved fields before releasing it.
-   if(!remember(draft,base))return;
-   release(input);
-   if(e.code==='REVISION_CONFLICT'){
-    try{compare(await readSettings(w,a));}
-    catch{fail('偏好版本已变化，暂时读不到最新值。请恢复连接后重试。');}
-   }else fail('未能保存。请检查本地可用空间和写入权限，修复后重试。');
+  }catch{
+   if(active.current)fail('保存结果待核对。请恢复连接后核对原操作。');
   }finally{if(active.current)working(false);}
  }
  const disabled=rereading||busy||!!pending||!base;
  const dirty=base&&(draft.recipient!==base.recipient||draft.channel!==base.channel);
- const status=busy?'正在保存或核对…':pending?'保存结果待核对':conflict?'当前输入待核对':dirty?'当前输入尚未保存':base?.savedAt?'已保存到本地 · '+date(base.savedAt):'尚未保存个人偏好';
  const locked=disabled||!!conflict||storageError;
- const actions=<div className="ol-actions">
-  <button type="submit" className="btn primary" disabled={locked||!dirty}>保存协作偏好</button>
-  {dirty&&<button type="button" className="btn secondary" disabled={locked} onClick={()=>{
-   if(!base)return;
-   const next={...draft,recipient:base.recipient,channel:base.channel};
-   if(remember(next,base))fail('');
-   else edit(draft);
-  }}>取消协作修改</button>}
-  <span role="status">{status}</span>
- </div>;
  const recovery=(error||pending||conflict||storageError)&&<div className="callout warning ol-recovery" role="alert">
   {error&&<p>{error}</p>}
   {!base&&error&&<button className="text-link" onClick={()=>retry(n=>n+1)}>重试读取</button>}
@@ -187,24 +145,21 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
     if(!base)return;
     const next=restore({...draft,...changes(draft,base)},conflict);
     setBase(conflict);remember(next,conflict);compare(null);fail('');
-   }}>保留输入并按最新版本编辑</button>
+   }}>保留旧版输入</button>
    <button className="text-link" onClick={()=>{setBase(conflict);remember(conflict,conflict);compare(null);fail('');}}>放弃输入并采用最新值</button></>}
   {pending&&!busy&&<><p>原偏好保存待核对 · 协作者「{pending.recipient||'空'}」 · {channels[pending.channel]}</p>
-   {choice?<><p>本窗口与原操作编辑了相同字段，内容不同。请先核对并选择要保留的输入。选择后仍需另行保存。</p>
-    <button className="text-link" onClick={()=>exportText(pending)}>导出原操作输入</button>
-    <button className="text-link" onClick={()=>resolveDraft(false)}>保留本窗口的冲突字段</button>
-    <button className="text-link" onClick={()=>resolveDraft(true)}>使用原操作的冲突字段</button></>:
-    <button className="text-link" onClick={()=>void save('check')}>核对原保存结果</button>}
-   {missing&&<><p>暂未找到原回执。可用相同操作重新提交，不会重复保存。</p><button className="text-link" onClick={()=>void save('retry')}>重试原保存</button></>}</>}
+   <button className="text-link" onClick={()=>exportText(pending)}>导出原操作输入</button>
+   <button className="text-link" onClick={()=>void checkOriginal()}>核对原保存结果</button>
+   {missing&&<p>暂未找到原回执。旧偏好已停用，保留原操作供核对。</p>}</>}
   {base&&!busy&&<button className="text-link" onClick={()=>exportText(draft)}>导出当前输入</button>}
  </div>;
  return <section className="ol-page">
-  <header><p className="eyebrow">WORKSPACE SETTINGS</p><h1>设置</h1><p>配置辅助环境、交接偏好与知识云连接，管理本地资料。</p></header>
+  <header><p className="eyebrow">WORKSPACE SETTINGS</p><h1>设置</h1><p>配置辅助环境、外部协作与知识云连接，管理本地资料。</p></header>
   <div className="ol-layout"><nav aria-label="设置分区">{sections.map((name,n)=><button key={name} aria-current={section===n?'page':undefined} onClick={()=>select(n)}><Icon name={icons[n]!}/>{name}</button>)}</nav>
    <div className="ol-body">{recovery}
    {base&&draft.assistant!==base.assistant&&<div className="callout">旧版偏好输入 · {draft.assistant||'空白'}。此项已停用，不随协作偏好提交。
     <button className="text-link" onClick={()=>exportText(draft)}>导出旧版输入</button>
-    <button className="text-link" disabled={locked} onClick={()=>remember({...draft,assistant:base.assistant},base)}>放弃旧版输入</button></div>}
+    <button className="text-link" disabled={locked} onClick={()=>discardLegacy({...draft,assistant:base.assistant})}>放弃旧版输入</button></div>}
    {!base&&!error&&<p role="status">正在读取本地偏好…</p>}
    {section===0&&<>
     <AssistanceSettings w={w} a={a}/>
@@ -213,28 +168,12 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
      <p>模型只用于业务中的智能操作。未配置时仍可手工办理。</p>
     </Card></>}
    {section===1&&<>
-    <Card title="外部协作偏好" intro="协作者自选执行工具，Aurora 管理交接、交付与验收。">
-     {base&&<form onSubmit={e=>{e.preventDefault();void save('save');}}>
-      <div className="ol-grid">
-       <label className="field"><span>默认协作者提示</span><input disabled={disabled} value={draft.recipient} placeholder="团队、外部 Agent 或人工名称" maxLength={200} onChange={e=>change({recipient:e.target.value})}/><small>提示文字不代表身份或授权。</small></label>
-       <label className="field"><span>更多方式偏好</span><select disabled={disabled} value={draft.channel} onChange={e=>change({channel:e.target.value as LocalValues['channel']})}>
-        <option value="copy">{channels.copy}</option><option value="manual">{channels.manual}</option>
-        <option value="directed" disabled={!marketAvailable}>{channels.directed}</option>
-        <option value="open" disabled={!marketAvailable}>{channels.open}</option>
-       </select>{!marketAvailable&&<small>市场暂不可选，可在下方检查市场连接。原有偏好保留。</small>}</label>
-      </div>
-      <p className="callout">新外发默认「发给邮箱」。在「更多方式」选择市场或手工交接时，优先使用对应偏好。已有草稿和交接不变。</p>
-      {actions}
-      <p>仅用于你在「{workspace.name}」中的交接。保存不会发送任务、领取、改派、启动外部 Agent 或授予知识访问。</p>
-     </form>}
-    </Card>
-    <Card title="交接渠道与身份" intro="渠道连接与默认偏好分开，离线也能准备交接。">
-     <Row name={channels.copy} text="复制准确要求或导出 Markdown 材料。" state="本地可用"/>
-     <Row name="人工交接" text="在任务内核对接收对象、材料范围和实际提供情况。" state="本地可用"/>
-     <MailSettings w={w} key={w+a} mail={mail}/>
-     <MarketSettings w={w} a={a} channel={market}/>
-     <MailDeviceSettings key={w+a+'device'+(mail.view?.from??'')} workspaceId={w} mail={mail}/>
-    </Card></>}
+    <MailAccounts key={w+a} workspace={w}/>
+    <Contacts workspace={w}/>
+    {dirty&&<div className="callout">旧版协作偏好已停用，未保存的输入仍保留。
+     <button className="text-link" onClick={()=>exportText(draft)}>导出旧版输入</button>
+     <button className="text-link" disabled={locked} onClick={()=>discardLegacy({...draft,recipient:base.recipient,channel:base.channel})}>放弃旧版协作输入</button></div>}
+   </>}
    {section===2&&<CloudSettings key={w+a} w={w} a={a}/>}
    {section===3&&<>
     <Card title="本地保存与范围" intro={'当前工作空间 · '+workspace.name}>

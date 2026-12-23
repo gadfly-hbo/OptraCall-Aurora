@@ -5,10 +5,10 @@ import {mkdirSync,mkdtempSync,realpathSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {startLocalHost} from '../../src/server/local-host.ts';
-import {nativeMail,receiverCore} from '../../src/server/mail-native.ts';
-import type {execute} from '../../src/server/device-execute.ts';
+import {nativeMail,receiverCore} from './legacy-dispatch/mail-native.ts';
+import type {execute} from './legacy-dispatch/device-execute.ts';
 import {digest} from '../../src/server/market-protocol.ts';
-import {MailTransportError,type MailTransport} from '../../src/server/agent-mail-transport.ts';
+import {MailTransportError,type MailTransport} from './legacy-dispatch/agent-mail-transport.ts';
 
 for(const channel of ['local','open'])for(const scenario of [...channel==='open'?['burst']:[],'delivery','pause','question','cancel','replaced','recovery'])test('R2 independent grant, exclusive claim, reopen and original task '+channel+' '+scenario,async t=>{
  const root=mkdtempSync(join(realpathSync(tmpdir()),'op-'));
@@ -133,7 +133,7 @@ for(const channel of ['local','open'])for(const scenario of [...channel==='open'
  again.close();
 });
 
-import {mailboxOwner} from '../../src/server/mailbox-owner.ts';
+import {mailboxOwner} from './legacy-dispatch/mailbox-owner.ts';
 test('RC02 same mailbox, separate roots and both startup orders, no takeover',t=>{
  const root=mkdtempSync(join(realpathSync(tmpdir()),'lock-'));
  t.after(()=>rmSync(root,{recursive:true}));
