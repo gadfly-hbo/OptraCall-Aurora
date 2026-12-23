@@ -8,7 +8,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 import { openWorkspaceStore } from '../../src/server/storage.ts';
 import { createRootCommands, RootCommandError } from '../../src/server/root-commands.ts';
-import type { CreateTaskInput, LocalActor, RootKind } from '../../src/shared/root-contracts.ts';
+import type { CreateTaskInput, LocalActor } from '../../src/shared/root-contracts.ts';
 
 const actor: LocalActor = { kind: 'local', id: 'synthetic-operator', name: '合成操作者' };
 function setup(t: { after(fn: () => void): void }) {
@@ -64,7 +64,7 @@ test('wrong workspace, missing Case, foreign Project and hidden identity fields 
 });
 
 test('strict creation rejects impossible dates, invalid owner/priority/status/model but accepts complete leap date', t => {
-  const { commands: c, dataDir, input } = setup(t);
+  const { commands: c, input } = setup(t);
   const a = c.createCase(input());
   for (const value of ['2026-02-29', '2026-04-31', '12-05', '2026-12-05T00:00Z', '']) {
     assert.throws(() => c.createTask({ ...input(), caseId: a.id, dueDate: value }), code('INVALID_INPUT'));
@@ -101,7 +101,7 @@ test('roots, events and idempotent creation results survive close/reopen without
   const { commands: c, store, dataDir, workspaceId: w, input } = setup(t);
   const create = input();
   const a = c.createCase(create);
-  const p=historicalProject(dataDir,a.workspaceId,a.id,actor,{dueDate:'2026-12-20'});
+  historicalProject(dataDir,a.workspaceId,a.id,actor,{dueDate:'2026-12-20'});
   const task = c.createTask({ ...input(), caseId: a.id, summary: 'summary' });
   const renamed = c.rename('task', { ...input('revised'), id: task.id, expectedRevision: 1 });
   c.rename('case', { ...input('case revised'), id: a.id, expectedRevision: 1 });

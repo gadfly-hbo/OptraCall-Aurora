@@ -2,7 +2,7 @@ import {formatWorkspaceTime as formatTime} from './workspace-time.ts';
 import {selectRetainedAttention} from './workspace-hub-read.ts';
 import {useState} from 'react';import {createPortal} from 'react-dom';
 import type {AttentionItem,AttentionType} from '../shared/workspace-hub-contracts.ts';import type {MaterialRef} from '../shared/material-contracts.ts';
-import type {AttentionQuery} from './workspace-attention.ts';import {selectWorkspaceAttention,defaultAttentionQuery,reminderPreference,attentionUnread,snoozeDeadline,scopedWorkspaceAttention} from './workspace-attention.ts';
+import type {AttentionQuery} from './workspace-attention.ts';import {defaultAttentionQuery,reminderPreference,attentionUnread,snoozeDeadline,scopedWorkspaceAttention} from './workspace-attention.ts';
 import {useHub} from './workspace-hub-state.ts';import {Dialog,Icon,Empty} from './ui.tsx';import {MaterialReader} from './material-sources.tsx';import './workspace-hub.css';
 import {useProvision} from './provision-api.ts';
 const types:['all'|AttentionType,string][]=[['all','全部类型'],['review','待验收'],['clarification','待澄清'],['blocked','阻塞与失败'],['knowledge','资料变化'],['sync','待同步'],['remote','远端交付']];

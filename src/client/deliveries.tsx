@@ -3,7 +3,6 @@ import {emptyProof,externalProof,ExternalFields,ExternalRecord,type ExternalDraf
 import {SavedReports} from './saved-reports.tsx';
 import {DeliveryPreferences} from './assistant-policy.tsx';
 import type {BriefSummary} from '../shared/brief-contracts.ts';
-import type {CollaborationController} from './collaboration-state.ts';
 import {formatWorkspaceTime as formatTime} from './workspace-time.ts';
 import {AcceptanceFacts} from './acceptance.tsx';
 import type {ProfessionalReviewDraft,GapRecord} from '../shared/acceptance-contracts.ts';
@@ -32,7 +31,7 @@ export function DeliveryReader({task,id,version,onClose,onRepair}:{task:TaskRoot
   {detail.response&&<p className="callout">此份为原范围补交；<a className="text-link" href={`/tasks/${task.id}?tab=delivery&delivery=${detail.response.deliveryId}&version=${detail.response.version}`}>阅读原交付 v{detail.response.version} 与准确缺口</a>。独立保存的回应不替换其他合同成果。</p>}<AcceptanceFacts task={detail.item} source={{taskId:task.id,deliveryId:id,version}} collaborationRevision={null} readonly saved={()=>{}} refresh={()=>setRetry(n=>n+1)}/><p className="small muted">验收此交付与完成任务分别确认；Case 结果和目标实绩独立管理。本份验收、更正与补充在交付卡内记录。</p>
  </>}</div></Dialog>;
 }
-export function DeliveryPanel({round='',mail=false,controller,task,collaboration,blocked=false,saved,refresh,initialRead,onReaderClose,onPrepare}:{round?:string;mail?:boolean;controller:CollaborationController;task:TaskRoot;collaboration:CollaborationView|null;blocked?:boolean;saved(t:TaskRoot):void;refresh():void;initialRead?:{id:string;version:number};onReaderClose?():void;onPrepare?(draft:ProfessionalReviewDraft):void}){
+export function DeliveryPanel({round='',mail=false,task,collaboration,blocked=false,saved,refresh,initialRead,onReaderClose,onPrepare}:{round?:string;mail?:boolean;task:TaskRoot;collaboration:CollaborationView|null;blocked?:boolean;saved(t:TaskRoot):void;refresh():void;initialRead?:{id:string;version:number};onReaderClose?():void;onPrepare?(draft:ProfessionalReviewDraft):void}){
  const [requestCheck,setRequest]=useState('');
  const [data,setData]=useState<DeliveryDirectory|null>(null),[failed,setFailed]=useState(false),[tick,setTick]=useState(0),[picked,setFilter]=useState(''),[open,setOpen]=useState(false),[response,setResponse]=useState<GapRecord|null>(null),[read,setRead]=useState(initialRead??null),[repair,setRepair]=useState<{detail:DeliveryDetail;materialId:string}|null>(null);useDevice();
  useEffect(()=>{const abort=new AbortController();void api.list(task.workspaceId,task.id,abort.signal).then(x=>{if(!abort.signal.aborted){if(x.item.revision<task.revision)throw Error('Stale delivery list');setData(x);setFailed(false);}}).catch(()=>{if(!abort.signal.aborted)setFailed(true);});return()=>abort.abort();},[task.workspaceId,task.id,task.revision,tick]);

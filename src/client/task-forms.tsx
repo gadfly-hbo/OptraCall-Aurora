@@ -13,10 +13,9 @@ import {otherTaskWrites} from './self-completion-storage.ts';
 import {createCaseStrategyClient} from './case-strategy-api.ts';
 import type {CaseStrategyView} from '../shared/case-strategy-contracts.ts';
 import {createCasePlanningClient} from './case-planning-api.ts';
-import {BriefPicker,ExactReferenceReader} from './brief-sources.tsx';
+import {BriefPicker} from './brief-sources.tsx';
 import {briefSelection} from './brief-api.ts';
 import type {BriefSelection} from '../shared/brief-contracts.ts';
-import {validEditor} from './brief-state.ts';
 import {useEffect,useRef,useState} from 'react';
 import type {FormEvent} from 'react';
 import type {TaskRoot,CaseRoot} from '../shared/root-contracts.ts';
@@ -25,7 +24,7 @@ import type {ManagementDirectory} from '../shared/management-contracts.ts';
 import {createTaskClient,taskRoot} from './task-api.ts';
 import {createManagementClient,ManagementClientError,managementValidation as v} from './management-api.ts';
 import {ManagementForm} from './forms.tsx';
-import {Dialog,Icon,errorText,formatTime,savePreference} from './ui.tsx';
+import {Dialog,errorText,savePreference} from './ui.tsx';
 
 const api=createTaskClient(),management=createManagementClient();
 export type TaskFormMode='create'|'edit'|'associate'|'organize'|'terminate'|'restore';
@@ -72,7 +71,7 @@ function candidateKey(w:string,r:TaskFormRequest){
 export function hasCandidateDraft(w:string,r:TaskFormRequest){
  return !!r.candidateId&&readTaskDraft(candidateKey(w,r),(v):v is Draft=>draft(v,w)).state!=='absent';
 }
-export function TaskForm({request,directory,onClose,onSaved,refreshDirectory,onChooseTask,onAssociate}:{request:TaskFormRequest;directory:ManagementDirectory;onClose():void;onSaved(item:TaskRoot):void;refreshDirectory():void;onChooseTask?(task:TaskDetail):void;onAssociate?(task:TaskDetail):void}){
+export function TaskForm({request,directory,onClose,onSaved,refreshDirectory,onAssociate}:{request:TaskFormRequest;directory:ManagementDirectory;onClose():void;onSaved(item:TaskRoot):void;refreshDirectory():void;onAssociate?(task:TaskDetail):void}){
  const w=directory.workspace.id,mode=request.mode;
  const editorId=useRef(crypto.randomUUID());
  const [pending,setPending]=useState<Pending|null>(()=>request.pendingId?readTaskPending(w).items.find(p=>p.payload.operationId===request.pendingId&&(!p.draft.actorId||p.draft.actorId===directory.actor.id))??null:null);
@@ -86,7 +85,7 @@ export function TaskForm({request,directory,onClose,onSaved,refreshDirectory,onC
  const [extraCase,setExtraCase]=useState<CaseRoot|null>(null),[createCase,setCreateCase]=useState(false),[reader,setReader]=useState<TaskReference|null>(null);
  const cases=extraCase&&!directory.cases.some(c=>c.id===extraCase.id)?[...directory.cases,extraCase]:directory.cases;
  const [initial]=useState(()=>{
-  const caseId=root?.caseId??request.caseId??'',projectId=root?.projectId??request.projectId??'';const c=directory.cases.find(c=>c.id===caseId),p=directory.projects.find(p=>p.id===projectId);
+  const caseId=root?.caseId??request.caseId??'',projectId=root?.projectId??request.projectId??'';const c=directory.cases.find(c=>c.id===caseId);
   const values:Fields={...blank,...(request.strategyId?{strategyId:request.strategyId}:{}),name:root?.name??request.name??'',caseId,projectId,owner:(root?root.owner:c?.owner??directory.actor)?.name??'',summary:root?.summary??'',purpose:root?.purpose??'',priority:root?.priority??'normal',dueDate:root?.dueDate??''};
   const fallback:Draft={...(request.materials?.length?{materials:request.materials}:{}),...(request.reviewOf?{reviewOf:request.reviewOf}:{}),...(request.initialBody?{initialBody:request.initialBody}:{}),...(request.initialReferences!==undefined?{briefReferences:request.initialReferences}:{}),values,initial:values,revision:root?.revision??0,ownerEdited:false,agreement:null,useAgreement:true,referenceEdited:false,decision:request.reference??null,useDecision:!!request.reference,followupOf:request.followupOf??null};
   return pending?.draft??(ordinaryRead.state==='ready'&&!foreign?ordinaryRead.value:fallback);
@@ -94,14 +93,14 @@ export function TaskForm({request,directory,onClose,onSaved,refreshDirectory,onC
  // Stable across reopens. The editor id, in contrast, identifies only this window.
  const [assisted,markAssisted]=useState(!!initial.assisted),[choice,choose]=useState(false);
  const [personalId]=useState(()=>initial.personalId??crypto.randomUUID());
- const [values,setValues]=useState<Fields>(initial.values),[basis,setBasis]=useState(initial.initial),[revision,setRevision]=useState(initial.revision),[ownerEdited,setOwnerEdited]=useState(initial.ownerEdited),[agreement,setAgreement]=useState<TaskReference|null>(initial.agreement),[useAgreement,setUseAgreement]=useState(initial.useAgreement),[referenceEdited,setReferenceEdited]=useState(initial.referenceEdited),[decision,setDecision]=useState<TaskReference|null>(initial.decision),[useDecision,setUseDecision]=useState(initial.useDecision);
+ const [values,setValues]=useState<Fields>(initial.values),[basis,setBasis]=useState(initial.initial),[revision,setRevision]=useState(initial.revision),[ownerEdited,setOwnerEdited]=useState(initial.ownerEdited),[agreement,setAgreement]=useState<TaskReference|null>(initial.agreement),[useAgreement,setUseAgreement]=useState(initial.useAgreement),[referenceEdited,setReferenceEdited]=useState(initial.referenceEdited),[decision]=useState<TaskReference|null>(initial.decision),[useDecision]=useState(initial.useDecision);
  const [reviewOf,setReviewOf]=useState(initial.reviewOf),[reviewCheck,setReviewCheck]=useState<{revision:number}|null>(null),[reviewFailed,setReviewFailed]=useState(false);
  useEffect(()=>{if(!reviewOf)return;const a=new AbortController();setReviewFailed(false);void createAcceptanceClient().prepare(w,reviewOf,a.signal).then(x=>{if(!a.signal.aborted)setReviewCheck({revision:x.sourceRevision});}).catch(()=>{if(!a.signal.aborted)setReviewFailed(true);});return()=>a.abort();},[w,reviewOf?.taskId,reviewOf?.deliveryId,reviewOf?.version]);
  const [initialBody,setInitialBody]=useState(initial.initialBody??''),[briefReferences,setBriefReferences]=useState<BriefSelection[]|null>(initial.briefReferences??null);
  const [materials,setMaterials]=useState<MaterialSelection[]>(initial.materials??[]);
  const selectedRefs:BriefSelection[]=briefReferences??[...(useDecision&&decision?[decision]:[]),...(useAgreement&&agreement?[agreement]:[])];
  const [decisionWarning,setDecisionWarning]=useState<string|null>(null);
- const [freshAgreement,setFreshAgreement]=useState<TaskReference|null>(null),[sourceError,setSourceError]=useState(false),[saving,setSaving]=useState(false),[failure,setFailure]=useState<string|null>(pending?'OUTCOME_UNKNOWN':null),[storageFailed,setStorageFailed]=useState(false),[conflict,setConflict]=useState<TaskRoot|null>(null);
+ const [,setFreshAgreement]=useState<TaskReference|null>(null),[sourceError,setSourceError]=useState(false),[saving,setSaving]=useState(false),[failure,setFailure]=useState<string|null>(pending?'OUTCOME_UNKNOWN':null),[storageFailed,setStorageFailed]=useState(false),[conflict,setConflict]=useState<TaskRoot|null>(null);
  const [names,setNames]=useState<{caseId:string|null;name:string}[]>([]);
  const started=useRef(false),ownerTouched=useRef(initial.ownerEdited),agreementSelected=useRef(initial.agreement),referenceTouched=useRef(initial.referenceEdited);
  const currentCase=cases.find(c=>c.id===values.caseId),currentProject=directory.projects.find(p=>p.id===values.projectId);
@@ -179,7 +178,6 @@ export function TaskForm({request,directory,onClose,onSaved,refreshDirectory,onC
  const title=mode==='create'?reviewOf?'准备专业审阅任务':initial.followupOf?'准备关联后续任务':'新建任务':mode==='associate'?'关联 Case':mode==='terminate'?'终止本地任务':mode==='restore'?'恢复任务准备':correction?'留痕更正任务信息':'编辑任务信息';
  const duplicate=mode==='create'&&values.name.trim()&&names.some(t=>t.caseId===values.caseId&&t.name.normalize('NFKC').trim().toLowerCase()===values.name.normalize('NFKC').trim().toLowerCase())?<p className="field-hint">同一 Case 已有同名任务，可以核对后继续保存；Task ID 和编号各自独立。</p>:null;
  const invalidReference=selectedRefs.some(r=>r.kind!=='input'&&(r.caseId!==values.caseId||mode==='create'&&r.kind==='agreement'));
- const originalProject=root?.projectId?directory.projects.find(p=>p.id===root.projectId):null;
  const newWork=(mode==='create'||mode==='associate'||mode==='restore')&&(!!values.caseId&&(!currentCase||currentCase.status==='closed')||mode==='associate'&&!values.caseId);
  const field=(key:keyof Fields,label:string,kind='text')=><label className="field"><span>{label}</span>{kind==='textarea'?<textarea name={key} value={values[key]} rows={key==='reason'?4:3} onChange={e=>change(key,e.target.value)} required={key==='reason'&&(mode==='terminate'||mode==='restore'||correction)}/>:<input name={key} type={kind} value={values[key]} onChange={e=>change(key,e.target.value)} maxLength={key==='name'?200:undefined} required={key==='name'}/>}</label>;
  const associationHint=root?.caseId?'主 Case 已固定，不能改挂。':!request.task?.canAssociate?

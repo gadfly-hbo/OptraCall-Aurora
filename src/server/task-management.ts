@@ -4,7 +4,7 @@ import type {CaseStrategy} from '../shared/case-strategy-contracts.ts';
 import {hasCollaborationTrace,collaborationTableExists} from './collaboration-commands.ts';
 import { randomUUID } from 'node:crypto';
 import type { DatabaseSync,SQLInputValue } from 'node:sqlite';
-import type { TaskManagementCommands,TaskDetail,TaskReference,TaskParent,TaskSourceView,TaskSourceRecord } from '../shared/task-contracts.ts';
+import type { TaskManagementCommands,TaskReference,TaskParent,TaskSourceView,TaskSourceRecord } from '../shared/task-contracts.ts';
 import type { CaseRoot,ProjectRoot,TaskRoot,ManagementRoot,LocalActor,RootOwner,RootEvent,Priority,CreateTaskInput } from '../shared/root-contracts.ts';
 import type { CaseRecordCommands,CaseRecordReceipt } from '../shared/case-record-contracts.ts';
 import type { ProjectRecordCommands,ProjectRecordReceipt } from '../shared/project-record-contracts.ts';

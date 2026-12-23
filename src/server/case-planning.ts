@@ -7,7 +7,7 @@ import type {DeliveryVersion} from '../shared/delivery-contracts.ts';
 import {deliveryTableExists} from './delivery-schema.ts';
 import {randomUUID} from 'node:crypto';import type {DatabaseSync} from 'node:sqlite';
 import type {CaseRoot,LocalActor,ProjectRoot,TaskRoot} from '../shared/root-contracts.ts';
-import type {CasePlanningCommands,CasePlanningRecord,CasePlanningInput,CaseTaskBasis,CasePlanningReceipt} from '../shared/case-planning-contracts.ts';
+import type {CasePlanningCommands,CasePlanningRecord,CasePlanningInput,CasePlanningReceipt} from '../shared/case-planning-contracts.ts';
 import type {RootErrorCode,RootStoredResult} from './root-commands.ts';
 interface Port {materialSources():MaterialWritePort;delivery(taskId:string,id:string,n:number):DeliveryVersion;workspaceId:string;actor:LocalActor;scope(w:unknown):void;uuid(v:unknown):string;text(v:unknown,max?:number,empty?:boolean):string;date(v:unknown):string|null;canonical(v:unknown):string;getCase(id:string):CaseRoot;getTask(id:string):TaskRoot;projects():ProjectRoot[];baseline(id:string,revision:number):CaseRoot;changed(root:CaseRoot):CaseRoot;fail(code:RootErrorCode):never;operation<T extends RootStoredResult>(id:string,input:object,action:()=>T):T}
 export function createCasePlanningCommands(db:DatabaseSync,p:Port):CasePlanningCommands {

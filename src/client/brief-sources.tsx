@@ -6,9 +6,9 @@ import {createPortal} from 'react-dom';
 import {useEffect,useState,useId} from 'react';
 import type {BriefSelection,BriefReference} from '../shared/brief-contracts.ts';
 import type {TaskReference} from '../shared/task-contracts.ts';
-import {createManagementClient,ManagementClientError} from './management-api.ts';
+import {createManagementClient} from './management-api.ts';
 import {briefSelection} from './brief-api.ts';
-import {Dialog,Panel,formatTime,errorText} from './ui.tsx';
+import {Dialog,Panel} from './ui.tsx';
 import {MarkdownDocument} from './markdown.tsx';
 
 const api=createManagementClient();

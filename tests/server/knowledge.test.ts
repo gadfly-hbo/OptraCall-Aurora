@@ -1,6 +1,6 @@
 import {test} from 'node:test';import type {TestContext} from 'node:test';import assert from 'node:assert/strict';
 import {mkdtempSync,rmSync,unlinkSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';import {randomUUID,createHash} from 'node:crypto';import {DatabaseSync} from 'node:sqlite';
-import {openWorkspaceStore} from '../../src/server/storage.ts';import {emptyKnowledgeSnapshot,knowledgeDraft} from '../../src/shared/knowledge-contracts.ts';import type {KnowledgeWriteInput} from '../../src/shared/knowledge-contracts.ts';
+import {openWorkspaceStore} from '../../src/server/storage.ts';import {emptyKnowledgeSnapshot} from '../../src/shared/knowledge-contracts.ts';import type {KnowledgeWriteInput} from '../../src/shared/knowledge-contracts.ts';
 const actor={kind:'local' as const,id:'synthetic:knowledge-owner',name:'本地实际接收人'};
 function fixture(t:TestContext){const dir=mkdtempSync(join(tmpdir(),'aurora-knowledge-')),s=openWorkspaceStore(dir),w=s.workspace.id,r=s.forActor(actor);t.after(()=>{s.close();rmSync(dir,{recursive:true,force:true});});const input=(name='独立知识'):KnowledgeWriteInput=>({workspaceId:w,operationId:randomUUID(),id:randomUUID(),expectedRevision:0,expectedVersion:0,baseVersion:0,snapshot:{...emptyKnowledgeSnapshot(),name,body:'已明确接收的准确正文\r\n'},reason:''});return {dir,s,w,r,input};}
 test('KB01/02/04/06 stable independent identity, all formal metadata immutable, no-op and exact CAS do not touch CPT',async t=>{

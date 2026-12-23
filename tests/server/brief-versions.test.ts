@@ -44,7 +44,7 @@ test('BV03/04/05: private CAS drafts, no-op metadata, refs-only versions and imm
 });
 
 test('BV05/09: Task and saved-version baselines guard stale drafts; ended parents require explicit correction',t=>{
- const {c,w,a,p,task,op,view,draft,save}=fixture(t);draft('保留的旧基准');
+ const {c,w,a,task,op,view,draft,save}=fixture(t);draft('保留的旧基准');
  c.tasks.update({...op(),id:task.id,expectedRevision:1,name:'属性修订'});
  assert.throws(save,code('REVISION_CONFLICT'));assert.equal(view().draft!.body,'保留的旧基准');assert.equal(view().current!.version,1);
  draft('明确核对后保留全文');assert.equal(save().current!.version,2);
@@ -105,7 +105,7 @@ test('BV02/03/04: real HTTP incomplete v1, private draft, immutable explicit sav
 });
 
 test('BV02: exact schema6 upgrade retains every row and receipt; legacy Task has no invented Brief',async t=>{
- const {dir,c,w,a,p,task,op}=fixture(t);c.tasks.update({...op(),id:task.id,expectedRevision:1,summary:'旧任务摘要不冒充说明书'});
+ const {dir,c,w,task,op}=fixture(t);c.tasks.update({...op(),id:task.id,expectedRevision:1,summary:'旧任务摘要不冒充说明书'});
  const {WORKSPACE_SCHEMA,ROOT_SCHEMA,CASE_PROJECT_SCHEMA}=await import('../../src/server/root-schema.ts');const {CASE_RECORD_SCHEMA}=await import('../../src/server/case-record-schema.ts');const {PROJECT_RECORD_SCHEMA}=await import('../../src/server/project-record-schema.ts');const {TASK_SCHEMA}=await import('../../src/server/task-schema.ts');
  const oldDir=mkdtempSync(join(tmpdir(),'aurora-brief-v6-'));t.after(()=>rmSync(oldDir,{recursive:true,force:true}));const old=new DatabaseSync(join(oldDir,'aurora.sqlite')),source=new DatabaseSync(join(dir,'aurora.sqlite'));
  old.exec([WORKSPACE_SCHEMA,ROOT_SCHEMA,CASE_PROJECT_SCHEMA,CASE_RECORD_SCHEMA,PROJECT_RECORD_SCHEMA,TASK_SCHEMA].join(';'));
@@ -124,7 +124,7 @@ test('XF04 (BV10 HTTP): usage is computed from exact saved manifests, unknown Ca
 });
 
 test('BV07/08: a previously verified missing source is retained exactly; a new unverified reference cannot be introduced',t=>{
- const {c,w,a,p,task,op,view,draft,save}=fixture(t),saved=c.casePlanning.write({...op(),caseId:a.id,expectedRevision:1,expectedRound:1,action:'save_agreement',expectedVersion:0,content:'原约定'}).record;
+ const {c,w,a,op,view,draft,save}=fixture(t),saved=c.casePlanning.write({...op(),caseId:a.id,expectedRevision:1,expectedRound:1,action:'save_agreement',expectedVersion:0,content:'原约定'}).record;
  const ref={kind:'case_agreement' as const,workspaceId:w,caseId:a.id,recordId:saved.id,version:1};draft('原稿',[ref]);const first=save();
  const history=c.casePlanning.history;c.casePlanning.history=()=>{throw new RootCommandError('NOT_FOUND');};
  try{draft('新正文，既有来源暂失读但不删除',[ref]);const second=save();assert.deepEqual(second.current!.references,first.current!.references);assert.throws(()=>draft('不可借缺失引入未核新ref',[{...ref,version:99}]),code('NOT_FOUND'));assert.equal(view().current!.version,3);}finally{c.casePlanning.history=history;}
@@ -135,7 +135,7 @@ test('BV08: version pagination is complete, strictly descending and read-only; e
 });
 
 test('BV09: Brief saves preserve all external or ended states; controlled root-state fixtures do not invent external facts',t=>{
- const {dir,c,w,task,view,draft,save}=fixture(t);for(const status of ['queued','running','review','changes','done','terminated']){
+ const {dir,c,w,task,draft,save}=fixture(t);for(const status of ['queued','running','review','changes','done','terminated']){
   const db=new DatabaseSync(join(dir,'aurora.sqlite'));try{db.prepare('UPDATE tasks SET status=? WHERE id=?').run(status,task.id);}finally{db.close();}
   draft(`仅更正准确说明书 ${status}`,[],'原要求内事实纠正，不开启新一轮');const receipt=save();assert.equal(receipt.item.status,status);assert.equal(c.tasks.detail(w,task.id).externalConnection,'not_connected');assert.equal(c.tasks.history(w,task.id).events.some(e=>['dispatch','accepted','started'].includes(e.action)),false);
  }

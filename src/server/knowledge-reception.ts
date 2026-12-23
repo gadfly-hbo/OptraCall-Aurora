@@ -6,11 +6,11 @@ import {qualifyReceptionDependencies} from './knowledge-reception-dependencies.t
 import {createHash,randomUUID} from 'node:crypto';
 import type {DatabaseSync,SQLOutputValue} from 'node:sqlite';
 import type {LocalActor} from '../shared/root-contracts.ts';
-import type {KnowledgeCommands,KnowledgeDraftSnapshot,KnowledgeWriteInput,KnowledgeReceipt} from '../shared/knowledge-contracts.ts';
+import type {KnowledgeCommands,KnowledgeWriteInput,KnowledgeReceipt} from '../shared/knowledge-contracts.ts';
 
 import type {KnowledgeSourceSnapshot} from '../shared/knowledge-source-contracts.ts';
 import type {KnowledgeReceptionInput,KnowledgeReceptionSelection,KnowledgeReceptionOperation,KnowledgeReceptionDirectory,KnowledgeReceptionItemReceipt} from '../shared/knowledge-reception-contracts.ts';
-import type {KnowledgeReceptionReceipt,KnowledgeReceptionItemResult,KnowledgeDeliveryItem} from '../shared/knowledge-delivery-contracts.ts';
+import type {KnowledgeReceptionReceipt,KnowledgeReceptionItemResult} from '../shared/knowledge-delivery-contracts.ts';
 import {parseKnowledgeReception} from '../shared/knowledge-reception-input.ts';
 import {KnowledgeInputError} from '../shared/knowledge-input.ts';
 import {canonicalJson} from '../shared/canonical-json.ts';

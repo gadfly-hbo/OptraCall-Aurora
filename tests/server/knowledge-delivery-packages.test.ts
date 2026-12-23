@@ -14,7 +14,6 @@ test('KC2-01 three synthetic definitions/rules/field mappings remain distinct ex
  const out=inspectKnowledgeDelivery(read('normal-three/manifest.json'));assert.equal(out.structure,'valid');assert.deepEqual(out.items.map(i=>i.item!.item_id),['synthetic-definition','synthetic-rule','synthetic-field-mapping']);assert(out.items.every(i=>i.fingerprint&&i.item!.item_version===1));assert.equal(out.checks.source,'unverified');assert.equal(out.checks.semantics,'not_requested');
 });
 import {inspectKnowledgeSemantics,knowledgeDeliveryManifestDigest,knowledgeDeliveryItemFingerprint} from '../../src/server/knowledge-delivery-validation.ts';
-import {canonicalJson} from '../../src/shared/canonical-json.ts';
 import {KNOWLEDGE_DELIVERY_LIMITS} from '../../src/shared/knowledge-delivery-contracts.ts';
 import type {KnowledgeDeliveryManifest} from '../../src/shared/knowledge-delivery-contracts.ts';
 import {fixtureZip,buildKnowledgeDeliveryFixtures} from '../fixtures/knowledge-delivery-packages-builder.ts';

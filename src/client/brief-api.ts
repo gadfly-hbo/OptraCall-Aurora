@@ -1,5 +1,5 @@
 import {materialReferences} from './material-api.ts';
-import type {BriefVersion,BriefDraft,BriefView,BriefReceipt,BriefSelection,BriefReference,BriefDraftInput,BriefSaveInput,BriefHistory,BriefAgreementUsage} from '../shared/brief-contracts.ts';
+import type {BriefVersion,BriefDraft,BriefView,BriefReceipt,BriefReference,BriefDraftInput,BriefSaveInput,BriefHistory,BriefAgreementUsage} from '../shared/brief-contracts.ts';
 import {taskRoot} from './task-api.ts';
 import {createManagementClient,ManagementClientError,managementValidation as v} from './management-api.ts';
 
