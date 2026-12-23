@@ -2,7 +2,7 @@ import {acceptableEvidence} from '../shared/delivery-verification.ts';
 import {randomUUID} from 'node:crypto';
 import type {DatabaseSync,SQLInputValue,SQLOutputValue} from 'node:sqlite';
 import type {TaskRoot,CaseRoot,LocalActor,CreateTaskInput} from '../shared/root-contracts.ts';
-import type {AcceptanceCommands,AcceptanceInput,AcceptanceRecord,AcceptanceReceipt,AcceptanceView,ReviewSource,ReviewOpinion,GapRecord,GapCommunication,GapCommunicationInput,GapCommunicationReceipt} from '../shared/acceptance-contracts.ts';
+import type {AcceptanceCommands,AcceptanceInput,AcceptanceRecord,AcceptanceReceipt,AcceptanceView,ReviewSource,ReviewOpinion,GapRecord,GapCommunication,GapCommunicationReceipt} from '../shared/acceptance-contracts.ts';
 import type {DeliveryCommands,DeliveryDetail,DeliveryBasis} from '../shared/delivery-contracts.ts';
 import type {CollaborationCommands} from '../shared/collaboration-contracts.ts';
 import type {BriefCommands} from '../shared/brief-contracts.ts';

@@ -12,7 +12,7 @@ import type {TaskRoot} from '../shared/root-contracts.ts';
 import {generation as workspaceGeneration} from './workspace-generation.ts';
 import {createBriefClient,briefSelection} from './brief-api.ts';
 import {ManagementClientError,managementValidation as v} from './management-api.ts';
-import {savePreference,readPreference} from './ui.tsx';
+import {savePreference} from './ui.tsx';
 
 const api=createBriefClient();
 

@@ -1,5 +1,5 @@
 import {test} from 'node:test';import type {TestContext} from 'node:test';import assert from 'node:assert/strict';
-import {mkdtempSync,rmSync,readFileSync,readdirSync,unlinkSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';import {randomUUID,createHash} from 'node:crypto';import {DatabaseSync} from 'node:sqlite';
+import {mkdtempSync,rmSync,readFileSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';import {randomUUID,createHash} from 'node:crypto';import {DatabaseSync} from 'node:sqlite';
 import {openWorkspaceStore} from '../../src/server/storage.ts';
 import type {PackageMaterialInput,PackageSource} from '../../src/shared/knowledge-package-contracts.ts';
 import {fixtureZip} from '../fixtures/knowledge-delivery-packages-builder.ts';

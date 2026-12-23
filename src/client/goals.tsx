@@ -12,13 +12,11 @@ import type {TaskFormRequest} from './task-forms.tsx';
 import {createCaseStrategyClient} from './case-strategy-api.ts';
 import type {GoalGSAView,GoalGSAQuery} from '../shared/case-strategy-contracts.ts';
 import {retainGcoreOperation,releaseGcoreOperation} from './gcore-recovery.tsx';
-import {useEffect,useState} from 'react';import type {GoalDefinition,GoalReceipt,GoalWrite,CaseGoalView,GoalLinkReceipt} from '../shared/goal-contracts.ts';import type {CaseRoot} from '../shared/root-contracts.ts';import {createManagementClient,managementValidation as v,ManagementClientError} from './management-api.ts';import {Panel,Dialog,errorText,formatTime} from './ui.tsx';import './goals.css';
+import {useEffect,useState} from 'react';import type {GoalDefinition,CaseGoalView,GoalLinkReceipt} from '../shared/goal-contracts.ts';import type {CaseRoot} from '../shared/root-contracts.ts';import {createManagementClient,managementValidation as v,ManagementClientError} from './management-api.ts';import {Panel,errorText,formatTime} from './ui.tsx';import './goals.css';
 const api=createManagementClient();
 const definition=goalDefinition;
 const list=(w:string,signal?:AbortSignal)=>api.request('/api/goals',(x):x is GoalDefinition[]=>Array.isArray(x)&&x.every(g=>definition(g)&&g.workspaceId===w)&&new Set(x.map(g=>g.id)).size===x.length,undefined,signal);
-const receipt=(x:unknown,w:string,op:string):x is GoalReceipt=>v.record(x)&&x.contract==='aurora.goal-mutation/1'&&x.workspaceId===w&&x.operationId===op&&definition(x.definition)&&x.definition.workspaceId===w;
 function copies(key:string):{key:string;value:Record<string,unknown>}[]{const result:{key:string;value:Record<string,unknown>}[]=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k?.startsWith(key+'.copy.'))continue;const value:unknown=JSON.parse(localStorage.getItem(k)??'null');if(!v.record(value))throw Error('Draft unreadable');result.push({key:k,value});}return result;}
-const empty={name:'',purpose:'',criterion:'',scope:'',period:''};type Fields=typeof empty;
 function message(e:unknown){return e instanceof ManagementClientError?errorText[e.code]??'暂时无法读取或保存，请保留原稿后重试。':'暂时无法读取或保存，请保留原稿后重试。';}
 const goalApi=createGoalManagementClient();
 export function GoalsPage({workspaceId:w,navigate,path,revision,form,caseForm}:{workspaceId:string;path:string;revision:number;form(r:TaskFormRequest):void;caseForm(r:FormRequest):void;navigate(p:string):void}){

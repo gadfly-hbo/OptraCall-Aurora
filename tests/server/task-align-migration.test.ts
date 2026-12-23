@@ -4,13 +4,12 @@ import assert from 'node:assert/strict';
 import {test,after} from 'node:test';
 import type {TestContext} from 'node:test';
 import {DatabaseSync} from 'node:sqlite';
-import {createHash,randomUUID} from 'node:crypto';
+import {randomUUID} from 'node:crypto';
 import {mkdirSync,mkdtempSync,readFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {openWorkspaceStore} from '../../src/server/storage.ts';
 import {createRootCommands} from '../../src/server/root-commands.ts';
-import {createContentCommands} from '../../src/server/content-commands.ts';
 import {WORKSPACE_SCHEMA,ROOT_SCHEMA,CASE_PROJECT_SCHEMA,hasExpectedSchema} from '../../src/server/root-schema.ts';
 import {CASE_RECORD_SCHEMA} from '../../src/server/case-record-schema.ts';
 import {PROJECT_RECORD_SCHEMA} from '../../src/server/project-record-schema.ts';
@@ -18,7 +17,6 @@ import {TASK_SCHEMA} from '../../src/server/task-schema.ts';
 import {BRIEF_SCHEMA} from '../../src/server/brief-schema.ts';
 import {CONTENT_SCHEMA} from '../../src/server/content-schema.ts';
 import {COLLABORATION_SCHEMA} from '../../src/server/collaboration-schema.ts';
-import {handoffReferenceKey} from '../../src/shared/collaboration-contracts.ts';
 
 const retainedArtifacts=process.env.AURORA_TASK_ALIGN_ARTIFACTS;
 const artifacts=retainedArtifacts??mkdtempSync(join(tmpdir(),'aurora-task-align-schema-'));
@@ -85,7 +83,7 @@ test('NA05 schema9→10: every original row, exact Project ref, draft, handoff, 
  db.close();store.close();const bytes=readFileSync(join(f.dir,'aurora.sqlite'));openWorkspaceStore(f.dir).close();assert.deepEqual(readFileSync(join(f.dir,'aurora.sqlite')),bytes);
 });
 
-test('NA05 schema1–9 signatures remain exact; known upgrades preserve workspace and old rows',t=>{
+test('NA05 schema1–9 signatures remain exact; known upgrades preserve workspace and old rows',()=>{
  for(let version=1;version<=9;version++){const dir=directory(),{db,w}=legacy(dir,version),before=rows(db);assert.equal(hasExpectedSchema(db,version),true);db.close();const store=openWorkspaceStore(dir);assert.equal(store.workspace.id,w);store.close();const check=new DatabaseSync(join(dir,'aurora.sqlite'));try{assert.equal(check.prepare('PRAGMA user_version').get()!.user_version,35);for(const [name,values] of Object.entries(before))assert.deepEqual(rows(check)[name],values);assert.equal(hasExpectedSchema(check,35),true);}finally{check.close();}}
 });
 
@@ -97,6 +95,6 @@ test('NA05/06 schema10 rebuild interruption rolls back original schema, rows and
  const recovered=openWorkspaceStore(f.dir);assert.equal(recovered.workspace.id,f.w);recovered.close();
 });
 
-test('NA05 schema9 malicious executable schema and broken references are rejected read-only',t=>{
+test('NA05 schema9 malicious executable schema and broken references are rejected read-only',()=>{
  for(const damage of ['trigger','orphan'] as const){const dir=directory(),{db,w}=legacy(dir);if(damage==='trigger')db.exec('CREATE TRIGGER unexpected_task_trigger AFTER INSERT ON tasks BEGIN SELECT 1; END');else{db.exec('PRAGMA foreign_keys=OFF');insertTask(db,w,randomUUID());}db.close();const before=readFileSync(join(dir,'aurora.sqlite'));assert.throws(()=>openWorkspaceStore(dir),/schema|integrity/);assert.deepEqual(readFileSync(join(dir,'aurora.sqlite')),before);}
 });

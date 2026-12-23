@@ -8,8 +8,6 @@ import { openWorkspaceStore } from '../../src/server/storage.ts';
 import { RootCommandError } from '../../src/server/root-commands.ts';
 import { createRootCommands } from '../../src/server/root-commands.ts';
 import { DatabaseSync } from 'node:sqlite';
-import { CASE_PROJECT_SCHEMA, ROOT_SCHEMA, WORKSPACE_SCHEMA } from '../../src/server/root-schema.ts';
-import { CASE_RECORD_SCHEMA } from '../../src/server/case-record-schema.ts';
 
 const actor = { kind: 'local' as const, id: 'project-test', name: '合成操作者' };
 function setup(t: test.TestContext) {
@@ -40,7 +38,7 @@ test('XF02/03 (PC01/03): stable node versions, exact replay, no-op and reopening
   assert.deepEqual(reopened.forActor(actor).casePlanning.write(input), first);
 });
 test('XF02/03 (PC02/04/05): agreements immutable, closed work guarded, legacy node facts allowed and closure exact', t => {
-  const { c, w, parent, item, base } = setup(t);
+  const { c, w, item, base } = setup(t);
   const first = c.casePlanning.write({ ...base(), action: 'save_agreement', expectedVersion: 0, content: '原约定' });
   const second = c.casePlanning.write({ ...base(), action: 'save_agreement', expectedVersion: 1, content: '' });
   assert.equal(second.record.version, 2); assert.equal(c.casePlanning.history(w, item.id, first.record.id).versions.find(v => v.version === 1)!.content, '原约定');
@@ -78,7 +76,7 @@ test('XF02/03 (PC03): event failure rolls back versions/root/identity/operation;
   assert.throws(()=>db.exec("UPDATE case_plan_versions SET content='overwrite'"),/immutable/);
 });
 test('XF02/03 (PC03): lost COMMIT acknowledgement quarantines all capabilities and original result is found after restart', t => {
-  const{store,dir,c,w,item,base}=setup(t),input={...base(),action:'create_node' as const,name:'未知保存'};store.close();
+  const{store,dir,w,item,base}=setup(t),input={...base(),action:'create_node' as const,name:'未知保存'};store.close();
   const db=new DatabaseSync(join(dir,'aurora.sqlite'));db.exec('PRAGMA foreign_keys=ON');const command=createRootCommands(db,w,actor),other=createRootCommands(db,w,actor),exec=db.exec.bind(db);
   db.exec=sql=>{exec(sql);if(sql==='COMMIT')throw new Error('synthetic lost Project COMMIT acknowledgement');};
   assert.throws(()=>command.casePlanning.write(input),code('STORAGE_UNKNOWN'));assert.throws(()=>other.casePlanning.view(w,item.id),code('STORAGE_UNKNOWN'));

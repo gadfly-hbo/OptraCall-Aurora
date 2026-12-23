@@ -1,5 +1,5 @@
 import {createContext,useContext,useEffect,useRef,useState} from 'react';
-import type {WorkspaceHub} from '../shared/workspace-hub-contracts.ts';import type {WorkspacePersonal,PersonalAction} from './workspace-personal.ts';
+import type {WorkspacePersonal,PersonalAction} from './workspace-personal.ts';
 import {loadWorkspacePersonal,editWorkspacePersonal,personalKey} from './workspace-personal.ts';import {createWorkspaceHubClient} from './workspace-hub-api.ts';
 import type {AttentionQuery} from './workspace-attention.ts';
 import {mergeWorkspaceHubRead} from './workspace-hub-read.ts';import type {WorkspaceHubRead} from './workspace-hub-read.ts';

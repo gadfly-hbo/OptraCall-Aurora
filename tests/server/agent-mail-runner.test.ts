@@ -173,7 +173,7 @@ test('Q02–04 queue order and budget follow the approved schedule',async()=>{
 });
 
 test('Q07 timed-out process retains only complete declared stage output, never a delivery',async t=>{
- const {root,grant,start,signal,watch}=fixture(t);
+ const {root,grant,start,signal}=fixture(t);
  t.mock.timers.enable({apis:['Date'],now:grant.confirmedAt});
  const stage=JSON.stringify({contract:'aurora.delivery/1',kind:'stage',title:'阶段记录',summary:'已核对',body:'第一组 20 人，已核对原表。',files:[]});
  for(const text of [stage,stage.slice(0,-1),stage.replace('"stage"','"final"'),'【阶段交付】\n截断的结论','']){

@@ -18,9 +18,6 @@ function matches(x:unknown,input:SaveSettings):x is SettingsReceipt {
 export function readSettings(w:string,a:string,signal?:AbortSignal) {
   return request(path,(x):x is LocalSettings=>settings(x,w,a),undefined,signal);
 }
-export function saveSettings(input:SaveSettings) {
-  return request(path,(x):x is SettingsReceipt=>matches(x,input),input);
-}
 export async function checkSettings(input:SaveSettings) {
   const result=await request('/api/operations/'+input.operationId,(x):x is {item:SettingsReceipt|null}=>
     v.record(x)&&x.contract==='aurora.operation/1'&&x.operationId===input.operationId&&x.workspaceId===input.workspaceId&&

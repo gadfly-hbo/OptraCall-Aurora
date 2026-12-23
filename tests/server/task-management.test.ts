@@ -49,7 +49,7 @@ test('TC01/07: real HTTP Task create, properties and original receipt survive Ho
 
 test('TC02/06: typed properties, explicit owner clearing, no-op/replay and complete Task history',t=>{
  t.mock.timers.enable({apis:['Date'],now:new Date('2026-12-06T02:00:00.000Z')});
- const {c,w,input,a,p}=fixture(t),task=c.createTask({...input(),caseId:a.id});
+ const {c,w,input,a}=fixture(t),task=c.createTask({...input(),caseId:a.id});
  const edit={workspaceId:w,operationId:randomUUID(),id:task.id,expectedRevision:1,name:'修订名称',owner:null,purpose:'核对',summary:'保存摘要',priority:'high' as const,dueDate:'2028-02-29'};
  const after=c.tasks.update(edit);assert.equal(after.status,'draft');assert.equal(after.owner,null);assert.equal(after.revision,2);assert.deepEqual(c.tasks.update(edit),after);
  assert.throws(()=>c.tasks.update({...edit,name:'不同'}),code('OPERATION_CONFLICT'));

@@ -8,7 +8,7 @@ import {createHash} from 'node:crypto';
 import type {DatabaseSync,SQLOutputValue} from 'node:sqlite';
 import type {LocalActor} from '../shared/root-contracts.ts';
 import type {ContentCommands,StoredContent} from '../shared/content-contracts.ts';
-import type {KnowledgeAsset,KnowledgeCommands,KnowledgeSnapshot,KnowledgeReceipt,KnowledgeVersion,KnowledgeHistory,KnowledgeDirectory,KnowledgeListItem} from '../shared/knowledge-contracts.ts';
+import type {KnowledgeAsset,KnowledgeCommands,KnowledgeSnapshot,KnowledgeReceipt,KnowledgeVersion,KnowledgeHistory} from '../shared/knowledge-contracts.ts';
 import {parseKnowledgeWrite,parseKnowledgeQuery,parseKnowledgeName,knowledgeInteger,KnowledgeInputError} from '../shared/knowledge-input.ts';
 import {canonicalJson} from '../shared/canonical-json.ts';
 import {ContentError} from './content-errors.ts';

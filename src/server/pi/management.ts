@@ -107,7 +107,7 @@ export function createManagementSessions(dataDir:string,workspaceId:string,actor
    }catch(error){releaseEmpty();throw error;}
   }});
  function bind(identity:Identity,resume:boolean,scope:Scope){
-  const {kind,conversation,object,version}=identity;
+  const {conversation,object,version}=identity;
   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u.test(conversation)||
     !object||!Number.isSafeInteger(version)||version<1||!scope.systemPrompt.trim())throw Error('INVALID_INPUT');
   const key=keyOf(identity);

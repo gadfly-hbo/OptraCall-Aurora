@@ -12,7 +12,7 @@ interface Port {
   fail(code: RootErrorCode, current?: ManagementRoot): never;
 }
 export function createProjectRecordCommands(db: DatabaseSync, port: Port): ProjectRecordCommands {
-  const { workspaceId: w, actor } = port, fail: Port['fail'] = port.fail;
+  const { workspaceId: w } = port, fail: Port['fail'] = port.fail;
   function uuid(value: unknown): string {
     if (typeof value !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u.test(value)) fail('INVALID_INPUT');
     return value;

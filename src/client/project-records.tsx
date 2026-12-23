@@ -1,12 +1,11 @@
 import {BriefAgreementUsageView} from './brief-usage.tsx';
 import { useEffect, useRef, useState } from 'react';
-import type { FormEvent, ReactNode } from 'react';
 import type { ProjectRoot } from '../shared/root-contracts.ts';
 import type { CaseRecordsView } from '../shared/case-record-contracts.ts';
 import type { ProjectRecord, ProjectRecordAction, ProjectRecordHistory, ProjectRecordReceipt, ProjectRecordsView } from '../shared/project-record-contracts.ts';
 import { createManagementClient, ManagementClientError } from './management-api.ts';
 import { RecordReader, recordTime } from './case-records.tsx';
-import { Dialog, Empty, Icon, Panel, errorText, savePreference } from './ui.tsx';
+import { Dialog, Icon, Panel, errorText } from './ui.tsx';
 
 const api = createManagementClient();
 const template = '共同范围：以已确认的项目预期交付为准，有变化先核对再交接。\n资料口径：引用准确版本，区分已知事实、假设与未知。\n交付方式：保留来源、适用限制和未完成事项。\n任务安排：每项工作以各自说明书和验收标准为准。';
@@ -16,7 +15,6 @@ type Payload = Record<string,unknown> & {operationId:string};
 type Draft = {version:1;workspaceId:string;projectId:string;action:ProjectRecordAction;recordId:string|null;recordVersion:number;revision:number;round:number;fields:Fields;sourceKey:string;pending:Payload|null};
 type Request = {action:ProjectRecordAction;record?:ProjectRecord;useTemplate?:boolean;immediate?:boolean;recovery?:Draft};
 const actions:ProjectRecordAction[]=['create_node','edit_node','correct_node','complete_node','uncomplete_node','cancel_node','restore_node','save_agreement'];
-const newWork=(action:ProjectRecordAction)=>['create_node','edit_node','restore_node','save_agreement'].includes(action);
 const uuid=(v:unknown):v is string=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u.test(v);
 const object=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
 function parseDraft(v:unknown,w:string):Draft|null{
@@ -73,15 +71,11 @@ export function useProjectRecordUI(item:ProjectRoot|null,changed:()=>void,recove
   const canNew=writable&&!!current&&current.status!=='closed'&&!!parent&&!parentError&&!parentLoading&&parent.item.status!=='closed';
   const open=(req:Request)=>{setReader(null);setRequest(req);};
   function close(){setRequest(null);setReader(null);setFeedback(null);}
-  const dialogs=current&&<>{request&&<ProjectRecordForm key={`${request.action}.${request.record?.id??request.recovery?.pending?.operationId??'new'}`} item={current} request={request} canNew={canNew} onClose={close} onContextChanged={()=>{setReload(n=>n+1);setParentReload(n=>n+1);changed();}} onSaved={acceptReceipt}/>}{reader&&<ProjectRecordReader workspaceId={current.workspaceId} projectId={current.id} recordId={reader.id} version={reader.version} onClose={close}/>} {feedback&&<RecordReader drawer workspaceId={current.workspaceId} caseId={current.caseId} recordId={feedback.id} version={feedback.version} onClose={close} onRead={(id,version)=>{if(version)setFeedback({id,version});}}/>}</>;
+  const dialogs=current&&<>{request&&<ProjectRecordForm key={`${request.action}.${request.record?.id??request.recovery?.pending?.operationId??'new'}`} item={current} request={request} onClose={close} onSaved={acceptReceipt}/>}{reader&&<ProjectRecordReader workspaceId={current.workspaceId} projectId={current.id} recordId={reader.id} version={reader.version} onClose={close}/>} {feedback&&<RecordReader drawer workspaceId={current.workspaceId} caseId={current.caseId} recordId={feedback.id} version={feedback.version} onClose={close} onRead={(id,version)=>{if(version)setFeedback({id,version});}}/>}</>;
   const parentPanel=current&&<Panel title="所属 Case" className="project-parent-card" action={parent&&!parentError?<span className="badge subtle">{parent.item.status==='closed'?'已结束':parent.item.status==='observing'?'待观察':'推进中'}</span>:undefined}><div className="card-body">{parentError||!parent?<><p className="badge subtle">{parentError?.code==='NOT_FOUND'?'原所属 Case 不存在':parentLoading?'正在核对所属 Case':'所属 Case 暂不可读'}</p><p className="small muted">原归属 {current.caseId}。项目自身可读资料继续保留；新计划、范围与约定需先核对 Case 状态。</p></>:<><h3 className="parent-title"><a className="text-link" href={`/cases/${current.caseId}`}><span>{parent.item.name}</span><Icon name="chevron" size={12}/></a></h3><span className="code">{parent.item.code}</span><h3 className="small">当前业务结果摘要</h3>{parent.summary?<><p className="body-copy">{parent.summary.record.content}</p><button className="text-link small" onClick={()=>setFeedback({id:parent.summary!.record.id,version:parent.summary!.record.version})}>依据反馈 · 准确 v{parent.summary.record.version}</button><p className="small muted">{parent.summary.record.code}</p><p className="small muted">来源说明：{parent.summary.record.detail}</p><p className="small muted">摘要更新 {recordTime(parent.summary.selection.selectedAt)}</p>{(parent.summary.currentState==='inactive'||parent.summary.latestVersion!==parent.summary.record.version)&&<p className="callout warning">{parent.summary.currentState==='inactive'&&'来源反馈已不再采用。'}{parent.summary.latestVersion!==parent.summary.record.version&&`来源已有 v${parent.summary.latestVersion}。`}摘要仍保留准确 v{parent.summary.record.version}，请核对。</p>}</>:<p className="small muted">尚未采用一条反馈作为当前摘要。</p>}<p className="small muted">项目任务完成数不替代 Case 业务结果。</p></>}<button className="btn quiet small" disabled={parentLoading} onClick={()=>setParentReload(n=>n+1)}>重试 Case</button></div></Panel>;
   return {view,error,current,canNew,writable,stale,saving:quickSaving,open,read:(id:string,version?:number)=>setReader(version===undefined?{id}:{id,version}),retry:()=>setReload(n=>n+1),dialogs,parentPanel,notice,parentStatus:parent&&!parentError&&!parentLoading?parent.item.status:undefined,parentUnavailable:!!item&&(!parent||!!parentError||parentLoading)};
 }
-type Controller=ReturnType<typeof useProjectRecordUI>;
-function Disclosure({id,title,subtitle,count,children}:{id:string;title:string;subtitle:string;count:string;children:ReactNode}){
-  return <details id={id} className="card section-details project-section-details"><summary><span className="project-disclosure-icon"><Icon name={id==='project-milestones'?'flag':id==='project-agreement'?'book':'file'} size={18}/></span><span className="project-disclosure-copy"><strong>{title} <small className="project-record-count">{count}</small></strong><small>{subtitle}</small></span><span className="muted">⌄</span></summary><div className="project-record-body">{children}</div></details>;
-}
-function ProjectRecordForm({item,request:req,canNew,onClose,onSaved,onContextChanged}:{item:ProjectRoot;request:Request;canNew:boolean;onClose():void;onSaved(receipt:ProjectRecordReceipt):void;onContextChanged():void}){
+function ProjectRecordForm({item,request:req,onClose,onSaved}:{item:ProjectRoot;request:Request;onClose():void;onSaved(receipt:ProjectRecordReceipt):void}){
   const[initial]=useState<Draft>(()=>{
     if(req.recovery)return req.recovery;
     const r=req.record,sourceKey=`aurora.project-draft.${item.workspaceId}.${item.id}.${req.action}.${r?.id??'new'}.v${r?.version??0}.round${item.round}`;

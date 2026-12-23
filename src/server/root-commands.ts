@@ -41,7 +41,7 @@ import {createAcceptanceCommands} from './acceptance.ts';
 import type {AcceptanceReceipt,GapCommunicationReceipt} from '../shared/acceptance-contracts.ts';
 import {deliveryTableExists} from './delivery-schema.ts';
 import {createDeliveryCommands} from './deliveries.ts';
-import type {DeliveryCommands,DeliveryReceipt} from '../shared/delivery-contracts.ts';
+import type {DeliveryReceipt} from '../shared/delivery-contracts.ts';
 import {readDecisionMap} from './decision-map.ts';
 import type {DecisionMap} from '../shared/decision-map-contracts.ts';
 import {createSelfCompletionCommands} from './self-completions.ts';

@@ -17,8 +17,7 @@ import {readPolicy,adoptedSources,internalDraft} from './assistant-policy.ts';
 import type {TaskReference,TaskSourceRecord} from '../shared/task-contracts.ts';
 import {randomUUID} from 'node:crypto';
 import type {DatabaseSync,SQLOutputValue,SQLInputValue} from 'node:sqlite';
-import type {CollaborationCommands,CollaborationInput,CollaborationReceipt,CollaborationView,Handoff,HandoffSnapshot,HandoffState,HandoffSummary,ManualFact,ManualFactInput,ManualFactKind,PrepareHandoffInput,CollaborationRequest,CollaborationRequestInput,CollaborationRequestUpdate} from '../shared/collaboration-contracts.ts';
-import {handoffReferenceKey} from '../shared/collaboration-contracts.ts';
+import type {CollaborationCommands,CollaborationInput,CollaborationReceipt,CollaborationView,Handoff,HandoffSnapshot,HandoffState,ManualFact,ManualFactInput,ManualFactKind,PrepareHandoffInput,CollaborationRequest,CollaborationRequestInput,CollaborationRequestUpdate} from '../shared/collaboration-contracts.ts';
 import type {BriefCommands,BriefReference} from '../shared/brief-contracts.ts';
 import type {ContentCommands} from '../shared/content-contracts.ts';
 import type {CaseRecordCommands} from '../shared/case-record-contracts.ts';
@@ -257,13 +256,13 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
    insertHandoff(h,i.operationId);
    if(busy(t.id))error('ACTIVE_EXECUTOR');
    guardDispatch(t.id);
-   if((mail||direct)&&(prospective(t,v,h)||market(t.id,h.id)||h.predecessorId&&i.kind==='update'&&market(t.id,h.predecessorId)))error('HANDOFF_CONFLICT');
+   if((mail||direct)&&(prospective(v,h)||market(t.id,h.id)||h.predecessorId&&i.kind==='update'&&market(t.id,h.predecessorId)))error('HANDOFF_CONFLICT');
    enqueue?.(h,v);
    return {recordId:h.id,handoff:h,description:direct?'已固定设备委托，等待收件回执':mail?'已冻结邮件委托，待核提交':enqueue?'已冻结市场请求，尚未核对发布回执':'准备手工交接准确材料，尚未登记发送'};
   });
  }
  function currentState(v:CollaborationView,h:Handoff){const s=v.handoffs.find(r=>r.id===h.id);if(!s)p.fail('NOT_FOUND');return s.state;}
- function prospective(t:TaskRoot,v:CollaborationView,h:Handoff){
+ function prospective(v:CollaborationView,h:Handoff){
   const current=v.handoffs.find(r=>r.id===v.currentHandoffId);
   if(current&&current.id!==h.id&&!terminal(current.state)){
    if(h.kind!=='update'||h.predecessorId!==current.id||h.recipient!==current.recipient)error('ACTIVE_EXECUTOR');
@@ -314,7 +313,7 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
    if(progression&&!historical){
     // A late proposal cannot revive a stopped predecessor, even when no one else is active.
     if(h.kind==='update'&&v.currentHandoffId!==h.id&&(!v.currentHandoffId||v.currentHandoffId!==h.predecessorId))error('HANDOFF_CONFLICT');
-    const legacyBasis=prospective(t,v,h);if(legacyBasis&&!i.priorStateBasis.trim())error('HANDOFF_CONFLICT');
+    const legacyBasis=prospective(v,h);if(legacyBasis&&!i.priorStateBasis.trim())error('HANDOFF_CONFLICT');
     // Only an actually dispatched contract qualifies as original-work follow-up.
     // Auxiliary facts cannot authorize first work; an already adopted round may finish.
     if(state.send!=='sent'||h.kind==='update'&&i.kind==='adopted'&&v.adoptedHandoffId!==h.id)newWork(t);
