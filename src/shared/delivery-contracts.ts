@@ -12,13 +12,18 @@ export type DeliveryMaterialInput=
  |{kind:'link';name:string;url:string;required:false}
  |{kind:'missing';name:string;required:boolean;expected:{sha256:string;sizeBytes:number}|null};
 export interface DeliveryIdentity {deliveryId:string;version:number}
+export interface ExternalVerification {
+ url:string;revision:string;description:string;evidence:string;accessible:true;permitted:true;
+}
 export interface DeliveryReceiveInput {
+ external?:ExternalVerification;
  workspaceId:string;operationId:string;taskId:string;expectedRevision:number;expectedCollaborationRevision:number;
  title:string;kind:DeliveryKind;summary:string;done:string;notDone:string;evidence:string;limits:string;
  source:DeliverySource;basis:DeliveryBasisChoice;materials:DeliveryMaterialInput[];
  replaces:DeliveryIdentity|null;respondsTo?:string;
 }
 export interface DeliveryBasis {
+ external?:ExternalVerification&{verifiedBy:LocalActor;verifiedAt:string};
  kind:'handoff'|'local-assessment';handoffId:string|null;adoptionFactId:string|null;
  brief:BriefVersion;references:HandoffReference[];contents:StoredContent[];
 }
@@ -43,9 +48,11 @@ export interface DeliveryDetail {
  response?:DeliveryResponseSource|null|undefined;
  contract:'aurora.delivery/1';workspaceId:string;item:TaskRoot;delivery:DeliveryVersion;
  materials:DeliveryMaterialState[];integrity:'complete'|'partial'|'unavailable';
+ /** External evidence does not mean the remote material is archived here. */
+ acceptanceBasis?:'external'|'mixed';
  completeOriginal:boolean;
  supersededBy:DeliveryIdentity|null;
- body:{materialId:string;contentId:string;text:string}|null;
+ body:{materialId:string;contentId:string;text:string;noticeOnly?:true}|null;
  relation:'current'|'historical'|'local-assessment';
 }
 export interface DeliveryReviewSummary {id:string;decision:'accepted'|'supplement'|'rejected';corrected:boolean;completeTask:boolean;stateEffect:'keep'|'reopen';actor:LocalActor;recordedAt:string;gapCount:number}

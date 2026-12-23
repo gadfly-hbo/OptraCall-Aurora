@@ -4,6 +4,8 @@ import type { CaseRoot, ProjectRoot } from '../shared/root-contracts.ts';
 
 const paths: Record<string, ReactNode> = {
   inbox:<><path d="M3 4h18v16H3zM3 13h5l2 3h4l2-3h5"/></>,
+  person:<><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></>,
+  copy:<><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 8V3H3v12h5"/></>,
   mail:<><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 6 9 7 9-7"/></>,
   archive:<><path d="M3 3h18v5H3zM5 8v13h14V8M10 12h4"/></>,
   refresh:<><path d="M20 7v5h-5M4 17v-5h5M5 8a8 8 0 0 1 13-3l2 2M4 17l2 2a8 8 0 0 0 13-3"/></>,
@@ -51,14 +53,14 @@ export function Panel({ title, action, children, className = '' }: { title: Reac
 export function Empty({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
   return <div className="empty"><span className="empty-icon"><Icon name="folder" size={24}/></span><h3>{title}</h3><p>{children}</p>{action}</div>;
 }
-export function Dialog({ title, description, children, onClose, busy = false, wide = false, drawer = false, className='',isolateCancel=false,focusClose=false }: {
-  title: ReactNode; description?: string | undefined; children: ReactNode; onClose(): void; busy?: boolean; wide?: boolean; drawer?: boolean;className?:string;isolateCancel?:boolean;focusClose?:boolean;
+export function Dialog({ title, description, children, onClose, busy = false, wide = false, drawer = false, className='',isolateCancel=false,focusClose=false,opener }: {
+  title: ReactNode; description?: string | undefined; children: ReactNode; onClose(): void; busy?: boolean; wide?: boolean; drawer?: boolean;className?:string;isolateCancel?:boolean;focusClose?:boolean;opener?:HTMLElement|null;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const returnFocus = useRef<Element | null>(null);
   const titleId = useId();
   useEffect(() => {
-    returnFocus.current = document.activeElement;
+    returnFocus.current = opener ?? document.activeElement;
     dialog.current?.showModal();
     dialog.current?.querySelector<HTMLElement>(focusClose?'.dialog-header button':'input,select,textarea')?.focus();
     return () => { if ((returnFocus.current instanceof HTMLElement || returnFocus.current instanceof SVGElement) && returnFocus.current.isConnected && 'focus' in returnFocus.current && typeof returnFocus.current.focus === 'function') returnFocus.current.focus({ preventScroll: true }); else document.getElementById('main-content')?.focus({preventScroll:true}); };
@@ -82,6 +84,7 @@ export const errorText: Record<string, string> = {
   MATERIAL_UNAVAILABLE:'所选准确材料暂不可读，当前选择与原件保留；核对后再准备或登记提供。',
   REQUIREMENTS_CONFIRMATION:'请核对说明书的交付与验收表达，并由负责人明确判断可理解性。',
   ACTIVE_EXECUTOR:'原有效委托仍在继续；改派须先核对原委托结束及旧资格处置。',
+  MAIL_IN_FLIGHT:'上一次邮件外发结果待核，请先核对原发送记录。',
   HANDOFF_CONFLICT:'当前交接阶段或准确要求已有变化，请核对原交接与当前事实。',
   INVALID_REFERENCE:'所选准确资料暂不可核，原定位保留，未用新版替换。',
   REVISION_CONFLICT:'保存基准已有变化，请核对当前记录与本次原稿，未自动覆盖。',

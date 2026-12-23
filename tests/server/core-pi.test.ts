@@ -62,7 +62,8 @@ test('B04 source-only storage opens an existing workspace without Pi and preserv
   cpSync(path,join(dir,'node_modules',name),{recursive:true,filter:file=>!file.endsWith('/node_modules')});
   for(const dep of Object.keys(pkg.dependencies??{}))copy(dep);
  }
- for(const name of ['ajv','ajv-formats','yaml','yauzl'])copy(name);
+ // Receipt checks need the same Markdown lexer in an isolated source tree.
+ for(const name of ['ajv','ajv-formats','yaml','yauzl','marked','marked-cjk-friendly'])copy(name);
  writeFileSync(join(dir,'package.json'),'{"type":"module"}');
  const script=resolve('tests/server/fixtures/no-pi.mjs');
  cpSync(script,join(dir,'check.mjs'));

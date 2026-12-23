@@ -1,0 +1,636 @@
+import {replies} from '../../src/server/dispatch-replies.ts';
+import assert from 'node:assert/strict';
+import {test,type TestContext} from 'node:test';
+import {mkdtempSync,realpathSync,rmSync} from 'node:fs';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {randomUUID,randomBytes} from 'node:crypto';
+import {openWorkspaceStore} from '../../src/server/storage.ts';
+import {accounts} from '../../src/server/dispatch-accounts.ts';
+import {mailVault} from '../../src/server/dispatch-vault.ts';
+import {submission} from '../../src/server/dispatch-submission.ts';
+import {readDispatch} from '../../src/server/dispatch-mime.ts';
+import type {Outcome} from '../../src/server/dispatch-deliver.ts';
+
+async function setup(t:TestContext,deliver:(raw:Buffer)=>Promise<Outcome>){
+ const dir=realpathSync(mkdtempSync(join(tmpdir(),'dispatch-outbox-'))),actor={kind:'local' as const,id:'local:test',name:'test'};
+ let db=openWorkspaceStore(dir);
+ t.after(()=>{db.close();rmSync(dir,{recursive:true,force:true});});
+ const workspaceId=db.workspace.id,r=()=>db.forActor(actor);
+ const memory=new Map<string,string>();
+ const vault=mailVault({workspace:workspaceId,actor:actor.id,generation:'test'},async(op,key,value)=>{
+  if(op==='add')memory.set(key,value!);
+  if(op==='delete')memory.delete(key);
+  return memory.get(key)??null;
+ });
+ const book=()=>accounts(r().dispatchDirectory,'test',vault);
+ const add=()=>({workspaceId,expectedRevision:book().read().revision,operationId:randomUUID()});
+ const qq=await book().connect(add(),'qq',null,async()=>({email:'me@qq.com',identity:'me@qq.com',read:true,secret:randomBytes(8).toString('hex')}));
+ const account=qq.accounts[0]!.id;
+ const task=r().createTask({workspaceId,operationId:randomUUID(),name:'游戏试玩',initialBrief:{body:'完成测试。',references:[],providedBy:'私人'}}),id=task.id;
+ const view=()=>r().collaboration.view(workspaceId,id);
+ const input=()=>({workspaceId,id,expectedRevision:view().item.revision,expectedCollaborationRevision:view().revision,operationId:randomUUID(),kind:'initial' as const,
+  predecessorId:null,expectedBriefVersion:1,referenceKeys:[],contentIds:[],note:'请反馈',omitBackground:false,format:'markdown' as const,returnTo:''});
+ const api=()=>submission(r(),book(),{clientId:'',clientSecret:''},to=>to==='reserved@example.com',async i=>deliver(i.raw));
+ const request=()=>({packet:input(),to:'other@example.org',account,accountRevision:book().read().revision});
+ return {api,request,book,add,view,r,input,id,workspaceId,reopen(){db.close();db=openWorkspaceStore(dir);}};
+}
+test('A05 preview matches submitted bytes, concurrent clicks and lost response record just one acceptance',async t=>{
+ let calls=0,raw=Buffer.alloc(0) as Buffer;
+ const f=await setup(t,async bytes=>{calls++;raw=bytes;return {state:'accepted'};});
+ const api=f.api(),req=f.request(),preview=await api.preview(req);
+ assert.equal(calls,0);assert.equal(f.view().facts.length,0);
+ const confirmation={workspaceId:f.workspaceId,id:f.id,operationId:req.packet.operationId,token:preview.token};
+ const [first]=await Promise.allSettled([api.confirm(confirmation),api.confirm(confirmation)]);
+ assert.equal(first.status,'fulfilled');
+ assert.equal(calls,1);
+ const sent=await readDispatch(raw);
+ assert.equal(sent.subject,preview.subject);
+ assert.equal(sent.to?.[0]?.address,req.to);
+ assert.match(preview.document,/回复原邮件/);
+ assert.equal(Buffer.from(sent.attachments[0]!.content as ArrayBuffer).toString(),preview.document);
+ assert.equal(f.view().facts[0]?.source,'email');
+ assert.equal(f.view().currentHandoffId,req.packet.operationId);
+ f.reopen();
+ assert.equal((await f.api().confirm(confirmation)).state,'accepted');
+ assert.equal(calls,1);assert.equal(f.view().facts.length,1);
+});
+test('A06 disabled, self, reserved, stale grant, cancelled preview and changed documents never submit',async t=>{
+ let calls=0;
+ const f=await setup(t,async()=>{calls++;return {state:'accepted'};});
+ const api=f.api();
+ f.r().dispatchDirectory.saveContact({workspaceId:f.workspaceId,operationId:randomUUID(),value:{key:'',rev:0,name:'停用',email:'off@example.org',enabled:false,note:''}});
+ for(const to of ['me@qq.com','OFF@example.org','reserved@example.com','a@first.org,b@second.org'])await assert.rejects(api.preview({...f.request(),to}));
+ const req=f.request(),p=await api.preview(req);
+ const confirm={workspaceId:f.workspaceId,id:f.id,operationId:req.packet.operationId,token:p.token};
+ api.cancel(confirm);await assert.rejects(api.confirm(confirm));
+ const next=f.request(),another=await api.preview(next);
+ await f.book().disconnect(f.add(),req.account);
+ await assert.rejects(api.confirm({...confirm,operationId:next.packet.operationId,token:another.token}));
+ assert.equal(calls,0);assert.equal(f.view().facts.length,0);
+});
+test('A13 unknown after transport prevents another email or manual transfer across restarts',async t=>{
+ let calls=0;
+ const f=await setup(t,async()=>{calls++;throw Error('lost');});
+ const api=f.api(),req=f.request(),preview=await api.preview(req);
+ const confirm={workspaceId:f.workspaceId,id:f.id,operationId:req.packet.operationId,token:preview.token};
+ assert.equal((await api.confirm(confirm)).state,'unknown');
+ f.reopen();
+ assert.equal((await f.api().confirm(confirm)).state,'unknown');
+ await assert.rejects(f.api().preview(f.request()),/MAIL_IN_FLIGHT/);
+ await assert.rejects(f.r().mailCollaboration.dispatch.prepare(f.input()),/MAIL_IN_FLIGHT/);
+ assert.equal(calls,1);assert.equal(f.view().facts.length,0);
+});
+test('A13 only explicit confirmation of receipt settles an unknown attempt; never submits again',async t=>{
+ let calls=0;
+ const f=await setup(t,async()=>{calls++;return {state:'unknown'};});
+ const api=f.api(),req=f.request(),preview=await api.preview(req);
+ const confirm={workspaceId:f.workspaceId,id:f.id,operationId:req.packet.operationId,token:preview.token};
+ await api.confirm(confirm);f.reopen();
+ assert.throws(()=>f.api().received(f.workspaceId,f.id,confirm.operationId,false));
+ assert.equal(f.view().facts.length,0);
+ const settled=f.api().received(f.workspaceId,f.id,confirm.operationId,true);
+ assert.throws(()=>f.api().notSubmitted(f.workspaceId,f.id,confirm.operationId,true,'服务商核实未受理'));
+ assert.equal(settled.registered,true);assert.equal(settled.manual,true);
+ assert.match(f.view().facts[0]!.evidence,/人工核实/);
+ assert.equal(f.view().facts[0]!.source,'manual');
+ assert.equal((await f.api().confirm(confirm)).registered,true);
+ assert.equal(calls,1);assert.equal(f.view().facts.length,1);
+});
+test('A13 rejection never records a sent fact; rate limit survives reopening',async t=>{
+ const f=await setup(t,async()=>({state:'rejected',retrySeconds:90}));
+ const api=f.api(),req=f.request(),preview=await api.preview(req);
+ const confirm={workspaceId:f.workspaceId,id:f.id,operationId:req.packet.operationId,token:preview.token};
+ assert.equal((await api.confirm(confirm)).state,'rejected');
+ assert.equal(f.view().facts.length,0);
+ f.reopen();
+ await assert.rejects(f.api().preview(f.request()),/RATE_LIMIT/);
+ assert.ok(await f.r().mailCollaboration.dispatch.prepare(f.input()));
+});
+test('A04 A12 only an explicit check reaches the original mailbox, shared clicks and stale grants cannot add facts',async t=>{
+ const f=await setup(t,async()=>({state:'accepted'}));
+ const service=f.api(),req=f.request(),preview=await service.preview(req);
+ const operationId=req.packet.operationId;
+ await service.confirm({workspaceId:f.workspaceId,id:f.id,operationId,token:preview.token});
+ let calls=0,mode='normal';
+ const inbox=replies(f.r(),f.book(),{clientId:'',clientSecret:''},async(c,rounds)=>{
+  calls++;
+  assert.equal(c.entry.id,req.account);assert.equal(rounds.length,1);
+  if(mode==='limit')throw Error('RATE_LIMIT');
+  if(mode==='revoke')await f.book().disconnect(f.add(),req.account);
+  const r=rounds[0]!;
+  return {items:[{key:'m',from:r.to,to:[r.from],subject:'Re: '+r.subject,messageId:'<reply@example.org>',references:[r.messageId],
+   at:new Date().toISOString(),thread:'',automatic:false,junk:false}],partial:false};
+ });
+ assert.equal(calls,0);
+ await assert.rejects(inbox.check(randomUUID()));
+ const [global,task]=await Promise.all([inbox.check(f.workspaceId),inbox.check(f.workspaceId,f.id)]);
+ assert.equal(calls,1);
+ assert.deepEqual(global.results,task.results);
+ assert.equal(global.results[0]?.items[0]?.matched,true);
+ assert.equal(global.results[0]?.items[0]?.operation,operationId);
+ mode='limit';
+ assert.equal((await inbox.check(f.workspaceId)).results[0]?.state,'limited');
+ mode='revoke';
+ const stale=(await inbox.check(f.workspaceId)).results[0]!;
+ assert.equal(stale.state,'authorization');assert.equal(stale.items.length,0);
+ await f.book().connect(f.add(),'qq',null,async()=>({email:'me@qq.com',identity:'me@qq.com',read:true,secret:randomBytes(8).toString('hex')}));
+ assert.equal((await inbox.check(f.workspaceId)).results[0]?.state,'authorization');
+ assert.equal(calls,3);assert.equal(f.view().facts.length,1);
+});
+
+test('A09 A10 spam requires independent verification, correction is durable and never updates task facts',async t=>{
+ const f=await setup(t,async()=>({state:'accepted'}));
+ const api=f.api(),req=f.request(),p=await api.preview(req);
+ const {workspaceId,id}=f,roundId=req.packet.operationId;
+ await api.confirm({workspaceId,id,operationId:roundId,token:p.token});
+ let reads=0,changed=false,moved=false;
+ const create=()=>replies(f.r(),f.book(),{clientId:'',clientSecret:''},async(_c,rounds)=>{
+  const r=rounds[0]!;
+  return {partial:false,items:[{key:moved?'new-folder-uid':'unchanged-provider-uid',from:r.to,to:[r.from],at:r.at,junk:!moved,automatic:false,
+   thread:'',messageId:changed?'<altered@example.org>':'<reply@example.org>',subject:'Re: '+r.subject,references:[r.messageId]}]};
+ },async(_c,h)=>{
+  reads++;
+  return Buffer.from('From: '+h.from+'\r\nTo: '+h.to[0]+'\r\nSubject: '+h.subject+'\r\nMessage-ID: '+h.messageId+
+   '\r\nIn-Reply-To: '+h.references[0]+'\r\n\r\nTest content');
+ });
+ let box=create();
+ const inspect=async()=> (await box.check(workspaceId,id)).results[0]!.items[0]!;
+ const {key}=await inspect();
+ const input={workspaceId,roundId,key,operationId:randomUUID(),action:'link' as const,verified:true,reason:'',expectedRevision:0};
+ const read=()=>box.original(workspaceId,id,roundId,key);
+ await assert.rejects(read);
+ assert.throws(()=>box.review(id,{...input,verified:false}));
+ assert.throws(()=>box.review(id,{...input,roundId:randomUUID()}));
+ assert.throws(()=>box.review(randomUUID(),input));
+ const linked=box.review(id,input);
+ assert.equal(linked.review?.action,'link');assert.equal(linked.review?.revision,1);
+ assert.deepEqual(box.review(id,input),linked);
+ assert.equal(reads,0);
+ assert.match((await read()).text,/Test content/);
+ const exclude={...input,action:'exclude' as const,operationId:randomUUID(),verified:false,expectedRevision:1};
+ assert.throws(()=>box.review(id,exclude));
+ assert.throws(()=>box.review(id,{...exclude,expectedRevision:0,reason:'stale'}));
+ const excluded=box.review(id,{...exclude,reason:'wrong task'});
+ assert.equal(excluded.review?.revision,2);
+ await assert.rejects(read);
+ f.reopen();box=create();
+ assert.equal((await inspect()).review?.action,'exclude');
+ await assert.rejects(read);
+ moved=true;
+ const movedHint=await inspect();
+ assert.notEqual(movedHint.key,key);assert.equal(movedHint.matched,false);
+ assert.match(movedHint.reason,/跨目录/);
+ await assert.rejects(box.original(workspaceId,id,roundId,movedHint.key));
+ assert.throws(()=>box.review(id,{...input,operationId:randomUUID(),expectedRevision:2,reason:'stale selection'}));
+ moved=false;assert.equal((await inspect()).review?.action,'exclude');
+ const relink={...input,operationId:randomUUID(),expectedRevision:2,reason:'verified again'};
+ assert.equal(box.review(id,relink).review?.revision,3);
+ changed=true;
+ const conflict=await inspect();
+ assert.equal(conflict.matched,false);await assert.rejects(read);
+ assert.equal(f.view().facts.length,1);assert.equal(reads,1);
+});
+
+test('A12 archive binds bytes, supports offline per-part recovery, same names and no duplicated content',async t=>{
+ const {createTransport}=await import('nodemailer');
+ const f=await setup(t,async()=>({state:'accepted'}));
+ const api=f.api(),req=f.request(),p=await api.preview(req);
+ const {workspaceId,id}=f,roundId=req.packet.operationId;
+ await api.confirm({workspaceId,id,operationId:roundId,token:p.token});
+ const parent=f.r().dispatchDirectory.sends(workspaceId,id)[0]!.intent.messageId;
+ const mid='<receipt@example.org>';
+ const message=async(text:string)=>{
+  const {message}=await createTransport({streamTransport:true,buffer:true}).sendMail({from:req.to,to:p.from,messageId:mid,subject:'Re: '+p.subject,
+   inReplyTo:parent,text,attachments:[{filename:'result.txt',content:'first'},{filename:'result.txt',content:'second'},{filename:'unsafe.sh',content:'unsafe'}]});
+  assert.ok(Buffer.isBuffer(message));return message;
+ };
+ const raw=await message('delivered'),other=await message('different');
+ let reads=0,change=false,uid='one';
+ const make=()=>replies(f.r(),f.book(),{clientId:'',clientSecret:''},async(_c,rounds)=>{
+  const r=rounds[0]!;
+  return {partial:false,items:[{key:uid,from:r.to,to:[r.from],at:r.at,junk:false,automatic:false,
+   thread:'',messageId:mid,subject:'Re: '+r.subject,references:[parent]}]};
+ },async()=>{reads++;return change?other:raw;});
+ let box=make();
+ const {key}=(await box.check(workspaceId,id)).results[0]!.items[0]!;
+ const original=await box.original(workspaceId,id,roundId,key);
+ const keep=()=>box.save(workspaceId,id,roundId,key,original.digest);
+ change=true;await assert.rejects(keep());assert.equal(box.saved(workspaceId,id).length,0);
+ change=false;
+ const [one,two]=await Promise.all([keep(),keep()]);
+ assert.deepEqual(one,two);assert.equal(box.saved(workspaceId,id).length,1);
+ const receive=(part:number)=>box.part(workspaceId,id,key,part,original.digest);
+ const file=await receive(1);
+ assert.equal(file.files[0]?.size,5);assert.ok(file.files[0]?.contentId);
+ assert.equal(file.files[1]?.contentId,undefined);
+ await assert.rejects(receive(3));await assert.rejects(receive(0));
+ await assert.rejects(box.part(workspaceId,randomUUID(),key,2,original.digest));
+ await assert.rejects(box.part(workspaceId,id,key,2,'0'.repeat(64)));
+ const before=reads;
+ f.reopen();box=make();uid='uidvalidity-2';
+ const moved=(await box.check(workspaceId,id)).results[0]!.items[0]!;
+ assert.notEqual(moved.key,key);assert.equal(moved.matched,false);assert.match(moved.reason,/跨目录/);
+ await assert.rejects(box.original(workspaceId,id,roundId,moved.key));
+ assert.equal(box.saved(workspaceId,id).length,1);
+ await f.book().disconnect(f.add(),req.account);
+ f.reopen();box=make();
+ const stored=await box.stored(workspaceId,id,key);
+ assert.equal(stored.text.trim(),'delivered');assert.equal(stored.files[0]?.contentId,file.files[0]?.contentId);
+ const [fixed,again]=await Promise.all([receive(2),receive(2)]);
+ assert.deepEqual(fixed,again);assert.ok(fixed.files[1]?.contentId);
+ assert.notEqual(fixed.files[0]?.contentId,fixed.files[1]?.contentId);
+ assert.equal(fixed.files[0]?.contentId,file.files[0]?.contentId);
+ assert.equal(f.view().facts.length,1);assert.equal(reads,before);
+});
+
+for(const mixed of [false,true])test('A11 first delivery records separate acceptance and adoption, resumes after interruption and never invents a start, mixed='+mixed,async t=>{
+ const {feedback}=await import('../../src/server/dispatch-feedback.ts');
+ const {createTransport}=await import('nodemailer');
+ const f=await setup(t,async()=>({state:'accepted'}));
+ const api=f.api(),req=f.request(),p=await api.preview(req);
+ const {workspaceId,id}=f,roundId=req.packet.operationId;
+ await api.confirm({workspaceId,id,operationId:roundId,token:p.token});
+ const parent=f.r().dispatchDirectory.sends(workspaceId,id)[0]!.intent.messageId;
+ const mid='<first@example.org>';
+ const {message}=await createTransport({streamTransport:true,buffer:true}).sendMail({from:req.to,to:p.from,messageId:mid,subject:'Re: '+p.subject,
+  inReplyTo:parent,text:'确认承接并采用 v1。交付的试玩记录见附件。',attachments:[{filename:'result.txt',content:'first'}]});
+ assert.ok(Buffer.isBuffer(message));
+ const inbox=replies(f.r(),f.book(),{clientId:'',clientSecret:''},async(_cred,[r])=>({partial:false,
+  items:[{key:'first',from:r!.to,to:[r!.from],at:r!.at,junk:false,automatic:false,thread:'',messageId:mid,subject:'Re: '+r!.subject,references:[parent]}]}),async()=>message);
+ const {key}=(await inbox.check(workspaceId,id)).results[0]!.items[0]!;
+ const {digest}=await inbox.original(workspaceId,id,roundId,key);
+ await inbox.save(workspaceId,id,roundId,key,digest);
+ const external={url:'https://github.com/example/puzzle/pull/18',revision:'a'.repeat(40),description:'网页与说明',evidence:'按说明核对测试记录',accessible:true as const,permitted:true as const};
+ const input={workspaceId,key,digest,roundId,action:'final' as const,verified:true,body:false,...(mixed?{external}:{})};
+ const apply=()=>feedback(f.r(),id,input);
+ await assert.rejects(feedback(f.r(),id,{...input,verified:false}));
+ await assert.rejects(feedback(f.r(),id,{...input,roundId:randomUUID()}));
+ await assert.rejects(apply());
+ assert.equal(f.view().facts.length,1);
+ await inbox.part(workspaceId,id,key,1,digest);
+ if(mixed){
+  await assert.rejects(feedback(f.r(),id,{...input,external:{...external,revision:'main'}}));
+  assert.equal(f.view().facts.length,1);
+ }
+ const root=f.r();
+ await assert.rejects(feedback({...root,deliveries:{...root.deliveries,receive:async()=>{throw Error('interrupted');}}},id,input),/interrupted/);
+ assert.deepEqual(f.view().facts.map(x=>x.kind),['sent','accepted','adopted']);
+ f.reopen();
+ const [done,again]=await Promise.all([apply(),apply()]);
+ assert.deepEqual(done,again);
+ assert.equal(f.view().facts.length,3);
+ assert.ok(f.view().facts.every(x=>x.source==='email'));
+ assert.equal(f.view().handoffs[0]?.state.started,false);
+ assert.equal(f.view().item.status,'review');
+ const list=f.r().deliveries.list(workspaceId,id);
+ assert.equal(list.deliveries.length,1);assert.equal(list.deliveries[0]?.handoffId,roundId);
+ assert.equal(list.deliveries[0]?.source.author,req.to);assert.equal(list.deliveries[0]?.source.occurredAt,null);
+ assert.equal(list.deliveries[0]?.review,null);
+ const detail=await f.r().deliveries.detail(workspaceId,id,list.deliveries[0]!.id,1);
+ assert.equal(detail.completeOriginal,true);
+ assert.equal(detail.acceptanceBasis,mixed?'mixed':undefined);
+ if(mixed)await assert.rejects(feedback(f.r(),id,{...input,external:{...external,revision:'b'.repeat(40)}}));
+ await assert.rejects(feedback(f.r(),id,{...input,action:'declined'}));
+});
+
+test('A15 mail supplement requires the exact open gap, adds one version, keeps the prior original and survives reopen',async t=>{
+ const {feedback}=await import('../../src/server/dispatch-feedback.ts');
+ const {createTransport}=await import('nodemailer');
+ const f=await setup(t,async()=>({state:'accepted'})),api=f.api(),req=f.request(),p=await api.preview(req);
+ const {workspaceId,id}=f,roundId=req.packet.operationId;
+ await api.confirm({workspaceId,id,operationId:roundId,token:p.token});
+ const parent=f.r().dispatchDirectory.sends(workspaceId,id)[0]!.intent.messageId;
+ async function save(label:string){
+  const mid='<'+label+'@example.org>';
+  const {message}=await createTransport({streamTransport:true,buffer:true}).sendMail({from:req.to,to:p.from,messageId:mid,subject:'Re: '+p.subject,
+   inReplyTo:parent,text:'完整试玩记录。三种尺寸均已通过。测试版本 '+label});
+  assert.ok(Buffer.isBuffer(message));
+  const inbox=replies(f.r(),f.book(),{clientId:'',clientSecret:''},async(_cred,[r])=>({partial:false,
+   items:[{key:label,from:r!.to,to:[r!.from],at:r!.at,junk:false,automatic:false,thread:'',messageId:mid,subject:'Re: '+r!.subject,references:[parent]}]}),async()=>message);
+  const {key}=(await inbox.check(workspaceId,id)).results[0]!.items[0]!;
+  const {digest}=await inbox.original(workspaceId,id,roundId,key);
+  await inbox.save(workspaceId,id,roundId,key,digest);
+  return {workspaceId,key,digest,roundId,action:'final' as const,verified:true,body:true};
+ }
+ const initial=await save('original');
+ const deliveryId=(await feedback(f.r(),id,initial)).delivery!;
+ const before=f.r().deliveries.metadata(workspaceId,id,deliveryId,1);
+ const {gap,communication}=await f.r().acceptance.write({workspaceId,operationId:randomUUID(),taskId:id,deliveryId,version:1,
+  expectedRevision:f.view().item.revision,expectedCollaborationRevision:f.view().revision,decision:'supplement',note:'请补充测试环境',
+  completeTask:false,previousReviewId:null,correctionReason:null,stateEffect:'keep',supplementAndSend:false,opinions:[]});
+ assert.ok(gap);assert.equal(communication,null);
+ const second=await save('supplement');
+ const response={gapId:gap.id,deliveryId,version:1};
+ const apply=(ref=response)=>feedback(f.r(),id,{...second,response:ref});
+ await assert.rejects(apply({...response,gapId:randomUUID()}));
+ await assert.rejects(apply({...response,version:2}));
+ assert.equal((await apply()).delivery,deliveryId);
+ f.reopen();assert.equal((await apply()).delivery,deliveryId);
+ await assert.rejects(feedback(f.r(),id,second));
+ const r=f.r(),versions=r.deliveries.list(workspaceId,id).deliveries;
+ assert.equal(versions.length,2);
+ assert.deepEqual(versions.find(v=>v.version===2)?.response,response);
+ assert.deepEqual(r.deliveries.metadata(workspaceId,id,deliveryId,1),before);
+ const review=r.acceptance.view(workspaceId,id,deliveryId,1);
+ assert.equal(review.responses.length,1);assert.equal(review.communications.length,0);
+ const late=await save('duplicate');
+ await assert.rejects(feedback(f.r(),id,{...late,response}));
+ assert.equal(f.r().deliveries.list(workspaceId,id).deliveries.length,2);
+});
+
+for(const state of ['rejected','unknown','accepted'] as const)test('A15 supplement only replies to the exact original, retries only rejected delivery, '+state,async t=>{
+ const messages:Buffer[]=[];
+ const f=await setup(t,async raw=>{
+  messages.push(raw);
+  return {state:messages.length===2?state:'accepted'};
+ });
+ const api=f.api(),req=f.request(),p=await api.preview(req);
+ const {workspaceId,id}=f,roundId=req.packet.operationId;
+ await api.confirm({workspaceId,id,operationId:roundId,token:p.token});
+ const r=f.r();
+ const basis=()=>({workspaceId,id,operationId:randomUUID(),expectedRevision:f.view().item.revision,expectedCollaborationRevision:f.view().revision});
+ for(const kind of ['accepted','adopted'] as const)await r.mailCollaboration.dispatch.feedbackFact({...basis(),kind,handoffId:roundId,evidence:'收到承接及采用答复',occurredAt:null,materialsProvided:false,rightsDisposition:'',priorStateBasis:''});
+ const url='https://github.com/example/puzzle/pull/1';
+ const result=await r.deliveries.receive({workspaceId,operationId:randomUUID(),taskId:id,expectedRevision:f.view().item.revision,expectedCollaborationRevision:f.view().revision,
+  basis:{kind:'handoff',handoffId:roundId},kind:'final',title:'游戏',source:{author:req.to,occurredAt:null},summary:'',done:'',notDone:'',limits:'',evidence:'',
+  materials:[{kind:'link',name:'外部成果',url,required:false}],replaces:null,external:{url,revision:'a'.repeat(40),description:'运行说明',evidence:'核对网页',accessible:true,permitted:true}});
+ const deliveryId=result.delivery.id,note='请补充手机端测试说明。';
+ const {gap}=await r.acceptance.write({workspaceId,operationId:randomUUID(),taskId:id,deliveryId,version:1,expectedRevision:f.view().item.revision,
+  expectedCollaborationRevision:f.view().revision,decision:'supplement',note,completeTask:false,previousReviewId:null,correctionReason:null,stateEffect:'keep',supplementAndSend:false,opinions:[]});
+ assert.ok(gap);
+ const target=api.gap.target(workspaceId,id,roundId)!;
+ assert.equal(target.to,req.to);assert.equal(target.from,p.from);
+ const input={workspaceId,id,operationId:randomUUID(),deliveryId,version:1,note,gapId:gap.id,target,previous:null};
+ await assert.rejects(api.gap.send({...input,note:'另一个要求'}));
+ await assert.rejects(api.gap.send({...input,target:{...target,to:'new@example.org'}}));
+ await assert.rejects(api.gap.send({...input,gapId:randomUUID()}));
+ assert.equal(messages.length,1);
+ const responses=await Promise.allSettled([api.gap.send(input),api.gap.send(input)]);
+ assert.ok(responses.some(r=>r.status==='fulfilled'&&r.value.state===state));
+ assert.equal(messages.length,2);
+ const parent=await readDispatch(messages[0]!),reply=await readDispatch(messages[1]!);
+ assert.equal(reply.inReplyTo,parent.messageId);assert.ok(reply.references?.includes(parent.messageId!));
+ assert.equal(reply.attachments.length,0);assert.equal(reply.to?.[0]?.address,req.to);assert.equal(reply.subject,'Re: '+p.subject);
+ assert.ok(reply.text?.includes(note));assert.ok(!reply.text?.includes('私人'));
+ f.reopen();
+ const next=f.api().gap;
+ assert.equal(next.status(workspaceId,id,gap.id)?.state,state);
+ assert.equal((await next.send(input)).state,state);
+ await assert.rejects(next.send({...input,operationId:randomUUID()}));
+ const retry={...input,operationId:randomUUID(),previous:input.operationId};
+ if(state==='rejected')assert.equal((await next.send(retry)).state,'accepted');
+ else await assert.rejects(next.send(retry));
+ assert.equal(messages.length,state==='rejected'?3:2);
+ const view=f.r().acceptance.view(workspaceId,id,deliveryId,1);
+ assert.equal(view.history.length,1);assert.equal(view.gaps.length,1);
+ assert.equal(view.responses.length,0);assert.equal(view.communications.length,0);
+});
+
+test('A13 pending and ambiguous submission cannot turn into local completion or first Case association, rejection releases the hold',async t=>{
+ for(const outcome of ['unknown','rejected'] as const){
+  let release!:()=>void,started!:()=>void;
+  const gate=new Promise<void>(resolve=>{release=resolve;}),entered=new Promise<void>(resolve=>{started=resolve;});
+  const f=await setup(t,async()=>{started();await gate;return {state:outcome};});
+  const api=f.api(),req=f.request(),p=await api.preview(req),{id,workspaceId:w}=f;
+  function verify(held:boolean){
+   const r=f.r();
+   assert.equal(r.tasks.detail(w,id).canAssociate,!held);
+   assert.equal(r.selfCompletions.view(w,id).qualification,held?'external_trace':'known_local');
+   if(held)assert.throws(()=>r.selfCompletions.write({workspaceId:w,taskId:id,expectedRevision:f.view().item.revision,operationId:randomUUID(),action:'complete',note:'不能跳过结果核对'}));
+  }
+  verify(false);
+  const pending=api.confirm({workspaceId:w,id,operationId:req.packet.operationId,token:p.token});
+  await entered;
+  try{verify(true);assert.throws(()=>api.notSubmitted(w,id,p.operationId,true,'服务商核实未受理'));}finally{release();await pending;}
+  f.reopen();verify(outcome!=='rejected');
+ }
+});
+
+test('A15 a verified reply may adopt a proposed email update only while the same predecessor is active',async t=>{
+ const {feedback}=await import('../../src/server/dispatch-feedback.ts');
+ const {createTransport}=await import('nodemailer');
+ let count=0;
+ const f=await setup(t,async()=>{count++;return {state:'accepted'};});
+ const {workspaceId,id}=f,api=f.api(),req=f.request();
+ const first=await api.preview(req);
+ const confirm=(p:typeof first)=>api.confirm({workspaceId,id,operationId:p.operationId,token:p.token});
+ assert((await confirm(first)).registered);
+ const r=f.r(),before=r.briefs.view(workspaceId,id);
+ const draft=r.briefs.saveDraft({workspaceId,id,operationId:randomUUID(),expectedDraftRevision:0,baseVersion:1,
+  baseTaskRevision:before.item.revision,body:'新增键盘操作测试。',references:[],reason:'新增要求',providedBy:''});
+ r.briefs.save({workspaceId,id,operationId:randomUUID(),expectedRevision:before.item.revision,expectedVersion:1,draftRevision:draft.draft!.revision});
+ const next={...f.request(),packet:{...f.input(),kind:'update' as const,predecessorId:first.operationId,expectedBriefVersion:2}};
+ await assert.rejects(api.preview({...next,to:'another@example.org'}),/RECIPIENT/);
+ const update=await api.preview(next),roundId=update.operationId;
+ assert((await confirm(update)).registered);
+ assert.equal(count,2);assert.equal(f.view().currentHandoffId,first.operationId);
+ const parent=r.dispatchDirectory.sends(workspaceId,id,roundId)[0]!.intent.messageId;
+ const mid='<version2@example.org>';
+ const {message}=await createTransport({streamTransport:true,buffer:true}).sendMail({
+  from:req.to,to:update.from,messageId:mid,subject:'Re: '+update.subject,inReplyTo:parent,text:'确认采用新版 v2。'});
+ assert.ok(Buffer.isBuffer(message));
+ const inbox=replies(r,f.book(),{clientId:'',clientSecret:''},async(_cred,rounds)=>{
+  const v=rounds.find(row=>row.operation===roundId)!;
+  return {partial:false,items:[{key:'version2',from:v.to,to:[v.from],at:v.at,junk:false,automatic:false,thread:'',
+   messageId:mid,subject:'Re: '+v.subject,references:[parent]}]};
+ },async()=>message);
+ const hint=(await inbox.check(workspaceId,id)).results[0]!.items[0]!;
+ assert.equal(hint.operation,roundId);
+ const {key}=hint,{digest}=await inbox.original(workspaceId,id,roundId,key);
+ await inbox.save(workspaceId,id,roundId,key,digest);
+ const input={workspaceId,key,digest,roundId,action:'accepted' as const,verified:true,body:false};
+ await assert.rejects(feedback(r,id,{...input,verified:false}));
+ await assert.rejects(feedback(r,id,{...input,action:'started'}));
+ assert.equal(f.view().currentHandoffId,first.operationId);
+ await feedback(r,id,input);
+ f.reopen();await feedback(f.r(),id,input);
+ assert.equal(f.view().currentHandoffId,roundId);assert.equal(f.view().adoptedHandoffId,roundId);
+ assert.equal(f.view().handoffs[0]!.state.external,'superseded');
+ assert.deepEqual(f.view().facts.map(x=>x.kind),['sent','sent','adopted']);
+ assert.equal(count,2);
+});
+
+for(const received of [true,false])test('A11 undelivered mail preserves the accepted receipt and requires explicit withdrawal before correction, received='+received,async t=>{
+ let calls=0;
+ const f=await setup(t,async()=>{calls++;return {state:'accepted',reference:'original'};});
+ const api=f.api(),req=f.request(),p=await api.preview(req),{id,workspaceId}=f;
+ const confirmation={workspaceId,id,operationId:p.operationId,token:p.token};
+ assert((await api.confirm(confirmation)).registered);
+ const base=()=>({id,workspaceId,operationId:randomUUID(),handoffId:p.operationId,expectedRevision:f.view().item.revision,
+  expectedCollaborationRevision:f.view().revision,materialsProvided:false,priorStateBasis:'',occurredAt:null});
+ const command=()=>({...base(),kind:'withdrawn' as const,undelivered:true as const,evidence:'收件方已确认地址不存在',rightsDisposition:'核实无人接收，撤回此委托'});
+ if(received)await f.r().collaboration.fact({...base(),kind:'received',evidence:'已确认收到',rightsDisposition:''});
+ const before=f.view();
+ await assert.rejects(f.r().collaboration.fact({...command(),evidence:' '}));
+ await assert.rejects(f.r().collaboration.fact({...command(),kind:'progress'}));
+ assert.deepEqual(f.view(),before);
+ if(received){
+  await assert.rejects(f.r().collaboration.fact(command()),/HANDOFF_CONFLICT/);
+  assert.deepEqual(f.view(),before);return;
+ }
+ const input=command(),withdrawn=await f.r().collaboration.fact(input);
+ f.reopen();
+ assert.deepEqual(await f.r().collaboration.fact(input),withdrawn);
+ assert.equal(f.view().facts[1]?.undelivered,true);
+ assert.equal(f.view().currentHandoffId,null);
+ const original=await f.api().confirm(confirmation);
+ assert.equal(original.reference,'original');assert.equal(original.state,'accepted');
+ const corrected={...f.request(),to:'new@example.org',packet:{...f.input(),kind:'reassign' as const,predecessorId:p.operationId}};
+ const next=await f.api().preview(corrected);
+ assert.notEqual(next.operationId,p.operationId);assert.equal(next.to,corrected.to);
+ assert.equal(calls,1);
+});
+
+for(const kind of ['stop','withdraw','clarification'] as const)test('S04 original message only, no implied confirmation: '+kind,async t=>{
+ const messages:Buffer[]=[];
+ const state=kind==='withdraw'?'unknown':kind==='clarification'?'rejected':'accepted';
+ const f=await setup(t,async raw=>{messages.push(raw);return {state:messages.length===2?state:'accepted'};});
+ const api=f.api(),req=f.request(),p=await api.preview(req),{workspaceId,id}=f,round=req.packet.operationId;
+ await api.confirm({workspaceId,id,operationId:round,token:p.token});
+ const base=()=>({workspaceId,id,operationId:randomUUID(),expectedRevision:f.view().item.revision,expectedCollaborationRevision:f.view().revision});
+ if(kind==='stop')await f.r().mailCollaboration.dispatch.feedbackFact({...base(),kind:'accepted',handoffId:round,evidence:'承接',occurredAt:null,materialsProvided:false,rightsDisposition:'',priorStateBasis:''});
+ const note=kind==='stop'?'请停止并告知结果':kind==='withdraw'?'请撤回':'请说明进度';
+ const requestId=f.r().collaboration.request({...base(),handoffId:round,kind,message:note,waitingFor:'external',sent:false}).recordId;
+ const target=api.gap.requestTarget(workspaceId,id,requestId)!;
+ assert.equal(target.round,round);assert.equal(target.to,req.to);assert.equal(target.from,p.from);
+ const input={workspaceId,id,operationId:randomUUID(),requestId,note,target,previous:null};
+ await assert.rejects(api.gap.send({...input,note:'其他要求'}));
+ await assert.rejects(api.gap.send({...input,target:{...target,to:'other2@example.org'}}));
+ await assert.rejects(api.gap.send({...input,target:{...target,round:randomUUID()}}));
+ const both=await Promise.allSettled([api.gap.send(input),api.gap.send(input)]);
+ assert.ok(both.some(x=>x.status==='fulfilled'&&x.value.state===state));
+ assert.equal(messages.length,2);
+ const parent=await readDispatch(messages[0]!),reply=await readDispatch(messages[1]!);
+ assert.equal(reply.inReplyTo,parent.messageId);assert.ok(reply.references?.includes(parent.messageId!));
+ assert.equal(reply.attachments.length,0);assert.equal(reply.to?.[0]?.address,req.to);assert.equal(reply.subject,'Re: '+p.subject);
+ assert.equal(reply.text?.trim(),note);
+ f.reopen();
+ const again=f.api().gap;
+ assert.equal((await again.send(input)).state,state);
+ assert.equal(f.view().requests[0]?.email?.state,state);
+ assert.equal(f.view().requests[0]?.state,state==='accepted'?'sent':'prepared');
+ assert.equal(f.view().currentHandoffId,round);
+ assert.equal(f.view().handoffs[0]?.state.external,kind==='stop'?'accepted':'sent');
+ const retry={...input,operationId:randomUUID(),previous:input.operationId};
+ if(state==='rejected')assert.equal((await again.send(retry)).state,'accepted');
+ else await assert.rejects(again.send(retry));
+ assert.throws(()=>f.r().collaboration.updateRequest({...base(),requestId,action:'cancel',response:'',occurredAt:null}));
+ if(state==='unknown'){
+  const verify={...base(),requestId,action:'sent' as const,response:'',occurredAt:null};
+  assert.throws(()=>f.r().collaboration.updateRequest(verify));
+  f.r().collaboration.updateRequest({...verify,response:'人工核实原信已送达'});
+  assert.equal(f.view().requests[0]?.state,'sent');
+  assert.equal(f.view().requests[0]?.email?.state,'unknown');
+  await assert.rejects(again.send(retry));
+ }
+ if(kind==='stop'){
+  f.r().collaboration.updateRequest({...base(),requestId,action:'answer',response:'收到',occurredAt:null});
+  assert.equal(f.view().requests[0]?.state,'answered');
+  assert.equal(f.view().handoffs[0]?.state.external,'accepted');
+ }
+});
+
+for(const mode of ['verified','thread','redirect'] as const)test('S04 archived reply ties clarification to the delivered parent, '+mode,async t=>{
+ const {createTransport}=await import('nodemailer');
+ const messages:Buffer[]=[];
+ const thread=mode==='thread'?'thread-1':'';
+ const f=await setup(t,async raw=>{messages.push(raw);return {state:'accepted',thread};});
+ const {workspaceId,id}=f,api=f.api(),req=f.request(),p=await api.preview(req),roundId=req.packet.operationId;
+ await api.confirm({workspaceId,id,operationId:roundId,token:p.token});
+ const note='请确认范围';
+ const requestId=f.r().collaboration.request({workspaceId,id,operationId:randomUUID(),expectedRevision:f.view().item.revision,
+  expectedCollaborationRevision:f.view().revision,handoffId:roundId,kind:'clarification',message:note,waitingFor:'external',sent:false}).recordId;
+ const before=api.gap.requestTarget(workspaceId,id,requestId)!;
+ const delivered='<different-parent@example.org>',mid='<response@example.org>',subject='Re: '+p.subject;
+ const {message}=await createTransport({streamTransport:true,buffer:true}).sendMail({
+  from:req.to,to:p.from,messageId:mid,subject,inReplyTo:delivered,references:[delivered],text:'请确认细节。',
+  ...(mode==='redirect'?{replyTo:'outside@example.org'}:{})});
+ assert.ok(Buffer.isBuffer(message));
+ const inbox=replies(f.r(),f.book(),{clientId:'',clientSecret:''},async(_c,[r])=>({partial:false,items:[
+  {key:'a',from:req.to,to:[p.from],at:r!.at,thread,messageId:mid,subject,references:[delivered,delivered],junk:false,automatic:false}]}),async()=>message);
+ const hit=(await inbox.check(workspaceId,id)).results[0]!.items[0]!;
+ assert.equal(hit.matched,mode==='thread');
+ const decision={operationId:randomUUID(),workspaceId,key:hit.key,action:'link' as const,roundId,verified:true,expectedRevision:0,reason:''};
+ if(!hit.matched)inbox.review(id,decision);
+ const {digest}=await inbox.original(workspaceId,id,roundId,hit.key);
+ await inbox.save(workspaceId,id,roundId,hit.key,digest);
+ const target=api.gap.requestTarget(workspaceId,id,requestId)!;
+ const input={workspaceId,id,operationId:randomUUID(),requestId,note,target,previous:null};
+ await assert.rejects(api.gap.send({...input,target:before}));
+ assert.equal(messages.length,1);
+ if(mode==='redirect'){
+  await assert.rejects(api.gap.send(input));assert.equal(messages.length,1);return;
+ }
+ assert.equal(target.reply?.at,hit.at);
+ if(mode==='verified'){
+  const excluded={...decision,operationId:randomUUID(),action:'exclude' as const,expectedRevision:1,reason:'需重核',verified:false};
+  inbox.review(id,excluded);await assert.rejects(api.gap.send(input));assert.equal(messages.length,1);
+  inbox.review(id,{...decision,operationId:randomUUID(),expectedRevision:2,reason:'重核原件'});
+ }
+ f.reopen();
+ const next=f.api().gap,target2=next.requestTarget(workspaceId,id,requestId)!;
+ assert.equal((await next.send({...input,target:target2})).state,'accepted');
+ const actual=await readDispatch(messages[1]!);
+ assert.equal(actual.inReplyTo,mid);assert.ok(actual.references?.includes(delivered));
+ assert.equal(actual.to?.[0]?.address,req.to);assert.equal(actual.attachments.length,0);
+});
+
+test('A13 proof of non-submission resolves only this attempt, survives restart and never resends',async t=>{
+ let calls=0;
+ const f=await setup(t,async()=>{calls++;return {state:'unknown'};});
+ const api=f.api(),req=f.request(),p=await api.preview(req);
+ const {workspaceId:w,id}=f,op=p.operationId,evidence='服务商工单 781 确认此笔未受理';
+ const original={workspaceId:w,id,operationId:op,token:p.token};
+ assert.equal((await api.confirm(original)).state,'unknown');
+ assert.throws(()=>api.notSubmitted(w,id,op,false,evidence));
+ for(const bad of ['','  ','a'.repeat(501),'a\nb'])assert.throws(()=>api.notSubmitted(w,id,op,true,bad));
+ assert.throws(()=>api.notSubmitted(w,id,randomUUID(),true,evidence));
+ await assert.rejects(api.preview(f.request()),/MAIL_IN_FLIGHT/);
+ const result=api.notSubmitted(w,id,op,true,evidence);
+ assert.equal(result.state,'rejected');assert.equal(result.manual,true);assert.equal(result.registered,false);
+ f.reopen();
+ assert.deepEqual(f.api().notSubmitted(w,id,op,true,evidence),result);
+ assert.equal((await f.api().confirm(original)).nonSubmissionEvidence,evidence);
+ assert.throws(()=>f.api().notSubmitted(w,id,op,true,'另一份依据'));
+ assert.throws(()=>f.api().received(w,id,op,true));
+ assert.ok(await f.api().preview(f.request()));
+ assert.equal(calls,1);assert.equal(f.view().facts.length,0);
+});
+async function archivedText(t:TestContext,text:string){
+ const {feedback}=await import('../../src/server/dispatch-feedback.ts');
+ const {createTransport}=await import('nodemailer');
+ const f=await setup(t,async()=>({state:'accepted'}));
+ const api=f.api(),req=f.request(),p=await api.preview(req);
+ const {workspaceId,id}=f,roundId=req.packet.operationId;
+ await api.confirm({workspaceId,id,operationId:roundId,token:p.token});
+ const parent=f.r().dispatchDirectory.sends(workspaceId,id)[0]!.intent.messageId;
+ const mid='<first@example.org>';
+ const {message}=await createTransport({streamTransport:true,buffer:true}).sendMail({from:req.to,to:p.from,messageId:mid,subject:'Re: '+p.subject,
+  inReplyTo:parent,text});
+ assert.ok(Buffer.isBuffer(message));
+ const inbox=replies(f.r(),f.book(),{clientId:'',clientSecret:''},async(_cred,[r])=>({partial:false,
+  items:[{key:'first',from:r!.to,to:[r!.from],at:r!.at,junk:false,automatic:false,thread:'',messageId:mid,subject:'Re: '+r!.subject,references:[parent]}]}),async()=>message);
+ const {key}=(await inbox.check(workspaceId,id)).results[0]!.items[0]!;
+ const {digest}=await inbox.original(workspaceId,id,roundId,key);
+ await inbox.save(workspaceId,id,roundId,key,digest);
+
+ return {f,feedback,workspaceId,id,key,digest,roundId};
+}
+test('A14 a Markdown link and quoted answer are not a first delivery, even if explicitly selected',async t=>{
+ const {f,feedback,workspaceId,id,key,digest,roundId}=await archivedText(t,'[查看成果](https://example.org/Report_(2026)_Final)\n\n> 旧邮件里的结论不属于本次回复');
+ const input={workspaceId,key,digest,roundId,action:'final' as const,verified:true,body:true};
+ await assert.rejects(feedback(f.r(),id,input),/CHECK_FEEDBACK/);
+ f.reopen();
+ assert.deepEqual(f.view().facts.map(x=>x.kind),['sent']);
+ assert.equal(f.r().deliveries.list(workspaceId,id).deliveries.length,0);
+});
+for(const action of ['question','awaiting_reply'] as const)test('A10 '+action+' is a separate fact, leaves assignment and delivery unchanged',async t=>{
+ const {f,feedback,workspaceId,id,key,digest,roundId}=await archivedText(t,'请问需要支持哪些系统？等您回复。');
+ const input={workspaceId,key,digest,roundId,action,verified:true,body:false};
+ await feedback(f.r(),id,input);
+ f.reopen();await feedback(f.r(),id,input);
+ assert.deepEqual(f.view().facts.map(x=>x.kind),['sent',action]);
+ assert.equal(f.view().handoffs[0]!.state.external,'sent');
+ assert.equal(f.r().deliveries.list(workspaceId,id).deliveries.length,0);
+});

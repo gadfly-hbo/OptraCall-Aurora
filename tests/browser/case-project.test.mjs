@@ -1,4 +1,4 @@
-import {chooseDispatch} from './dispatch-controls.mjs';
+import {chooseDispatch,transfer,preparePacket} from './dispatch-controls.mjs';
 import {installLegacyV10,legacyV10} from '../fixtures/legacy-v10.ts';
 import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, mkdirSync, rmSync } from 'node:fs';
@@ -996,63 +996,64 @@ test('BF08: leaving during explicit baseline review cannot rebase or back up ove
 async function handoffFixture(t){
  const f=await fixture(t,{colorScheme:'light'}),{page}=f;await f.createCase('华东门店体验升级');await page.getByRole('button',{name:'新建任务',exact:true}).first().click();await page.locator('dialog [name=name]').fill('梳理门店到店体验的关键阻碍');await page.locator('dialog details summary').click();await page.locator('dialog [name=owner]').fill('林悦');await page.locator('dialog [name=initialBriefBody]').fill('# 工作要求\n\n调查门店到店体验，交付原始证据和优先改进建议。\n\n## 验收\n\n核对每项建议的证据、适用范围与未知。');await page.getByRole('button',{name:'创建任务',exact:true}).click();await page.waitForURL(/\/tasks\/[0-9a-f-]{36}$/);const id=page.url().split('/').at(-1);await page.getByRole('button',{name:'外发与进展',exact:true}).click();await page.getByRole('button',{name:'外发任务',exact:true}).waitFor();return {...f,id};
 }
-async function prepareHandoff(f,{file=false,kind='initial',recipient='周宁 · 外部研究协作者'}={}){
- const {page}=f;await page.getByRole('button',{name:kind==='initial'?'外发任务':'核对并交接新版要求',exact:true}).click();if(kind==='initial'){await chooseDispatch(page,'manual');await page.locator('[name=handoffRecipient]').fill(recipient);}
- if(file){await page.locator('[name=handoffFile]').setInputFiles({name:'调研原件.bin',mimeType:'application/octet-stream',buffer:Buffer.from([0,255,13,10,1,2])});await page.getByRole('button',{name:'保全所选原文件',exact:true}).click();await page.locator('[name=handoffContent]').waitFor();assert.equal(await page.locator('[name=handoffContent]').isChecked(),true);}
- await page.getByText(/准确正文、.*项资料与.*个文件已核对/).waitFor();
-}
-async function manualFact(f,kind,hIndex=0){const {page}=f;await page.locator('.handoff-card').nth(hIndex).getByRole('button',{name:'登记手工交接与进展',exact:true}).click();await page.locator('[name=manualFactKind]').selectOption(kind);await page.locator('[name=manualFactEvidence]').fill(`合成事实核验：${kind}；仅人工登记，不代表真实渠道。`);if(kind==='sent'||kind==='resend')await page.locator('[name=materialsProvided]').check();await page.getByRole('button',{name:'记录这一事实',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});await page.waitForFunction(()=>!document.querySelector('.collaboration-panel .handoff-card button[disabled]'));}
-
-test('browser MARKET: no configured channel never publishes or blocks local preparation',async t=>{
- const {page}=await handoffFixture(t);
- await page.getByRole('button',{name:'外发任务',exact:true}).click();await chooseDispatch(page,'manual');
- const select=page.getByRole('group',{name:'手工交接方式'});
- const button=name=>page.getByRole('button',{name,exact:true});
- await button('更换方式').click();await button('GitHub 任务市场').click();
- assert.equal(await button('定向安排').count(),1);
- assert(await button('开放领取').isDisabled());
- await button('更换方式').click();await button('手工交接').click();
- const recipient=page.locator('[name=handoffRecipient]');
- const desktop=page.viewportSize();
- assert(Math.abs((await select.boundingBox()).y-(await recipient.boundingBox()).y)<3);
- await page.setViewportSize({width:390,height:844});
- assert.ok((await select.boundingBox()).y<(await recipient.boundingBox()).y);
- await page.setViewportSize(desktop);
- await page.locator('[name=handoffRecipient]').fill('只在本机核对');
- const ready=page.locator('dialog button.btn.primary:enabled');
- await ready.waitFor();
- for(const choice of ['copy','manual']){
-  await chooseDispatch(page,choice);
-  await ready.waitFor();
-  assert.equal(await page.locator('[name=handoffRecipient]').inputValue(),'只在本机核对');
+const handoffPng=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64');
+async function prepareHandoff(f,{file=false,kind='initial'}={}){
+ const {page}=f;
+ await page.getByRole('button',{name:kind==='initial'?'外发任务':'核对并交接新版要求',exact:true}).click();
+ await chooseDispatch(page,'manual');
+ if(file){
+  await page.getByRole('button',{name:'＋ 添加材料'}).click();
+  await page.locator('dialog[open] input[type=file]').setInputFiles({name:'调研原件.png',mimeType:'image/png',buffer:handoffPng});
+  await page.locator('dialog dialog label').filter({hasText:'调研原件.png'}).locator('input:checked').waitFor();
+  await page.getByRole('button',{name:'确定',exact:true}).click();
  }
- await page.getByRole('button',{name:'预览材料',exact:true}).click();await page.getByRole('button',{name:'准备手工交接材料'}).click();
- await page.getByRole('heading',{name:'准确工作要求与资料'}).waitFor();
- await page.goto(new URL('/settings',page.url()).href);
+}
+async function transferAndRead(page){
+ await transfer(page);
+ await page.locator('.handoff-card').last().getByRole('button',{name:'查看交接版',exact:true}).click();
+}
+async function manualFact(f,kind,hIndex=0){const {page}=f;if(hIndex===0)await page.getByRole('button',{name:'登记反馈',exact:true}).click();else await page.locator('.handoff-card').nth(hIndex).getByRole('button',{name:'登记手工交接与进展',exact:true}).click();await page.locator('[name=manualFactKind]').selectOption(kind);await page.locator('[name=manualFactEvidence]').fill(`合成事实核验：${kind}；仅人工登记，不代表真实渠道。`);if(kind==='sent'||kind==='resend')await page.locator('[name=materialsProvided]').check();await page.getByRole('button',{name:'记录这一事实',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});await page.waitForFunction(()=>!document.querySelector('.collaboration-panel .handoff-card button[disabled]'));}
+
+test('browser MARKET: retired channels stay absent across widths and local preparation remains available',async t=>{
+ const {page,host,id}=await handoffFixture(t),writes=[];
+ page.on('request',r=>{if(r.method()==='POST'&&/agent-mail|market|deliveries|my-devices/.test(r.url()))writes.push(r.url());});
+ await page.getByRole('button',{name:'外发任务',exact:true}).click();
+ for(const width of [1440,1024,390]){
+  await page.setViewportSize({width,height:844});
+  await chooseDispatch(page,'email');
+  assert.deepEqual(await page.getByRole('group',{name:'外发方式'}).getByRole('button').allTextContents(),['邮件外发','人工交接']);
+  assert(await page.getByRole('button',{name:'预览邮件'}).isDisabled());
+  await chooseDispatch(page,'manual');
+  const dialog=page.locator('dialog[open]');
+  assert.doesNotMatch(await dialog.innerText(),/定向安排|开放领取|任务市场|自动接单/);
+  assert(await dialog.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+ }
+ await preparePacket(page);
+ const v=await(await page.request.get(host.origin+'/api/tasks/'+id+'/collaboration')).json();
+ assert.deepEqual(v.facts,[]);assert.deepEqual(v.handoffs,[]);
+ await page.goto(host.origin+'/settings');
  await page.getByText('外部协作',{exact:true}).first().click();
- await page.getByRole('button',{name:'检查市场连接'}).click();
- await page.getByText('未配置市场连接，请在本机配置市场并重启服务。仍可手工交接。',{exact:true}).waitFor();
- await page.goto(new URL('/tasks',page.url()).href);
- await page.locator('.task-center-tabs button').nth(1).click();
- assert.match(await page.locator('.task-center').innerText(),/不代表已发布、获授权或已被承接/);
- assert.doesNotMatch(await page.locator('.task-center').innerText(),/外部协作尚未接线/);
+ assert.equal(await page.getByRole('button',{name:'检查市场连接'}).count(),0);
+ assert.deepEqual(writes,[]);
 });
 
 test('browser I04H: real confirmation, original file, manual stages, reopen and exact screenshot matrix',async t=>{
- const f=await handoffFixture(t),{page,host,id,shot}=f;assert.equal(await page.locator('.task-side-column .card-header h2').first().innerText(),'任务管理信息');await shot('h01-dispatch-empty-1440-light');await prepareHandoff(f,{file:true});await page.locator('dialog .dialog-body').evaluate(el=>el.scrollTo(0,0));await shot('h02-confirmation-1440-light',{fullPage:false});await page.getByRole('button',{name:'预览材料',exact:true}).click();await page.getByRole('button',{name:'准备手工交接材料',exact:true}).click();await page.getByRole('heading',{name:'准确工作要求与资料',exact:true}).waitFor();await page.getByRole('link',{name:'下载准确原件',exact:true}).waitFor();const originalDownload=page.waitForEvent('download');await page.getByRole('link',{name:'下载准确原件',exact:true}).click();assert.deepEqual(readFileSync(await(await originalDownload).path()),Buffer.from([0,255,13,10,1,2]));await shot('h03-exact-materials-drawer',{fullPage:false});
- const view=()=>page.request.get(host.origin+`/api/tasks/${id}/collaboration`).then(r=>r.json()),before=await view();assert.equal(before.handoffs.length,1);assert.equal(before.currentHandoffId,null);assert.equal(before.facts.length,0);
- await page.context().grantPermissions(['clipboard-read','clipboard-write']);await page.getByRole('button',{name:'复制准确材料',exact:true}).click();await page.waitForFunction(async id=>(await(await fetch(`/api/tasks/${id}/collaboration`)).json()).facts.length===1,id);assert.match(await page.evaluate(()=>navigator.clipboard.readText()),/工作要求/);const download=page.waitForEvent('download');await page.getByRole('button',{name:'导出 Markdown 材料',exact:true}).click();const md=await download;assert.match(md.suggestedFilename(),/handoff-1\.md$/);await page.waitForFunction(async id=>(await(await fetch(`/api/tasks/${id}/collaboration`)).json()).facts.length===2,id);assert.deepEqual((await view()).facts.map(f=>f.kind),['copied','exported']);assert.equal((await view()).currentHandoffId,null);await page.getByRole('button',{name:'关闭详情',exact:true}).click();
- for(const kind of ['sent','received','accepted','started'])await manualFact(f,kind);let current=await view();assert.equal(current.item.status,'running');assert.equal(current.currentHandoffId,before.handoffs[0].id);assert.equal(current.adoptedHandoffId,before.handoffs[0].id);assert.equal(await page.getByRole('button',{name:'整理项目归属',exact:true}).count(),0);
+ const f=await handoffFixture(t),{page,host,id,shot}=f;assert.equal(await page.locator('.task-side-column .card-header h2').first().innerText(),'任务管理信息');await shot('h01-dispatch-empty-1440-light');await prepareHandoff(f,{file:true});await page.locator('dialog .dialog-body').evaluate(el=>el.scrollTo(0,0));await shot('h02-confirmation-1440-light',{fullPage:false});await transferAndRead(page);await page.getByRole('heading',{name:'准确工作要求与资料',exact:true}).waitFor();await page.getByRole('link',{name:'下载准确原件',exact:true}).waitFor();const originalDownload=page.waitForEvent('download');await page.getByRole('link',{name:'下载准确原件',exact:true}).click();assert.deepEqual(readFileSync(await(await originalDownload).path()),handoffPng);await shot('h03-exact-materials-drawer',{fullPage:false});
+ const view=()=>page.request.get(host.origin+`/api/tasks/${id}/collaboration`).then(r=>r.json()),before=await view();assert.equal(before.handoffs.length,1);assert.equal(before.currentHandoffId,before.handoffs[0].id);assert.equal(before.facts.length,1);
+ await page.context().grantPermissions(['clipboard-read','clipboard-write']);await page.getByRole('button',{name:'复制准确材料',exact:true}).click();await page.waitForFunction(async id=>(await(await fetch(`/api/tasks/${id}/collaboration`)).json()).facts.length===2,id);assert.match(await page.evaluate(()=>navigator.clipboard.readText()),/工作要求/);const download=page.waitForEvent('download');await page.getByRole('button',{name:'导出 Markdown 材料',exact:true}).click();const md=await download;assert.match(md.suggestedFilename(),/handoff-1\.md$/);await page.waitForFunction(async id=>(await(await fetch(`/api/tasks/${id}/collaboration`)).json()).facts.length===3,id);assert.deepEqual((await view()).facts.map(f=>f.kind),['sent','copied','exported']);assert.equal((await view()).currentHandoffId,before.currentHandoffId);await page.getByRole('button',{name:'关闭详情',exact:true}).click();
+ for(const kind of ['received','accepted','started'])await manualFact(f,kind);let current=await view();assert.equal(current.item.status,'running');assert.equal(current.currentHandoffId,before.handoffs[0].id);assert.equal(current.adoptedHandoffId,before.handoffs[0].id);assert.equal(await page.getByRole('button',{name:'整理项目归属',exact:true}).count(),0);
  await page.reload();await page.getByText('已确认外部执行中',{exact:true}).first().waitFor();assert.equal((await view()).handoffs[0].id,before.handoffs[0].id);assert.equal(await page.locator('.task-local-external').count(),0,'E has one local/external status block');await shot('h04-manual-running-1440-light',{fullPage:false});
  await page.setViewportSize({width:1024,height:1000});await shot('h05-manual-running-1024-light',{fullPage:false});await page.setViewportSize({width:390,height:900});await shot('h06-manual-running-390-light',{fullPage:false});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
- await page.getByRole('button',{name:'外观',exact:true}).click();await page.locator('dialog select').selectOption('dark');await page.getByRole('button',{name:'应用外观',exact:true}).click();await shot('h07-manual-running-390-dark',{fullPage:false});await page.getByRole('button',{name:'登记手工交接与进展',exact:true}).first().click();await shot('h08-manual-fact-390-dark',{fullPage:false});await page.keyboard.press('Escape');await page.locator('dialog').waitFor({state:'hidden'});assert.equal(await page.getByRole('button',{name:'登记手工交接与进展',exact:true}).first().evaluate(e=>e===document.activeElement),true);
+ await page.getByRole('button',{name:'外观',exact:true}).click();await page.locator('dialog select').selectOption('dark');await page.getByRole('button',{name:'应用外观',exact:true}).click();await shot('h07-manual-running-390-dark',{fullPage:false});await page.getByRole('button',{name:'登记反馈',exact:true}).first().click();await shot('h08-manual-fact-390-dark',{fullPage:false});await page.keyboard.press('Escape');await page.locator('dialog').waitFor({state:'hidden'});assert.equal(await page.getByRole('button',{name:'登记反馈',exact:true}).first().evaluate(e=>e===document.activeElement),true);
  await page.setViewportSize({width:1440,height:1000});await shot('h09-manual-running-1440-dark',{fullPage:false});
 });
 
 test('browser I04H: saved v2, proposed exact requirements, explicit adoption and independent stop/clarification requests',async t=>{
- const f=await handoffFixture(t),{page,host,id,shot}=f;await prepareHandoff(f);await page.getByRole('button',{name:'预览材料',exact:true}).click();await page.getByRole('button',{name:'准备手工交接材料',exact:true}).click();await page.getByRole('heading',{name:'准确工作要求与资料',exact:true}).waitFor();await page.getByRole('button',{name:'关闭详情',exact:true}).click();for(const k of ['sent','accepted','started'])await manualFact(f,k);
- await page.getByRole('button',{name:'任务说明书',exact:true}).click();await page.getByRole('button',{name:'编辑正文',exact:true}).click();await page.locator('[name=briefBody]').fill('# 新版要求\n\n交付门店研究与会员体验的对照证据。\n\n## 验收\n\n核对采样范围与未知；仅明确采用后按新版工作。');await page.getByRole('button',{name:'保存新版本',exact:true}).click();await page.locator('[data-testid=brief-saved-body]').getByText('新版要求',{exact:true}).waitFor();await page.getByRole('button',{name:'外发与进展',exact:true}).click();await prepareHandoff(f,{kind:'update'});await page.getByRole('button',{name:'预览材料',exact:true}).click();await page.getByRole('button',{name:'准备手工交接材料',exact:true}).click();await page.getByRole('heading',{name:'准确工作要求与资料',exact:true}).waitFor();await page.getByRole('button',{name:'关闭详情',exact:true}).click();await page.locator('.handoff-card').nth(1).waitFor();
- const read=()=>page.request.get(host.origin+`/api/tasks/${id}/collaboration`).then(r=>r.json());let v=await read();const first=v.currentHandoffId,second=v.handoffs[1].id;assert.equal(v.adoptedHandoffId,first);await manualFact(f,'sent',1);v=await read();assert.equal(v.currentHandoffId,first);assert.equal(v.adoptedHandoffId,first);await shot('h10-v2-sent-old-adoption');await manualFact(f,'adopted',1);v=await read();assert.equal(v.currentHandoffId,second);assert.equal(v.adoptedHandoffId,second);assert.equal(v.item.status,'queued');await manualFact(f,'started');
+ const f=await handoffFixture(t),{page,host,id,shot}=f;await prepareHandoff(f);await transferAndRead(page);await page.getByRole('heading',{name:'准确工作要求与资料',exact:true}).waitFor();await page.getByRole('button',{name:'关闭详情',exact:true}).click();for(const k of ['accepted','started'])await manualFact(f,k);
+ await page.getByRole('button',{name:'任务说明书',exact:true}).click();await page.getByRole('button',{name:'编辑正文',exact:true}).click();await page.locator('[name=briefBody]').fill('# 新版要求\n\n交付门店研究与会员体验的对照证据。\n\n## 验收\n\n核对采样范围与未知；仅明确采用后按新版工作。');await page.getByRole('button',{name:'保存新版本',exact:true}).click();await page.locator('[data-testid=brief-saved-body]').getByText('新版要求',{exact:true}).waitFor();await page.getByRole('button',{name:'外发与进展',exact:true}).click();await prepareHandoff(f,{kind:'update'});await transferAndRead(page);await page.getByRole('heading',{name:'准确工作要求与资料',exact:true}).waitFor();await page.getByRole('button',{name:'关闭详情',exact:true}).click();await page.locator('.handoff-card').nth(1).waitFor();
+ const read=()=>page.request.get(host.origin+`/api/tasks/${id}/collaboration`).then(r=>r.json());let v=await read();const first=v.currentHandoffId,second=v.handoffs[1].id;assert.equal(v.adoptedHandoffId,first);assert.equal(v.currentHandoffId,first);assert.equal(v.adoptedHandoffId,first);assert.deepEqual(await page.locator('.task-side-column .collaboration-versions button').allTextContents(),['v2','v2','v1']);
+ if(process.env.AURORA_DISPATCH_EVIDENCE)await page.screenshot({path:process.env.AURORA_DISPATCH_EVIDENCE+'/adoption.png'});
+ await shot('h10-v2-sent-old-adoption');await manualFact(f,'adopted',1);v=await read();assert.equal(v.currentHandoffId,second);assert.equal(v.adoptedHandoffId,second);assert.equal(v.item.status,'queued');await manualFact(f,'started');
  await page.getByRole('button',{name:'请求外部停止',exact:true}).click();await page.locator('[name=collaborationMessage]').fill('核对阶段安排，请对方确认停止原委托并处置旧访问。');await page.locator('[name=requestAlreadySent]').check();await page.getByRole('button',{name:'登记已手工发出请求',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});v=await read();assert.equal(v.item.status,'running');assert.equal(v.handoffs[1].state.external,'running');assert.equal(v.requests[0].state,'sent');await shot('h11-stop-request-not-confirmation');
  await page.getByRole('button',{name:'记录澄清 / 阻塞',exact:true}).click();await page.locator('[name=collaborationMessage]').fill('请说明证据中尚未知的适用范围。');await page.getByRole('button',{name:'保留未发请求',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});await page.reload();await page.getByText('请说明证据中尚未知的适用范围。',{exact:true}).waitFor();v=await read();assert.equal(v.requests.length,2);assert.equal(v.requests.find(r=>r.kind==='clarification').state,'prepared');
  await page.getByRole('button',{name:'处理此请求',exact:true}).last().click();await page.getByRole('button',{name:'记录此动作',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});await page.getByRole('button',{name:'处理此请求',exact:true}).last().click();await page.locator('[name=requestResponse]').fill('实际人工答复：采样范围与未知单独标注。');await page.locator('[name=requestOccurredAt]').fill('2026-12-01T00:00:00.000Z');await page.getByRole('button',{name:'记录此动作',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});await page.getByText('实际答复：实际人工答复：采样范围与未知单独标注。',{exact:true}).waitFor();await shot('h15-accurate-clarification-reply',{fullPage:false});v=await read();assert.equal(v.requests.find(r=>r.kind==='clarification').updates.at(-1).occurredAt,'2026-12-01T00:00:00.000Z');
@@ -1061,24 +1062,81 @@ test('browser I04H: saved v2, proposed exact requirements, explicit adoption and
 });
 
 test('browser I04H: lost preparation ACK survives navigation/reopen and resolves the exact original without duplicate POST',async t=>{
- const f=await handoffFixture(t),{page,host,id}=f;await prepareHandoff(f);let posts=0;const path=`**/api/tasks/${id}/collaboration/prepare`;
- await page.route(path,async route=>{posts++;await route.fetch();await route.abort('failed');});await page.getByRole('button',{name:'预览材料',exact:true}).click();await page.getByRole('button',{name:'准备手工交接材料',exact:true}).click();await page.getByText('原请求已保全；核对结果前暂停新写，不自动改用当前版本。',{exact:true}).waitFor();await page.getByRole('button',{name:'取消并保留草稿',exact:true}).click();await page.goto(host.origin+'/cases');await page.getByRole('button',{name:/核对交接原请求 ·/}).click();await page.getByRole('button',{name:'核对交接原结果',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('[aria-label="本任务交接待核结果"]'));assert.equal(posts,1);const v=await(await page.request.get(host.origin+`/api/tasks/${id}/collaboration`)).json();assert.equal(v.handoffs.length,1);assert.equal(v.currentHandoffId,null);assert.equal(v.facts.length,0);await page.reload();await page.getByText('材料已准备，未登记发送',{exact:true}).first().waitFor();assert.equal(await page.locator('[aria-label="交接待核结果"]').count(),0);
+ const f=await handoffFixture(t),{page,host,id}=f;await prepareHandoff(f);
+ let posts=0,packetId;
+ const root=host.origin+'/api/tasks/'+id+'/collaboration';
+ await page.route(root+'/packets',async route=>{
+  if(route.request().method()!=='POST')return route.continue();
+  posts++;packetId=route.request().postDataJSON().operationId;
+  const response=await route.fetch();assert.equal(response.status(),201);
+  await route.abort('failed');
+ });
+ await page.getByRole('button',{name:'仅下载说明书'}).click();
+ await page.locator('dialog[open]').getByRole('button',{name:'登记交接'}).waitFor();
+ await page.goto(host.origin+'/cases');await page.goto(host.origin+'/tasks/'+id+'?tab=dispatch');
+ await page.getByRole('button',{name:'登记交接'}).click();
+ assert.equal(await page.getByRole('dialog',{name:'登记交接'}).getByRole('combobox').inputValue(),packetId);
+ assert.equal(posts,1);
+ const v=await(await page.request.get(root)).json();
+ assert.deepEqual(v.handoffs,[]);assert.equal(v.currentHandoffId,null);assert.deepEqual(v.facts,[]);
+ assert.deepEqual((await(await page.request.get(root+'/packets')).json()).items.map(x=>x.id),[packetId]);
 });
 
 test('browser I04H: missing actual bytes block preparation, ordinary draft survives cancel, and late preflight cannot reopen or send',async t=>{
- const f=await handoffFixture(t),{page,host,id,dataDir}=f;await prepareHandoff(f,{file:true});const metadata=await page.evaluate(()=>Object.values(JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.includes('.prepare-initial-first.draft'))))));assert(metadata.length>0);
- const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.endsWith('.prepare-initial-first.draft')))).contentIds[0]);const filePath=join(dataDir,'contents',stored,'payload'),bytes=readFileSync(filePath);rmSync(filePath);
- await page.locator('[name=handoffNote]').fill('原文件当前失读，保留此备注与原选择');await page.getByText('所选准确材料暂不可读，当前选择与原件保留；核对后再准备或登记提供。',{exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'预览材料',exact:true}).isDisabled(),true);assert.equal(await page.locator('[name=handoffContent]').isChecked(),true);await page.getByRole('button',{name:'取消并保留草稿',exact:true}).click();assert.equal((await(await page.request.get(host.origin+`/api/tasks/${id}/collaboration`)).json()).handoffs.length,0);writeFileSync(filePath,bytes);
- let release;const gate=new Promise(r=>release=r),seen=new Promise(resolve=>{page.route(`**/api/tasks/${id}/collaboration/preview`,async route=>{const response=await route.fetch();resolve();await gate;try{await route.fulfill({response});}catch{}});});await page.getByRole('button',{name:'外发任务',exact:true}).click();await seen;assert.equal(await page.locator('[name=handoffNote]').inputValue(),'原文件当前失读，保留此备注与原选择');await page.keyboard.press('Escape');release();await page.locator('dialog').waitFor({state:'hidden'});await page.reload();await page.getByRole('button',{name:'外发任务',exact:true}).waitFor();assert.equal(await page.locator('dialog').count(),0);assert.equal((await(await page.request.get(host.origin+`/api/tasks/${id}/collaboration`)).json()).handoffs.length,0);
+ const f=await handoffFixture(t),{page,host,id,dataDir}=f;
+ const button=name=>page.getByRole('button',{name,exact:true});
+ await prepareHandoff(f);
+ await button('指定回传邮箱').click();await page.getByLabel('回传邮箱',{exact:true}).fill('reply@example.test');
+ await button('＋ 添加材料').click();
+ await page.locator('dialog input[type=file]').setInputFiles({name:'调研原件.png',mimeType:'image/png',buffer:handoffPng});
+ await page.getByRole('checkbox',{name:'调研原件.png'}).waitFor();await button('确定').click();
+ const original=page.getByRole('link',{name:'核对原件'});
+ const stored=(await original.getAttribute('href')).split('/').at(-2);
+ assert.match(stored,/^[a-f0-9-]{36}$/);
+ const filePath=join(dataDir,'contents',stored,'payload'),bytes=readFileSync(filePath);rmSync(filePath);
+ await button('查看').click();await page.locator('dialog [role=alert]').first().waitFor();
+ assert(await original.isVisible());
+ const root=host.origin+'/api/tasks/'+id+'/collaboration';
+ const result=page.waitForResponse(r=>r.url()===root+'/packets'&&r.request().method()==='POST');
+ await button('导出交接包').click();assert.equal((await result).status(),409);
+ assert.deepEqual((await(await page.request.get(root+'/packets')).json()).items,[]);
+ writeFileSync(filePath,bytes);
+ await page.keyboard.press('Escape');await button('外发任务').click();
+ assert.equal(await page.getByLabel('回传邮箱',{exact:true}).inputValue(),'reply@example.test');
+ assert.equal(await original.count(),0);
+ let release,received;
+ const gate=new Promise(r=>release=r),seen=new Promise(r=>received=r);
+ await page.route(root+'/document',async route=>{
+  const response=await route.fetch();received(response.status());await gate;
+  try{await route.fulfill({response});}catch{/* closed preview */}
+ });
+ await button('查看').click();assert.equal(await seen,200);
+ await page.keyboard.press('Escape');release();
+ await page.locator('dialog').first().waitFor({state:'hidden'});
+ await page.reload();await button('外发任务').waitFor();
+ assert.equal(await page.locator('dialog').count(),0);
+ assert.deepEqual((await(await page.request.get(root)).json()).handoffs,[]);
 });
 
 test('browser I04H: original file lost ACK is globally recoverable after reopen and is not silently attached or sent',async t=>{
- const f=await handoffFixture(t),{page,host,id}=f;await page.getByRole('button',{name:'外发任务',exact:true}).click();await chooseDispatch(page,'manual');await page.locator('[name=handoffRecipient]').fill('明确的手工接收对象');let uploads=0;await page.route('**/api/contents',async route=>{uploads++;await route.fetch();await route.abort('failed');});
- await page.locator('[name=handoffFile]').setInputFiles({name:'同一原件.bin',mimeType:'application/octet-stream',buffer:Buffer.from([0,255,10,13])});await page.getByRole('button',{name:'保全所选原文件',exact:true}).click();await page.getByRole('button',{name:'取消并保留草稿',exact:true}).click();await page.goto(host.origin+'/cases');await page.getByRole('button',{name:/核对文件保全原请求 ·/}).click();await page.getByRole('button',{name:'核对文件保全原结果',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('[aria-label="本任务交接待核结果"]'));assert.equal(uploads,1);await page.getByRole('button',{name:'外发任务',exact:true}).click();await page.locator('[name=handoffContent]').waitFor();assert.equal(await page.locator('[name=handoffContent]').isChecked(),false);const view=await(await page.request.get(host.origin+`/api/tasks/${id}/collaboration`)).json();assert.equal(view.handoffs.length,0);assert.equal(view.facts.length,0);await page.keyboard.press('Escape');
+ const f=await handoffFixture(t),{page,host,id}=f;await page.getByRole('button',{name:'外发任务',exact:true}).click();await chooseDispatch(page,'manual');await page.getByRole('button',{name:'＋ 添加材料'}).click();let uploads=0;await page.route('**/api/contents',async route=>{uploads++;await route.fetch();await route.abort('failed');});
+ await page.locator('dialog input[type=file]').setInputFiles({name:'同一原件.bin',mimeType:'application/octet-stream',buffer:Buffer.from([0,255,10,13])});await page.locator('dialog dialog [role=alert]').waitFor();await page.keyboard.press('Escape');await page.keyboard.press('Escape');await page.goto(host.origin+'/cases');await page.getByRole('button',{name:/核对文件保全原请求 ·/}).click();await page.getByRole('button',{name:'核对文件保全原结果',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('[aria-label="本任务交接待核结果"]'));assert.equal(uploads,1);await page.getByRole('button',{name:'外发任务',exact:true}).click();await page.getByRole('button',{name:'＋ 添加材料'}).click();
+ const recovered=page.getByRole('checkbox',{name:'同一原件.bin'});
+ assert(!await recovered.isChecked());await recovered.check();await page.getByRole('button',{name:'确定',exact:true}).click();
+ await page.getByRole('button',{name:'导出交接包'}).click();
+ await page.locator('dialog [role=alert]').first().waitFor();
+ assert.deepEqual((await(await page.request.get(host.origin+'/api/tasks/'+id+'/collaboration/packets')).json()).items,[]);
+ const view=await(await page.request.get(host.origin+`/api/tasks/${id}/collaboration`)).json();assert.equal(view.handoffs.length,0);assert.equal(view.facts.length,0);await page.keyboard.press('Escape');
 });
 
 test('browser I04H: semantic judgement and unsaved text are explicit, draft reopen restores neither authorization nor automatic handoff',async t=>{
- const f=await handoffFixture(t),{page,host,id,shot}=f;await page.getByRole('button',{name:'任务说明书',exact:true}).click();await page.getByRole('button',{name:'编辑正文',exact:true}).click();await page.locator('[name=briefBody]').fill('需要整理若干现场观察。');await page.getByRole('button',{name:'保存新版本',exact:true}).click();await page.locator('[data-testid=brief-saved-body]').getByText('需要整理若干现场观察。',{exact:true}).waitFor();await page.getByRole('button',{name:'编辑正文',exact:true}).click();await page.locator('[name=briefBody]').fill('未保存稿：交付新的观察证据；验收时核对范围。');await page.getByRole('button',{name:'外发与进展',exact:true}).click();await page.getByRole('button',{name:'外发任务',exact:true}).click();await chooseDispatch(page,'manual');await page.locator('[name=handoffRecipient]').fill('语义核对的明确对象');await page.locator('[name=requirementsConfirmed]').waitFor();assert.equal(await page.locator('[name=useSavedBrief]').isChecked(),false);await page.locator('[name=useSavedBrief]').check();await page.locator('[name=requirementsConfirmed]').check();await shot('h12-explicit-saved-body-and-semantic-choice',{fullPage:false});await page.getByRole('button',{name:'取消并保留草稿',exact:true}).click();await page.getByRole('button',{name:'外发任务',exact:true}).click();await page.locator('[name=requirementsConfirmed]').waitFor();assert.equal(await page.locator('[name=requirementsConfirmed]').isChecked(),false);assert.equal(await page.locator('[name=useSavedBrief]').isChecked(),false);await page.keyboard.press('Escape');assert.equal((await(await page.request.get(host.origin+`/api/tasks/${id}/collaboration`)).json()).handoffs.length,0);
+ const f=await handoffFixture(t),{page,host,id,shot}=f;await page.getByRole('button',{name:'任务说明书',exact:true}).click();await page.getByRole('button',{name:'编辑正文',exact:true}).click();await page.locator('[name=briefBody]').fill('需要整理若干现场观察。');await page.getByRole('button',{name:'保存新版本',exact:true}).click();await page.locator('[data-testid=brief-saved-body]').getByText('需要整理若干现场观察。',{exact:true}).waitFor();await page.getByRole('button',{name:'编辑正文',exact:true}).click();await page.locator('[name=briefBody]').fill('未保存稿：交付新的观察证据；验收时核对范围。');await page.getByRole('button',{name:'外发与进展',exact:true}).click();await page.getByRole('button',{name:'外发任务',exact:true}).click();await chooseDispatch(page,'manual');
+ const blocked=page.getByRole('button',{name:'复制说明书'});
+ await page.getByText(/请先保存说明书修改/).waitFor();assert(await blocked.isDisabled());
+ await shot('h12-unsaved-body-blocks-dispatch',{fullPage:false});
+ await page.keyboard.press('Escape');await page.getByRole('button',{name:'外发任务',exact:true}).click();
+ await chooseDispatch(page,'manual');assert(await blocked.isDisabled());
+ await page.keyboard.press('Escape');assert.equal((await(await page.request.get(host.origin+`/api/tasks/${id}/collaboration`)).json()).handoffs.length,0);
  await page.getByRole('button',{name:'任务说明书',exact:true}).click();assert.equal(await page.locator('[name=briefBody]').inputValue(),'未保存稿：交付新的观察证据；验收时核对范围。');
 });
 
@@ -1087,22 +1145,21 @@ test('browser I04H: existing Case/Project edit forms show source-change guidance
 });
 
 test('browser I04H review R3: accepted-before-start is one accurate state in list, kanban and detail',async t=>{
- const f=await handoffFixture(t),{page,host,id,shot}=f;await prepareHandoff(f);await page.getByRole('button',{name:'预览材料',exact:true}).click();await page.getByRole('button',{name:'准备手工交接材料',exact:true}).click();await page.getByRole('heading',{name:'准确工作要求与资料',exact:true}).waitFor();await page.getByRole('button',{name:'关闭详情',exact:true}).click();for(const k of ['sent','accepted'])await manualFact(f,k);await page.goto(host.origin+'/tasks');await page.locator(`tr[data-task-id="${id}"]`).waitFor();assert.equal(await page.locator(`tr[data-task-id="${id}"] .task-status`).innerText(),'已承接待开始');await shot('h17-accepted-state-list',{fullPage:false});await page.getByRole('button',{name:'任务看板',exact:true}).click();await page.locator('.task-kanban-card').first().waitFor();assert.equal(await page.locator(`[data-task-id="${id}"] .task-status`).innerText(),'已承接待开始');await page.locator(`[data-task-id="${id}"] .root-title`).click();await page.locator('.collaboration-panel .handoff-card').waitFor();assert.equal(await page.locator('.detail-labels .task-status').innerText(),'已承接待开始');
+ const f=await handoffFixture(t),{page,host,id,shot}=f;await prepareHandoff(f);await transferAndRead(page);await page.getByRole('heading',{name:'准确工作要求与资料',exact:true}).waitFor();await page.getByRole('button',{name:'关闭详情',exact:true}).click();for(const k of ['accepted'])await manualFact(f,k);await page.goto(host.origin+'/tasks');await page.locator(`tr[data-task-id="${id}"]`).waitFor();assert.equal(await page.locator(`tr[data-task-id="${id}"] .task-status`).innerText(),'已承接待开始');await shot('h17-accepted-state-list',{fullPage:false});await page.getByRole('button',{name:'任务看板',exact:true}).click();await page.locator('.task-kanban-card').first().waitFor();assert.equal(await page.locator(`[data-task-id="${id}"] .task-status`).innerText(),'已承接待开始');await page.locator(`[data-task-id="${id}"] .root-title`).click();await page.locator('.collaboration-panel .handoff-card').waitFor();assert.equal(await page.locator('.detail-labels .task-status').innerText(),'已承接待开始');
 });
 
 test('browser I04H review R4: invalid optional time never becomes corrupt pending storage, and both unfinished and valid time drafts reopen intact',async t=>{
- const f=await handoffFixture(t),{page,host,id,shot}=f;await prepareHandoff(f);await page.getByRole('button',{name:'预览材料',exact:true}).click();await page.getByRole('button',{name:'准备手工交接材料',exact:true}).click();await page.getByRole('heading',{name:'准确工作要求与资料',exact:true}).waitFor();await page.getByRole('button',{name:'关闭详情',exact:true}).click();await manualFact(f,'sent');let posts=0;page.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith(`/api/tasks/${id}/collaboration/facts`))posts++;});
- async function open(){await page.getByRole('button',{name:'登记手工交接与进展',exact:true}).first().click();await page.locator('[name=manualFactKind]').selectOption('progress');}
+ const f=await handoffFixture(t),{page,host,id,shot}=f;await prepareHandoff(f);await transferAndRead(page);await page.getByRole('heading',{name:'准确工作要求与资料',exact:true}).waitFor();await page.getByRole('button',{name:'关闭详情',exact:true}).click();let posts=0;page.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith(`/api/tasks/${id}/collaboration/facts`))posts++;});
+ async function open(){await page.getByRole('button',{name:'登记反馈',exact:true}).first().click();await page.locator('[name=manualFactKind]').selectOption('progress');}
  await open();await page.locator('[name=manualFactEvidence]').fill('输入不完整时间时保留的真实依据');await page.locator('[name=manualFactOccurredAt]').fill('yesterday');await page.getByRole('button',{name:'记录这一事实',exact:true}).click();await page.locator('dialog').getByText('请核对必填内容、完整日期和所选范围。当前输入已保留。',{exact:true}).waitFor();assert.equal(await page.getByText('本机草稿或原请求暂不可读，原数据保留，未自动重放。',{exact:true}).count(),0);assert.equal(posts,0);assert.equal(await page.locator('[aria-label="本任务交接待核结果"]').count(),0);await page.keyboard.press('Escape');await page.reload();await open();assert.equal(await page.locator('[name=manualFactOccurredAt]').inputValue(),'yesterday');await page.locator('[name=manualFactOccurredAt]').fill('2026-12-01T00:00:00.000Z');await page.keyboard.press('Escape');await open();assert.equal(await page.locator('[name=manualFactOccurredAt]').inputValue(),'2026-12-01T00:00:00.000Z');assert.equal(await page.locator('[name=manualFactEvidence]').inputValue(),'输入不完整时间时保留的真实依据');await page.getByRole('button',{name:'记录这一事实',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});assert.equal(posts,1);await shot('h18-time-validation-recovered',{fullPage:false});const v=await(await page.request.get(host.origin+`/api/tasks/${id}/collaboration`)).json();assert.equal(v.facts.at(-1).occurredAt,'2026-12-01T00:00:00.000Z');assert.equal(v.facts.at(-1).evidence,'输入不完整时间时保留的真实依据');
 });
 
 test('browser I04H review R5: answered and cancelled requests no longer claim to await handling',async t=>{
  const f=await handoffFixture(t),{page,host,id,shot}=f;
  await prepareHandoff(f);
- await page.getByRole('button',{name:'预览材料',exact:true}).click();await page.getByRole('button',{name:'准备手工交接材料',exact:true}).click();
+ await transferAndRead(page);
  await page.getByRole('heading',{name:'准确工作要求与资料',exact:true}).waitFor();
  await page.getByRole('button',{name:'关闭详情',exact:true}).click();
- await manualFact(f,'sent');
  async function create(message,sent){
   await page.getByRole('button',{name:'记录澄清 / 阻塞',exact:true}).click();
   await page.locator('[name=collaborationMessage]').fill(message);
@@ -1198,8 +1255,8 @@ test('browser TASK-ALIGN: lost independent create ACK resolves original operatio
 test('browser TASK-ALIGN: independent Brief edits, actual file/manual handoff and historical exact reader stay usable',async t=>{
  const f=await fixture(t,{colorScheme:'light'}),{page,host}=f;await page.goto(host.origin+'/tasks');await page.getByRole('button',{name:'新建任务',exact:true}).first().click();await page.locator('dialog [name=name]').fill('独立任务真实外发');await page.getByRole('button',{name:'创建任务',exact:true}).click();await page.waitForURL(/\/tasks\/[0-9a-f-]{36}$/);const id=page.url().split('/').at(-1);f.id=id;
  await page.getByRole('button',{name:'编辑正文',exact:true}).click();await page.getByRole('textbox',{name:'Markdown 说明书全文'}).fill('# 独立要求\n交付原始证据和结论。验收核对原件与适用范围。');await page.getByRole('button',{name:'保存新版本',exact:true}).click();await page.getByTestId('brief-saved-body').getByRole('heading',{name:'独立要求',exact:true}).waitFor();await page.getByRole('button',{name:'外发与进展',exact:true}).click();await prepareHandoff(f,{file:true});await f.shot('task-align-manual-confirmation-1440',{fullPage:false});
- await page.getByRole('button',{name:'预览材料',exact:true}).click();await page.getByRole('button',{name:'准备手工交接材料',exact:true}).click();await page.getByRole('heading',{name:'准确工作要求与资料',exact:true}).waitFor();const download=page.waitForEvent('download');await page.getByRole('link',{name:'下载准确原件',exact:true}).click();assert.deepEqual(readFileSync(await(await download).path()),Buffer.from([0,255,13,10,1,2]));await page.getByRole('button',{name:'关闭详情',exact:true}).click();
- await manualFact(f,'sent');const before=await(await page.request.get(host.origin+`/api/tasks/${id}/collaboration`)).json();assert.equal(before.item.caseId,null);assert.equal(before.handoffs[0].caseId,null);assert.equal(before.handoffs[0].briefVersion,2);await page.reload();await page.locator('.collaboration-panel .handoff-card').waitFor();assert.equal(await page.getByRole('button',{name:'关联 Case',exact:true}).count(),0);const after=await(await page.request.get(host.origin+`/api/tasks/${id}/collaboration`)).json();assert.deepEqual(after.handoffs,before.handoffs);assert.deepEqual(after.facts,before.facts);await f.shot('task-align-manual-sent-1440');
+ await transferAndRead(page);await page.getByRole('heading',{name:'准确工作要求与资料',exact:true}).waitFor();const download=page.waitForEvent('download');await page.getByRole('link',{name:'下载准确原件',exact:true}).click();assert.deepEqual(readFileSync(await(await download).path()),handoffPng);await page.getByRole('button',{name:'关闭详情',exact:true}).click();
+ const before=await(await page.request.get(host.origin+`/api/tasks/${id}/collaboration`)).json();assert.equal(before.item.caseId,null);assert.equal(before.handoffs[0].caseId,null);assert.equal(before.handoffs[0].briefVersion,2);await page.reload();await page.locator('.collaboration-panel .handoff-card').waitFor();assert.equal(await page.getByRole('button',{name:'关联 Case',exact:true}).count(),0);const after=await(await page.request.get(host.origin+`/api/tasks/${id}/collaboration`)).json();assert.deepEqual(after.handoffs,before.handoffs);assert.deepEqual(after.facts,before.facts);await f.shot('task-align-manual-sent-1440');
 });
 
 test('browser XF02/03: real Case planning saves, fact modal, exact old version, cancellation and narrow layout',async t=>{
@@ -1223,7 +1280,7 @@ test('browser XF01/04/05: migrated duplicate sources and exact legacy Project/Br
 
 
 test('browser XF04: Case agreement to Task Brief, actual file and manual keeps the originally selected exact version after reopening',async t=>{
- const f=await planningFixture(t,{colorScheme:'light'}),{page,post,id:caseId,host,shot}=f;const a=await post('planning',{action:'save_agreement',expectedVersion:0,content:'第一版Case准确边界：仅授权资料，保留证据。'});await page.reload();await page.getByRole('button',{name:'新建任务',exact:true}).click();await page.locator('dialog [name=name]').fill('按Case共同约定调查');await page.locator('dialog [name=initialBriefBody]').fill('# 工作要求\n交付原始证据及改进建议。\n## 验收\n核对准确证据与适用范围。');await page.locator('dialog details summary').click();await page.waitForFunction(()=>[...document.querySelectorAll('.brief-choice')].some(row=>row.textContent.includes('Case共同约定')&&row.querySelector('input')?.checked));await page.getByRole('button',{name:'创建任务',exact:true}).click();await page.waitForURL(/\/tasks\/[0-9a-f-]{36}$/);const id=new URL(page.url()).pathname.split('/').at(-1);await post('planning',{action:'save_agreement',expectedVersion:1,content:'第二版Case共同约定，不替换外发准确版。'});await page.reload();await page.getByRole('button',{name:'外发与进展',exact:true}).click();await prepareHandoff({...f,id},{file:true});await page.locator('[name=handoffReference]').check();if(await page.locator('[name=requirementsConfirmed]').count())await page.locator('[name=requirementsConfirmed]').check();await shot('xf-case-brief-manual-confirmation',{fullPage:false});await page.getByRole('button',{name:'预览材料',exact:true}).click();await page.getByRole('button',{name:'准备手工交接材料',exact:true}).click();await page.getByRole('heading',{name:'准确工作要求与资料',exact:true}).waitFor();await shot('xf-case-brief-manual-exact-v1',{fullPage:false});await page.getByRole('button',{name:'关闭详情',exact:true}).click();await manualFact({...f,id},'sent');await page.reload();const v=await(await page.request.get(host.origin+`/api/tasks/${id}/collaboration`)).json();const exact=await(await page.request.get(host.origin+`/api/tasks/${id}/collaboration/handoffs/${v.handoffs[0].id}`)).json();assert.equal(exact.handoff.snapshot.references[0].reference.kind,'case_agreement');assert.equal(exact.handoff.snapshot.references[0].record.content,a.record.content);assert.equal(exact.handoff.snapshot.contents.length,1);assert.equal(v.handoffs[0].state.send,'sent');
+ const f=await planningFixture(t,{colorScheme:'light'}),{page,post,id:caseId,host,shot}=f;const a=await post('planning',{action:'save_agreement',expectedVersion:0,content:'第一版Case准确边界：仅授权资料，保留证据。'});await page.reload();await page.getByRole('button',{name:'新建任务',exact:true}).click();await page.locator('dialog [name=name]').fill('按Case共同约定调查');await page.locator('dialog [name=initialBriefBody]').fill('# 工作要求\n交付原始证据及改进建议。\n## 验收\n核对准确证据与适用范围。');await page.locator('dialog details summary').click();await page.waitForFunction(()=>[...document.querySelectorAll('.brief-choice')].some(row=>row.textContent.includes('Case共同约定')&&row.querySelector('input')?.checked));await page.getByRole('button',{name:'创建任务',exact:true}).click();await page.waitForURL(/\/tasks\/[0-9a-f-]{36}$/);const id=new URL(page.url()).pathname.split('/').at(-1);await post('planning',{action:'save_agreement',expectedVersion:1,content:'第二版Case共同约定，不替换外发准确版。'});await page.reload();await page.getByRole('button',{name:'外发与进展',exact:true}).click();await prepareHandoff({...f,id},{file:true});await page.getByRole('button',{name:'＋ 调整材料'}).click();await page.getByRole('checkbox',{name:/共同约定/}).check();await page.getByRole('button',{name:'确定',exact:true}).click();await shot('xf-case-brief-manual-confirmation',{fullPage:false});await transferAndRead(page);await page.getByRole('heading',{name:'准确工作要求与资料',exact:true}).waitFor();await shot('xf-case-brief-manual-exact-v1',{fullPage:false});await page.getByRole('button',{name:'关闭详情',exact:true}).click();await page.reload();const v=await(await page.request.get(host.origin+`/api/tasks/${id}/collaboration`)).json();const exact=await(await page.request.get(host.origin+`/api/tasks/${id}/collaboration/handoffs/${v.handoffs[0].id}`)).json();assert.equal(exact.handoff.snapshot.references[0].reference.kind,'case_agreement');assert.equal(exact.handoff.snapshot.references[0].record.content,a.record.content);assert.equal(exact.handoff.snapshot.contents.length,1);assert.equal(v.handoffs[0].state.send,'sent');
 });
 
 test('browser XF05/07: retired Project pending request is GET-only and retains raw original input when no receipt exists',async t=>{

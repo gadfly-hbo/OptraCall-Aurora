@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {privateIP,call,listen} from '../../src/server/device-link.ts';
-import type {Identity} from '../../src/server/device-link.ts';
+import {privateIP,call,listen} from './legacy-dispatch/device-link.ts';
+import type {Identity} from './legacy-dispatch/device-link.ts';
 
 test('D21 only private overlay addresses can be used for invites and listeners',async()=>{
  assert.ok(privateIP('100.64.0.1')&&privateIP('100.127.255.254'));
@@ -12,7 +12,7 @@ test('D21 only private overlay addresses can be used for invites and listeners',
  }
 });
 
-import {packResult} from '../../src/server/device-execute.ts';
+import {packResult} from './legacy-dispatch/device-execute.ts';
 test('D25 a model process exit alone never means a successful delivery',()=>{
  assert.equal(packResult('已生成文件。',undefined,false).status,'stopped');
  assert.ok(packResult('已生成文件。',undefined,false).detail.includes('交付格式'));

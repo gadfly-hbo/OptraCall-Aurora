@@ -1,0 +1,85 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {randomBytes,randomUUID} from 'node:crypto';
+import {mkdtempSync,realpathSync,rmSync,readFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {openWorkspaceStore} from '../../src/server/storage.ts';
+import {mailVault} from '../../src/server/dispatch-vault.ts';
+import {accounts} from '../../src/server/dispatch-accounts.ts';
+
+test('A02–04 two providers, stale grant, default, unlink, generation switch and secret isolation',async t=>{
+ const dir=realpathSync(mkdtempSync(join(tmpdir(),'aurora-mail-accounts-')));
+ const actor={kind:'local' as const,id:'local:fixture',name:'开发测试'};
+ const db=openWorkspaceStore(dir);
+ t.after(()=>{db.close();rmSync(dir,{recursive:true,force:true});});
+ const w=db.workspace.id,r=db.forActor(actor),secrets=new Map<string,string>();
+ const code=randomBytes(8).toString('hex'),refreshToken=randomBytes(32).toString('hex');
+ const instance=(generation:string)=>accounts(r.dispatchDirectory,generation,mailVault({workspace:w,actor:actor.id,generation},async(op,id,body)=>{
+  if(op==='add')secrets.set(id,body!);
+  if(op==='delete')secrets.delete(id);
+  return secrets.get(id)??null;
+ }));
+ const a=instance('initial'),base=()=>({workspaceId:w,expectedRevision:a.read().revision,operationId:randomUUID()});
+ assert.deepEqual(a.read().accounts,[]);
+ const qq=await a.connect(base(),'qq',null,async()=>({email:'first@qq.com',identity:'first@qq.com',read:false,secret:code}));
+ assert.equal(qq.accounts[0]?.primary,true);assert.equal(qq.accounts[0]?.read,false);
+ const first=qq.accounts[0]!.id;
+ const stale=base();
+ const gmail=await a.connect(base(),'gmail',null,async()=>({email:'second@example.com',identity:'subject',read:true,secret:refreshToken}));
+ const second=gmail.accounts.find(x=>x.id!==first)!.id;
+ await assert.rejects(a.connect(stale,'qq',first,async()=>{throw Error('should not run');}),/REVISION_CONFLICT/);
+ assert.equal(secrets.size,2);
+ assert.equal(a.primary(base(),second).accounts.find(x=>x.primary)?.id,second);
+ const previous=a.read();
+ await assert.rejects(a.connect(base(),'gmail',second,async()=>({email:'third@example.com',identity:'different',read:true,secret:refreshToken})),/IDENTITY_MISMATCH/);
+ assert.deepEqual(a.read(),previous);
+ assert.equal(instance('restored').read().accounts.filter(x=>x.active).length,0);
+ const late=a.connect(base(),'gmail',second,async()=>{await new Promise(resolve=>setImmediate(resolve));return {email:'second@example.com',identity:'subject',read:true,secret:refreshToken};});
+ const unbound=await a.disconnect(base(),second);
+ await assert.rejects(late,/REVISION_CONFLICT/);
+ assert.equal(unbound.accounts.length,1);assert.equal(unbound.accounts[0]?.primary,true);assert.equal(secrets.size,1);
+ assert.equal(JSON.stringify(a.read()).includes(code),false);
+ assert.deepEqual(db.forActor({...actor,id:'local:other'}).dispatchDirectory.read().accounts,[]);
+ for(const value of [code,refreshToken])assert.ok(!readFileSync(join(dir,'aurora.sqlite')).includes(value));
+});
+
+test('A03 confirmed loss of permission is scoped to one grant, network failures and late callbacks preserve the binding',async t=>{
+ const dir=realpathSync(mkdtempSync(join(tmpdir(),'dispatch-revoked-')));
+ const actor={kind:'local' as const,id:'local:fixture',name:'fixture'},db=openWorkspaceStore(dir);
+ t.after(()=>{db.close();rmSync(dir,{recursive:true,force:true});});
+ const workspaceId=db.workspace.id,records=db.forActor(actor).dispatchDirectory;
+ const map=new Map<string,string>(),generation='test';
+ const a=accounts(records,generation,mailVault({workspace:workspaceId,actor:actor.id,generation},async(op,id,body)=>{
+  if(op==='add')map.set(id,body!);
+  if(op==='delete')map.delete(id);
+  return map.get(id)??null;
+ }));
+ const base=()=>({workspaceId,expectedRevision:a.read().revision,operationId:randomUUID()});
+ const connect=(id:string|null)=>a.connect(base(),'gmail',id,async()=>({email:'case@example.org',identity:'test-user',read:true,secret:randomUUID()}));
+ const id=(await connect(null)).accounts[0]!.id;
+ const credential=await a.credential(base(),id);
+ const client={clientId:'test',clientSecret:randomUUID()};
+ const denied=async()=>Response.json({error:'invalid_grant'},{status:400});
+ const before=a.read();
+ await assert.rejects(credential.google(client,true,async()=>new Response('{}',{status:503})),/NETWORK/);
+ assert.deepEqual(a.read(),before);
+ await assert.rejects(credential.google(client,true,async()=>Response.json({error:'invalid_client'},{status:400})),/NETWORK|CONFIG/);
+ assert.deepEqual(a.read(),before);
+ const readLost:typeof fetch=async url=>Response.json(String(url).includes('userinfo')?
+  {email:'case@example.org',email_verified:true,sub:'test-user'}:{access_token:randomUUID(),scope:'https://www.googleapis.com/auth/gmail.send'});
+ assert.equal((await credential.google(client,true,readLost)).read,false);
+ assert.equal(a.read().accounts[0]?.read,false);assert.equal(a.read().accounts[0]?.active,true);
+ const next=await connect(id);
+ await assert.rejects(credential.google(client,true,denied));
+ assert.deepEqual(a.read(),next);
+ await a.connect(base(),'qq',null,async()=>({email:'test@qq.com',identity:'test@qq.com',read:true,secret:randomUUID()}));
+ const old=await a.credential(base(),id);
+ await assert.rejects(old.google(client,false,denied),/REAUTHORIZE/);
+ assert.equal(a.read().accounts.find(x=>x.id===id)?.active,false);
+ assert.equal(a.read().accounts.find(x=>x.primary)?.provider,'qq');
+ await assert.rejects(a.credential(base(),id),/REAUTHORIZE/);
+ await connect(id);
+ assert.equal(a.read().accounts.find(x=>x.id===id)?.active,true);
+ assert.equal(map.size,2);
+});

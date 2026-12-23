@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {digest} from '../../src/server/market-protocol.ts';
-import {packet,part,receive,deviceResult} from '../../src/server/device-transfer.ts';
-import {privateIP} from '../../src/server/device-link.ts';
+import {packet,part,receive,deviceResult} from './legacy-dispatch/device-transfer.ts';
+import {privateIP} from './legacy-dispatch/device-link.ts';
 import {compareJobs,schedule} from '../../src/server/agent-mail-schedule.ts';
 
 const at=Date.now();
@@ -48,7 +48,7 @@ import {mkdtempSync,realpathSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {startLocalHost} from '../../src/server/local-host.ts';
-import {deviceTask} from '../../src/server/device-task.ts';
+import {deviceTask} from './legacy-dispatch/device-task.ts';
 
 test('D15–16 save, reopen, formal receipt, one response per supplement, no channel overlap',async t=>{
  const dataDir=mkdtempSync(join(realpathSync(tmpdir()),'direct-'));
@@ -97,8 +97,8 @@ test('D15–16 save, reopen, formal receipt, one response per supplement, no cha
  assert.equal(third.follow?.version,2);
 });
 
-import {sameRound} from '../../src/server/device-transfer.ts';
-import {availableAgents} from '../../src/server/device-execute.ts';
+import {sameRound} from './legacy-dispatch/device-transfer.ts';
+import {availableAgents} from './legacy-dispatch/device-execute.ts';
 
 test('D11 changed login or known quota exhaustion withholds the affected tool',()=>{
  const rights={accounts:{codex:'old',qoder:'same'},machine:'vm'};

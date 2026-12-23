@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {setImmediate as turn} from 'node:timers/promises';
-import {mailChecks,watchExecution} from '../../src/server/channel-checks.ts';
+import {mailChecks,watchExecution} from './legacy-dispatch/channel-checks.ts';
 
 function gatePromise(){
  let resolve!:()=>void;

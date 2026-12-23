@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {rollup,sandboxPlan,decodeProduct} from '../../src/server/agent-mail-sandbox.ts';
+import {rollup,sandboxPlan,decodeProduct} from './legacy-dispatch/agent-mail-sandbox.ts';
 import {randomUUID} from 'node:crypto';
 import {conflict,type Access,type Catalog} from '../../src/shared/agent-mail-access.ts';
 
@@ -17,7 +17,7 @@ test('S61 exact scope, environment and output required and no silent upgrade',()
  assert.throws(()=>sandboxPlan({...access,compute:{...access.compute!,local:false}} as unknown as Access));
 });
 test('S62 missing or changed runtime refuses a job before reading inputs',async()=>{
- const {verifyGuest}=await import('../../src/server/agent-mail-guest.ts');
+ const {verifyGuest}=await import('./legacy-dispatch/agent-mail-guest.ts');
  assert.throws(()=>verifyGuest('/missing/guest',null));
 });
 test('S65 predeclared store counts only, minimum ten per store, no extra fields or identifying labels',()=>{
@@ -31,7 +31,7 @@ test('S64 S66 invalid, oversized, executable, partial and ambiguous exports fail
  for(const value of ['','Q','QQ=','QQ==\n',Buffer.alloc(600001).toString('base64')])await assert.rejects(decodeProduct('report.md',value));
 });
 
-import {fileProof,checkRelease} from '../../src/server/agent-mail-release.ts';
+import {fileProof,checkRelease} from './legacy-dispatch/agent-mail-release.ts';
 import {digest} from '../../src/server/market-protocol.ts';
 test('S67 only the reviewed file, pair, original destination and audience before expiry',()=>{
  const q={final:false,parent:'a'.repeat(40),job:randomUUID(),head:'a'.repeat(40),tool:'codex' as const,notice:randomUUID(),request:randomUUID(),until:Date.now()+90000,
@@ -57,14 +57,14 @@ test('S65 model access never authorizes script outputs for automatic publication
 });
 
 test('S64 guest capacity checks fail closed before allocation',async()=>{
- const {requireCapacity}=await import('../../src/server/agent-mail-guest.ts');
+ const {requireCapacity}=await import('./legacy-dispatch/agent-mail-guest.ts');
  const g=1024**3;
  requireCapacity(8*g,16*g,38);
  for(const supplied of [[8*g-1,16*g,50],[8*g,16*g,37],[8*g,4*g,100],[8*g,16*g,NaN],[8*g,16*g,101]] as const)
   assert.throws(()=>requireCapacity(supplied[0],supplied[1],supplied[2]));
 });
 test('S65 compare all earlier approved groups and totals for small differences across revisions',async()=>{
- const {checkDifferences}=await import('../../src/server/agent-mail-sandbox.ts');
+ const {checkDifferences}=await import('./legacy-dispatch/agent-mail-sandbox.ts');
  const first=[10,1,15,3,20,5,25,7,70,16];
  const other=first.map(n=>n+20);
  checkDifferences([first],other);checkDifferences([first,other],first);
@@ -76,7 +76,7 @@ test('S65 compare all earlier approved groups and totals for small differences a
 });
 
 test('S65 a refused disclosure cannot provide a report to either destination or be retried',async()=>{
- const {totalsGate}=await import('../../src/server/agent-mail-sandbox.ts');
+ const {totalsGate}=await import('./legacy-dispatch/agent-mail-sandbox.ts');
  const raw='store,purchased\n'+['A','B','C','D'].map(s=>(s+',0\n').repeat(10)).join('');
  const refused=totalsGate(raw,()=>{throw Error('denied');});
  assert.throws(()=>refused.read(),/denied/);

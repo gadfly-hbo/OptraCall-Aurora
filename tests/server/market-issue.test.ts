@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
-import {issueAddress,issueBody,verifiedPublication,type Issue} from '../../src/server/market-issue.ts';
+import {issueAddress,issueBody,verifiedPublication,type Issue} from './legacy-dispatch/market-issue.ts';
 import {contract,type SignedEvent} from '../../src/server/market-protocol.ts';
 
 const job=randomUUID(),anchor='0'.repeat(40),repo='owner/private';
@@ -24,7 +24,7 @@ test('market issue permits only original publisher, active signed handoff and ca
  assert.throws(()=>verifiedPublication(issue,route,[{...row,verified:false}]));
 });
 
-import {ensureIssue,type IssuePort} from '../../src/server/market-issue.ts';
+import {ensureIssue,type IssuePort} from './legacy-dispatch/market-issue.ts';
 import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';

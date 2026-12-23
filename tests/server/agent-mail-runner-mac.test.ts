@@ -5,7 +5,7 @@ import {join} from 'node:path';
 import {homedir,tmpdir} from 'node:os';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {macMiniIdentity,macMiniTool} from '../../src/server/agent-mail-runner-mac.ts';
+import {macMiniIdentity,macMiniTool} from './legacy-dispatch/agent-mail-runner-mac.ts';
 
 test('macOS default deny isolates synthetic login, stdin, child commands and sibling files',{skip:process.platform!=='darwin'},async t=>{
  const root=mkdtempSync(join(realpathSync(tmpdir()),'mini-mac-'));

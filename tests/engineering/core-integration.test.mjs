@@ -45,7 +45,8 @@ test('B09 isolated source closure handles delivery, acceptance, knowledge reuse 
   cpSync(path,join(dir,'node_modules',name),{recursive:true,filter:file=>!file.endsWith('/node_modules')});
   for(const dep of Object.keys(pkg.dependencies??{}))copy(dep);
  }
- for(const name of ['ajv','ajv-formats','yaml','yauzl'])copy(name);
+ // Receipt checks need the same Markdown lexer in an isolated source tree.
+ for(const name of ['ajv','ajv-formats','yaml','yauzl','marked','marked-cjk-friendly'])copy(name);
  writeFileSync(join(dir,'package.json'),'{"type":"module"}');
  cpSync('tests/engineering/fixtures/core-roundtrip.mjs',join(dir,'run.mjs'));
  for(const phase of ['create','reopen']){

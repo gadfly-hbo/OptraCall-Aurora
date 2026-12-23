@@ -1,4 +1,4 @@
-import {chooseDispatch} from './dispatch-controls.mjs';
+import {chooseDispatch,transfer,preparePacket} from './dispatch-controls.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtempSync,rmSync,mkdirSync,statSync,readFileSync} from 'node:fs';
@@ -162,6 +162,13 @@ test('P05 same-origin revision identifies missing inputs and still refuses a con
  await snap('P05-conflict');
 });
 
+// Reproduce an existing, prepared but unsent legacy handoff and its recovery controls.
+async function legacyPreparation(ui,task){
+ await ui.post('/api/tasks/'+task.id+'/collaboration/prepare',{workspaceId:task.workspaceId,
+  expectedRevision:task.revision,expectedCollaborationRevision:0,expectedBriefVersion:1,
+  kind:'initial',predecessorId:null,recipient:'合成接收人',visibility:'restricted',publicSummary:'',
+  referenceKeys:[],contentIds:[],requirementsConfirmed:true,note:''});
+}
 async function prepare(t,draft=false){
  const ui=await trial(t);
  const {page,origin,button}=ui;
@@ -176,18 +183,16 @@ async function prepare(t,draft=false){
  }
  await button('外发与进展').click();
  await button('外发任务').click();await chooseDispatch(page,'manual');
- await page.locator('[name=handoffRecipient]').fill('合成接收人');
- if(draft)await page.locator('[name=useSavedBrief]').check();
- await page.locator('[name=requirementsConfirmed]').waitFor();
- return ui;
+ return {...ui,task};
 }
 
 test('B01 B05 X05 a handoff between draft and save shows the way to compare without overwriting',async t=>{
- const {page,button,snap}=await prepare(t,true);
- await page.locator('[name=requirementsConfirmed]').check();
- await button('预览材料').click();await button('准备手工交接材料').click();
- await button('导出 Markdown 材料').waitFor();
+ const ui=await prepare(t,true),{page,button,snap,task}=ui;
+ await page.getByText(/请先保存说明书修改/).waitFor();
+ assert(await button('复制说明书').isDisabled());
  await page.keyboard.press('Escape');
+ await legacyPreparation(ui,task);
+ await page.reload();
  await button('任务说明书').click();
  await button('编辑正文').click();
  await page.locator('[name=briefBody]').fill('明确回访新客范围');
@@ -213,41 +218,35 @@ test('B01 B05 X05 a handoff between draft and save shows the way to compare with
  await page.reload();
  await page.getByText('明确回访新客范围',{exact:true}).first().waitFor();
 });
-test('B02 B03 T06 distinguish requirement confirmation from optional material and empty exports',async t=>{
+test('B02 B03 T06 optional material is explicit, deselection changes the exact preview and export',async t=>{
  const {page,button,snap,dir}=await prepare(t);
- const ack=page.locator('[name=requirementsConfirmed]'),ready=button('预览材料');
- assert(await ready.isDisabled());
- assert.match(await page.locator('dialog:visible').innerText(),/请先确认已核对/);
- assert.match(await page.locator('dialog:visible footer').innerText(),/请先确认已核对/);
- assert.match(await page.locator('dialog:visible footer').innerText(),/选材可留空.*勾选「负责人已核对」/);
- await snap('T06');
- await ack.check();
- assert(await ready.isEnabled());
- const item=page.locator('[name=handoffMaterial]');
- await item.check();
- await ack.waitFor();
- assert(await ready.isDisabled());
- await item.uncheck();
- await ack.check();
- await ready.click();await button('准备手工交接材料').click();
- const download=page.waitForEvent('download');
- await button('导出 Markdown 材料').click();
+ assert(await button('仅下载说明书').isEnabled());
+ await button('＋ 添加材料').click();
+ const item=page.getByRole('checkbox',{name:/首次体验口径/});
+ assert(!await item.isChecked());await item.check();await button('确定').click();
+ await button('查看').click();
+ const preview=page.locator('dialog dialog pre');
+ assert.match(await preview.innerText(),/首次体验口径/);
+ assert.match(await preview.innerText(),/仅元数据/);
+ assert.doesNotMatch(await preview.innerText(),/以首次完成登记为准/);
+ await snap('T06');await page.keyboard.press('Escape');
+ await button('移除').click();
+ const download=await preparePacket(page);
  const file=join(dir,'out.md');
- await (await download).saveAs(file);
+ await download.saveAs(file);
  const text=readFileSync(file,'utf8');
- assert.match(text,/本次没有选择参考资料/);
+ assert.match(text,/仅核对已登记反馈/);
  assert.doesNotMatch(text,/首次体验口径|以首次完成登记为准/);
  await snap('B03');
 });
 
 test('T06 H05 H02 H06 open both actions despite advisory text and keep exact external UTC seconds',async t=>{
  const {page,button,snap}=await prepare(t);
- await page.locator('[name=handoffMaterial]').check();
- await page.locator('[name=requirementsConfirmed]').check();
- await button('预览材料').click();await button('准备手工交接材料').click();
- await button('导出 Markdown 材料').waitFor();
- const enter='登记手工交接与进展';
- await page.locator('dialog:visible').getByRole('button',{name:enter}).click();
+ await button('＋ 添加材料').click();
+ await page.getByRole('checkbox',{name:/首次体验口径/}).check();await button('确定').click();
+ await transfer(page,'合成接收人');
+ const enter='登记反馈';
+ await button(enter).click();
  const kind=page.locator('[name=manualFactKind]');
  await kind.waitFor();
  await page.keyboard.press('Escape');
@@ -258,7 +257,7 @@ test('T06 H05 H02 H06 open both actions despite advisory text and keep exact ext
  await page.keyboard.press('Escape');
  await button(enter).click();
  await page.locator('[name=manualFactEvidence]').fill('合成演练');
- await page.locator('[name=materialsProvided]').check();
+ await kind.selectOption('progress');
  const time=page.locator('[name=manualFactOccurredAt]'),save=button('记录这一事实');
  await time.fill('2026-02-30T03:25:00Z');
  assert.equal(await time.getAttribute('aria-invalid'),'true');
@@ -331,11 +330,10 @@ test('R01 preview differentiates downloadable package bytes from stored files',a
 });
 
 test('R7 T06 local termination has an explicit reason, cancel and recovery, separate from a manual response',async t=>{
- const {page,button,snap,origin}=await prepare(t);
- await page.locator('[name=requirementsConfirmed]').check();
- await button('预览材料').click();await button('准备手工交接材料').click();
- await button('导出 Markdown 材料').waitFor();
- await page.keyboard.press('Escape');
+ const ui=await trial(t),{page,button,snap,origin}=ui;
+ const {task}=await releaseScenario(origin);
+ await legacyPreparation(ui,task);
+ await page.goto(origin+'/tasks/'+task.id+'?tab=dispatch');
  const taskId=new URL(page.url()).pathname.split('/').at(-1);
  const facts=async()=> (await page.request.get(origin+'/api/tasks/'+taskId+'/collaboration')).json();
  const before=await facts();
@@ -370,6 +368,8 @@ test('R7 T06 local termination has an explicit reason, cancel and recovery, sepa
  await modal.waitFor({state:'hidden'});
  await page.reload();await button('终止未交接任务').waitFor();
  assert.equal((await facts()).item.status,'draft');
+ await button('外发与进展').click();
+ if(await button('查看原交接记录').isVisible())await button('查看原交接记录').click();
  await button('登记手工交接与进展').click();
  assert.equal(await kind.inputValue(),'sent');
  assert(await kind.isEnabled());
@@ -377,14 +377,7 @@ test('R7 T06 local termination has an explicit reason, cancel and recovery, sepa
 
 test('R7 T06 terminating a sent handoff does not imply external stop or allow a return to preparation',async t=>{
  const {page,button,origin}=await prepare(t);
- await page.locator('[name=requirementsConfirmed]').check();
- await button('预览材料').click();await button('准备手工交接材料').click();
- await button('导出 Markdown 材料').waitFor();
- await page.keyboard.press('Escape');
- await button('登记手工交接与进展').click();
- await page.locator('[name=manualFactEvidence]').fill('已传达（合成演练）');
- await page.locator('[name=materialsProvided]').check();
- await button('记录这一事实').click();
+ await transfer(page,'合成接收人');
  const modal=page.locator('dialog:visible');
  await modal.waitFor({state:'hidden'});
  await button('本地管理终止').click();

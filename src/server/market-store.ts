@@ -4,13 +4,21 @@ import type {Handoff,PrepareHandoffInput} from '../shared/collaboration-contract
 import type {ContentCommands} from '../shared/content-contracts.ts';
 import type {DeliveryCommands,DeliveryMaterialInput} from '../shared/delivery-contracts.ts';
 import type {createCollaborationCommands} from './collaboration-commands.ts';
-import type {Channel,MarketConnection} from './market-github.ts';
+import type {MarketConnection} from './market-records.ts';
 import {contract,digest,ensure,replayMarket,uuid,validateEvent,type MarketEvent,type SignedEvent} from './market-protocol.ts';
 import {canonical,runTransaction} from './reliable-operations.ts';
 import {parseStrictJson} from './json-input.ts';
 
 import {marketPackageData,validateMarketSeal,type Seal} from './market-records.ts';
 export {marketPackageData,validateMarketSeal};
+export interface Channel {
+ connection:MarketConnection;
+ verify():Promise<void>;
+ lookup(login:string):Promise<number>;
+ read(job:string):Promise<SignedEvent[]>;
+ append(event:MarketEvent,head:string,data?:string,beforeCommit?:()=>void):Promise<string>;
+ download(row:SignedEvent):Promise<string>;
+}
 
 type Port={workspaceId:string;actor:LocalActor;collaboration:ReturnType<typeof createCollaborationCommands>;deliveries:DeliveryCommands;
  contents:ContentCommands|undefined;fail(code:'INVALID_INPUT'|'OPERATION_CONFLICT'|'STORAGE_UNKNOWN'):never};
@@ -26,18 +34,10 @@ function sealedData(data:string,seal:ReturnType<typeof validateMarketSeal>){
 }
 
 export type MarketAction='stop'|'withdraw'|'resend'|'clarify'|'reply';
-export function marketStore(db:DatabaseSync,p:Port){
- const {workspaceId:w,actor,collaboration:c,contents}=p;
+function marketRecords(db:DatabaseSync,w:string,c:Pick<Port['collaboration'],'view'>){
  const history=(id:string)=>db.prepare('SELECT payload FROM market_receipts WHERE workspace_id=? AND task_id=? ORDER BY rowid').all(w,id).map(x=>JSON.parse(String(x.payload)) as SignedEvent);
  const pending=(id:string)=>db.prepare("SELECT * FROM market_intents WHERE workspace_id=? AND task_id=? AND state IN ('pending','unknown')").get(w,id) as Intent|undefined;
  const first=(id:string)=>db.prepare("SELECT * FROM market_intents WHERE workspace_id=? AND task_id=? AND (state NOT IN ('cancelled','conflict') OR EXISTS(SELECT 1 FROM market_receipts r WHERE r.operation=market_intents.operation AND r.workspace_id=market_intents.workspace_id AND r.task_id=market_intents.task_id)) ORDER BY rowid LIMIT 1").get(w,id) as Intent|undefined;
- const original=(id:string,operation:string)=>db.prepare('SELECT * FROM market_intents WHERE workspace_id=? AND task_id=? AND operation=?').get(w,id,operation) as Intent|undefined;
- function check(ch:Channel,id:string){
-  c.view(w,id);
-  const bound=first(id);
-  ensure(!bound||bound.actor_id===actor.id&&bound.connection===canonical(ch.connection));
-  return ch.connection;
- }
  const replay=(id:string,route:MarketConnection,rows:SignedEvent[])=>replayMarket(id,route.publisher,route.anchor,rows);
  // Namespace local idempotency by verified commit. Never use a remote operation as a local command key.
  function receiptId(row:SignedEvent,part:string){
@@ -61,6 +61,24 @@ export function marketStore(db:DatabaseSync,p:Port){
   });
   return {contract:'aurora.market-view/1' as const,taskId:id,revision:v.item.revision,priority:v.item.priority,route,events,ops,received,
    current:route?replay(id,route,events):null,intent:intent?{state:intent.state,operation:intent.operation,event:decode(intent).event,cancelling:decode(intent).cancelling}:null};
+ }
+ return {view,history,pending,first,replay,receiptId,decode};
+}
+export function marketHistory(db:DatabaseSync,w:string,c:Pick<Port['collaboration'],'view'>){
+ return {view:marketRecords(db,w,c).view};
+}
+
+// Only historical fixture builders supply a Channel. The independent Host
+// binds marketHistory, which exposes no transport or mutation commands.
+export function marketStore(db:DatabaseSync,p:Port){
+ const {workspaceId:w,actor,collaboration:c,contents}=p;
+ const {view,history,pending,first,replay,receiptId,decode}=marketRecords(db,w,c);
+ const original=(id:string,operation:string)=>db.prepare('SELECT * FROM market_intents WHERE workspace_id=? AND task_id=? AND operation=?').get(w,id,operation) as Intent|undefined;
+ function check(ch:Channel,id:string){
+  c.view(w,id);
+  const bound=first(id);
+  ensure(!bound||bound.actor_id===actor.id&&bound.connection===canonical(ch.connection));
+  return ch.connection;
  }
  function enqueue(ch:Channel,e:MarketEvent,parent:string,hash:string){
   validateEvent(e);check(ch,e.job);

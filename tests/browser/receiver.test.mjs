@@ -1,67 +1,76 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {spawn,execFileSync} from 'node:child_process';
-import {mkdirSync,mkdtempSync,realpathSync,rmSync,writeFileSync} from 'node:fs';
-import {tmpdir} from 'node:os';
-import {join} from 'node:path';
-import {once} from 'node:events';
 import {chromium} from 'playwright';
+import {existsSync,mkdtempSync,rmSync} from 'node:fs';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {mailHost} from './mail-host.mjs';
 
-for(const limited of [false,true])test(limited?'Q4 helper pauses on insufficient quota and names an available recovery action':'PL01–03 separate bundled onboarding, untrusted pages and wrong account cannot start listening',{skip:process.platform!=='darwin'||process.arch!=='arm64',timeout:60000},async t=>{
- const home=mkdtempSync(join(realpathSync(tmpdir()),'op-addon-')),dir=join(home,'helper');
- const pin=execFileSync(process.execPath,['scripts/package-receiver.mjs',dir,'--host-runtime'],{encoding:'utf8'}).trim();
- const cli=join(home,'Library/Application Support/OptraCall-Aurora-Tools/agent-mail-1.0.19/node_modules/@tencent-qqmail/agently-cli-darwin-arm64/bin');
- mkdirSync(cli,{recursive:true});
- writeFileSync(join(cli,'agently-cli'),'#!'+process.execPath+'\n'+
-  "if(process.argv[2]==='--version')console.log('agently-cli version 1.0.19');else if(process.argv[2]==='+me')console.log(JSON.stringify({ok:true,data:{aliases:[{email:'helper@example.org',is_primary:true}],scopes:['mail:read','mail:send'],rate_limits:{requests_per_minute:require('node:fs').existsSync(process.env.HOME+'/low')?5:10}}}));else process.exit(1)",{mode:0o700});
- const child=spawn(process.execPath,[join(dir,'start.mjs'),pin,'--embedded',join(home,'private')],{env:{HOME:home,PATH:'/usr/bin:/bin'}});
- const closed=once(child,'exit');
+// A17 replaces the former helper onboarding and quota paths. Even a stale
+// same-origin tab with the correct workspace cannot rearm the receiver.
+test('A01/A17 local task bookmarks survive, receiver enrollment and wake are gone',async t=>{
+ const dir=mkdtempSync(join(tmpdir(),'dispatch-retired-'));
+ const host=await mailHost(dir);
  let browser;
- t.after(async()=>{await browser?.close();if(child.exitCode===null)child.kill();await closed;rmSync(home,{force:true,recursive:true});});
- const url=String((await once(child.stdout,'data'))[0]).trim(),origin=new URL(url).origin;
- assert.equal((await fetch(origin,{method:'POST',body:'{}'})).status,403);
- browser=await chromium.launch({executablePath:process.env.AURORA_BROWSER_EXECUTABLE});
- for(const [width,height] of [[1440,940],[1024,768],[390,844]]){
-  if(limited&&width!==390)continue;
-  const context=await browser.newContext({viewport:{width,height},colorScheme:width===390?'dark':'light'});
-  const p=await context.newPage();
-  p.setDefaultTimeout(6000);
-  const click=name=>p.getByRole('button',{name,exact:true}).click();
-  await p.goto(url);
-  const shot=async stage=>{
-   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-   if(process.env.AURORA_RECEIVER_SHOTS)await p.screenshot({path:join(process.env.AURORA_RECEIVER_SHOTS,width+'-'+stage+'.png'),mask:[p.locator('textarea')]});
-  };
-  await shot('plugin');
-  await click('核验安装并继续');await click('检查已有授权');
-  await p.getByText('helper@example.org',{exact:true}).waitFor();await shot('address');
-  assert.equal(await p.getByText('尚未监听',{exact:true}).count(),1);
-  if(width===390){
-   const mismatch=await p.evaluate(async key=>(await fetch('/',{method:'POST',headers:{'x-receiver':key},body:JSON.stringify({action:'connect',primary:'other@example.org',confirmed:true})})).json(),new URL(url).hash.slice(1));
-   assert.match(mismatch.error,/邮箱已变化/);
-   await click('确认使用该邮箱');await p.getByLabel('我的公开名片').waitFor();await shot('cards');
-   assert.equal(new URL(p.url()).hash,'');
-   await p.reload();
-   await p.getByLabel('我的公开名片').waitFor();
-   const other=await p.context().newPage();
-   await other.goto(origin);
-   await other.getByText('请从本机助手启动入口打开此页。',{exact:true}).waitFor({timeout:3000});
-   await other.close();
-   if(limited){
-    const {generateKeyPairSync}=await import('node:crypto');
-    const key=generateKeyPairSync('ed25519').publicKey.export({type:'spki',format:'der'}).toString('base64url');
-    writeFileSync(join(home,'low'),'1');
-    await p.getByPlaceholder('发单人名称').fill('委托人');
-    await p.getByPlaceholder('粘贴发单人的公开名片').fill(JSON.stringify({key,email:'task@example.org'}));
-    p.on('dialog',d=>d.accept());
-    await click('核对并绑定');
-    await p.getByText(/已暂停自动检查.*核对邮件原件/).waitFor();
-    assert.equal(await p.locator('#status').innerText(),'尚未监听');
-    assert(await p.getByRole('button',{name:'核对邮件原件',exact:true}).isVisible());
-    await shot('paused');
-   }
-   await click('退出助手');await closed;
-  }
-  await context.close();
+ t.after(async()=>{try{await browser?.close();}finally{await host.close();rmSync(dir,{recursive:true,force:true});}});
+ const executablePath=process.env.AURORA_BROWSER_EXECUTABLE??(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined);
+ browser=await chromium.launch({executablePath});
+ const page=await browser.newPage();
+ page.setDefaultTimeout(5000);
+ const {workspace}=await (await page.request.get(host.origin+'/api/workspace')).json();
+ const before=await page.request.post(host.origin+'/api/tasks',{headers:{Origin:host.origin,'X-Aurora-Request':'1'},
+  data:{workspaceId:workspace.id,operationId:crypto.randomUUID(),name:'核对原任务',initialBrief:{body:'交付准确版本',references:[],providedBy:''}}});
+ assert.equal(before.status(),201);
+ const {item}=await before.json();
+ const path='/api/tasks/'+item.id+'/collaboration';
+ const post=async(action,data)=>{
+  const r=await page.request.post(host.origin+path+'/'+action,{headers:{Origin:host.origin,'X-Aurora-Request':'1'},
+   data:{workspaceId:workspace.id,operationId:crypto.randomUUID(),...data}});
+  assert.ok(r.ok(),await r.text());return r.json();
+ };
+ const {handoff}=await post('prepare',{expectedRevision:item.revision,expectedCollaborationRevision:0,expectedBriefVersion:1,
+  kind:'initial',predecessorId:null,recipient:'协作者',visibility:'restricted',publicSummary:'',referenceKeys:[],contentIds:[],requirementsConfirmed:true,note:''});
+ const prepared=await (await page.request.get(host.origin+path)).json();
+ await post('facts',{expectedRevision:prepared.item.revision,expectedCollaborationRevision:prepared.revision,
+  handoffId:handoff.id,kind:'sent',evidence:'合成的历史转交',occurredAt:null,materialsProvided:true,rightsDisposition:'',priorStateBasis:''});
+ const original=await (await page.request.get(host.origin+path)).json(),requests=[];
+ page.on('request',r=>{if(r.method()!=='GET'&&/\/api\/(?:market|agent-mail|my-devices)/.test(r.url()))requests.push(r.url());});
+ await page.goto(host.origin+'/tasks?tab=market');
+ const tab=page.locator('.task-center-tabs button.active');
+ await tab.filter({hasText:/外部协作\s*1$/}).waitFor();
+ assert.match(await tab.innerText(),/外部协作\s*1/);
+ await page.locator('.task-table').getByText('核对原任务',{exact:true}).waitFor();
+ assert.equal(await page.getByText('任务市场',{exact:false}).count(),0);
+ await page.getByRole('searchbox',{name:'搜索任务'}).fill('核对');
+ assert.deepEqual(requests,[]);
+ for(const width of [1440,1024,390]){
+  await page.setViewportSize({width,height:844});
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  }
+ await page.setViewportSize({width:1440,height:940});
+ await page.clock.install();
+ await page.goto(host.origin+'/tasks/'+item.id+'?tab=dispatch');
+ await page.getByRole('button',{name:'查看交接版'}).first().waitFor();
+ await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+ await page.clock.fastForward(60000);
+ await page.getByRole('button',{name:'查看待处理事项'}).click();
+ await page.clock.fastForward(60000);
+ await page.keyboard.press('Escape');
+ await page.goto(host.origin+'/settings#mail-collaborators');
+ await page.getByText('我的邮箱',{exact:true}).first().waitFor();
+ await page.getByText('联系人',{exact:true}).first().waitFor();
+ await page.clock.fastForward(60000);
+ assert.deepEqual(requests,[]);
+ assert.doesNotMatch(await page.locator('.ol-body').innerText(),/Agent Mail|交给 Agent|更多方式|任务市场|自主接单/);
+ const results=await page.evaluate(async workspaceId=>{
+  const statuses=[];
+  for(const [url,action] of [['agent-mail/native','bind'],['agent-mail/device','enable'],['agent-mail/native','view'],['market','check']]){
+   const r=await fetch('/api/'+url,{method:'POST',headers:{'Content-Type':'application/json','X-Aurora-Request':'1'},
+    body:JSON.stringify({workspaceId,action,operationId:crypto.randomUUID()})});
+   statuses.push(r.status);
+  }
+  return statuses;
+ },workspace.id);
+ assert.deepEqual(results,[410,410,410,410]);
+ assert.deepEqual(await (await page.request.get(host.origin+path)).json(),original);
 });

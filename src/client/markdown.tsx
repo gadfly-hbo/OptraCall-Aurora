@@ -1,3 +1,4 @@
+import {bodyHasResult} from '../shared/delivery-verification.ts';
 import { Marked } from 'marked';
 import type { MarkedToken, Token, Tokens } from 'marked';
 import markedCjkFriendly from 'marked-cjk-friendly';
@@ -6,6 +7,10 @@ import type { ReactNode } from 'react';
 
 const replyHeadings = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as const;
 const markdown = new Marked({ gfm: true, breaks: true }, markedCjkFriendly());
+
+export function substantiveBody(value:string){
+ return bodyHasResult(value,input=>markdown.lexer(input));
+}
 
 function renderTokens(tokens: Token[], prefix?:string): ReactNode {
   return tokens.map((token, index) => <Fragment key={index}>{renderToken(token as MarkedToken,prefix?`${prefix}-${index}`:undefined)}</Fragment>);

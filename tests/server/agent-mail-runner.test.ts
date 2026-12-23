@@ -4,7 +4,7 @@ import {randomUUID,createHash} from 'node:crypto';
 import {existsSync,mkdtempSync,realpathSync,mkdirSync,writeFileSync,rmSync,readFileSync,lstatSync,renameSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
-import {miniRunner} from '../../src/server/agent-mail-runner.ts';
+import {miniRunner} from './legacy-dispatch/agent-mail-runner.ts';
 
 function fixture(t:TestContext){
  const root=mkdtempSync(join(realpathSync(tmpdir()),'mini-'));

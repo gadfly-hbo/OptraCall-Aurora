@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {mkdtempSync,rmSync,realpathSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
-import {mailBudget} from '../../src/server/mail-budget.ts';
-import {mailPump,shareQueries} from '../../src/server/mail-pump.ts';
-import type {MailTransport} from '../../src/server/agent-mail-transport.ts';
+import {mailBudget} from './legacy-dispatch/mail-budget.ts';
+import {mailPump,shareQueries} from './legacy-dispatch/mail-pump.ts';
+import type {MailTransport} from './legacy-dispatch/agent-mail-transport.ts';
 
 function clock(t:import('node:test').TestContext){
  const dir=realpathSync(mkdtempSync(join(tmpdir(),'mail-limit-')));

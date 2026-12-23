@@ -1,6 +1,7 @@
+import type {PacketRecord,ImportOrigin} from '../shared/dispatch.ts';
 import {channelEligibility} from './channel-eligibility.ts';
 import {createKnowledgeReception} from './knowledge-reception.ts';
-import type {marketStore} from './market-store.ts';
+import type {marketHistory} from './market-store.ts';
 import type {provisionStore} from './cloud/provision-store.ts';
 import type {Enqueued} from '../shared/cloud-knowledge.ts';
 import type {cloudConnections} from './cloud/connections.ts';
@@ -74,7 +75,7 @@ import type {
   EditRootInput, LifecycleInput, CloseRootInput, CaseStatusInput, RootClosure,
 } from '../shared/root-contracts.ts';
 
-export type RootStoredResult = Enqueued | CloudReceipt | TurnReceipt | SavedModel | CheckReceipt | SettingsReceipt | WorkspaceRenameReceipt | CaseMaterialReceipt | GoalManagementReceipt | KnowledgeReceptionReceipt | KnowledgeReceptionItemReceipt | PackageMaterialReceipt | KnowledgeManagementReceipt | KnowledgeReceipt | AcceptanceReceipt | GapCommunicationReceipt | DeliveryReceipt | SelfCompletionReceipt | StrategyReceipt | TaskStrategyReceipt | CaseReferenceReceipt | GoalReceipt | GoalLinkReceipt | CasePlanningReceipt | ManagementRoot | CaseRecordReceipt | ProjectRecordReceipt | BriefReceipt | ContentReceipt | CollaborationReceipt;
+export type RootStoredResult = PacketRecord | Enqueued | CloudReceipt | TurnReceipt | SavedModel | CheckReceipt | SettingsReceipt | WorkspaceRenameReceipt | CaseMaterialReceipt | GoalManagementReceipt | KnowledgeReceptionReceipt | KnowledgeReceptionItemReceipt | PackageMaterialReceipt | KnowledgeManagementReceipt | KnowledgeReceipt | AcceptanceReceipt | GapCommunicationReceipt | DeliveryReceipt | SelfCompletionReceipt | StrategyReceipt | TaskStrategyReceipt | CaseReferenceReceipt | GoalReceipt | GoalLinkReceipt | CasePlanningReceipt | ManagementRoot | CaseRecordReceipt | ProjectRecordReceipt | BriefReceipt | ContentReceipt | CollaborationReceipt;
 export type RootErrorCode = 'PROJECT_RETIRED' | 'INVALID_INPUT' | 'FORBIDDEN' | 'NOT_FOUND' | 'PARENT_CLOSED'
   | 'REVISION_CONFLICT' | 'OPERATION_CONFLICT' | 'STORAGE_UNKNOWN' | 'INVALID_STATE';
 export class RootCommandError extends Error {
@@ -181,7 +182,7 @@ export interface RootCommands {
   mailbox(workspaceId:string):MailDirectory;
   workspaceHub(workspaceId:string):WorkspaceHub;
   workspaceSearch(workspaceId:string,query:Partial<WorkspaceSearchQuery>):WorkspaceSearchResult;
-  readonly market:ReturnType<typeof marketStore>;
+  readonly market:ReturnType<typeof marketHistory>;
   readonly provision:ReturnType<typeof provisionStore>;
   readonly cloud:ReturnType<typeof cloudConnections>;
   readonly assistant:ReturnType<typeof createAssistantIndex>;
@@ -203,7 +204,8 @@ export interface RootCommands {
   readonly tasks: TaskManagementCommands;
   readonly briefs: BriefCommands;
   readonly collaboration:CollaborationCommands;
-  readonly mailCollaboration:Pick<ReturnType<typeof createCollaborationCommands>,'prepareDirect'|'directFact'|'bindDirect'|'prepareMail'|'mailFact'|'verifyMarket'>;
+  readonly dispatchDirectory:ReturnType<typeof import('./dispatch-accounts.ts').dispatchDirectory>;
+  readonly mailCollaboration:Pick<ReturnType<typeof createCollaborationCommands>,'dispatch'|'prepareDirect'|'directFact'|'bindDirect'|'prepareMail'|'mailFact'|'verifyMarket'>;
   newOperationId(): string;
   createCase(input: CreateCaseInput): RootByKind['case'];
   createProject(input: CreateProjectInput): RootByKind['project'];
@@ -240,7 +242,7 @@ export function snapshotOriginals(db:DatabaseSync,workspaceId:string,actor:Local
   return (id:string,n:number)=>read(()=>version(workspaceId,id,n).version.snapshot.originals);
 }
 
-type BusinessCommands=Omit<RootCommands,'mailCollaboration'|'market'|'provision'|'cloud'|'assistant'|'modelSettings'|'localSettings'>;
+type BusinessCommands=Omit<RootCommands,'dispatchDirectory'|'mailCollaboration'|'market'|'provision'|'cloud'|'assistant'|'modelSettings'|'localSettings'>;
 
 function assembleBusiness(db:DatabaseSync,workspaceId:string,suppliedActor:LocalActor,contents?:ContentCommands){
   const {actor,scope}=bindWorkspace(db,workspaceId,suppliedActor);
@@ -271,7 +273,7 @@ function assembleBusiness(db:DatabaseSync,workspaceId:string,suppliedActor:Local
     }
     return parentCase.owner ?? actor;
   }
-  function create<K extends RootKind>(kind: K, input: CreateCaseInput | CreateProjectInput | CreateTaskInput,prepared?:{materials:MaterialReference[];verify():void}): RootByKind[K] {
+  function create<K extends RootKind>(kind: K, input: CreateCaseInput | CreateProjectInput | CreateTaskInput,prepared?:{materials:MaterialReference[];verify():void},dispatchSource?:ImportOrigin): RootByKind[K] {
     rootKind(kind); scope(input.workspaceId);
     const extra = kind === 'case' ? ['background', 'expectedOutcome', 'priority','mainGoal']
       : kind === 'project' ? ['caseId', 'scope', 'expectedDelivery', 'dueDate']
@@ -290,7 +292,7 @@ function assembleBusiness(db:DatabaseSync,workspaceId:string,suppliedActor:Local
         ? { case_id: caseId, scope: text(data.scope ?? '', 20000, true), expected_delivery: text(data.expectedDelivery ?? '', 20000, true), due_date: date(data.dueDate), status: 'active' }
         : { case_id: caseId, project_id: projectId, summary: text(data.summary ?? '', 20000, true), purpose: text(data.purpose ?? '', 20000, true), due_date: date(data.dueDate), priority: priority(data.priority), status: 'draft' };
     const context = kind === 'task' ? { ...(data.references === undefined ? {} : { references:data.references }), ...(data.followupOf === undefined ? {} : { followupOf:data.followupOf }), ...(data.initialBrief === undefined ? {} : { initialBrief:data.initialBrief }), ...(data.reviewOf===undefined?{}:{reviewOf:data.reviewOf}), ...Object.fromEntries(['strategyId','expectedCaseRevision','expectedStrategyRevision'].filter(k=>data[k]!==undefined).map(k=>[k,data[k]])) } : kind==='case'&&mainGoal!==undefined?{mainGoal}:{};
-    return operation(input.operationId, { action: 'create', kind, name, owner: selectedOwner ?? null, inheritOwner: selectedOwner === undefined, ...details, ...context }, () => {
+    return operation(input.operationId, { action: 'create', kind, name, owner: selectedOwner ?? null, inheritOwner: selectedOwner === undefined, ...details, ...context, ...(dispatchSource?{dispatchSource}:{}) }, () => {
       prepared?.verify();if(kind==='task'&&(input as CreateTaskInput).initialBrief?.materials?.length&&!prepared)fail('INVALID_INPUT');
       if(kind==='project'||projectId)fail('PROJECT_RETIRED');
       if(kind==='case'&&object(mainGoal))goals.version(workspaceId,String(mainGoal.goalId),Number(mainGoal.version));
@@ -308,7 +310,7 @@ function assembleBusiness(db:DatabaseSync,workspaceId:string,suppliedActor:Local
       let selectedStrategy:CaseStrategy|null=null;
       if (result.kind === 'task') { taskManagement.created(result, input as CreateTaskInput); briefCommands.created(result,input.operationId,(input as CreateTaskInput).initialBrief,prepared?.materials); selectedStrategy=strategies.created(result,input as CreateTaskInput,input.operationId); acceptance.createdReview(result,input as CreateTaskInput); }
       appendEvent(result, input.operationId, null,selectedStrategy);
-      return result;
+      return dispatchSource?{...result,dispatchSource}:result;
     });
   }
   function baseline(kind: 'case' | 'project', input: { id: string; expectedRevision: number }) {
@@ -395,7 +397,8 @@ function assembleBusiness(db:DatabaseSync,workspaceId:string,suppliedActor:Local
     getTask:id=>repos.task.get(id),projectCase:id=>repos.project.get(id).caseId,creationReferences:id=>taskManagement.detail(workspaceId,id).references.map(r=>r.ref),
     qualifyCorrection:taskManagement.qualifyCorrection,updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString()),
   });
-  const collaboration=createCollaborationCommands(db,{market,guardDispatch,materialSources:()=>materials,workspaceId,actor,scope,operation,fail,uuid,text,canonical,briefs:briefCommands,caseRecords,projectRecords,sourceHistory,
+  const collaboration=createCollaborationCommands(db,{
+    createImported:(input,origin)=>create('task',input,undefined,origin),market,guardDispatch,materialSources:()=>materials,workspaceId,actor,scope,operation,fail,uuid,text,canonical,briefs:briefCommands,caseRecords,projectRecords,sourceHistory,
     getTask:id=>repos.task.get(id),getCase:id=>repos.case.get(id),getProject:id=>repos.project.get(id),
     updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString()),...(contents?{contents}:{}),
   });
@@ -423,7 +426,9 @@ function assembleBusiness(db:DatabaseSync,workspaceId:string,suppliedActor:Local
       scope(targetWorkspace);
       const row = db.prepare('SELECT result_json, request_digest FROM root_operations WHERE workspace_id=? AND actor_id=? AND id=?').get(workspaceId, actor.id, uuid(operationId));
       if(row&&expectedRequest&&row.request_digest!==requestDigest(workspaceId,actor,expectedRequest))fail('OPERATION_CONFLICT');
-      return row ? JSON.parse(String(row.result_json)) as RootStoredResult : null;
+      const result=row ? JSON.parse(String(row.result_json)) as RootStoredResult : null;
+      if(result&&'contract' in result&&String(result.contract).startsWith('aurora.dispatch-'))fail('FORBIDDEN');
+      return result;
     },
     createCase: input => create('case', input),
     createProject: input => create('project', input),
@@ -558,7 +563,7 @@ export function packageAccess(db:DatabaseSync,workspaceId:string,suppliedActor:L
   return {materials,receptions:()=>createKnowledgeReception(db,workspaceId,actor,materials,business.knowledge)};
 }
 
-type PrivateRecords=Pick<RootCommands,'assistant'|'modelSettings'|'market'|'mailCollaboration'|'cloud'|'provision'>;
+type PrivateRecords=Pick<RootCommands,'dispatchDirectory'|'assistant'|'modelSettings'|'market'|'mailCollaboration'|'cloud'|'provision'>;
 export type CoreCommands=Omit<RootCommands,keyof PrivateRecords>;
 export type RecordBinder=(db:DatabaseSync,port:{
   workspaceId:string;actor:LocalActor;scope(value:unknown):void;fail:typeof fail;

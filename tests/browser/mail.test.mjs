@@ -1,4 +1,4 @@
-import {chooseDispatch} from './dispatch-controls.mjs';
+import {chooseDispatch,transfer} from './dispatch-controls.mjs';
 import {browserEvidence} from './browser-evidence.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
@@ -75,8 +75,7 @@ test('browser MAIL ML04/07: failed metadata and Brief reads preserve selection, 
 
 test('browser MAIL ML03/04: real manual preparation, send and saved v2 keep the exact v1 handoff readable in the inbox',async t=>{
  const {page,host}=await fixture(t);await page.goto(host.origin+'/mail');await page.getByRole('button',{name:'撰写任务',exact:true}).first().click();await page.locator('dialog [name=name]').fill('信箱手工交接');await page.locator('dialog details summary').click();await page.locator('[name=initialBriefBody]').fill('# 交接准确v1\n\n交付原始结果；验收核对证据。');await page.getByRole('button',{name:'创建任务',exact:true}).click();await page.waitForURL(/task=/);const id=new URL(page.url()).searchParams.get('task');
- await page.getByRole('button',{name:'外发与往来',exact:true}).click();await page.getByRole('button',{name:'外发任务',exact:true}).click();await chooseDispatch(page,'manual');await page.locator('[name=handoffRecipient]').fill('合成外部研究伙伴');await page.getByText(/准确正文、.*项资料与.*个文件已核对/).waitFor();await page.getByRole('button',{name:'预览材料',exact:true}).click();await page.getByRole('button',{name:'准备手工交接材料',exact:true}).click();await page.getByRole('heading',{name:'准确工作要求与资料',exact:true}).waitFor();await page.getByRole('button',{name:'关闭详情',exact:true}).click();
- await page.getByRole('button',{name:'登记手工交接与进展',exact:true}).first().click();await page.locator('[name=manualFactKind]').selectOption('sent');await page.locator('[name=manualFactEvidence]').fill('合成人工核验，已经提供准确原材料，不是渠道ACK。');await page.locator('[name=materialsProvided]').check();await page.getByRole('button',{name:'记录这一事实',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});
+ await page.getByRole('button',{name:'外发与往来',exact:true}).click();await page.getByRole('button',{name:'外发任务',exact:true}).click();await chooseDispatch(page,'manual');await transfer(page,'合成外部研究伙伴');
  await page.getByRole('button',{name:'编辑说明书',exact:true}).click();await page.locator('[name=briefBody]').fill('# 保存版v2\n\n这不是已发出的v1，也不代表对方采用新版。');await page.getByRole('button',{name:'保存新版本',exact:true}).click();await page.locator('.mail-version-line').getByText('当前保存 v2',{exact:true}).waitFor();
  await page.locator('.mail-version-line').getByRole('button',{name:'交接 1 · v1',exact:true}).click();await page.locator('dialog .brief-markdown').getByText('交接准确v1',{exact:true}).waitFor();assert.equal(await page.locator('dialog').getByText('保存版v2',{exact:true}).count(),0);await page.getByRole('button',{name:'关闭详情',exact:true}).click();
  await page.reload();await page.locator('.mail-version-line').getByText('当前保存 v2',{exact:true}).waitFor();const v=await page.request.get(host.origin+`/api/tasks/${id}/collaboration`).then(r=>r.json());assert.equal(v.handoffs.length,1);assert.equal(v.handoffs[0].briefVersion,1);assert.equal(v.handoffs[0].state.send,'sent');assert.equal(v.facts.filter(f=>f.kind==='sent').length,1);

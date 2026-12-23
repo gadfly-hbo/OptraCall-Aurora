@@ -5,8 +5,8 @@ import {mkdtempSync,rmSync,realpathSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {deviceFile} from '../../src/server/agent-mail-private.ts';
-import {mailDevice} from '../../src/server/agent-mail-device.ts';
-import {deviceKey} from '../../src/server/agent-mail-signature.ts';
+import {mailDevice} from './legacy-dispatch/agent-mail-device.ts';
+import {deviceKey} from './legacy-dispatch/agent-mail-signature.ts';
 import {digest} from '../../src/server/market-protocol.ts';
 
 test('A02 a stale window cannot grant a new pair access under the same market login',async t=>{

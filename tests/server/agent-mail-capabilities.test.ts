@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {toolServer} from '../../src/server/agent-mail-tools.ts';
+import {toolServer} from './legacy-dispatch/agent-mail-tools.ts';
 
 test('P53 per-run tool list, identity, invalid origin, expiry and close',async t=>{
  let active=true,count=0;
@@ -17,10 +17,10 @@ test('P53 per-run tool list, identity, invalid origin, expiry and close',async t
  await srv.close();await assert.rejects(send('tools/list'));
 });
 
-import {deviceKey} from '../../src/server/agent-mail-signature.ts';
-import {exchange,openLetter,sealLetter} from '../../src/server/agent-mail-link.ts';
+import {deviceKey} from './legacy-dispatch/agent-mail-signature.ts';
+import {exchange,openLetter,sealLetter} from './legacy-dispatch/agent-mail-link.ts';
 import {validPlan} from '../../src/server/agent-mail-schedule.ts';
-import {publicV4,webTarget} from '../../src/server/agent-mail-research.ts';
+import {publicV4,webTarget} from './legacy-dispatch/agent-mail-research.ts';
 
 test('P51 signed private directory is bound to a pairing, generation and purpose',()=>{
  const book=deviceKey(),mini=deviceKey(),a=exchange(),b=exchange(),route='fixture';
@@ -43,11 +43,11 @@ test('P54 reject private networks, credentials, unsafe schemes and search input 
  assert.equal(webTarget('https://developer.mozilla.org/en-US/').hostname,'developer.mozilla.org');
 });
 
-import {accessService} from '../../src/server/agent-mail-access.ts';
+import {accessService} from './legacy-dispatch/agent-mail-access.ts';
 import {mkdtempSync,rmSync,realpathSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {randomUUID} from 'node:crypto';
-import type {MailMessage,MailTransport} from '../../src/server/agent-mail-transport.ts';
+import type {MailMessage,MailTransport} from './legacy-dispatch/agent-mail-transport.ts';
 
 test('P51–56 two independent paired mailboxes, exact grant, reopen and revocation',async t=>{
  const root=()=>{const path=mkdtempSync(realpathSync(tmpdir())+'/access-');t.after(()=>rmSync(path,{force:true,recursive:true}));return path;};
@@ -130,8 +130,8 @@ test('P51–56 two independent paired mailboxes, exact grant, reopen and revocat
  assert.throws(()=>makeMini().resolve(access,id,job,'codex'));
 });
 
-import {taskTools} from '../../src/server/agent-mail-task-tools.ts';
-import {registerSource} from '../../src/server/agent-mail-resources.ts';
+import {taskTools} from './legacy-dispatch/agent-mail-task-tools.ts';
+import {registerSource} from './legacy-dispatch/agent-mail-resources.ts';
 test('P54–57 no direct URL argument, no fabricated search results, local reports cannot be published',async t=>{
  const input=await registerSource('mdn','公开来源','');
  const root=mkdtempSync(realpathSync(tmpdir())+'/access-');
@@ -145,7 +145,7 @@ test('P54–57 no direct URL argument, no fabricated search results, local repor
 });
 
 import {writeFileSync,mkdirSync,symlinkSync,readFileSync,linkSync} from 'node:fs';
-import {readSource,newReport,inspectDirectory} from '../../src/server/agent-mail-resources.ts';
+import {readSource,newReport,inspectDirectory} from './legacy-dispatch/agent-mail-resources.ts';
 import {digest} from '../../src/server/market-protocol.ts';
 test('P55 a registered input snapshot rejects replacement and links, new reports never overwrite',async t=>{
  const dir=mkdtempSync(realpathSync(tmpdir())+'/access-');

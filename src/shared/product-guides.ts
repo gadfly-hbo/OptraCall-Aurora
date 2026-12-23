@@ -12,8 +12,8 @@ export const productGuides:ProductGuide[]=[
  {id:'guide-settings',version:'1.0',title:'设置本地偏好',summary:'管理助手名称、交接提示和设备外观。',route:'/settings',steps:[{title:'按需配置',text:'助手名称和模型连接分开。未连接时仍能管理任务和知识。外观在本地数据中调整。'},{title:'准备交接',text:'协作偏好仅预填新稿。核对接收对象和分享范围后再手工交接。已保存的交接不会追改。'},{title:'核对保存',text:'本地保存结果待核时，回到设置核对原操作。导出当前输入只包含偏好文字。'}],related:['guide-task-dispatch','guide-knowledge']},
 ];
 // Keep v1.0 immutable for previously bound source digests and precise guide links.
-export const currentSettings='模型在 AI 辅助中配置，交接偏好在外部协作中设置。旧助手记录从工作空间搜索找回，不再设置助手名称。';
-export const currentGuides=productGuides.map(g=>g.id==='guide-task-dispatch'?{...g,version:'1.1',title:'任务外发、交付与验收',
+const priorSettings='模型在 AI 辅助中配置，交接偏好在外部协作中设置。旧助手记录从工作空间搜索找回，不再设置助手名称。';
+export const priorGuides=productGuides.map(g=>g.id==='guide-task-dispatch'?{...g,version:'1.1',title:'任务外发、交付与验收',
  summary:'保存说明书，打开「外发与进展」中的「外发任务」。核对对象、版本和本次选材。',
  steps:[
   {title:'发给邮箱',text:'填地址或选联系人，预览后确认。默认手动收信，普通回复由你核对后登记。在联系人内选「仅邀请」不会附带任务内容。'},
@@ -22,5 +22,14 @@ export const currentGuides=productGuides.map(g=>g.id==='guide-task-dispatch'?{..
   {title:'先核对原记录',text:'结果未知时不要重发或改派。回到原任务核对往来，承接、开始和交付分别记录。'},
   ...g.steps.slice(1)]
  }:g.id!=='guide-settings'?g:{...g,version:'1.1',
- summary:'配置模型、交接提示和设备外观。',steps:[{title:'按需配置',text:currentSettings+'外观在本地数据中调整。'},...g.steps.slice(1)]});
+ summary:'配置模型、交接提示和设备外观。',steps:[{title:'按需配置',text:priorSettings+'外观在本地数据中调整。'},...g.steps.slice(1)]});
+export const currentSettings='模型在 AI 辅助中配置。邮箱和联系人在外部协作中管理，外观在本地数据中调整。';
+export const currentGuides=priorGuides.map(g=>g.id==='guide-task-dispatch'?{...g,version:'1.2',steps:[
+ {title:'邮件外发',text:'绑定邮箱后，输入一个收件地址或选联系人。核对说明书版本和随信材料，预览后再确认发送。未绑定也可直接选择人工交接。'},
+ {title:'人工交接',text:'复制或下载说明书。有原件时导出交接包。实际转交后，按准备记录核对对象、时间和附带文件，再登记交接。'},
+ {title:'导入说明书',text:'在任务中心或任务信箱粘贴说明书、选择 Markdown 或交接包。预览并确认后只创建本地草稿，是否承接由接收人判断。'},
+ ...g.steps.slice(3),
+]}:g.id==='guide-settings'?{...g,version:'1.2',summary:'管理邮箱、联系人、模型和外观。',steps:[
+ {title:'按需配置',text:currentSettings},{title:'外部协作',text:'不绑定邮箱也可人工交接。新委托单独选择接收人。'},
+]}:g);
 export function contextGuide(path:string):string {return path==='/settings'?'guide-settings':path.startsWith('/tasks')?'guide-task-brief':path.startsWith('/cases')||path.startsWith('/projects')?'guide-case':path.startsWith('/goals')?'guide-goals':path.startsWith('/knowledge')?'guide-knowledge':path.startsWith('/starmap')?'guide-concepts':'guide-inbox';}

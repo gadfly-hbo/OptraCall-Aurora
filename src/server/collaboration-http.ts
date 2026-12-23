@@ -1,3 +1,4 @@
+import type {DispatchCommands,PacketInput,RegisterPacket} from '../shared/dispatch.ts';
 import type {IncomingMessage,ServerResponse} from 'node:http';
 import type {CollaborationCommands,PrepareHandoffInput,ManualFactInput,CollaborationRequestInput,CollaborationRequestUpdate} from '../shared/collaboration-contracts.ts';
 import type {WorkspaceInfo} from '../shared/contracts.ts';
@@ -15,13 +16,22 @@ export async function body(r:IncomingMessage,limit=128*1024):Promise<Record<stri
  let input:unknown;try{input=parseStrictJson(Buffer.concat(chunks));}catch{throw new RequestError(400,'INVALID_INPUT');}
  if(!input||typeof input!=='object'||Array.isArray(input)||['id','taskId','requestId'].some(k=>Object.hasOwn(input,k)))throw new RequestError(400,'INVALID_INPUT');return input as Record<string,unknown>;
 }
-export async function handleCollaborationRequest(r:IncomingMessage,response:ServerResponse,{collaboration:c,workspace}:{collaboration:CollaborationCommands;workspace:WorkspaceInfo}):Promise<boolean>{
- const pathname=r.url?.split('?')[0]??'',match=/^\/api\/tasks\/([a-f0-9-]{36})\/collaboration(?:\/(preview|prepare|facts|requests|handoffs)(?:\/([a-f0-9-]{36})(?:\/(export|materials))?)?)?$/u.exec(pathname);
- if(!match)return false;
+export async function handleCollaborationRequest(r:IncomingMessage,response:ServerResponse,{collaboration:c,workspace,dispatch}:{collaboration:CollaborationCommands;workspace:WorkspaceInfo;dispatch?:DispatchCommands}):Promise<boolean>{
+ const pathname=r.url?.split('?')[0]??'',match=/^\/api\/tasks\/([a-f0-9-]{36})\/collaboration(?:\/(preview|prepare|facts|requests|handoffs|document|mail-document|packets|register)(?:\/([a-f0-9-]{36})(?:\/(export|materials))?)?)?$/u.exec(pathname);
+ const importing=dispatch&&pathname==='/api/dispatch/import';
+ if(!match&&!importing)return false;
  const abort=new AbortController(),cancel=()=>abort.abort(),close=()=>{if(!response.writableFinished)cancel();};r.once('aborted',cancel);response.once('close',close);
  try {
-  if(r.url?.includes('?'))throw new RequestError(400,'INVALID_INPUT');const id=match[1]!,action=match[2],recordId=match[3],part=match[4];
+  if(r.url?.includes('?'))throw new RequestError(400,'INVALID_INPUT');
+  if(importing&&dispatch){
+   if(r.method!=='POST')throw new RequestError(405,'METHOD_NOT_ALLOWED');
+   const input=await body(r,29*1024**2);
+   json(response,200,await dispatch.importPacket(input as unknown as import('../shared/dispatch.ts').ImportPacket,abort.signal));return true;
+  }
+  if(!match)return false;
+  const id=match[1]!,action=match[2],recordId=match[3],part=match[4];
   if(r.method==='GET'&&!action)json(response,200,c.view(workspace.id,id));
+  else if(r.method==='GET'&&dispatch&&action==='packets'&&!recordId)json(response,200,{taskId:id,items:dispatch.list(workspace.id,id),source:dispatch.source(workspace.id,id)});
   else if(r.method==='GET'&&action==='handoffs'&&recordId){
    if(part==='materials')json(response,200,{contract:'aurora.handoff-materials/1',items:await c.inspect(workspace.id,id,recordId,{signal:abort.signal})});
    else if(part==='export'){
@@ -29,7 +39,14 @@ export async function handleCollaborationRequest(r:IncomingMessage,response:Serv
    }else json(response,200,c.handoff(workspace.id,id,recordId));
   }else if(r.method==='POST'&&!part){
    const data=await body(r),input={...data,id};
-   if(action==='preview'&&!recordId)json(response,200,await c.preview(input as unknown as PrepareHandoffInput,{signal:abort.signal}));
+   if(dispatch&&action==='packets'&&!recordId)json(response,201,await dispatch.prepare(input as unknown as PacketInput,abort.signal));
+   else if(dispatch&&action==='mail-document'&&!recordId){
+    const {record,warnings}=await dispatch.emailPacket(input as unknown as PacketInput,abort.signal);
+    json(response,200,{operationId:record.operationId,text:record.text,warnings});
+   }
+   else if(dispatch&&action==='document'&&!recordId)json(response,200,await dispatch.document(input as unknown as PacketInput,abort.signal));
+   else if(dispatch&&action==='register'&&!recordId)json(response,201,await dispatch.register(input as unknown as RegisterPacket,abort.signal));
+   else if(action==='preview'&&!recordId)json(response,200,await c.preview(input as unknown as PrepareHandoffInput,{signal:abort.signal}));
    else if(action==='prepare'&&!recordId)json(response,201,await c.prepare(input as unknown as PrepareHandoffInput,{signal:abort.signal}));
    else if(action==='facts'&&!recordId)json(response,201,await c.fact(input as unknown as ManualFactInput,{signal:abort.signal}));
    else if(action==='requests'&&!recordId)json(response,201,c.request(input as unknown as CollaborationRequestInput));

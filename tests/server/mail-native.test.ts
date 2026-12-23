@@ -1,8 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
-import {deviceKey,type DeviceKey} from '../../src/server/agent-mail-signature.ts';
-import {type Card,type Event,subject,card,seal,unseal,validateOrder} from '../../src/server/mail-native-wire.ts';
+import {deviceKey,type DeviceKey} from './legacy-dispatch/agent-mail-signature.ts';
+import {type Card,type Event,subject,card,seal,unseal,validateOrder} from './legacy-dispatch/mail-native-wire.ts';
 import {schedule} from '../../src/server/agent-mail-schedule.ts';
 import {digest} from '../../src/server/market-protocol.ts';
 const k=deviceKey(),a=card(k.publicKey,'a@example.org'),b=card(deviceKey().publicKey,'b@example.org');
@@ -26,7 +26,7 @@ test('AM01–03 grant cannot predate activation, carry legacy permission, or omi
  assert.throws(()=>validateOrder(p,t,p.expiresAt));
 });
 
-import {nativeSession,cleanText} from '../../src/server/mail-native-tools.ts';
+import {nativeSession,cleanText} from './legacy-dispatch/mail-native-tools.ts';
 import {mkdirSync,mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -45,9 +45,9 @@ test('AM05/07 only approved file and explicit final response leave the execution
 });
 
 import {startLocalHost} from '../../src/server/local-host.ts';
-import {nativeMail} from '../../src/server/mail-native.ts';
-import {MailTransportError,type MailTransport} from '../../src/server/agent-mail-transport.ts';
-import type {execute} from '../../src/server/device-execute.ts';
+import {nativeMail} from './legacy-dispatch/mail-native.ts';
+import {MailTransportError,type MailTransport} from './legacy-dispatch/agent-mail-transport.ts';
+import type {execute} from './legacy-dispatch/device-execute.ts';
 import {deviceFile} from '../../src/server/agent-mail-private.ts';
 import {realpathSync} from 'node:fs';
 test('AM04–10 real workspace, no market or device pairing, duplicate, restart, stop before order and replies',async()=>{

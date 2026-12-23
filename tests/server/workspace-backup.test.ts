@@ -1,6 +1,7 @@
-import {MailTransportError} from '../../src/server/agent-mail-transport.ts';
-import {deviceKey,sealGrant} from '../../src/server/agent-mail-signature.ts';
-import type {MailMessage,MailTransport} from '../../src/server/agent-mail-transport.ts';
+import {legacyMailFixture} from './legacy-mail-fixture.ts';
+import {MailTransportError} from './legacy-dispatch/agent-mail-transport.ts';
+import {deviceKey,sealGrant} from './legacy-dispatch/agent-mail-signature.ts';
+import type {MailMessage,MailTransport} from './legacy-dispatch/agent-mail-transport.ts';
 import type {Thread} from '../../src/server/agent-mail-store.ts';
 import {useLegacyPreferences} from './pre-market-preferences.ts';
 import {test,type TestContext} from 'node:test';
@@ -8,6 +9,7 @@ import assert from 'node:assert/strict';
 import {createHash,randomUUID} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
 import {openWorkspaceStore} from '../../src/server/storage.ts';
+import {legacyMarketStore} from './legacy-market-store.ts';
 import {openCloud} from '../../src/server/cloud/service.ts';
 import {sessionKey} from '../../src/server/pi/management.ts';
 import {mkdirSync,realpathSync,mkdtempSync,rmSync,writeFileSync,readFileSync,symlinkSync,unlinkSync} from 'node:fs';
@@ -17,9 +19,10 @@ import {startLocalHost} from '../../src/server/local-host.ts';
 
 async function fixture(t:TestContext,cloudEnvironment:NodeJS.ProcessEnv={},mailTransport?:MailTransport){
  const dataDir=mkdtempSync(join(tmpdir(),'aurora-backup-'));
- const options={dataDir,port:0,cloudEnvironment,modelEnvironment:{},...(mailTransport?{mailTransport}:{})};
+ const options={dataDir,port:0,cloudEnvironment,modelEnvironment:{}};
  let host=await startLocalHost(options);
- t.after(async()=>{await host.close();rmSync(dataDir,{recursive:true,force:true});});
+ const legacy=mailTransport?await legacyMailFixture({dataDir,mailTransport}):undefined;
+ t.after(async()=>{await legacy?.close();await host.close();rmSync(dataDir,{recursive:true,force:true});});
  const w=host.workspace.id;
  function add(name:string){return host.management.createCase({workspaceId:w,name,operationId:randomUUID()});}
  const personal={contract:'aurora.personal/1',workspaceId:w,actorId:'local:'+userInfo().uid,revision:1,pins:[],notifications:{},recommendation:{collapsed:false,hiddenUntil:null},intro:'seen'};
@@ -34,7 +37,7 @@ async function fixture(t:TestContext,cloudEnvironment:NodeJS.ProcessEnv={},mailT
   const r=await post('preview',file);assert.equal(r.status,200);return r.json();
  }
  function confirm(file:Uint8Array,token:string){return post('restore',file,{'X-Aurora-Preview':token,'X-Aurora-Confirm':'replace'});}
- return {dataDir,w,add,post,download,preview,confirm,get host(){return host;},async reopen(){await host.close();host=await startLocalHost(options);}};
+ return {dataDir,legacy,w,add,post,download,preview,confirm,get host(){return host;},async reopen(){await host.close();host=await startLocalHost(options);}};
 }
 test('BACKUP exact bytes, atomic replacement, explicit confirmation, stale preview and restart',async t=>{
  const f=await fixture(t),original=f.add('旧版');
@@ -380,8 +383,9 @@ async function mailFixture(t:TestContext,lost=false,cancelledInvite=false){
  const {id:task}=f.host.management.createTask({workspaceId:f.w,operationId:randomUUID(),caseId:null,name:'核对回执',initialBrief:{body:'交付数量，核对合成总计。',references:[],providedBy:'合成'}});
  const before=await f.download();
  async function mail(x:object){
-  const r=await fetch(f.host.origin+'/api/tasks/'+task+'/agent-mail',{method:'POST',
-   headers:{Origin:f.host.origin,'X-Aurora-Request':'1','Content-Type':'application/json'},
+  const origin=f.legacy!.origin;
+  const r=await fetch(origin+'/api/tasks/'+task+'/agent-mail',{method:'POST',
+   headers:{Origin:origin,'X-Aurora-Request':'1','Content-Type':'application/json'},
    body:JSON.stringify({workspaceId:f.w,operationId:randomUUID(),...x})});
   assert.equal(r.status,200);return r.json();
  }
@@ -436,7 +440,7 @@ test('Agent Mail backup keeps owner and operation history, including pending res
 });
 
 test('Agent Mail validates the original handoff, recipient, applied result, file and allowed actions before restore',async t=>{
- const {f,receive,sends}=await mailFixture(t);
+ const {f,task,receive,sends}=await mailFixture(t);
  await receive('【承接】');await receive('【交付】合成结果',true);
  const prior=await f.download();
  const forged=mailArchive(prior,join(f.dataDir,'forged.sqlite'),"UPDATE agent_mail_records SET payload=json_set(payload,'$.autoReceive',1) WHERE kind='thread'");
@@ -461,7 +465,17 @@ test('Agent Mail validates the original handoff, recipient, applied result, file
  } finally {db.close();}
  const preview=await f.preview(prior);
  assert.equal((await f.confirm(prior,preview.token)).status,200);
- await f.reopen();assert.equal(sends(),1);
+ for(const restart of [false,true]){
+  if(restart)await f.reopen();
+  const url=f.host.origin+'/api/tasks/'+task+'/agent-mail';
+  const history=await (await fetch(url)).json();
+  assert.equal(history.from,null);assert.equal(history.threads[0].sync,false);
+  assert.equal(history.threads[0].entries.length,3);
+  for(const entry of history.threads[0].entries)assert.deepEqual(entry.actions,[]);
+  const replay=await fetch(url,{method:'POST',headers:{Origin:f.host.origin,'X-Aurora-Generation':preview.token,'X-Aurora-Request':'1','Content-Type':'application/json'},
+   body:JSON.stringify({workspaceId:f.w,operationId:randomUUID(),action:'sync',thread:history.threads[0].key})});
+  assert.equal(replay.status,410);assert.equal(sends(),1);
+ }
 });
 
 test('Agent Mail keeps explicitly cancelled unsent invitations alongside the subsequent contact',async t=>{
@@ -475,13 +489,15 @@ test('Agent Mail rejects a changed authorization despite a syntactically valid s
  const f=await fixture(t),r=f.host.management;
  const task=r.createTask({workspaceId:f.w,operationId:randomUUID(),caseId:null,name:'定向委托',initialBrief:{body:'验收与交付',references:[],providedBy:''}});
  const route={publisher:1,anchor:'a'.repeat(40),repositoryId:'ID',repo:'owner/private',login:'owner'};
- const pending=await r.market.publish({
+ const legacy=legacyMarketStore(f.dataDir);
+ const writer=legacy.forActor({kind:'local',id:'local:'+userInfo().uid,name:userInfo().username});
+ const pending=await writer.market.publish({
   connection:route,async verify(){throw Error('offline');},async lookup(){return 1;},async read(){return [];},
   async append(){throw Error('unexpected');},async download(){throw Error('unexpected');},
  },{workspaceId:f.w,id:task.id,operationId:randomUUID(),expectedRevision:task.revision,expectedBriefVersion:1,
   expectedCollaborationRevision:0,kind:'initial',predecessorId:null,recipient:'owner',visibility:'restricted',publicSummary:'',
   referenceKeys:[],contentIds:[],requirementsConfirmed:true,note:''},'directed',
-  sealGrant(deviceKey(),deviceKey().publicKey,route,'codex',Date.now(),randomUUID()));
+  sealGrant(deviceKey(),deviceKey().publicKey,route,'codex',Date.now(),randomUUID())).finally(()=>legacy.close());
  assert.equal(pending.intent?.state,'pending');
  assert.equal((await f.preview(await f.download())).schema,35);
  const db=new DatabaseSync(join(f.dataDir,'aurora.sqlite'));
@@ -574,3 +590,87 @@ test('W7 restoring an older backup protects saved drafts, formal versions and ch
  assert.equal(view.current?.version,2);assert.equal(view.current.body,'保留手写测算');
  assert.equal(f.host.management.assistant.read(c).scope.temporary,'另存于临时资料');
 });
+
+test('A14 backup and restore keep the exact external verification without turning it into local content',async t=>{
+ const f=await fixture(t),workspaceId=f.w,r=f.host.management;
+ const id=r.createTask({workspaceId,operationId:randomUUID(),name:'开发交付',initialBrief:{body:'交付 PR、准确版本及说明。',references:[],providedBy:''}}).id;
+ const edit=()=>{const v=r.collaboration.view(workspaceId,id);return {workspaceId,id,operationId:randomUUID(),expectedRevision:v.item.revision,expectedCollaborationRevision:v.revision};};
+ const h=(await r.collaboration.prepare({...edit(),expectedBriefVersion:1,kind:'initial',predecessorId:null,recipient:'合成开发者',visibility:'restricted',publicSummary:'',referenceKeys:[],contentIds:[],requirementsConfirmed:true,note:''})).handoff!;
+ for(const kind of ['sent','accepted'] as const)await r.collaboration.fact({...edit(),handoffId:h.id,kind,evidence:'合成确认',occurredAt:null,materialsProvided:true,rightsDisposition:'',priorStateBasis:''});
+ const {expectedRevision,expectedCollaborationRevision}=edit(),url='https://github.com/example/puzzle/pull/18';
+ const result=await r.deliveries.receive({workspaceId,taskId:id,operationId:randomUUID(),expectedRevision,expectedCollaborationRevision,
+  title:'外部版本',kind:'final',summary:'',done:'',notDone:'',evidence:'',limits:'',source:{author:'合成开发者',occurredAt:null},replaces:null,
+  basis:{kind:'handoff',handoffId:h.id},materials:[{kind:'link',name:'PR',required:false,url}],
+  external:{url,revision:'b'.repeat(40),description:'提交运行说明与代码',evidence:'已复核运行测试',accessible:true,permitted:true}});
+ const file=await f.download(),preview=await f.preview(file);
+ assert.equal((await f.confirm(file,preview.token)).status,200);
+ await f.reopen();
+ const context=await f.host.management.acceptance.context(workspaceId,id,result.delivery.id,1);
+ assert.deepEqual(context.detail.delivery.basis.external,result.delivery.basis.external);
+ assert.equal(context.detail.completeOriginal,false);assert.equal(context.detail.acceptanceBasis,'external');assert.equal(context.canComplete,true);
+});
+
+for(const scenario of ['unknown','waiting','active','submitted','done','stopped','invite'] as const){
+ test('A16 independent Host restores old mail, never contacts the sender and preserves '+scenario,async t=>{
+  const {f,task,receive,sends}=await mailFixture(t,scenario==='unknown',scenario==='invite');
+  const w=f.w;
+  const view=()=>f.host.management.collaboration.view(w,task);
+  const version=()=>({workspaceId:w,operationId:randomUUID(),expectedRevision:view().item.revision,expectedCollaborationRevision:view().revision});
+  if(['active','submitted','done','stopped'].includes(scenario))await receive('【承接】');
+  if(scenario==='submitted'||scenario==='done')await receive('【交付】合成交付',true);
+  if(scenario==='done'){
+   const [d]=f.host.management.deliveries.list(w,task).deliveries;
+   assert.ok(d);
+   await f.host.management.acceptance.write({...version(),taskId:task,deliveryId:d.id,version:1,decision:'accepted',
+    note:'逐件核对原结果',completeTask:true,previousReviewId:null,correctionReason:null,stateEffect:'keep',supplementAndSend:false,opinions:[]});
+   assert.equal(view().item.status,'done');
+  }
+  const record=(kind:'stopped'|'accepted'|'started')=>f.host.management.collaboration.fact({...version(),id:task,
+   handoffId:view().currentHandoffId!,kind,evidence:'核对原委托与对方书面反馈',occurredAt:null,materialsProvided:false,
+   rightsDisposition:kind==='stopped'?'已停妥并解除访问权限':'',priorStateBasis:'原邮件及对方独立确认'});
+  if(scenario==='stopped'){
+   await record('stopped');
+   assert.equal(view().currentHandoffId,null);
+  }
+  const previous=view(),total=sends();
+  const archive=await f.download(),preview=await f.preview(archive);
+  assert.equal((await f.confirm(archive,preview.token)).status,200);
+  await f.reopen();
+  assert.deepEqual(view(),previous);
+  const history=async()=>{
+   const origin=f.host.origin,path=origin+'/api/tasks/'+task+'/agent-mail';
+   const read=await fetch(path);
+   assert.equal(read.status,200);
+   assert.equal((await fetch(path,{method:'POST',headers:{Origin:origin,'X-Aurora-Generation':preview.token,'X-Aurora-Request':'1','Content-Type':'application/json'},
+    body:JSON.stringify({action:'sync',workspaceId:w,operationId:randomUUID()})})).status,410);
+   return (await read.json()).threads;
+  };
+  const threads=await history();
+  assert.ok(threads.length);
+  if(scenario==='unknown'){
+   assert.equal(threads[0].entries[0].status,'unknown');
+   assert.equal(view().currentHandoffId,null);
+  }else if(scenario==='waiting'){
+   await record('accepted');
+   assert.equal(view().adoptedHandoffId,previous.currentHandoffId);
+   assert.equal(view().facts.at(-1)?.source,'manual');
+  }else if(scenario==='active'){
+   await record('started');
+   assert.equal(view().item.status,'running');
+   await record('stopped');assert.equal(view().currentHandoffId,null);
+  }else if(scenario==='invite'){
+   assert.ok(threads.some((x:{mode:string})=>x.mode==='invite'));
+   for(const x of threads)if(x.mode==='invite')assert.equal(x.entries[0].files.length,0);
+  }else if(scenario==='submitted'||scenario==='done'){
+   const [d]=f.host.management.deliveries.list(w,task).deliveries;
+   assert.ok(d);
+   const ctx=await f.host.management.acceptance.context(w,task,d.id,1);
+   assert.equal(ctx.detail.completeOriginal,true);
+   assert.equal(ctx.canComplete,scenario==='submitted');
+  }
+  const end=view();
+  await f.reopen();
+  assert.deepEqual(view(),end);assert.deepEqual(await history(),threads);
+  assert.equal(sends(),total);
+ });
+}

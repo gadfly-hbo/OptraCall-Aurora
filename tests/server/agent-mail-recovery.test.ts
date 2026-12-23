@@ -4,10 +4,10 @@ import {lstatSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,realpathSync,re
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {test,type TestContext} from 'node:test';
-import {recoverMini,releaseRecoveredMini} from '../../src/server/agent-mail-recovery.ts';
-import {miniRunner} from '../../src/server/agent-mail-runner.ts';
-import {deviceKey,sealGrant,sealResult} from '../../src/server/agent-mail-signature.ts';
-import {marketAgent} from '../../src/server/market-agent.ts';
+import {recoverMini,releaseRecoveredMini} from './legacy-dispatch/agent-mail-recovery.ts';
+import {miniRunner} from './legacy-dispatch/agent-mail-runner.ts';
+import {deviceKey,sealGrant,sealResult} from './legacy-dispatch/agent-mail-signature.ts';
+import {marketAgent} from './legacy-dispatch/market-agent.ts';
 import {contract,digest,type MarketEvent,type SignedEvent} from '../../src/server/market-protocol.ts';
 import type {Handoff} from '../../src/shared/collaboration-contracts.ts';
 

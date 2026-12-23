@@ -32,10 +32,13 @@ export function activateWithFault(...args){
 }
 export {activateWithFault as activate};
 export function mountWithFault(...args){
- const channels=mountChannels(...args),{mail}=channels;
- const close=mail.close,connect=mail.connect;
- mail.close=()=>{close();if(fault==='cleanup')throw Error('Prior cleanup failed');};
- mail.connect=async schedule=>{if(fault==='connect')throw Error('Reconnect failed');await connect(schedule);};
+ const channels=mountChannels(...args),store=args[0];
+ // S09 eliminates reconnection entirely. Exercise the real cleanup failure
+ // after publishing, and catch any attempt to bring the former Host back.
+ assert.equal('mail' in channels,false);
+ assert.equal('market' in channels,false);
+ const close=store.close.bind(store);
+ store.close=()=>{close();if(fault==='cleanup')throw Error('Prior cleanup failed');};
  return channels;
 }
 export {mountWithFault as mountChannels};
@@ -54,7 +57,7 @@ async function fixture(t){
   body:data??JSON.stringify({contract:'aurora.personal/1',workspaceId:w,actorId,revision:1,pins:[],notifications:{},recommendation:{collapsed:false,hiddenUntil:null},intro:'seen'})});
  return {dir,options,h,w,actorId,url,request};
 }
-for(const point of ['rename','sync','cleanup','connect'])test('B08 preserve actual generation after '+point,async t=>{
+for(const point of ['rename','sync','cleanup','retired'])test('B08 preserve actual generation after '+point,async t=>{
  const {dir,options,h,w,url,request}=await fixture(t);
  const snapshot=Buffer.from(await (await request('export')).arrayBuffer());
  h.management.createCase({workspaceId:w,operationId:randomUUID(),name:'留在前目录'});
@@ -65,6 +68,12 @@ for(const point of ['rename','sync','cleanup','connect'])test('B08 preserve actu
  fault='';
  const active=generation(dir);
  assert.equal(active.token,token);
+ if(point==='retired'){
+  const stale=await fetch(h.origin+'/api/agent-mail/native',{method:'POST',headers:{Origin:h.origin,'X-Aurora-Request':'1','Content-Type':'application/json'},body:'{}'});
+  assert.equal(stale.status,409);
+  const old=await fetch(h.origin+'/api/agent-mail/native',{method:'POST',headers:{Origin:h.origin,'X-Aurora-Generation':token,'X-Aurora-Request':'1','Content-Type':'application/json'},body:'{}'});
+  assert.equal(old.status,410);
+ }
  assert.equal(existsSync(join(dir,'aurora.sqlite')),true);
  assert.equal((await (await fetch(url+'status')).json()).token,token);
  assert.equal(result.status,200);

@@ -5,7 +5,7 @@ import {realpathSync,mkdtempSync,rmSync,writeFileSync,readFileSync,symlinkSync} 
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {contract,digest,type MarketEvent,type SignedEvent} from '../../src/server/market-protocol.ts';
-import {marketAgent} from '../../src/server/market-agent.ts';
+import {marketAgent} from './legacy-dispatch/market-agent.ts';
 
 function fixture(t:import('node:test').TestContext){
  const root=mkdtempSync(join(realpathSync(tmpdir()),'agent-'));t.after(()=>rmSync(root,{recursive:true,force:true}));
@@ -145,7 +145,7 @@ test('agent CLI refuses unsupported commands and unavailable routes without acco
  for(const args of [['guest','list'],['codex','publish'],['codex','list']]){
   const result=spawnSync(process.execPath,['src/server/market-agent-cli.ts',...args],{env:{AURORA_MARKET_CONNECTION:''},encoding:'utf8'});
   assert.equal(result.status,1);
-  assert.equal(result.stdout,'');assert.match(result.stderr,/^(USAGE|NOT_CONFIGURED)\n$/);
+  assert.equal(result.stdout,'');assert.match(result.stderr,/^DISPATCH_RETIRED\n$/);
  }
 });
 test('near-limit escaped delivery survives unknown write and reopens from the journal',async t=>{
@@ -189,7 +189,7 @@ test('agent refuses delivery content the publisher could reject or decode differ
 test('agent rechecks lease after the channel resolves its exact ref',async t=>{
  const f=fixture(t),a=f.agent(),head=await f.publish();
  const v=await a.act('codex','claim',f.job,head);
- const channel:import('../../src/server/market-github.ts').AgentChannel=f.ch;
+ const channel:import('./legacy-dispatch/market-github.ts').AgentChannel=f.ch;
  channel.append=async(_event,_parent,_data,guard)=>{
   f.advance(86400000-500);guard?.();throw Error('would have sent');
  };
@@ -218,7 +218,7 @@ test('worker identity is independent of the signed publisher and cannot steal a 
 
 test('a job-scoped app may only take the named signed directed offer',async t=>{
  const f=fixture(t),head=await f.publish();
- const ch:import('../../src/server/market-github.ts').AgentChannel=f.ch;
+ const ch:import('./legacy-dispatch/market-github.ts').AgentChannel=f.ch;
  ch.scopedJob=f.job;
  const w=f.agent();
  assert.deepEqual(await w.list(),[]);
@@ -230,7 +230,7 @@ test('a job-scoped app may only take the named signed directed offer',async t=>{
  assert.equal((await w.act('external','claim',f.job,head)).owned,true);
 });
 
-import {releaseFile,type Exportable} from '../../src/server/agent-mail-release.ts';
+import {releaseFile,type Exportable} from './legacy-dispatch/agent-mail-release.ts';
 import type {FileRelease} from '../../src/shared/agent-mail-access.ts';
 
 test('S67 missed first expiry, refusal, release, acknowledgment loss and reopen do not revive the worker',async t=>{

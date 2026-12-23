@@ -33,6 +33,7 @@ test('W7 local search preserves unrelated old inputs and clears only the selecte
  const {p,origin,seed,post,click,calls}=await fixture(t);
  const a=await seed('报价旧输入'),b=await seed('保留另一条'.padEnd(46,'。')+'只查后半段');
  await p.goto(origin+'/mail');await p.getByText('收件箱',{exact:true}).first().waitFor();
+ await p.locator('.global-search:enabled').waitFor();
  await p.keyboard.press('Control+k');await click('旧助手记录');
  await p.getByLabel('搜索旧记录').fill('报价');
  await p.getByText('输入稿 · 报价旧输入',{exact:true}).click();
