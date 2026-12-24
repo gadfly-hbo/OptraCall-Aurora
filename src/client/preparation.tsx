@@ -5,7 +5,7 @@ import {useHub} from './workspace-hub-state.ts';
 import {emptyKnowledgeSnapshot} from '../shared/knowledge-contracts.ts';
 import {saveKnowledgeDraft,knowledgeDraftKey,knowledgeWindow} from './knowledge-storage.ts';
 import {generation} from './workspace-generation.ts';
-import {Consent,usePolicy} from './assistant-policy.tsx';
+import {Consent,coversComposition,usePolicy} from './assistant-policy.tsx';
 import {assistantError} from './assistant-api.ts';
 
 type Result={turn:Turn;answer:string;view:AssistantView;epoch:number};
@@ -28,7 +28,7 @@ export function usePreparation(w:string,actor:string,observe=true){
   try{
    check(work);
    let {view,policy}=work;
-   if(grant){
+   if(grant&&!(work.textOnly&&work.topic.part==='compose'&&coversComposition(policy))){
     const p=await state.save({type:'grant',grant,range:view.range,modelRevision:view.model!.revision,operation:op},c,policy);
     check(work);
     if(!p)throw Error('FORBIDDEN');

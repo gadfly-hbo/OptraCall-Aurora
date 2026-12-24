@@ -8,15 +8,18 @@ import type {AttentionQuery} from './workspace-attention.ts';
 
 export function TaskReminders({w,navigate,changed,read,close}:{w:string;navigate(path:string):void;changed():void;read(id:string):void;close():void}){
  const h=useHub()!,[q,set]=useState<AttentionQuery>(defaultAttentionQuery),[later,choose]=useState('');
- const {items,complete}=scopedWorkspaceAttention(h.data,h.personal,q);
+ const [category,filter]=useState('all');
+ const {items:source,complete}=scopedWorkspaceAttention(h.data,h.personal,q);
+ const items=source.filter(t=>category==='all'||category==='review'&&t.type==='review'||
+  category==='gap'&&t.id.startsWith('gap:')||category==='reply'&&t.id.startsWith('request:'));
  const ready=complete&&h.personalReady&&!h.loading&&!h.readError;
  const disabled=h.personalBusy||!ready;
  const tasks=[...new Set(items.flatMap(t=>t.taskId?[t.taskId]:[]))];
- return <Sheet title="待处理" close={close} extra={ready&&tasks.length>=2&&<DailyBar compact ids={tasks} filter={'待处理 '+q.type+' '+q.view} path="/" navigate={navigate} read={read}/>}>
+ return <Sheet title="待处理" close={close} extra={ready&&tasks.length>=2&&<DailyBar compact ids={tasks} filter={'待处理 '+category+' '+q.view} path="/" navigate={navigate} read={read}/>}>
  <div className="sx-tabs">{([['active','待处理'],['later','稍后'],['hidden','已隐藏']] as const).map(([view,label])=>
  <button key={view} aria-pressed={view===q.view} onClick={()=>{choose('');set({...q,view})}}>{label}</button>)}</div>
- <div className="sx-tabs">{([['all','全部'],['review','待验收'],['clarification','待澄清'],['blocked','受阻']] as const).map(([type,label])=>
- <button key={type} aria-pressed={type===q.type} onClick={()=>set({...q,type})}>{label}</button>)}</div>
+ <div className="sx-tabs">{([['all','全部'],['review','待验收'],['gap','需要补充'],['reply','等你答复']] as const).map(([type,label])=>
+ <button key={type} aria-pressed={type===category} onClick={()=>filter(type)}>{label}</button>)}</div>
  <ReplyButton workspaceId={w} navigate={navigate} changed={changed}/>
  {!ready&&<p>当前范围未核全　<button className="text-link" onClick={h.retry}>重新读取</button></p>}
  {ready&&!items.length&&<p className="sx-muted">当前没有匹配的提醒</p>}

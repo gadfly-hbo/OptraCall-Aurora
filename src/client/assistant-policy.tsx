@@ -37,6 +37,13 @@ export function usePolicy(w:string,a:string,observe=true){
 }
 type State=ReturnType<typeof usePolicy>;
 const labels={case:'仅本 Case 指定节选',workspace:'工作空间内符合条件的资料',work:'仅当前工作及关联资料',custom:'自定义资料类别',once:'仅本次，不沿用之前的对话'};
+// Local text-only composition uses a fresh thread and no context tools.
+export function coversComposition(p:PolicyView){
+ const g=p.grant;
+ return p.valid&&p.state==='active'&&!!g&&(
+  g.mode==='workspace'||g.mode==='custom'&&g.source==='space'||
+  (g.mode==='work'||g.mode==='custom')&&g.object.startsWith('workspace:'));
+}
 export function Consent({view,policy:p,onClose,confirm,busy,textOnly=false}:{textOnly?:boolean;view:AssistantView;policy:PolicyView;onClose():void;confirm(g:Grant):void;busy:boolean}){
  const [mode,select]=useState<Grant['mode']>(textOnly?'once':'workspace'),[future,set]=useState(false),[knowledge,know]=useState(true),[business,work]=useState(true);
  const [source,origin]=useState<'attached'|'space'>(p.grant?.source??'attached'),[excluded,exclude]=useState<string[]>(p.grant?.excluded??[]),[excerpt,pick]=useState('');
@@ -69,7 +76,7 @@ export function Consent({view,policy:p,onClose,confirm,busy,textOnly=false}:{tex
  <small>排除节选同时排除原件及其他版本。只决定本次确认的上限，不能恢复上级禁止的内容。含受限依据的正文需要先核对。</small></details>}
  {mode!=='once'&&mode!=='case'&&<label><input type="checkbox" checked={future} onChange={()=>set(!future)}/>{filtered?'授权全空间现有及后续符合条件的资料':'包含后续新增的符合条件资料'}</label>}
   {filtered&&mode==='workspace'&&<small>{future?'允许使用工作空间内全部符合条件的现有及新增资料。':'仅授权当前目录中勾选的工作。'}本次只梳理所选范围。</small>}
-  <small>未包含新增资料时，只使用本次目录里的来源。当前编辑稿随本人修改更新。可随时暂停或撤销，已提供的内容无法收回。</small></div>
+  {textOnly?<small>{coversComposition(p)?'只处理本次输入，原授权保持。':p.grant&&p.grant.mode!=='once'?'当前授权范围不含这次输入。确认后会将原授权改为仅本次。':'本次结束后不自动续用。'}</small>:<small>未包含新增资料时，只使用本次目录里的来源。当前编辑稿随本人修改更新。可随时暂停或撤销，已提供的内容无法收回。</small>}</div>
   <footer className="dialog-footer"><button type="button" className="btn secondary" disabled={busy} onClick={onClose}>暂不开启</button><button type="button" className="btn primary" disabled={busy||!p.model||mode==='case'&&(!excerpt||omitted(excerpt))} onClick={()=>confirm({mode,future,source,excluded,...(mode==='case'?{excerpt,caseId:caseId as string}:{}),knowledge:mode!=='custom'||knowledge,business:mode!=='custom'||business})}>确认范围</button></footer>
  </Dialog>;
 }

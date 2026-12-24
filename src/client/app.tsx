@@ -100,7 +100,7 @@ function RootCard({ item, data, navigate }: { item: RootItem; data: ManagementDi
   </article>;
 }
 
-function Directory({ data, type, navigate, create, createTask, pinned, path }: { data: ManagementDirectory; type: 'cases' | 'projects'; navigate: Navigate; create(): void;createTask():void; pinned: string[];path:string }) {
+function Directory({ data, type, navigate, create, createTask, pinned, path, compact }: { compact:boolean;data: ManagementDirectory; type: 'cases' | 'projects'; navigate: Navigate; create(): void;createTask():void; pinned: string[];path:string }) {
   const key = `aurora.view.${data.workspace.id}.${type}`;
   const [storedView, setView] = useState(() => readPreference(key, defaultView, viewValid));
   const {work, explicitView} = useMemo(() => {
@@ -115,7 +115,8 @@ function Directory({ data, type, navigate, create, createTask, pinned, path }: {
     const explicit = ['status', 'scope', 'q', 'sort', 'view'].some(k => params.has(k));
     return {work: params.get('mode') === 'work', explicitView: explicit && viewValid(proposed) ? proposed : null};
   }, [path]);
-  const view = explicitView ?? storedView;
+  const layout=compact?readPreference('aurora.display.'+data.workspace.id+'.'+data.actor.id,{cases:'列表'},(v):v is {cases:string}=>!!v&&['列表','卡片'].includes((v as {cases:string}).cases)):null;
+  const view = explicitView ?? (layout?{...storedView,view:layout.cases==='卡片'?'cards' as const:'list' as const}:storedView);
   useEffect(() => {
     if (explicitView) { setView(explicitView); savePreference(key, explicitView); }
   }, [explicitView, key]);
@@ -419,7 +420,9 @@ function App() {
   }
   const goBack = () => nav(settingsRoute ? (typeof history.state?.from==='string'&&validProductLocation(history.state.from)?history.state.from:'/mail') : taskRoute?'/tasks':current?.item.kind === 'project' && current.parent ? `/cases/${current.parent.id}` : '/cases');
   const selectedTask=taskMetadata?.tasks.find(x=>path.split('?')[0]==='/tasks/'+x.item.id)?.item;
-  const activeObject=current?.item.kind==='case'?current.item:selectedTask;
+  const [reading,selectReading]=useState('');
+  const activeObject=path.split('?')[0]==='/'?safeMailbox.data?.threads.find(t=>t.task.item.id===reading)?.task.item:
+   current?.item.kind==='case'?current.item:selectedTask;
   const assistantQuery=new URLSearchParams(path.split('?')[1]);
   const topicId=knowledgeRoute?assistantQuery.get('asset'):goalRoute?assistantQuery.get('goal'):null;
   const topicVersion=Number(assistantQuery.get('version'));
@@ -444,11 +447,11 @@ function App() {
         {mailRoute&&<MailView path={path} box={safeMailbox} management={directory} navigate={nav} form={setTaskForm} createCase={()=>setForm({kind:'case',mode:'create'})} onChanged={()=>setRefresh(n=>n+1)}/>}
         {taskRoute&&<TaskRoute path={path} refresh={refresh} receipts={taskReceipts} management={taskFormDirectory} navigate={nav} form={setTaskForm} onMetadata={setTaskMetadata} onChanged={mailbox.retry}/>}
         {!helpRoute && !knowledgeRoute && !starRoute && !goalRoute && !taskRoute && !mailRoute && !directory && !directoryError && <p role="status" className="loading">正在读取本地工作空间…</p>}
-        {directory && !settingsRoute && !helpRoute && !knowledgeRoute && !starRoute && !goalRoute && !taskRoute && !mailRoute && !route && <Directory key={type} data={directory} type={type} path={path} navigate={nav} pinned={pinned} createTask={()=>setTaskForm({mode:'create'})} create={() => setForm({ kind: 'case', mode: 'create' })}/>}
+        {directory && !settingsRoute && !helpRoute && !knowledgeRoute && !starRoute && !goalRoute && !taskRoute && !mailRoute && !route && <Directory compact={enteredRoot.current} key={type} data={directory} type={type} path={path} navigate={nav} pinned={pinned} createTask={()=>setTaskForm({mode:'create'})} create={() => setForm({ kind: 'case', mode: 'create' })}/>}
         {directory && route && <>{detailError && <ErrorNotice error={detailError} retry={() => setRefresh(n => n + 1)}/>}{current ? <DetailPage key={current.item.id} detail={current} navigate={nav} form={setForm} status={(value, revision) => { void setStatus({value, revision}); }} busy={busy || !!quickPending} actorName={directory.actor.name} taskForm={setTaskForm} refresh={refresh} recoveryKey={path.split('?')[1] ?? ''} recordsChanged={() => setRefresh(n => n + 1)}/> : !detailError && <p role="status" className="loading">正在读取详情…</p>}</>}
 </>;
   return <AssistantDestinations.Provider value={destinations}><OpenAssistant.Provider value={options=>{replacePanel(n=>n+1);launch(options);}}><WorkspaceHubContext.Provider value={{...hub,open:query=>{setReminders(query??{});hub.retry();}}}><ProductNavigation.Provider value={target=>nav(target,{focus:false})}><DailyMailbox.Provider value={safeMailbox.failed?null:safeMailbox.data}><a className="skip-link" href="#main-content">跳到主要内容</a>{enteredRoot.current ? directory ?
- <SixWorkspace key={directory.workspace.id+directory.actor.id} directory={directory} path={path} navigate={nav} theme={theme} setTheme={setTheme}
+ <SixWorkspace topic={reading} setTopic={selectReading} caseAction={current?.item.kind==='case'&&<button disabled={!hub.personalReady||hub.personalBusy} onClick={togglePin} aria-pressed={pinned.includes(current.item.id)}>{pinned.includes(current.item.id)?'已关注':'关注此 Case'}</button>} key={directory.workspace.id+directory.actor.id} directory={directory} path={path} navigate={nav} theme={theme} setTheme={setTheme}
  box={safeMailbox} form={setTaskForm} profile={()=>setWorkspaceDialog({})} history={()=>showOld(true)} search={q=>{seedSearch(q??'');setSearchOpen(true)}}
  alerts={alerts} changed={()=>setRefresh(n=>n+1)}>{page}</SixWorkspace>
  :<main>{alerts}</main> :<div className={`app-shell mail-app ${collapsed?'sidebar-collapsed':''}${starRoute?' sg-is-open':''}`}>
@@ -473,7 +476,7 @@ function App() {
     {taskForm&&taskFormDirectory&&<TaskForm key={`${taskForm.mode}:${taskForm.task?.item.id??taskForm.caseId??'new'}:${taskForm.pendingId??taskForm.reference?.recordId??''}:${taskForm.reviewOf?.deliveryId??''}:${taskForm.reviewOf?.version??''}:${taskForm.origin?materialTaskOriginKey(taskForm.origin):''}`} request={taskForm} onAssociate={task=>setTaskForm({mode:'associate',task})} directory={taskFormDirectory} onClose={()=>setTaskForm(null)} refreshDirectory={()=>setRefresh(n=>n+1)} onSaved={item=>{setTaskReceipts(old=>old[item.id]&&old[item.id]!.revision>=item.revision?old:{...old,[item.id]:item});setTaskForm(null);setRefresh(n=>n+1);nav(mailRoute?mailPath({...mailQuery(path),folder:'drafts',selected:item.id}):`/tasks/${item.id}`);setNotice('任务已保存到本地。');}}/>}
     {pageGuide&&<GuideDialog id={pageGuide} onClose={()=>setPageGuide(null)} onGuide={setPageGuide} navigate={nav}/>}
     {reminders&&<WorkspaceReminders key={JSON.stringify(reminders)} initial={reminders} onClose={()=>setReminders(null)} navigate={nav}/>}
-    {oldWork&&directory&&<WorkHistory key={directory.workspace.id+directory.actor.id} w={directory.workspace.id} a={directory.actor.id} close={()=>showOld(false)} navigate={path=>{setSearchOpen(false);nav(path);}}/>}
+    {oldWork&&directory&&<WorkHistory compact={enteredRoot.current} key={directory.workspace.id+directory.actor.id} w={directory.workspace.id} a={directory.actor.id} close={()=>showOld(false)} navigate={path=>{setSearchOpen(false);nav(path);}}/>}
     {searchOpen&&directory&&<WorkspaceSearchDialog initial={initialSearch} history={()=>showOld(true)} workspaceId={directory.workspace.id} name={directory.workspace.name} onClose={()=>setSearchOpen(false)} navigate={nav}/>}
     {workspaceDialog&&directory&&<WorkspaceRenameDialog key={workspaceDialog.recover?.input.operationId??'new'} w={directory.workspace.id} actor={directory.actor} {...(workspaceDialog.recover?{recover:workspaceDialog.recover}:{})} onClose={()=>setWorkspaceDialog(null)} onSaved={()=>{setWorkspaceDialog(null);setRefresh(n=>n+1);setNotice('空间名称已保存，本地记录保持。');}}/>}
     {themeDialog && <Dialog title="外观" description="保存在当前设备，不改变业务记录。" onClose={() => setThemeDialog(false)}><form onSubmit={event => { event.preventDefault(); const saved = saveDevicePreferences({theme:themeDraft}); setTheme(themeDraft); setThemeDialog(false); if (!saved) setNotice('外观已应用，但设备偏好暂未保存。'); }}><div className="dialog-body"><label className="field"><span>主题偏好</span><select name="theme" value={themeDraft} onChange={event => setThemeDraft(event.target.value as typeof themeDraft)}><option value="light">浅色</option><option value="dark">深色</option><option value="system">跟随系统</option></select></label></div><footer className="dialog-footer"><button className="btn secondary" type="button" onClick={() => setThemeDialog(false)}>取消</button><button className="btn primary" type="submit">应用外观</button></footer></form></Dialog>}

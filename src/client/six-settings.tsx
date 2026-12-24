@@ -88,7 +88,7 @@ export function SixSettings({directory,panel,open,close,theme,apply,prefs,change
  {panel==='usage'&&<><p>{failed?'使用记录读取失败':rows?'最近 '+rows.length+' 条记录':'正在读取…'}</p>
  <Option name="旧讨论记录" click={history}/>{rows?.map((r,i)=><details key={i}><summary>{r.purpose} · {r.state}</summary>{r.at}　{r.processor||r.recipient}<p>{r.object}</p>{r.passages.join(' · ')}</details>)}</>}
  {section>0&&<SettingsPage initialSection={section} workspace={directory.workspace} actor={directory.actor} theme={theme} appearance={()=>open('appearance')}/>}
- {panel==='help'&&<><h3>当前 · {context}</h3><p>{current}</p><details><summary>快捷键</summary><p>⌘ / Ctrl + K 搜索，F1 帮助，Esc 关闭当前层。</p></details>{Object.entries(tips).map(([k,v])=>k!==context&&<details key={k}><summary>{k}</summary><p>{v}</p></details>)}
+ {panel==='help'&&<><h3>当前 · {context}</h3><p>{current}</p>{Object.entries(tips).map(([k,v])=>k!==context&&<details key={k}><summary>{k}</summary><p>{v}</p></details>)}
  <Option name="重看简短指引" click={()=>open('intro')}/>{option('issue')}</>}
  {panel==='intro'&&<><h3>从一件事开始</h3><p>{tips.快记}</p><p>{tips.Case}</p><p>{tips.知识}</p><button className="text-link" onClick={close}>跳过指引</button></>}
  {panel==='issue'&&<Problem w={w} a={a}/>}

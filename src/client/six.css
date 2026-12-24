@@ -49,7 +49,10 @@
 .sx-quick>svg {flex:none;color:var(--accent)}
 .sx-quick:focus-within {border-color:var(--accent);box-shadow:0 0 0 3px #2766de10}
 .six .sx-quick textarea,.six .sx-find input {background:none;border:0;outline:0;box-shadow:none;font:inherit;color:inherit;padding:6px;line-height:24px;height:36px;min-height:0;min-width:0;width:100%;flex:1;resize:none}
-.sx-quick textarea {white-space:pre;overflow-x:auto;scrollbar-width:none}
+.sx-quick textarea {white-space:pre-wrap;overflow-wrap:anywhere;scrollbar-width:none}
+@supports (field-sizing:content){
+ .six .sx-quick textarea {field-sizing:content;height:auto;max-height:132px;min-height:36px}
+}
 .sx-quick:not(.filled):not(:focus-within) .sx-options {opacity:0;pointer-events:none}
 .six .sx-main {background:#245edf;color:white;font-size:14px;font-weight:500;line-height:1.45;padding:8px 16px;border-radius:8px;min-height:38px}
 .six .sx-main:disabled {opacity:.5}
@@ -67,6 +70,8 @@
 .six .sx-row[aria-pressed=true] {background:var(--tint)}
 .sx-row small,.sx-row time,.sx-muted,.sx-hit small,.sx-option small {color:var(--muted);font-size:13px}
 .sx-row small {color:var(--accent)}
+.sx-today button:first-child {text-align:left;flex:1;min-width:0;overflow-wrap:anywhere}
+.sx-today small {color:var(--muted)}
 .sx-today {justify-content:space-between;min-height:56px;border-bottom:1px solid var(--line)}
 .sx-table {width:100%;text-align:left;border-collapse:collapse;font-size:14px;table-layout:fixed}
 .sx-table td,.sx-table th {border-bottom:1px solid var(--line);padding:13px 8px;overflow-wrap:anywhere}
@@ -102,7 +107,11 @@
 .six-layer p {line-height:1.76}
 .six-layer hr {border:none;border-top:1px solid var(--line)}
 .six .sx-option {width:100%;display:flex;align-items:center;gap:14px;min-height:54px;text-align:left;color:inherit;border-bottom:1px solid var(--line);font-size:15px}
-.sx-option span:first-child {flex:1;min-width:0}
+.sx-option span:first-child {flex:1;min-width:0;overflow-wrap:anywhere}
+.sx-option small {max-width:65%;text-align:right;overflow-wrap:anywhere}
+.six-layer .sx-form>.sx-spark {position:absolute;top:28px;right:72px}
+.dialog.sx-history {width:min(464px,100vw);max-width:100vw}
+@media(max-width:620px){.six-layer .sx-form>.sx-spark {top:20px;right:64px}}
 .sx-option span[aria-hidden] {color:var(--muted)}
 :is(.popup,.workspace) .sx-option {border:0;min-height:40px;border-radius:7px;padding:6px 12px}
 .sx-option[aria-pressed=true] {color:var(--accent)}

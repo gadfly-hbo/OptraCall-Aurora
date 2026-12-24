@@ -19,7 +19,7 @@ function valid(x:unknown):x is Entry{
  return !!e?.note&&typeof e.op==='string'&&/^[a-f0-9-]{36}$/.test(e.op)&&typeof e.pending==='boolean'&&
  Object.keys(blank).every(k=>typeof e.note[k as keyof Note]==='string');
 }
-type Props={empty:boolean;directory:ManagementDirectory;navigate(path:string):void;changed():void};
+type Props={empty:boolean;writing(active:boolean):void;directory:ManagementDirectory;navigate(path:string):void;changed():void};
 export function SuggestText({w,a,label,value,apply,field}:{w:string;a:string;label:string;value:string;apply(s:string):void;field:React.RefObject<HTMLTextAreaElement|null>}){
  const ai=usePreparation(w,a,!!value.trim()),[choice,choose]=useState<{before:string;after:string;epoch:number}>(),[undo,setUndo]=useState<{after:string;before:string}>();
  const [intent,setIntent]=useState<string>(),[request,setRequest]=useState('');
@@ -46,7 +46,7 @@ export function SuggestText({w,a,label,value,apply,field}:{w:string;a:string;lab
  {undo&&undo.after===value&&<button onClick={()=>{apply(undo.before);setUndo(undefined)}}>撤销采用</button>}</div></>
 }
 
-export function QuickNote({empty,directory,navigate,changed}:Props){
+export function QuickNote({empty,writing,directory,navigate,changed}:Props){
  const w=directory.workspace.id,a=directory.actor.id;
  const key=['aurora.quick',generation,w,a].join('.');
  const [initial]=useState(()=>readTaskDraft(key,valid));
@@ -54,6 +54,7 @@ export function QuickNote({empty,directory,navigate,changed}:Props){
  const [entry,set]=useState<Entry>(()=>initial.state==='ready'?initial.value:{note:blank,op:crypto.randomUUID(),pending:false});
  const [mode,open]=useState(''),[draft,edit]=useState(blank),[message,notice]=useState(''),[saving,save]=useState(false);
  const {note,pending}=entry;
+ useEffect(()=>writing(!!note.name.trim()||!!mode),[note.name,mode,writing]);
  useEffect(()=>{
   if(empty&&!pending&&document.activeElement===document.body&&location.pathname==='/')input.current?.focus();
  },[empty]);
@@ -68,14 +69,19 @@ export function QuickNote({empty,directory,navigate,changed}:Props){
   const next={...entry,note:n};set(next);notice('');keep(next);
  }
  function focus(){requestAnimationFrame(()=>input.current?.focus())}
- function arrange(){edit({...note});open('arrange')}
+ function arrange(){
+  if(!note.body&&isLong(note.name)){writeName(note.name);return}
+  edit({...note});open(note.body?'long':'arrange')
+ }
+ function isLong(name:string){return /[\r\n]/.test(name)||name.length>200}
  function writeName(name:string){
   const n={...note,name};change(n);
-  if(/[\r\n]/.test(name)||name.length>120){edit({...n,name:name.split(/\r?\n/)[0]!.slice(0,100),body:name});open('long')}
+  if(isLong(name)){edit({...n,name:name.split(/\r?\n/)[0]!.slice(0,200).replace(/[\uD800-\uDBFF]$/u,''),body:note.body||name});open('long')}
  }
- async function submit(n=note){
+ async function submit(n=note,confirmed=false){
   if(busy.current||!n.name.trim())return;
-  if(!pending&&(/[\r\n]/.test(n.name)||n.name.length>120)){writeName(n.name);return}
+  if(!pending&&!confirmed&&(n.body||isLong(n.name))){arrange();return}
+  if(!pending&&isLong(n.name))return;
   const next={...entry,note:n,pending:true};
   if(!keep(next))return;
   set(next);open('');busy.current=true;save(true);notice('');
@@ -111,8 +117,9 @@ export function QuickNote({empty,directory,navigate,changed}:Props){
  <div className="sx-pair"><label>期望日期<input type="date" value={draft.dueDate} onChange={e=>field('dueDate',e.target.value)}/></label>
  <label>优先级<select value={draft.priority} onChange={e=>field('priority',e.target.value)}><option value="normal">普通</option><option value="high">高</option><option value="low">低</option></select></label></div>
  <label>所属 Case<select value={draft.caseId} onChange={e=>field('caseId',e.target.value)}><option value="">独立任务</option>{directory.cases.filter(c=>c.status==='active').map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+ {draft.caseId&&<p role="status">建档后主 Case 固定，不能直接改挂。</p>}
  <details><summary>用途标签</summary><label>标签<input maxLength={64} value={draft.purpose} onChange={e=>field('purpose',e.target.value)}/></label></details></>;
- const hints=[note.dueDate,note.owner,note.priority!=='normal'?note.priority==='high'?'高优先级':'低优先级':'',directory.cases.find(c=>c.id===note.caseId)?.name,note.purpose,note.body?'含本人稿':''].filter(Boolean);
+ const hints=[note.dueDate,note.owner,note.priority!=='normal'?note.priority==='high'?'高优先级':'低优先级':'',note.caseId?'归属将固定在 '+(directory.cases.find(c=>c.id===note.caseId)?.name??'待核 Case'):'',note.purpose,note.body?'含本人稿':''].filter(Boolean);
  const long=mode==='long';
  return <div className="sx-compose">
  <div className={'sx-quick'+(note.name?' filled':'')}><Icon name="plus" size={19}/>
@@ -128,11 +135,12 @@ export function QuickNote({empty,directory,navigate,changed}:Props){
  {mode==='options'&&<Sheet title="输入选项" style="panel" close={()=>open('')}><Option name="本次安排" click={arrange}/><DispatchImport workspace={w} navigate={navigate}/></Sheet>}
  {(long||mode==='arrange')&&<Sheet title={long?'保留长文':'本次安排'} close={()=>open('')}>
  <div className="sx-form"><label>任务名称<input data-focus value={draft.name} onChange={e=>field('name',e.target.value)}/></label>
+ {isLong(draft.name)&&<p role="alert">任务名称请控制在 200 字以内，正文已保留。</p>}
  {long?<><label>正文 · 仅本人可见<textarea rows={8} ref={body} value={draft.body} onChange={e=>field('body',e.target.value)}/></label>
  <SuggestText w={w} a={a} field={body} label="整理长文" value={draft.body} apply={text=>field('body',text)}/>
  <details><summary>任务安排</summary>{extras}</details></>:extras}
  <div className="sx-end"><button onClick={()=>open('')}>取消</button>
- <button className="sx-main" disabled={long&&!draft.name.trim()} onClick={()=>{if(long)void submit(draft);else{change(draft);open('');focus()}}}>{long?'建任务，正文留作私稿':'应用到本次'}</button></div></div>
+ <button className="sx-main" disabled={isLong(draft.name)||long&&!draft.name.trim()} onClick={()=>{if(long)void submit(draft,true);else{change(draft);open('');focus()}}}>{long?'建任务，正文留作私稿':'应用到本次'}</button></div></div>
  </Sheet>}
  </div>
 }

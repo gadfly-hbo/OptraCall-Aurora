@@ -40,17 +40,29 @@ type Props={directory:ManagementDirectory;box:ReturnType<typeof useMailbox>;navi
 export function TaskHome({directory,box,navigate,form,changed,globalSearch,menu,prefs,change,helpTopic}:Props){
  const hub=useHub(),[panel,show]=useState(''),[scope,switchScope]=useState<Scope>('active');
  const [filter,setFilter]=useState(empty),[draft,edit]=useState(empty),[expanded,expand]=useState(false);
+ const [writing,write]=useState(false);
  const [selected,select]=useState(''),[reader,mount]=useState<HTMLDivElement|null>(null);
- const list=useRef<HTMLDivElement>(null),home=useRef<HTMLDivElement>(null);
+ const summary=useRef<HTMLElement>(null),list=useRef<HTMLDivElement>(null),home=useRef<HTMLDivElement>(null);
  const w=directory.workspace.id;
  const threads=box.data?.threads??[];
  const today=hub?.personal?.days?.find(x=>x.date===workDay())?.items??[];
  const unread=hub?.data&&hub.complete?attentionUnread(hub.data.attention,hub.personal):null;
  const needBell=unread!==0&&(unread!==null||!!hub?.readError);
- function read(id:string){select(id);show('');helpTopic(id);if(!id){const el=list.current?.querySelector<HTMLElement>('[aria-pressed="true"]');requestAnimationFrame(()=>el?.focus({preventScroll:true}))}}
+ function read(id:string){
+  const previous=list.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
+  select(id);show('');helpTopic(id);
+  requestAnimationFrame(()=>{
+   const target=id?summary.current?.querySelector('button'):previous?.isConnected?previous:list.current?.querySelector('h1 button');
+   if(target instanceof HTMLElement)target.focus({preventScroll:true})
+  })
+ }
  useEffect(()=>{
   function key(e:KeyboardEvent){
    if(!home.current?.getClientRects().length||document.querySelector('dialog[open]'))return;
+   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='n'){
+    e.preventDefault();if(selected)read('');
+    requestAnimationFrame(()=>home.current?.querySelector('textarea')?.focus());return;
+   }
    if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'||e.key==='/'&&!(e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement||e.target instanceof HTMLElement&&e.target.isContentEditable)){
     e.preventDefault();edit(filter);expand(false);show('search')
    }else if(e.key==='Escape'&&selected){e.preventDefault();read('')}
@@ -79,10 +91,16 @@ export function TaskHome({directory,box,navigate,form,changed,globalSearch,menu,
  function setScope(s:Scope){switchScope(s);read('');list.current?.scrollTo(0,0)}
  function openSearch(){edit(filter);expand(filtered);show('search')}
  function reminder(){show('reminders');hub?.retry()}
+ const counts=new Map<string,number>();
+ for(const {task:{item}} of rows)counts.set(item.name,(counts.get(item.name)??0)+1);
+ function labelFor(t:MailThread){
+  const item=t.task.item;
+  return <>{item.name}{counts.get(item.name)!>1&&<small>　{item.code}</small>}</>
+ }
  function row(t:MailThread){
   const item=t.task.item,label=state(t),urgent=needsMail(t)||t.blocked||t.waitingLocal;
   return <button key={item.id} className={'sx-row'+(urgent?' important':'')} aria-pressed={selected===item.id} onClick={()=>read(item.id)}>
-   <span>{item.name}</span>{urgent&&<small>{label}</small>}<time>{due(item.dueDate)}</time></button>
+   <span>{labelFor(t)}</span>{urgent&&<small>{label}</small>}<time>{due(item.dueDate)}</time></button>
  }
  const workable=rows.filter(t=>!inMailFolder(t,'archive')).map(t=>t.task.item.id);
  const view=prefs.view;
@@ -93,23 +111,30 @@ export function TaskHome({directory,box,navigate,form,changed,globalSearch,menu,
  <h1><button aria-label="任务范围" onClick={()=>show('scope')}>{heading}<span aria-hidden="true">﹀</span></button></h1>
  {(filtered||scope!=='active')&&<button className="sx-icon" aria-label={filtered?'清除筛选':'返回未结束任务'} onClick={()=>{setFilter(empty);setScope(filtered?scope:'active')}}><Icon name="close"/></button>}
  <div className="sx-tools">
- {(workable.length>=2||scope==='today')&&!selected&&!box.failed&&complete&&<DailyBar compact plan={scope==='today'} ids={workable} filter={heading+' '+filter.text} path="/" navigate={navigate} read={read} reader={reader}/>}
+ {(workable.length>=2||scope==='today')&&!writing&&!selected&&!box.failed&&complete&&<DailyBar compact plan={scope==='today'} ids={workable} filter={heading+' '+filter.text} path="/" navigate={navigate} read={read} reader={reader}/>}
  <button className="sx-icon" title="搜索任务" aria-label="搜索任务" onClick={openSearch}><Icon name="search" size={19}/></button>
  {needBell&&<button className="sx-icon sx-dot" aria-label="待处理" onClick={reminder}><Icon name="bell" size={19}/></button>}
  </div></header>
  {box.failed||!complete?<p role="alert">{box.failed?'读取失败，保留上次内容':'部分任务未核全'}　<button className="text-link" onClick={box.retry}>重新读取</button></p>:null}
- <QuickNote empty={!!box.data&&!threads.length&&!box.failed} directory={directory} navigate={navigate} changed={changed}/>
+ <QuickNote writing={write} empty={!!box.data&&!threads.length&&!box.failed} directory={directory} navigate={navigate} changed={changed}/>
  {filtered&&<button className="text-link" onClick={openSearch}>{[filter.text,filter.person,filter.state,filter.caseId==='none'?'独立任务':directory.cases.find(c=>c.id===filter.caseId)?.name,filter.sort].filter(Boolean).join(' · ')}</button>}
- {scope==='today'&&today.filter(item=>!filtered||rows.some(t=>t.task.item.id===item.task)).map(item=><div key={item.task+item.action} className="sx-today">
- <button onClick={()=>read(item.task)}>{threads.find(t=>t.task.item.id===item.task)?.task.item.name??'原任务暂不可读'}</button>
- <button className="text-link" disabled={!hub?.personalReady} onClick={()=>void hub?.edit({kind:'daily',date:workDay(),item,move:'remove'})}>移出今日</button></div>)}
+ {scope==='today'&&today.map(item=>{
+ const t=rows.find(r=>r.task.item.id===item.task);
+ if(filtered&&!t)return null;
+ return <div key={item.task+item.action} className="sx-today">
+ <button aria-pressed={selected===item.task} onClick={()=>read(item.task)}>{t?labelFor(t):'原任务暂不可读'}</button>
+ {t&&<small>{needsMail(t)?state(t)+' ':''}{due(t.task.item.dueDate)}</small>}
+ <button className="text-link" disabled={!hub?.personalReady} onClick={()=>void hub?.edit({kind:'daily',date:workDay(),item,move:'remove'})}>移出今日</button></div>})}
  {!rows.length&&(scope!=='today'||!!hub?.personalReady)&&complete&&box.data&&!box.failed&&(filtered||scope!=='active')&&<p className="sx-muted">没有匹配的任务</p>}
  {scope!=='today'&&(view==='表格'&&rows.length?<table className="sx-table"><thead><tr><th>任务</th><th>负责人</th><th>状态</th><th>日期</th></tr></thead><tbody>
- {rows.map(t=><tr key={t.task.item.id}><td><button onClick={()=>read(t.task.item.id)}>{t.task.item.name}</button></td><td>{t.task.item.owner?.name}</td><td>{state(t)}</td><td>{due(t.task.item.dueDate)}</td></tr>)}</tbody></table>:
- view==='看板'&&rows.length?<div className="sx-board">{['需我处理','待推进','其他'].map((name,i)=><section key={name}><h3>{name}</h3>{rows.filter(t=>(needsMail(t)?0:state(t)==='待推进'?1:2)===i).map(row)}</section>)}</div>:rows.map(row))}
+ {rows.map(t=><tr key={t.task.item.id}><td><button aria-pressed={selected===t.task.item.id} onClick={()=>read(t.task.item.id)}>{labelFor(t)}</button></td><td>{t.task.item.owner?.kind==='local'&&t.task.item.owner.id===directory.actor.id?'我':t.task.item.owner?.name}</td><td>{state(t)}</td><td>{due(t.task.item.dueDate)}</td></tr>)}</tbody></table>:
+ view==='看板'&&rows.length?<div className="sx-board">{['需我处理','待推进','协作中','已归档'].map((name,i)=>{
+  const group=rows.filter(t=>(inMailFolder(t,'archive')?3:needsMail(t)||t.blocked||t.waitingLocal?0:t.recipient||inMailFolder(t,'sent')?2:1)===i);
+  return group.length?<section key={name}><h3>{name}</h3>{group.map(row)}</section>:null;
+ })}</div>:rows.map(row))}
  </section></div>
  <div className="sx-daily" ref={mount}/>
- {selected&&<section className="sx-reader mail-reader">
+ {selected&&<section ref={summary} className="sx-reader mail-reader">
  {active?<MailTaskReader compact key={selected} initial={active.task} stale={box.failed} incoming={inMailFolder(active,'inbox')} round="" navigate={navigate} form={form} onSaved={changed} back={()=>read('')}/>:
  <><p>原任务暂不可读</p><button onClick={()=>read('')}>返回列表</button></>}
  </section>}
@@ -120,7 +145,10 @@ export function TaskHome({directory,box,navigate,form,changed,globalSearch,menu,
  <Option name="显示方式" value={view} click={()=>show('view')}/></Sheet>}
  {panel==='view'&&<Sheet title="显示方式" style="panel" back={()=>show('scope')} close={close}>
  {views.map(v=><Option key={v} name={v} selected={view===v} click={()=>{change({view:v});close()}}/>)}
- <Option name="任务统计" click={()=>show('stats')}/></Sheet>}
+ <Option name="任务统计" click={()=>show('stats')}/>
+ <Option name="排序" value={filter.sort||prefs.sort} click={()=>show('sort')}/></Sheet>}
+ {panel==='sort'&&<Sheet title="排序" style="panel" back={()=>show('view')} close={close}>
+ {sorts.map(sort=><Option key={sort} name={sort} selected={sort===(filter.sort||prefs.sort)} click={()=>{change({sort});setFilter({...filter,sort:''});close()}}/>)}</Sheet>}
  {panel==='stats'&&<Sheet title="任务统计" style="panel" back={()=>show('view')} close={close}>
  <p className="sx-muted">按当前筛选条件 · 各项可有重叠</p>{entries.filter(s=>s!=='today').map(s=>{
  const r=query(s,filter);return <Option key={s} name={scopes[s]} value={r.complete&&!box.failed&&box.data?String(r.rows.length):'待核'} click={()=>setScope(s)}/>

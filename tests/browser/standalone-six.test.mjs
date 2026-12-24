@@ -165,7 +165,7 @@ test('P1.3 help sends only the selection with single consent, adopt and undo loc
  const btn=name=>p.getByRole('button',{name,exact:true}).first();
  const {workspace,actor}=await (await p.request.get(host.origin+'/api/management')).json();
  const post=async(path,data)=>{
-  const r=await p.request.post(host.origin+path,{headers:{Origin:host.origin,'X-Aurora-Request':'1'},data:{workspaceId:workspace.id,operationId:randomUUID(),...data}});
+  const r=await p.request.post(host.origin+path,{headers:{Origin:host.origin,'X-Aurora-Request':'1'},data:{workspaceId:workspace.id,...(path.startsWith('/api/assistant/')?{}:{operationId:randomUUID()}),...data}});
   assert(r.ok(),await r.text());return r.json();
  };
  const {provider:providerId,route}=(await (await p.request.get(host.origin+'/api/workspace/model')).json()).routes[1];
@@ -204,4 +204,61 @@ test('P1.3 help sends only the selection with single consent, adopt and undo loc
  await p.keyboard.press('Escape');await btn('旧讨论记录').click();
  await p.locator('.wh-old-row').first().waitFor();
  assert.equal(await p.locator('.wh-old-row').count(),count);assert.equal(seen.length,1);
+ await p.reload();
+ const policy=async()=>post('/api/assistant/policy',{actorId:actor.id,conversation:''});
+ const before=await policy(),conversation=randomUUID();
+ const view=await post('/api/assistant/create',{actorId:actor.id,conversation,target:{kind:'workspace',object:workspace.id,version:1,part:'compose',record:randomUUID()}});
+ const persistent=await post('/api/assistant/policy-save',{actorId:actor.id,conversation,revision:before.revision,
+  change:{type:'grant',operation:randomUUID(),modelRevision:view.model.revision,range:view.range,
+   grant:{mode:'workspace',future:false,knowledge:true,business:true}}});
+ await quick.fill('仅限快记');await btn('整理快记').click();
+ await btn('确认范围').click();await btn('采用到本人稿').waitFor();
+ assert.equal(seen.length,2);
+ assert.doesNotMatch(seen[1],/暂停仍能输入|仅处理这句/);
+ assert.deepEqual((await policy()).grant,persistent.grant);
+});
+
+test('P1 retained long text, invalid title and fixed Case notice survive rejection',async t=>{
+ const {p,host,btn,enter,input,row}=await setup(t);
+ const {workspace}=await (await p.request.get(host.origin+'/api/management')).json();
+ const response=await p.request.post(host.origin+'/api/cases',{headers:{Origin:host.origin,'X-Aurora-Request':'1'},
+  data:{workspaceId:workspace.id,operationId:randomUUID(),name:'试点'}});
+ assert(response.ok(),await response.text());await p.reload();
+ await input.fill('安排试点');await btn('输入选项').click();await btn('本次安排').click();
+ await p.getByLabel('所属 Case').selectOption({label:'试点'});
+ await p.getByText(/建档后主 Case 固定/).waitFor({timeout:1800});await btn('应用到本次').click();
+ await enter('新品试点\n勿覆盖');
+ const title=p.getByLabel('任务名称'),body=p.getByLabel('正文 · 仅本人可见'),save=btn('建任务，正文留作私稿');
+ await title.fill('改'.repeat(201));await body.fill('新正文');
+ assert(await save.isDisabled());assert.equal(await body.inputValue(),'新正文');
+ await title.fill('名'.repeat(121));
+ await p.route('**/api/tasks',r=>r.fulfill({status:400,json:{error:{code:'INVALID_INPUT'}}}),{times:1});
+ await save.click();await p.getByText(/未保存，输入已保留/).waitFor();
+ await p.reload();await row('含本人稿').click();assert.equal(await body.inputValue(),'新正文');
+ assert.equal(await title.inputValue(),'名'.repeat(121));
+ await p.locator('.sx-form summary').first().click();assert.equal(await p.getByLabel('所属 Case').locator('option:checked').innerText(),'试点');
+});
+
+test('P1 compact actions follow selection, keyboard return and persistent Case view',async t=>{
+ const {p,btn,row,enter,input}=await setup(t);
+ await enter('检查方案');await row('检查方案').waitFor();await enter('确认方案');await btn('梳理工作').waitFor();
+ await input.fill('新的想法');await btn('梳理工作').waitFor({state:'hidden',timeout:1800});
+ await btn('整理快记').waitFor();await input.fill('');
+ await btn('Case').click();await btn('卡片视图').click();
+ await p.getByLabel('搜索 Case').fill('待保留');
+ await btn('任务').click();await btn('Case').click();
+ assert.equal(await p.getByLabel('搜索 Case').inputValue(),'待保留');
+ assert.equal(await btn('卡片视图').getAttribute('aria-pressed'),'true');
+ await btn('任务').click();await p.setViewportSize({width:390,height:844});
+ await btn('任务范围').click();await row('显示方式').click();await row('排序').click();await btn('名称').click();
+ await btn('任务范围').click();await row('显示方式').click();await btn('表格').click();
+ await row('检查方案').click();await p.waitForSelector('.sx-summary button:focus');
+ await btn('返回列表').click();await p.waitForSelector('.sx-table button:focus');
+ await row('确认方案').click();await p.keyboard.press('Control+n');await p.waitForSelector('.sx-quick textarea:focus');
+ await p.route('**/api/mail',async r=>{
+  const response=await r.fetch(),data=await response.json();
+  data.threads[0].collaboration='unknown';await r.fulfill({response,json:data});
+ });
+ await p.reload();await p.getByText(/部分任务未核全/).waitFor();await row('确认方案').waitFor();
+ await p.unroute('**/api/mail');await btn('重新读取').click();await btn('重新读取').waitFor({state:'hidden'});
 });
