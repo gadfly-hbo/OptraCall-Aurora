@@ -93,7 +93,7 @@ export function CaseDirectory({pinned,path}:{pinned:string[];path:string}){
  <strong>{c.name}{pinned.includes(c.id)&&<small>已关注</small>}</strong>
  {signals?<span>{signals} 件待处理</span>:!!count?.review&&<span>{count.review} 件待验收</span>}<small>{status[c.status]}</small></button>})}</div>
  </section>
- {page&&<Sheet title={page} extra={page==='持续推进'&&<Spark name="梳理推进情况" click={()=>show('梳理推进情况')}/>} style={page==='Case'?'panel':'side'} close={close} {...(page!=='Case'?{back:()=>show('Case')}:{})}>
+ {page&&<Sheet key={page} title={page} extra={page==='持续推进'&&<Spark name="梳理推进情况" click={()=>show('梳理推进情况')}/>} style={page==='Case'?'panel':'side'} close={close} {...(page!=='Case'?{back:()=>show('Case')}:{})}>
  {page==='Case'?<>
  <div className="sc-chips">{scopes.map(s=><button key={s} aria-pressed={v.scope===s} onClick={()=>{change({scope:s});close()}}>{s}</button>)}</div>
  <div className="sc-chips">{['列表','卡片'].map(s=><button key={s} aria-label={s+'视图'} aria-pressed={s===t.layout} onClick={()=>{t.change(s);close()}}>{s}</button>)}</div>
@@ -154,7 +154,7 @@ export function CaseDesk({item,edit,status:apply,busy,lifecycle,reason,history,r
  {view&&(!own.length||!!remaining)&&!closed&&<button className="sc-sub" onClick={()=>show('拆解任务')}>{remaining?'继续拆解 · '+remaining+' 项':'拆解任务'}</button>}
  {!!refs.length&&<button className="sc-sub" onClick={()=>show('引用')}>引用　{refs.length} 件</button>}
  </section>
- {page&&<Sheet title={page} extra={page==='成果'&&<AssistantEntry modal symbol="盘点成果" className="sx-icon sx-spark" target={{kind:'case',object:id,version:item.revision}}
+ {page&&<Sheet key={page} title={page} extra={page==='成果'&&<AssistantEntry modal symbol="盘点成果" className="sx-icon sx-spark" target={{kind:'case',object:id,version:item.revision}}
  input="请依据可核资料区分本案已确认的成果、自办与待验收工作，标明缺口，不替我验收或判断目标。">✧</AssistantEntry>} style={['更多','推进状态','拆解任务'].includes(page)?'panel':'side'} close={close}
  {...(page!=='更多'?{back:()=>show(sub?'记录与成果':'更多')}:{})}>
  <div className="sc-pad" data-closed={closed}>

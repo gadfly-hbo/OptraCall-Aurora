@@ -809,3 +809,30 @@ test('P3 Case strategy rows separate ungrouped tasks and fix first association o
  await btn('确认关联').click();assert.ok((await result).ok());
  assert.equal((await read()).caseId,item.id);assert.equal(seen.length,0);
 });
+
+test('P3 whitespace does not claim a draft and keyboard transitions stay in the active sheet',async t=>{
+ const {p:first,post,host}=await writingHost(t);
+ await post('/api/cases',{name:'键盘办理'});
+ const ctx=await first.context().browser().newContext(),p=await ctx.newPage(),other=await ctx.newPage();p.setDefaultTimeout(8000);const button=name=>p.getByRole('button',{name,exact:true}).first();
+ for(const page of [p,other]){
+  await page.goto(host.origin+'/');await page.getByRole('button',{name:'Case',exact:true}).click();
+ }
+ const check=async()=>{
+  const field=page=>page.locator('.sc-note textarea');
+  await field(p).fill('　  ');await field(p).press('Enter');
+  assert.equal(await p.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('aurora.six.entry.')).length),0);
+  await field(other).fill('另窗有效稿');
+  assert.equal(await other.locator('.sc-note [role=alert]').count(),0);
+  await field(other).fill('');
+ };
+ await check();
+ for(const page of [p,other])await page.locator('.sc-row').click();
+ await check();
+ const focused=()=>p.evaluate(()=>document.hasFocus()&&!!document.activeElement.closest('.six-layer[open]'));
+ await p.bringToFront();
+ for(const action of ['更多','Case 详情','上一级','记录与成果','成果']){
+  await button(action).press('Enter');assert.equal(await focused(),true,action);
+ }
+ await p.keyboard.press('Tab');assert.equal(await focused(),true);
+ await p.keyboard.press('Escape');await p.waitForSelector('[aria-label="更多"]:focus');
+});

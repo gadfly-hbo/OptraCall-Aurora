@@ -23,7 +23,9 @@ export function CaseNote({directory,view,saved,open}:{directory:ManagementDirect
  const [error,warn]=useState(initial.state==='unreadable'?'本机稿不可读，请核对后重试。':'');
  const {name,strategy,pending}=draft;
  function keep(next:Draft){
-  if(!next.name&&!next.strategy&&!next.pending&&initial.state!=='unreadable'){
+  if(!next.name.trim()&&!next.pending&&initial.state!=='unreadable'){
+   next={...next,strategy:''};
+   if(raw.current===null){warn('');set(next);return true}
    try{if(localStorage.getItem(key)===raw.current){localStorage.removeItem(key);raw.current=null;warn('');set(next);return true}}catch{/* Preserve the previous receipt. */}
    warn('未清除原记录，请刷新核对。');return false;
   }
