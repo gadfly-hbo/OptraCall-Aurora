@@ -153,7 +153,7 @@ export function DispatchDialog({c,b,original,kind,predecessor,history,onClose,on
  const [to,address]=useState(original?.to??''),[picker,pick]=useState(false),[people,showPeople]=useState(false),[reply,showReply]=useState(!!draft.returnTo);
  const contacts=(directory.items??[]).filter(c=>c.enabled&&(!to||[c.name,c.email].some(x=>x.toLowerCase().includes(to.toLowerCase()))));
  const [chosen,set]=useState<string[]>([]),[pending,mark]=useState<string[]>([]),[omit,confirm]=useState(false);
- const [error,fail]=useState(''),[status,note]=useState(''),[busy,working]=useState(false),[doc,read]=useState(''),[register,open]=useState(false);
+ const [error,fail]=useState(''),[status,note]=useState(''),[phase,working]=useState<'preview'|'commit'>(),[doc,read]=useState(''),[register,open]=useState(false);
  const [prepared,remember]=useState<string>();
  const latest=prepared?history.items.find(p=>p.id===prepared):history.items[0];
  const opener=useRef<HTMLElement|null>(null);
@@ -172,7 +172,7 @@ export function DispatchDialog({c,b,original,kind,predecessor,history,onClose,on
   ...saved.references.filter(r=>chosen.includes(handoffReferenceKey(r))).map(r=>r.kind==='input'?r.title:r.metadata.label),
   ...(saved.materials??[]).filter(m=>chosen.includes(m.key)).map(m=>m.title),
  ]);
- const locked=busy||c.busy,blocked=locked||missing.length>0||!c.canWrite||b.dirty||b.busy||b.readFailure||!!b.pending||!!body.removed.length&&!omit;
+ const busy=phase==='commit',locked=!!phase||c.busy,blocked=locked||missing.length>0||!c.canWrite||b.dirty||b.busy||b.readFailure||!!b.pending||!!body.removed.length&&!omit;
  function reset(){preview.current=null;set([]);mark([]);confirm(false);fail('');note('');showPeople(false);}
  function chooseMaterials(keys:string[]){
   if(keys.length===chosen.length&&keys.every(k=>chosen.includes(k)))return;
@@ -196,7 +196,7 @@ export function DispatchDialog({c,b,original,kind,predecessor,history,onClose,on
  useEffect(()=>{if(!sending.current)reviewMail(undefined);},[book.data?.revision]);
  async function send(){
   if(!review||sending.current||blocked)return;
-  sending.current=true;working(true);fail('');
+  sending.current=true;working('commit');fail('');
   try{
    const result=await submitMail(item.workspaceId,item.id,review);
    if(!alive.current)return;
@@ -207,13 +207,13 @@ export function DispatchDialog({c,b,original,kind,predecessor,history,onClose,on
    reviewMail(undefined);preview.current=null;
    fail(e instanceof ManagementClientError?'请先核对原投递记录，切勿重复提交。':e instanceof Error?e.message:'请重新核对。');
    onSubmit();c.refresh();
-  }finally{if(alive.current)working(false);sending.current=false;}
+  }finally{if(alive.current)working(undefined);sending.current=false;}
  }
  function switchMode(mode:DispatchTab){reset();address(original?.to??'');from('');patch({mode});}
  async function build(format:PacketInput['format'],viewOnly=false){
   if(abort.current||blocked)return;
   opener.current=document.activeElement instanceof HTMLElement?document.activeElement:null;
-  const active=new AbortController();abort.current=active;working(true);fail('');note('');
+  const active=new AbortController();abort.current=active;working(viewOnly?'preview':'commit');fail('');note('');
   const {id,...input}:PacketInput={...scope(c),kind,predecessorId:predecessor?.id??null,expectedBriefVersion:version,
    referenceKeys:selected.filter(o=>!o.file).map(o=>o.key),contentIds:selected.filter(o=>o.file).map(o=>o.key),
    format,note:manual?'':draft.note,returnTo:manual?draft.returnTo.trim():'',omitBackground:omit};
@@ -247,7 +247,7 @@ export function DispatchDialog({c,b,original,kind,predecessor,history,onClose,on
    if(text&&format==='copy'){read(text);fail('复制失败，可手动复制下方文字。');}
    else fail(!manual&&e instanceof Error&&!(e instanceof ManagementClientError)?e.message:message(e)??'请重新核对选材。');
    history.refresh();
-  }finally{if(alive.current)working(false);abort.current=null;}
+  }finally{if(alive.current)working(undefined);abort.current=null;}
  }
  return <Dialog title="外发任务" busy={busy} extra={compact&&!manual?<Writing disabled={locked} fields={[[ '附言',draft.note,text=>{
   if(text.length>5000){fail('附言最多 5000 字，请缩短后再采用。');return}
