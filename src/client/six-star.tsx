@@ -1,3 +1,4 @@
+import {GoalFacts} from './six-goal-facts.tsx';
 import {useEffect,useLayoutEffect,useMemo,useRef,useState,type RefObject,type ComponentProps} from 'react';
 import {decisionDestination,decisionKey,decisionRelations,type DecisionMap,type DecisionNode} from '../shared/decision-map-contracts.ts';
 import type {ManagementDirectory} from '../shared/management-contracts.ts';
@@ -5,6 +6,7 @@ import type {GoalDetail} from '../shared/goal-management-contracts.ts';
 import type {CaseStrategyView} from '../shared/case-strategy-contracts.ts';
 import type {FormRequest} from './forms.tsx';
 import type {TaskFormRequest} from './task-forms.tsx';
+import {materialTaskPreparation} from './material-preparation.ts';
 import {GoalManagementForm} from './goal-management-form.tsx';
 import {GoalDefinitionEditor} from './goal-definition-editor.tsx';
 import {GoalRecords} from './goal-records.tsx';
@@ -30,6 +32,7 @@ export function GoalShelf({w,close,go,refresh,form,caseForm}:Shelf){
 }
 export type Camera={scope:string;q:string;zoom:number;list:boolean;x:number;y:number};
 type Props=Actions&{container:RefObject<HTMLDialogElement|null>;mode:string;toggle():void;close():void;initial:string;camera:Map<string,Camera>;directory:ManagementDirectory};
+function label(n:DecisionNode){return n.title+(n.version?' · V'+n.version:'')}
 const blank={scope:'',q:'',zoom:1,list:false,x:0,y:0};
 export function Star(props:Props){
  const {container,mode,toggle,initial,camera,directory,close,changed,refresh,caseForm,form}=props;
@@ -63,7 +66,7 @@ export function Star(props:Props){
   const result=new Map<string,{key:string;text:string}[]>();
   for(const e of edges)for(const [id,other] of [[e.from,e.to],[e.to,e.from]] as const){
    const entries=result.get(id)??[];
-   entries.push({key:e.key,text:decisionRelations[e.kind]+' · '+items.get(other)!.title});result.set(id,entries);
+   entries.push({key:e.key,text:decisionRelations[e.kind]+' · '+label(items.get(other)!)});result.set(id,entries);
   }
   return result;
  },[nodes,edges]);
@@ -89,7 +92,7 @@ export function Star(props:Props){
  {!data&&!error&&<p role="status">正在读取…</p>}
  {data&&data.state!=='unavailable'&&!missing&&!nodes.length&&<p>{q?'未找到匹配项':'暂无关系'}</p>}
  {list?<div className="sc-relations">{nodes.map(n=><button key={n.key} onClick={()=>select(n)}>
- <small>{names[n.kind]}</small><strong>{n.title}</strong>
+ <small>{names[n.kind]}</small><strong>{label(n)}</strong>
  {neighbors.get(n.key)?.map(e=><span key={e.key}>{e.text}</span>)}</button>)}</div>:
  <div className="sc-paper" style={{width:layout.width,zoom}}>
  <div className="sc-labels">{columns.map(k=><span key={k} data-kind={k}>{names[k]}　{nodes.filter(n=>n.kind===k).length}</span>)}</div>
@@ -97,7 +100,7 @@ export function Star(props:Props){
  <svg width={layout.width} height={layout.height} aria-hidden="true">{layout.lines.map(l=><path key={l.key} d={l.d} strokeDasharray={l.kind==='reference'?'5 5':undefined} className={l.from===key||l.to===key?'selected':''}/>)}</svg>
  {nodes.map(n=>{
   const pt=layout.positions.get(n.key)!;
-  return <button className="sc-node" key={n.key} data-kind={n.kind} aria-label={n.title} title={n.title}
+  return <button className="sc-node" key={n.key} data-kind={n.kind} aria-label={n.title} aria-description={n.version?'V'+n.version:undefined} title={label(n)}
    style={{left:pt.x,top:pt.y,opacity:node&&!related.has(n.key)?.34:1}} aria-pressed={!!node&&related.has(n.key)} onClick={()=>select(n)}>
    <i>{({goal:'◎',case:'▱',strategy:'⚐',task:'○'})[n.kind]}</i><strong>{n.title}</strong>
    {n.kind!=='task'&&<small>{n.version?'V'+n.version+' · ':''}{n.kind==='case'?({closed:'已结束',active:'推进中',observing:'待观察'} as Record<string,string>)[n.status??'']:n.code}</small>}</button>
@@ -167,11 +170,12 @@ function NodeSheet({w,data,node:n,choose,go,close,caseForm,form,refresh,changed,
  <div className="sc-pad"><small>{names[n.kind]} · {n.code} {n.version?' · V'+n.version:''}</small>
  {error&&<p role="alert">{error} <button onClick={changed}>刷新</button></p>}
  {goal&&g&&<><p>{g.purpose}</p><blockquote>{g.criterion}</blockquote><p>{g.scope} · {g.period}</p>
- {goal.observations.map(r=><p key={r.id}>{'text' in r.data?r.data.text:''}</p>)}{goal.judgements.map(r=><p key={r.id}>{'text' in r.data?r.data.text:''}</p>)}
+ <GoalFacts detail={goal} version={g.version}/>
  <div className="sc-actions">
  {current&&<button onClick={()=>show('修订')}>修订目标</button>}
  {goal.item.tracking==='active'&&<><button onClick={()=>show('实绩')}>记实绩</button><button onClick={()=>show('判断')}>本人判断</button></>}
- <button onClick={()=>show('历史')}>历史</button></div>
+ <button onClick={()=>show('历史')}>历史</button>
+ <button onClick={()=>form(materialTaskPreparation({kind:'goal_definition',workspaceId:w,goalId:g.id,version:g.version},'围绕：'+g.name))}>引用本版准备任务</button></div>
  <h3>关联 Case</h3>
  {current&&<div className="sc-actions"><button onClick={()=>show('关联 Case')}>关联 Case</button>
  <button onClick={()=>caseForm({kind:'case',mode:'create',goalOrigin:{goalId:g.id,version:g.version}})}>新建关联 Case</button></div>}
@@ -201,7 +205,7 @@ function NodeSheet({w,data,node:n,choose,go,close,caseForm,form,refresh,changed,
   edit({kind:'assign',item,task:task.item,options:view.strategies,strategy:s});
  }}>调整策略</button>}
  {destination&&<Option name="打开原件" click={()=>go(destination)}/>}
- {related.map(x=><Option key={x.key} name={x.title} value={links.get(x.key)==='reference'?'引用':names[x.kind]} click={()=>choose(x)}/>)}
+ {related.map(x=><Option key={x.key} name={label(x)} value={links.get(x.key)==='reference'?'引用':names[x.kind]} click={()=>choose(x)}/>)}
  {request&&<StrategyForm request={request} close={()=>edit(undefined)} changed={()=>{changed();dismiss()}}/>}
  </div></Sheet>
 }

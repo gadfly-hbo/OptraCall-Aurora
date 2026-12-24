@@ -3,13 +3,15 @@ import type {CaseRoot} from '../shared/root-contracts.ts';
 import type {ManagementDirectory} from '../shared/management-contracts.ts';
 import type {CaseStrategyView} from '../shared/case-strategy-contracts.ts';
 import {createCaseStrategyClient} from './case-strategy-api.ts';
-import {CaseGSA} from './case-strategies.tsx';
+import {CaseLinks} from './six-case-links.tsx';
 import {CaseGoalPanel} from './goals.tsx';
 import {CaseNote} from './six-case-note.tsx';
 import {selectWorkspaceAttention} from './workspace-attention.ts';
 import {CasePlan,remainingPlan} from './case-plan.tsx';
 import {CaseMaterials} from './case-materials.tsx';
-import {WorkspaceCaseWork} from './workspace-case-overview.tsx';
+import {recommendCase,nextNaturalDay} from './workspace-case-work.ts';
+import {workspaceActivityLabel} from './workspace-activity-label.ts';
+import {formatTime} from './ui.tsx';
 import {useHub} from './workspace-hub-state.ts';
 import {Selection} from './preparation.tsx';
 import {AssistantEntry} from './assistant.tsx';
@@ -20,8 +22,8 @@ import {Sheet,Spark,Option} from './six-layer.tsx';
 import {Icon,readPreference,savePreference} from './ui.tsx';
 import './six-cases.css';
 
-type Tools={directory:ManagementDirectory;menu():void;star(id?:string):void;go(path:string):void;form(r:TaskFormRequest):void;
- refresh:number;changed():void;pin:ReactNode;goals():void;layout:string;change(s:string):void;position:Map<string,number>};
+export type Tools={directory:ManagementDirectory;menu():void;star(id?:string):void;go(path:string):void;form(r:TaskFormRequest):void;
+ refresh:number;changed():void;pin:ReactNode;goals():void;layout:string;change(s:string):void;rows:Map<string,string>;position:Map<string,number>};
 export const CaseTools=createContext<Tools|null>(null);
 function MapButton({id}:{id?:string}){
  const tools=useContext(CaseTools)!;
@@ -37,7 +39,14 @@ function usePosition(id:string,ready=true){
  const t=useContext(CaseTools)!,ref=useRef<HTMLDivElement>(null);
  useEffect(()=>{
   const el=ref.current;if(!el||!ready)return;
-  const frame=requestAnimationFrame(()=>{el.scrollTop=t.position.get(id)??0});
+  let frame=requestAnimationFrame(()=>{
+   el.scrollTop=t.position.get(id)??0;
+   frame=requestAnimationFrame(()=>{
+    const row=t.rows.get(id);
+    if(!row||!el.isConnected||el.contains(document.activeElement))return;
+    el.querySelector<HTMLElement>('[data-origin="'+CSS.escape(row)+'"]')?.focus({preventScroll:true});
+   })
+  });
   const remember=()=>t.position.set(id,el.scrollTop);el.addEventListener('scroll',remember);
   return ()=>{cancelAnimationFrame(frame);el.removeEventListener('scroll',remember)};
  },[ready,id]);
@@ -54,6 +63,8 @@ export function CaseDirectory({pinned,path}:{pinned:string[];path:string}){
    if(id)pending.set(id,(pending.get(id)??0)+1);
   }
  }
+ const h=hub?.data,rec=h&&hub.complete?recommendCase(h.cases,h.attention,hub.personal,true,Date.now(),h.caseLinks):null;
+ const mine=d.cases.filter(x=>x.status!=='closed'&&pinned.includes(x.id));
  const key='aurora.case.filters.'+w+'.'+a;
  const [v,set]=useState(()=>readPreference(key,defaults,(x):x is typeof defaults=>{
   const y=x as typeof defaults;return scopes.includes(y?.scope)&&sorts.includes(y.sort)&&typeof y.q==='string'&&typeof y.search==='boolean'
@@ -78,18 +89,29 @@ export function CaseDirectory({pinned,path}:{pinned:string[];path:string}){
  {!items.length&&!!d.cases.length&&<p className="sc-sub">此范围没有匹配的 Case</p>}
  <div className={t.layout==='卡片'?'sc-grid':''}>{items.map(c=>{
  const count=d.taskCounts[c.id],signals=pending.get(c.id);
- return <button className="sc-row" key={c.id} onClick={()=>open(c.id)}>
+ return <button className="sc-row" data-origin={c.id} key={c.id} onClick={()=>{t.rows.set("cases",c.id);open(c.id)}}>
  <strong>{c.name}{pinned.includes(c.id)&&<small>已关注</small>}</strong>
  {signals?<span>{signals} 件待处理</span>:!!count?.review&&<span>{count.review} 件待验收</span>}<small>{status[c.status]}</small></button>})}</div>
  </section>
- {page&&<Sheet title={page} style={page==='Case'?'panel':'side'} close={close} {...(page!=='Case'?{back:()=>show('Case')}:{})}>
+ {page&&<Sheet title={page} extra={page==='持续推进'&&<Spark name="梳理推进情况" click={()=>show('梳理推进情况')}/>} style={page==='Case'?'panel':'side'} close={close} {...(page!=='Case'?{back:()=>show('Case')}:{})}>
  {page==='Case'?<>
  <div className="sc-chips">{scopes.map(s=><button key={s} aria-pressed={v.scope===s} onClick={()=>{change({scope:s});close()}}>{s}</button>)}</div>
  <div className="sc-chips">{['列表','卡片'].map(s=><button key={s} aria-label={s+'视图'} aria-pressed={s===t.layout} onClick={()=>{t.change(s);close()}}>{s}</button>)}</div>
  <div className="sc-chips">{sorts.map(s=><button key={s} aria-pressed={s===v.sort} onClick={()=>{change({sort:s});close()}}>{s}</button>)}</div>
  <Option name="持续推进" click={()=>show('持续推进')}/><Option name="所有目标" click={()=>{close();t.goals()}}/></>:
  <div className="sc-pad">{page==='梳理多案'?<Selection items={items} w={w} actor={a} filter={[v.scope,v.q].join(' ')} navigate={t.go}/>:
- <WorkspaceCaseWork navigate={t.go} createCase={()=>{close();ref.current?.querySelector('textarea')?.focus()}} createTask={()=>t.form({mode:'create'})}/>}</div>}
+ page==='梳理推进情况'?<Selection progress w={w} actor={a} items={d.cases.filter(c=>c.status!=='closed')} filter="未结束" navigate={t.go}/>:
+ <>
+ {!!mine.length&&<><small>我关注的</small>{mine.map(x=><Option key={x.id} name={x.name} click={()=>open(x.id)}/>)}</>}
+ {!hub?.complete&&<button onClick={t.changed}>范围待核，重读</button>}
+ {rec&&<><p><small>按待处理和近期变化推荐</small></p>
+ <Option name={rec.item.name} value={rec.pending.length?rec.pending.length+' 件待处理':undefined} click={()=>open(rec.item.id)}/>
+ <button className="text-link" disabled={!hub?.personalReady||hub.personalBusy}
+ onClick={()=>void hub?.edit({kind:'recommendation_hide',id:rec.item.id,until:nextNaturalDay()})}>今天暂隐</button></>}
+ {hub?.personal?.recommendation.hiddenCases&&Object.keys(hub.personal.recommendation.hiddenCases).length>0&&
+ <button className="text-link" disabled={hub.personalBusy} onClick={()=>void hub.edit({kind:'recommendation_restore'})}>恢复暂隐</button>}
+ {h&&!!h.activity.length&&<><p><small>近期变化</small></p>{h.activity.slice(0,5).map(x=><Option key={x.id} name={x.title} value={workspaceActivityLabel(x.action)+' · '+formatTime(x.recordedAt)} click={()=>t.go(x.path)}/>)}</>}
+ </>}</div>}
  </Sheet>}
  </div>
 }
@@ -111,8 +133,10 @@ export function CaseDesk({item,edit,status:apply,busy,lifecycle,reason,history,r
  const own=view?.tasks??[],refs=view?.references??[],close=()=>show('');
  const disabled=busy||planning.stale||planning.saving;
  const action=(name:string)=> <Option key={name} name={name} click={()=>show(name)}/>;
- function lines(strategy?:string|null){return own.filter(x=>strategy===undefined||x.strategyId===strategy).map(({item:x})=>
- <button className="sc-row" key={x.id} onClick={()=>t.go('/tasks/'+x.id)}><strong>{x.name}</strong>
+ const isFinished=(r:typeof own[number])=>['done','terminated'].includes(r.item.status);
+ const active=own.filter(r=>!isFinished(r)),finished=own.filter(isFinished);
+ function lines(strategy?:string|null,items=active){return items.filter(x=>strategy===undefined||x.strategyId===strategy).map(({item:x})=>
+ <button className="sc-row" data-origin={x.id} key={x.id} onClick={()=>{t.rows.set(id,x.id);t.go('/tasks/'+x.id)}}><strong>{x.name}</strong>
  {x.status==='review'?<span>待验收</span>:x.status==='done'?<small>已完成</small>:x.status==='terminated'?<small>已终止</small>:null}<small>{x.dueDate}</small></button>)}
  const sub=['决定与反馈','共同约定','关键节点','成果','全部历史'].includes(page);
  return <div className="sc-scroll" ref={ref}><section className="sc-body">
@@ -124,11 +148,14 @@ export function CaseDesk({item,edit,status:apply,busy,lifecycle,reason,history,r
  {closed?<p className="sc-sub">已结束 · {reason??'结束依据待核'}　<button disabled={disabled||!reason} onClick={()=>lifecycle('reopen')}>重新推进</button></p>:
  view&&<CaseNote key={item.round} directory={t.directory} view={view} saved={t.changed} open={()=>{}}/>}
  {failed?<p role="alert">案内任务读取失败。<button onClick={t.changed}>重试</button></p>:!view?<p role="status">正在读取…</p>:
- grouped?<>{view.strategies.map(s=><div key={s.id}><h3>{s.name}</h3>{lines(s.id)}</div>)}{lines(null)}</>:lines()}
+ grouped?<>{view.strategies.filter(s=>active.some(x=>x.strategyId===s.id)).map(s=><div key={s.id}><h3>{s.name}</h3>{lines(s.id)}</div>)}{active.some(x=>!x.strategyId)&&<><h3>未分组</h3>{lines(null)}</>}</>:lines()}
+ {!failed&&!!finished.length&&<details open={finished.some(x=>x.item.id===t.rows.get(id))||undefined}>
+ <summary className="sc-sub">已完成与已终止 · {finished.length} 件</summary>{lines(undefined,finished)}</details>}
  {view&&(!own.length||!!remaining)&&!closed&&<button className="sc-sub" onClick={()=>show('拆解任务')}>{remaining?'继续拆解 · '+remaining+' 项':'拆解任务'}</button>}
  {!!refs.length&&<button className="sc-sub" onClick={()=>show('引用')}>引用　{refs.length} 件</button>}
  </section>
- {page&&<Sheet title={page} style={['更多','推进状态','拆解任务'].includes(page)?'panel':'side'} close={close}
+ {page&&<Sheet title={page} extra={page==='成果'&&<AssistantEntry modal symbol="盘点成果" className="sx-icon sx-spark" target={{kind:'case',object:id,version:item.revision}}
+ input="请依据可核资料区分本案已确认的成果、自办与待验收工作，标明缺口，不替我验收或判断目标。">✧</AssistantEntry>} style={['更多','推进状态','拆解任务'].includes(page)?'panel':'side'} close={close}
  {...(page!=='更多'?{back:()=>show(sub?'记录与成果':'更多')}:{})}>
  <div className="sc-pad" data-closed={closed}>
  {page==='更多'&&<>{action('Case 详情')}{!closed&&action('拆解任务')}{action('策略与关联')}{action('记录与成果')}{action('推进状态')}{t.pin}</>}
@@ -140,7 +167,7 @@ export function CaseDesk({item,edit,status:apply,busy,lifecycle,reason,history,r
  {page==='材料'&&<CaseMaterials item={item} query="" onChanged={t.changed}/>}
  {page==='拆解任务'&&!closed&&hub?.data&&<CasePlan compact item={item} actor={a} existing={own.map(x=>x.item)} ready={!hub.loading&&!hub.readError&&!!view} changed={t.changed} form={t.form} navigate={t.go}/>}
  {page==='策略与关联'&&<><button className="text-link" onClick={()=>{group(!grouped);close()}}>{grouped?'取消分组':'按策略分组'}</button>
- <CaseGSA compact item={item} navigate={t.go} form={t.form} changed={t.changed} refresh={t.refresh}/></>}
+ {view&&!failed?<CaseLinks view={view} tools={t}/>:<button onClick={t.changed}>策略待核，重读</button>}</>}
  {page==='引用'&&refs.map(x=>x.task.state==='ready'?<Option key={x.reference.id} name={x.task.item.name} click={()=>t.go('/tasks/'+x.reference.taskId)}/>:<p key={x.reference.id}>{x.task.state==='forbidden'?'无权查看':x.task.state==='missing'?'原件缺失':'暂不可读'}</p>)}
  {page==='记录与成果'&&<>{records.view?.summary&&<p>{records.view.summary.record.content}</p>}
  {!closed&&<>{(['decision','feedback'] as const).map(kind=><Option name={kind==='decision'?'记录决定':'记录反馈'} key={kind} click={()=>records.open({action:'create',kind})}/>)}</>}
@@ -151,7 +178,7 @@ export function CaseDesk({item,edit,status:apply,busy,lifecycle,reason,history,r
  {page==='推进状态'&&<><p>第 {item.round} 轮 · {status[item.status]}</p>
  {closed?<button disabled={disabled||!reason} onClick={()=>lifecycle('reopen')}>重新推进</button>:<>
  <button className="sx-option" disabled={disabled} onClick={()=>{apply(item.status==='active'?'observing':'active',item.revision);close()}}>{item.status==='active'?'设为待观察':'恢复推进'}</button>
- <button className="sx-option" disabled={disabled} onClick={()=>lifecycle('close')}>结束 Case</button></>}{action('全部历史')}</>}
+ <button className="sx-option" disabled={disabled} onClick={()=>{close();lifecycle('close')}}>结束 Case</button></>}{action('全部历史')}</>}
  </div></Sheet>}
  {records.dialogs}{planning.dialogs}</div>
 }

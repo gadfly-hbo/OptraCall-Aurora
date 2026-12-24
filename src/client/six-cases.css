@@ -2,11 +2,11 @@
 .sc-body{max-width:938px;margin:auto;padding:64px 40px 100px}
 .sc-head,.sc-note>div,.sc-search,.sc-back,.sc-row,.sc-map>header,.sc-map>footer,.sc-actions,.sc-chips{display:flex;align-items:center;gap:12px}
 .sc-head{margin-bottom:25px;min-height:38px}
-.six .sc-head :is(.sc-title,h1){min-width:0;margin:0 auto 0 0;text-align:left;overflow-wrap:anywhere;font-family:inherit;line-height:1.3;font-size:25px;font-weight:600;color:inherit;letter-spacing:-.5px}
+.six .sc-head :is(.sc-title,h1){min-width:0;margin:0 auto 0 0;text-align:left;overflow-wrap:anywhere;font-family:inherit;line-height:1.3;font-size:26px;font-weight:600;color:inherit;letter-spacing:-.5px}
 .sc-head small,.sc-row small,.sc-pad small,.sc-sub,.sc-map small,.sc-map footer,.sc-note small{color:var(--muted);font-size:13px;font-weight:400}
 .sc-head .sx-icon,.sc-map .sx-icon{flex:none}
 .sc-note{margin:28px 0 24px}
-.sc-note>div,.sc-search{border:1px solid var(--edge);border-radius:9px;padding:0 16px;min-height:49px;flex-wrap:wrap;gap:0 10px}
+.sc-note>div,.sc-search{border:1px solid var(--edge);border-radius:10px;padding:0 16px;min-height:50px;flex-wrap:wrap;gap:0 10px}
 .sc-search{margin-bottom:14px}
 .sc-note>div>span{font-size:21px;color:var(--accent)}
 .six .sc-note textarea,.six .sc-search input,.six .sc-map header input{flex:1;min-width:0;resize:none;padding:9px 0;font:inherit;height:43px;border:0;background:none;color:inherit;box-shadow:none;outline:none}
@@ -125,3 +125,10 @@ body:has(.six) .dialog[data-writing=true] .six-layer{--paper:var(--surface);--ed
  .sc-map>footer button{padding:0 2px}
  .sc-pad .wp-line .wp-fields[data-folded=true]{display:grid;grid-template-columns:22px minmax(0,1fr) auto}
 }
+
+.six .sc-goals nav.goal-list{display:flex;flex-direction:column;align-items:stretch;gap:0;max-height:none;overflow:visible}
+.six .sc-goals .goal-list .goal-choice{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:16px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none}
+.six .sc-goals .goal-list .goal-choice strong{order:-1;font-size:15px}
+.six .sc-goals .goal-list .goal-choice span{display:none}
+.six .sc-goals .goal-list .goal-choice span:last-of-type{display:block;font-size:13px;color:var(--muted)}
+.six .sc-goals .goal-page-buttons:not(:has(button:enabled)){display:none}

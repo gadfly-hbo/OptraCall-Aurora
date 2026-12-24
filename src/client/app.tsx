@@ -228,7 +228,14 @@ function DetailPage({ compact,detail, navigate, form, status, busy, recordsChang
   });
   function pickTab(value: string) { if(value==='tasks'){navigate(taskQuery(item));return;}setTab(value); savePreference(key, value); }
   const edit = () => form({ kind: item.kind, mode: editable ? 'edit' : 'correct', item, detail: formDetail });
-  const lifecycle = (mode: 'close' | 'reopen') => form({ kind: item.kind, mode, item, detail: formDetail });
+  const lifecycle = (mode: 'close' | 'reopen') => {
+    const openWork=compact&&mode==='close'&&planHub?.complete&&planHub.data?.workspaceId===item.workspaceId&&planning.view?[
+      ...planHub.data.tasks.filter(t=>t.caseId===item.id&&t.status!=='done'&&t.status!=='terminated').map(t=>(t.status==='review'?'待验收':'任务')+' · '+t.name),
+      ...planning.view.milestones.filter(n=>n.state==='pending').map(n=>'节点 · '+n.name)
+    ]:null;
+    const total=formDetail.milestoneSummary&&formDetail.taskSummary.unfinished+formDetail.milestoneSummary.unfinished;
+    form({kind:item.kind,mode,item,detail:formDetail,...(openWork&&openWork.length===total?{openWork}:{})});
+  };
   const closeButton = <button disabled={projectRecords.stale || projectRecords.saving || planning.stale || planning.saving} className="end-action" onClick={() => lifecycle('close')}>结束{item.kind === 'case' ? ' Case' : '项目'}</button>;
   const work = <div className="work-stats"><button onClick={()=>item.kind==='case'?pickTab('tasks'):navigate(taskQuery(item))}><strong>{detail.taskSummary.total}</strong><span>项任务</span></button><button onClick={()=>navigate(taskQuery(item,'review'))}><strong>{detail.taskSummary.review}</strong><span>项待验收任务</span></button>{item.kind==='case'?<button onClick={()=>pickTab('planning')}><strong>{planning.view&&!planning.error?planning.view.milestones.length:'—'}</strong><span>关键节点</span></button>:<button onClick={()=>navigate(taskQuery(item,'done'))}><strong>{detail.taskSummary.done}</strong><span>项任务已完成</span></button>}{item.kind==='case'?<button onClick={()=>navigate(taskQuery(item,'done'))}><strong>{detail.taskSummary.done}</strong><span>项任务已完成</span></button>:<div><strong>—</strong><span>已接收成果暂不可得</span></div>}</div>;
   const summary = <Panel title={item.kind === 'case' ? '背景与预期结果' : '范围与预期交付'} action={<button className="btn quiet small" disabled={projectRecords.stale || projectRecords.saving || planning.stale || planning.saving} onClick={edit}><Icon name="edit" size={13}/>{editable ? '编辑' : '名称纠错'}</button>}><div className="card-body purpose">{!(item.kind==='case'&&tab==='overview'&&item.background)&&<div><h3>{item.kind === 'case' ? '为什么持续推进' : '共同交付的范围'}</h3><p>{item.kind === 'case' ? item.background || '背景可以在推进中逐步补充。' : item.scope || '范围可以在推进中逐步补充。'}</p></div>}<div><h3>{item.kind === 'case' ? '希望得到什么结果' : '预期交付'}</h3><p>{item.kind === 'case' ? item.expectedOutcome || '预期结果待补充。' : item.expectedDelivery || '预期交付尚未补充。'}</p></div></div></Panel>;
@@ -237,7 +244,7 @@ function DetailPage({ compact,detail, navigate, form, status, busy, recordsChang
   if(item.kind==='project')return <HistoricalProject detail={{...detail,item}} control={projectRecords} navigate={navigate}/>;
   if(compact)return <CaseDesk item={item} edit={edit} status={status} lifecycle={lifecycle} busy={busy} reason={closure?.reason} records={records} planning={planning}
    history={<HistoryView detail={detail} navigate={navigate} readRecord={records.read}/>}
-   results={<><CaseDeliveryFacts workspaceId={item.workspaceId} caseId={item.id} navigate={navigate} refresh={refresh}/><CaseSelfFacts workspaceId={item.workspaceId} caseId={item.id} navigate={navigate} refresh={refresh}/></>}/>;
+   results={<><CaseSelfFacts workspaceId={item.workspaceId} caseId={item.id} navigate={navigate} refresh={refresh}/><CaseDeliveryFacts compact workspaceId={item.workspaceId} caseId={item.id} navigate={navigate} refresh={refresh}/></>}/>;
   return <>
     {strategyRequested&&!strategyAddressValid&&<p className="callout warning" role="alert">原准确策略定位无效，未用当前版替换。</p>}{strategyAddressValid&&<CaseStrategyReader w={item.workspaceId} caseId={item.id} id={strategyId!} number={strategyVersion} close={()=>changeStrategyAddress(null)} readVersion={n=>changeStrategyAddress(n)}/>}
     <div className="breadcrumbs"><button onClick={() => navigate(item.kind === 'case' ? '/cases' : '/cases?type=projects')}>{item.kind === 'case' ? 'Decision Case' : '全部项目'}</button><Icon name="chevron" size={12}/>{detail.parent && <><button onClick={() => navigate(`/cases/${detail.parent!.id}`)}>{detail.parent.name}</button><Icon name="chevron" size={12}/></>}<span>{item.code}</span></div>

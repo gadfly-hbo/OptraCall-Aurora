@@ -1,4 +1,6 @@
 import {Spark,Sheet} from './six-layer.tsx';
+import {useContext} from 'react';
+import {Writing,WritingContext} from './six-writing.tsx';
 import {usePreparation,PersonalDraft} from './preparation.tsx';
 import {AssistantEntry} from './assistant.tsx';
 import {readTaskDraft,writeTaskDraft} from './task-draft-storage.ts';
@@ -88,6 +90,7 @@ export function hasCandidateDraft(w:string,r:TaskFormRequest){
  return !!r.candidateId&&readTaskDraft(candidateKey(w,r),(v):v is Draft=>draft(v,w)).state!=='absent';
 }
 export function TaskForm({request,directory,onClose,onSaved,refreshDirectory,onAssociate}:{request:TaskFormRequest;directory:ManagementDirectory;onClose():void;onSaved(item:TaskRoot):void;refreshDirectory():void;onAssociate?(task:TaskDetail):void}){
+ const compact=!!useContext(WritingContext);
  const w=directory.workspace.id,mode=request.mode,desk=request.desk;
  const editorId=useRef(crypto.randomUUID());
  const [pending,setPending]=useState<Pending|null>(()=>request.pendingId?readTaskPending(w).items.find(p=>p.payload.operationId===request.pendingId&&(!p.draft.actorId||p.draft.actorId===directory.actor.id))??null:null);
@@ -242,9 +245,10 @@ export function TaskForm({request,directory,onClose,onSaved,refreshDirectory,onA
   }catch{setStorageFailed(true);return;}
   onAssociate(request.task);
  }
- return <Dialog title={title} wide={mode==='create'||mode==='edit'} onClose={onClose} busy={saving} description={mode==='create'?'尚未建任务。可只写工作要求，名称在创建时填写。未提交稿不会外发。':mode==='associate'?'关联后主 Case 固定，保留原任务与要求。仅限确认没有外部往来的独立任务。':mode==='edit'?'只调整本地管理属性，不改状态、执行者或外部约定。历史项目仅保留来源。':mode==='terminate'?'保留 Task 与全部历史，此动作不表示任何外部执行已经停止。':'恢复到待完善阶段，重新核对要求；不会自动外发或生成外部承接。'}>
+ return <Dialog title={title} extra={compact&&mode==='create'&&!pending&&!ordinaryUnreadable&&!storageFailed&&
+  <Writing disabled={saving} fields={[[ '工作要求',initialBody,text=>{markAssisted(true);setInitialBody(text)} ]]}/>} wide={mode==='create'||mode==='edit'} onClose={onClose} busy={saving} description={mode==='create'?'尚未建任务。可只写工作要求，名称在创建时填写。未提交稿不会外发。':mode==='associate'?'关联后主 Case 固定，保留原任务与要求。仅限确认没有外部往来的独立任务。':mode==='edit'?'只调整本地管理属性，不改状态、执行者或外部约定。历史项目仅保留来源。':mode==='terminate'?'保留 Task 与全部历史，此动作不表示任何外部执行已经停止。':'恢复到待完善阶段，重新核对要求；不会自动外发或生成外部承接。'}>
   <form onSubmit={e=>{void submit(e);}}><div className={`dialog-body task-form ${mode==='associate'?'task-association-form':''}`}>
-   {mode==='create'&&!pending&&!ordinaryUnreadable&&!storageFailed&&<div><AssistantEntry modal className="text-link" target={{kind:'workspace',object:w,version:1,part:'personal',record:personalId}}>讨论这份个人稿</AssistantEntry> <small className="muted">仅带入本次提问，不自动读取表单或建档。</small></div>}
+   {!compact&&mode==='create'&&!pending&&!ordinaryUnreadable&&!storageFailed&&<div><AssistantEntry modal className="text-link" target={{kind:'workspace',object:w,version:1,part:'personal',record:personalId}}>讨论这份个人稿</AssistantEntry> <small className="muted">仅带入本次提问，不自动读取表单或建档。</small></div>}
    {request.origin&&ordinaryRead.state==='ready'&&!pending&&<p className="callout">已恢复此准确来源的本机原草稿；本次准备内容没有覆盖已有输入。</p>}
    {ordinaryUnreadable&&!pending&&<p role="alert" className="callout warning">原草稿暂不可读，原始记录保持，未用空表单覆盖。当前输入可复制保留，恢复浏览器存储后再继续。</p>}
    {storageFailed&&<p role="alert" className="callout warning">当前设备无法保全草稿或待核请求，或原稿已由其他窗口更新。原记录保持，当前输入可复制保留，尚未发送新的保存。请核对后重新打开。</p>}
@@ -256,7 +260,7 @@ export function TaskForm({request,directory,onClose,onSaved,refreshDirectory,onA
     {mode==='create'&&<>{field('name','任务名称')}{duplicate}<div className="form-grid"><label className="field"><span>主 Case · 可选</span><select name="caseId" value={values.caseId} onChange={e=>change('caseId',e.target.value)}><option value="">独立任务 · 暂不关联 Case</option>{values.caseId&&!currentCase&&<option value={values.caseId}>原 Case 暂不可读 · {values.caseId}</option>}{cases.map(c=><option key={c.id} value={c.id}>{c.name}{c.status==='closed'?' · 已结束':''}</option>)}</select></label>{strategyField}</div><p className="field-hint">未指定策略也可推进；独立任务不要求 Case 先存在。关联后主 Case 固定。</p><button type="button" className="text-link" onClick={()=>setCreateCase(true)}>没有合适的 Case？轻建一个 Case</button>{initial.followupOf&&<p className="callout">关联后续草稿。原任务及完成记录继续保留，不复制交接、交付、验收或日期。</p>}</>}
     {mode==='create'&&<>{decisionWarning&&<p className="callout warning">{decisionWarning}</p>}{agreement&&agreement.kind==='agreement'&&agreement.projectId!==values.projectId&&<p className="callout warning">项目归属已变化，原项目约定的准确选择仍保留。请核对或明确移除，不会自动替换。</p>}{sourceError&&<p className="callout warning">Case共同约定暂不可读，不自动补入或替换。原准确选择和草稿保留。</p>}</>}
     {mode==='create'&&<>{reviewOf&&<div className="callout"><strong>准确来源：原交付 v{reviewOf.version}</strong><p>打开草稿不创建任务或执行审阅；正式保存才建立关联。原件权限及人工验收分别管理。</p><a className="text-link" href={`/tasks/${reviewOf.taskId}?tab=delivery&delivery=${reviewOf.deliveryId}&version=${reviewOf.version}`}>阅读原准确交付</a>{!reviewCheck&&!reviewFailed&&<p role="status">正在核对原交付版本…</p>}{reviewFailed&&<p role="alert">审阅来源暂不可核，原稿保留；关闭后可从原交付重新打开。</p>}{reviewCheck&&reviewCheck.revision!==reviewOf.expectedRevision&&<><p>原 Task 已变化，请核对后继续。</p><button type="button" className="text-link" disabled={saving||!!pending} onClick={()=>setReviewOf({...reviewOf,expectedRevision:reviewCheck.revision})}>已核对审阅来源，保留本稿继续</button></>}</div>}{field('owner','负责人 · 可选')}<label className="field"><span>工作要求 · 可稍后补充</span><textarea name="initialBriefBody" rows={3} value={initialBody} maxLength={200000} onChange={e=>setInitialBody(e.target.value)}/><small>{assisted?'创建时可选择只保留在本人稿。':'点击「创建任务」确认当前全文为 V1。仅保留个人稿请选择「只建任务」。'}</small></label>
-     {!pending&&!ordinaryUnreadable&&!storageFailed&&<PersonalDraft w={w} actor={directory.actor.id} id={personalId} body={initialBody} name={values.name}
+     {!pending&&!ordinaryUnreadable&&!storageFailed&&<PersonalDraft compact={compact} w={w} actor={directory.actor.id} id={personalId} body={initialBody} name={values.name}
       adopt={text=>{markAssisted(true);setInitialBody(text);}} discard={()=>{
        try{if(localStorage.getItem(ordinaryKey)!==ordinaryRaw.current)throw Error();localStorage.removeItem(ordinaryKey);onClose();}
        catch{setStorageFailed(true);}

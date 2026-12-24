@@ -100,14 +100,14 @@ export function usePreparation(w:string,actor:string,observe=true){
  return {start,loading,control,api,policy:state.policy,savePolicy:state.save};
 }
 
-export function PersonalDraft({w,actor,id,name,body,adopt,discard}:{w:string;actor:string;id:string;name:string;body:string;adopt(text:string):void;discard():void}){
+export function PersonalDraft({w,actor,id,name,body,adopt,discard,compact}:{compact?:boolean;w:string;actor:string;id:string;name:string;body:string;adopt(text:string):void;discard():void}){
  const ai=usePreparation(w,actor),[result,set]=useState<{text:string;before:string;epoch:number}>();
  const basis=JSON.stringify([name,body]),current=useRef(basis);current.current=basis;
  const [confirm,ask]=useState(false);
  return <div className="wp-personal">
- <button type="button" className="text-link" disabled={ai.loading||!(name+body).trim()} onClick={()=>void ai.start({
+ {!compact&&<button type="button" className="text-link" disabled={ai.loading||!(name+body).trim()} onClick={()=>void ai.start({
   topic:{kind:'workspace',object:w,version:1,part:'compose',record:id},question:'梳理以下任务要求，保留原意，只回复建议正文。'+basis,
-  current:()=>current.current===basis,complete:r=>set({text:r.answer,before:basis,epoch:r.epoch})})}>✦ 梳理要求</button>
+  current:()=>current.current===basis,complete:r=>set({text:r.answer,before:basis,epoch:r.epoch})})}>✦ 梳理要求</button>}
  <button type="button" className="text-link" onClick={()=>ask(true)}>放弃个人稿</button>
  {confirm&&<span>将清除当前未提交稿。<button type="button" className="text-link" onClick={discard}>确认放弃</button><button type="button" className="text-link" onClick={()=>ask(false)}>返回</button></span>}
  {ai.control}
@@ -118,7 +118,7 @@ export function PersonalDraft({w,actor,id,name,body,adopt,discard}:{w:string;act
  </div>;
 }
 
-type Report={conversation?:string;op?:string;name:string;answer:string;epoch:number;keys:string[]};
+type Report={scope?:string;conversation?:string;op?:string;name:string;answer:string;epoch:number;keys:string[]};
 type SelectionProps={progress?:boolean;navigate?(path:string):void;items:CaseRoot[];w:string;actor:string;filter:string};
 export function Portfolio(props:SelectionProps){
  const [opened,open]=useState(false);
@@ -140,21 +140,23 @@ export function Selection({items,w,actor,filter,progress,navigate}:SelectionProp
  });
  const hub=useHub();
  const chosen=items.filter(x=>ids.includes(x.id)),list=chosen.length?chosen:items;
+ const scopeKey=JSON.stringify([chosen.length?'选择':'筛选',filter,list.map(c=>[c.id,c.revision])]);
+ const latest=useRef(scopeKey);latest.current=scopeKey;
  function summarize(follow=false){
   const scope=list.slice(0,200),mode=chosen.length?'选定集合':'筛选结果 · '+filter;
   const cases=scope.map(x=>'focus:'+x.id);
   const tasks=progress?hub?.data?.tasks.filter(x=>x.caseId&&cases.includes('focus:'+x.caseId))??[]:[];
   const keys=[...cases,...tasks.map(t=>'task:'+t.id)].slice(0,200);
-  void ai.start({topic:{kind:'workspace',object:w,version:1,part:'portfolio'},resume:follow&&resume?.ids===JSON.stringify(keys)?resume.c:undefined,question:follow?question:progress?'分析选定 Case 推进情况，解释阻碍、优先次序和缺少的依据。':'逐项核对选定 Case，概括进展和待查事项，注明范围与局限。',
-   include:keys,current:()=>true,complete:({answer,epoch,view,turn})=>{
-    keep({ids:JSON.stringify(keys),c:view.thread.conversation});ask('');
+  void ai.start({topic:{kind:'workspace',object:w,version:1,part:'portfolio'},resume:follow&&resume?.ids===JSON.stringify([scopeKey,keys])?resume.c:undefined,question:follow?question:progress?'分析选定 Case 推进情况，解释阻碍、优先次序和缺少的依据。':'逐项核对选定 Case，概括进展和待查事项，注明范围与局限。',
+   include:keys,current:()=>latest.current===scopeKey,complete:({answer,epoch,view,turn})=>{
+    keep({ids:JSON.stringify([scopeKey,keys]),c:view.thread.conversation});ask('');
     const covered=scope.map(x=>{
      const key='focus:'+x.id,s=view.catalog.find(r=>r.key===key);
      return x.code+' · '+(s?.title??'r'+x.revision)+(view.authorized.includes(key)?turn.sources.some(y=>y.key===key&&y.level!=='metadata')?'':'（未读详情）':'（未覆盖）');
     });
     const readTasks=turn.sources.filter(s=>s.key.startsWith('task:')&&s.level==='summary');
     if(progress)covered.push('关联任务已读 '+readTasks.length+'/'+tasks.length+' · '+readTasks.map(x=>x.title).join('、'));
-    const detail={conversation:view.thread.conversation,op:turn.operationId,name:mode+' · '+covered.join('、')+(list.length>200?'，另有 '+(list.length-200)+' 项未覆盖':''),answer,epoch,keys:view.authorized};
+    const detail={scope:scopeKey,conversation:view.thread.conversation,op:turn.operationId,name:mode+' · '+covered.join('、')+(list.length>200?'，另有 '+(list.length-200)+' 项未覆盖':''),answer,epoch,keys:view.authorized};
     // Carry forward only when this refresh expanded coverage under the same processor.
     const next=[detail,...reports.map(old=>!progress&&ai.policy?.valid&&ai.policy.epoch===old.epoch&&epoch===old.epoch+1&&
      old.keys.every(k=>view.authorized.includes(k))?{...old,epoch}:old)].slice(0,20);
@@ -166,7 +168,7 @@ export function Selection({items,w,actor,filter,progress,navigate}:SelectionProp
    }});
  }
  async function draft(report:Report){
-  if(!ai.policy?.valid||ai.policy.epoch!==report.epoch||!navigate||!report.conversation||!report.op)return;
+  if(report.scope!==scopeKey||!ai.policy?.valid||ai.policy.epoch!==report.epoch||!navigate||!report.conversation||!report.op)return;
   try{
    const v=await ai.api.request(report.conversation),t=v.turns.find(x=>x.operationId===report.op);
    if(v.thread.target.part!=='portfolio'||v.stale||!t||t.error||t.state!=='done'||t.range!==v.range||
@@ -178,7 +180,7 @@ export function Selection({items,w,actor,filter,progress,navigate}:SelectionProp
   }catch{notice(true);}
  }
  return <><small>{chosen.length?'已选 '+chosen.length+' 项':'使用当前筛选结果'}</small>
- <div className="wp-options">{items.map(x=><label key={x.id}><input type="checkbox" checked={ids.includes(x.id)} onChange={()=>pick(old=>old.includes(x.id)?old.filter(y=>y!==x.id):[...old,x.id])}/>{x.name} · {x.code}</label>)}</div>
+ <div className="wp-options">{items.map(x=><label key={x.id}><input type="checkbox" disabled={ai.loading} checked={ids.includes(x.id)} onChange={()=>pick(old=>old.includes(x.id)?old.filter(y=>y!==x.id):[...old,x.id])}/>{x.name} · {x.code}</label>)}</div>
  <button className="btn secondary small" disabled={ai.loading||!list.length} onClick={()=>summarize()}>{progress?'分析推进情况':reports.length?'按当前范围刷新':chosen.length?'总结所选':'总结全部'}</button>
  {progress&&<><div className="dw-input"><input aria-label="追问推进情况" placeholder="优先推进哪个？" value={question} onChange={e=>ask(e.target.value)}/>
  <button className="btn primary small" disabled={!question.trim()||!list.length||ai.loading} onClick={()=>summarize(true)}>追问</button></div>
@@ -186,5 +188,5 @@ export function Selection({items,w,actor,filter,progress,navigate}:SelectionProp
  <button className="text-link" onClick={()=>navigate?.('/tasks?status=all&caseId='+x.id)}>关联任务</button></div>)}
  </>}
  {failed&&<p role="alert">本机记录不可读或另一窗口已更新，未覆盖原记录。</p>}
- {ai.control}{reports.map((r,i)=><div key={i} className="callout"><strong>{ai.policy?.valid&&r.epoch===ai.policy.epoch?r.name:'历史范围待核对'}</strong><p className="wp-answer">{ai.policy?.valid&&r.epoch===ai.policy.epoch?r.answer:'授权已变化，请重新核对。'}</p>{progress&&ai.policy?.valid&&r.epoch===ai.policy.epoch&&<button className="text-link" onClick={()=>void draft(r)}>整理为知识稿</button>}</div>)}</>;
+ {ai.control}{reports.map((r,i)=><div key={i} className="callout">{r.scope!==scopeKey&&<p>此前范围 · 仅供回看</p>}<strong>{ai.policy?.valid&&r.epoch===ai.policy.epoch?r.name:'历史范围待核对'}</strong><p className="wp-answer">{ai.policy?.valid&&r.epoch===ai.policy.epoch?r.answer:'授权已变化，请重新核对。'}</p>{progress&&r.scope===scopeKey&&ai.policy?.valid&&r.epoch===ai.policy.epoch&&<button className="text-link" onClick={()=>void draft(r)}>整理为知识稿</button>}</div>)}</>;
 }

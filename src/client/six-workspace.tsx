@@ -43,7 +43,7 @@ export function SixWorkspace({caseForm,refresh,topic,setTopic,caseAction,directo
  const target=/^\/tasks\/([a-f0-9-]{36})$/u.exec(path)?.[1]??'';
  const atHome=path.split('?')[0]==='/'||!!target;
  const context=atHome?topic?'任务':'快记':path.startsWith('/knowledge')?'知识':path.startsWith('/starmap')?'星图':path.startsWith('/cases')?'Case':path.startsWith('/mail')?'协作':'任务';
- const [goals,shelf]=useState(false),positions=useRef(new Map<string,number>()),origin=useRef('');
+ const [goals,shelf]=useState(false),positions=useRef(new Map<string,number>()),rows=useRef(new Map<string,string>()),origin=useRef('');
  const [map,start]=useState<{id:string;temporary:boolean;source:string}|null>(null);
  const camera=useRef(new Map<string,Camera>()),container=useRef<HTMLDialogElement>(null);
  const screen=useDecisionFullscreen(container,true);
@@ -98,7 +98,7 @@ export function SixWorkspace({caseForm,refresh,topic,setTopic,caseAction,directo
  <div className="sx-slot" hidden={!atHome}>
  <TaskHome target={target} directory={directory} box={box} navigate={next=>go(next==='/'&&target&&origin.current?origin.current:next)} changed={changed} form={form} globalSearch={search} menu={()=>show(true)} prefs={prefs} change={change} helpTopic={setTopic}/>
  </div>
- <CaseTools.Provider value={{directory,refresh,pin:caseAction,go,form,star:launch,menu:()=>show(true),goals:()=>shelf(true),changed,layout:prefs.cases,change:cases=>change({cases}),position:positions.current}}>
+ <CaseTools.Provider value={{directory,refresh,pin:caseAction,go,form,star:launch,menu:()=>show(true),goals:()=>shelf(true),changed,layout:prefs.cases,change:cases=>change({cases}),position:positions.current,rows:rows.current}}>
  {compactCase&&children}
  {goals&&<GoalShelf w={directory.workspace.id} caseForm={caseForm} form={form} close={()=>shelf(false)} go={go} refresh={refresh} changed={changed}/>}
  {map&&<Star container={container} mode={screen.mode} toggle={screen.toggle} close={leave} initial={map.id} camera={camera.current} directory={directory} caseForm={r=>caseForm({...r,stay:true})} form={r=>form({...r,stay:true})} go={go} refresh={refresh} changed={changed}/>}

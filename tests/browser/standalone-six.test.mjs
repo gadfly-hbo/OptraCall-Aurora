@@ -1,3 +1,4 @@
+import {confirmedGoalFields} from './goal-fixture.mjs';
 import {randomUUID} from 'node:crypto';
 import {createServer} from 'node:http';
 import {test} from 'node:test';
@@ -716,4 +717,95 @@ test('P3 no denied graph or list labels and no fallback to global scope after lo
  await btn('关系列表').click();assert.equal(await map.locator('.sc-relations button').count(),0);
  mode='failed';await map.getByRole('button',{name:'重试'}).first().click();await map.getByText(/星图读取失败/).waitFor();
  assert.doesNotMatch(await map.innerText(),/原案|案外/);
+});
+
+test('P3 untouched Case dialogs leave no draft or stale close revision, return restores source',async t=>{
+ const {p,btn,post,host,seen}=await writingHost(t);
+ const item=(await post('/api/cases',{name:'核对原案'})).item;
+ await post('/api/tasks',{name:'第一家门店',caseId:item.id});
+ await p.goto(host.origin+'/');await btn('Case').click();
+ const click=async(...names)=>{for(const name of names)await btn(name).click()};
+ const esc=async()=>p.keyboard.press('Escape');
+ await p.locator('.sc-row').click();
+ await click('更多','Case 详情','编辑详情');await esc();await esc();
+ await click('更多','推进状态','结束 Case');
+ await p.locator('summary').filter({hasText:'查看未完工作'}).click();await p.getByText('任务 · 第一家门店',{exact:true}).waitFor();
+ assert.equal(await btn('盘点未完工作').innerText(),'✧');
+ await esc();
+ assert.deepEqual(await p.evaluate(()=>Object.keys(localStorage).filter(k=>/^aurora\.draft\..+\.case\.(close|edit)\./.test(k))),[]);
+ await click('本案星图','星图新建','新建任务');
+ assert.equal(await btn('推敲工作要求').innerText(),'✧');
+ assert.equal(await p.getByText(/讨论这份个人稿|梳理要求/).count(),0);
+ await esc();await click('退出星图');
+ await p.locator('.sc-row').click();await click('返回列表');
+ await p.waitForSelector('.sc-row:focus');assert.match(await p.locator('.sc-row:focus').innerText(),/第一家门店/);
+ await click('返回 Case');await p.waitForSelector('.sc-row:focus');assert.match(await p.locator('.sc-row:focus').innerText(),/核对原案/);
+ assert.equal(seen.length,0);
+});
+
+test('P3 portfolio scope change isolates follow-ups and original coverage',async t=>{
+ const {p,btn,post,host,seen,answer}=await writingHost(t);
+ for(const name of ['原选择甲案','改选乙案'])await post('/api/cases',{name});
+ await p.goto(host.origin+'/');await btn('Case').click();
+ await btn('Case 菜单').click();await btn('持续推进').click();await btn('梳理推进情况').click();
+ const options=p.locator('.wp-options input');
+ await options.first().check();assert.equal(seen.length,0);
+ await btn('分析推进情况').click();await btn('确认范围').click();
+ await p.locator('.wp-answer').filter({hasText:answer}).waitFor();
+ assert.equal(await btn('整理为知识稿').count(),1);
+ await options.first().uncheck();await options.last().check();
+ await p.getByText('此前范围 · 仅供回看').waitFor();
+ assert.equal(await btn('整理为知识稿').count(),0);
+ await p.getByLabel('追问推进情况').fill('怎么推进');await btn('追问').click();
+ await btn('确认范围').click();
+ await p.waitForFunction(()=>document.querySelectorAll('.wp-answer').length===2);
+ const reports=await p.evaluate(()=>JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.startsWith('aurora.progress.')))));
+ assert.notEqual(reports[0].conversation,reports[1].conversation);
+ assert.notEqual(reports[0].scope,reports[1].scope);
+});
+
+test('P3 exact goal version, dated observations, withdrawal and independent material preparation',async t=>{
+ const {p,host,post,btn,seen}=await writingHost(t);
+ const goal=(await post('/api/goals',confirmedGoalFields({action:'create',name:'门店覆盖率',criterion:'均已签到',period:'本月',scope:'两店'}))).definition;
+ const data={value:null,text:'签到表已送达',observedAt:'2026-12-20',source:'回执',caliber:'',period:'',scope:'',unit:'',sample:'',limits:'',comparability:'unknown',maturity:'unknown'};
+ const path='/api/goals/'+goal.id+'/manage';
+ const observed=await post(path,{goalVersion:1,expectedRevision:1,kind:'observation',action:'record',data,sources:[]});
+ const read=async()=>{
+  await p.goto(host.origin+'/');await btn('Case').click();if(!await btn('退出星图').isVisible())await btn('全局星图').click();
+  const node=btn(goal.name);assert.equal(await node.getAttribute('aria-description'),'V1');
+  await node.click();await btn('本人判断').waitFor();
+ };
+ await read();
+ const details=p.locator('dialog[open]').last();
+ assert.match(await details.innerText(),/2026-12-20/);
+ assert.equal(await details.getByText(/签到表已送达/).count(),1);
+ await btn('本人判断').click();assert.match(await details.innerText(),/2026-12-20/);await p.keyboard.press('Escape');
+ await btn('引用本版准备任务').click();
+ assert.equal(await details.locator('[name=caseId]').inputValue(),'');
+ const sources=await p.evaluate(()=>Object.values(localStorage).flatMap(s=>{try{return JSON.parse(s)?.materials??[]}catch{return []}}));
+ assert.ok(sources.some(x=>x.reference.kind==='goal_definition'&&x.reference.goalId===goal.id&&x.reference.version===1));
+ assert.equal((await (await p.request.get(host.origin+'/api/tasks')).json()).tasks.length,0);
+ await post(path,{goalVersion:1,expectedRevision:observed.item.revision,kind:'observation',action:'withdraw',targetId:observed.record.id,reason:'签收有误',data,sources:[]});
+ await read();assert.doesNotMatch(await details.innerText(),/签到表已送达/);
+ await p.keyboard.press('Escape');await btn('关系列表').click();await p.getByText('门店覆盖率 · V1',{exact:true}).waitFor();
+ assert.equal(seen.length,0);
+});
+
+test('P3 Case strategy rows separate ungrouped tasks and fix first association only on confirmation',async t=>{
+ const {p,btn,post,host,seen}=await writingHost(t);
+ const item=(await post('/api/cases',{name:'测试分组'})).item;
+ await post('/api/cases/'+item.id+'/strategies',{action:'create',name:'空策略',body:'不应显示为任务分组',expectedCaseRevision:item.revision});
+ await post('/api/tasks',{name:'核实门店',caseId:item.id});
+ const standalone=(await post('/api/tasks',{name:'准备纸袋'})).item;
+ const read=async()=> (await (await p.request.get(host.origin+'/api/tasks/'+standalone.id)).json()).item;
+ await p.goto(host.origin+'/');await btn('Case').click();await p.locator('.sc-row').click();
+ const click=async(...names)=>{for(const name of names)await btn(name).click()};
+ await click('更多','策略与关联','按策略分组');
+ await p.getByRole('heading',{name:'未分组'}).waitFor();
+ assert.equal(await p.getByRole('heading',{name:'空策略'}).count(),0);
+ await click('更多','策略与关联','关联独立任务','准备纸袋');
+ await btn('确认关联').waitFor();assert.equal((await read()).caseId,null);
+ const result=p.waitForResponse(r=>r.url().includes(standalone.id)&&r.request().method()==='POST');
+ await btn('确认关联').click();assert.ok((await result).ok());
+ assert.equal((await read()).caseId,item.id);assert.equal(seen.length,0);
 });
