@@ -16,6 +16,8 @@ env -i PATH="$PATH" HOME="$A/工作/home" TMPDIR="${TMPDIR:-/tmp}" A="$A" AURORA
 env -i PATH="$PATH" HOME="$A/工作/home" TMPDIR="${TMPDIR:-/tmp}" AURORA_BROWSER_BUNDLED=1 AURORA_BROWSER_EXECUTABLE="$AURORA_BROWSER_EXECUTABLE" node --test --test-concurrency=2 --test-name-pattern='ML01–06: default|ML03/04: real manual|ML04: lost Brief|KM01/03/04/06 real|KM02 real lost|BACKUP 04 download|BACKUP lost confirmation|STAR actual readonly' tests/browser/mail.test.mjs tests/browser/knowledge-management.test.mjs tests/browser/local-settings.test.mjs tests/browser/decision-map.test.mjs
 ```
 
+初审后另以相同隔离环境运行 `node --test --test-concurrency=2 --test-name-pattern='failed metadata and Brief|exact-v5 synthetic draft|A01–08 one real panel' tests/browser/assistant.test.mjs tests/browser/mail.test.mjs`。仅使用回环合成提供方。
+
 脚本仅作本地取证，原始数据和工具不提交。原始捕获与补测分段保留，reproduce 合并已验证的步骤。独立复测使用新目录，禁止覆盖初次证据。测试自建临时空间，按用例释放。样例可用下列入口重建。
 
 |隔离样例|复现与观察|本地证据位置|
@@ -38,6 +40,10 @@ env -i PATH="$PATH" HOME="$A/工作/home" TMPDIR="${TMPDIR:-/tmp}" AURORA_BROWSE
 2. 输入一行，观察一次 Enter 及连按。task-forms.tsx 现有创建请求按原操作号经 task-api.ts、root-commands.ts，POST /api/tasks。拦截计数并从 GET /api/tasks/:id、全部任务列表、重启后三方核同一编号与数量 +1。本人、普通、无期限、独立，焦点回输入行，不跳详情。先看过别案或使用过滤器也不自动挂案。
 3. 空白、中文输入法组字确认、粘贴多行分别断言 0 次正式创建。多行可重开本人稿。安排抽屉取消不落库。切换主题、设置返回、键盘逐层退出，核全文、选择、焦点、滚动。1360 × 860、900 × 740 浅色及 390 × 844 深色逐一验证。
 4. 模拟断网前未发出、明确拒绝、已提交但丢回执、存储不可用、权限变化。保留原文与可恢复入口。未明只查同一操作，已成功不重建，不自动扩大读取范围。记录请求数、操作号、行数及重开截图。空输入、筛选和普通创建的模型调用为零。
+
+5. S-partial、R011 分别注入 /api/mail 返回 complete=false、网络失败、完整空结果。未核全只展示已核实项并提示重读，未知计数不得当作零。失败保留原查询和选中任务，禁止误示空态。重试成功恢复可核计数和仍有效的选择，只有完整且确无匹配项时才出现零结果。回归定位 mail.tsx 的 mail-thread-list 与 mail.test.mjs 的 ML04/07、ML01/07。
+
+**共用辅助的历史边界。** F06-14、S-history、R081 在 P1.3 核本人身份、既有对话编号及用量。assistant.tsx 的 recent 与本项记录按对象筛选，pi/assistant.ts 读取历史与用量。重开查看、复制本人输入、关闭和提交分别比对原会话、操作及模型请求数，单纯回看关闭不得新建、提交或计费。跨身份不显示原资料。全空间本人历史检索仍需补齐。
 
 ## 回读与撤退条件
 

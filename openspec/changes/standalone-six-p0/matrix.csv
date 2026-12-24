@@ -180,9 +180,9 @@ F06-08,P1,复用,入口与共用,模型,src/client/model-settings.tsx,src/server
 F06-09,P1,复用,入口与共用,许可,src/client/assistant-policy.tsx,src/server/assistant-policy.ts,src/client/assistant.css,tests/browser/ux-policy.test.mjs,openspec/changes/ux-policy-104/spec.md,单次范围、暂停、撤销和例外逐项核，退出后手工可用，真模型待验,H
 F06-10,P1,复用,入口与共用,许可,src/client/assistant-policy.tsx,src/server/assistant-policy.ts,src/client/assistant.css,tests/browser/ux-policy.test.mjs,openspec/changes/ux-policy-104/spec.md,单次范围、暂停、撤销和例外逐项核，退出后手工可用，真模型待验,H
 F06-11,P1,复用,入口与共用,许可,src/client/assistant-policy.tsx,src/server/assistant-policy.ts,src/client/assistant.css,tests/browser/ux-policy.test.mjs,openspec/changes/ux-policy-104/spec.md,单次范围、暂停、撤销和例外逐项核，退出后手工可用，真模型待验,H
-F06-12,P4,调整,协作验收,许可,src/client/assistant-policy.tsx,src/server/assistant-policy.ts,src/client/assistant.css,tests/browser/ux-policy.test.mjs,openspec/changes/ux-policy-104/spec.md,单次范围、暂停、撤销和例外逐项核，退出后手工可用，真模型待验,H
-F06-13,P5,调整,知识资产,许可,src/client/assistant-policy.tsx,src/server/assistant-policy.ts,src/client/assistant.css,tests/browser/ux-policy.test.mjs,openspec/changes/ux-policy-104/spec.md,单次范围、暂停、撤销和例外逐项核，退出后手工可用，真模型待验,H
-F06-14,P1,调整,入口与共用,许可,src/client/assistant-policy.tsx,src/server/assistant-policy.ts,src/client/assistant.css,tests/browser/ux-policy.test.mjs,openspec/changes/ux-policy-104/spec.md,单次范围、暂停、撤销和例外逐项核，退出后手工可用，真模型待验,H
+F06-12,P4,调整,协作验收,许可,src/client/assistant-policy.tsx,src/server/assistant-policy.ts,src/client/assistant.css,tests/browser/ux-policy.test.mjs,openspec/changes/ux-policy-104/spec.md,按本人许可和限额核对开启后的新交付，停止后不再自动调用，不代替验收,H
+F06-13,P5,调整,知识资产,许可,src/client/assistant-policy.tsx,src/server/assistant-policy.ts,src/client/assistant.css,tests/browser/ux-policy.test.mjs,openspec/changes/ux-policy-104/spec.md,提炼提示随本人偏好，关闭后仍能从原任务主动提炼，禁止自动入库,H
+F06-14,P1,调整,入口与共用,历史,src/client/assistant.tsx,src/server/pi/assistant.ts,src/client/assistant.css,tests/browser/assistant.test.mjs,openspec/changes/management-assistant/spec.md,现有本项记录与用量接口，补全空间本人历史查找、原身份用量、复制本人输入和单项清理,I
 F06-15,P4,调整,协作验收,邮箱,src/client/dispatch-accounts.tsx,src/server/dispatch-accounts.ts,src/client/dispatch-dialog.css,tests/browser/dispatch-accounts.test.mjs,openspec/changes/dispatch-simple/spec.md,复用账号与联系人，核读写分权，断开不清历史，原路返回,H
 F06-16,P4,调整,协作验收,邮箱,src/client/dispatch-accounts.tsx,src/server/dispatch-accounts.ts,src/client/dispatch-dialog.css,tests/browser/dispatch-accounts.test.mjs,openspec/changes/dispatch-simple/spec.md,复用账号与联系人，核读写分权，断开不清历史，原路返回,H
 F06-17,P4,复用,协作验收,邮箱,src/client/dispatch-accounts.tsx,src/server/dispatch-accounts.ts,src/client/dispatch-dialog.css,tests/browser/dispatch-accounts.test.mjs,openspec/changes/dispatch-simple/spec.md,复用账号与联系人，核读写分权，断开不清历史，原路返回,H
@@ -210,13 +210,13 @@ S-search,P1,调整,入口与共用,搜索,src/client/workspace-search.tsx,src/se
 S-table,P1,调整,入口与共用,视图,src/client/tasks.tsx,src/server/task-management.ts,src/client/tasks.css,tests/browser/workspace-hub.test.mjs,openspec/changes/workspace-hub/spec.md,复核同一查询范围和对象数，切视图或下钻后返回原选择,H
 S-board,P1,调整,入口与共用,视图,src/client/tasks.tsx,src/server/task-management.ts,src/client/tasks.css,tests/browser/workspace-hub.test.mjs,openspec/changes/workspace-hub/spec.md,复核同一查询范围和对象数，切视图或下钻后返回原选择,H
 S-stats,P1,调整,入口与共用,视图,src/client/tasks.tsx,src/server/task-management.ts,src/client/tasks.css,tests/browser/workspace-hub.test.mjs,openspec/changes/workspace-hub/spec.md,复核同一查询范围和对象数，切视图或下钻后返回原选择,H
-S-inbox,P1,调整,入口与共用,列表,src/client/mail.tsx,src/server/mail.ts,src/client/mail.css,tests/browser/mail.test.mjs,openspec/changes/mail/spec.md,独立任务在全部可查，默认收件箱会漏看，撤回筛选须恢复原范围,A
-S-draftbox,P1,调整,入口与共用,列表,src/client/mail.tsx,src/server/mail.ts,src/client/mail.css,tests/browser/mail.test.mjs,openspec/changes/mail/spec.md,独立任务在全部可查，默认收件箱会漏看，撤回筛选须恢复原范围,A
-S-sent,P1,调整,入口与共用,列表,src/client/mail.tsx,src/server/mail.ts,src/client/mail.css,tests/browser/mail.test.mjs,openspec/changes/mail/spec.md,独立任务在全部可查，默认收件箱会漏看，撤回筛选须恢复原范围,A
-S-archive,P1,调整,入口与共用,办件,src/client/tasks.tsx,src/server/task-management.ts,src/client/tasks.css,tests/browser/mail.test.mjs,openspec/changes/cpt-i03-task-management/spec.md,信箱与完整任务有两套入口，收敛为同一阅读与按需操作，原归属不丢,H
+S-inbox,P1,调整,入口与共用,列表,src/client/mail.tsx,src/server/mail.ts,src/client/mail.css,tests/browser/mail.test.mjs,openspec/changes/mail/spec.md,复用明确收件箱查询，按需打开，退出后恢复原任务范围,A
+S-draftbox,P1,调整,入口与共用,列表,src/client/mail.tsx,src/server/mail.ts,src/client/mail.css,tests/browser/mail.test.mjs,openspec/changes/mail/spec.md,复用草稿查询，核本人稿、未交接任务和独立任务不重复计数,A
+S-sent,P1,调整,入口与共用,列表,src/client/mail.tsx,src/server/mail.ts,src/client/mail.css,tests/browser/mail.test.mjs,openspec/changes/mail/spec.md,按真实外发记录过滤，未明确投递不得推断已送达，退出回任务范围,A
+S-archive,P1,调整,入口与共用,列表,src/client/mail.tsx,src/server/mail.ts,src/client/mail.css,tests/browser/mail.test.mjs,openspec/changes/mail/spec.md,按归档状态筛选，核历史记录、任务编号和原位置返回,A
 S-outside,P4,调整,协作验收,收件,src/client/dispatch-replies.tsx,src/server/dispatch-replies.ts,src/client/dispatch-dialog.css,tests/browser/dispatch-external.test.mjs,openspec/changes/dispatch-simple/spec.md,线索与业务事实分开，核来源、版本、对象后登记，返回原轮次,H
-S-all,P1,调整,入口与共用,列表,src/client/mail.tsx,src/server/mail.ts,src/client/mail.css,tests/browser/mail.test.mjs,openspec/changes/mail/spec.md,独立任务在全部可查，默认收件箱会漏看，撤回筛选须恢复原范围,A
-S-partial,P1,调整,入口与共用,列表,src/client/mail.tsx,src/server/mail.ts,src/client/mail.css,tests/browser/mail.test.mjs,openspec/changes/mail/spec.md,独立任务在全部可查，默认收件箱会漏看，撤回筛选须恢复原范围,A
+S-all,P1,调整,入口与共用,列表,src/client/mail.tsx,src/server/mail.ts,src/client/mail.css,tests/browser/mail.test.mjs,openspec/changes/mail/spec.md,所有可见任务按 ID 去重，核过滤退出和返回位置,A
+S-partial,P1,调整,入口与共用,重读,src/client/mail.tsx,src/server/mail.ts,src/client/mail.css,tests/browser/mail.test.mjs,openspec/changes/mail/spec.md,未核全只列已核匹配项，不得把未知显示为零，重读后才刷新计数,J
 S-saveFailed,P1,调整,入口与共用,待核,src/client/task-forms.tsx,src/server/reliable-operations.ts,src/client/tasks.css,tests/browser/mail.test.mjs,openspec/changes/cpt-i03-task-management/spec.md,已有待核请求与原键，验证失败留文、结果未知只核原操作,B
 S-pending,P1,调整,入口与共用,待核,src/client/task-forms.tsx,src/server/reliable-operations.ts,src/client/tasks.css,tests/browser/mail.test.mjs,openspec/changes/cpt-i03-task-management/spec.md,已有待核请求与原键，验证失败留文、结果未知只核原操作,B
 S-8,P2,调整,任务办理,草稿,src/client/brief-recovery.tsx,src/server/brief-commands.ts,src/client/brief.css,tests/browser/mail.test.mjs,openspec/changes/cpt-i03-brief-versions/spec.md,有原稿恢复和回执，补窗口隔离与冲突选择，未提交稿不入正式版本,C
@@ -291,8 +291,8 @@ S-appearance,P1,调整,入口与共用,环境,src/client/local-settings.tsx,src/
 S-permission,P1,调整,入口与共用,许可,src/client/assistant-policy.tsx,src/server/assistant-policy.ts,src/client/assistant.css,tests/browser/ux-policy.test.mjs,openspec/changes/ux-policy-104/spec.md,单次范围、暂停、撤销和例外逐项核，退出后手工可用，真模型待验,H
 S-once,P1,调整,入口与共用,许可,src/client/assistant-policy.tsx,src/server/assistant-policy.ts,src/client/assistant.css,tests/browser/ux-policy.test.mjs,openspec/changes/ux-policy-104/spec.md,单次范围、暂停、撤销和例外逐项核，退出后手工可用，真模型待验,H
 S-paused,P1,调整,入口与共用,许可,src/client/assistant-policy.tsx,src/server/assistant-policy.ts,src/client/assistant.css,tests/browser/ux-policy.test.mjs,openspec/changes/ux-policy-104/spec.md,单次范围、暂停、撤销和例外逐项核，退出后手工可用，真模型待验,H
-S-auto,P4,调整,协作验收,许可,src/client/assistant-policy.tsx,src/server/assistant-policy.ts,src/client/assistant.css,tests/browser/ux-policy.test.mjs,openspec/changes/ux-policy-104/spec.md,单次范围、暂停、撤销和例外逐项核，退出后手工可用，真模型待验,H
-S-history,P1,调整,入口与共用,许可,src/client/assistant-policy.tsx,src/server/assistant-policy.ts,src/client/assistant.css,tests/browser/ux-policy.test.mjs,openspec/changes/ux-policy-104/spec.md,单次范围、暂停、撤销和例外逐项核，退出后手工可用，真模型待验,H
+S-auto,P4,调整,协作验收,许可,src/client/assistant-policy.tsx,src/server/assistant-policy.ts,src/client/assistant.css,tests/browser/ux-policy.test.mjs,openspec/changes/ux-policy-104/spec.md,自动核对需独立开关与上限，关闭不追溯启动旧交付,H
+S-history,P1,调整,入口与共用,历史,src/client/assistant.tsx,src/server/pi/assistant.ts,src/client/assistant.css,tests/browser/assistant.test.mjs,openspec/changes/management-assistant/spec.md,本项记录可回看，补跨对象本人记录检索，严格区分原身份和当前对象,I
 S-collab,P4,调整,协作验收,邮箱,src/client/dispatch-accounts.tsx,src/server/dispatch-accounts.ts,src/client/dispatch-dialog.css,tests/browser/dispatch-accounts.test.mjs,openspec/changes/dispatch-simple/spec.md,复用账号与联系人，核读写分权，断开不清历史，原路返回,H
 S-connect,P5,调整,知识资产,连接,src/client/cloud-settings.tsx,src/server/cloud/connections.ts,src/client/local-settings.css,tests/browser/cloud-identity.test.mjs,openspec/changes/cloud-knowledge/spec.md,连接和业务授权独立，断连不宣称撤回，真实外部状态待验,H
 S-local,P6,调整,本地环境,备份,src/client/workspace-backup.tsx,src/server/backup-http.ts,src/client/local-settings.css,tests/browser/local-settings.test.mjs,openspec/changes/workspace-backup/spec.md,核归档清单与缺件，取消不替换，恢复前留副本，未明核原操作,G
@@ -313,7 +313,7 @@ R007,P1,调整,入口与共用,搜索,src/client/workspace-search.tsx,src/server
 R008,P5,调整,知识资产,搜索,src/client/workspace-search.tsx,src/server/workspace-search.ts,src/client/workspace-hub.css,tests/browser/workspace-hub.test.mjs,openspec/changes/workspace-hub/spec.md,复用空间搜索，限定当前范围，零结果不扩搜，清除后恢复原条件,H
 R009,P1,调整,入口与共用,个人,src/client/workspace-reminders.tsx,src/server/workspace-hub.ts,src/client/workspace-hub.css,tests/browser/workspace-reminders.test.mjs,openspec/changes/workspace-hub/spec.md,个人提醒与任务分开，恢复时核本人、日期与原业务状态,H
 R010,P1,复用,入口与共用,个人,src/client/workspace-reminders.tsx,src/server/workspace-hub.ts,src/client/workspace-hub.css,tests/browser/workspace-reminders.test.mjs,openspec/changes/workspace-hub/spec.md,个人提醒与任务分开，恢复时核本人、日期与原业务状态,H
-R011,P1,调整,入口与共用,列表,src/client/mail.tsx,src/server/mail.ts,src/client/mail.css,tests/browser/mail.test.mjs,openspec/changes/mail/spec.md,独立任务在全部可查，默认收件箱会漏看，撤回筛选须恢复原范围,A
+R011,P1,调整,入口与共用,重读,src/client/mail.tsx,src/server/mail.ts,src/client/mail.css,tests/browser/mail.test.mjs,openspec/changes/mail/spec.md,读取不完整或失败时保留原查询和选中任务，重试成功核实数量，确认为零才展示空态,J
 R012,P1,调整,入口与共用,待核,src/client/task-forms.tsx,src/server/reliable-operations.ts,src/client/tasks.css,tests/browser/mail.test.mjs,openspec/changes/cpt-i03-task-management/spec.md,已有待核请求与原键，验证失败留文、结果未知只核原操作,B
 R013,P1,调整,入口与共用,待核,src/client/task-forms.tsx,src/server/reliable-operations.ts,src/client/tasks.css,tests/browser/mail.test.mjs,openspec/changes/cpt-i03-task-management/spec.md,已有待核请求与原键，验证失败留文、结果未知只核原操作,B
 R014,P2,调整,任务办理,写作,src/client/writing.tsx,src/server/assistant-policy.ts,src/client/writing.css,tests/browser/assistant-w2.test.mjs,openspec/changes/management-assistant/spec.md,复用受控建议，当前编辑区只留符号，选段、采用与撤销不直接写业务,C
@@ -382,8 +382,8 @@ R076,P1,复用,入口与共用,模型,src/client/model-settings.tsx,src/server/m
 R077,P1,复用,入口与共用,许可,src/client/assistant-policy.tsx,src/server/assistant-policy.ts,src/client/assistant.css,tests/browser/ux-policy.test.mjs,openspec/changes/ux-policy-104/spec.md,单次范围、暂停、撤销和例外逐项核，退出后手工可用，真模型待验,H
 R078,P1,复用,入口与共用,许可,src/client/assistant-policy.tsx,src/server/assistant-policy.ts,src/client/assistant.css,tests/browser/ux-policy.test.mjs,openspec/changes/ux-policy-104/spec.md,单次范围、暂停、撤销和例外逐项核，退出后手工可用，真模型待验,H
 R079,P1,复用,入口与共用,许可,src/client/assistant-policy.tsx,src/server/assistant-policy.ts,src/client/assistant.css,tests/browser/ux-policy.test.mjs,openspec/changes/ux-policy-104/spec.md,单次范围、暂停、撤销和例外逐项核，退出后手工可用，真模型待验,H
-R080,P4,调整,协作验收,许可,src/client/assistant-policy.tsx,src/server/assistant-policy.ts,src/client/assistant.css,tests/browser/ux-policy.test.mjs,openspec/changes/ux-policy-104/spec.md,单次范围、暂停、撤销和例外逐项核，退出后手工可用，真模型待验,H
-R081,P1,调整,入口与共用,许可,src/client/assistant-policy.tsx,src/server/assistant-policy.ts,src/client/assistant.css,tests/browser/ux-policy.test.mjs,openspec/changes/ux-policy-104/spec.md,单次范围、暂停、撤销和例外逐项核，退出后手工可用，真模型待验,H
+R080,P4,调整,协作验收,许可,src/client/assistant-policy.tsx,src/server/assistant-policy.ts,src/client/assistant.css,tests/browser/ux-policy.test.mjs,openspec/changes/ux-policy-104/spec.md,核开关时间、配额和新交付编号，已存在或超限不自动处理,H
+R081,P1,调整,入口与共用,历史,src/client/assistant.tsx,src/server/pi/assistant.ts,src/client/assistant.css,tests/browser/assistant.test.mjs,openspec/changes/management-assistant/spec.md,打开历史后关闭，核原对话仍可回看，会话数、提交数和模型调用数均不增加,I
 R082,P4,调整,协作验收,邮箱,src/client/dispatch-accounts.tsx,src/server/dispatch-accounts.ts,src/client/dispatch-dialog.css,tests/browser/dispatch-accounts.test.mjs,openspec/changes/dispatch-simple/spec.md,复用账号与联系人，核读写分权，断开不清历史，原路返回,H
 R083,P6,复用,本地环境,备份,src/client/workspace-backup.tsx,src/server/backup-http.ts,src/client/local-settings.css,tests/browser/local-settings.test.mjs,openspec/changes/workspace-backup/spec.md,核归档清单与缺件，取消不替换，恢复前留副本，未明核原操作,G
 R084,P6,复用,本地环境,备份,src/client/workspace-backup.tsx,src/server/backup-http.ts,src/client/local-settings.css,tests/browser/local-settings.test.mjs,openspec/changes/workspace-backup/spec.md,核归档清单与缺件，取消不替换，恢复前留副本，未明核原操作,G
