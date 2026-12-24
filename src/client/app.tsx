@@ -464,7 +464,7 @@ function App() {
 </>;
   return <WritingContext.Provider value={enteredRoot.current&&directory?{w:directory.workspace.id,a:directory.actor.id}:null}><AssistantDestinations.Provider value={destinations}><OpenAssistant.Provider value={options=>{replacePanel(n=>n+1);launch(options);}}><WorkspaceHubContext.Provider value={{...hub,open:query=>{setReminders(query??{});hub.retry();}}}><ProductNavigation.Provider value={target=>nav(target,{focus:false})}><DailyMailbox.Provider value={safeMailbox.failed?null:safeMailbox.data}><a className="skip-link" href="#main-content">跳到主要内容</a>{enteredRoot.current ? directory ?
  <SixWorkspace refresh={refresh} caseForm={setForm} topic={reading} setTopic={selectReading} caseAction={current?.item.kind==='case'&&<button disabled={!hub.personalReady||hub.personalBusy} onClick={togglePin} aria-pressed={pinned.includes(current.item.id)}>{pinned.includes(current.item.id)?'已关注':'关注此 Case'}</button>} key={directory.workspace.id+directory.actor.id} directory={directory} path={path} navigate={nav} theme={theme} setTheme={setTheme}
- box={safeMailbox} form={setTaskForm} profile={()=>setWorkspaceDialog({})} history={()=>showOld(true)} search={q=>{seedSearch(q??'');setSearchOpen(true)}}
+ box={safeMailbox} form={setTaskForm} history={()=>showOld(true)} search={q=>{seedSearch(q??'');setSearchOpen(true)}}
  alerts={alerts} changed={()=>setRefresh(n=>n+1)}>{page}</SixWorkspace>
  :<main>{alerts}</main> :<div className={`app-shell mail-app ${collapsed?'sidebar-collapsed':''}${starRoute?' sg-is-open':''}`}>
     {menu && <button className="sidebar-scrim" aria-label="关闭导航背景" onClick={() => setMenu(false)}/>}

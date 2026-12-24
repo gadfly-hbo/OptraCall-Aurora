@@ -1,3 +1,4 @@
+import {generation} from './workspace-generation.ts';
 import {KnowledgeActions,type Picked} from './six-knowledge.tsx';
 import {CaseTools} from './six-cases.tsx';
 import {Star,GoalShelf,type Camera} from './six-star.tsx';
@@ -15,10 +16,10 @@ import {Sheet} from './six-layer.tsx';
 import './six.css';
 
 type Props={caseForm(r:FormRequest&{stay?:boolean}):void;refresh:number;topic:string;setTopic(id:string):void;caseAction:ReactNode;directory:ManagementDirectory;box:ReturnType<typeof useMailbox>;path:string;navigate(path:string):void;theme:Theme;
- setTheme(t:Theme):void;profile():void;history():void;search(q?:string):void;form(r:TaskFormRequest&{stay?:boolean}):void;changed():void;children:ReactNode;alerts:ReactNode};
-export function SixWorkspace({caseForm,refresh,topic,setTopic,caseAction,directory,box,path,navigate,theme,setTheme,profile,history,search,form,changed,children,alerts}:Props){
+ setTheme(t:Theme):void;history():void;search(q?:string):void;form(r:TaskFormRequest&{stay?:boolean}):void;changed():void;children:ReactNode;alerts:ReactNode};
+export function SixWorkspace({caseForm,refresh,topic,setTopic,caseAction,directory,box,path,navigate,theme,setTheme,history,search,form,changed,children,alerts}:Props){
  const [pending,pick]=useState<Picked>();
- const [menu,show]=useState(false),[panel,open]=useState<Panel>(),[issue,warn]=useState('');
+ const [menu,show]=useState(false),[panel,open]=useState<Panel|undefined>(()=>generation&&location.search==='?restored=1'?'backup':undefined),[issue,warn]=useState('');
  const key='aurora.display.'+directory.workspace.id+'.'+directory.actor.id;
  const [prefs,update]=useState(()=>readPreference(key,defaults,(v):v is Display=>{
   const d=v as Display;return !!d&&views.includes(d.view)&&sorts.includes(d.sort)&&['卡片','列表'].includes(d.cases)
@@ -87,14 +88,30 @@ export function SixWorkspace({caseForm,refresh,topic,setTopic,caseAction,directo
   }
   document.addEventListener('keydown',keys);return()=>document.removeEventListener('keydown',keys);
  },[path,search,map]);
+ const selection=useRef<(()=>void)|null>(null);
+ function retainEditor(){
+  const el=document.activeElement;
+  if(!(el instanceof HTMLTextAreaElement||el instanceof HTMLInputElement)||el.selectionStart===null)return;
+  const {selectionStart,selectionEnd,selectionDirection,scrollTop,scrollLeft,value}=el;
+  selection.current=()=>{
+   if(!el.isConnected||el.value!==value)return;
+   el.focus({preventScroll:true});el.setSelectionRange(selectionStart,selectionEnd,selectionDirection??'none');
+   el.scrollTop=scrollTop;el.scrollLeft=scrollLeft;
+  }
+ }
+ useEffect(()=>{
+  if(!panel&&!menu&&selection.current){
+   const restore=selection.current;selection.current=null;restore()
+  }
+ },[panel,menu]);
  const rail=<aside className="sx-rail">
  <div className="brand"><span className="brand-mark"><span/><i/></span><div><strong>OptraCall <em>Aurora</em></strong><span>持续做出更好的决策</span></div></div>
  <nav aria-label="主要导航">{([['task','任务','/'],['folder','Case','/cases'],['book','知识','/knowledge']] as const).map(([icon,name,url])=>
  <button key={url} aria-current={(map?url==='/cases':url==='/'?atHome||context==='任务'||context==='协作':path.startsWith(url))?'page':undefined} onClick={()=>go(url)}><Icon name={icon} size={18}/>{name}</button>)}</nav>
- <button className="sx-space" aria-label="空间菜单" onClick={()=>{show(false);open('space')}}><Icon name="screen"/><span>{directory.workspace.name}</span>﹀</button>
+ <button className="sx-space" onPointerDown={retainEditor} aria-label="空间菜单" onClick={()=>{show(false);open('space')}}><Icon name="screen"/><span>{directory.workspace.name}</span>﹀</button>
  </aside>;
  useEffect(()=>{if(pending&&target!==pending.task)pick(undefined)},[target]);
- return <KnowledgeActions.Provider value={{pending,pick,cloud:()=>open('cloud'),menu:()=>show(true)}}><div className="six mail-app">
+ return <KnowledgeActions.Provider value={{pending,pick,cloud:()=>open('cloud'),menu:()=>show(true)}}><div className="six mail-app" onPointerDownCapture={e=>{if((e.target as Element).closest('button[aria-label="打开导航"]'))retainEditor()}}>
  {rail}
  <main id="main-content" tabIndex={-1} className={atHome||compactCase||context==='知识'?'sx-main-area':'content sx-destination'+(path.startsWith('/mail')?' mail-content':'')}>
  {issue&&<p role="alert">{issue}</p>}{alerts}
@@ -111,7 +128,7 @@ export function SixWorkspace({caseForm,refresh,topic,setTopic,caseAction,directo
  </CaseTools.Provider>
  </main>
  {menu&&<Sheet title="导航" style="nav" close={()=>show(false)}>{rail}</Sheet>}
- {panel&&<SixSettings panel={panel} directory={directory} open={open} close={()=>open(undefined)} profile={profile} history={history}
+ {panel&&<SixSettings panel={panel} directory={directory} open={open} close={()=>open(undefined)} changed={changed} history={history}
  prefs={prefs} change={display} theme={theme} apply={t=>{setTheme(t);warn(saveDevicePreferences({theme:t})?'':'主题偏好未保存')}} context={context}/>}
  </div></KnowledgeActions.Provider>
 }

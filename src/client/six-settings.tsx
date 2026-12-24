@@ -1,3 +1,4 @@
+import {WorkspaceRenameDialog} from './workspace-rename.tsx';
 import {MailBook} from './six-mail.tsx';
 import {useEffect,useRef,useState} from 'react';
 import type {ManagementDirectory} from '../shared/management-contracts.ts';
@@ -17,10 +18,10 @@ export const sorts=['默认顺序','最近变化','截止日期','名称'];
 export const defaults={view:'信箱',sort:'默认顺序',cases:'列表'};
 export type Display=typeof defaults;
 const themes={system:'跟随系统',light:'浅色',dark:'深色'};
-const titles={space:'空间菜单',settings:'设置',appearance:'外观与显示',view:'显示方式',sort:'排序',cases:'Case 显示方式',model:'模型与权限',provider:'处理方',grants:'使用范围',limits:'例外',checks:'新交付自动核对',usage:'用量与记录',mail:'邮箱与联系人',cloud:'知识云连接',backup:'本地数据与备份',help:'使用帮助',intro:'简短指引',issue:'整理问题描述'};
+const titles={profile:'空间资料',space:'空间菜单',settings:'设置',appearance:'外观与显示',view:'显示方式',sort:'排序',cases:'Case 显示方式',model:'模型与权限',provider:'处理方',grants:'使用范围',limits:'例外',checks:'新交付自动核对',usage:'用量与记录',mail:'邮箱与联系人',cloud:'知识云连接',backup:'本地数据与备份',help:'使用帮助',intro:'简短指引',issue:'整理问题描述'};
 export type Panel=keyof typeof titles;
-type Props={directory:ManagementDirectory;panel:Panel;open(p:Panel):void;close():void;theme:Theme;apply(t:Theme):void;change(p:Partial<Display>):void;prefs:Display;profile():void;history():void;context:string};
-const parents:Partial<Record<Panel,Panel>>={settings:'space',appearance:'settings',view:'appearance',sort:'appearance',cases:'appearance',model:'settings',provider:'model',grants:'model',limits:'model',checks:'model',usage:'model',mail:'settings',cloud:'settings',backup:'settings',help:'space',issue:'help',intro:'help'};
+type Props={directory:ManagementDirectory;panel:Panel;open(p:Panel):void;close():void;theme:Theme;apply(t:Theme):void;change(p:Partial<Display>):void;prefs:Display;changed():void;history():void;context:string};
+const parents:Partial<Record<Panel,Panel>>={profile:'space',settings:'space',appearance:'settings',view:'appearance',sort:'appearance',cases:'appearance',model:'settings',provider:'model',grants:'model',limits:'model',checks:'model',usage:'model',mail:'settings',cloud:'settings',backup:'settings',help:'space',issue:'help',intro:'help'};
 const tips={
  快记:'一句话按回车记录。粘贴多行时，先确认任务名称，正文保留为本人稿。',
  任务:'打开一项查看工作要求。编辑后保存新版才会改变正式要求。',
@@ -39,9 +40,9 @@ function Problem({w,a}:{w:string;a:string}){
  <button className="sx-main" disabled={!text.trim()} onClick={async()=>{try{await navigator.clipboard.writeText(text);tell('已复制')}catch{tell('请选中文字后手动复制')}}}>复制描述</button></div>
  <span role="status">{message}</span></div>
 }
-export function SixSettings({directory,panel,open,close,theme,apply,prefs,change,profile,history,context}:Props){
+export function SixSettings({directory,panel,open,close,theme,apply,prefs,change,changed,history,context}:Props){
  const w=directory.workspace.id,a=directory.actor.id;
- const state=usePolicy(w,a,!['space','help','intro','appearance','sort','view','cases'].includes(panel));
+ const state=usePolicy(w,a,!['space','profile','backup','help','intro','appearance','sort','view','cases'].includes(panel));
  const {policy:p,api}=state;
  const [rows,display]=useState<Usage[]>(),[failed,fail]=useState(false),[confirm,ask]=useState(false);
  useEffect(()=>{
@@ -65,11 +66,14 @@ export function SixSettings({directory,panel,open,close,theme,apply,prefs,change
  const status=!p?'读取中':p.state==='paused'?'已暂停':p.state==='revoked'?'已撤销':p.grant?.mode==='once'?'仅本次':p.grant&&!p.valid?'需重新确认':({off:'尚未开启',active:'已授权',paused:'已暂停',revoked:'已撤销'})[p.state];
  const parent=parents[panel],option=(k:Panel,value?:string)=><Option name={titles[k]} value={value} click={()=>open(k)}/>;
  const current=tips[context as keyof typeof tips]??tips.快记;
- const section=panel==='mail'?1:panel==='cloud'?2:panel==='backup'?3:0;
+ const section=panel==='mail'?1:panel==='cloud'?2:0;
+ if(panel==='profile')return <WorkspaceRenameDialog onRefresh={changed} w={w} actor={directory.actor} back={()=>open('space')} onClose={close} onSaved={()=>{close();changed()}}/>;
+ if(panel==='backup')return <SettingsPage initialSection={3} workspace={directory.workspace} actor={directory.actor}
+  theme={theme} appearance={()=>open('appearance')} sheet={{back:()=>open('settings'),close}}/>;
  if(panel==='mail')return <MailBook w={w} back={()=>open('settings')} close={close}/>;
  if(panel==='limits'&&p)return <Limits state={state} close={()=>open('model')}/>;
  return <Sheet key={panel} title={titles[panel]} style={panel==='space'?'workspace':'side'} close={close} back={parent?()=>{ask(false);open(parent)}:undefined}>
- {panel==='space'&&<><Option name={directory.workspace.name} value="空间资料" click={()=>{close();profile()}}/>{option('settings')}{option('help')}</>}
+ {panel==='space'&&<><Option name={directory.workspace.name} value="空间资料" click={()=>open('profile')}/>{option('settings')}{option('help')}</>}
  {panel==='settings'&&<>{option('appearance',themes[theme])}{option('model',status)}{option('mail',mail)}{option('cloud',cloud)}{option('backup')}</>}
  {panel==='appearance'&&<><h3>本机外观</h3>{(Object.keys(themes) as Theme[]).map(t=><Option key={t} name={themes[t]} selected={theme===t} click={()=>apply(t)}/>)}
  <h3>任务</h3>{option('view',prefs.view)}{option('sort',prefs.sort)}<h3>Case</h3>{option('cases',prefs.cases)}

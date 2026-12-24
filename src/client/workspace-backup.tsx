@@ -1,4 +1,8 @@
-import {useState} from 'react';
+import {readWorkspaceRenamePending} from './workspace-rename-storage.ts';
+import {readTaskPending} from './task-forms.tsx';
+import {readPendingSaves} from './case-goal-drafts.ts';
+import {Sheet} from './six-layer.tsx';
+import {useRef,useState,type ReactNode} from 'react';
 import {Dialog} from './ui.tsx';
 import {Card} from './settings-card.tsx';
 import {formatWorkspaceTime} from './workspace-time.ts';
@@ -28,12 +32,19 @@ async function request(action:string,data:File|WorkspacePersonal,headers:Record<
  }
  return response;
 }
-export function WorkspaceBackup({w,a,blocked}:{w:string;a:string;blocked:boolean}){
+type BackupSheet={name:string;actor:string;recovery:ReactNode;diagnostics:ReactNode;close():void;back():void};
+// A completed response belongs to this document, not to other windows or restored generations.
+let recent:{w:string;a:string;time:string;counts:BackupCounts}|undefined;
+export function WorkspaceBackup({w,a,blocked,sheet}:{w:string;a:string;blocked:boolean;sheet?:BackupSheet}){
+ const picker=useRef<HTMLInputElement>(null);
+ const initial=recent?.w===w&&recent.a===a?recent:undefined;
+ const [time,record]=useState(initial?.time??''),[rejected,reject]=useState(false);
+ function reopen(){location.replace(sheet?'/?restored=1':'/settings')}
  const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('');
  const [review,setReview]=useState<Review>(),[agreed,setAgreed]=useState(false);
  const pendingKey='aurora.restore.'+w+'.'+a;
  function pending(){try{return localStorage.getItem(pendingKey)??'';}catch{return '';}}
- const [last,setLast]=useState<BackupCounts>(),[unknown,setUnknown]=useState(pending);
+ const [last,setLast]=useState<BackupCounts|undefined>(initial?.counts),[unknown,setUnknown]=useState(pending);
  function settle(token:string){
   if(localStorage.getItem(pendingKey)===token)localStorage.removeItem(pendingKey);
   setUnknown('');
@@ -47,10 +58,21 @@ export function WorkspaceBackup({w,a,blocked}:{w:string;a:string;blocked:boolean
     code==='OPERATIONS_CHANGED'?'备份与当前成果、已存稿、授权或操作记录不一致。当前资料已保留，请先备份当前空间并核对版本。':
     code==='STALE'?'资料、文件或预览已变化，请重新选择备份。':
     code==='BUSY'?'本机还有操作正在进行，完成后请重试。':
+    code==='RENAME_PENDING'?'请先核对空间更名的原操作。当前资料已保留，未提交替换。':
+    code==='IN_FLIGHT'?'有在途操作或待核回执，请先核对邮件、知识云、市场或模型请求。当前资料未替换。':
+    code==='WORK_PENDING'?'请先核对任务、Case 或其他待处理的原操作。当前资料已保留，未提交替换。':
     code==='HOLD'?'无法保留恢复操作标识，尚未提交。请检查浏览器存储后重试。':
     code==='EXPORT'?'无法生成完整备份。请检查原件、会话、个人状态和磁盘空间后重试。':
     '备份未通过检查。请核对格式、版本、空间、本人和文件完整性。当前资料未替换。');
   }finally{setBusy(false);}
+ }
+ // A restore can replace the only receipt for a local operation. Re-read
+ // browser records on both sides of preview and inside the confirmation lock.
+ function checkPending(){
+  const rename=readWorkspaceRenamePending(w,a);
+  if(rename.items.length||rename.unavailable)throw Error('RENAME_PENDING');
+  const tasks=readTaskPending(w),cases=readPendingSaves(w);
+  if(tasks.items.length||tasks.unavailable||cases.pending.length||cases.unavailable)throw Error('WORK_PENDING');
  }
  const locked=(fn:(value:WorkspacePersonal)=>Promise<void>)=>navigator.locks.request(personalKey(w,a),async()=>fn(await loadWorkspacePersonal(w,a)));
  function download(){void run(async()=>{
@@ -63,32 +85,37 @@ export function WorkspaceBackup({w,a,blocked}:{w:string;a:string;blocked:boolean
     const url=URL.createObjectURL(blob),link=document.createElement('a');
     link.href=url;link.download='Aurora-'+time.slice(0,10)+'.aurora';link.click();
     setTimeout(()=>URL.revokeObjectURL(url),60_000);
-    setLast(JSON.parse(response.headers.get('X-Aurora-Counts')!));
+    recent={w,a,time:formatWorkspaceTime(time),counts:JSON.parse(response.headers.get('X-Aurora-Counts')!)};
+    record(recent.time);setLast(recent.counts);
     setMessage('已生成 · '+formatWorkspaceTime(time)+'。请在浏览器下载记录中确认保存。');
    });
   }catch(e){setMessage('');if(e instanceof Error&&e.message==='SESSION_VALIDATOR_REQUIRED')throw e;throw Error('EXPORT');}
  });}
- function select(file:File){void run(async()=>{
+ function select(file:File){reject(false);void run(async()=>{
   setMessage('正在检查备份，尚未替换…');
   try{
+   checkPending();
    const data:BackupPreview=await (await request('preview',file)).json(),personal=await loadWorkspacePersonal(w,a);
+   checkPending();
+   if(data.current.pending)throw Error('IN_FLIGHT');
    data.current.pins=personal.pins.length;data.current.reminders=Object.keys(personal.notifications).length;
    setReview({...data,file,personal});setAgreed(false);
-  }finally{setMessage('');}
+  }catch(e){reject(true);throw e}finally{setMessage('');}
  });}
  async function query(token:string){
   try{
    const r=await fetch(backupBase+'status',{cache:'no-store'});
    if(!r.ok)throw Error();
    const status=await r.json();
-   if(status.token===token){settle(token);location.replace('/settings');return;}
+   if(status.token===token){settle(token);reopen();return;}
    if(status.token!==generation)throw Error();
    settle(token);setError('当前仍是原资料。请重新选择备份。');
-  }catch{setUnknown(token);setMessage('恢复结果待核对。请勿再次提交。');}
+  }catch{setUnknown(token);if(!sheet)setMessage('恢复结果待核对。请勿再次提交。');}
  }
  function confirm(item:Review){void run(async()=>{
   try{
    await locked(async now=>{
+    checkPending();
     if(JSON.stringify(item.personal)!==JSON.stringify(now))throw Error('STALE');
     if(pending()){setUnknown(pending());return;}
     try{
@@ -102,7 +129,7 @@ export function WorkspaceBackup({w,a,blocked}:{w:string;a:string;blocked:boolean
      if(!state.durable){
       setUnknown(item.token);setMessage('已切换，但磁盘持久化待核对。保留备份，请检查磁盘后再重开。');return;
      }
-     settle(item.token);location.replace('/settings');
+     settle(item.token);reopen();
     }catch(e){
      if(e instanceof Error&&['STALE','BUSY','OPERATIONS_CHANGED','SESSION_VALIDATOR_REQUIRED'].includes(e.message)){settle(item.token);throw e;}
      await query(item.token);
@@ -110,6 +137,44 @@ export function WorkspaceBackup({w,a,blocked}:{w:string;a:string;blocked:boolean
    });
   }finally{setReview(undefined);}
  });}
+ if(sheet){
+  function cancel(){setReview(undefined);reject(false);setError('');setMessage('');setAgreed(false)}
+  const back=review||rejected?cancel:sheet.back;
+  const title=review?'恢复预检':rejected?'未通过预检':'本地数据与备份';
+  const control=<input ref={picker} hidden aria-label="选择备份文件" type="file" accept=".aurora" disabled={busy||blocked||!!unknown||!!review}
+   onChange={e=>{const file=e.target.files?.[0];e.target.value='';if(file)select(file)}}/>;
+  return <Sheet key={title} title={title} close={()=>{if(!busy)sheet.close()}} back={busy?undefined:back}>
+   <div className="sx-local">{control}
+   {review?<><p>同一空间、本人、格式和原件检查通过。</p>
+    <dl><div><dt>空间名称</dt><dd>{review.currentName} → {review.workspace.name}</dd></div>
+    {(['tasks','cases','knowledge'] as const).map(k=><div key={k}><dt>{labels[k]}</dt><dd>{review.current[k]} → {review.incoming[k]}</dd></div>)}</dl>
+    <details><summary>核对完整范围</summary><p>{review.file.name} · {formatWorkspaceTime(review.createdAt)} · 数据库 {review.schema}</p>
+     <h3>备份内容</h3><Counts value={review.incoming}/><h3>当前资料</h3><Counts value={review.current}/><p>{omitted}</p></details>
+    {!!review.current.damaged&&<p role="alert">当前缺失或损坏 {review.current.damaged} 份文件。</p>}
+    <p className="sx-risk">将替换本地资料，保留恢复前目录。不会合并记录。未提交的窗口输入不随备份恢复。</p>
+    <p>保留设备外观。凭据不会恢复，邮件、授权与模型请求不会自动重发。</p>
+    <label><input type="checkbox" checked={agreed} disabled={busy} onChange={e=>setAgreed(e.target.checked)}/> 已核对范围，同意替换本地资料</label>
+    <footer><button disabled={busy} onClick={cancel}>取消</button>
+     <button className="sx-main" disabled={busy||!agreed||blocked} onClick={()=>confirm(review)}>{busy?'正在恢复…':'确认替换'}</button></footer></>:
+    rejected?<><p role="alert">{error}</p><button className="sx-option" disabled={busy||blocked} onClick={()=>picker.current?.click()}>重新选择</button></>:
+    <><dl><div><dt>空间</dt><dd>{sheet.name}</dd></div><div><dt>最近生成</dt><dd>{time||'尚无本次记录'}</dd></div></dl>
+     {unknown?<><p className="sx-risk">恢复结果未明。请先核对原操作，不能重新提交。</p>
+      <button className="sx-option" disabled={busy} onClick={()=>void run(()=>query(unknown))}>核对原结果</button></>:<>
+      <button className="sx-option" disabled={busy} onClick={download}><span>生成本地备份</span><span aria-hidden="true">›</span></button>
+      <button className="sx-option" disabled={busy||blocked} onClick={()=>picker.current?.click()}><span>从备份恢复</span><span aria-hidden="true">›</span></button>
+      {blocked&&<p>请先核对本地偏好与未完成的设置。</p>}</>}
+     <p>仅在本机生成，未加密，上限 2 GiB。请妥善保管，不会上传到云端。</p>
+     {message&&<p role="status">{message}</p>}{error&&<p role="alert">{error}</p>}
+     {generation&&!unknown&&<p role="status">已切换本地资料，原目录保留。授权待核对，请检查模型处理方、邮箱、知识云和未完成的操作。历史记录不代表当前权限。</p>}
+     <details><summary>备份包含什么</summary><p>{omitted}</p>
+      <p>仅含本机已存原件、接收回执和当前浏览器本人的关注与提醒。缓存及临时文件不入包。</p>
+      {last&&<><h3>本次范围与缺项</h3><Counts value={last}/></>}</details>
+     <details><summary>诊断信息</summary><p>本地操作者 · {sheet.actor}</p>{sheet.diagnostics}</details>
+    </>}
+    {sheet.recovery}
+   </div>
+  </Sheet>
+ }
  return <Card title="本地业务备份" intro="本机实际导出，恢复前先检查和预览。">
   <div className="backup-actions">
    {generation&&<p className="callout">当前空间已从本地备份恢复。授权待核对。请先核对当前版本、模型处理方和未完回执，不会自动重发。</p>}

@@ -15,6 +15,7 @@ export interface BackupCounts {
  damaged:number;pendingFiles:number;receipts:number;pending:number;pins:number;reminders:number;
 }
 export interface BackupPreview {
+ currentName:string;
  token:string;workspace:{id:string;name:string};createdAt:string;schema:number;
  incoming:BackupCounts;current:BackupCounts;
 }

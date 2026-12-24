@@ -17,11 +17,13 @@ function searchResult(x:unknown,w:string,q:WorkspaceSearchQuery):x is WorkspaceS
  }));
 }
 export function createWorkspaceHubClient(fetchRequest:typeof fetch=globalThis.fetch){const request=createManagementClient(fetchRequest).request;
+ async function lookup(i:WorkspaceRenameInput,signal?:AbortSignal){const found=await request('/api/operations/'+i.operationId,(x):x is {state:'committed'|'not_found';item:WorkspaceRenameReceipt|null}=>v.record(x)&&x.contract==='aurora.operation/1'&&x.workspaceId===i.workspaceId&&x.operationId===i.operationId&&(x.state==='committed'&&receipt(x.item,i)||x.state==='not_found'&&x.item===null),undefined,signal);return found.item;}
  return {
   hub:(w:string,actorId:string,signal?:AbortSignal)=>request('/api/workspace/hub',(x):x is WorkspaceHub=>workspaceHub(x,w,actorId),undefined,signal),
   read:(w:string,signal?:AbortSignal)=>request('/api/workspace/preferences',(x):x is WorkspacePreferences=>preferences(x,w)&&v.record(x)&&x.contract==='aurora.workspace-preferences/1',undefined,signal),
   rename:(i:WorkspaceRenameInput,signal?:AbortSignal)=>request('/api/workspace/rename',(x):x is WorkspaceRenameReceipt=>receipt(x,i),i,signal),
-  async resolve(i:WorkspaceRenameInput,signal?:AbortSignal){const found=await request('/api/operations/'+i.operationId,(x):x is {state:'committed'|'not_found';item:WorkspaceRenameReceipt|null}=>v.record(x)&&x.contract==='aurora.operation/1'&&x.workspaceId===i.workspaceId&&x.operationId===i.operationId&&(x.state==='committed'&&receipt(x.item,i)||x.state==='not_found'&&x.item===null),undefined,signal);if(found.item)return found.item;try{return await request('/api/workspace/rename',(x):x is WorkspaceRenameReceipt=>receipt(x,i),i,signal);}catch(e){if(e instanceof ManagementClientError&&['INVALID_INPUT','FORBIDDEN','REVISION_CONFLICT','OPERATION_CONFLICT'].includes(e.code))e.knownUnapplied=true;throw e;}},
+  lookup,
+  async resolve(i:WorkspaceRenameInput,signal?:AbortSignal){const found=await lookup(i,signal);if(found)return found;try{return await request('/api/workspace/rename',(x):x is WorkspaceRenameReceipt=>receipt(x,i),i,signal);}catch(e){if(e instanceof ManagementClientError&&['INVALID_INPUT','FORBIDDEN','REVISION_CONFLICT','OPERATION_CONFLICT'].includes(e.code))e.knownUnapplied=true;throw e;}},
   search(w:string,q:WorkspaceSearchQuery,signal?:AbortSignal){const query=new URLSearchParams({q:q.q,type:q.type,body:q.body?'1':'0',history:q.history?'1':'0',offset:String(q.offset),limit:String(q.limit)});return request('/api/workspace/search?'+query,(x):x is WorkspaceSearchResult=>searchResult(x,w,q),undefined,signal);},
  };
 }
