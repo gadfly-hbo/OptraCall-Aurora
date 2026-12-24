@@ -8,7 +8,7 @@ const text=(value:SQLOutputValue|undefined)=>value instanceof Uint8Array?Buffer.
 const fields=`CAST(${metadata('name')} AS BLOB) name,${metadata('category')} category,CAST(${metadata('summary')} AS BLOB) summary,CAST(${metadata('owner')} AS BLOB) owner,${metadata('tags')} tags`;
 const contentFields=(r:Row)=>({name:text(r.name),category:String(r.category) as KnowledgeListItem['category'],summary:text(r.summary),owner:r.owner===null?null:text(r.owner),tags:JSON.parse(String(r.tags)) as string[],management:state(r)});
 export function knowledgeMetadataMatch(needle:'?'|'$metadataQuery'){
- const fields=[metadata('name'),metadata('summary'),metadata('category')];
+ const fields=[metadata('name'),metadata('summary'),metadata('category'),metadata('scope')];
  const match=(column:string)=>column+" LIKE "+needle+" ESCAPE '\\'";
  return '('+fields.map(match).join(' OR ')+" OR EXISTS(SELECT 1 FROM json_each(v.metadata_json,'$.tags') WHERE "+match('value')+'))';
 }
@@ -25,8 +25,8 @@ function selection(db:DatabaseSync,w:string,q:KnowledgeQuery,actor:string,histor
  if(q.category){where.push(metadata('category')+'=?');args.push(q.category);}if(q.owner){where.push(metadata('owner')+'=?');args.push(q.owner);}if(q.tag){where.push("EXISTS(SELECT 1 FROM json_each(v.metadata_json,'$.tags') WHERE value=?)");args.push(q.tag);}
  if(q.q){
   const pattern=knowledgeLike(q.q);
-  where.push('('+knowledgeMetadataMatch('?')+(q.body?" OR v.body LIKE ? ESCAPE '\\'":"")+')');
-  args.push(...Array(q.body?5:4).fill(pattern));
+  where.push('('+knowledgeMetadataMatch('?')+(q.body?" OR json_extract(v.metadata_json,'$.source') LIKE ? ESCAPE '\\' OR v.body LIKE ? ESCAPE '\\'":"")+')');
+  args.push(...Array(q.body?7:5).fill(pattern));
  }
  const from=' FROM knowledge_assets a JOIN knowledge_versions v ON v.workspace_id=a.workspace_id AND v.knowledge_id=a.id'+(history?'':' AND v.version=a.current_version')+' LEFT JOIN knowledge_management_events m ON m.id=(SELECT id FROM knowledge_management_events m2 WHERE m2.workspace_id=a.workspace_id AND m2.knowledge_id=a.id ORDER BY asset_revision DESC LIMIT 1) WHERE '+where.join(' AND ');
  return {from,args};

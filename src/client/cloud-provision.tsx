@@ -37,6 +37,7 @@ function Instance({p,c,withdraw}:{p:Publication;c:ProvisionController;withdraw()
   <p>{time(p.at)} · 索引{p.index==='pending'?'待构建':p.index==='ready'?'就绪':'已停用'}</p>
   <p>{stale?'上次同步 · ':''}{p.access.subjects.map(s=>(d.subjects.find(a=>a.id===s)?.name??s)+'（'+s+'）'+(p.active.includes(s)?'获准':p.withdrawn.includes(s)?'已撤权':'已到期')).join('、')}</p>
   <Terms access={p.access}/>
+  <p>外部实际访问 · 未收到读取凭证。获准与预览不计为外部读取。</p>
   <details><summary>准确发布记录</summary>发布 {p.id}<br/>操作者标识 {p.actorId}<br/>本地版指纹 {p.fingerprint}<br/>提供内容指纹 {p.digest}</details>
   <div className="pk-actions">{!!p.active.length&&<button className="btn secondary small" disabled={c.busy||!c.view?.verified} onClick={withdraw}>撤回</button>}
   {canIndex&&<button className="text-link" disabled={c.busy} onClick={()=>void c.run([{action:'index',operationId:p.id}],'已核对派生索引')}>{p.index==='ready'?'重建':'构建'}语义索引</button>}</div>

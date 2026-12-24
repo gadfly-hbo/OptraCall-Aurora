@@ -59,7 +59,7 @@ export function KnowledgeReader({workspaceId,id,version,onClose,onVersion,onPrep
     {managementView?.state.retired&&<p className="callout warning">当前停用说明：{managementView.state.retirementNote}。原确认正文与准确引用保持，停用不表示云端撤权。</p>}
     {managementFailed&&<p className="callout warning" role="alert">当前管理状态暂不可核对，准确正文仍可读。<button type="button" className="text-link" onClick={()=>setManagementTick(x=>x+1)}>重试知识管理状态</button></p>}
     {notice&&<p role="status" className="callout warning">{notice}</p>}
-    <section className="knowledge-confirmed-body" aria-label={`知识准确 v${version} 正文`}><span className="muted small">确认正文</span><MarkdownDocument text={data.version.snapshot.body} prefix={`knowledge-${id}-${version}`}/></section>
+    <KnowledgeText data={data}/>
 
  {rights.result?.[0]?.restricted&&!managementView?.state.outboundBlocked&&<p>来源受限 · 仅限本地使用</p>}
  <button className="sk-source" onClick={()=>open('来源与原件')}>来源　{data.version.snapshot.source||'查看原件与依据'}　›</button>
@@ -97,7 +97,7 @@ export function KnowledgeReader({workspaceId,id,version,onClose,onVersion,onPrep
     {managementView?.state.retired&&<p className="callout warning">当前停用说明：{managementView.state.retirementNote}。原确认正文与准确引用保持，停用不表示云端撤权。</p>}
     {managementFailed&&<p className="callout warning" role="alert">当前管理状态暂不可核对，准确正文仍可读。<button type="button" className="text-link" onClick={()=>setManagementTick(x=>x+1)}>重试知识管理状态</button></p>}
     {notice&&<p role="status" className="callout warning">{notice}</p>}
-    <section className="knowledge-confirmed-body" aria-label={`知识准确 v${version} 正文`}><span className="muted small">确认正文</span><MarkdownDocument text={data.version.snapshot.body} prefix={`knowledge-${id}-${version}`}/></section>
+    <KnowledgeText data={data}/>
     <Reading detail={data}/>
     <dl className="knowledge-metadata"><div><dt>分类 / 负责人</dt><dd title={id}>{knowledgeCode(id)} · {data.version.snapshot.category} · {data.version.snapshot.owner??'待指定'}</dd></div><div><dt>来源声明</dt><dd>{data.version.snapshot.source||'未记录'}</dd></div><div><dt>本地接收</dt><dd>{data.version.actor.name} · {formatTime(data.version.recordedAt)}</dd></div><div><dt>外部确认</dt><dd>{data.version.snapshot.externalConfirmation.by??'确认人未记录'} · {data.version.snapshot.externalConfirmation.at??'确认时间未记录'}</dd></div><div><dt>适用范围</dt><dd>{data.version.snapshot.scope||'范围未记录'}</dd></div><div><dt>条件 / 期限</dt><dd>{data.version.snapshot.conditions||'条件未记录'}{(data.version.snapshot.validFrom||data.version.snapshot.validUntil)&&` · ${data.version.snapshot.validFrom??'开始未记录'}—${data.version.snapshot.validUntil??'结束未记录'}`}</dd></div>{!!data.version.snapshot.tags.length&&<div><dt>业务标签</dt><dd>{data.version.snapshot.tags.join('、')}</dd></div>}</dl>
     <details className="knowledge-detail-section"><summary>准确来源与原件</summary><MaterialReferences materials={data.version.snapshot.materials??[]}/><p>来源声明：{data.version.snapshot.source||'未记录'}。来源文字不等于平台核真或原件授权。</p>{data.version.snapshot.sources?.map((s,i)=><article className="knowledge-file" key={i}><strong>{s.title} · v{s.reference.version}</strong><p>此版接收时选定的准确来源 · {s.representation.kind==='confirmed_body'?'知识确认正文':s.representation.kind==='original_bytes'?'原件字节':s.representation.coverage==='full'?'已保全全文':s.representation.coverage==='excerpt'?'已保全节选':'仅摘要'}</p><button type="button" className="btn secondary small" onClick={()=>setSource(s.reference)}>查看原准确来源</button><p className="muted">原来源预览另核当前资格；后来失读不抹上方独立确认正文。</p>{s.origin.kind==='package'&&<KnowledgePackageDeclaration origin={s.origin}/>}<details><summary>接收时来源身份与依据</summary><p>原本地接收：{s.origin.actor.name} · {formatTime(s.origin.recordedAt)}</p><p>{s.textSha256?'所选可读文本校验：'+s.textSha256:'此来源未得到可靠可读正文；没有文本全文承诺。'}</p></details></article>)}{data.version.snapshot.originals.length?data.version.snapshot.originals.map(c=><article className="knowledge-file" key={c.id}><strong>{c.name}</strong><p>接收此版时已保全原件字节 · {c.sizeBytes} bytes</p><p className="muted">当前读取资格与字节会另行核对；原件不替代上方确认正文。</p><button className="btn secondary small" onClick={()=>void download(c)}>读取并下载准确原件</button><details><summary>文件身份与实际范围</summary><p>SHA-256：{c.sha256}</p><p>{c.representation.kind==='text'?`文本 · ${c.representation.coverage==='full'?'已保全全文':c.representation.coverage==='excerpt'?'已保全节选':'仅摘要'}`:'原件字节，未声称已解析全文'}</p></details></article>):<p>{data.version.snapshot.sources?.length?'此版未另附本地原件；所选准确来源与确认正文分别保留。':'此版未记录已保全原件；确认正文独立保留。'}</p>}</details>
@@ -142,4 +142,27 @@ function KnowledgeManagementHistoryPanel({workspaceId,id,onVersion,target}:{work
   </>}
   {!eventId&&<nav className="knowledge-pagination"><button type="button" className="btn secondary small" disabled={!previous.length} onClick={()=>{setBefore(previous.at(-1));setPrevious(x=>x.slice(0,-1));}}>上一页管理记录</button><button type="button" className="btn secondary small" disabled={data.next===null} onClick={()=>{setPrevious(x=>[...x,before]);setBefore(data.next!);}}>更早管理记录</button></nav>}
  </>}</section>;
+}
+
+function KnowledgeText({data}:{data:KnowledgeDetail}){
+ const {id,version}=data.version;
+ return <section className="knowledge-confirmed-body" aria-label={`知识准确 v${version} 正文`}><span className="muted small">确认正文</span><MarkdownDocument text={data.version.snapshot.body} prefix={`knowledge-${id}-${version}`}/></section>;
+}
+
+export function KnowledgeSearchReader({selection,close}:{selection:Extract<KnowledgeSourceRef,{kind:'knowledge'}>;close():void}){
+ const [data,set]=useState<KnowledgeDetail|null>(),{workspaceId,id,version,fingerprint}=selection;
+ useEffect(()=>{
+  const c=new AbortController();
+  void api.version(workspaceId,id,version,c.signal).then(d=>{
+   if(!c.signal.aborted)set(d.version.fingerprint===fingerprint?d:null)
+  }).catch(()=>{if(!c.signal.aborted)set(null)});
+  return ()=>c.abort()
+ },[workspaceId,id,version,fingerprint]);
+ const s=data?.version.snapshot;
+ return <Sheet title="知识" style="workspace" close={close}><article className="sk-reader">
+  <header><button onClick={close}>←　返回搜索</button></header>
+  {data&&s?<><h1>{s.name}</h1><div className="sk-meta">v{version}　{s.scope} {s.conditions}</div>
+   <KnowledgeText data={data}/><details><summary>来源与依据</summary>{s.source}</details></>:
+    data===null?<p role="alert">无法核对命中版本，未切换到其他版本。</p>:<p>正在核对…</p>}
+ </article></Sheet>
 }

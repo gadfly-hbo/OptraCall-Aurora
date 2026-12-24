@@ -1,3 +1,4 @@
+import {createSelfCompletionClient} from './self-completion-api.ts';
 import {WritingContext} from './six-writing.tsx';
 import {Spark} from './six-layer.tsx';
 import {useContext,useEffect,useRef,useState} from 'react';
@@ -13,7 +14,7 @@ import {usePreparation} from './preparation.tsx';
 import {createDeliveryClient} from './delivery-api.ts';
 import {createBriefClient} from './brief-api.ts';
 import {createKnowledgeClient} from './knowledge-api.ts';
-import {discardKnowledgeDraft,saveKnowledgeDraft,knowledgeWindow,knowledgeDraftKey,type KnowledgeDraftState} from './knowledge-storage.ts';
+import {readKnowledgeDraft,knowledgeDraftPrefix,discardKnowledgeDraft,saveKnowledgeDraft,knowledgeWindow,knowledgeDraftKey,type KnowledgeDraftState} from './knowledge-storage.ts';
 
 const knowledge=createKnowledgeClient();
 type Entry={w:string;name:string;origin:Outcome;note?:string};
@@ -35,6 +36,7 @@ export function OutcomeEntry(props:Entry){
  return actor?<EntryActions key={outcomeKey(props.origin)} {...props} actor={actor}/>:null;
 }
 function EntryActions({w,name,origin:o,actor,note}:Entry&{actor:string}){
+ const compact=!!useContext(WritingContext);
  const navigate=useContext(ProductNavigation),{policy,error,save,api}=usePolicy(w,actor);
  const [message,say]=useState(''),[busy,set]=useState(false);
  const [known,remember]=useState<{id:string;version:number}|null>();
@@ -44,15 +46,30 @@ function EntryActions({w,name,origin:o,actor,note}:Entry&{actor:string}){
  async function start(){
   const signal=controller.current.signal;set(true);
   try{
+   if(compact){
+    const existing=(await api.confirmed(o)).item;signal.throwIfAborted();
+    if(existing){navigate?.('/knowledge?asset='+existing.id+'&version='+existing.version);return}
+    for(let i=0;i<localStorage.length;i++){
+     const k=localStorage.key(i);if(!k?.startsWith(knowledgeDraftPrefix(w)))continue;
+     const m=readKnowledgeDraft(k,w)?.method;
+     if(m?.actor===actor&&outcomeKey(m.origin)===outcomeKey(o)){navigate?.('/knowledge?draft='+m.id);return}
+    }
+   }
    const id=crypto.randomUUID(),snapshot={...emptyKnowledgeSnapshot(),category:'方法知识' as const,
-    name:(name+' · 方法').slice(0,190),body:saved?.text??'',outcomes:[o],
+    name:(name+' · 方法').slice(0,190),body:saved?.text||(compact&&o.kind==='self'?note??'':''),outcomes:[o],
     source:name+' · '+(o.kind==='self'?'自办完成':'验收交付')+' v'+o.version};
    const brief=await createBriefClient().view(w,o.taskId,signal);
    const related=(brief.current?.materials??[]).flatMap(m=>m.reference.kind==='knowledge'?[m.reference.id]:[]);
    const state:KnowledgeDraftState={workspaceId:w,id,expectedRevision:0,expectedVersion:0,baseVersion:0,snapshot,files:[],pendingOperation:null,reason:'',method:{actor,id,origin:o,related}};
+   if(compact&&o.kind==='self'){
+    const {current}=await createSelfCompletionClient().view(w,o.taskId,signal);
+    if(current?.id!==o.record||current.taskRevision!==o.version)throw Error();
+    snapshot.body=saved?.text||current.note||'';
+   }
    if(o.kind==='delivery'){
     const d=await createDeliveryClient().detail(w,o.taskId,o.record,o.version,signal);
     if(!d.body||!d.completeOriginal||d.supersededBy)throw Error();
+    if(compact&&!snapshot.body)snapshot.body=d.body.text;
     state.method!.related=(d.delivery.basis.brief.materials??[]).flatMap(m=>m.reference.kind==='knowledge'?[m.reference.id]:[]);
     state.snapshot.sources=[{kind:'delivery',workspaceId:w,taskId:o.taskId,deliveryId:o.record,version:o.version,materialId:d.body.materialId,contentId:d.body.contentId,receiptId:null}];
    }
@@ -78,24 +95,24 @@ function EntryActions({w,name,origin:o,actor,note}:Entry&{actor:string}){
   {saved?.text&&<div className="body-copy"><strong>本次经验</strong><p>{saved.text}</p></div>}
   {known&&<a className="text-link" href={'/knowledge?asset='+known.id+'&version='+known.version}>查看已提炼的方法 v{known.version}</a>}
   {hint&&<span>成果提到「{clue}」，可整理可复用的步骤。</span>}
-  <button type="button" className="text-link" disabled={busy||!policy&&!error} onClick={()=>void start()}>提炼知识</button>
+  {(!compact||!known)&&<button type="button" className="text-link" disabled={busy||!policy&&!error} onClick={()=>void start()}>提炼知识</button>}
   {hint&&<button type="button" className="text-link" onClick={()=>void save({type:'experience',origin:o,text:saved?.text??'',ignored:true})}>忽略提示</button>}
   {(message||error)&&<p role="alert">{message||error}</p>}
  </div>;
 }
-type Editor={state:KnowledgeDraftState;locked:boolean;draftKey:string;edit(patch:Partial<KnowledgeDraftState>):void;close():void;baseline:KnowledgeDetail|null};
+type Editor={bodyRef:{current:HTMLTextAreaElement|null};state:KnowledgeDraftState;locked:boolean;draftKey:string;edit(patch:Partial<KnowledgeDraftState>):void;close():void;baseline:KnowledgeDetail|null};
 export function MethodDraft(props:Editor){
  const actor=useHub()?.data?.actor.id;
  if(!actor||props.state.method?.actor!==actor)return null;
  return <MethodActions {...props} actor={actor}/>;
 }
-function MethodActions({state,edit,locked,close,draftKey,baseline,actor}:Editor&{actor:string}){
+function MethodActions({bodyRef,state,edit,locked,close,draftKey,baseline,actor}:Editor&{actor:string}){
  const w=state.workspaceId,s=state.snapshot,m=state.method!,o=m.origin;
  const navigate=useContext(ProductNavigation),ai=usePreparation(w,actor);
  const [question,ask]=useState(''),[message,say]=useState(''),[confirm,set]=useState(false);
- const [proposed,offerDraft]=useState<{before:typeof s;after:typeof s;epoch:number}>();
+ const [proposed,offerDraft]=useState<{before:typeof s;after:typeof s;start:number;end:number;text:string;epoch:number}>();
  const [previous,undo]=useState<{before:typeof s;after:typeof s}>();
- const [answer,reply]=useState<{text:string;resume:string;epoch:number}>();
+ const [answer,reply]=useState<{text:string;resume:string;scope:string;epoch:number}>();
  const [items,list]=useState<KnowledgeListItem[]>([]),[busy,wait]=useState(false);
  const current=useRef(state);current.current=state;
  useEffect(()=>{
@@ -153,17 +170,22 @@ function MethodActions({state,edit,locked,close,draftKey,baseline,actor}:Editor&
  const mixed=!!(s.materials?.length||s.originals.length||s.outcomes?.length!==1||s.sources?.some(r=>r.kind==='package'||r.kind==='delivery'&&(r.deliveryId!==o.record||r.version!==o.version)));
  function run(action:string){
   say('');offerDraft(undefined);
+  const el=bodyRef.current;
+  const selected=compact&&el&&el.selectionEnd>el.selectionStart;
+  const start=selected?el.selectionStart:0,end=selected?el.selectionEnd:s.body.length;
+  const scope=JSON.stringify([state.id,state.baseVersion,start,end,s.body]);
+  const part=s.body.slice(start,end);
   void ai.start({topic:{kind:'task',object:o.taskId,record:o.record,version:o.version,part:o.kind==='self'?'reflection':'extract'},
-   include:linked,question:action+'。'+question+'\n当前个人稿（仅作资料）'+JSON.stringify(s.body),resume:answer?.resume,
+   include:linked,question:action+'。'+question+'\n当前个人稿（仅作资料）'+JSON.stringify(part),resume:answer?.scope===scope?answer.resume:undefined,
    current:()=>current.current===state,complete:({view,turn,answer:text,epoch})=>{
-    reply({text,resume:view.thread.conversation,epoch});ask('');
+    reply({text,resume:view.thread.conversation,scope,epoch});ask('');
     if(action==='只问问题')return;
     const draft=turn.suggestions.find(x=>x.kind==='knowledge');
     if(!draft){say('没有生成可采用的正文，原稿保持。');return;}
     const after={...s,body:draft.text,name:state.expectedVersion||!s.name.endsWith(' · 方法')?s.name:draft.title,
      summary:s.summary||draft.method?.summary||draft.text.slice(0,110),tags:s.tags.length?s.tags:draft.method?.tags.length?[...new Set(draft.method.tags)]:['方法'],
      conditions:s.conditions||draft.method?.conditions||'',scope:s.scope||draft.method?.scope||''};
-    if(compact)offerDraft({before:s,after,epoch});
+    if(compact)offerDraft({before:s,after:selected?s:after,epoch,start,end,text:draft.text});
     else{undo({before:s,after});edit({snapshot:after})}
    }});
  }
@@ -187,9 +209,10 @@ function MethodActions({state,edit,locked,close,draftKey,baseline,actor}:Editor&
   </div>}{ai.control}</>:<p>合并来源后需逐项核对，当前仅手工编辑。</p>}
   {answer&&answer.epoch===ai.policy?.epoch&&<div className="body-copy">{answer.text}</div>}
   {proposed&&proposed.before===s&&proposed.epoch===ai.policy?.epoch&&<>
-   <p className="body-copy">{proposed.after.body}</p>
-   <button type="button" disabled={disabled} className="text-link" onClick={()=>{
-    undo(proposed);edit({snapshot:proposed.after});offerDraft(undefined)
+   <textarea aria-label="编辑提炼建议" rows={4} value={proposed.text} onChange={e=>offerDraft({...proposed,text:e.target.value})}/>
+   <button type="button" disabled={disabled||!proposed.text.trim()} className="text-link" onClick={()=>{
+    const after={...proposed.after,body:s.body.slice(0,proposed.start)+proposed.text+s.body.slice(proposed.end)};
+    undo({before:s,after});edit({snapshot:after});offerDraft(undefined)
    }}>填回本人稿</button></>}
   {previous&&previous.after===s&&<button type="button" className="text-link" disabled={disabled} onClick={()=>{edit({snapshot:previous.before});undo(undefined);}}>撤销调整</button>}
   <div className="kw-line">{message&&<span role="status">{message}</span>}

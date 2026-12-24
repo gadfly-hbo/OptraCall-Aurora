@@ -25,6 +25,18 @@ function editorFrom(view:BriefView):BriefEditorState{const s=view.draft??view.cu
 
 function same(a:Pick<BriefEditorState,'body'|'references'|'materials'|'reason'|'providedBy'>,b:Pick<BriefEditorState,'body'|'references'|'materials'|'reason'|'providedBy'>){return a.body===b.body&&JSON.stringify(a.references.map(briefSelection))===JSON.stringify(b.references.map(briefSelection))&&sameMaterialSelections(a.materials,b.materials)&&a.reason===b.reason&&a.providedBy===b.providedBy;}
 function tabId(){try{const key='aurora.brief.editor-tab';let id=sessionStorage.getItem(key);if(!id){id=crypto.randomUUID();sessionStorage.setItem(key,id);}return id;}catch{return null;}}
+export function availableForCitation(v:BriefView){
+ const tab=tabId();if(!tab)return false;
+ const {workspaceId:w,id,caseId,revision}=v.item;
+ const key=`aurora.brief.${w}.${id}.${v.actor.id}.${tab}`;
+ if(JSON.parse(localStorage.getItem(key+'.pending')??'null'))return false;
+ const local:unknown=JSON.parse(localStorage.getItem(key+'.editor')??'null');
+ const e=local??editorFrom(v);
+ return validEditor(e,w,caseId)&&(e.workspaceGeneration??'')===workspaceGeneration&&
+  e.baseVersion===(v.current?.version??0)&&e.baseTaskRevision===revision&&e.draftRevision===(v.draft?.revision??0)&&
+  (e.materials?.length??0)<64;
+}
+
 export function useBrief(detail:TaskDetail,stale:boolean,onSaved:(item:TaskRoot)=>void,recoveryId?:string,localUpdate?:{from:number;to:number}){
  const w=detail.item.workspaceId,id=detail.item.id,c=detail.item.caseId;
  const [reviewing,setReviewing]=useState(false);

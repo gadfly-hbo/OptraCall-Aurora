@@ -17,7 +17,7 @@ import {createContentClient,fileInput} from './content-api.ts';
 import {ManagementClientError} from './management-api.ts';
 import {parseKnowledgeWrite,KnowledgeInputError} from '../shared/knowledge-input.ts';
 import {canonicalJson} from '../shared/canonical-json.ts';
-import {KNOWLEDGE_CATEGORIES,KNOWLEDGE_EDITOR_CHARACTERS,knowledgeDraft} from '../shared/knowledge-contracts.ts';
+import {emptyKnowledgeSnapshot,KNOWLEDGE_CATEGORIES,KNOWLEDGE_EDITOR_CHARACTERS,knowledgeDraft} from '../shared/knowledge-contracts.ts';
 import type {KnowledgeReceipt,KnowledgeDetail,KnowledgeDraftSnapshot,KnowledgeWriteInput} from '../shared/knowledge-contracts.ts';
 import type {StoredContent} from '../shared/content-contracts.ts';
 import {saveKnowledgeDraft,readKnowledgeDraft,holdKnowledge,settleKnowledge,knowledgeConfirmationRequest,readAllKnowledgeRequests} from './knowledge-storage.ts';
@@ -27,6 +27,8 @@ const known=(e:unknown)=>e instanceof ManagementClientError&&['INVALID_INPUT','F
 const textOriginal=(c:StoredContent)=>/\.(md|txt)$/iu.test(c.name)&&['text/plain','text/markdown','text/x-markdown','application/octet-stream'].includes(c.mediaType);
 export function KnowledgeForm({choosePackage,initial,draftKey,verified,onClose,onSaved}:{choosePackage?():void;initial:KnowledgeDraftState;draftKey:string;verified:boolean;onClose():void;onSaved(receipt:KnowledgeReceipt,notice:string):void}){
  const compact=!!useContext(WritingContext);
+ const bodyRef=useRef<HTMLTextAreaElement>(null);
+ const [matches,listMatches]=useState<KnowledgeDetail[]>();
  const [named,rename]=useState(!!initial.snapshot.name);
  const [state,setState]=useState(()=>readKnowledgeDraft(draftKey,initial.workspaceId)??initial),ref=useRef(state),alive=useRef(true),abort=useRef(new AbortController());
  const [message,setMessage]=useState(''),[storageFailed,setStorageFailed]=useState(false),[busy,setBusy]=useState(false),[baseline,setBaseline]=useState<KnowledgeDetail|null>(null),[basisFailed,setBasisFailed]=useState(false),[basisTick,setBasisTick]=useState(0),[conflict,setConflict]=useState<KnowledgeDetail|null>(null);
@@ -34,7 +36,7 @@ export function KnowledgeForm({choosePackage,initial,draftKey,verified,onClose,o
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;abort.current.abort();};},[]);
  function persist(next:KnowledgeDraftState){ref.current=next;setState(next);try{saveKnowledgeDraft(draftKey,next);setStorageFailed(false);return true;}catch{setStorageFailed(true);setMessage('本地稿未能保存，尚未派发知识确认。请恢复浏览器存储后重试；当前输入仍保留。');return false;}}
  useEffect(()=>{if(!state.expectedVersion){setBaseline(null);setBasisFailed(false);return;}const controller=new AbortController();setBaseline(null);setBasisFailed(false);void api.version(state.workspaceId,state.id,state.expectedVersion,controller.signal).then(x=>{if(!controller.signal.aborted)setBaseline(x);}).catch(()=>{if(!controller.signal.aborted)setBasisFailed(true);});return()=>controller.abort();},[state.id,state.workspaceId,state.expectedVersion,basisTick]);
- useEffect(()=>{setSameName(null);setNameFailed(false);const name=state.snapshot.name.trim();if(!name)return;const controller=new AbortController(),timer=setTimeout(()=>{void api.nameMatches(state.workspaceId,name,state.id,controller.signal).then(x=>{if(!controller.signal.aborted)setSameName(x.matched);}).catch(()=>{if(!controller.signal.aborted)setNameFailed(true);});},200);return()=>{clearTimeout(timer);controller.abort();};},[state.workspaceId,state.id,state.snapshot.name]);
+ useEffect(()=>{listMatches(undefined);setSameName(null);setNameFailed(false);const name=state.snapshot.name.trim();if(!name)return;const controller=new AbortController(),timer=setTimeout(()=>{void api.nameMatches(state.workspaceId,name,state.id,controller.signal).then(x=>{if(!controller.signal.aborted)setSameName(x.matched);}).catch(()=>{if(!controller.signal.aborted)setNameFailed(true);});},200);return()=>{clearTimeout(timer);controller.abort();};},[state.workspaceId,state.id,state.snapshot.name]);
  const rights=useImpact(state.workspaceId,compact&&state.expectedVersion?[state.id]:[]);
  const pending=state.pendingOperation!==null,locked=busy||pending;
  function edit(patch:Partial<KnowledgeDraftState>){if(locked)return;persist({...ref.current,...patch});}
@@ -56,7 +58,33 @@ export function KnowledgeForm({choosePackage,initial,draftKey,verified,onClose,o
   }catch{setMessage('原稿保留，请核对本地存储后重试。')}
  }
  function field(name:'name'|'body'|'summary'|'scope'|'conditions'|'source',value:string){edit({snapshot:{...ref.current.snapshot,[name]:value}});}
- function close(){if(busy&&pending)return;if(storageFailed&&!pending&&!persist(ref.current))return;abort.current.abort();onClose();}
+ async function compareNames(){
+  const s=ref.current,w=s.workspaceId,name=s.snapshot.name.trim(),signal=abort.current.signal;
+  try{
+   const matches:KnowledgeDetail[]=[];
+   let offset:number|null=0;
+   do{
+    const page=await api.directory(w,{q:name,offset,archive:'all'},signal);
+    for(const row of page.items)if(row.name===name&&row.id!==s.id&&!row.management.retired)matches.push(await api.version(w,row.id,row.currentVersion,signal));
+    offset=page.nextOffset;
+   }while(offset!==null);
+   if(ref.current===s)listMatches(matches)
+  }catch{if(!signal.aborted)setMessage('同名内容核对失败，原稿保留。')}
+ }
+ function revise(d:KnowledgeDetail){
+  const s=state.snapshot,b=knowledgeDraft(d.version.snapshot);
+  const files=d.version.snapshot.originals.map(c=>({input:{workspaceId:c.workspaceId,operationId:c.operationId,name:c.name,sizeBytes:c.sizeBytes,sha256:c.sha256,mediaType:c.mediaType,representation:c.representation},content:c}));
+  rename(true);
+  edit({id:d.item.id,expectedVersion:d.version.version,baseVersion:d.version.version,expectedRevision:d.item.revision,
+   snapshot:{...b,body:s.body,originals:[...new Set([...b.originals,...s.originals])]},files:[...files,...state.files.filter(f=>!f.content||!b.originals.includes(f.content.id))]});
+ }
+ function close(){if(busy&&pending)return;if(storageFailed&&!pending&&!persist(ref.current))return;
+  const s=ref.current;
+  if(compact&&!s.method&&!s.expectedVersion&&!s.pendingOperation&&!s.files.length&&!s.reason.trim()&&
+   canonicalJson({...s.snapshot,name:s.snapshot.name.trim(),body:s.snapshot.body.trim()})===canonicalJson(emptyKnowledgeSnapshot())){
+   try{discardKnowledgeDraft(draftKey,s.workspaceId)}catch{setMessage('请先核对原稿。');return}
+  }
+  abort.current.abort();onClose();}
  async function accepted(entry:KnowledgePending,result:KnowledgeReceipt){const keepReason=!result.changed&&!!entry.input.reason.trim();let notice=result.changed?`本地知识 v${result.version.version} 已保存；已有引用与外部提供保持原记录。`:keepReason?'正式字段没有变化，未创建新版本；本次说明未单独入记录，本稿已保留。':'正式字段没有变化，未创建新版本。';try{settleKnowledge(entry,result);}catch{notice+=' 本地待核标记未能整理，原请求仍保留，可恢复存储后核对。';}if(alive.current)onSaved(result,notice);}
  async function conflictRead(){if(!state.expectedVersion){setMessage('所选准确来源的绑定或资格已变化，原稿与原选身份均保留；请核对来源后明确重新选择，未替换为新材料。');return;}try{const item=await api.current(state.workspaceId,state.id,abort.current.signal),current=await api.version(state.workspaceId,state.id,item.item.currentVersion,abort.current.signal);if(alive.current){if(current.item.revision===ref.current.expectedRevision){setConflict(null);setMessage('知识保存基准未变；所选准确来源的绑定或资格已变化。请核对来源后明确重新选择，原稿保持。');}else setConflict(current);}}catch{if(alive.current)setMessage('当前版本暂时不可读，原稿与原基准均已保留；请重试读取后再处理冲突。');}}
  async function submit(resolve=false){
@@ -130,13 +158,20 @@ export function KnowledgeForm({choosePackage,initial,draftKey,verified,onClose,o
     {basisFailed&&<p className="callout warning" role="alert">准确基准读取暂时失败，已暂停确认。<button type="button" className="text-link" onClick={()=>setBasisTick(n=>n+1)}>重试准确基准</button></p>}
     {(!simple||!!state.snapshot.body)&&<label className="field"><span>知识名称</span><input name="knowledgeName" required maxLength={400} value={state.snapshot.name} disabled={locked} onChange={e=>{rename(true);field('name',e.target.value)}}/></label>}
     {sameName!==null&&sameName>0&&<p className="callout knowledge-name-warning" role="status">当前有 {sameName} 份名称相同的知识；仍可按独立身份接收，不会合并或替换已有知识。</p>}
+    {simple&&!!sameName&&<>
+     <button type="button" className="text-link" onClick={()=>void compareNames()}>对照同名知识</button>
+     {matches?.map(d=><details open key={d.item.id}><summary>{d.version.snapshot.name} · v{d.version.version}</summary>
+      <p className="body-copy">{d.version.snapshot.body}</p>
+      <button type="button" className="text-link" disabled={locked||!!state.snapshot.sources?.length||!!state.snapshot.materials?.length||!!state.snapshot.outcomes?.length}
+       onClick={()=>revise(d)}>改为修订此版</button></details>)}</>}
+    {compact&&!state.method&&baseline&&<details><summary>对照原版 v{baseline.version.version}</summary><p className="body-copy">{baseline.version.snapshot.body}</p></details>}
     {nameFailed&&<p className="muted small" role="status">名称核对暂时不可用；本次仍按独立身份接收，不会合并已有知识。</p>}
-    <label className="field"><span>{state.method?'方法正文':'已确认正文'}</span><textarea name="knowledgeBody" placeholder={simple?"粘贴或写下要接收的内容":undefined} required maxLength={KNOWLEDGE_EDITOR_CHARACTERS} rows={8} value={state.snapshot.body} disabled={locked} onChange={e=>changeBody(e.target.value)}/><small>保留已确认的业务背景、规则或口径，可使用 Markdown。</small></label>
+    <label className="field"><span>{state.method?'方法正文':'已确认正文'}</span><textarea ref={bodyRef} name="knowledgeBody" placeholder={simple?"粘贴或写下要接收的内容":undefined} required maxLength={KNOWLEDGE_EDITOR_CHARACTERS} rows={8} value={state.snapshot.body} disabled={locked} onChange={e=>changeBody(e.target.value)}/><small>保留已确认的业务背景、规则或口径，可使用 Markdown。</small></label>
     {simple&&<div className="sk-links">
      <label className="text-link">选择文件<input type="file" aria-label="从文件带入正文" disabled={locked||storageFailed} onChange={e=>{const f=e.target.files?.[0];if(f)void upload([f]);e.target.value=''}}/></label>
      <button type="button" disabled={locked||storageFailed} onClick={choosePackage}>规范包与其他来源</button>
      {state.files.map(f=><span key={f.input.operationId}>{f.input.name}{f.content?'':' · 待核对'}</span>)}</div>}
-    {state.method&&<MethodDraft {...{state,edit,locked,draftKey,close,baseline}}/>}
+    {state.method&&<MethodDraft {...{bodyRef,state,edit,locked,draftKey,close,baseline}}/>}
     {state.expectedVersion>0&&<label className="field"><span>此次修改说明</span><input name="knowledgeReason" maxLength={5000} value={state.reason} disabled={locked} onChange={e=>edit({reason:e.target.value})}/><small>正式内容有变化时需要说明；无变化不会新增确认版。</small></label>}
     {state.expectedVersion>0&&<label className="small"><input type="checkbox" disabled={locked} checked={state.reason.startsWith('【重大纠错】')} onChange={e=>edit({reason:e.target.checked?'【重大纠错】'+state.reason:state.reason.slice('【重大纠错】'.length)})}/>重大纠错，提醒复核已完成工作</label>}
     {conflict&&<section className="knowledge-conflict callout warning" aria-label="知识版本冲突"><h3>当前已是 v{conflict.version.version}</h3><p>下面是当前确认版。本稿的全部字段保持原输入；采用新基准后将按这份完整稿接收新版本。</p><details><summary>查看当前正文与正式字段</summary><h4>{conflict.version.snapshot.name}</h4><MarkdownDocument text={conflict.version.snapshot.body}/><dl><div><dt>分类 / 负责人</dt><dd>{conflict.version.snapshot.category} · {conflict.version.snapshot.owner??'待指定'}</dd></div><div><dt>摘要 / 标签</dt><dd>{conflict.version.snapshot.summary||'未记录'} · {conflict.version.snapshot.tags.join('、')||'未记录'}</dd></div><div><dt>来源 / 范围</dt><dd>{conflict.version.snapshot.source||'未记录'} · {conflict.version.snapshot.scope||'未记录'}</dd></div><div><dt>条件 / 期限</dt><dd>{conflict.version.snapshot.conditions||'未记录'} · {conflict.version.snapshot.validFrom??'未记录'}—{conflict.version.snapshot.validUntil??'未记录'}</dd></div></dl></details><button className="btn secondary small" type="button" disabled={locked} onClick={()=>{persist({...ref.current,expectedRevision:conflict.item.revision,expectedVersion:conflict.item.currentVersion});setConflict(null);setMessage('已明确采用新基准，完整本稿保持；仍需点击确认接收。');}}>使用新基准，保留本稿</button></section>}

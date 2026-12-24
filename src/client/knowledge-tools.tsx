@@ -26,9 +26,9 @@ export function KnowledgeComparisonReader({workspaceId,id,left,right,onClose,onH
   {errors.some(Boolean)&&<section className="callout warning" role="alert"><p>所选{errors.map((bad,i)=>bad?'v'+[left,right][i]:null).filter(Boolean).join('、')}暂不可读或校验未通过；没有改读其他版。可读部分仅作各自准确原版阅读。</p><button type="button" className="btn secondary small" onClick={()=>setTick(x=>x+1)}>重试原两版</button></section>}
   {compact&&<div className="kw-line">
    {allow&&a&&b&&<Analysis w={workspaceId} ids={[{id,version:left},{id,version:right}]} prompt="仅按这两个准确版本解读变化、影响与不确定处。"/>}
-   <button className="text-link" onClick={onPick}>切换版本</button>
+   {onPick&&<button className="text-link" onClick={onPick}>切换版本</button>}
    <button className="text-link" onClick={()=>expand(!all)}>{all?'只看变化':'查看完整字段'}</button>
-   <button className="text-link" onClick={onImpact}>引用与影响</button></div>}
+   {onImpact&&<button className="text-link" onClick={onImpact}>引用与影响</button>}</div>}
   {a&&b?knowledgeComparison(a.version.snapshot,b.version.snapshot).filter(field=>!compact||all||field.changed).map(field=><section className={'knowledge-diff-field'+(field.changed?' is-changed':'')} key={field.key}><header><strong>{field.label}</strong><span className="badge">{field.changed?'有变化':'相同'}</span></header><div className="knowledge-diff-columns">{[[left,field.left],[right,field.right]].map(([n,value],i)=><div key={i}><small>v{String(n)}</small><pre>{display(value)}</pre></div>)}</div></section>):rows.map((row,i)=>row&&<section className="knowledge-confirmed-body" key={i}><h3>准确 v{[left,right][i]} · {row.version.snapshot.name}</h3><MarkdownDocument text={row.version.snapshot.body} prefix={'compare-partial-'+i}/><button type="button" className="btn secondary small" onClick={()=>onVersion(row.version.version)}>打开此准确版本</button></section>)}
   <button type="button" className="btn secondary small" onClick={onHistory}>返回版本记录</button>
  </div></Dialog></KnowledgeDialogPortal>;

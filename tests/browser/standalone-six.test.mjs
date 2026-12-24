@@ -983,3 +983,78 @@ test('P5 library consent pins both actual answers to their own readable versions
   await p.goto(link);await p.getByText(/第[12]批需要核对发出日期/).first().waitFor();
  }
 });
+
+test('P5 exact excerpt stays in my draft and appears in impact',async t=>{
+ const {p,btn,enter}=await setup(t);
+ await enter('摘录工作');
+ await btn('知识').click();await btn('接收').click();
+ const body=p.locator('[name=knowledgeBody]');
+ await body.fill('📝原句。仅供参考。');
+ await btn('确认为知识').click();await btn('用于任务').click();
+ await btn('仅引用选段').click({timeout:2500});
+ await p.getByLabel('选择连续原文').evaluate(el=>{el.focus();el.setSelectionRange(2,4);el.dispatchEvent(new Event('select',{bubbles:true}))});
+ await p.getByRole('dialog').getByText('摘录工作',{exact:true}).click();
+ await p.locator('[name=briefBody]').waitFor();
+ const task=(await (await p.request.get(new URL('/api/tasks',p.url()).href)).json()).tasks[0].item;
+ const read=async()=> (await p.request.get(new URL('/api/tasks/'+task.id+'/brief',p.url()).href)).json();
+ await p.waitForResponse(r=>r.url().endsWith('/brief/draft')&&r.ok(),{timeout:5000});
+ const view=await read();assert.equal(view.current.version,1);assert.deepEqual(view.draft.materials[0].range,{kind:'excerpt',start:1,end:3});
+ await btn('知识').click();await p.locator('.sk-row').first().click();await btn('知识更多操作').click();await btn('引用与影响').click();
+ await p.getByRole('dialog',{name:'引用与影响'}).getByText('本人稿',{exact:true}).waitFor();await p.getByText(/未保存为新版 · 节选/).waitFor();
+});
+
+test('P5 extract selection does not include adjacent draft text, edit then undo without saving',async t=>{
+ const {p,btn,host,post,queue,seen}=await writingHost(t);
+ const {item}=await post('/api/tasks',{name:'核对采样'});
+ const path='/api/tasks/'+item.id+'/self-completions';
+ await p.goto(host.origin+'/');await p.locator('.sx-row').filter({hasText:item.name}).first().click();
+ await btn('完成').click();await p.getByPlaceholder('写下实际结果').fill('已核对样本。');
+ await btn('记录完成').click();await btn('更正并恢复').waitFor();
+ const {current}=await (await p.request.get(host.origin+path)).json();
+ await btn('更多操作').click();await btn('提炼知识').click();
+ const body=p.locator('[name=knowledgeBody]');await body.waitFor();
+ assert.equal(await body.inputValue(),'已核对样本。');
+ const original='不提供的邻文只改这个段落其余保留';
+ await body.fill(original);await body.evaluate(el=>el.setSelectionRange(6,12));
+ queue.push(['aurora_search_sources',{query:'self:'+current.id+':'+current.taskRevision,offset:'0'}],
+  ['aurora_prepare_draft',{kind:'knowledge',summary:'检查',tags:'核对',scope:'样本',conditions:'',title:'抽样方法',text:'建议内容'}]);
+ await btn('推敲提炼稿').click();await btn('智能提炼').click();await btn('确认范围').click();
+ await p.getByLabel('编辑提炼建议').fill('改写后的选段');
+ assert.ok(seen[0].includes('只改这个段落'));assert.ok(seen.every(x=>!x.includes('不提供的邻文')&&!x.includes('其余保留')));
+ assert.equal(await body.inputValue(),original);await btn('填回本人稿').click();
+ assert.equal(await body.inputValue(),'不提供的邻文改写后的选段其余保留');
+ await btn('撤销调整').click();assert.equal(await body.inputValue(),original);
+});
+
+test('P5 scope search, source search, same-name revision and empty draft disposal',async t=>{
+ const {p,btn,host,post}=await writingHost(t);
+ const id=randomUUID();
+ await post('/api/knowledge/'+id+'/confirm',{expectedVersion:0,expectedRevision:0,baseVersion:0,
+  snapshot:{...emptyKnowledgeSnapshot(),name:'交付方法',body:'原件内容',scope:'庭院适用',source:'发货原文'},reason:''});
+ const matched=async(q,body=false)=>(await (await p.request.get(host.origin+'/api/knowledge?q='+encodeURIComponent(q)+'&body='+(body?'1':'0'))).json()).matched;
+ assert.equal(await matched('庭院适用'),1);assert.equal(await matched('发货原文'),0);assert.equal(await matched('发货原文',true),1);
+ await p.goto(host.origin+'/');await btn('知识').click();await btn('接收').click();
+ const body=p.locator('[name=knowledgeBody]');await body.fill('临时');await body.fill('');await p.keyboard.press('Escape');
+ assert.equal(await p.evaluate(()=>Object.keys(localStorage).filter(x=>x.startsWith('aurora.knowledge.draft.')).length),0);
+ await btn('接收').click();await body.fill('交付方法。更新内容');
+ await btn('对照同名知识').click();await btn('改为修订此版').click();
+ assert.equal(await body.inputValue(),'交付方法。更新内容');
+ await p.locator('[name=knowledgeReason]').fill('补充条件');await btn('确认接收新版本').click();
+ await p.waitForURL(/version=2/);assert.ok(p.url().includes(id));
+});
+
+test('P5 narrower library permits only the chosen version',async t=>{
+ const {p,btn,host,post,queue,seen}=await writingHost(t);
+ const ids=[randomUUID(),randomUUID()];
+ for(const [i,id] of ids.entries())await post('/api/knowledge/'+id+'/confirm',{expectedVersion:0,expectedRevision:0,baseVersion:0,
+  snapshot:{...emptyKnowledgeSnapshot(),name:'范围示例'+i,body:'受控正文'+i},reason:''});
+ await p.goto(host.origin+'/');await btn('知识').click();await btn('检索选项').click();
+ await p.getByText('限定回答依据',{exact:true}).click();
+ await p.getByLabel('范围示例0 · v1').check();
+ await p.getByLabel('搜索知识',{exact:true}).fill('概括范围示例');
+ queue.push(['aurora_search_sources',{query:'knowledge:'+ids[0]+':1',offset:'0'}]);
+ await btn('结合知识回答').click();await btn('确认范围').click();
+ await p.locator('.kw-work a').first().waitFor();
+ assert.equal(await p.locator('.kw-work a').count(),1);
+ assert.ok(seen.at(-1).includes('受控正文0'));assert.ok(seen.every(x=>!x.includes('受控正文1')));
+});

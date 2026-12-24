@@ -70,7 +70,10 @@ function Answer({result}:{result:Response}){
 export function useLibrary(w:string,text:string,query:KnowledgeQuery|undefined,hits:Hit[]|null,data:KnowledgeDirectory|null){
  const actor=useHub()?.data?.actor.id??'',ai=usePreparation(w,actor);
  const [result,set]=useState<Response>(),[note,say]=useState('');
- const scope=JSON.stringify([query,hits]),current=useRef('');current.current=scope+text;
+ const [choices,pick]=useState<string[]>([]);
+ const list=(data?.items??[]).filter(i=>!i.management.retired&&!i.management.outboundBlocked)
+  .map(i=>({title:i.name,version:i.currentVersion,k:key({id:i.id,version:i.currentVersion})}));
+ const scope=JSON.stringify([query,hits,choices]),current=useRef('');current.current=scope+text;
  const last=useRef(scope),requested=useRef('');
  useEffect(()=>{
   if(!actor||!requested.current||query?.q!==requested.current)return;
@@ -84,7 +87,8 @@ export function useLibrary(w:string,text:string,query:KnowledgeQuery|undefined,h
   if(!actor||!text.trim()||!query)return;
   say('');
   const before=current.current;
-  let keys=active?.keys??hits?.map(key);
+  let keys=active?.keys??(choices.length?choices:hits?.map(key));
+  if(choices.length&&choices.some(k=>!list.some(x=>x.k===k))){say('选定依据已变化，请重新选择。');return}
   try{
    if(!keys){
     const api=createKnowledgeClient();
@@ -105,7 +109,11 @@ export function useLibrary(w:string,text:string,query:KnowledgeQuery|undefined,h
      sources:turn.sources.filter(x=>selected.includes(x.key)&&['full','excerpt'].includes(x.level)),keys:selected,resume:view.thread.conversation})});
   }catch{say('本地查找暂不可用，请重试。');}
  }
- return {actor,ask,reset:(term:string)=>{requested.current=term;set(undefined);say('');},loading:ai.loading,view:<>{ai.control}{note&&<p role="status">{note}</p>}
+ const selection=!hits&&list.length>0?<details><summary>限定回答依据{choices.length?' · '+choices.length:''}</summary>
+ {list.map(({title,k,version})=><label key={k}><input type="checkbox" disabled={ai.loading||choices.length>=12&&!choices.includes(k)}
+ checked={choices.includes(k)} onChange={()=>pick(old=>old.includes(k)?old.filter(x=>x!==k):[...old,k])}/>{title} · v{version}</label>)}
+ {!!choices.length&&<button type="button" className="text-link" onClick={()=>pick([])}>取消限定</button>}</details>:null;
+ return {actor,ask,selection,count:choices.length,reset:(term:string)=>{pick([]);requested.current=term;set(undefined);say('');},loading:ai.loading,view:<>{ai.control}{note&&<p role="status">{note}</p>}
   {active&&<><Answer result={active}/><button className="text-link" onClick={()=>set(undefined)}>结束追问，重新查找</button></>}</>};
 }
 export function MethodUpdates({w,items,closed}:{w:string;items:{id:string;version:number}[];closed:boolean}){
@@ -158,9 +166,12 @@ function Version({detail,canAnalyze,actor,mode,close}:{canAnalyze:boolean;detail
      <a className="text-link" href={'/tasks/'+x.task} onClick={e=>{
       if(tools&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){e.preventDefault();tools.go('/tasks/'+x.task)}
      }}>{x.name}</a> · 说明书 v{x.brief} · 知识 v{x.version} · {x.range==='full'?'全文':'节选'}{now&&x.version!==row.current?' · 可对照新版':''}</p>)}</div>)}
+   {close&&<div><strong>本人稿</strong>{row.drafts?.filter(x=>x.version===version).map(x=><p key={x.task}>
+    <button className="text-link" onClick={()=>tools?.go('/tasks/'+x.task)}>{x.name}</button> · 未保存为新版 · {x.range==='full'?'全文':'节选'}</p>)}</div>}
    {row.handoffs.filter(x=>!close||x.version===version).map(x=><p key={x.task+':'+x.sequence+':'+x.version}>{x.name} · 第 {x.sequence} 轮 · v{x.version} · {x.sent?x.provided?'已登记提供':'已传达，未附此版':'交接快照，未核实发送'}</p>)}
    {(['本机检索','辅助使用'] as const).map(kind=><p key={kind}>{kind} · v{version} 共 {row.usage.filter(x=>x.version===version&&x.kind===kind).length} 次</p>)}
-   {!!row.usage.length&&<details><summary>各工作使用记录</summary>{row.usage.map((u,i)=><p key={i}>{u.work} · v{u.version} · {u.kind} · {u.purpose} · {new Date(u.at).toLocaleString()}</p>)}</details>}
+   {close&&<p>外部实际访问 · 尚无读取凭证，无法核实</p>}
+   {!!row.usage.length&&<details><summary>各工作使用记录</summary>{row.usage.filter(x=>!close||x.version===version).map((u,i)=><p key={i}>{u.work} · v{u.version} · {u.kind} · {u.purpose} · {new Date(u.at).toLocaleString()}</p>)}</details>}
   </>}</>;
  if(close)return mode==='解读本版'||mode==='引用与影响'?<Sheet title={mode} style="panel" close={close}>
  {mode==='引用与影响'&&canAnalyze&&row&&<Analysis w={w} ids={[{id,version}]} prompt={'从本版说明使用风险和应核对的变更，不替换引用。当前版被引用的任务数为'+new Set(row.references.filter(x=>x.current&&x.version===version).map(x=>x.task)).size}/>}
