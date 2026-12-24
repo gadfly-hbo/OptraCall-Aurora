@@ -1,3 +1,4 @@
+import {originalInput} from '../shared/assistant.ts';
 import {useEffect,useMemo,useState} from 'react';
 import type {AssistantView,Thread,Topic,Turn} from '../shared/assistant.ts';
 import {assistantClient,assistantError,topics,levels,workParts} from './assistant-api.ts';
@@ -14,14 +15,6 @@ function origin(t:Topic){
  if(t.kind==='goal')return '/goals?goal='+t.object+'&version='+t.version;
  if(t.kind==='knowledge')return '/knowledge?asset='+t.object+'&version='+t.version;
  return '';
-}
-function originalInput(t:Topic,question:string){
- if(t.kind!=='workspace'||t.part!=='compose')return question;
- const boundary='。仅整理下列本人输入，保留原意，不增补事实，只返回建议文字。\n';
- const at=question.indexOf(boundary);
- if(at<0)return question;
- const instruction=question.slice(0,at),text=question.slice(at+boundary.length);
- return ['整理问题','整理快记','梳理要点','将本人输入按事项分条'].includes(instruction)?text:instruction+'\n'+text;
 }
 function unresolved(t:Turn){
  return t.state==='unknown'||t.activity.some(a=>a.state==='unknown')||t.suggestions.some(s=>s.state==='unknown');
@@ -105,7 +98,7 @@ export function WorkHistory({w,a,close,navigate,compact=false}:{compact?:boolean
     <label className="field">搜索旧记录<input type="search" maxLength={200} placeholder="提问、未发输入、临时资料或对象类型" value={query} onChange={e=>{setRows([]);more(12);next(false);lock(true);search(e.target.value);}}/></label>
     {!busy&&!error&&!rows.length&&<p>没有匹配的辅助记录</p>}
     {rows.map(r=><button className="wh-old-row" key={r.conversation} onClick={()=>choose(r.conversation)}>
-     <strong>{compact?originalInput(r.target,r.title):r.title}</strong><small>{label(r.target)} · {time(r.updatedAt)} · {r.conversation.slice(0,8)}</small></button>)}
+     <strong>{r.title}</strong><small>{label(r.target)} · {time(r.updatedAt)} · {r.conversation.slice(0,8)}</small></button>)}
     {hasMore&&<button className="text-link" disabled={writing||busy} onClick={()=>more(limit+12)}>更多记录</button>}
    </>}
    {view&&<>

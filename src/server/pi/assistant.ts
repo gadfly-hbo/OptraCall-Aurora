@@ -4,6 +4,7 @@ import type {AssistantAccess} from '../assistant-tools.ts';
 import type {IncomingMessage,ServerResponse} from 'node:http';
 import {body,json,RequestError} from '../collaboration-http.ts';
 import {RootCommandError} from '../root-commands.ts';
+import {originalInput} from '../../shared/assistant.ts';
 import type {AssistantView,Topic,Thread,TextSelection,Turn,Exchange} from '../../shared/assistant.ts';
 import {collectSources,digest} from '../assistant-sources.ts';
 import {turnTools,applyBrief} from '../assistant-tools.ts';
@@ -321,12 +322,13 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
    for(const id of x.ids){
     if(typeof id!=='string')reject();
     const thread=index.read(id);
-    let title='',matched=!query||thread.input.toLowerCase().includes(query)||thread.scope.temporary.toLowerCase().includes(query);
+    const draft=originalInput(thread.target,thread.input);
+    let title='',matched=!query||draft.toLowerCase().includes(query)||thread.scope.temporary.toLowerCase().includes(query);
     try{
      const rows=await checkedHistory(thread,index.turns(id));
-     matched ||= rows.some(row=>row.question.toLowerCase().includes(query));
+     matched ||= rows.some(row=>originalInput(thread.target,row.question).toLowerCase().includes(query));
      const first=rows.find(x=>x.question.trim());
-     title=Array.from((first?.question??thread.input).trim()).slice(0,40).join('')||'新对话';
+     title=Array.from((first?originalInput(thread.target,first.question):draft).trim()).slice(0,40).join('')||'新对话';
      if(!first&&thread.input.trim())title='输入稿 · '+title;
      else if(!first&&thread.scope.temporary.trim())title='已保存临时资料';
     }catch{title='原生历史暂不可读';}

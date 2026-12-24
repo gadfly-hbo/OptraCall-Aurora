@@ -218,6 +218,15 @@ test('P1.3 help sends only the selection with single consent, adopt and undo loc
  assert.equal(seen.length,2);
  assert.doesNotMatch(seen[1],/暂停仍能输入|仅处理这句/);
  assert.deepEqual((await policy()).grant,persistent.grant);
+ const text='试点样品送到杭州\n周四通知门店负责人。'.repeat(4);
+ await quick.fill(text);await btn('整理长文').click();await btn('分条').click();
+ await btn('确认范围').click();await p.locator('.six-layer').getByRole('button',{name:'采用到本人稿'}).waitFor();
+ await p.keyboard.press('Escape');await model();await row('用量与记录').click();await btn('旧讨论记录').click();
+ const original=Array.from(text).slice(0,40).join('');
+ const title=p.locator('.wh-old-row strong').first();await title.waitFor();
+ assert.equal(await title.textContent(),original);assert.equal(seen.length,3);
+ await p.getByLabel('搜索旧记录').fill('仅整理下列本人输入');
+ await p.getByText('没有匹配的辅助记录').waitFor();
 });
 
 test('P1 retained long text, invalid title and fixed Case notice survive rejection',async t=>{

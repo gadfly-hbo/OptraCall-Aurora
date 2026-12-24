@@ -8,6 +8,15 @@ export interface Topic {
  record?:string;
  revision?:number;
 }
+// Unwrap local writing instructions before shortening history titles or matching queries.
+export const compositionBoundary='。仅整理下列本人输入，保留原意，不增补事实，只返回建议文字。\n';
+export function originalInput(t:Topic,question:string){
+ if(t.kind!=='workspace'||t.part!=='compose')return question;
+ const at=question.indexOf(compositionBoundary);
+ if(at<0)return question;
+ const instruction=question.slice(0,at),text=question.slice(at+compositionBoundary.length);
+ return ['整理问题','整理快记','梳理要点','将本人输入按事项分条'].includes(instruction)?text:instruction+'\n'+text;
+}
 export interface Range {exclude:string[];include:string[];temporary:string}
 export interface Thread {
  conversation:string;target:Topic;revision:number;input:string;scope:Range;updatedAt:string;

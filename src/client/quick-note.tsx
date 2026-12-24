@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import type {ManagementDirectory} from '../shared/management-contracts.ts';
+import {compositionBoundary} from '../shared/assistant.ts';
 import {quickReceipt} from './task-forms.tsx';
 import {createTaskClient} from './task-api.ts';
 import {ManagementClientError} from './management-api.ts';
@@ -30,7 +31,7 @@ export function SuggestText({w,a,label,value,apply,field}:{w:string;a:string;lab
   if(!part.trim())return;
   choose(undefined);setIntent(undefined);
   void ai.start({textOnly:true,topic:{kind:'workspace',object:w,version:1,part:'compose',record:crypto.randomUUID()},
-   question:(direction||label)+'。仅整理下列本人输入，保留原意，不增补事实，只返回建议文字。\n'+part,
+   question:(direction||label)+compositionBoundary+part,
    current:()=>current.current===value,complete:r=>choose({before:value,after:from===to?r.answer:value.slice(0,from)+r.answer+value.slice(to),epoch:r.epoch})});
  }
  return <>{!!value.trim()&&<Spark name={label} click={()=>label==='整理长文'?setIntent(value):start()} disabled={ai.loading}/>}
