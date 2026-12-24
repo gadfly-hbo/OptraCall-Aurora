@@ -105,6 +105,8 @@ export function useBrief(detail:TaskDetail,stale:boolean,onSaved:(item:TaskRoot)
   const e=editorRef.current,life=lifetime.current;
   if(!live(life)||!editing||!e||!view||started.current||conflict||pendingRef.current||
      failure||busy||stale||storageFailure||readFailure||!needsUpload(e))return;
+  // Opening a saved version is a read. Only an actual edit should claim the first draft revision.
+  if(!view.draft&&same(e,editorFrom(view)))return;
   started.current=true;setBusy(true);
   void upload().catch(()=>{/* perform preserves the operation and original text. */})
    .finally(()=>{started.current=false;if(live(life))setBusy(false)});

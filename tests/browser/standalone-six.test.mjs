@@ -411,6 +411,13 @@ test('P2 rename, reference the original version and keep the two-way link',async
 test('P2 simultaneous writers retain the original, published and local texts, no automatic merge',async t=>{
  const {p,host,enter,row,btn,tasks}=await setup(t);
  await enter('预算');await row('预算').click();await btn('写下工作要求').click();
+ // An untouched first window must not create a Host draft when the 650ms retention timer fires.
+ await p.locator('[name=briefBody]').waitFor();
+ const [{id:originalId}]=await tasks();
+ const briefState=async()=> (await (await p.request.get(host.origin+'/api/tasks/'+originalId+'/brief')).json()).draft;
+ const initialDraft=await briefState();
+ await p.waitForTimeout(950);
+ assert.deepEqual(await briefState(),initialDraft);
  const other=await p.context().newPage();other.setDefaultTimeout(5000);
  await other.goto(host.origin+'/');await other.locator('.sx-row').first().click();
  await other.getByText('写下工作要求').click();
