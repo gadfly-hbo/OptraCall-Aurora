@@ -199,6 +199,8 @@ test('P1.3 help sends only the selection with single consent, adopt and undo loc
  await p.getByText(/已撤销/).first().waitFor();await btn('上一级').click();
  await row('用量与记录').click();await btn('旧讨论记录').click();
  await p.locator('.wh-old-row').first().waitFor();
+ const headlines=await p.locator('.wh-old-row strong').allTextContents();
+ assert(headlines.includes('仅处理这句'));assert(!headlines.some(x=>x.includes('仅整理下列本人输入')));
  const count=await p.locator('.wh-old-row').count();
  await p.locator('.wh-old-row').first().click();await btn('清理本项历史').waitFor();
  await p.keyboard.press('Escape');await btn('旧讨论记录').click();

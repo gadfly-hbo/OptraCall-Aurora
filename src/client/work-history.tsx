@@ -105,7 +105,7 @@ export function WorkHistory({w,a,close,navigate,compact=false}:{compact?:boolean
     <label className="field">搜索旧记录<input type="search" maxLength={200} placeholder="提问、未发输入、临时资料或对象类型" value={query} onChange={e=>{setRows([]);more(12);next(false);lock(true);search(e.target.value);}}/></label>
     {!busy&&!error&&!rows.length&&<p>没有匹配的辅助记录</p>}
     {rows.map(r=><button className="wh-old-row" key={r.conversation} onClick={()=>choose(r.conversation)}>
-     <strong>{r.title}</strong><small>{label(r.target)} · {time(r.updatedAt)} · {r.conversation.slice(0,8)}</small></button>)}
+     <strong>{compact?originalInput(r.target,r.title):r.title}</strong><small>{label(r.target)} · {time(r.updatedAt)} · {r.conversation.slice(0,8)}</small></button>)}
     {hasMore&&<button className="text-link" disabled={writing||busy} onClick={()=>more(limit+12)}>更多记录</button>}
    </>}
    {view&&<>
