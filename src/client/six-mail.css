@@ -1,0 +1,40 @@
+.six .dialog.dispatch-sheet{width:min(550px,calc(100vw - 24px));border-radius:14px;background:var(--paper)}
+.six .dispatch-sheet>.dialog-header,.six .dispatch-sheet>.dialog-footer{border:0;background:transparent;min-height:0;padding:20px clamp(16px,4vw,28px)}
+.six .dispatch-sheet>.dialog-body{padding:0 clamp(16px,4vw,28px)}
+.six .dispatch-sheet .btn{border-radius:8px;min-height:38px}
+.six .dispatch-compose .dispatch-tabs{border:0;background:transparent;width:fit-content}
+.six .dispatch-compose .packet-body{gap:18px}
+.six .dispatch-compose :is(input:not([type=checkbox]),textarea){width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin:6px 0;background:transparent;color:inherit}
+.sx-to label,.sx-require small,.six .dispatch-compose summary,.sx-mailbook summary{font-size:13px;color:var(--muted)}
+.sx-to input{font-size:15px}
+.sx-require{line-height:1.9;overflow-wrap:anywhere}
+.six .dispatch-compose details,.sx-mailbook details{border-top:1px solid var(--line);padding-top:12px}
+.six .dispatch-compose summary,.sx-mailbook summary{cursor:pointer;min-height:28px}
+.sx-mailbook .ol-card{padding:0;margin:0;border:0;background:none;box-shadow:none}
+.sx-mailbook .ol-card>header{display:flex;align-items:center;justify-content:space-between;margin:10px 0}
+.sx-mailbook .ol-card>header h2{display:none}
+.sx-mailbook .account-row{width:100%;overflow-wrap:anywhere}
+.sx-mailbook .ol-card>header p{color:var(--muted);font-size:13px}
+.sx-mailbook details{margin-top:16px}
+.sx-exchange,.sx-latest{margin:16px 0;padding:12px 0;line-height:1.75;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.sx-exchange>button,.sx-latest>button{margin-right:14px}
+.sx-latest .acceptance-facts{border:0;margin:10px 0;padding:0}
+.sx-latest .acceptance-facts button{white-space:normal}
+.sx-decisions{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.sx-decisions button{border-radius:8px;padding:10px;background:var(--hover);color:inherit}
+.sx-decisions button[aria-pressed=true]{color:var(--accent);background:var(--tint);box-shadow:inset 0 0 0 1px currentColor}
+
+.sx-correspond{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;align-items:center}
+.six .sx-correspond>button{background:transparent;color:var(--accent);padding:0;border:0;box-shadow:none;font-size:13px}
+.six .dispatch-compose::backdrop{backdrop-filter:none;background:#19263826}
+.six .dialog.acceptance-dialog[open]{overflow:hidden}
+.six .acceptance-dialog>form{min-height:0;display:flex;flex-direction:column}
+.six .acceptance-dialog>form>.dialog-body{min-height:0;overflow:auto}
+.six .dispatch-sheet>.dialog-header>div{flex:1}
+
+.six .acceptance-dialog .sx-decisions{grid-auto-rows:min-content;align-content:start;flex:none}
+.six .acceptance-dialog .sx-decisions button{min-height:38px;height:auto}
+.six .acceptance-dialog .dialog-body{display:flex;flex-flow:column nowrap;gap:14px}
+.six .acceptance-dialog .dialog-body>*{flex-shrink:0}
+.six .td-bar>span:empty{display:none}
+.six .dispatch-sheet>.dialog-body>*{flex-shrink:0}

@@ -8,6 +8,9 @@ import type {HandoffSnapshot} from '../shared/collaboration-contracts.ts';
 export const unavailable=():never=>{throw new CollaborationError('MATERIAL_UNAVAILABLE');};
 export const nameKey=(name:string)=>name.normalize('NFKC').toLowerCase();
 export const mailCode=(id:string)=>id.slice(0,8).toUpperCase();
+export function assertOutboundText(text:string){
+ if(/【内部背景】|(?:^|[\s(])(?:file:\/\/|\/(?:Users|home|private|Volumes)\/|[A-Z]:\\)|-----BEGIN [A-Z ]*PRIVATE KEY-----/imu.test(text))throw new CollaborationError('OUTBOUND_BLOCKED');
+}
 export function packetText(input:PacketRecord['input'],snapshot:HandoffSnapshot,due:string|null,email=false){
  const {task,brief,contents,references,materials=[]}=snapshot;
  const lines=['# '+task.name,'','协作编号：'+(email?mailCode(input.operationId):input.operationId),'任务：'+task.code+' · 说明书 v'+brief.version,
@@ -35,7 +38,7 @@ export function packetText(input:PacketRecord['input'],snapshot:HandoffSnapshot,
   '请先判断是否承接。能承接请告知预计完成时间，有疑问或无法承接也请反馈。保留协作编号，完成后说明成果、验证结果和遗留问题，附原件或交付链接及准确版本。',
   '如交给 Agent，请先由承接人确认任务和权限。仅在获准发信并核对收件人及材料后回复原邮件。没有原邮件或发信权限时，请生成可直接转发的回复草稿，注明尚未发送。');
  const text=lines.join('\n');
- if(/【内部背景】|(?:^|[\s(])(?:file:\/\/|\/(?:Users|home|private|Volumes)\/|[A-Z]:\\)|-----BEGIN [A-Z ]*PRIVATE KEY-----/imu.test(text))throw new CollaborationError('OUTBOUND_BLOCKED');
+ assertOutboundText(text);
  const size=Buffer.byteLength(text);
  if(size>limits.document||contents.length>limits.files||contents.reduce((n,c)=>n+c.sizeBytes,size)>limits.bytes)unavailable();
  return text;

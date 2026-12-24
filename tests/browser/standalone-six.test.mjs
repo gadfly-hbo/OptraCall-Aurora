@@ -485,7 +485,7 @@ test('P2.1 return focus one layer at a time, unified lookup and direct correspon
  await p.keyboard.press('Escape');await btn('保存新版').click();await focus('.td-doc');
  await p.locator('.td-doc').press('Enter');await focus('[name=briefBody]');assert.equal(await body.inputValue(),'确定场地');
  await p.keyboard.press('Escape');await focus('.td-doc');
- await btn('更多操作').click();await btn('外发与往来').click();await p.locator('#mail-correspondence').waitFor();
+ await btn('更多操作').click();await btn('外发与往来').click();await p.getByRole('dialog',{name:'外发任务'}).waitFor();
  assert.equal(p.url(),host.origin+'/');assert.equal(await btn('完整任务页').count(),0);
  await p.keyboard.press('Escape');await focus('.td-doc');
  await btn('返回列表').click();await focus('.sx-row');
@@ -835,4 +835,69 @@ test('P3 whitespace does not claim a draft and keyboard transitions stay in the 
  }
  await p.keyboard.press('Tab');assert.equal(await focused(),true);
  await p.keyboard.press('Escape');await p.waitForSelector('[aria-label="更多"]:focus');
+});
+
+test('P4 saved task opens a single dispatch sheet, no implicit material or submission',async t=>{
+ const {p,row,btn,enter,writes}=await setup(t);
+ await enter('发货核实');await row('发货核实').click();await btn('写下工作要求').click();
+ await p.locator('[name=briefBody]').fill('按实际出库单确认数量');await btn('保存新版').click();
+ await p.locator('.td-doc').waitFor();await btn('更多操作').click();await btn('外发与往来').click();
+ const form=p.getByRole('dialog',{name:'外发任务'});
+ await form.waitFor({timeout:2600});
+ await form.getByLabel('收件人').fill('once@example.org');
+ assert.equal(await form.locator('textarea:visible').count(),0);
+ await form.getByText('附言与材料',{exact:true}).click();
+ assert.equal(await form.locator('input:checked').count(),0);
+ for(const width of [1360,900,390]){
+  await p.setViewportSize({width,height:560});
+  const body=form.locator('.dialog-body').first();
+  assert.ok(await body.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&getComputedStyle(e).flexWrap==='nowrap'));
+ }
+ await btn('人工交接').click();await btn('复制全文').waitFor();
+ await p.keyboard.press('Escape');await p.locator('.td-doc').waitFor();
+ assert.equal(writes.filter(x=>x.includes('/dispatch/mail/')||x.includes('/packets')).length,0);
+});
+
+test('P4 drop a single Markdown document and preview before creating a private task',async t=>{
+ const {p,btn,input,tasks,writes}=await setup(t);
+ await input.fill('保留快记');
+ const dataTransfer=await p.evaluateHandle(()=>{
+  const value=new DataTransfer();
+  value.items.add(new File(['# 汇总库存\n请逐店确认本周库存。'],'库存.md',{type:'text/markdown'}));
+  return value
+ });
+ await input.dispatchEvent('drop',{dataTransfer});
+ await p.getByText('库存.md',{exact:true}).waitFor();
+ assert.equal(await input.inputValue(),'保留快记');
+ await btn('预览导入').click();
+ await btn('创建本地草稿').waitFor();
+ assert.equal((await tasks()).length,0);
+ await btn('创建本地草稿').click();
+ await p.locator('.td-reader').waitFor();
+ assert.equal((await tasks()).length,1);
+ assert.equal(await p.locator('dialog[open]').count(),0);
+ assert.equal(writes.filter(s=>s.includes('/dispatch/replies')||s.includes('/dispatch/mail/')).length,0);
+});
+
+test('P4 selected note goes to Pi only on consent and undo restores the exact unsent text',async t=>{
+ const {p,btn,host,seen,post,answer}=await writingHost(t);
+ await post('/api/tasks',{name:'测试外发',initialBrief:{body:'其余要求不能带出',references:[],providedBy:''}});
+ await p.goto(host.origin+'/');await p.locator('.sx-row').first().click();
+ await btn('更多操作').click();await btn('外发与往来').click();
+ await p.getByText('附言与材料',{exact:true}).click();
+ const note=p.getByLabel('附言',{exact:true}),original='保留前文，只改此段，保留后文';
+ await note.fill(original);
+ const trigger=btn('推敲附言');assert.equal(await trigger.innerText(),'✧');await trigger.click();
+ const draft=p.getByRole('textbox',{name:'本人稿'});
+ await draft.selectText();await draft.evaluate(e=>e.setSelectionRange(5,9));
+ await p.getByText('仅讨论选段 · 改用全文').waitFor();assert.equal(seen.length,0);
+ await btn('讨论').click();await btn('确认范围').click();
+ await btn('填回附言').click();assert.equal(seen.length,1);
+ assert.match(seen[0],/只改此段/);assert.doesNotMatch(seen[0],/保留前文|保留后文|其余要求不能带出/);
+ assert.equal(await note.inputValue(),'保留前文，'+answer+'，保留后文');
+ await btn('撤销采用').click();assert.equal(await note.inputValue(),original);
+ await trigger.click();await draft.selectText();await draft.evaluate(e=>e.setSelectionRange(5,9));
+ await p.getByText('仅讨论选段 · 改用全文').click();
+ await btn('讨论').click();await btn('确认范围').click();await btn('填回附言').click();
+ assert.equal(seen.length,2);assert.ok(seen[1].includes(original));assert.equal(await note.inputValue(),answer);
 });

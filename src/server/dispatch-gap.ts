@@ -1,3 +1,4 @@
+import {assertOutboundText} from './dispatch-package.ts';
 import {randomUUID} from 'node:crypto';
 import type {RootCommands} from './root-commands.ts';
 import type {accounts} from './dispatch-accounts.ts';
@@ -11,7 +12,7 @@ import type {EmailOutcome,GapTarget,GapSend,GapStatus,RequestSend} from '../shar
 
 export type GapIntent=({contract:'aurora.dispatch-gap/1';gapId:string}|{contract:'aurora.dispatch-request/1';requestId:string})&{
  operationId:string;outcomeId:string;taskId:string;
- account:string;target:GapTarget;messageId:string;at:string;requestHash:string;sha256:string;
+ message?:string;account:string;target:GapTarget;messageId:string;at:string;requestHash:string;sha256:string;
 }
 function check(ok:unknown,code='PREVIEW_EXPIRED'):asserts ok{if(!ok)throw Error(code);}
 
@@ -69,6 +70,10 @@ export function gapMail(root:RootCommands,book:ReturnType<typeof accounts>,clien
   check(uuid(w)&&uuid(id)&&uuid(operationId)&&uuid(gapId)&&
    (request||uuid(i.deliveryId)&&Number.isSafeInteger(i.version)&&i.version>0)&&
    (previous===null||uuid(previous))&&typeof note==='string'&&note.trim()&&note.length<=(request?5000:4000)&&uuid(i.target?.round));
+  // The review note remains immutable. Only the wording of this transmission may differ.
+  const message='message' in i?i.message:note;
+  check(typeof message==='string'&&message.trim()&&message.length<=(request?5000:4000)&&(!request||message===note));
+  assertOutboundText(message);
   const requestHash=hash(canonical(i));
   const prior=records.gapResult(w,id,gapId,request);
   if(prior?.intent.operationId===operationId){
@@ -114,9 +119,9 @@ export function gapMail(root:RootCommands,book:ReturnType<typeof accounts>,clien
   const {entry,secret,google}=await book.credential({workspaceId:w,operationId,expectedRevision:book.read().revision},original.account);
   const credential=entry.provider==='gmail'?(await google(client,false)).accessToken:secret;
   const {from,to,subject}=i.target;
-  const mime=await composeDispatch({operationId,from,to,subject,text:note,files:[],reply});
+  const mime=await composeDispatch({operationId,from,to,subject,text:message,files:[],reply});
   const intent:GapIntent={...(request?{contract:'aurora.dispatch-request/1' as const,requestId:gapId}:{contract:'aurora.dispatch-gap/1' as const,gapId}),
-   operationId,outcomeId:randomUUID(),taskId:id,
+   operationId,outcomeId:randomUUID(),taskId:id,...(message!==note?{message}:{}),
    target:i.target,account:entry.id,at:new Date().toISOString(),messageId:mime.messageId,requestHash,sha256:mime.sha256};
   records.beginGap(intent,()=>{
    verify();

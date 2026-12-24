@@ -20,6 +20,8 @@ const entries=Object.keys(scopes) as Scope[];
 const empty={text:'',caseId:'',state:'',person:'',sort:''};
 type Filter=typeof empty;
 function state(t:MailThread){
+ if(t.mail==='held'||t.mail==='unknown')return '待核对回执';
+ if(t.mail==='failed')return '未提交';
  if(t.task.item.status==='terminated')return '已终止';
  if(t.task.item.status==='done')return '已完成';
  if(t.task.item.status==='review')return '等你验收';
@@ -77,7 +79,7 @@ export function TaskHome({target,directory,box,navigate,form,changed,globalSearc
   const rows=result.rows.filter(t=>{
    const task=t.task.item;
    if(s==='active'&&inMailFolder(t,'archive')||s==='today'&&!today.some(x=>x.task===task.id)||
-      s==='outside'&&!(t.recipient||t.task.externalHistory==='recorded'||inMailFolder(t,'sent')))return false;
+      s==='outside'&&!(t.mail||t.recipient||t.task.externalHistory==='recorded'||inMailFolder(t,'sent')))return false;
    return (!f.state||state(t)===f.state)&&(!f.person||[task.owner?.name,t.recipient].includes(f.person));
   });
   const sort=f.sort||prefs.sort;
@@ -100,7 +102,7 @@ export function TaskHome({target,directory,box,navigate,form,changed,globalSearc
   return <>{item.name}{counts.get(item.name)!>1&&<small>　{item.code}</small>}</>
  }
  function row(t:MailThread){
-  const item=t.task.item,label=state(t),urgent=needsMail(t)||t.blocked||t.waitingLocal;
+  const item=t.task.item,label=state(t),urgent=t.mail==='held'||t.mail==='failed'||t.mail==='unknown'||needsMail(t)||t.blocked||t.waitingLocal;
   return <button key={item.id} className={'sx-row'+(urgent?' important':'')} aria-pressed={selected===item.id} onClick={()=>read(item.id)}>
    <span>{labelFor(t)}</span>{urgent&&<small>{label}</small>}<time>{due(item.dueDate)}</time></button>
  }
@@ -143,7 +145,8 @@ export function TaskHome({target,directory,box,navigate,form,changed,globalSearc
  {panel==='reminders'&&<TaskReminders w={w} navigate={p=>{close();navigate(p)}} changed={changed} read={read} close={close}/>}
  {panel==='scope'&&<Sheet style="popup" title="任务范围" close={close}>
  {entries.map(s=><Option key={s} name={scopes[s]} selected={scope===s} click={()=>setScope(s)}/>)}
- <hr/><Option name="待处理" click={reminder}/><ReplyButton workspaceId={w} navigate={navigate} changed={changed}/>
+ <hr/><Option name="待处理" click={reminder}/><Option name="刷新本地记录" click={()=>{box.retry();close()}}/>
+ {scope==='outside'&&threads.some(t=>t.mail==='sent')&&<ReplyButton workspaceId={w} navigate={path=>{close();navigate(path)}} changed={changed}/>}
  <Option name="显示方式" value={view} click={()=>show('view')}/></Sheet>}
  {panel==='view'&&<Sheet title="显示方式" style="panel" back={()=>show('scope')} close={close}>
  {views.map(v=><Option key={v} name={v} selected={view===v} click={()=>{change({view:v});close()}}/>)}

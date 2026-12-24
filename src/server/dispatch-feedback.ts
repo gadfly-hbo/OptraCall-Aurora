@@ -82,7 +82,7 @@ export async function feedback(root:RootCommands,task:string,value:ReplyFeedback
    basis:{kind:'handoff',handoffId:roundId},kind:action,title:(action==='stage'?'阶段成果':'邮件交付')+' · '+msg.subject.slice(0,160),
    ...(input.external?{external:input.external}:{}),source:{author:msg.from,occurredAt:null},summary:msg.text.slice(0,1000),done:'',notDone:'',limits:'',evidence,materials,
    ...(response?{respondsTo:response.gapId,replaces:{deliveryId:response.deliveryId,version:response.version}}:{replaces:null})},
-   {beforeCommit:valid});
+   {beforeCommit:valid,channelReceipt:true});
   return {action,delivery:result.delivery.id};
  }
  if(action!=='accepted')await record(action,plan.fact);

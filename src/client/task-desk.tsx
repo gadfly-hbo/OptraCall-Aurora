@@ -1,3 +1,9 @@
+import {RequestMail} from './dispatch-gap.tsx';
+import {useMailStatus,MailStatus} from './dispatch-mail.tsx';
+import {DispatchDialog,usePackets,RegisterDialog} from './dispatch-dialog.tsx';
+import {ReplyButton} from './dispatch-replies.tsx';
+import {LatestDelivery} from './six-mail.tsx';
+import {FactDialog,RequestDialog} from './collaboration.tsx';
 import {useEffect,useRef,useState} from 'react';
 import {canonicalJson} from '../shared/canonical-json.ts';
 import type {TaskRoot} from '../shared/root-contracts.ts';
@@ -66,6 +72,7 @@ function CompareDraft({b,close}:{b:BriefController;close():void}){
 export function TaskDesk({verifyingSave,desk,detail,b,c,readonly,incoming,canNew,navigate,form,back,saved,retry}:Props){
  const t=detail.item,w=t.workspaceId,id=t.id,v=b.view,e=b.editor,s=v?.current;
  const self=useSelf(t),facts=self.view,actor=v?.actor.id;
+ const [slot,mountSlot]=useState<HTMLSpanElement|null>(null);
  const [panel,open]=useState(''),[mode,act]=useState<'complete'|'correct'>();
  const [refIndex,preview]=useState(0),[handoff,see]=useState(''),[message,say]=useState('');
  const [undo,keep]=useState<{before:BriefGuard;after:BriefGuard}>();
@@ -107,7 +114,14 @@ export function TaskDesk({verifyingSave,desk,detail,b,c,readonly,incoming,canNew
  const local=!readonly&&!!v&&!b.readFailure&&self.ready&&facts?.item.revision===t.revision&&(detail.externalHistory==='never'||facts.canCorrect&&facts.qualification==='known_local')&&!!c.view&&!c.failed;
  let pending=true;try{pending=otherTaskWrites(w,id)}catch{/* unreadable receipts block new actions */}
  const eligible=local&&!pending&&!b.pending;
- const active=eligible&&facts?.canComplete;
+ const mail=useMailStatus(id,c.view?.revision),packets=usePackets(c);
+ const active=eligible&&facts?.canComplete&&!mail.held&&mail.ready;
+ const round=c.view?.handoffs.find(h=>h.id===c.view?.currentHandoffId);
+ const feedback=round&&c.view?.facts.findLast(f=>f.handoffId===round.id&&f.applied&&!['sent','copied','exported'].includes(f.kind));
+ const request=round&&c.view?.requests.findLast(r=>r.handoffId===round.id&&r.state==='prepared');
+ const question=!request&&feedback&&!c.view?.requests.some(x=>x.handoffId===round?.id&&x.kind==='clarification'&&x.state!=='cancelled'&&x.createdAt>=feedback.recordedAt)&&['question','awaiting_reply','blocked'].includes(feedback.kind);
+ const unlocked=!!round&&!c.view?.facts.some(f=>f.handoffId===round.id&&['github','device'].includes(f.source));
+ const changed=()=>{mail.refresh();packets.refresh();retry()};
  const current=facts?.current,done=t.status==='done',ended=done||t.status==='terminated';
  const [version,showVersion]=useState<number>();
  const sent=c.view&&lastSent(c.view);
@@ -131,7 +145,7 @@ export function TaskDesk({verifyingSave,desk,detail,b,c,readonly,incoming,canNew
   },()=>{});
   return()=>ctrl.abort();
  },[t.status,t.revision,w,id]);
- const letters=panel==='letters';
+ const letters=panel==='letters'||panel==='send';
  const lastView=useRef({editing,mode,discuss,letters});
  useEffect(()=>{
   const prior=lastView.current;lastView.current={editing,mode,discuss,letters};
@@ -148,7 +162,7 @@ export function TaskDesk({verifyingSave,desk,detail,b,c,readonly,incoming,canNew
   }
   document.addEventListener('keydown',key,true);return()=>document.removeEventListener('keydown',key,true)
  });
- if(letters)return <div ref={shell} className="td-reader td-letters">
+ if(panel==='letters')return <div ref={shell} className="td-reader td-letters">
   <header className="td-bar"><button onClick={close}><Icon name="back"/> 返回任务</button></header>
   <h2>{title}</h2>
   <section id="mail-correspondence" className="mail-correspondence" aria-label="在途回执与协作往来">
@@ -164,15 +178,29 @@ export function TaskDesk({verifyingSave,desk,detail,b,c,readonly,incoming,canNew
  <header className="td-bar">
  <button onClick={mode||editing?read:back}><Icon name="back"/> {mode?'返回':editing?'保留稿并返回':'返回列表'}</button>
  {!mode&&<>
- {!panel&&!discuss&&!readonly&&!b.pending&&<Spark name={editing?'辅助编写工作要求':'梳理任务进展'} disabled={!canSave} click={()=>{edit();talk(true)}}/>}
+ {!panel&&!discuss&&!readonly&&!b.pending&&(editing||!round)&&<Spark name={editing?'辅助编写工作要求':'梳理任务进展'} disabled={!canSave} click={()=>{edit();talk(true)}}/>}
  {editing?<button className="sx-main" disabled={!canSave} onClick={()=>ended&&!e.reason.trim()?open('metadata'):void b.save()}>保存新版</button>:
+ mail.held?null:
+ mail.latest?.state==='rejected'&&canNew&&!round&&s&&mail.ready?<button className="sx-main" onClick={()=>open(sent?'letters':'send')}>修改重试</button>:
+ round&&sent&&s&&sent.briefVersion!==s.version&&canNew&&unlocked&&mail.ready&&!pending?<button className="sx-main" onClick={()=>open('send')}>交接新版</button>:
+ round&&question&&unlocked?<button className="sx-main" disabled={!c.canWrite} onClick={()=>open('reply')}>答复</button>:
  active?<button className="sx-main" onClick={()=>act('complete')}>完成</button>:
  done&&parentOk&&!readonly?<button className="sx-main" onClick={()=>open('create')}>建后续</button>:
  t.status==='terminated'&&eligible&&parentOk?<button className="sx-main" onClick={()=>open('restore')}>恢复</button>:
- incoming||detail.externalHistory==='recorded'?<button className="sx-main" onClick={()=>open('letters')}>查看往来</button>:null}
+ !round&&(incoming||detail.externalHistory==='recorded')?<button className="sx-main" onClick={()=>open('letters')}>查看往来</button>:null}
+ {!editing&&(t.status==='review'||t.status==='changes')&&<span ref={mountSlot}/>}
  {more}</>}
  </header>
  {panel==='rename'?taskForm('rename'):<h2>{editing||mode?title:<button disabled={readonly} onClick={()=>open(ended||!parentOk?'edit':'rename')}>{title}</button>}</h2>}
+ {panel==='send'&&(!mail.ready||mail.held||!c.view||!s)&&<Sheet title="核对外发记录" style="panel" close={close}>
+ <p>请先核对原交接和已保存要求。</p><Option name="查看往来" click={()=>open('letters')}/></Sheet>}
+ {panel==='send'&&c.view&&s&&mail.ready&&!mail.held&&<>
+ <DispatchDialog key={id+':'+s.version+':'+c.view.revision} onClose={close} onEditBrief={edit} onSubmit={changed} {...(round&&mail.delivered?.operationId===round.id?{original:mail.delivered}:{})} c={c} b={b} history={packets} kind={round?'update':'initial'} predecessor={round??null}/>
+ </>}
+ {panel==='register'&&<RegisterDialog history={packets} c={c} onClose={close} onSaved={close}/>}
+ {panel==='reply'&&round&&<RequestDialog c={c} h={round} kind="clarification" onClose={close}/>}
+ {panel==='fact'&&round&&<FactDialog c={c} h={round} kind="progress" onClose={close}/>}
+ {panel==='stop'&&round&&<RequestDialog c={c} h={round} kind="stop" onClose={close}/>}
  {panel==='edit'&&taskForm('edit')}
  {panel==='create'&&taskForm('follow')}
  {(panel==='associate'||panel==='terminate'||panel==='restore')&&
@@ -190,6 +218,21 @@ export function TaskDesk({verifyingSave,desk,detail,b,c,readonly,incoming,canNew
  {!mode&&!editing&&current&&<section className="td-result"><small>已完成</small><p className="td-text">{current.note}</p>
  {eligible&&facts.canCorrect&&<button className="text-link" onClick={()=>act('correct')}>更正并恢复</button>}</section>}
  {t.status==='terminated'&&<p>已终止{termination?' · '+termination:''}　<button className="text-link" onClick={()=>open('process')}>查看终止记录</button></p>}
+ {!editing&&!mode&&<>
+ {(mail.error||mail.held||mail.latest?.state==='rejected')&&<MailStatus state={mail} id={id} workspaceId={w} current={false} returned={false} refresh={changed}/>}
+ {panel!=='send'&&!!packets.items.length&&<p>已准备 V{packets.items[0]!.version}，尚未转交。 <button className="text-link" disabled={!c.canWrite||mail.held} onClick={()=>open('register')}>登记交接</button></p>}
+ {packets.source&&<small>导入自 {packets.source.source} · 本人稿</small>}
+ {round&&<section className="sx-exchange">
+  <small>{round.recipient}　<button className="text-link" onClick={()=>see(round.id)}>交接 V{round.briefVersion}</button></small>
+  {feedback?feedback.source==='email'?<small>　已收回信</small>:<p className="td-text">{feedback.evidence}</p>:<p>已交接，尚待对方确认。</p>}
+  {request&&<><p className="td-text">待转达 · {request.message}</p>
+   <RequestMail request={request} disabled={!c.canWrite} refresh={changed}/></>}
+  <div className="sx-correspond">
+  {mail.delivered&&<ReplyButton sender={mail.delivered} workspaceId={w} task={id} changed={changed}/>}
+  {unlocked&&<button className="text-link" disabled={!c.canWrite} onClick={()=>open('fact')}>补录反馈</button>}
+ </div></section>}
+ {(sent||incoming||detail.externalHistory==='recorded'||t.status==='review'||t.status==='changes')&&<LatestDelivery slot={slot} task={t} collaboration={c.view} blocked={readonly||c.failed} saved={saved} refresh={retry} history={()=>open('letters')}/>}
+ </>}
  {c.failed?<p role="alert">交接记录暂不可核 <button onClick={retry}>重试</button></p>:
  s&&sent&&(sent.briefVersion!==s.version||adopted?.briefVersion!==s.version)&&<p className="td-versions">
   本地 V{s.version} · <button className="text-link" onClick={()=>see(sent.id)}>已交接 V{sent.briefVersion}</button>
@@ -220,7 +263,9 @@ export function TaskDesk({verifyingSave,desk,detail,b,c,readonly,incoming,canNew
  {panel==='menu'&&<Sheet title={editing?'编辑选项':'更多操作'} style="popup" close={close}>
  {editing?<><Option name="和保存版比较" click={()=>open('compare')}/><Option name="修改说明与提供者" click={()=>open('metadata')}/><Option name="粘贴外部全文" click={()=>open('import')}/>
  {b.dirty&&<Option name="放弃本人稿" click={()=>open('discard')}/>}</>:<>
- {canNew&&<Option name="外发与往来" click={()=>open('letters')}/>}
+ {canNew&&<Option name="外发与往来" click={()=>open(!c.view||c.view.handoffs.length||c.view.priorHistoryUnknown||!s||!mail.ready||mail.held||pending||!parentOk||c.failed||!c.canWrite?'letters':'send')}/>}
+ {question&&unlocked&&<Option name="答复" click={()=>open('reply')}/>}
+ {unlocked&&round&&c.canWrite&&<Option name="请求停止" click={()=>open('stop')}/>}
  <Option name="任务详情" click={()=>open('detail')}/><Option name="编辑要求" click={edit}/></>}
  {history}
  {!editing&&<>{actor&&<Option name="本人备注" click={()=>open('note')}/>}<AddToday compact id={id}/>

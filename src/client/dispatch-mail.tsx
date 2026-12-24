@@ -65,7 +65,7 @@ export function useMailStatus(id:string|undefined,revision:number|undefined){
  const items=saved&&saved.id===id?saved.items:[];
  const latest=items[0],delivered=items.find(item=>item.registered&&item.state==='accepted');
  const held=!!latest&&latest.state!=='rejected'&&!latest.registered;
- return {latest,delivered,held,error,refresh:()=>tick(n=>n+1)};
+ return {latest,delivered,held,error,ready:!!saved&&saved.id===id&&!error,refresh:()=>tick(n=>n+1)};
 }
 export function MailStatus({state,id,workspaceId,refresh,current,returned}:{state:ReturnType<typeof useMailStatus>;id:string;workspaceId:string;refresh():void;current:boolean;returned:boolean}){
  const [notice,note]=useState(''),[busy,work]=useState(false),[proof,verify]=useState(false),[dialog,open]=useState(false);

@@ -98,7 +98,7 @@
 .sc-pad .wp-fields[data-folded=true]{display:grid;grid-template-columns:22px 1fr auto}
 .sc-pad .wp-fields[data-folded=true]>button{grid-column:3}
 .six-layer.panel:has(.wp-plan){width:min(658px,100vw)}
-.six .dialog[data-writing=true][open],body:has(.six) .dialog[data-writing=true][open]{
+.six .dialog[data-writing=true]:not(.dispatch-sheet)[open],body:has(.six) .dialog[data-writing=true]:not(.dispatch-sheet)[open]{
  position:fixed;inset:0 0 0 auto;margin:0;width:min(465px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;
  box-shadow:-10px 0 36px #14335313;overflow:auto
 }
@@ -108,7 +108,8 @@ body:has(.six) .dialog[data-writing=true] .dialog-header>div{flex:1}
 body:has(.six) .dialog[data-writing=true] .dialog-header h2{font-size:19px}
 body:has(.six) .dialog .sx-spark{color:var(--accent,#245edf);font-size:22px}
 body:has(.six) .dialog[data-writing=true] :is(.form-grid,.record-form-grid,.goal-quantitative-fields){grid-template-columns:minmax(0,1fr)}
-body:has(.six) .dialog[data-writing=true] :is(.dialog-body,.dialog-footer,.field){min-width:0;flex-wrap:wrap}
+body:has(.six) .dialog[data-writing=true] .dialog-body{min-width:0}
+body:has(.six) .dialog[data-writing=true] :is(.dialog-footer,.field){min-width:0;flex-wrap:wrap}
 body:has(.six) .dialog[data-writing=true] .six-layer{--paper:var(--surface);--edge:var(--border);--accent:var(--primary)}
 .sc-crumb{display:flex;align-items:center;gap:8px;margin-bottom:16px}
 .sc-crumb .sc-back{margin-bottom:0}

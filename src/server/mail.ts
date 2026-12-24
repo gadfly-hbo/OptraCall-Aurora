@@ -1,3 +1,4 @@
+import {mailSignals} from './mail-receipts.ts';
 import {restrictedMethod} from './knowledge-impact.ts';
 import {readPolicy} from './assistant-policy.ts';
 import type {RootCommands} from './root-commands.ts';
@@ -10,6 +11,8 @@ import type {DatabaseSync} from 'node:sqlite';
 export function readMailbox(c:Pick<RootCommands,'briefs'|'acceptance'|'tasks'|'deliveries'|'collaboration'|'workspaceHub'>&{list(kind:'task',space:string):TaskRoot[];fail(code:'STORAGE_UNKNOWN'):never},workspace:WorkspaceInfo,actor:LocalActor,db:DatabaseSync):MailDirectory {
  const own=!db.isTransaction;if(own)db.exec('BEGIN');try{
  const hub=c.workspaceHub(workspace.id);
+ let signals:ReturnType<typeof mailSignals>|undefined;
+ try{signals=mailSignals(db,workspace.id,actor.id)}catch{/* Missing receipts must not imply no outstanding mail. */}
  const threads:MailThread[]=c.list('task',workspace.id).map(item=>{
   const items=hub.attention.filter(i=>i.taskId===item.id),attention:NonNullable<MailThread['attention']>={state:hub.incomplete.some(i=>i.scope!=='activity'&&(i.objectId===null||i.objectId===item.id))?'partial':'ready',allIds:items.map(i=>i.id),mineIds:items.filter(i=>i.mine).map(i=>i.id)};
   const task=c.tasks.detail(workspace.id,item.id);let rows:import('../shared/delivery-contracts.ts').DeliverySummary[]=[];let deliveries:MailThread['deliveries'],acceptance:MailThread['acceptance'];try{rows=c.deliveries.list(workspace.id,item.id).deliveries;deliveries={state:'ready',count:rows.length};acceptance=rows.some(d=>d.review===undefined)?{state:'unavailable',reviewed:null,gaps:null}:{state:'ready',reviewed:rows.filter(d=>d.review).length,gaps:rows.reduce((n,d)=>n+(d.review?.gapCount??0),0)};}catch{deliveries={state:'unavailable',count:null};acceptance={state:'unavailable',reviewed:null,gaps:null};}
@@ -18,7 +21,8 @@ export function readMailbox(c:Pick<RootCommands,'briefs'|'acceptance'|'tasks'|'d
    const current=v.handoffs.find(h=>h.id===v.currentHandoffId)??v.handoffs.find(h=>h.id===v.adoptedHandoffId)??v.handoffs.at(-1);
    let daily;
    try{if(deliveries.state==='ready')daily=dailyFacts(c,v,rows,actor,db);}catch{/* Preserve the mailbox if action evidence is unreadable. */}
-   return {task,...(daily?{daily}:{}),deliveries,acceptance,attention,collaboration:v.priorHistoryUnknown?'unknown':'ready',recipient:task.executor??current?.recipient??null,blocked:items.some(i=>i.source.kind==='collaboration_fact'&&i.type==='blocked'&&v.facts.some(f=>f.id===i.source.id&&f.kind==='blocked')),
+   const mail=signals?signals.get(item.id):'unknown';
+   return {task,...(mail?{mail}:{}),...(daily?{daily}:{}),deliveries,acceptance,attention,collaboration:v.priorHistoryUnknown?'unknown':'ready',recipient:task.executor??current?.recipient??null,blocked:items.some(i=>i.source.kind==='collaboration_fact'&&i.type==='blocked'&&v.facts.some(f=>f.id===i.source.id&&f.kind==='blocked')),
     waitingLocal:items.some(i=>i.source.kind==='collaboration_request')};
   }catch {
    return {task,deliveries,acceptance,attention,collaboration:'unavailable',recipient:null,blocked:false,waitingLocal:false};
