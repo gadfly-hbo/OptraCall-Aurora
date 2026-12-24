@@ -8,6 +8,13 @@ import {Dialog} from './ui.tsx';
 
 type Ready=NonNullable<Awaited<ReturnType<BriefController['assistantBaseline']>>>;
 const checkOnly='只检查所选文字，指出缺项和歧义，直接回复，不生成替换文字。';
+function pendingSuggestion(view:AssistantView){
+ const turn=view.turns.at(-1);
+ if(turn?.state!=='done')return;
+ const exchange=view.exchanges.find(x=>x.operationId===turn.operationId);
+ if(!exchange||exchange.question===checkOnly)return;
+ return turn.suggestions.find(s=>s.state==='pending'&&s.text);
+}
 type Work={ready:Ready;before:BriefGuard;view:AssistantView;op:string;policy:PolicyView;selection?:TextSelection;question:string;action:string};
 type Choice={work:Work;s:Suggestion};
 type Undo={before:BriefGuard;after:BriefGuard;policy:PolicyView};
@@ -85,7 +92,7 @@ export function Writing({b,children,compact}:{compact?:{discuss:boolean;close():
     type(view.thread.input);reply(view.exchanges.at(-1)?.answer??'');
     if(view.active)say('仍在处理，可停止或稍后重新读取。');
     else if(turn?.state==='unknown')say('上次处理结果待核对。');
-    else if(turn?.state==='done'&&turn.suggestions.some(s=>s.state==='pending'&&s.text))say('有未采用建议，可继续比较。');
+    else if(pendingSuggestion(view))say('有未采用建议，可继续比较。');
    }
   }).catch(err=>say(assistantError(err)));
   return ()=>{life.current++;};
@@ -174,7 +181,7 @@ export function Writing({b,children,compact}:{compact?:{discuss:boolean;close():
    if(view.active){setLast(view);say('仍在处理，可停止或稍后重新读取。');return;}
    const work:Work={ready,before,view,policy,question:q,action,op:crypto.randomUUID(),...(part?{selection:part}:{})};
    if(action==='比较修改'){
-    const turn=view.turns.at(-1),s=turn?.suggestions.find(s=>s.state==='pending'&&s.text);
+    const turn=view.turns.at(-1),s=pendingSuggestion(view);
     if(!turn||!s||s.baseline===''||turn.range!==view.range)throw Error('SOURCE_CHANGED');
     choose({work:{...work,op:turn.operationId},s});show(true);return;
    }
@@ -203,7 +210,7 @@ export function Writing({b,children,compact}:{compact?:{discuss:boolean;close():
  const turn=last?.turns.at(-1);
  const references=choice?.s.citations??[];
  const background=turn?.sources.filter(x=>x.level!=='metadata'&&!references.includes(x.key)&&!attached.some(a=>x.key==='knowledge:'+a)&&!x.key.startsWith('guide:'))??[];
- const pending=turn&&last?.exchanges.find(x=>x.operationId===turn.operationId)?.question!==checkOnly&&turn.suggestions.some(x=>x.state==='pending'&&x.text);
+ const pending=last&&pendingSuggestion(last);
  if(compact){
   const part=selection&&e.body.slice(selection.start,selection.end)===selection.text?selection:undefined;
   const intended=choice&&choice.work.ready.unchanged()&&choice.work.policy.epoch===p?.epoch&&

@@ -543,4 +543,10 @@ test('P2.2 check-only selection cannot offer a replacement even when a provider 
  await p.getByText('已按要求整理。',{exact:true}).waitFor();
  for(const label of ['采用到本人稿','比较上次建议'])assert.equal(await btn(label).count(),0);
  assert.equal(await body.inputValue(),'保留核对原文');
+ await p.reload();await p.locator('.sx-row').first().click();await p.locator('.td-doc').click();
+ await btn('辅助编写工作要求').click();
+ await p.getByText('已按要求整理。',{exact:true}).waitFor();
+ assert.equal(await p.getByText(/有未采用建议/).count(),0);
+ for(const label of ['采用到本人稿','比较上次建议'])assert.equal(await btn(label).count(),0);
+ assert.equal(await body.inputValue(),'保留核对原文');
 });
