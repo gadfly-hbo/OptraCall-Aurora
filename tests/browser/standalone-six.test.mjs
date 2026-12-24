@@ -1204,17 +1204,18 @@ test('P6 checks fresh Host name and unresolved operations both before preview an
  assert.equal(writes.filter(x=>x.endsWith('/backup/restore')).length,0);
 });
 
-test('P6 rename without a receipt stays read-only until explicit retry with the same operation',async t=>{
- const {p,btn,row}=await setup(t);
+for(const legacy of [false,true])test('P6 '+(legacy?'settings':'workspace')+' rename without a receipt stays read-only until explicit retry with the same operation',async t=>{
+ const {p,btn,row,host}=await setup(t);
  const attempts=[];
  await p.route('**/api/workspace/rename',async r=>{
   attempts.push(r.request().postDataJSON());
   return attempts.length===1?r.abort():r.continue();
  });
- await btn('空间菜单').click();await row('空间资料').click();await btn('更改空间名称').click();
- await p.locator('[name=workspaceName]').fill('原号重试');await btn('保存名称').click();
- await btn('核对原操作').click();await btn('按原操作号重试').waitFor();
+ if(legacy){await p.goto(host.origin+'/settings');await btn('本地工作空间资料').click()}
+ else{await btn('空间菜单').click();await row('空间资料').click();await btn('更改空间名称').click()}
+ await p.locator('[name=workspaceName]').fill('原号重试');await btn(legacy?'保存空间名称':'保存名称').click();
+ await p.locator('dialog[open]').getByRole('button',{name:/核对原/}).click();await btn('按原操作号重试').waitFor();
  assert.equal(attempts.length,1);await btn('按原操作号重试').click();
- await p.locator('.sx-space').filter({hasText:'原号重试'}).waitFor();
+ await p.locator(legacy?'.workspace-switcher':'.sx-space').filter({hasText:'原号重试'}).waitFor();
  assert.equal(attempts.length,2);assert.deepEqual(attempts[0],attempts[1]);
 });
