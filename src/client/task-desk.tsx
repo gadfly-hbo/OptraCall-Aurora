@@ -1,22 +1,24 @@
 import {useEffect,useRef,useState} from 'react';
+import {canonicalJson} from '../shared/canonical-json.ts';
 import type {TaskRoot} from '../shared/root-contracts.ts';
 import type {TaskDetail} from '../shared/task-contracts.ts';
 import type {BriefController,BriefGuard} from './brief-state.ts';
 import type {CollaborationController} from './collaboration-state.ts';
 import type {ManagementDirectory} from '../shared/management-contracts.ts';
 import {TaskForm,type TaskFormRequest} from './task-forms.tsx';
-import {BriefDocument,BriefSidebar,ImportDialog} from './brief.tsx';
-import {BriefPicker,ExactReferenceReader,referenceKey,referenceLabel} from './brief-sources.tsx';
-import {MaterialReader,materialRangeLabel,materialKinds} from './material-sources.tsx';
+import {BriefDocument,BriefSidebar,BriefVersionReader,ImportDialog} from './brief.tsx';
+import {BriefPicker,ExactReferenceReader,useReferenceStates,referenceKey,referenceLabel} from './brief-sources.tsx';
+import {MaterialReader,MaterialNotice,materialRangeLabel,materialKinds} from './material-sources.tsx';
 import {createTaskClient} from './task-api.ts';
 import {createBriefClient} from './brief-api.ts';
 import {TaskProcess} from './tasks.tsx';
 import {taskStatusLabels} from './task-status.tsx';
 import {TaskStrategyPanel} from './case-strategies.tsx';
-import {HandoffReader} from './collaboration.tsx';
+import {HandoffReader,CollaborationPanel,lastSent} from './collaboration.tsx';
 import {SelfForm,useSelf} from './self-completions.tsx';
 import {otherTaskWrites} from './self-completion-storage.ts';
 import {OutcomeEntry} from './knowledge-work.tsx';
+import {DeliveryPanel} from './deliveries.tsx';
 import {AddToday} from './daily.tsx';
 import {Writing} from './writing.tsx';
 import {usePolicy} from './assistant-policy.tsx';
@@ -70,7 +72,7 @@ export function TaskDesk({desk,detail,b,c,readonly,incoming,canNew,navigate,form
  const [discuss,talk]=useState(false),[warning,warn]=useState(false);
  const editing=b.editing&&!!v&&!!e;
  const shell=useRef<HTMLDivElement>(null);
- const close=()=>open('');
+ const close=()=>{if(panel==='source'||panel==='material')updateNotices(n=>n+1);open('')};
  function read(){if(editing&&(b.dirty||v?.draft))b.retain();talk(false);act(undefined);b.setEditing(false);close()}
  function edit(){if(b.canWrite){close();b.edit()}}
  function entry(mode:TaskFormRequest['mode']){
@@ -93,10 +95,14 @@ export function TaskDesk({desk,detail,b,c,readonly,incoming,canNew,navigate,form
  const eligible=local&&!pending&&!b.pending;
  const active=eligible&&facts?.canComplete;
  const current=facts?.current,done=t.status==='done',ended=done||t.status==='terminated';
+ const [version,showVersion]=useState<number>();
+ const sent=c.view&&lastSent(c.view);
  const adopted=c.view?.handoffs.find(h=>h.id===c.view?.adoptedHandoffId);
  const meta=[detail.parent.item?.name,t.dueDate,t.owner&&(t.owner.kind!=='local'||t.owner.id!==actor)?t.owner.name:'',t.priority==='normal'?'':t.priority==='high'?'高优先级':'低优先级',t.purpose].filter(Boolean);
  const materials=editing?e.materials:s?.materials;
  const refs=editing?e.references:s?.references;
+ const [epoch,updateNotices]=useState(0);
+ const states=useReferenceStates(refs??[],epoch);
  const source=refs?.[refIndex];
  const known=[...(v?.draft?.materials??[]),...(s?.materials??[])];
  const canSave=b.canWrite&&!b.conflict;
@@ -111,11 +117,16 @@ export function TaskDesk({desk,detail,b,c,readonly,incoming,canNew,navigate,form
   },()=>{});
   return()=>ctrl.abort();
  },[t.status,t.revision,w,id]);
+ const letters=panel==='letters';
+ const lastView=useRef({editing,mode,discuss,letters});
  useEffect(()=>{
-  const root=shell.current;if(!root)return;
-  root.scrollTop=0;
-  if(mode||editing&&!discuss)root.querySelector('textarea')?.focus({preventScroll:true});
- },[editing,mode]);
+  const prior=lastView.current;lastView.current={editing,mode,discuss,letters};
+  const root=shell.current;if(!root||discuss||document.querySelector('dialog[open]'))return;
+  if(!prior.discuss)root.scrollTop=0;
+  const selector=editing?'[name=briefBody]':mode?'textarea':letters?'.td-bar button':
+   prior.editing||prior.mode||prior.letters?'.td-doc, .td-blank, .td-resume':null;
+  if(selector)(root.querySelector<HTMLElement>(selector)??root.querySelector('button'))?.focus({preventScroll:true});
+ },[editing,mode,discuss,letters]);
  useEffect(()=>{
   function key(event:KeyboardEvent){
    if(event.key!=='Escape'||event.isComposing||document.querySelector('dialog[open]')||!shell.current?.getClientRects().length)return;
@@ -123,6 +134,16 @@ export function TaskDesk({desk,detail,b,c,readonly,incoming,canNew,navigate,form
   }
   document.addEventListener('keydown',key,true);return()=>document.removeEventListener('keydown',key,true)
  });
+ if(letters)return <div ref={shell} className="td-reader td-letters">
+  <header className="td-bar"><button onClick={close}><Icon name="back"/> 返回任务</button></header>
+  <h2>{title}</h2>
+  <section id="mail-correspondence" className="mail-correspondence" aria-label="在途回执与协作往来">
+   <CollaborationPanel compact c={c} b={b} canNew={canNew} onReadBrief={showVersion} onEditBrief={edit}/>
+  </section>
+  <DeliveryPanel mail round="" onPrepare={d=>form({mode:'create',name:d.name,initialBody:d.body,reviewOf:{...d.source,expectedRevision:d.sourceRevision},...(t.caseId?{caseId:t.caseId}:{})})}
+   task={t} collaboration={c.view} blocked={readonly||c.failed} saved={saved} refresh={retry}/>
+  {version!==undefined&&<BriefVersionReader workspaceId={w} id={id} number={version} onClose={()=>showVersion(undefined)}/>}
+ </div>;
  const history=<Option name="版本与记录" click={()=>open('history')}/>;
  const more=<button className="sx-icon" aria-label={editing?'编辑选项':'更多操作'} onClick={()=>open('menu')}>···</button>;
  return <div ref={shell} className="td-reader">
@@ -134,7 +155,7 @@ export function TaskDesk({desk,detail,b,c,readonly,incoming,canNew,navigate,form
  active?<button className="sx-main" onClick={()=>act('complete')}>完成</button>:
  done&&parentOk&&!readonly?<button className="sx-main" onClick={()=>entry('create')}>建后续</button>:
  t.status==='terminated'&&eligible&&parentOk?<button className="sx-main" onClick={()=>entry('restore')}>恢复</button>:
- incoming||detail.externalHistory==='recorded'?<button className="sx-main" onClick={()=>navigate('/mail?task='+id)}>查看往来</button>:null}
+ incoming||detail.externalHistory==='recorded'?<button className="sx-main" onClick={()=>open('letters')}>查看往来</button>:null}
  {more}</>}
  </header>
  {panel==='rename'?taskForm('rename'):<h2>{editing||mode?title:<button disabled={readonly} onClick={()=>open(ended||!parentOk?'edit':'rename')}>{title}</button>}</h2>}
@@ -152,24 +173,29 @@ export function TaskDesk({desk,detail,b,c,readonly,incoming,canNew,navigate,form
  {!mode&&!editing&&current&&<section className="td-result"><small>已完成</small><p className="td-text">{current.note}</p>
  {eligible&&facts.canCorrect&&<button className="text-link" onClick={()=>act('correct')}>更正并恢复</button>}</section>}
  {t.status==='terminated'&&<p>已终止{termination?' · '+termination:''}　<button className="text-link" onClick={()=>open('process')}>查看终止记录</button></p>}
- {adopted&&adopted.briefVersion!==s?.version&&<p>本地 V{s?.version} · <button className="text-link" onClick={()=>see(adopted.id)}>交接采用 V{adopted.briefVersion}</button></p>}
+ {c.failed?<p role="alert">交接记录暂不可核 <button onClick={retry}>重试</button></p>:
+ s&&sent&&(sent.briefVersion!==s.version||adopted?.briefVersion!==s.version)&&<p className="td-versions">
+  本地 V{s.version} · <button className="text-link" onClick={()=>see(sent.id)}>已交接 V{sent.briefVersion}</button>
+  {' · '}{adopted?<button className="text-link" onClick={()=>see(adopted.id)}>已采用 V{adopted.briefVersion}</button>:'采用未登记'}
+ </p>}
  {b.conflict?<p className="td-warning">保存基准已变化，你的稿件仍在。 <button className="text-link" onClick={()=>open('compare')}>核对两份内容</button></p>:
- !editing&&!mode&&!b.pending&&b.dirty&&<p>有一份本人稿，尚未保存为新版。 <button className="text-link" disabled={!canSave} onClick={edit}>继续写</button></p>}
+ !editing&&!mode&&!b.pending&&b.dirty&&<p>有一份本人稿，尚未保存为新版。 <button className="text-link td-resume" disabled={!canSave} onClick={edit}>继续写</button></p>}
  {editing?<section className="td-editor">
  <div><button onClick={()=>open('sources')}>＋ 引用资料</button><small>{b.dirty?'本人稿':'从 V'+e.baseVersion+' 编辑'}</small></div>
  <Writing b={b} compact={{discuss,close:()=>talk(false)}}>{null}</Writing>
  {warning&&<p>已从本人稿移除，请核对涉及的正文。</p>}
  {undo&&undo.after.generation===b.guard()?.generation&&<button className="text-link" disabled={!canSave} onClick={async()=>{if(await b.replace(undo.before.start,'撤销外部全文',undo.after))keep(undefined)}}>撤销替换</button>}
- </section>:s?.body?<div className="td-doc" role="group" aria-label="工作要求" tabIndex={0} onKeyDown={ev=>{if(ev.key==='Enter'&&ev.target===ev.currentTarget)edit()}} onClick={ev=>{if(!mode&&!(ev.target as Element).closest('a,button,summary')&&!window.getSelection()?.toString())edit()}}><BriefDocument version={s}/></div>:
+ </section>:s?.body?<div className="td-doc" role="group" aria-label="工作要求" tabIndex={0} onKeyDown={ev=>{if(ev.key==='Enter'&&!ev.nativeEvent.isComposing&&ev.target===ev.currentTarget){ev.preventDefault();edit()}}} onClick={ev=>{if(!mode&&!(ev.target as Element).closest('a,button,summary')&&!window.getSelection()?.toString())edit()}}><BriefDocument version={s}/></div>:
  !mode&&v&&!b.pending&&!b.dirty&&!b.conflict&&<button className="td-blank" onClick={edit} disabled={!canSave}>写下工作要求</button>}
  <div className="td-sources">
  {refs?.map((r,i)=>{
   const original=[...s?.references??[],...v?.draft?.references??[]].find(x=>referenceKey(x)===referenceKey(r)&&('version' in x?x.version:0)===('version' in r?r.version:0));
-  return <button key={referenceKey(r)} onClick={()=>{preview(i);open('source')}}><Icon name="file"/>{referenceLabel(original??r)} {'version' in r?' V'+r.version:''}</button>
+  return <button key={referenceKey(r)} onClick={()=>{preview(i);open('source')}}><Icon name="file"/>{referenceLabel(original??r)} {'version' in r?' V'+r.version:''}
+   {states[referenceKey(r)]!=='准确版本可读'&&<span className="td-alert">{states[referenceKey(r)]}</span>}</button>
  })}
  {materials?.map((m,i)=>{
-  const match=known.find(x=>JSON.stringify(m.reference)===JSON.stringify(x.reference));
-  return <button key={i} onClick={()=>{preview(i);open('material')}}><Icon name="file"/>{match?.title??materialKinds.find(x=>x[0]===m.reference.kind)?.[1]} {match?.versionLabel} · {materialRangeLabel(m)}</button>
+  const match=known.find(x=>canonicalJson(m.reference)===canonicalJson(x.reference)&&canonicalJson(m.range)===canonicalJson(x.range));
+  return <button key={i} onClick={()=>{preview(i);open('material')}}><Icon name="file"/>{match?.title??materialKinds.find(x=>x[0]===m.reference.kind)?.[1]} {match?.versionLabel} · {materialRangeLabel(m)}<MaterialNotice selection={{reference:m.reference,range:m.range}} epoch={epoch}/></button>
  })}
  </div>
  {detail.followupOf&&<button className="text-link" onClick={()=>desk.read(detail.followupOf!)}>查看原任务</button>}
@@ -177,7 +203,7 @@ export function TaskDesk({desk,detail,b,c,readonly,incoming,canNew,navigate,form
  {panel==='menu'&&<Sheet title={editing?'编辑选项':'更多操作'} style="popup" close={close}>
  {editing?<><Option name="和保存版比较" click={()=>open('compare')}/><Option name="修改说明与提供者" click={()=>open('metadata')}/><Option name="粘贴外部全文" click={()=>open('import')}/>
  {b.dirty&&<Option name="放弃本人稿" click={()=>open('discard')}/>}</>:<>
- {canNew&&<Option name="外发与往来" click={()=>{close();navigate('/mail?task='+id)}}/>}
+ {canNew&&<Option name="外发与往来" click={()=>open('letters')}/>}
  <Option name="任务详情" click={()=>open('detail')}/><Option name="编辑要求" click={edit}/></>}
  {history}
  {!editing&&<>{actor&&<Option name="本人备注" click={()=>open('note')}/>}<AddToday compact id={id}/>
@@ -194,7 +220,7 @@ export function TaskDesk({desk,detail,b,c,readonly,incoming,canNew,navigate,form
  {panel==='note'&&actor&&<PrivateNote w={w} actor={actor} id={id} close={close}/>}
  {panel==='compare'&&v&&e&&<CompareDraft b={b} close={close}/>}
  {panel==='sources'&&v&&e&&<Sheet title="引用资料" close={close}><div className="td-stack">
- <BriefPicker workspaceId={w} caseId={t.caseId} projectId={t.projectId} references={e.references} materials={e.materials??[]} knownMaterials={known}
+ <BriefPicker unified={close} workspaceId={w} caseId={t.caseId} projectId={t.projectId} references={e.references} materials={e.materials??[]} knownMaterials={known}
  disabled={!canSave} onChange={references=>{warn(references.length<e.references.length);b.change({references})}} onMaterialsChange={materials=>{warn(materials.length<(e.materials?.length??0));b.change({materials})}}/>
  </div></Sheet>}
  {panel==='material'&&materials?.[refIndex]&&<MaterialReader selection={materials[refIndex]} onClose={close}/>}

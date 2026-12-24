@@ -444,3 +444,61 @@ test('P2 unknown publication only queries the original operation, then terminati
  assert.equal(events.find(x=>x.action==='task_terminated').reason,'原定窗口关闭');
  assert.equal(events.find(x=>x.action==='task_restored').reason,'条件已恢复');
 });
+
+test('P2.1 return focus one layer at a time, unified lookup and direct correspondence',async t=>{
+ const {p,btn,row,enter,host}=await setup(t);
+ await p.setViewportSize({width:390,height:844});
+ await enter('预订场地');await row('预订场地').click();
+ await btn('写下工作要求').click();const body=p.locator('[name=briefBody]');
+ await body.fill('确定场地');await body.selectText();
+ const focus=selector=>p.waitForFunction(s=>document.activeElement?.matches(s),selector,{timeout:2000});
+ await btn('辅助编写工作要求').click();await p.getByRole('dialog',{name:'修改选段'}).waitFor();
+ await btn('压缩选段').waitFor();await btn('只检查这段').waitFor();
+ await p.keyboard.press('Escape');await focus('[name=briefBody]');
+ assert.deepEqual(await body.evaluate(el=>[el.selectionStart,el.selectionEnd]),[0,4]);
+ await btn('＋ 引用资料').click();
+ const sheet=p.getByRole('dialog',{name:'引用资料'}),lookup=sheet.getByRole('searchbox');
+ assert.equal(await lookup.count(),1);
+ await lookup.fill('预订场地');
+ await sheet.locator('.material-candidate').filter({hasText:'预订场地'}).first().waitFor();
+ await p.keyboard.press('Escape');await btn('保存新版').click();await focus('.td-doc');
+ await p.locator('.td-doc').press('Enter');await focus('[name=briefBody]');assert.equal(await body.inputValue(),'确定场地');
+ await p.keyboard.press('Escape');await focus('.td-doc');
+ await btn('更多操作').click();await btn('外发与往来').click();await p.locator('#mail-correspondence').waitFor();
+ assert.equal(p.url(),host.origin+'/');assert.equal(await btn('完整任务页').count(),0);
+ await p.keyboard.press('Escape');await focus('.td-doc');
+ await btn('返回列表').click();await focus('.sx-row');
+});
+
+test('P2.1 missing and forbidden exact references signal in place, no substitution',async t=>{
+ const {p,post,workspace,host}=await writingHost(t);
+ const ca=(await post('/api/cases',{name:'核验权限'})).item;
+ const agreement=await post('/api/cases/'+ca.id+'/planning',{expectedRevision:ca.revision,expectedRound:ca.round,action:'save_agreement',expectedVersion:0,content:'依原约定'});
+ const reference={kind:'case_agreement',workspaceId:workspace.id,caseId:ca.id,recordId:agreement.record.id,version:1};
+ const {item}=await post('/api/tasks',{name:'按原版核验',caseId:ca.id,references:[reference],initialBrief:{body:'核实约定',providedBy:'',references:[reference]}});
+ let status=403;
+ await p.route('**/planning/'+agreement.record.id,r=>status?r.fulfill({status,json:{error:{code:status===403?'FORBIDDEN':'NOT_FOUND'}}}):r.continue());
+ for(const [code,text] of [[403,'无权读取'],[404,'原准确版缺失'],[0,'Case共同约定']]){
+  status=code;await p.goto(host.origin+'/');await p.locator('.sx-row').first().click();
+  await p.locator('.td-sources').getByText(text,{exact:false}).first().waitFor({timeout:2400});
+  const {current}=await (await p.request.get(host.origin+'/api/tasks/'+item.id+'/brief')).json();
+  assert.equal(current.references[0].recordId,reference.recordId);assert.equal(current.version,1);
+ }
+});
+
+test('P2.1 distinguish submitted, not yet adopted and local versions',async t=>{
+ const {p,post,host,btn}=await writingHost(t);
+ const {item}=await post('/api/tasks',{name:'核对交接',initialBrief:{body:'原要求',references:[],providedBy:''}});
+ const path='/api/tasks/'+item.id+'/collaboration';
+ const rev=async()=>{const r=await (await p.request.get(host.origin+path)).json();return {expectedRevision:r.item.revision,expectedCollaborationRevision:r.revision}};
+ const {handoff}=await post(path+'/prepare',{...await rev(),expectedBriefVersion:1,kind:'initial',predecessorId:null,recipient:'门店',visibility:'restricted',publicSummary:'',referenceKeys:[],contentIds:[],requirementsConfirmed:true,note:''});
+ await post(path+'/facts',{...await rev(),handoffId:handoff.id,kind:'sent',evidence:'本地合成记录',occurredAt:null,materialsProvided:true,rightsDisposition:'',priorStateBasis:''});
+ await p.goto(host.origin+'/');await p.locator('.sx-row').first().click();
+ const versions=p.locator('.td-versions');await versions.waitFor();
+ assert.match(await versions.innerText(),/已交接 V1.*采用未登记/);
+ assert.equal(await btn('完成').count(),0);
+ await p.locator('.td-doc').click();await p.locator('[name=briefBody]').fill('本地修订');await btn('保存新版').click();
+ await versions.getByText('已交接 V1').waitFor();
+ await p.waitForFunction(()=>document.querySelector('.td-versions')?.innerText.includes('本地 V2'));
+ assert.match(await versions.innerText(),/本地 V2.*已交接 V1.*采用未登记/);
+});

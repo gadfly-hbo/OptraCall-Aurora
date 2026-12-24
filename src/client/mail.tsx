@@ -134,9 +134,10 @@ export function MailTaskReader({compact,initial,incoming,round,stale,navigate,fo
  const [readBrief,setReadBrief]=useState<number|null>(null),[readHandoff,setReadHandoff]=useState<string|null>(null);
  const item=detail.item,readKey=`${item.workspaceId}:${item.id}:${initial.item.revision}:${epoch}`;
  useEffect(()=>{const abort=new AbortController();void api.detail(item.workspaceId,item.id,abort.signal).then(v=>{if(abort.signal.aborted)return;if(v.item.revision<initial.item.revision)throw Error('Stale Task read');setDetail(old=>old.item.revision>v.item.revision?old:v);setVerified(readKey);setFailed(false);}).catch(()=>{if(!abort.signal.aborted)setFailed(true);});return()=>abort.abort();},[readKey]);
- const saved=(next:TaskRoot)=>{setDetail(old=>({...old,item:next}));setEpoch(n=>n+1);onSaved();};
+ const [localUpdate,record]=useState<{from:number;to:number}>();
+ const saved=(next:TaskRoot)=>{if(compact)record({from:item.revision,to:next.revision});setDetail(old=>({...old,item:next}));setEpoch(n=>n+1);onSaved();};
  const readonly=stale||failed||verified!==readKey;
- const b=useBrief(detail,readonly,saved),c=useCollaboration(item,readonly,saved);
+ const b=useBrief(detail,readonly,saved,undefined,localUpdate),c=useCollaboration(item,readonly,saved);
  const closed=detail.parent.state==='ready'&&detail.parent.item.status==='closed';
  const recipient=c.view?.handoffs.find(h=>h.id===c.view?.currentHandoffId)??c.view?.handoffs.find(h=>h.id===c.view?.adoptedHandoffId)??c.view?.handoffs.at(-1);
  const canNew=!readonly&&(detail.parent.state==='none'||detail.parent.state==='ready'&&!closed)&&!['done','terminated'].includes(item.status);

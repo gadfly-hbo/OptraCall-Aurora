@@ -25,7 +25,7 @@ function editorFrom(view:BriefView):BriefEditorState{const s=view.draft??view.cu
 
 function same(a:Pick<BriefEditorState,'body'|'references'|'materials'|'reason'|'providedBy'>,b:Pick<BriefEditorState,'body'|'references'|'materials'|'reason'|'providedBy'>){return a.body===b.body&&JSON.stringify(a.references.map(briefSelection))===JSON.stringify(b.references.map(briefSelection))&&sameMaterialSelections(a.materials,b.materials)&&a.reason===b.reason&&a.providedBy===b.providedBy;}
 function tabId(){try{const key='aurora.brief.editor-tab';let id=sessionStorage.getItem(key);if(!id){id=crypto.randomUUID();sessionStorage.setItem(key,id);}return id;}catch{return null;}}
-export function useBrief(detail:TaskDetail,stale:boolean,onSaved:(item:TaskRoot)=>void,recoveryId?:string){
+export function useBrief(detail:TaskDetail,stale:boolean,onSaved:(item:TaskRoot)=>void,recoveryId?:string,localUpdate?:{from:number;to:number}){
  const w=detail.item.workspaceId,id=detail.item.id,c=detail.item.caseId;
  const [reviewing,setReviewing]=useState(false);
  const [tab]=useState(tabId),[view,setView]=useState<BriefView|null>(null),[editor,setEditor]=useState<BriefEditorState|null>(null),[editing,setEditing]=useState(false),[pending,setPending]=useState<Pending|null>(null),[busy,setBusy]=useState(false),[failure,setFailure]=useState<string|null>(null),[readFailure,setReadFailure]=useState(false),[storageFailure,setStorageFailure]=useState(!tab),[epoch,setEpoch]=useState(0),[backups,setBackups]=useState<{at:string;label:string;editor:BriefEditorState}[]>([]);
@@ -88,17 +88,18 @@ export function useBrief(detail:TaskDetail,stale:boolean,onSaved:(item:TaskRoot)
   }catch{/* State retains the exact request and all text. */}finally{started.current=false;if(live(life))setBusy(false);}
  }
  // put() keeps the local editor durable. Do not replace the Host copy under review.
- // A lifecycle or metadata change alone does not create a competing draft.
+ // Only follow a local lifecycle or metadata receipt. A change observed on open still requires review.
  // Advance only an exact mirror of this same version, never a user's edits.
  useEffect(()=>{
-  if(!editor||!view?.current||editing||pending||busy||stale||readFailure||storageFailure||
+  if(!editor||!view?.current||!localUpdate||localUpdate.from!==editor.baseTaskRevision||localUpdate.to!==view.item.revision||
+     editing||pending||busy||stale||readFailure||storageFailure||
      editorRef.current!==editor||viewRef.current!==view||
      (editor.workspaceGeneration??'')!==workspaceGeneration||editor.baseTaskRevision>=view.item.revision||
      editor.baseVersion!==view.current.version||editor.draftRevision!==(view.draft?.revision??0)||
      editor.reason||!same(editor,{...editorFrom({...view,draft:null}),reason:''})||
      view.draft&&!same(editor,view.draft))return;
   put({...editor,baseTaskRevision:view.item.revision});
- },[editor,view,editing,pending,busy,stale,readFailure,storageFailure]);
+ },[editor,view,editing,pending,busy,stale,readFailure,storageFailure,localUpdate]);
  const conflict=!!editor&&!!view&&((editor.workspaceGeneration??'')!==workspaceGeneration||editor.baseVersion!==(view.current?.version??0)||editor.baseTaskRevision!==view.item.revision||editor.draftRevision!==(view.draft?.revision??0));
  function retain(){
   const e=editorRef.current,life=lifetime.current;

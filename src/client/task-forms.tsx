@@ -242,7 +242,7 @@ export function TaskForm({request,directory,onClose,onSaved,refreshDirectory,onA
   }catch{setStorageFailed(true);return;}
   onAssociate(request.task);
  }
- return <Dialog title={title} wide={mode==='create'||mode==='edit'} onClose={onClose} busy={saving} description={mode==='create'?'尚未建任务。可只写工作要求，名称在创建时填写。未提交稿不会外发。':mode==='associate'?'仅为可核无外部痕迹的独立任务首次关联主 Case，保留原身份和准确要求。':mode==='edit'?'只调整本地管理属性，不改状态、执行者或外部约定。历史项目仅保留来源。':mode==='terminate'?'保留 Task 与全部历史，此动作不表示任何外部执行已经停止。':'恢复到待完善阶段，重新核对要求；不会自动外发或生成外部承接。'}>
+ return <Dialog title={title} wide={mode==='create'||mode==='edit'} onClose={onClose} busy={saving} description={mode==='create'?'尚未建任务。可只写工作要求，名称在创建时填写。未提交稿不会外发。':mode==='associate'?'关联后主 Case 固定，保留原任务与要求。仅限确认没有外部往来的独立任务。':mode==='edit'?'只调整本地管理属性，不改状态、执行者或外部约定。历史项目仅保留来源。':mode==='terminate'?'保留 Task 与全部历史，此动作不表示任何外部执行已经停止。':'恢复到待完善阶段，重新核对要求；不会自动外发或生成外部承接。'}>
   <form onSubmit={e=>{void submit(e);}}><div className={`dialog-body task-form ${mode==='associate'?'task-association-form':''}`}>
    {mode==='create'&&!pending&&!ordinaryUnreadable&&!storageFailed&&<div><AssistantEntry modal className="text-link" target={{kind:'workspace',object:w,version:1,part:'personal',record:personalId}}>讨论这份个人稿</AssistantEntry> <small className="muted">仅带入本次提问，不自动读取表单或建档。</small></div>}
    {request.origin&&ordinaryRead.state==='ready'&&!pending&&<p className="callout">已恢复此准确来源的本机原草稿；本次准备内容没有覆盖已有输入。</p>}

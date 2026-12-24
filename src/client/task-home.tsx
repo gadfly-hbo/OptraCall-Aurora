@@ -52,7 +52,8 @@ export function TaskHome({target,directory,box,navigate,form,changed,globalSearc
   const previous=list.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
   select(id);show('');helpTopic(id);
   requestAnimationFrame(()=>{
-   const target=id?summary.current?.querySelector('button'):previous?.isConnected?previous:list.current?.querySelector('h1 button');
+   const target=id?summary.current?.querySelector('button'):
+    previous?.isConnected&&previous.getClientRects().length?previous:list.current?.querySelector('.sx-head button');
    if(target instanceof HTMLElement)target.focus({preventScroll:true})
   })
  }

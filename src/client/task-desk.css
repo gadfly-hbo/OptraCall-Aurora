@@ -65,8 +65,9 @@
 .td-stack select {padding:10px;width:100%;background:var(--paper);color:inherit;border:1px solid var(--edge);border-radius:8px}
 @media(min-width:761px) and (max-width:960px){
  .six .reading .sx-paper {display:block}
- .six .reading .sx-surface {padding:20px 16px}
  .six .reading .sx-head h1 {font-size:22px}
+ .six .sx-reader:has(.td-reader) {flex:0 0 55%}
+ .six .sx-work.reading .sx-surface {padding:20px 16px}
 }
 .td-reader .brief-markdown {padding:0;font:inherit}
 .td-reader .td-editor>textarea:focus {outline:0;box-shadow:none;border:0}
@@ -79,7 +80,17 @@
 .six .reading .sx-row.important {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}
 .six .reading .sx-row.important span {grid-column:1/-1}
 .six .reading .sx-row.important time {grid-column:2}
-@media(min-width:761px) and (max-width:960px){
- .six .sx-reader:has(.td-reader) {flex:0 0 55%}
- .six .sx-work.reading .sx-surface {padding:20px 16px}
+
+.td-versions {font-size:13px;color:var(--muted)}
+.td-letters #mail-correspondence {margin-top:22px}
+@media(min-width:761px){
+ .six .sx-work.reading:has(.td-talk)>.sx-paper {display:none}
+ .six .sx-work:has(.td-talk)>.sx-reader.mail-reader {flex:1;margin-right:464px;border:0}
+ .six-layer:has(.td-talk)::backdrop {background:transparent}
 }
+
+.td-blank {display:block}
+.td-sources .td-alert {color:var(--ink);font-weight:500}
+.td-stack .brief-picker>input[type=search] {margin-bottom:8px}
+.td-stack .material-picker {max-width:100%;min-width:0}
+.td-stack .material-candidate {overflow-wrap:anywhere;min-width:0}

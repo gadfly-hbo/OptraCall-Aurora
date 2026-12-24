@@ -166,6 +166,8 @@ export function Writing({b,children,compact}:{compact?:{discuss:boolean;close():
    const view=await api.open(topic),policy=await state.refresh();
    if(!view.model){unavailable(true);return;}
    const q=action==='更新相关内容'?'核对以下新旧准确版本，只准备正文变化和拟引用建议。核对变更的金额、期限及关联条件，使用 aurora_cite_source 提议新版。发现冲突先说明：'+updates.join('、'):action==='追问'?question:action==='解释'?'只解释所选文字，不修改。':action==='智能改写'?'仅改写选段，用 selection 准备替换文字。':
+    action==='压缩选段'?'压缩所选文字，保留数字和限制。用 selection 准备替换文字。':
+    action==='只检查这段'?'只检查所选文字，指出缺项和歧义，直接回复，不生成替换文字。':
     action==='自定义要求'?'仅按以下要求修改选段，用 selection 准备替换文字：'+question:
     action==='智能起草'?'根据当前任务和获准依据，起草完整任务说明书。如有疑问先问我。':'检查当前说明书和引用，指出冲突、缺项，准备完善后的全文建议。';
    if(view.active){setLast(view);say('仍在处理，可停止或稍后重新读取。');return;}
@@ -227,7 +229,8 @@ export function Writing({b,children,compact}:{compact?:{discuss:boolean;close():
       <button onClick={()=>choose(undefined)}>放弃建议</button></>:choice?<p>原稿、选段或许可已变化，请重新讨论。</p>:null}
      {running||last?.active?<button onClick={()=>void stop()}>停止</button>:<fieldset disabled={blocked}>
       <Option name={part?'改得更清楚':e.body.trim()?'检查与完善':'起草全文'} click={()=>void start(part?'智能改写':e.body.trim()?'检查与完善':'智能起草',part)}/>
-      {part&&<Option name="只解释这段" click={()=>void start('解释',part)}/>}
+      {part&&<><Option name="压缩选段" click={()=>void start('压缩选段',part)}/>
+       <Option name="只检查这段" click={()=>void start('只检查这段',part)}/></>}
       {!part&&<Option name="调整资料范围" click={()=>void start('调整范围')}/>}
       {!choice&&pending&&<Option name="比较上次建议" click={()=>void start('比较修改',part)}/>}
      </fieldset>}
