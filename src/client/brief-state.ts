@@ -18,7 +18,7 @@ const api=createBriefClient();
 
 export interface BriefGuard {taskRevision:number;version:number;draftRevision:number;generation:number;start:BriefEditorState;saved:BriefVersion|null;cancelled:boolean;abort:AbortController}
 export function cancelBriefGuard(g:BriefGuard|null){if(g){g.cancelled=true;g.abort.abort();}}
-interface Replacement {body:string;providedBy:string;materials?:MaterialSelection[];references?:(BriefSelection|BriefVersion['references'][number])[];resetReason?:boolean}
+interface Replacement {body:string;providedBy:string;materials?:MaterialSelection[];references?:(BriefSelection|BriefVersion['references'][number])[];resetReason?:boolean;restoreReason?:string}
 type Input=BriefDraftInput|BriefSaveInput;
 interface Pending {workspaceGeneration?:string;input:Input;thenSave:boolean;taskName?:string}
 function editorFrom(view:BriefView):BriefEditorState{const s=view.draft??view.current;return {workspaceGeneration,body:s?.body??'',references:(s?.references??[]).map(briefSelection),...(s?.materials?.length?{materials:materialSelections(s.materials)}:{}),reason:view.draft?.reason??'',providedBy:s?.providedBy??'',baseVersion:view.draft?.baseVersion??view.current?.version??0,baseTaskRevision:view.draft?.baseTaskRevision??view.item.revision,draftRevision:view.draft?.revision??0};}
@@ -127,7 +127,7 @@ export function useBrief(detail:TaskDetail,stale:boolean,onSaved:(item:TaskRoot)
  }
  async function replace(version:Replacement,label:string,g:BriefGuard|null){
   const life=lifetime.current;if(!live(life)||!g||g.cancelled||!viewRef.current||pendingRef.current||started.current)return false;
-  const candidate:BriefEditorState={...g.start,body:version.body,providedBy:version.providedBy,references:version.references===undefined?g.start.references:version.references.map(briefSelection),...(version.materials===undefined&&version.references===undefined?{}:{materials:materialSelections(version.materials)}),reason:version.resetReason?'':g.start.reason};
+  const candidate:BriefEditorState={...g.start,body:version.body,providedBy:version.providedBy,references:version.references===undefined?g.start.references:version.references.map(briefSelection),...(version.materials===undefined&&version.references===undefined?{}:{materials:materialSelections(version.materials)}),reason:version.resetReason?'':version.restoreReason??g.start.reason};
   started.current=true;setBusy(true);
   try{
    const fresh=await api.view(w,id,g.abort.signal);if(!live(life)||g.cancelled)return false;accept(fresh);setReadFailure(false);const v=viewRef.current!,e=editorRef.current;

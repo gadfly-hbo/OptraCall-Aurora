@@ -971,7 +971,10 @@ test('P2 BF03: cancel or explicitly discard the first desk draft without publish
  const read=async()=> (await (await page.request.get(host.origin+'/api/tasks/'+oldTask.id+'/brief')).json());
  await openLegacyDesk(page,host,oldTask);
  await page.locator('[name=briefBody]').fill('尚未正式保存的第一稿');
- await assertEventually(async()=> (await read()).draft?.body==='尚未正式保存的第一稿');
+ await click('编辑选项');await click('修改说明与提供者');
+ await page.getByLabel('修改说明',{exact:true}).fill('核对措辞');
+ await page.getByLabel('原文提供者',{exact:true}).fill('试点门店');await click('返回编辑');
+ await assertEventually(async()=> (await read()).draft?.reason==='核对措辞');
  await click('编辑选项');await click('放弃本人稿');
  await page.getByRole('dialog',{name:'放弃本人稿'}).waitFor({timeout:1800});
  await page.keyboard.press('Escape');
@@ -983,6 +986,13 @@ test('P2 BF03: cancel or explicitly discard the first desk draft without publish
  assert.equal(await page.getByRole('button',{name:'继续写'}).count(),0);
  await click('更多操作');await click('版本与记录');await page.getByText('保留的本人稿副本').click();
  await page.getByText('尚未正式保存的第一稿',{exact:true}).waitFor();
+ const snapshot=page.getByRole('dialog',{name:'版本与记录'}).locator('details[open]');
+ assert.match(await snapshot.innerText(),/放弃前的本人稿.*首稿/);
+ await click('恢复到本人稿，保留现稿副本');
+ assert.equal(await page.locator('[name=briefBody]').inputValue(),'尚未正式保存的第一稿');
+ await assertEventually(async()=> (await read()).draft?.body==='尚未正式保存的第一稿');
+ const restored=await read();assert.equal(restored.current,null);
+ assert.equal(restored.draft.providedBy,'试点门店');assert.equal(restored.draft.reason,'核对措辞');
 });
 test('BF03: explicitly discarding a schema6 Task first draft clears its temporary refs and metadata while preserving the backup',async t=>{
  const {page,host,oldTask}=await firstBriefFixture(t);

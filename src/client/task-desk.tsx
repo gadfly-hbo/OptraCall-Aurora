@@ -234,11 +234,11 @@ export function TaskDesk({desk,detail,b,c,readonly,incoming,canNew,navigate,form
  {panel==='history'&&<Sheet title="版本与记录" close={close}><div className="td-stack">
  {b.backups.length>0&&<details><summary>保留的本人稿副本</summary>
  {b.backups.map((x,i)=><section key={i}>
- <small>{x.label} · {formatTime(x.at)} · V{x.editor.baseVersion}</small>
+ <small>{x.label} · {formatTime(x.at)} · {x.editor.baseVersion?'V'+x.editor.baseVersion:'首稿'}</small>
  <p className="td-text">{x.editor.body||'空白正文'}</p>
  {x.editor.references.map(r=><p key={referenceKey(r)}>{referenceLabel(r)} {'version'in r?'V'+r.version:''}</p>)}
  {x.editor.materials?.map((m,j)=><p key={j}>{m.reference.kind} {'version'in m.reference?'V'+m.reference.version:''} · {materialRangeLabel(m)}</p>)}
- <button className="text-link" disabled={!canSave} onClick={async()=>{if(await b.replace(x.editor,'恢复副本前的本人稿',b.guard()))close();else say('当前稿未改动，请核对基准。')}}>恢复到本人稿，保留现稿副本</button>
+ <button className="text-link" disabled={!canSave} onClick={async()=>{if(await b.replace({...x.editor,restoreReason:x.editor.reason},'恢复副本前的本人稿',b.guard()))close();else say('当前稿未改动，请核对基准。')}}>恢复到本人稿，保留现稿副本</button>
  </section>)}</details>}
  <Option name="全部记录"  click={()=>open('process')}/>
  {facts?.history.map(r=><div key={r.id}><small>{r.action==='complete'?'完成':'更正'} · {r.actor.name} · {formatTime(r.recordedAt)}</small><p className="td-text">{r.note??r.reason}</p></div>)}
