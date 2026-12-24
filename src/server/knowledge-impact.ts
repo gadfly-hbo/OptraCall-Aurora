@@ -118,6 +118,25 @@ export function methodImpact(db:DatabaseSync,w:string,a:string,ids:string[],limi
     item.handoffs.push({task,name,version,sequence:Number(h.sequence),sent:!!h.sent,provided:!!h.provided});
   }
  }
+ // Only the requesting actor's saved working copies, never a handoff or an official citation.
+ for(const r of db.prepare(`SELECT t.id, t.name||' · '||t.code name,
+ json_extract(m.reference_json,'$.reference.id') asset,json_extract(m.reference_json,'$.reference.version') v,
+ json_extract(m.reference_json,'$.range.kind') coverage
+ FROM brief_draft_materials m JOIN tasks t ON t.workspace_id=m.workspace_id AND t.id=m.task_id
+ JOIN brief_drafts d ON d.workspace_id=m.workspace_id AND d.task_id=m.task_id AND d.actor_id=m.actor_id
+ LEFT JOIN brief_documents b ON b.workspace_id=m.workspace_id AND b.task_id=m.task_id
+ LEFT JOIN brief_versions v ON v.workspace_id=b.workspace_id AND v.document_id=b.id AND v.version=b.current_version
+ WHERE m.workspace_id=? AND m.actor_id=? AND json_extract(m.reference_json,'$.reference.kind')='knowledge'
+ AND (v.version IS NULL OR d.body!=v.body OR d.references_json!=v.references_json OR d.provided_by!=v.provided_by
+  OR (SELECT group_concat(md.reference_json ORDER BY md.ordinal) FROM brief_draft_materials md
+     WHERE md.workspace_id=m.workspace_id AND md.task_id=m.task_id AND md.actor_id=m.actor_id)
+    IS NOT (SELECT group_concat(mv.reference_json ORDER BY mv.ordinal) FROM brief_version_materials mv
+     WHERE mv.workspace_id=b.workspace_id AND mv.document_id=b.id AND mv.version=b.current_version))
+ AND json_extract(m.reference_json,'$.reference.id') IN (SELECT value FROM json_each(?))`).all(w,a,JSON.stringify(ids))){
+  const item=result.get(String(r.asset));if(!item)continue;
+  const drafts=item.drafts??=[],task=String(r.id),version=Number(r.v);
+  if(!drafts.some(d=>d.task===task&&d.version===version))drafts.push({task,name:String(r.name),version,range:String(r.coverage)});
+ }
  const usage=db.prepare(`SELECT json_extract(a.payload,'$.operation') op,json_extract(a.payload,'$.state') state,
  max(json_extract(a.payload,'$.at')) at_time,json_extract(a.payload,'$.object') target,json_extract(a.payload,'$.purpose') purpose,k.value ref FROM assistant_usage a,json_each(a.payload,'$.sources') k
  WHERE workspace_id=? AND actor_id=? AND json_extract(a.payload,'$.state') IN ('本机检索','确认接收') AND k.value LIKE 'knowledge:%:%'

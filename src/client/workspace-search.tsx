@@ -1,3 +1,6 @@
+import {KnowledgeSearchReader} from './knowledge-reader.tsx';
+import {WritingContext} from './six-writing.tsx';
+import {useContext} from 'react';
 import {CloudReader,useSnapshot} from './cloud-read.tsx';
 import {useProvision,scopeLabel} from './provision-api.ts';
 import type {ReadRow} from '../shared/cloud-read.ts';
@@ -13,6 +16,7 @@ function highlight(text:string,query:string){
  return index<0?text:<>{text.slice(0,index)}<mark>{text.slice(index,index+term.length)}</mark>{text.slice(index+term.length)}</>;
 }
 export function WorkspaceSearchDialog({initial='',workspaceId:w,name,onClose,navigate,history}:{initial?:string;history():void;workspaceId:string;name:string;onClose():void;navigate(path:string):void}){
+ const compact=!!useContext(WritingContext);
  const [visible,setVisible]=useState<{key:string;items:WorkspaceSearchItem[]}>({key:'',items:[]});
  const [q,setQ]=useState<WorkspaceSearchQuery>({q:initial,type:'all',body:false,history:false,offset:0,limit:10}),[data,setData]=useState<WorkspaceSearchResult|null>(null),[failed,setFailed]=useState(false),[loading,setLoading]=useState(false),[tick,setTick]=useState(0),[reader,setReader]=useState<MaterialRef|null>(null);const latest=useRef('');
  const [scope,choose]=useState('当前空间本地'),[opened,open]=useState<ReadRow>();
@@ -55,6 +59,6 @@ export function WorkspaceSearchDialog({initial='',workspaceId:w,name,onClose,nav
    {cloud.page?.next&&<button className="btn secondary small" onClick={()=>void cloud.ask({query:{...search,cursor:cloud.page!.next!},subject:null})}>下一页云端发布</button>}
    {(cloud.error||cloud.page)&&<button className="text-link small" onClick={()=>void cloud.ask({query:search,subject:null})}>重新查云端</button>}
   </div>}
-  </section>{opened&&<CloudReader c={c} initial={{publicationId:opened.publicationId,assetId:opened.assetId,version:opened.version}} close={()=>open(undefined)}/>}<footer className="wh-search-footer"><span>只读查找；打开准确版时继续核当前可读范围。</span><span>Tab 选择　Esc 关闭</span></footer>{reader&&createPortal(<MaterialReader selection={{reference:reader,range:{kind:'full'}}} onClose={()=>setReader(null)}/>,document.body)}
+  </section>{opened&&<CloudReader c={c} initial={{publicationId:opened.publicationId,assetId:opened.assetId,version:opened.version}} close={()=>open(undefined)}/>}<footer className="wh-search-footer"><span>只读查找；打开准确版时继续核当前可读范围。</span><span>Tab 选择　Esc 关闭</span></footer>{reader&&createPortal(compact&&reader.kind==='knowledge'?<KnowledgeSearchReader selection={reader} close={()=>setReader(null)}/>:<MaterialReader selection={{reference:reader,range:{kind:'full'}}} onClose={()=>setReader(null)}/>,document.body)}
  </Dialog>;
 }

@@ -137,9 +137,10 @@ export async function handleManagementRequest(request: IncomingMessage, response
       if(new Set(query.keys()).size!==query.size)throw new RequestError(400,'INVALID_INPUT');
       if(request.method==='GET'){
         if(knowledgeNameMatch){if(query.size!==2||[...query.keys()].some(k=>!['name','excludeId'].includes(k)))throw new RequestError(400,'INVALID_INPUT');json(response,200,c.knowledge.nameMatches(workspace.id,query.get('name')!,query.get('excludeId')!));}
-        else if(!id){const allowed=['q','category','tag','owner','body','offset','limit','archive','sort','provision'];if([...query.keys()].some(k=>!allowed.includes(k))||query.has('body')&&!['0','1'].includes(query.get('body')!))throw new RequestError(400,'INVALID_INPUT');
+        else if(!id){const allowed=['q','category','tag','owner','body','offset','limit','archive','sort','provision','extended'];if([...query.keys()].some(k=>!allowed.includes(k))||query.has('body')&&!['0','1'].includes(query.get('body')!))throw new RequestError(400,'INVALID_INPUT');
           const filters:Partial<KnowledgeQuery>={};for(const k of ['q','category','tag','owner'] as const)if(query.has(k))filters[k]=query.get(k)!;
           for(const k of ['offset','limit'] as const)if(query.has(k)){if(!/^(0|[1-9][0-9]*)$/u.test(query.get(k)!))throw new RequestError(400,'INVALID_INPUT');filters[k]=Number(query.get(k));}if(query.has('body'))filters.body=query.get('body')==='1';
+          if(query.has('extended')){if(query.get('extended')!=='1')throw new RequestError(400,'INVALID_INPUT');filters.extended=true;}
           if(query.has('provision'))filters.provision=query.get('provision')! as NonNullable<KnowledgeQuery['provision']>;
           if(query.has('archive'))filters.archive=query.get('archive')! as KnowledgeQuery['archive'];if(query.has('sort'))filters.sort=query.get('sort')! as KnowledgeQuery['sort'];
           json(response,200,knowledgeSearchMatch?c.knowledge.search(workspace.id,filters):c.knowledge.directory(workspace.id,filters));

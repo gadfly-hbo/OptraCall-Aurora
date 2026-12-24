@@ -25,8 +25,10 @@ function selection(db:DatabaseSync,w:string,q:KnowledgeQuery,actor:string,histor
  if(q.category){where.push(metadata('category')+'=?');args.push(q.category);}if(q.owner){where.push(metadata('owner')+'=?');args.push(q.owner);}if(q.tag){where.push("EXISTS(SELECT 1 FROM json_each(v.metadata_json,'$.tags') WHERE value=?)");args.push(q.tag);}
  if(q.q){
   const pattern=knowledgeLike(q.q);
-  where.push('('+knowledgeMetadataMatch('?')+(q.body?" OR v.body LIKE ? ESCAPE '\\'":"")+')');
-  args.push(...Array(q.body?5:4).fill(pattern));
+  const extra=q.extended?[metadata('scope'),...(q.body?[metadata('source')]:[])]:[];
+  if(q.body)extra.push('v.body');
+  where.push('('+knowledgeMetadataMatch('?')+extra.map(field=>" OR "+field+" LIKE ? ESCAPE '\\'").join('')+')');
+  args.push(...Array(4+extra.length).fill(pattern));
  }
  const from=' FROM knowledge_assets a JOIN knowledge_versions v ON v.workspace_id=a.workspace_id AND v.knowledge_id=a.id'+(history?'':' AND v.version=a.current_version')+' LEFT JOIN knowledge_management_events m ON m.id=(SELECT id FROM knowledge_management_events m2 WHERE m2.workspace_id=a.workspace_id AND m2.knowledge_id=a.id ORDER BY asset_revision DESC LIMIT 1) WHERE '+where.join(' AND ');
  return {from,args};

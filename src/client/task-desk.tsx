@@ -1,10 +1,11 @@
+import {KnowledgeActions} from './six-knowledge.tsx';
 import {RequestMail} from './dispatch-gap.tsx';
 import {useMailStatus,MailStatus} from './dispatch-mail.tsx';
 import {DispatchDialog,usePackets,RegisterDialog} from './dispatch-dialog.tsx';
 import {ReplyButton} from './dispatch-replies.tsx';
 import {LatestDelivery} from './six-mail.tsx';
 import {FactDialog,RequestDialog} from './collaboration.tsx';
-import {useEffect,useRef,useState} from 'react';
+import {useContext,useEffect,useRef,useState} from 'react';
 import {canonicalJson} from '../shared/canonical-json.ts';
 import type {TaskRoot} from '../shared/root-contracts.ts';
 import type {TaskDetail} from '../shared/task-contracts.ts';
@@ -32,7 +33,7 @@ import {Option,Sheet,Spark} from './six-layer.tsx';
 import {Icon,formatTime,errorText} from './ui.tsx';
 import './task-desk.css';
 
-type Props={verifyingSave:boolean;desk:{directory:ManagementDirectory;read(id:string):void;children:TaskRoot[]};detail:TaskDetail;b:BriefController;c:CollaborationController;readonly:boolean;incoming:boolean;canNew:boolean;
+type Props={checkingTask:boolean;verifyingSave:boolean;desk:{directory:ManagementDirectory;read(id:string):void;children:TaskRoot[]};detail:TaskDetail;b:BriefController;c:CollaborationController;readonly:boolean;incoming:boolean;canNew:boolean;
  navigate(url:string):void;form(request:TaskFormRequest):void;back():void;saved(t:TaskRoot):void;retry():void};
 function PrivateNote({w,actor,id,close}:{w:string;actor:string;id:string;close():void}){
  const state=usePolicy(w,actor),p=state.policy;
@@ -69,7 +70,7 @@ function CompareDraft({b,close}:{b:BriefController;close():void}){
  </div></Sheet>
 }
 
-export function TaskDesk({verifyingSave,desk,detail,b,c,readonly,incoming,canNew,navigate,form,back,saved,retry}:Props){
+export function TaskDesk({checkingTask,verifyingSave,desk,detail,b,c,readonly,incoming,canNew,navigate,form,back,saved,retry}:Props){
  const t=detail.item,w=t.workspaceId,id=t.id,v=b.view,e=b.editor,s=v?.current;
  const self=useSelf(t),facts=self.view,actor=v?.actor.id;
  const [slot,mountSlot]=useState<HTMLSpanElement|null>(null);
@@ -134,6 +135,19 @@ export function TaskDesk({verifyingSave,desk,detail,b,c,readonly,incoming,canNew
  const source=refs?.[refIndex];
  const known=[...(v?.draft?.materials??[]),...(s?.materials??[])];
  const canSave=b.canWrite&&!b.conflict;
+ const reuse=useContext(KnowledgeActions);
+ useEffect(()=>{
+  const input=reuse?.pending;
+  if(!input||input.task!==id||checkingTask||b.busy||!v&&!b.readFailure||v&&v.item.id!==id)return;
+  reuse.pick();
+  if(!v||readonly||!canSave||!parentOk||ended||b.pending){say('当前无法编辑，未加入知识。');return}
+  const materials=e?.materials??v.draft?.materials??v.current?.materials??[];
+  edit();
+  const ref=input.source.reference;
+  if(ref.kind==='knowledge'&&!materials.some(m=>m.reference.kind==='knowledge'&&m.reference.id===ref.id&&m.reference.version===ref.version)){
+   b.change({materials:[...materials.map(({reference,range})=>({reference,range})),input.source]});
+  }
+ },[reuse?.pending,id,v,b.busy,b.pending,b.readFailure,checkingTask,readonly,canSave,parentOk,ended]);
  const title=t.name;
  const [termination,reason]=useState('');
  useEffect(()=>{
@@ -268,6 +282,7 @@ export function TaskDesk({verifyingSave,desk,detail,b,c,readonly,incoming,canNew
  {unlocked&&round&&c.canWrite&&<Option name="请求停止" click={()=>open('stop')}/>}
  <Option name="任务详情" click={()=>open('detail')}/><Option name="编辑要求" click={edit}/></>}
  {history}
+ {current&&<OutcomeEntry w={w} name={title} note={current.note??''} origin={{kind:'self',taskId:id,record:current.id,version:current.taskRevision}}/>}
  {!editing&&<>{actor&&<Option name="本人备注" click={()=>open('note')}/>}<AddToday compact id={id}/>
  {active&&<Option name="终止任务…" click={()=>open('terminate')}/>}</>}
  </Sheet>}
@@ -305,7 +320,6 @@ export function TaskDesk({verifyingSave,desk,detail,b,c,readonly,incoming,canNew
  </section>)}</details>}
  <Option name="全部记录"  click={()=>open('process')}/>
  {facts?.history.map(r=><div key={r.id}><small>{r.action==='complete'?'完成':'更正'} · {r.actor.name} · {formatTime(r.recordedAt)}</small><p className="td-text">{r.note??r.reason}</p></div>)}
- {current&&<OutcomeEntry w={w} name={title} note={current.note??''} origin={{kind:'self',taskId:id,record:current.id,version:current.taskRevision}}/>}
  <BriefSidebar b={b} collaboration={c.view} collaborationFailed={c.failed} onReadHandoff={see}/>
  </div></Sheet>}
  {panel==='process'&&<TaskProcess detail={detail} c={c} navigate={navigate} onClose={close}/>}

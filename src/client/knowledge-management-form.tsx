@@ -1,3 +1,4 @@
+import {Writing} from './six-writing.tsx';
 import {hasOriginalDraft,restoredDraftNotice} from './knowledge-storage.ts';
 import {useEffect,useRef,useState} from 'react';
 import {Dialog} from './ui.tsx';import {KnowledgeDialogPortal} from './knowledge-sources.tsx';import {ManagementClientError} from './management-api.ts';import {createKnowledgeManagementClient} from './knowledge-management-api.ts';
@@ -51,7 +52,7 @@ export function KnowledgeManagementForm({initial,draftKey,onClose,onSaved,verifi
    else{if(!(e instanceof ManagementClientError))setStorageFailed(true);setMessage('输入或本地恢复信息尚不可用，未派发管理操作；说明保持，请检查或恢复存储后重试。');}
   }finally{if(alive.current)setBusy(false);}}
  const changed=latest&&(latest.item.revision!==state.expectedRevision||latest.item.currentVersion!==state.expectedVersion);
- return <KnowledgeDialogPortal><Dialog title={knowledgeManagementLabels[state.action]} description={descriptions[state.action]} className="knowledge-management-form" isolateCancel onClose={close} busy={busy}><form onSubmit={e=>{e.preventDefault();void submit();}}><div className="dialog-body">
+ return <KnowledgeDialogPortal><Dialog extra={<Writing disabled={busy||pending} fields={[[ '管理说明',state.text,text=>persist({...ref.current,text})]]}/>} title={knowledgeManagementLabels[state.action]} description={descriptions[state.action]} className="knowledge-management-form" isolateCancel onClose={close} busy={busy}><form onSubmit={e=>{e.preventDefault();void submit();}}><div className="dialog-body">
   <strong>{state.name}</strong><p className="muted small">所看准确 v{state.baseVersion}；本稿提交基准 v{state.expectedVersion}。操作管理整份知识，保留所有原内容版。</p>
   {message&&<p role="alert" className="callout warning">{message}</p>}
   {storageFailed&&<button type="button" className="btn secondary small" onClick={()=>persist(ref.current)}>重试保存管理稿</button>}
