@@ -289,7 +289,12 @@ test('P2 open in place, keep a private draft, recover and publish once',async t=
  await enter('核对交期');await row('核对交期').click();
  await btn('完成').waitFor({timeout:3500});
  assert.equal(await btn('办理').count(),0);
- await btn('写下工作要求').click();
+ async function hover(name){
+  const button=btn(name);await button.hover();
+  const colors=await button.evaluate(el=>{const s=getComputedStyle(el);return [s.color,s.backgroundColor]});
+  assert.notEqual(colors[0],colors[1],name);
+ }
+ await hover('完成');await btn('写下工作要求').click();await hover('保存新版');
  const body=p.getByLabel('工作要求',{exact:true});
  const retained=p.waitForResponse('**/brief/draft');
  await body.fill('仅本人可见\n周四送达');await body.press('Escape');
@@ -443,6 +448,13 @@ test('P2 unknown publication only queries the original operation, then terminati
  const {events}=await view('history');
  assert.equal(events.find(x=>x.action==='task_terminated').reason,'原定窗口关闭');
  assert.equal(events.find(x=>x.action==='task_restored').reason,'条件已恢复');
+ await p.locator('.td-doc').click();
+ const body=p.locator('[name=briefBody]');await body.waitFor({timeout:2800});
+ assert.equal(await btn('核对两份内容').count(),0);
+ assert.equal(await body.inputValue(),'等待回执');
+ await p.unroute('**/brief/save');await body.fill('恢复后继续');await btn('保存新版').click({timeout:2800});
+ await p.locator('.td-doc').getByText('恢复后继续').waitFor();
+ assert.equal((await view('brief')).current.version,3);
 });
 
 test('P2.1 return focus one layer at a time, unified lookup and direct correspondence',async t=>{
@@ -501,4 +513,34 @@ test('P2.1 distinguish submitted, not yet adopted and local versions',async t=>{
  await versions.getByText('已交接 V1').waitFor();
  await p.waitForFunction(()=>document.querySelector('.td-versions')?.innerText.includes('本地 V2'));
  assert.match(await versions.innerText(),/本地 V2.*已交接 V1.*采用未登记/);
+});
+
+test('P2.1 first Case association retains the exact saved text without a false conflict',async t=>{
+ const {p,btn,host,post}=await writingHost(t);
+ const ca=(await post('/api/cases',{name:'固定归属'})).item;
+ const {item}=await post('/api/tasks',{name:'独立核对'});
+ await p.goto(host.origin+'/');await p.locator('.sx-row').first().click();
+ await btn('写下工作要求').click();await p.locator('[name=briefBody]').fill('按原件确认');await btn('保存新版').click();
+ await p.locator('.td-doc').waitFor();
+ await btn('更多操作').click();await btn('任务详情').click();await btn('关联 Case').click();
+ await p.getByText(/关联后主 Case 固定/).first().waitFor();
+ await p.locator('select[name=caseId]').selectOption(ca.id);
+ await p.locator('dialog button[type=submit]').click();await p.locator('.td-meta').filter({hasText:ca.name}).waitFor();
+ await p.locator('.td-doc').click();await p.locator('[name=briefBody]').waitFor({timeout:3000});
+ assert.equal(await btn('核对两份内容').count(),0);
+ assert.equal(await p.locator('[name=briefBody]').inputValue(),'按原件确认');
+ const {current}=await (await p.request.get(host.origin+'/api/tasks/'+item.id+'/brief')).json();
+ assert.equal(current.version,2);
+});
+
+test('P2.2 check-only selection cannot offer a replacement even when a provider returns one',async t=>{
+ const {p,btn,host,post,queue}=await writingHost(t);
+ await post('/api/tasks',{name:'仅核对',initialBrief:{body:'保留核对原文',providedBy:'',references:[]}});
+ await p.goto(host.origin+'/');await p.locator('.sx-row').first().click();await p.locator('.td-doc').click();
+ const body=p.locator('[name=briefBody]');await body.selectText();
+ queue.push(['aurora_prepare_draft',{kind:'selection',title:'不应显示',text:'替换文本'}]);
+ await btn('辅助编写工作要求').click();await btn('只检查这段').click();await btn('确认范围').click();
+ await p.getByText('已按要求整理。',{exact:true}).waitFor();
+ for(const label of ['采用到本人稿','比较上次建议'])assert.equal(await btn(label).count(),0);
+ assert.equal(await body.inputValue(),'保留核对原文');
 });

@@ -7,6 +7,7 @@ import type {BriefController,BriefGuard} from './brief-state.ts';
 import {Dialog} from './ui.tsx';
 
 type Ready=NonNullable<Awaited<ReturnType<BriefController['assistantBaseline']>>>;
+const checkOnly='只检查所选文字，指出缺项和歧义，直接回复，不生成替换文字。';
 type Work={ready:Ready;before:BriefGuard;view:AssistantView;op:string;policy:PolicyView;selection?:TextSelection;question:string;action:string};
 type Choice={work:Work;s:Suggestion};
 type Undo={before:BriefGuard;after:BriefGuard;policy:PolicyView};
@@ -147,7 +148,7 @@ export function Writing({b,children,compact}:{compact?:{discuss:boolean;close():
    const text=done.exchanges.find(x=>x.operationId===op)?.answer??'';
    reply(text);say('');expand(true);draft('');
    const s=turn.suggestions.find(s=>s.state==='pending'&&s.kind===(part?'selection':'brief')&&s.text);
-   if(!s||action==='解释')return;
+   if(!s||action==='解释'||action==='只检查这段')return;
    const next={work,s};
    choose(next);
    if(!compact&&action==='智能起草'&&!work.before.start.body.trim()&&work.ready.unchanged()&&!done.manualOnly&&turn.suggestions.length===1&&
@@ -167,7 +168,7 @@ export function Writing({b,children,compact}:{compact?:{discuss:boolean;close():
    if(!view.model){unavailable(true);return;}
    const q=action==='更新相关内容'?'核对以下新旧准确版本，只准备正文变化和拟引用建议。核对变更的金额、期限及关联条件，使用 aurora_cite_source 提议新版。发现冲突先说明：'+updates.join('、'):action==='追问'?question:action==='解释'?'只解释所选文字，不修改。':action==='智能改写'?'仅改写选段，用 selection 准备替换文字。':
     action==='压缩选段'?'压缩所选文字，保留数字和限制。用 selection 准备替换文字。':
-    action==='只检查这段'?'只检查所选文字，指出缺项和歧义，直接回复，不生成替换文字。':
+    action==='只检查这段'?checkOnly:
     action==='自定义要求'?'仅按以下要求修改选段，用 selection 准备替换文字：'+question:
     action==='智能起草'?'根据当前任务和获准依据，起草完整任务说明书。如有疑问先问我。':'检查当前说明书和引用，指出冲突、缺项，准备完善后的全文建议。';
    if(view.active){setLast(view);say('仍在处理，可停止或稍后重新读取。');return;}
@@ -202,7 +203,7 @@ export function Writing({b,children,compact}:{compact?:{discuss:boolean;close():
  const turn=last?.turns.at(-1);
  const references=choice?.s.citations??[];
  const background=turn?.sources.filter(x=>x.level!=='metadata'&&!references.includes(x.key)&&!attached.some(a=>x.key==='knowledge:'+a)&&!x.key.startsWith('guide:'))??[];
- const pending=last?.turns.at(-1)?.suggestions.some(x=>x.state==='pending'&&x.text);
+ const pending=turn&&last?.exchanges.find(x=>x.operationId===turn.operationId)?.question!==checkOnly&&turn.suggestions.some(x=>x.state==='pending'&&x.text);
  if(compact){
   const part=selection&&e.body.slice(selection.start,selection.end)===selection.text?selection:undefined;
   const intended=choice&&choice.work.ready.unchanged()&&choice.work.policy.epoch===p?.epoch&&

@@ -75,10 +75,6 @@ export function TaskDesk({desk,detail,b,c,readonly,incoming,canNew,navigate,form
  const close=()=>{if(panel==='source'||panel==='material')updateNotices(n=>n+1);open('')};
  function read(){if(editing&&(b.dirty||v?.draft))b.retain();talk(false);act(undefined);b.setEditing(false);close()}
  function edit(){if(b.canWrite){close();b.edit()}}
- function entry(mode:TaskFormRequest['mode']){
-  if(mode==='edit'||mode==='create'){open(mode);return}
-  close();form({mode,task:detail})
- }
  function taskForm(kind:'follow'|'rename'|'edit'){
   const create=kind==='follow';
   return <TaskForm key={kind} directory={desk.directory} request={{
@@ -153,14 +149,17 @@ export function TaskDesk({desk,detail,b,c,readonly,incoming,canNew,navigate,form
  {!panel&&!discuss&&!readonly&&!b.pending&&<Spark name={editing?'辅助编写工作要求':'梳理任务进展'} disabled={!canSave} click={()=>{edit();talk(true)}}/>}
  {editing?<button className="sx-main" disabled={!canSave} onClick={()=>ended&&!e.reason.trim()?open('metadata'):void b.save()}>保存新版</button>:
  active?<button className="sx-main" onClick={()=>act('complete')}>完成</button>:
- done&&parentOk&&!readonly?<button className="sx-main" onClick={()=>entry('create')}>建后续</button>:
- t.status==='terminated'&&eligible&&parentOk?<button className="sx-main" onClick={()=>entry('restore')}>恢复</button>:
+ done&&parentOk&&!readonly?<button className="sx-main" onClick={()=>open('create')}>建后续</button>:
+ t.status==='terminated'&&eligible&&parentOk?<button className="sx-main" onClick={()=>open('restore')}>恢复</button>:
  incoming||detail.externalHistory==='recorded'?<button className="sx-main" onClick={()=>open('letters')}>查看往来</button>:null}
  {more}</>}
  </header>
  {panel==='rename'?taskForm('rename'):<h2>{editing||mode?title:<button disabled={readonly} onClick={()=>open(ended||!parentOk?'edit':'rename')}>{title}</button>}</h2>}
  {panel==='edit'&&taskForm('edit')}
  {panel==='create'&&taskForm('follow')}
+ {(panel==='associate'||panel==='terminate'||panel==='restore')&&
+  <TaskForm key={panel} directory={desk.directory} request={{mode:panel,task:detail}} onClose={close}
+   refreshDirectory={retry} onSaved={next=>{close();saved(next)}}/>}
  {!!meta.length&&<button className="td-meta" onClick={()=>open('detail')}>{meta.join('　')}</button>}
  {readonly&&<p role="status">正在核对任务信息 <button onClick={retry}>重新读取</button></p>}
  {self.failed&&<p role="alert">自办资格暂不可读 <button onClick={self.reload}>重试</button></p>}
@@ -207,15 +206,15 @@ export function TaskDesk({desk,detail,b,c,readonly,incoming,canNew,navigate,form
  <Option name="任务详情" click={()=>open('detail')}/><Option name="编辑要求" click={edit}/></>}
  {history}
  {!editing&&<>{actor&&<Option name="本人备注" click={()=>open('note')}/>}<AddToday compact id={id}/>
- {active&&<Option name="终止任务…" click={()=>entry('terminate')}/>}</>}
+ {active&&<Option name="终止任务…" click={()=>open('terminate')}/>}</>}
  </Sheet>}
  {panel==='detail'&&<Sheet title="任务详情" close={close}><div className="td-stack">
  <small>{t.code} · {taskStatusLabels[t.status]} · {t.creator.name} 创建于 {formatTime(t.createdAt)}</small>
  <strong>{title}</strong>{t.summary&&<p className="td-text">{t.summary}</p>}
  <div>负责人　{t.owner?.name??'待指定'}</div><div>期望日期　{t.dueDate??'未设置'}</div>
  <div>优先级　{{high:'高',normal:'普通',low:'低'}[t.priority]}</div><div>用途　{t.purpose||'未设置'}</div>
- <Option name="编辑任务信息" click={()=>entry('edit')}/>
- {t.caseId?<><p>主 Case　{detail.parent.item?.name??'暂不可读'}</p><TaskStrategyPanel task={t} navigate={navigate} changed={retry} blocked={readonly}/></>:detail.canAssociate&&<Option name="关联 Case" click={()=>entry('associate')}/>}
+ <Option name="编辑任务信息" click={()=>open('edit')}/>
+ {t.caseId?<><p>主 Case　{detail.parent.item?.name??'暂不可读'}</p><TaskStrategyPanel task={t} navigate={navigate} changed={retry} blocked={readonly}/></>:detail.canAssociate&&<Option name="关联 Case" click={()=>open('associate')}/>}
  {history}</div></Sheet>}
  {panel==='note'&&actor&&<PrivateNote w={w} actor={actor} id={id} close={close}/>}
  {panel==='compare'&&v&&e&&<CompareDraft b={b} close={close}/>}

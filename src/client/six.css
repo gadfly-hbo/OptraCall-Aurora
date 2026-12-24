@@ -59,6 +59,7 @@
 }
 .sx-quick:not(.filled):not(:focus-within) .sx-options {opacity:0;pointer-events:none}
 .six .sx-main {background:#245edf;color:white;font-size:14px;font-weight:500;line-height:1.45;padding:8px 16px;border-radius:8px;min-height:38px}
+.six button.sx-main:hover:not(:disabled) {color:white;background:#1e51c0}
 .six .sx-main:disabled {opacity:.5}
 .six .sx-quick .sx-main {width:34px;flex:none;padding:0}
 .sx-response:empty {display:none}
