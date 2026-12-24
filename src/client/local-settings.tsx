@@ -28,14 +28,14 @@ function requestOf(x:Pending):SaveSettings{
 }
 const channels={manual:'人工交接',copy:'复制任务说明书 / 本地导出',directed:'GitHub 任务市场 · 定向安排',open:'GitHub 任务市场 · 开放领取'};
 const date=(s:string)=>new Intl.DateTimeFormat('zh-CN',{dateStyle:'long',timeStyle:'long'}).format(new Date(s));
-type Props={initialSection?:number;workspace:{id:string;name:string};actor:{id:string;name:string};theme:Theme;appearance():void};
+type Props={sheet?:{close():void;back():void};initialSection?:number;workspace:{id:string;name:string};actor:{id:string;name:string};theme:Theme;appearance():void};
 function exportText(values:LocalValues){
  const text=['当前偏好输入 · 仅供本人留存','旧版偏好：'+values.assistant,'默认协作者提示：'+values.recipient,'更多方式偏好：'+channels[values.channel]].join('\n');
  const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
  const a=document.createElement('a');a.href=url;a.download='本地偏好输入.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 
-export function SettingsPage({workspace,actor,theme,appearance,initialSection}:Props){
+export function SettingsPage({sheet,workspace,actor,theme,appearance,initialSection}:Props){
  const w=workspace.id,a=actor.id,key='aurora.settings.'+w+'.'+a;
  const [section,select]=useState(initialSection??(location.hash==='#mail-collaborators'?1:0)),[base,setBase]=useState<LocalSettings|null>(null);
  const [draft,edit]=useState<LocalValues>({assistant:'',recipient:'',channel:'copy'});
@@ -153,6 +153,11 @@ export function SettingsPage({workspace,actor,theme,appearance,initialSection}:P
    {missing&&<p>暂未找到原回执。旧偏好已停用，保留原操作供核对。</p>}</>}
   {base&&!busy&&<button className="text-link" onClick={()=>exportText(draft)}>导出当前输入</button>}
  </div>;
+ if(sheet)return <WorkspaceBackup w={w} a={a} blocked={disabled||!!storageError||!!conflict||!!(base&&Object.values(changes(draft,base)).some(Boolean))}
+  sheet={{...sheet,name:workspace.name,actor:actor.name,recovery,diagnostics:<>
+   <p>本机目录 · aurora.sqlite 保存业务关系，contents 存放已接收原件。</p>
+   <p>个人偏好 · {base?.savedAt?date(base.savedAt):base?'尚未保存':'待核对'}</p>
+   <SemanticStatus workspaceId={w}/></>}}/>;
  return <section className="ol-page">
   <header><p className="eyebrow">WORKSPACE SETTINGS</p><h1>设置</h1><p>配置辅助环境、外部协作与知识云连接，管理本地资料。</p></header>
   <div className="ol-layout"><nav aria-label="设置分区">{sections.map((name,n)=><button key={name} aria-current={section===n?'page':undefined} onClick={()=>select(n)}><Icon name={icons[n]!}/>{name}</button>)}</nav>

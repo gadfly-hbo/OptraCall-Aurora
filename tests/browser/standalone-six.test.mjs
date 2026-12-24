@@ -4,7 +4,7 @@ import {randomUUID} from 'node:crypto';
 import {createServer} from 'node:http';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,rmSync,realpathSync,writeFileSync} from 'node:fs';
+import {mkdtempSync,rmSync,realpathSync,readFileSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {chromium} from 'playwright';
@@ -1079,4 +1079,91 @@ test('P5 narrower library permits only the chosen version',async t=>{
  await p.locator('.kw-work a').first().waitFor();
  assert.equal(await p.locator('.kw-work a').count(),1);
  assert.ok(seen.at(-1).includes('受控正文0'));assert.ok(seen.every(x=>!x.includes('受控正文1')));
+});
+
+test('P6 workspace is read only until edit, protects conflict draft and checks original rename once',async t=>{
+ const {p,btn,row,host,writes,input}=await setup(t);
+ const view=async()=> (await (await p.request.get(host.origin+'/api/workspace/preferences')).json());
+ const actor=async()=> (await (await p.request.get(host.origin+'/api/management')).json()).actor;
+ const identity=await actor(),before=await view();
+ await input.fill('保留输入与选段');await input.evaluate(el=>el.setSelectionRange(1,5));
+ await btn('空间菜单').click();await row('空间资料').click();
+ await btn('更改空间名称').waitFor({timeout:3000});assert.equal(await p.locator('[name=workspaceName]').count(),0);
+ await btn('更改空间名称').click();const name=p.getByLabel('空间名称',{exact:true});
+ assert.ok(await btn('保存名称').isDisabled());await name.fill('我的名称');
+ const r=await p.request.post(host.origin+'/api/workspace/rename',{headers:{Origin:host.origin,'X-Aurora-Request':'1'},
+  data:{workspaceId:before.workspace.id,expectedRevision:before.revision,operationId:randomUUID(),name:'另一窗口'}});
+ assert.ok(r.ok(),await r.text());
+ await btn('保存名称').click();await btn('保留本人输入').click();assert.equal(await name.inputValue(),'我的名称');
+ await p.setViewportSize({width:390,height:844});
+ await p.route('**/api/workspace/rename',async r=>{const response=await r.fetch();assert.ok(response.ok());await r.abort()});
+ await btn('保存名称').click();await btn('核对原操作').click();await p.getByText('我的名称',{exact:true}).first().waitFor();
+ assert.equal(writes.filter(x=>x==='/api/workspace/rename').length,2);
+ const after=await view();assert.equal(after.workspace.id,before.workspace.id);assert.equal(after.workspace.name,'我的名称');
+ assert.ok(identity.id);assert.deepEqual(await actor(),identity);assert.equal(after.revision,before.revision+2);
+ assert.equal(await input.inputValue(),'保留输入与选段');assert.deepEqual(await input.evaluate(el=>[el.selectionStart,el.selectionEnd]),[1,5]);
+});
+
+test('P6 downloaded bytes, failed preflight, review without writing and lost restore reply',async t=>{
+ const {p,btn,row,writes,input}=await setup(t);
+ const pending='窗口输入不入包';await input.fill(pending);
+ await btn('空间菜单').click();await btn('设置').click();await row('本地数据与备份').click();
+ await p.getByText(/未加密.*2 GiB/).waitFor();
+ const download=p.waitForEvent('download');
+ await btn('生成本地备份').click({timeout:3500});
+ const file=readFileSync(await (await download).path());assert.equal(file.subarray(0,8).toString(),'Aurora01');
+ assert.equal(file.includes(Buffer.from(pending)),false);
+ const select=buffer=>p.getByLabel('选择备份文件').setInputFiles({name:'隔离.aurora',mimeType:'application/octet-stream',buffer});
+ const restoreCount=()=>writes.filter(x=>x.endsWith('/backup/restore')).length;
+ await select(file.subarray(0,file.length-5));await p.getByText('未通过预检',{exact:true}).waitFor();
+ assert.equal(restoreCount(),0);await select(file);await btn('确认替换').waitFor();
+ assert.ok(await btn('确认替换').isDisabled());await btn('取消').click();
+ assert.equal(restoreCount(),0);
+ await select(file);await p.getByRole('checkbox',{name:/已核对范围/}).check();
+ assert.ok(await btn('确认替换').isEnabled());
+ await p.route('**/backup/restore',async route=>{const r=await route.fetch();assert.ok(r.ok());await route.abort()});
+ let first=true;
+ await p.route('**/backup/status',async route=>{if(first){first=false;return route.abort()}return route.continue()});
+ await btn('确认替换').click();
+ await btn('核对原结果').waitFor();assert.equal(await btn('确认替换').count(),0);
+ await Promise.all([p.waitForNavigation(),btn('核对原结果').click()]);
+ await p.getByText(/原目录保留.*授权待核对/).waitFor();assert.equal(restoreCount(),1);
+ assert.deepEqual(await p.getByRole('navigation',{name:'主要导航',includeHidden:true}).locator('button').allTextContents(),['任务','Case','知识']);
+});
+
+test('P6 settings return preserves editor selection, scroll and route',async t=>{
+ const {p,btn,row,enter}=await setup(t);
+ await enter('核对样稿');await row('核对样稿').click();await btn('写下工作要求').click();
+ const draft=p.locator('[name=briefBody]'),url=p.url();
+ await draft.fill('需保留的编辑内容\n'.repeat(160));
+ await draft.evaluate(el=>{el.setSelectionRange(70,81);el.closest('.td-reader').scrollTop=100});
+ const state=()=>draft.evaluate(el=>[el.selectionStart,el.selectionEnd,el.closest('.td-reader').scrollTop,el.value]);
+ const before=await state();assert.ok(before[2]>0);
+ await btn('空间菜单').click();await btn('设置').click();await row('本地数据与备份').click();
+ await btn('生成本地备份').waitFor();await p.keyboard.press('Escape');
+ await p.waitForFunction(()=>document.activeElement?.getAttribute('name')==='briefBody');
+ assert.deepEqual(await state(),before);assert.equal(p.url(),url);
+});
+
+test('P6 restored directory does not silently reactivate a persistent model grant',async t=>{
+ const {workspace,actor,p,btn,seen,host,post}=await writingHost(t);
+ await p.goto(host.origin+'/');
+ const payload={actorId:actor.id,conversation:''},conversation=randomUUID();
+ const before=await post('/api/assistant/policy',payload);
+ const view=await post('/api/assistant/create',{actorId:actor.id,conversation,target:{kind:'workspace',object:workspace.id,version:1,part:'compose',record:randomUUID()}});
+ await post('/api/assistant/policy-save',{actorId:actor.id,conversation,revision:before.revision,
+  change:{type:'grant',operation:randomUUID(),modelRevision:view.model.revision,range:view.range,
+   grant:{mode:'workspace',future:false,knowledge:true,business:true}}});
+ assert.equal((await post('/api/assistant/policy',payload)).valid,true);
+ await btn('空间菜单').click();await btn('设置').click();await p.getByRole('button',{name:/本地数据与备份/}).click();
+ const download=p.waitForEvent('download');await btn('生成本地备份').click();
+ await p.getByLabel('选择备份文件').setInputFiles(await (await download).path());
+ await p.getByRole('checkbox',{name:/已核对范围/}).check();
+ await Promise.all([p.waitForNavigation(),btn('确认替换').click()]);
+ await p.getByText(/原目录保留.*授权待核对/).waitFor();
+ const after=await p.evaluate(async data=>{
+  const response=await fetch('/api/assistant/policy',{method:'POST',headers:{'Content-Type':'application/json','X-Aurora-Request':'1'},body:JSON.stringify(data)});
+  return response.json();
+ },{workspaceId:workspace.id,...payload});
+ assert.equal(after.valid,false);assert.equal(seen.length,0);
 });
