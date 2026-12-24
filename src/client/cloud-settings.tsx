@@ -1,3 +1,5 @@
+import {useContext} from 'react';
+import {WritingContext} from './six-writing.tsx';
 import {useEffect,useRef,useState} from 'react';
 import {createManagementClient,ManagementClientError,managementValidation as v} from './management-api.ts';
 import {Card,Row} from './settings-card.tsx';
@@ -125,6 +127,7 @@ export function CloudSettings({w,a}:{w:string;a:string}){
   if(bound&&(action==='disconnect'||action==='save'&&bound.route.key!==target))confirm({...input,previous:bound.route.key});
   else void execute(input);
  }
+ const compact=!!useContext(WritingContext);
  return <>
   <Card title="知识云连接" intro="连接当前工作空间。保存配置不会上传知识，也不会自动重发操作。" status={!uncertain&&draft&&draft.target!==current?.route.key?'目标待保存':status}>
    <div className="ol-grid">
@@ -158,7 +161,7 @@ export function CloudSettings({w,a}:{w:string;a:string}){
    </div>
    <p role="status">{busy?'正在核对…':note||'凭据只由本机管理。仅主动校验时才请求云端身份。'}</p>
   </Card>
-  <Card title="连接校验与外部读取" intro="身份校验只核对服务、账号、空间与授权。知识提供状态按各自回执判断。">
+  <details open={!compact}><summary>连接详情</summary><Card title="连接校验与外部读取" intro="身份校验只核对服务、账号、空间与授权。知识提供状态按各自回执判断。">
    <Row name={bound?'身份服务 · '+bound.route.account+' / '+bound.route.space:'身份服务'} text={uncertain?'请核对后查看当前连接。':bound&&bound.state!=='saved'?'最近校验 · '+date(bound.recordedAt):'当前连接尚无校验时间。'} state={status}/>
    <Row name="正文服务" text="可见目录不保证准确正文可读，请在知识资产按发布实例核对。" state={!uncertain&&probe.page?.state==='ok'?"已核对目录":!uncertain&&known?"已同步记录":"待核对"}/>
    <Row name="只读 MCP" text={bound?bound.route.address+'/mcp':'校验连接后查看外部读取入口。'} state={probe.page&&!uncertain?'已核对四个只读工具':'待核对'}/>
@@ -170,7 +173,7 @@ export function CloudSettings({w,a}:{w:string;a:string}){
    <p className="small muted">外部应用使用上述地址和单独签发的主体凭据，以 Streamable HTTP 连接。请勿分享个人凭据。请在下方记录核对主体、范围和撤回回执。</p>
    <Row name="索引服务" text="本机语义索引与云端索引分别管理。" state={!uncertain&&known?known.publications.filter(p=>p.index==='ready').length+' 项就绪':"未校验"}/>
    <details><summary>外部读取与撤回</summary><p>通用知识需单独授权，任务专属资料还须核对准确委托。断开仅解除本机认证关联。远端仍可能按原授权提供内容，撤回须在知识资产中取得云端回执。</p></details>
-  </Card>
+  </Card></details>
   <Card title="提供与同步记录" intro="仅处理知识发布、授权及撤回，连接恢复不会自动提交未发意图。">
    {!uncertain?<ProvisionBar c={provision}/>:<p>请先核对当前连接。</p>}
   </Card>

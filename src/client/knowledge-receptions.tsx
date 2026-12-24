@@ -1,3 +1,5 @@
+import {useContext} from 'react';
+import {WritingContext} from './six-writing.tsx';
 import {operationScope} from './management-api.ts';
 import {KnowledgeInputError} from '../shared/knowledge-input.ts';
 import {parseKnowledgeReception} from '../shared/knowledge-reception-input.ts';
@@ -41,6 +43,7 @@ verified:boolean;
 onClose():void;
 onSaved(id:string):void
 }){
+ const compact=!!useContext(WritingContext);
  const [selections,setSelections]=useState<KnowledgeReceptionSelection[]>(()=>restored?.input.items??draft?.editor?.value.selections??draft!.inspection.items.map(i=>({index:i.index,
 external:(()=>{
 const d=draft!.inspection.declaration?.items[i.index];
@@ -55,7 +58,7 @@ baseline:null,
 scope:'body_declarations',
 relation:'original',
 snapshot:null,
-reason:''}))),[selected,setSelected]=useState<number[]>(()=>draft?.editor?.value.selected??selections.map(s=>s.index)),[origin,setOrigin]=useState<string|null>(restored?.input.originOperationId??draft?.editor?.value.originOperationId??null),[sources,setSources]=useState<PackageMaterialDirectory|null>(null),[bases,setBases]=useState<Record<number,KnowledgeDetail>>({}),[picker,setPicker]=useState<number|null>(null),[pending,setPending]=useState(restored),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[files,setFiles]=useState<PackageSelectedFiles|null>(draft?.files??null),[editorFailed,setEditorFailed]=useState(false),[draftRetry,setDraftRetry]=useState(0);
+reason:''}))),[selected,setSelected]=useState<number[]>(()=>draft?.editor?.value.selected??selections.filter(s=>!compact||!!restored||draft?.inspection.items[s.index]?.body==='available').map(s=>s.index)),[origin,setOrigin]=useState<string|null>(restored?.input.originOperationId??draft?.editor?.value.originOperationId??null),[sources,setSources]=useState<PackageMaterialDirectory|null>(null),[bases,setBases]=useState<Record<number,KnowledgeDetail>>({}),[picker,setPicker]=useState<number|null>(null),[pending,setPending]=useState(restored),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[files,setFiles]=useState<PackageSelectedFiles|null>(draft?.files??null),[editorFailed,setEditorFailed]=useState(false),[draftRetry,setDraftRetry]=useState(0);
  const dispatched=useRef(!!restored),attempted=useRef<KnowledgeReceptionInput|null>(restored?.input??null),working=useRef(false),alive=useRef(true),abort=useRef(new AbortController());
 useEffect(()=>{
 alive.current=true;
@@ -237,17 +240,17 @@ if(alive.current)setBusy(false);
 abort.current.abort();
 onClose();
 }
- return <KnowledgeDialogPortal><Dialog title="接收所选知识" description="材料将先可靠保存，再逐项建立本地确认版；不会启用语义或自动发布。" wide className="knowledge-form knowledge-reception-form" onClose={close}><div className="dialog-body knowledge-form-body">{message&&<p role="alert" className="callout warning">{message}{editorFailed&&<button className="text-link" onClick={()=>setDraftRetry(n=>n+1)}>重试保存接收稿</button>}</p>}{pending&&<p className="callout warning">原操作与选择已冻结；已成功项不重放。核对不成功也不代表从未执行。</p>}
+ return <KnowledgeDialogPortal><Dialog title="接收所选知识" description={compact?undefined:"材料将先可靠保存，再逐项建立本地确认版；不会启用语义或自动发布。"} wide className="knowledge-form knowledge-reception-form" onClose={close}><div className="dialog-body knowledge-form-body">{message&&<p role="alert" className="callout warning">{message}{editorFailed&&<button className="text-link" onClick={()=>setDraftRetry(n=>n+1)}>重试保存接收稿</button>}</p>}{pending&&<p className="callout warning">原操作与选择已冻结；已成功项不重放。核对不成功也不代表从未执行。</p>}
  {(draft?.editor||restored)&&(draft?.material??restored!.input.material).source.kind!=='delivery'&&files===null&&<label>如原材料尚未完成，补选本稿同一包<input aria-label="补选知识接收原包" type="file" multiple={(draft?.material??restored!.input.material).source.kind==='directory'} ref={e=>{
 if((draft?.material??restored!.input.material).source.kind==='directory')e?.setAttribute('webkitdirectory','');
 }} disabled={busy} onChange={e=>{
 const chosen=[...e.currentTarget.files??[]];
 e.currentTarget.value='';
 if(chosen.length)void reselect(chosen,(draft?.material??restored!.input.material).source.kind==='directory');
-}}/></label>}<label>这份包的来路<select aria-label="规范包来路" disabled={locked} value={origin??''} onChange={e=>setOrigin(e.target.value||null)}><option value="">独立来路（默认，不按名称或声明合并）</option>{sources?.items.filter(i=>i.status==='completed').map(i=><option key={i.operationId} value={i.operationId}>明确归属同一来路：{i.name} · {formatTime(i.recordedAt)}</option>)}</select></label><p className="muted small">同一来路由本次明确关联记录；包内作者、命名空间和摘要均不授信。</p>
+}}/></label>}<details open={!compact||!!origin}><summary>来路与归属</summary><label>这份包的来路<select aria-label="规范包来路" disabled={locked} value={origin??''} onChange={e=>setOrigin(e.target.value||null)}><option value="">独立来路（默认，不按名称或声明合并）</option>{sources?.items.filter(i=>i.status==='completed').map(i=><option key={i.operationId} value={i.operationId}>明确归属同一来路：{i.name} · {formatTime(i.recordedAt)}</option>)}</select></label><p className="muted small">同一来路由本次明确关联记录；包内作者、命名空间和摘要均不授信。</p></details>
  {selections.map(s=>{
 const item=draft?.inspection.declaration?.items[s.index]?.item,preview=draft?.inspection.items[s.index],candidateBase=bases[s.index],base=candidateBase&&s.baseline&&candidateBase.version.id===s.id&&candidateBase.version.version===s.baseline.version&&candidateBase.version.fingerprint===s.baseline.fingerprint?candidateBase:undefined,basisState=basisStates[s.index]?.key===basisKey(s)?basisStates[s.index]?.state:'loading';
-return <section className="package-item" key={s.index}><label className="package-selection"><input type="checkbox" checked={selected.includes(s.index)} disabled={locked} onChange={e=>setSelected(rows=>e.target.checked?[...rows,s.index]:rows.filter(n=>n!==s.index))}/><strong>{item?.snapshot.name??`原选第${s.index+1}项${s.external?'（原结果待核对）':'（身份待核对）'}`}</strong></label><p>{!preview?'原包正文与声明尚待核对；实际接收结果以原回执为准。':preview.body==='available'?'实际正文已核对':'此项正文或声明受阻；不会从选择中悄悄移除。'}</p><label>接收动作<select aria-label={`第${s.index+1}项接收动作`} value={s.action} disabled={locked} onChange={e=>{
+return <section className="package-item" key={s.index}><label className="package-selection"><input type="checkbox" checked={selected.includes(s.index)} disabled={locked||compact&&preview?.body==='blocked'&&!selected.includes(s.index)} onChange={e=>setSelected(rows=>e.target.checked?[...rows,s.index]:rows.filter(n=>n!==s.index))}/><strong>{item?.snapshot.name??`原选第${s.index+1}项${s.external?'（原结果待核对）':'（身份待核对）'}`}</strong></label><p>{!preview?'原包正文与声明尚待核对；实际接收结果以原回执为准。':preview.body==='available'?'实际正文已核对':compact?'此项缺件或声明受阻，请补齐后再接收。':'此项正文或声明受阻；不会从选择中悄悄移除。'}</p>{compact&&item&&<small>外部版 {String(item.item_version)}</small>}<details open={!compact||s.action!=='new'||!!s.snapshot}><summary>核对正文与来源</summary><label>接收动作<select aria-label={`第${s.index+1}项接收动作`} value={s.action} disabled={locked} onChange={e=>{
 const action=e.target.value as KnowledgeReceptionSelection['action'];
 change(s.index,{action,
 id:crypto.randomUUID(),
@@ -270,9 +273,9 @@ owner:e.target.value.trim()?e.target.value:null}})}/></label><details><summary>�
 summary:e.target.value}})}/></label></section>}
  <label>采用范围<select aria-label={`第${s.index+1}项采用范围`} disabled={locked} value={s.scope} onChange={e=>change(s.index,{scope:e.target.value as KnowledgeReceptionSelection['scope']})}><option value="body_declarations">正文及已核声明材料</option><option value="body">仅独立正文（明确排除语义/验证采用）</option></select></label>{(s.action!=='new'||s.relation==='adapted')&&<label>本次说明<textarea value={s.reason} maxLength={5000} disabled={locked} onChange={e=>change(s.index,{reason:e.target.value})}/></label>}
  {(preview?.bodyPreview!==null&&preview?.bodyPreview!==undefined||base)&&<details><summary>核对原准确版与本次内容</summary>{base&&<><h3>原本地准确版（只读）</h3><MarkdownDocument text={base.version.snapshot.body} prefix={`reception-base-${s.index}`}/></>}<h3>本次外部正文预览</h3><MarkdownDocument text={preview?.bodyPreview??'原准确正文当前暂不可预览。'} prefix={`reception-next-${s.index}`}/><p className="muted small">片段仅供预览；保存使用已核对的完整原始字节，外部内容版不作为本地版号。</p></details>}{base&&item&&<ReceptionMetadataComparison before={base.version.snapshot} after={s.snapshot??{...projectKnowledgeDelivery(item,preview?.bodyPreview??''),
-owner:base.version.snapshot.owner}}/>}{item&&<details><summary>原声明与精度（完整保留）</summary><pre>{JSON.stringify(item.snapshot,null,2)}</pre><p>维护者、外部确认、未知分类及精度有效期按原声明保留，不自动成为本地负责人、制度或今日生效。</p></details>}</section>;
+owner:base.version.snapshot.owner}}/>}{item&&<details><summary>原声明与精度（完整保留）</summary><pre>{JSON.stringify(item.snapshot,null,2)}</pre><p>维护者、外部确认、未知分类及精度有效期按原声明保留，不自动成为本地负责人、制度或今日生效。</p></details>}</details></section>;
 })}
- <p className="knowledge-local-note">本次只接收勾选知识；坏项单独回执，好项可继续。所选材料范围沿预检清单；未选择知识不会自动建立。</p></div><footer className="dialog-footer">
+ <p className="knowledge-local-note">{compact?'只接收勾选项，保存原材料。':'本次只接收勾选知识；坏项单独回执，好项可继续。所选材料范围沿预检清单；未选择知识不会自动建立。'}</p></div><footer className="dialog-footer">
  {!locked&&missing&&<small role="status">第{missing.index+1}项 · {missing.baseline?'请填写本次说明，说明修订原因。':'请选择待修订的准确知识版。'}</small>}
  <button className="btn secondary" onClick={close}>{busy?'取消后续并保留原操作':'取消'}</button>{pending&&<button className="btn secondary" disabled={busy||!verified} onClick={()=>void submit(true)}>核对知识原结果</button>}<button className="btn primary" disabled={busy||editorFailed||!verified||!selected.length||selections.some(s=>selected.includes(s.index)&&(s.action==='revise'&&(!s.baseline||!s.reason.trim()||!pending&&!basisReady(s))||s.snapshot&&(!s.snapshot.name.trim()||!s.snapshot.body.trim())))} onClick={()=>void submit(false)}>{pending?'续办原知识接收':`确认接收 ${selected.length} 项知识`}</button></footer>
  {picker!==null&&<KnowledgeSourcePicker workspaceId={workspaceId} initial={[]} single onClose={()=>{

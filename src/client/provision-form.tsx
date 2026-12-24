@@ -1,3 +1,5 @@
+import {useContext} from 'react';
+import {WritingContext} from './six-writing.tsx';
 import {useEffect,useState,type ReactNode} from 'react';
 import {Dialog} from './ui.tsx';
 import {KnowledgeDialogPortal} from './knowledge-sources.tsx';
@@ -80,7 +82,8 @@ export function Publish(props:Props&{version:number}){
  const k=detail?.version===n?detail.snapshot:undefined;
  const body=scope==='metadata'?'':scope==='excerpt'?excerpt:k?.body??'';
  const partial=scope==='excerpt'&&(!excerpt.trim()||!k?.body.includes(excerpt));
- const validDate=(!expires&&resource!=='task')||Date.parse(expires)>Date.now();
+ const compact=!!useContext(WritingContext);
+ const validDate=(!compact&&!expires&&resource!=='task')||Date.parse(expires)>Date.now();
  const base={subjects,expiresAt:expires&&validDate?new Date(expires).toISOString():null,note};
  const access:Access|null=resource==='task'?handoff?{...base,resource,taskId,handoffId:handoff.id}:null:{...base,resource};
  const unverified=k&&(k.originals.length||k.source.trim()||k.sources?.length||k.materials?.length);

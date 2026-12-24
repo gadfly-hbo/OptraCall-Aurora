@@ -1,3 +1,5 @@
+import {useContext} from 'react';
+import {WritingContext} from './six-writing.tsx';
 import {useState} from 'react';
 import {Dialog} from './ui.tsx';
 import {KnowledgeDialogPortal} from './knowledge-sources.tsx';
@@ -36,7 +38,7 @@ function Instance({p,c,withdraw}:{p:Publication;c:ProvisionController;withdraw()
   <p>{stale?'上次同步 · ':''}{p.access.subjects.map(s=>(d.subjects.find(a=>a.id===s)?.name??s)+'（'+s+'）'+(p.active.includes(s)?'获准':p.withdrawn.includes(s)?'已撤权':'已到期')).join('、')}</p>
   <Terms access={p.access}/>
   <details><summary>准确发布记录</summary>发布 {p.id}<br/>操作者标识 {p.actorId}<br/>本地版指纹 {p.fingerprint}<br/>提供内容指纹 {p.digest}</details>
-  <div className="pk-actions">{!!p.active.length&&<button className="btn secondary small" disabled={c.busy} onClick={withdraw}>撤回</button>}
+  <div className="pk-actions">{!!p.active.length&&<button className="btn secondary small" disabled={c.busy||!c.view?.verified} onClick={withdraw}>撤回</button>}
   {canIndex&&<button className="text-link" disabled={c.busy} onClick={()=>void c.run([{action:'index',operationId:p.id}],'已核对派生索引')}>{p.index==='ready'?'重建':'构建'}语义索引</button>}</div>
  </article>;
 }
@@ -64,6 +66,7 @@ function Operation({op,c}:{op:ProvisionOperation;c:ProvisionController}){
  </article>;
 }
 function History({c,asset,close,focus}:{c:ProvisionController;asset?:string|undefined;close():void;focus?:string|undefined}){
+ const compact=!!useContext(WritingContext);
  const [withdraw,set]=useState<Publication>(),[filter,choose]=useState(''),[name,search]=useState(''),[count,more]=useState(10);
  const v=c.view!,rows=v.catalogue?.publications??[];
  const matches=(p:{assetId:string;name:string})=>(!asset||asset===p.assetId)&&p.name.includes(name.trim());
@@ -76,24 +79,27 @@ function History({c,asset,close,focus}:{c:ProvisionController;asset?:string|unde
   const states=batch.map(o=>result?.operations.find(p=>p.operationId===o.operationId)?.phase);
   show(Object.entries(phaseLabel).map(([key,label])=>label+' '+states.filter(x=>x===key).length).join(' · ')+' · 未读 '+states.filter(x=>!x).length);
  }
- return <KnowledgeDialogPortal><Dialog drawer isolateCancel className="knowledge-reader" title="云端提供 · 操作与回执" onClose={close}>
+ return <KnowledgeDialogPortal><Dialog drawer={!compact} isolateCancel className={compact?'knowledge-reader sk-history':'knowledge-reader'} title={compact?'授权记录':'云端提供 · 操作与回执'} onClose={close}>
   <div className="dialog-body knowledge-reader-body pk-list">
-   <h3>提供与同步记录</h3><Summary c={c}/><Refresh c={c}/><Feedback c={c}/>
-   <p>仅管理明确申请的知识范围。服务确认发布及授权后，外部读取、实际接收和采用仍需分别核对。</p>
+   {!compact?<><h3>提供与同步记录</h3><Summary c={c}/></>:!v.verified&&<p role="status">本机未连接，保留上次记录。撤回须重新核实原连接。</p>}<Refresh c={c}/><Feedback c={c}/>
+   <details open={!compact}><summary>筛选与范围</summary><p>仅管理明确申请的知识范围。服务确认发布及授权后，外部读取、实际接收和采用仍需分别核对。</p>
    {!focus&&<div className="knowledge-field-grid">
     <label className="field"><span>知识名称</span><input value={name} onChange={e=>{search(e.target.value);more(10);}}/></label>
     <label className="field"><span>操作阶段</span><select value={filter} onChange={e=>{choose(e.target.value);more(10);}}>
      <option value="">所有操作</option><option value="pending">待处理</option>
      {Object.entries(phaseLabel).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
    </div>}
+   </details>
+   {compact&&ops.filter(pending).map(op=><Operation key={op.operationId} op={op} c={c}/>)}
    <h3>云端发布与授权</h3>
    {focus&&!ops.length&&<p role="alert">原操作暂不可读，请核对当前工作空间和身份。</p>}
    {!v.catalogue?<p>尚未核对云端记录。</p>:!instances.length?<p>上次同步未找到相应发布。</p>:instances.slice(0,count).map(p=>
     <Instance p={p} c={c} key={p.id} withdraw={()=>{c.clearFeedback();set(p);}}/>)}
-   <h3>本地操作 · {ops.length} 项</h3>
+   <details open={!compact||!!focus}><summary>本地操作 · {ops.length} 项</summary>
    {batch.length>1&&<button type="button" disabled={!v.verified||c.busy} className="btn secondary small" onClick={()=>void runBatch()}>批量核对并继续（{batch.length}）</button>}
    {report&&<p role="status">{report}</p>}
-   {ops.slice(0,count).map(op=><Operation key={op.operationId} op={op} c={c}/>)}
+   {ops.filter(op=>!compact||!pending(op)).slice(0,count).map(op=><Operation key={op.operationId} op={op} c={c}/>)}
+   </details>
    {Math.max(ops.length,instances.length)>count&&<button className="text-link" onClick={()=>more(n=>n+10)}>更早记录</button>}
   </div>
  </Dialog>{withdraw&&v.catalogue&&<Withdraw c={c} asset={withdraw.assetId} row={withdraw} close={()=>{c.clearFeedback();set(undefined);}} done={()=>set(undefined)}/>}</KnowledgeDialogPortal>;

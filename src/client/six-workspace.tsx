@@ -1,3 +1,4 @@
+import {KnowledgeActions,type Picked} from './six-knowledge.tsx';
 import {CaseTools} from './six-cases.tsx';
 import {Star,GoalShelf,type Camera} from './six-star.tsx';
 import type {FormRequest} from './forms.tsx';
@@ -16,6 +17,7 @@ import './six.css';
 type Props={caseForm(r:FormRequest&{stay?:boolean}):void;refresh:number;topic:string;setTopic(id:string):void;caseAction:ReactNode;directory:ManagementDirectory;box:ReturnType<typeof useMailbox>;path:string;navigate(path:string):void;theme:Theme;
  setTheme(t:Theme):void;profile():void;history():void;search(q?:string):void;form(r:TaskFormRequest&{stay?:boolean}):void;changed():void;children:ReactNode;alerts:ReactNode};
 export function SixWorkspace({caseForm,refresh,topic,setTopic,caseAction,directory,box,path,navigate,theme,setTheme,profile,history,search,form,changed,children,alerts}:Props){
+ const [pending,pick]=useState<Picked>();
  const [menu,show]=useState(false),[panel,open]=useState<Panel>(),[issue,warn]=useState('');
  const key='aurora.display.'+directory.workspace.id+'.'+directory.actor.id;
  const [prefs,update]=useState(()=>readPreference(key,defaults,(v):v is Display=>{
@@ -91,9 +93,10 @@ export function SixWorkspace({caseForm,refresh,topic,setTopic,caseAction,directo
  <button key={url} aria-current={(map?url==='/cases':url==='/'?atHome||context==='任务'||context==='协作':path.startsWith(url))?'page':undefined} onClick={()=>go(url)}><Icon name={icon} size={18}/>{name}</button>)}</nav>
  <button className="sx-space" aria-label="空间菜单" onClick={()=>{show(false);open('space')}}><Icon name="screen"/><span>{directory.workspace.name}</span>﹀</button>
  </aside>;
- return <div className="six mail-app">
+ useEffect(()=>{if(pending&&target!==pending.task)pick(undefined)},[target]);
+ return <KnowledgeActions.Provider value={{pending,pick,cloud:()=>open('cloud'),menu:()=>show(true)}}><div className="six mail-app">
  {rail}
- <main id="main-content" tabIndex={-1} className={atHome||compactCase?'sx-main-area':'content sx-destination'+(path.startsWith('/mail')?' mail-content':'')}>
+ <main id="main-content" tabIndex={-1} className={atHome||compactCase||context==='知识'?'sx-main-area':'content sx-destination'+(path.startsWith('/mail')?' mail-content':'')}>
  {issue&&<p role="alert">{issue}</p>}{alerts}
  <div className="sx-slot" hidden={!atHome}>
  <TaskHome target={target} directory={directory} box={box} navigate={next=>go(next==='/'&&target&&origin.current?origin.current:next)} changed={changed} form={form} globalSearch={search} menu={()=>show(true)} prefs={prefs} change={change} helpTopic={setTopic}/>
@@ -102,7 +105,7 @@ export function SixWorkspace({caseForm,refresh,topic,setTopic,caseAction,directo
  {compactCase&&children}
  {goals&&<GoalShelf w={directory.workspace.id} caseForm={caseForm} form={form} close={()=>shelf(false)} go={go} refresh={refresh} changed={changed}/>}
  {map&&<Star container={container} mode={screen.mode} toggle={screen.toggle} close={leave} initial={map.id} camera={camera.current} directory={directory} caseForm={r=>caseForm({...r,stay:true})} form={r=>form({...r,stay:true})} go={go} refresh={refresh} changed={changed}/>}
- {!atHome&&!compactCase&&<><div className="sx-return"><button className="sx-icon sx-mobile" aria-label="打开导航" onClick={()=>show(true)}><Icon name="menu"/></button>
+ {context==='知识'?children:!atHome&&!compactCase&&<><div className="sx-return"><button className="sx-icon sx-mobile" aria-label="打开导航" onClick={()=>show(true)}><Icon name="menu"/></button>
  <button onClick={()=>go('/')}><Icon name="back"/> 任务</button>{caseAction}
  {(caseList||path.startsWith('/starmap'))&&<button onClick={()=>go('/goals')}>目标管理</button>}<button className="sx-icon" aria-label="搜索工作空间" onClick={()=>search()}><Icon name="search"/></button></div>{children}</>}
  </CaseTools.Provider>
@@ -110,5 +113,5 @@ export function SixWorkspace({caseForm,refresh,topic,setTopic,caseAction,directo
  {menu&&<Sheet title="导航" style="nav" close={()=>show(false)}>{rail}</Sheet>}
  {panel&&<SixSettings panel={panel} directory={directory} open={open} close={()=>open(undefined)} profile={profile} history={history}
  prefs={prefs} change={display} theme={theme} apply={t=>{setTheme(t);warn(saveDevicePreferences({theme:t})?'':'主题偏好未保存')}} context={context}/>}
- </div>
+ </div></KnowledgeActions.Provider>
 }

@@ -1,3 +1,4 @@
+import {emptyKnowledgeSnapshot} from '../../src/shared/knowledge-contracts.ts';
 import {confirmedGoalFields} from './goal-fixture.mjs';
 import {randomUUID} from 'node:crypto';
 import {createServer} from 'node:http';
@@ -900,4 +901,85 @@ test('P4 selected note goes to Pi only on consent and undo restores the exact un
  await p.getByText('仅讨论选段 · 改用全文').click();
  await btn('讨论').click();await btn('确认范围').click();await btn('填回附言').click();
  assert.equal(seen.length,2);assert.ok(seen[1].includes(original));assert.equal(await note.inputValue(),answer);
+});
+
+test('P5 local intake, exact reader, temporary map and return to original search',async t=>{
+ const {p,btn,writes}=await setup(t);
+ await btn('知识').click();await btn('接收').click({timeout:3000});
+ const body=p.locator('[name=knowledgeBody]');
+ await body.fill('交付条件。\n周四中午到货。');
+ assert.equal(await p.locator('[name=knowledgeName]').inputValue(),'交付条件');
+ await btn('确认为知识').click();await p.locator('.sk-reader h1').waitFor();
+ assert.equal(await p.locator('.sk-reader h1').innerText(),'交付条件');
+ await btn('返回目录').click();const q=p.getByRole('textbox',{name:'搜索知识'});
+ await q.fill('交付');await q.press('Enter');await p.waitForURL(/q=/);
+ await p.locator('.sk-row').first().click();await p.locator('.sk-reader h1').waitFor();
+ const url=p.url();await p.keyboard.press('Shift+g');await p.locator('.sc-star, .ss-star, [aria-label="退出星图"]').first().waitFor();
+ await p.keyboard.press('Escape');assert.equal(p.url(),url);
+ await p.setViewportSize({width:390,height:844});await btn('知识更多操作').click();
+ await btn('引用与影响').click();await p.getByText('当前引用',{exact:true}).waitFor();
+ await p.keyboard.press('Escape');await btn('返回目录').click();assert.equal(await q.inputValue(),'交付');
+ await btn('清除搜索').click();assert.equal(await q.inputValue(),'');
+ assert.deepEqual(writes.filter(x=>x.includes('/assistant/')&&!['/api/assistant/policy','/api/assistant/impact','/api/assistant/hits'].includes(x)),[]);
+});
+
+test('P5 material intake is separate from confirmation and a knowledge reference only edits the draft',async t=>{
+ const {p,btn,enter,writes}=await setup(t);
+ await enter('等待引用');
+ await btn('知识').click();await btn('接收').click();
+ await p.locator('[name=knowledgeBody]').fill('门店流程。\n先检查日期。');
+ const confirmed=()=>writes.filter(x=>x.startsWith('/api/knowledge/')&&x.endsWith('/confirm')).length;
+ await btn('只存材料').click();await p.locator('[name=knowledgeBody]').waitFor({state:'detached'});
+ assert.equal(confirmed(),0);
+ await p.locator('.sk-head [aria-expanded]').click();await btn('材料与接收记录').click();
+ await btn('门店流程 · 从材料继续').click();await btn('确认为知识').click();
+ await btn('用于任务').click();await p.getByRole('dialog').getByText('等待引用',{exact:true}).click();
+ await p.locator('[name=briefBody]').waitFor();assert.equal(confirmed(),1);
+ assert.equal(writes.filter(x=>x.endsWith('/brief/versions')).length,0);
+ await p.locator('[name=briefBody]').fill('仅引用首版');await btn('保存新版').click();
+ await p.locator('.td-doc').waitFor();
+ const task=(await (await p.request.get(new URL('/api/tasks',p.url()).href)).json()).tasks[0].item;
+ const read=async()=> (await p.request.get(new URL('/api/tasks/'+task.id+'/brief',p.url()).href)).json();
+ const saved=await read();assert.equal(saved.current.materials[0].reference.version,1);
+ await btn('知识').click();await p.locator('.sk-row').first().click();await btn('知识更多操作').click();
+ await btn('修订').click();await p.locator('[name=knowledgeBody]').fill('修订后的门店流程');
+ await p.locator('[name=knowledgeReason]').fill('更新核对日期');await btn('确认接收新版本').click();
+ await p.waitForURL(/version=2/);assert.deepEqual((await read()).current,saved.current);
+ await btn('知识更多操作').click();await btn('版本差异').click();await p.locator('.knowledge-diff-field').first().waitFor();
+ assert.equal(await p.locator('.knowledge-diff-field:not(.is-changed)').count(),0);
+});
+
+test('P5 package intake selects only the eligible item and commits once',async t=>{
+ const {p,btn,writes}=await setup(t);
+ await btn('知识').click();await btn('接收').click();await btn('规范包与其他来源').click();
+ await p.getByLabel('选择规范知识 ZIP',{exact:true}).setInputFiles(new URL('../fixtures/knowledge-delivery-packages/archives/partial-items.zip',import.meta.url).pathname);
+ await btn('接收所选知识').click();
+ await btn('确认接收 1 项知识').waitFor();
+ const choices=p.locator('dialog .package-selection input[type=checkbox]');
+ assert.equal(await choices.count(),2);assert(await choices.first().isChecked());assert(await choices.last().isDisabled());
+ assert.equal(writes.filter(x=>x.endsWith('/receptions')).length,0);
+ await btn('确认接收 1 项知识').click();await p.getByText('已形成逐项接收回执。材料、知识与语义分别记实。').waitFor();
+ assert.equal(writes.filter(x=>x.endsWith('/receptions')).length,1);
+});
+
+test('P5 library consent pins both actual answers to their own readable versions',async t=>{
+ const {p,btn,host,seen,queue,post}=await writingHost(t);
+ const ids=[randomUUID(),randomUUID()];
+ for(const [i,id] of ids.entries()){
+  await post('/api/knowledge/'+id+'/confirm',{expectedVersion:0,expectedRevision:0,baseVersion:0,
+   snapshot:{...emptyKnowledgeSnapshot(),name:'到货约定'+(i+1),body:'第'+(i+1)+'批需要核对发出日期'},reason:''});
+  queue.push(['aurora_search_sources',{query:'knowledge:'+id+':1',offset:'0'}]);
+ }
+ await p.goto(host.origin+'/');await btn('知识').click();
+ await p.getByLabel('搜索知识',{exact:true}).fill('到货约定');
+ const ask=btn('结合知识回答');assert.equal(await ask.innerText(),'✧');await ask.click();
+ await btn('确认范围').waitFor();assert.equal(seen.length,0);
+ await btn('确认范围').click();
+ await p.locator('.kw-work a').nth(1).waitFor();
+ const links=await p.locator('.kw-work a').evaluateAll(nodes=>nodes.map(n=>n.href));
+ assert.deepEqual(links.map(link=>new URL(link).searchParams.get('asset')).sort(),ids.sort());
+ for(const link of links){
+  assert.equal(new URL(link).searchParams.get('version'),'1');
+  await p.goto(link);await p.getByText(/第[12]批需要核对发出日期/).first().waitFor();
+ }
 });
