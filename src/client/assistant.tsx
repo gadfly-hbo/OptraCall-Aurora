@@ -1,3 +1,4 @@
+import {WritingContext} from './six-writing.tsx';
 import {createContext,useContext,useEffect,useRef,useState,useMemo} from 'react';
 import type {ReactNode} from 'react';
 import type {AssistantView,Topic,Range,TextSelection,Suggestion,Turn} from '../shared/assistant.ts';
@@ -13,8 +14,12 @@ import './assistant.css';
 export interface Start {target:Topic;input?:string;selection?:TextSelection;modal?:boolean;beforeDraft?:()=>boolean;afterDraft?:()=>Promise<void>}
 export const OpenAssistant=createContext<(options:Start)=>void>(()=>{});
 export function AssistantEntry({children,symbol,className='btn secondary',...options}:Start&{children:ReactNode;symbol?:string|undefined;className?:string}){
+ const compact=useContext(WritingContext);
+ if(compact&&!symbol&&(options.target.kind==='case'||options.target.kind==='goal'||options.target.part==='goalDraft')){
+  symbol=typeof children==='string'?children:'讨论';children='✧';className='sx-icon sx-spark'
+ }
  const open=useContext(OpenAssistant);
- return <button type="button" className={className} title={symbol} aria-label={symbol} onClick={()=>open(options)}>{!symbol&&<Icon name="sparkle"/>}{children}</button>;
+ return <button type="button" className={className} title={symbol} aria-label={symbol} onClick={e=>open(compact&&e.currentTarget.closest("dialog")?{...options,modal:true}:options)}>{!symbol&&<Icon name="sparkle"/>}{children}</button>;
 }
 interface Props {pins:{id:string;name:string}[];w:string;actor:string;workspace:string;page:Topic;start:Start;close():void;navigate(path:string):void;changed():void;prepare(t:Topic,s:Suggestion,text:string):Promise<void>}
 const hints={

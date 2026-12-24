@@ -1,5 +1,7 @@
 # 当前 UI 基准与正式增量
 
+**独立端六单元 V1.1**　[冻结输入与覆盖关系](../openspec/changes/standalone-six-p3/spec.md) · [阶段验收](../openspec/changes/standalone-six-p3/tasks.md)。任务、Case、知识三入口，Case 下设目录与星图。P2 已合入，P3 获准，后续阶段保持原计划并按三入口回归。下方旧版记录按当时状态保留。
+
 **独立端六单元 v1.0 增量（2026-12-24）**　[批准输入及覆盖表](../openspec/changes/standalone-six-p0/result.md)优先于下文 04、MU、CA 和 AV 的对应界面与交互。任务起步，任务／Case／星图／知识四入口，星图默认铺满，视觉 A，辅助只显示 ✧。原投影只读，图内操作委托有权原对象。未覆盖业务语义、品牌及工程门禁保留。仅 P0 获准，尚未切换产品。
 
 **本轮交付与停止点：** 用户授权的 GCORE（PR39）→ CASE-S（PR41）→ SELF（PR43）→ STAR（PR45）→ I04D（PR47）→ I04A（PR49）已按各包范围完成产品工程交付；最后产品 main `8a9a0fda38dec46ce28773376825e99595b5de30` 的实际 head／PR／main CI 齐备，见[工单48产品回执](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180)和[I04A结果](../openspec/changes/cpt-i04a-acceptance/result.md)。现仅收尾同包静态台账／证据，完成后停住，不自动领取下一功能包。C09-2执行者轻筛、C14-2完整待处理由WH继续，T06-6通用后续Task旧要求选择由REFS继续；Pi／知识／云／市场／发布仍按后续责任，不把本轮交付当整个0.1.0完成。两台Mac未操作。以下此前阶段文字保历史身份，最新工程关闭及静态收尾CI以[工单48](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48)最终回执为准。

@@ -1,3 +1,5 @@
+import {AssistantEntry} from './assistant.tsx';
+import {Writing,WritingContext} from './six-writing.tsx';
 import {CaseCloseAttention} from './workspace-reminders.tsx';import {ProductNavigation} from './navigation-context.ts';
 import {parseCaseGoalChoice} from './case-goal-drafts.ts';
 import type {CaseGoalOrigin} from './case-goal-drafts.ts';
@@ -13,7 +15,7 @@ import type { ManagementDetail, ManagementDirectory } from '../shared/management
 import { createManagementClient, ManagementClientError } from './management-api.ts';
 import { Dialog, errorText, savePreference } from './ui.tsx';
 
-export type FormRequest = { proposal?:import('./assistant-destinations.ts').Preparation; kind: 'case' | 'project'; mode: 'create' | 'edit' | 'correct' | 'close' | 'reopen'; item?: CaseRoot | ProjectRoot; parent?: CaseRoot; detail?: ManagementDetail;goalOrigin?:CaseGoalOrigin;pendingOperationId?:string };
+export type FormRequest = { openWork?:string[]; proposal?:import('./assistant-destinations.ts').Preparation; kind: 'case' | 'project'; mode: 'create' | 'edit' | 'correct' | 'close' | 'reopen'; item?: CaseRoot | ProjectRoot; parent?: CaseRoot; detail?: ManagementDetail;goalOrigin?:CaseGoalOrigin;pendingOperationId?:string };
 type Fields = { name: string; background: string; expectedOutcome: string; scope: string; expectedDelivery: string; owner: string; dueDate: string; priority: string; reason: string; outcome: string;mainGoal?:string };
 type Pending = { path: string; payload: Record<string, unknown> & { operationId: string } };
 const api = createManagementClient();
@@ -33,7 +35,7 @@ function fieldRecord(value: unknown): value is Fields {
 export function ManagementForm({ request, directory, onClose, onSaved }: {
   request: FormRequest; directory: ManagementDirectory; onClose(): void; onSaved(item: CaseRoot | ProjectRoot, notice?: string,plan?:boolean): void;
 }) {
-  const { mode, kind, item } = request;const navigate=useContext(ProductNavigation);
+  const compact=!!useContext(WritingContext);const { mode, kind, item } = request;const navigate=useContext(ProductNavigation);
   const baseKey = `aurora.draft.${directory.workspace.id}.${kind}.${mode}.${item?.id ?? request.parent?.id ?? 'new'}${request.goalOrigin?`.goal.${request.goalOrigin.goalId}.v${request.goalOrigin.version}`:''}`;
   const context = `${item?.round ?? request.parent?.round ?? 0}:${kind === 'project' ? (request.parent ?? request.detail?.parent)?.round ?? 0 : 0}`;
   const draftKey = `${baseKey}.round.${context}${request.proposal?'.pi.'+request.proposal.id:''}`;
@@ -87,7 +89,20 @@ export function ManagementForm({ request, directory, onClose, onSaved }: {
       localStorage.removeItem(pendingKey+'.'+operation.payload.operationId);
     } catch { /* A retained exact operation remains safe to check again. */ }
   }
-  useEffect(()=>{if(kind==='case')persist();},[values,revision]);
+  useEffect(()=>{if(kind!=='case')return;
+    if(compact&&!request.proposal&&values===initial.values&&revision===initial.revision)return;
+    if(compact&&!initial.rawSource&&!pending&&!initial.unreadable&&!request.proposal&&revision===initial.revision&&
+      (Object.keys(values) as (keyof Fields)[]).every(k=>(values[k]??'').trim()===(initial.initial[k]??'').trim())){
+      try{
+        const own=localStorage.getItem(copyKey);
+        if(own&&!JSON.parse(own).pending){
+          if(localStorage.getItem(initial.sourceKey)===own)localStorage.removeItem(initial.sourceKey);
+          localStorage.removeItem(copyKey);
+        }
+      }catch{setDraftFailed(true)}
+      return;
+    }
+    persist();},[values,revision]);
   function change(field: keyof Fields, value: string) { setValues(previous => ({ ...previous, [field]: value })); }
   const editable = kind === 'case' ? ['name', 'background', 'expectedOutcome', 'owner', 'priority'] as const : ['name', 'scope', 'expectedDelivery', 'owner', 'dueDate'] as const;
   const changed = editable.filter(field => values[field] !== initial.initial[field]);
@@ -140,7 +155,11 @@ export function ManagementForm({ request, directory, onClose, onSaved }: {
     ? <textarea aria-label={label} name={name} value={values[name]} onChange={event => change(name, event.target.value)} required={required} maxLength={name === 'reason' ? 5000 : 20000}/>
     : <input name={name} value={values[name]} onChange={event => change(name, event.target.value)} type={name === 'dueDate' ? 'date' : 'text'} required={required} maxLength={200} placeholder={name === 'name' && mode === 'create' ? '先用一句话说明值得推进的事' : name === 'owner' ? '可留空，稍后指定' : undefined}/>}</label>;
   if(kind==='project')return <Dialog title="原Project操作 · 历史核对" onClose={onClose}><div className="dialog-body"><p>Project模块已退役。原输入保留；仅核对原请求结果，不创建或改写Project。</p><dl className="task-exact-meta">{(['name','scope','expectedDelivery','owner','dueDate','reason'] as const).map(k=><div key={k}><dt>{{name:'原输入名称',scope:'原输入范围',expectedDelivery:'原输入预期交付',owner:'原输入负责人',dueDate:'原输入日期',reason:'原输入说明'}[k]}</dt><dd className="body-copy">{values[k]||'原输入为空'}</dd></div>)}</dl>{failure&&<p role="alert">{errorText[failure.code]??failure.code}</p>}{pending&&<button className="btn secondary" disabled={busy} onClick={()=>{void submit();}}>核对原操作结果</button>}</div></Dialog>;
-  return <Dialog title={title} description={mode === 'create' ? kind === 'case' ? '只填名称即可创建。拆解前先保存事项，再准备待选任务。' : '为需要共同协调的一组工作明确交付边界。仅项目名称必填。'
+  return <Dialog title={compact&&mode==='edit'?'编辑 Case':title} extra={compact&&mode==='close'&&item?.kind==='case'?
+   <AssistantEntry modal symbol="盘点未完工作" className="sx-icon sx-spark" target={{kind:'case',object:item.id,version:item.revision}}
+    input="请按本案可核资料盘点未完任务、待验收项和节点，指出信息缺口。不要代拟理由或选择结束方式。">✧</AssistantEntry>:<Writing disabled={kind!=='case'||busy||unknown||!['edit','create','correct'].includes(mode)} fields={[
+   ['背景',values.background,s=>change('background',s)],['预期',values.expectedOutcome,s=>change('expectedOutcome',s)]
+  ]}/>} description={compact&&mode==='create'?'只填名称即可创建。':mode === 'create' ? kind === 'case' ? '只填名称即可创建。拆解前先保存事项，再准备待选任务。' : '为需要共同协调的一组工作明确交付边界。仅项目名称必填。'
     : mode === 'close' ? `记录第 ${item!.round} 轮的业务结束判断。任务完成数不代替业务结果。`
       : mode === 'reopen' ? `保留原结束依据，重开后进入第 ${item!.round + 1} 轮。` : undefined}
     busy={busy} wide={mode === 'close' || mode === 'reopen'} onClose={onClose}>
@@ -166,13 +185,15 @@ export function ManagementForm({ request, directory, onClose, onSaved }: {
             </div></details>}
           </>}
         </fieldset>
-        {mode==='close'&&<div className="callout">仍有 {request.detail?.taskSummary.unfinished??'暂不可得'} 项未完成任务、{request.detail?.milestoneSummary?.unfinished??'暂不可得'} 个未完成Case节点。可以说明理由后结束；不会取消外部执行，也不把节点完成计为交付或验收。</div>}
+        {mode==='close'&&<div className="callout">仍有 {request.detail?.taskSummary.unfinished??'暂不可得'} 项未完成任务、{request.detail?.milestoneSummary?.unfinished??'暂不可得'} 个未完成Case节点。可以说明理由后结束；不会取消外部执行，也不把节点完成计为交付或验收。
+          {compact&&((request.openWork?.length??0)>0?<details><summary>查看未完工作</summary>
+            <ul>{request.openWork!.map((line,i)=><li key={i}>{line}</li>)}</ul></details>:!request.openWork&&<p>未完明细待核对</p>)}</div>}
         {mode==='close'&&item?.kind==='case'&&<CaseCloseAttention caseId={item.id} disabled={busy||!!pending} onSource={path=>{if(!persist())return;onClose();navigate?.(path);}}/>}
         {mode === 'reopen' && <p className="form-hint">不会重开原任务、项目、目标或知识引用，也不会改写原结束判断。</p>}
         {mode !== 'close' && mode !== 'reopen' && <p className="form-hint">项目、目标和模型不构成创建门槛；操作者与业务负责人分别记录。</p>}
         {mode !== 'close' && mode !== 'reopen' && duplicateName && <p className="form-hint" role="status">{kind === 'case' ? '已有同名事项，请核对是否重复；不同事项仍可使用相同名称。' : '已有同名项目，请核对是否重复；不同交付仍可同名。'}</p>}
       </div>
-      <footer className="dialog-footer"><button type="button" className="btn secondary" disabled={busy} onClick={onClose}>取消</button><button className={mode==='create'&&!unknown?'btn secondary':'btn primary'} type="submit" disabled={busy||initial.unreadable||(priorRound&&!unknown)||!unknown&&mode==='create'&&!!values.mainGoal&&(!goalsRead||!goalOptions.some(g=>`${g.id}:${g.version}`===values.mainGoal))}>{busy ? '正在核对保存…' : unknown ? '核对原结果并重试' : mode === 'create' ? kind === 'case' ? '创建 Case' : '创建项目' : mode === 'close' ? '确认结束' : mode === 'reopen' ? '确认重开新一轮' : '保存修改'}</button>{kind==='case'&&mode==='create'&&!unknown&&<button type="submit" className="btn primary" data-action="plan" disabled={busy||initial.unreadable||priorRound||!!values.mainGoal&&!goalsRead}>✦ 创建并拆解</button>}</footer>
+      <footer className="dialog-footer"><button type="button" className="btn secondary" disabled={busy} onClick={onClose}>取消</button><button className={!compact&&mode==='create'&&!unknown?'btn secondary':'btn primary'} type="submit" disabled={busy||initial.unreadable||(priorRound&&!unknown)||!unknown&&mode==='create'&&!!values.mainGoal&&(!goalsRead||!goalOptions.some(g=>`${g.id}:${g.version}`===values.mainGoal))}>{busy ? '正在核对保存…' : unknown ? '核对原结果并重试' : mode === 'create' ? kind === 'case' ? '创建 Case' : '创建项目' : mode === 'close' ? '确认结束' : mode === 'reopen' ? '确认重开新一轮' : '保存修改'}</button>{!compact&&kind==='case'&&mode==='create'&&!unknown&&<button type="submit" className="btn primary" data-action="plan" disabled={busy||initial.unreadable||priorRound||!!values.mainGoal&&!goalsRead}>✦ 创建并拆解</button>}</footer>
     </form>
   </Dialog>;
 }
