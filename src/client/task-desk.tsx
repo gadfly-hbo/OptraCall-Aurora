@@ -26,7 +26,7 @@ import {Option,Sheet,Spark} from './six-layer.tsx';
 import {Icon,formatTime,errorText} from './ui.tsx';
 import './task-desk.css';
 
-type Props={desk:{directory:ManagementDirectory;read(id:string):void;children:TaskRoot[]};detail:TaskDetail;b:BriefController;c:CollaborationController;readonly:boolean;incoming:boolean;canNew:boolean;
+type Props={verifyingSave:boolean;desk:{directory:ManagementDirectory;read(id:string):void;children:TaskRoot[]};detail:TaskDetail;b:BriefController;c:CollaborationController;readonly:boolean;incoming:boolean;canNew:boolean;
  navigate(url:string):void;form(request:TaskFormRequest):void;back():void;saved(t:TaskRoot):void;retry():void};
 function PrivateNote({w,actor,id,close}:{w:string;actor:string;id:string;close():void}){
  const state=usePolicy(w,actor),p=state.policy;
@@ -63,7 +63,7 @@ function CompareDraft({b,close}:{b:BriefController;close():void}){
  </div></Sheet>
 }
 
-export function TaskDesk({desk,detail,b,c,readonly,incoming,canNew,navigate,form,back,saved,retry}:Props){
+export function TaskDesk({verifyingSave,desk,detail,b,c,readonly,incoming,canNew,navigate,form,back,saved,retry}:Props){
  const t=detail.item,w=t.workspaceId,id=t.id,v=b.view,e=b.editor,s=v?.current;
  const self=useSelf(t),facts=self.view,actor=v?.actor.id;
  const [panel,open]=useState(''),[mode,act]=useState<'complete'|'correct'>();
@@ -75,6 +75,24 @@ export function TaskDesk({desk,detail,b,c,readonly,incoming,canNew,navigate,form
  const close=()=>{if(panel==='source'||panel==='material')updateNotices(n=>n+1);open('')};
  function read(){if(editing&&(b.dirty||v?.draft))b.retain();talk(false);act(undefined);b.setEditing(false);close()}
  function edit(){if(b.canWrite){close();b.edit()}}
+ // During the post-save readback an immediate Enter must not bypass the read guard.
+ const deferredEdit=useRef<{element:HTMLElement;revision:number;version:number}|null>(null);
+ function enterDocument(element:HTMLElement){
+  if(verifyingSave&&s&&!mode&&!panel&&!b.conflict&&!b.pending){
+   deferredEdit.current={element,revision:t.revision,version:s.version};
+  }else edit();
+ }
+ useEffect(()=>{
+  const request=deferredEdit.current;
+  if(!request)return;
+  if(request.element!==document.activeElement||request.revision!==t.revision||request.version!==s?.version||
+     panel||mode||editing||b.pending||b.conflict||b.readFailure||b.storageFailure||document.querySelector('dialog[open]')){
+   deferredEdit.current=null;return;
+  }
+  if(verifyingSave)return;
+  deferredEdit.current=null;
+  if(b.canWrite)edit();
+ });
  function taskForm(kind:'follow'|'rename'|'edit'){
   const create=kind==='follow';
   return <TaskForm key={kind} directory={desk.directory} request={{
@@ -184,7 +202,7 @@ export function TaskDesk({desk,detail,b,c,readonly,incoming,canNew,navigate,form
  <Writing b={b} compact={{discuss,close:()=>talk(false)}}>{null}</Writing>
  {warning&&<p>已从本人稿移除，请核对涉及的正文。</p>}
  {undo&&undo.after.generation===b.guard()?.generation&&<button className="text-link" disabled={!canSave} onClick={async()=>{if(await b.replace(undo.before.start,'撤销外部全文',undo.after))keep(undefined)}}>撤销替换</button>}
- </section>:s?.body?<div className="td-doc" role="group" aria-label="工作要求" tabIndex={0} onKeyDown={ev=>{if(ev.key==='Enter'&&!ev.nativeEvent.isComposing&&ev.target===ev.currentTarget){ev.preventDefault();edit()}}} onClick={ev=>{if(!mode&&!(ev.target as Element).closest('a,button,summary')&&!window.getSelection()?.toString())edit()}}><BriefDocument version={s}/></div>:
+ </section>:s?.body?<div className="td-doc" onBlur={()=>{deferredEdit.current=null}} role="group" aria-label="工作要求" tabIndex={0} onKeyDown={ev=>{if(ev.key==='Enter'&&!ev.nativeEvent.isComposing&&ev.target===ev.currentTarget){ev.preventDefault();enterDocument(ev.currentTarget)}}} onClick={ev=>{if(!mode&&!(ev.target as Element).closest('a,button,summary')&&!window.getSelection()?.toString())edit()}}><BriefDocument version={s}/></div>:
  !mode&&v&&!b.pending&&!b.dirty&&!b.conflict&&<button className="td-blank" onClick={edit} disabled={!canSave}>写下工作要求</button>}
  <div className="td-sources">
  {refs?.map((r,i)=>{

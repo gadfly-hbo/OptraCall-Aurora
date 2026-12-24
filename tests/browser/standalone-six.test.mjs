@@ -489,6 +489,34 @@ test('P2.1 return focus one layer at a time, unified lookup and direct correspon
  await btn('返回列表').click();await focus('.sx-row');
 });
 
+test('P2.1 immediate Enter waits for the verified saved task and cancels on blur',async t=>{
+ const {p,btn,row,enter,tasks}=await setup(t);
+ await enter('延时回读');await row('延时回读').click();
+ const [{id}]=await tasks();
+ await btn('写下工作要求').click();
+ for(const cancel of [true,false]){
+  const body=p.locator('[name=briefBody]');
+  if(cancel===false){await p.locator('.td-doc').press('Enter');await body.waitFor()}
+  const value=cancel?'第一次':'第二次';
+  await body.fill(value);
+  const screen=p.locator('.td-doc'),gate=Promise.withResolvers(),url='**/api/tasks/'+id;
+  await p.route(url,async route=>{await gate.promise;await route.continue()});
+  try{
+   await btn('保存新版').click();
+   await screen.waitFor();await screen.press('Enter');
+   assert.equal(await body.count(),0);
+   if(cancel)await screen.press('Tab');
+  }finally{gate.resolve()}
+  await p.getByText('正在核对任务信息',{exact:false}).waitFor({state:'hidden'});
+  await p.unroute(url);
+  if(cancel)assert.equal(await body.count(),0);
+  else{
+   await p.waitForFunction(()=>document.activeElement?.matches('[name=briefBody]'),null,{timeout:2000});
+   assert.equal(await body.inputValue(),value);
+  }
+ }
+});
+
 test('P2.1 missing and forbidden exact references signal in place, no substitution',async t=>{
  const {p,post,workspace,host}=await writingHost(t);
  const ca=(await post('/api/cases',{name:'核验权限'})).item;
