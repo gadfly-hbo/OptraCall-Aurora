@@ -1,4 +1,4 @@
-import {mailSignals} from './dispatch-accounts.ts';
+import {mailSignals} from './mail-receipts.ts';
 import {restrictedMethod} from './knowledge-impact.ts';
 import {readPolicy} from './assistant-policy.ts';
 import type {RootCommands} from './root-commands.ts';
