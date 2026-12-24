@@ -550,7 +550,9 @@ test('P2.1 distinguish submitted, not yet adopted and local versions',async t=>{
  assert.match(await versions.innerText(),/本地 V2.*已交接 V1.*采用未登记/);
 });
 
-test('P2.1 first Case association retains the exact saved text without a false conflict',async t=>{
+for(const delayed of [false,true])test(delayed?
+ 'P2.1 delayed Brief GET after first Case association preserves one focused click':
+ 'P2.1 first Case association retains the exact saved text without a false conflict',async t=>{
  const {p,btn,host,post}=await writingHost(t);
  const ca=(await post('/api/cases',{name:'固定归属'})).item;
  const {item}=await post('/api/tasks',{name:'独立核对'});
@@ -560,12 +562,34 @@ test('P2.1 first Case association retains the exact saved text without a false c
  await btn('更多操作').click();await btn('任务详情').click();await btn('关联 Case').click();
  await p.getByText(/关联后主 Case 固定/).first().waitFor();
  await p.locator('select[name=caseId]').selectOption(ca.id);
- await p.locator('dialog button[type=submit]').click();await p.locator('.td-meta').filter({hasText:ca.name}).waitFor();
- await p.locator('.td-doc').click();await p.locator('[name=briefBody]').waitFor({timeout:3000});
+ const readBrief=async()=> (await p.request.get(host.origin+'/api/tasks/'+item.id+'/brief')).json();
+ const before=await readBrief();
+ if(delayed){
+ const gate=Promise.withResolvers();
+ await p.route('**/api/tasks/'+item.id+'/brief',async route=>{
+  if(route.request().method()==='GET'){await gate.promise}
+  await route.continue();
+ });
+ try{
+  await p.locator('dialog button[type=submit]').click();await p.locator('.td-meta').filter({hasText:ca.name}).waitFor();
+  await p.locator('.td-doc').click();
+  assert.equal(await p.locator('[name=briefBody]').count(),0);
+ }finally{gate.resolve()}
+ }else{
+  await p.locator('dialog button[type=submit]').click();await p.locator('.td-meta').filter({hasText:ca.name}).waitFor();
+  await p.locator('.td-doc').click();
+ }
+ await p.locator('[name=briefBody]').waitFor({timeout:3000});
  assert.equal(await btn('核对两份内容').count(),0);
  assert.equal(await p.locator('[name=briefBody]').inputValue(),'按原件确认');
- const {current}=await (await p.request.get(host.origin+'/api/tasks/'+item.id+'/brief')).json();
+ await p.waitForTimeout(900); // Cross the 650 ms auto-retain boundary.
+ const {current,draft}=await readBrief();
  assert.equal(current.version,2);
+ assert.deepEqual(draft,before.draft);
+ assert.ok(await p.locator('[name=briefBody]').evaluate(e=>e===document.activeElement));
+ await p.locator('[name=briefBody]').fill('归案后本人修改');
+ await btn('保存新版').click();await p.locator('.td-doc').filter({hasText:'归案后本人修改'}).waitFor();
+ assert.equal((await readBrief()).current.version,3);
 });
 
 test('P2.2 check-only selection cannot offer a replacement even when a provider returns one',async t=>{
