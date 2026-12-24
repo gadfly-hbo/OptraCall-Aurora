@@ -34,6 +34,8 @@
 
 .six .acceptance-dialog .sx-decisions{grid-auto-rows:min-content;align-content:start;flex:none}
 .six .acceptance-dialog .sx-decisions button{min-height:38px;height:auto}
-.six .acceptance-dialog .dialog-body{display:flex;flex-direction:column;gap:14px}
+.six .acceptance-dialog .dialog-body{display:flex;flex-flow:column nowrap;gap:14px}
 .six .acceptance-dialog .dialog-body>*{flex-shrink:0}
 .six .td-bar>span:empty{display:none}
+
+body:has(.six) .dialog.acceptance-dialog[data-writing=true] .dialog-body{flex-wrap:nowrap}

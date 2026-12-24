@@ -14,7 +14,11 @@ export async function handleDeliveryRequest(r:IncomingMessage,res:ServerResponse
   else if(m){const taskId=m[1]!,deliveryId=m[2],version=Number(m[3]);
    if(r.method==='GET'&&!deliveryId)json(res,200,c.list(w,taskId));
    else if(r.method==='GET'&&deliveryId&&!m[4])json(res,200,await c.detail(w,taskId,deliveryId,version,{signal:controller.signal}));
-   else if(r.method==='POST'&&!deliveryId)json(res,201,await c.receive({...await body(r),taskId} as unknown as DeliveryReceiveInput,{signal:controller.signal}));
+   else if(r.method==='POST'&&!deliveryId){
+    const input={...await body(r),taskId} as unknown as DeliveryReceiveInput;
+    // Only a manually recorded handoff can qualify. The command verifies adoption before notifying Pi.
+    json(res,201,await c.receive(input,{signal:controller.signal,channelReceipt:input.basis?.kind==='handoff'}));
+   }
    else if(r.method==='POST'&&deliveryId&&m[4]){const input=await body(r);if('deliveryId'in input||'version'in input)throw new RequestError(400,'INVALID_INPUT');json(res,200,await c.repair({...input,taskId,deliveryId,version} as unknown as DeliveryRepairInput,{signal:controller.signal}));}
    else throw new RequestError(405,'METHOD_NOT_ALLOWED');
   }

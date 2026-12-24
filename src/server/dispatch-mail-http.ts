@@ -30,7 +30,8 @@ export function mailHttp(mail:ReturnType<typeof submission>,workspaceId:string){
     }
     if(req.method!=='POST'||action!=='gap')throw new RequestError(405,'METHOD_NOT_ALLOWED');
     const input=await body(req,32768) as unknown as Omit<GapSend,'id'|'gapId'>;
-    if(Object.keys(input).sort().join()!=='deliveryId,note,operationId,previous,target,version,workspaceId'||
+    if(!['deliveryId,note,operationId,previous,target,version,workspaceId',
+        'deliveryId,message,note,operationId,previous,target,version,workspaceId'].includes(Object.keys(input).sort().join())||
      input.workspaceId!==workspaceId)throw Error('INVALID_INPUT');
     json(res,200,await mail.gap.send({...input,id,gapId:key},cancel.signal));return true;
    }

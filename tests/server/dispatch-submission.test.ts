@@ -313,8 +313,10 @@ test('A15 mail supplement requires the exact open gap, adds one version, keeps t
   await inbox.save(workspaceId,id,roundId,key,digest);
   return {workspaceId,key,digest,roundId,action:'final' as const,verified:true,body:true};
  }
+ const notified:number[]=[];let commands=f.r();
+ commands.deliveries.observeReceipts(receipt=>notified.push(receipt.delivery.version));
  const initial=await save('original');
- const deliveryId=(await feedback(f.r(),id,initial)).delivery!;
+ const deliveryId=(await feedback(commands,id,initial)).delivery!;
  const before=f.r().deliveries.metadata(workspaceId,id,deliveryId,1);
  const {gap,communication}=await f.r().acceptance.write({workspaceId,operationId:randomUUID(),taskId:id,deliveryId,version:1,
   expectedRevision:f.view().item.revision,expectedCollaborationRevision:f.view().revision,decision:'supplement',note:'请补充测试环境',
@@ -322,11 +324,14 @@ test('A15 mail supplement requires the exact open gap, adds one version, keeps t
  assert.ok(gap);assert.equal(communication,null);
  const second=await save('supplement');
  const response={gapId:gap.id,deliveryId,version:1};
- const apply=(ref=response)=>feedback(f.r(),id,{...second,response:ref});
+ const apply=(ref=response)=>feedback(commands,id,{...second,response:ref});
  await assert.rejects(apply({...response,gapId:randomUUID()}));
  await assert.rejects(apply({...response,version:2}));
  assert.equal((await apply()).delivery,deliveryId);
- f.reopen();assert.equal((await apply()).delivery,deliveryId);
+ assert.deepEqual(notified,[1,2]);
+ assert.equal((await apply()).delivery,deliveryId);
+ assert.deepEqual(notified,[1,2],'reading the original result must not schedule another check');
+ f.reopen();commands=f.r();assert.equal((await apply()).delivery,deliveryId);
  await assert.rejects(feedback(f.r(),id,second));
  const r=f.r(),versions=r.deliveries.list(workspaceId,id).deliveries;
  assert.equal(versions.length,2);
@@ -361,7 +366,10 @@ for(const state of ['rejected','unknown','accepted'] as const)test('A15 suppleme
  assert.ok(gap);
  const target=api.gap.target(workspaceId,id,roundId)!;
  assert.equal(target.to,req.to);assert.equal(target.from,p.from);
- const input={workspaceId,id,operationId:randomUUID(),deliveryId,version:1,note,gapId:gap.id,target,previous:null};
+ const input={workspaceId,id,operationId:randomUUID(),deliveryId,version:1,note,gapId:gap.id,target,previous:null,
+  ...(state==='accepted'?{message:'请追加手机端测试说明，谢谢。'}:{})};
+ await assert.rejects(api.gap.send({...input,message:'【内部背景】仅内部讨论'}));
+ await assert.rejects(api.gap.send({...input,message:' '}));
  await assert.rejects(api.gap.send({...input,note:'另一个要求'}));
  await assert.rejects(api.gap.send({...input,target:{...target,to:'new@example.org'}}));
  await assert.rejects(api.gap.send({...input,gapId:randomUUID()}));
@@ -372,7 +380,9 @@ for(const state of ['rejected','unknown','accepted'] as const)test('A15 suppleme
  const parent=await readDispatch(messages[0]!),reply=await readDispatch(messages[1]!);
  assert.equal(reply.inReplyTo,parent.messageId);assert.ok(reply.references?.includes(parent.messageId!));
  assert.equal(reply.attachments.length,0);assert.equal(reply.to?.[0]?.address,req.to);assert.equal(reply.subject,'Re: '+p.subject);
- assert.ok(reply.text?.includes(note));assert.ok(!reply.text?.includes('私人'));
+ assert.ok(reply.text?.includes(input.message??note));assert.ok(!reply.text?.includes('私人'));
+ assert.equal(r.acceptance.view(workspaceId,id,deliveryId,1).current?.note,note);
+ await assert.rejects(api.gap.send({...input,message:'相同操作不允许改写'}));
  f.reopen();
  const next=f.api().gap;
  assert.equal(next.status(workspaceId,id,gap.id)?.state,state);

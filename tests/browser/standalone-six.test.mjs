@@ -855,13 +855,15 @@ test('P4 saved task opens a single dispatch sheet, no implicit material or submi
 
 test('P4 drop a single Markdown document and preview before creating a private task',async t=>{
  const {p,btn,input,tasks,writes}=await setup(t);
- await input.focus();await btn('输入选项').click();await btn('导入说明书').click();
+ await input.fill('保留快记');
  const dataTransfer=await p.evaluateHandle(()=>{
   const value=new DataTransfer();
   value.items.add(new File(['# 汇总库存\n请逐店确认本周库存。'],'库存.md',{type:'text/markdown'}));
   return value
  });
- await p.locator('.packet-import .dialog-body').dispatchEvent('drop',{dataTransfer});
+ await input.dispatchEvent('drop',{dataTransfer});
+ await p.getByText('库存.md',{exact:true}).waitFor();
+ assert.equal(await input.inputValue(),'保留快记');
  await btn('预览导入').click();
  await btn('创建本地草稿').waitFor();
  assert.equal((await tasks()).length,0);
@@ -870,4 +872,23 @@ test('P4 drop a single Markdown document and preview before creating a private t
  assert.equal((await tasks()).length,1);
  assert.equal(await p.locator('dialog[open]').count(),0);
  assert.equal(writes.filter(s=>s.includes('/dispatch/replies')||s.includes('/dispatch/mail/')).length,0);
+});
+
+test('P4 selected note goes to Pi only on consent and undo restores the exact unsent text',async t=>{
+ const {p,btn,host,seen,post,answer}=await writingHost(t);
+ await post('/api/tasks',{name:'测试外发',initialBrief:{body:'其余要求不能带出',references:[],providedBy:''}});
+ await p.goto(host.origin+'/');await p.locator('.sx-row').first().click();
+ await btn('更多操作').click();await btn('外发与往来').click();
+ await p.getByText('附言与材料',{exact:true}).click();
+ const note=p.getByLabel('附言',{exact:true}),original='保留前文，只改此段，保留后文';
+ await note.fill(original);
+ const trigger=btn('推敲附言');assert.equal(await trigger.innerText(),'✧');await trigger.click();
+ const draft=p.getByRole('textbox',{name:'本人稿'});
+ await draft.selectText();await draft.evaluate(e=>e.setSelectionRange(5,9));
+ await p.getByText('仅讨论选段 · 改用全文').waitFor();assert.equal(seen.length,0);
+ await btn('讨论').click();await btn('确认范围').click();
+ await btn('填回附言').click();assert.equal(seen.length,1);
+ assert.match(seen[0],/只改此段/);assert.doesNotMatch(seen[0],/保留前文|保留后文|其余要求不能带出/);
+ assert.equal(await note.inputValue(),'保留前文，'+answer+'，保留后文');
+ await btn('撤销采用').click();assert.equal(await note.inputValue(),original);
 });

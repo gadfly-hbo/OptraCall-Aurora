@@ -22,8 +22,8 @@ export function DispatchImport({workspace,navigate}:Props){
  return <><button className="text-link" disabled={!workspace} onClick={()=>show(true)}>导入说明书</button>
   {open&&workspace&&<ImportDialog key={workspace} workspace={workspace} navigate={navigate} close={()=>show(false)}/>}</>;
 }
-function ImportDialog({workspace,navigate,close}:{workspace:string;navigate(path:string):void;close():void}){
- const [file,select]=useState<File>(),[text,edit]=useState(''),[source,label]=useState(''),[code,identify]=useState(''),[version,number]=useState('');
+export function ImportDialog({workspace,navigate,close,initial}:{initial?:File;workspace:string;navigate(path:string):void;close():void}){
+ const [file,select]=useState<File|undefined>(initial),[text,edit]=useState(''),[source,label]=useState(''),[code,identify]=useState(''),[version,number]=useState('');
  const [review,show]=useState<{input:ImportPacket;preview:ImportPreview}>();
  const [busy,working]=useState(false),[error,fail]=useState('');
  const action=useRef<AbortController|null>(null),picker=useRef<HTMLInputElement>(null);

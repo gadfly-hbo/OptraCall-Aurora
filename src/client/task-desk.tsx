@@ -188,7 +188,7 @@ export function TaskDesk({verifyingSave,desk,detail,b,c,readonly,incoming,canNew
  done&&parentOk&&!readonly?<button className="sx-main" onClick={()=>open('create')}>建后续</button>:
  t.status==='terminated'&&eligible&&parentOk?<button className="sx-main" onClick={()=>open('restore')}>恢复</button>:
  !round&&(incoming||detail.externalHistory==='recorded')?<button className="sx-main" onClick={()=>open('letters')}>查看往来</button>:null}
- {!editing&&t.status==='review'&&<span ref={mountSlot}/>}
+ {!editing&&(t.status==='review'||t.status==='changes')&&<span ref={mountSlot}/>}
  {more}</>}
  </header>
  {panel==='rename'?taskForm('rename'):<h2>{editing||mode?title:<button disabled={readonly} onClick={()=>open(ended||!parentOk?'edit':'rename')}>{title}</button>}</h2>}

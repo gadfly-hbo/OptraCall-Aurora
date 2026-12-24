@@ -1,3 +1,7 @@
+import {useContext} from 'react';
+import {createPortal} from 'react-dom';
+import {Sheet} from './six-layer.tsx';
+import {Writing,WritingContext} from './six-writing.tsx';
 import {useEffect,useState} from 'react';
 import type {GapRecord} from '../shared/acceptance-contracts.ts';
 import type {GapStatus,GapTarget} from '../shared/dispatch.ts';
@@ -25,15 +29,17 @@ export function useGapTarget(id:string,round?:string|null){
  },[id,round]);
  return value?.round===round?value:null;
 }
-export async function communicate(g:GapRecord,target:GapTarget,previous:string|null){
+export async function communicate(g:GapRecord,target:GapTarget,previous:string|null,message=g.note){
  const operationId=crypto.randomUUID();
  return api.request(path(g.taskId)+'/gap/'+g.id,(x):x is GapStatus=>valid(x)&&x.operationId===operationId&&x.to===target.to,{
-  workspaceId:g.workspaceId,operationId,deliveryId:g.deliveryId,version:g.version,note:g.note,target,previous,
+  workspaceId:g.workspaceId,operationId,deliveryId:g.deliveryId,version:g.version,note:g.note,target,previous,...(message!==g.note?{message}:{}),
  });
 }
 const labels={accepted:'补充邮件已提交 · 待补交',unknown:'提交结果待核，请先核对原邮箱，勿重发',rejected:'补充邮件未提交，可人工转达'};
-export function GapMail({gap,active,disabled,onResult}:{gap:GapRecord;active:boolean;disabled:boolean;onResult():void}){
+export function GapMail({gap,active,disabled,onResult,slot}:{slot?:HTMLElement|null;gap:GapRecord;active:boolean;disabled:boolean;onResult():void}){
  const [state,set]=useState<GapStatus|null>(),[busy,wait]=useState(false),[failed,warn]=useState(false),[tick,refresh]=useState(0);
+ const compact=!!useContext(WritingContext),[mode,open]=useState<''|'edit'|'preview'>('');
+ const [message,edit]=useState(gap.note),[notice,say]=useState('');
  const target=useGapTarget(gap.taskId,active&&state?.state!=='accepted'&&state?.state!=='unknown'?gap.basis.handoffId:null);
  useEffect(()=>{
   const c=new AbortController();
@@ -44,11 +50,35 @@ export function GapMail({gap,active,disabled,onResult}:{gap:GapRecord;active:boo
  async function send(){
   if(!target||busy||disabled||!active||state===undefined||state&&state.state!=='rejected')return;
   wait(true);
-  try{set(await communicate(gap,target,state?.operationId??null));onResult();}
+  try{set(await communicate(gap,target,state?.operationId??null,message));open('');onResult();}
   catch{warn(true);}finally{wait(false);}
  }
  if(failed)return <p role="alert">请先核对原结果，勿重复传达。<button className="text-link" onClick={()=>refresh(n=>n+1)}>核对传达结果</button></p>;
  if(state===undefined)return null;
+ if(compact&&active&&(!state||state.state==='rejected')){
+  const action=<button className="sx-main" disabled={disabled} onClick={()=>{open('edit');say('')}}>转达要求</button>;
+  return <>{slot?createPortal(action,slot):action}
+   {state&&<small>{labels[state.state]}</small>}
+   {mode&&<Sheet title={mode==='edit'?'转达要求':'邮件预览'} style="panel" close={()=>{if(!busy)open('')}}
+    extra={mode==='edit'&&<Writing disabled={disabled} fields={[[ '补充通知',message,edit ]]}/>}>
+    <div className="sx-form">
+     {mode==='edit'?<>
+      <details><summary>原补充意见 · V{gap.version}</summary><p className="td-text">{gap.note}</p></details>
+      <label>回复内容<textarea aria-label="回复内容" rows={6} value={message} onChange={e=>{edit(e.target.value);say('')}}/></label>
+      <small>{target?'原邮箱 · '+target.from:'请人工转达，之后登记实际情况。'} 修改本次通知不改变验收记录。</small>
+      <div className="sx-end"><button disabled={!message.trim()} onClick={async()=>{
+       try{await navigator.clipboard.writeText(message);say('已复制，实际转达后请登记。')}catch{say('复制失败，请选择上方文字手动复制。')}
+      }}>复制全文</button>
+      {target&&<button className="sx-main" disabled={disabled||!message.trim()||message.length>4000||gap.note.length>4000} onClick={()=>open('preview')}>预览邮件</button>}</div>
+      {target&&(message.length>4000||gap.note.length>4000)&&<small>原意见或通知超过邮件上限，请人工转达。</small>}
+      {notice&&<p role="status">{notice}</p>}
+     </>:target&&<><small>{target.from} → {target.to}</small><strong>{target.subject}</strong>
+      <p className="td-text">{message}</p><div className="sx-end"><button disabled={busy} onClick={()=>open('edit')}>返回修改</button>
+      <button className="sx-main" disabled={busy||disabled} onClick={()=>void send()}>确认并回复</button></div></>}
+    </div>
+   </Sheet>}
+  </>
+ }
  return <>
   {state?<p role="status">{active?labels[state.state]:state.state==='accepted'?'补充邮件已提交':labels[state.state]} · {time(state.at)} · {state.to}</p>:
    active&&<strong>待传达 · 复制不会发送</strong>}

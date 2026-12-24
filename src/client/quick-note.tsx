@@ -4,7 +4,7 @@ import {compositionBoundary} from '../shared/assistant.ts';
 import {quickReceipt} from './task-forms.tsx';
 import {createTaskClient} from './task-api.ts';
 import {ManagementClientError} from './management-api.ts';
-import {DispatchImport} from './dispatch-import.tsx';
+import {DispatchImport,ImportDialog} from './dispatch-import.tsx';
 import {readTaskDraft,writeTaskDraft} from './task-draft-storage.ts';
 import {generation} from './workspace-generation.ts';
 import {usePreparation} from './preparation.tsx';
@@ -55,6 +55,8 @@ export function QuickNote({empty,directory,navigate,changed}:Props){
  const [entry,set]=useState<Entry>(()=>initial.state==='ready'?initial.value:{note:blank,op:crypto.randomUUID(),pending:false});
  const [mode,open]=useState(''),[draft,edit]=useState(blank),[message,notice]=useState(''),[saving,save]=useState(false);
  const {note,pending}=entry;
+ const [dropped,drop]=useState<File>();
+ const imported=(path:string)=>{open('');changed();navigate(path)};
  useEffect(()=>{
   if(empty&&!pending&&document.activeElement===document.body&&location.pathname==='/')input.current?.focus();
  },[empty]);
@@ -122,7 +124,14 @@ export function QuickNote({empty,directory,navigate,changed}:Props){
  const hints=[note.dueDate,note.owner,note.priority!=='normal'?note.priority==='high'?'高优先级':'低优先级':'',note.caseId?'归属将固定在 '+(directory.cases.find(c=>c.id===note.caseId)?.name??'待核 Case'):'',note.purpose,note.body?'含本人稿':''].filter(Boolean);
  const long=mode==='long';
  return <div className="sx-compose">
- <div className={'sx-quick'+(note.name?' filled':'')}><Icon name="plus" size={19}/>
+ {dropped&&<ImportDialog workspace={w} initial={dropped} close={()=>drop(undefined)} navigate={imported}/>}
+ <div onDragOver={e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault()}} onDrop={e=>{
+  if(!e.dataTransfer.types.includes('Files'))return;
+  e.preventDefault();
+  if(pending||saving){notice('请先核对原任务结果。');return}
+  if(e.dataTransfer.files.length!==1){notice('请一次拖入一份说明书或交接包。');return}
+  notice('');drop(e.dataTransfer.files[0])
+ }} className={'sx-quick'+(note.name?' filled':'')}><Icon name="plus" size={19}/>
  <textarea rows={1} ref={input} placeholder="记一件事" aria-label="记一件事" readOnly={pending} value={note.name} onChange={e=>writeName(e.target.value)}
  onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing&&e.keyCode!==229){e.preventDefault();if(!pending&&!e.repeat)void submit()}}}/>
  {!pending&&<>{!mode&&<SuggestText w={w} a={a} label="整理快记" value={note.name} field={input} apply={writeName}/> }
@@ -132,7 +141,7 @@ export function QuickNote({empty,directory,navigate,changed}:Props){
  {message&&<p role="alert">{message}</p>}
  {pending&&!saving&&<button className="text-link" onClick={()=>void submit()}>核对原操作</button>}
  {hints.length>0&&!pending&&<button className="text-link" onClick={arrange}>{hints.join(' · ')}</button>}
- {mode==='options'&&<Sheet title="输入选项" style="panel" close={()=>open('')}><Option name="本次安排" click={arrange}/><DispatchImport workspace={w} navigate={path=>{open('');changed();navigate(path)}}/></Sheet>}
+ {mode==='options'&&<Sheet title="输入选项" style="panel" close={()=>open('')}><Option name="本次安排" click={arrange}/><DispatchImport workspace={w} navigate={imported}/></Sheet>}
  {(long||mode==='arrange')&&<Sheet title={long?'保留长文':'本次安排'} close={()=>open('')}>
  <div className="sx-form"><label>任务名称<input data-focus value={draft.name} onChange={e=>field('name',e.target.value)}/></label>
  {isLong(draft.name)&&<p role="alert">任务名称请控制在 200 字以内，正文已保留。</p>}
