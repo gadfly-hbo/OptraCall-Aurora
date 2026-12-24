@@ -12,9 +12,9 @@ import './assistant.css';
 
 export interface Start {target:Topic;input?:string;selection?:TextSelection;modal?:boolean;beforeDraft?:()=>boolean;afterDraft?:()=>Promise<void>}
 export const OpenAssistant=createContext<(options:Start)=>void>(()=>{});
-export function AssistantEntry({children,className='btn secondary',...options}:Start&{children:ReactNode;className?:string}){
+export function AssistantEntry({children,symbol,className='btn secondary',...options}:Start&{children:ReactNode;symbol?:string|undefined;className?:string}){
  const open=useContext(OpenAssistant);
- return <button type="button" className={className} onClick={()=>open(options)}><Icon name="sparkle"/>{children}</button>;
+ return <button type="button" className={className} title={symbol} aria-label={symbol} onClick={()=>open(options)}>{!symbol&&<Icon name="sparkle"/>}{children}</button>;
 }
 interface Props {pins:{id:string;name:string}[];w:string;actor:string;workspace:string;page:Topic;start:Start;close():void;navigate(path:string):void;changed():void;prepare(t:Topic,s:Suggestion,text:string):Promise<void>}
 const hints={

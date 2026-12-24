@@ -12,9 +12,9 @@ function highlight(text:string,query:string){
  const index=text.toLowerCase().indexOf(term);
  return index<0?text:<>{text.slice(0,index)}<mark>{text.slice(index,index+term.length)}</mark>{text.slice(index+term.length)}</>;
 }
-export function WorkspaceSearchDialog({workspaceId:w,name,onClose,navigate,history}:{history():void;workspaceId:string;name:string;onClose():void;navigate(path:string):void}){
+export function WorkspaceSearchDialog({initial='',workspaceId:w,name,onClose,navigate,history}:{initial?:string;history():void;workspaceId:string;name:string;onClose():void;navigate(path:string):void}){
  const [visible,setVisible]=useState<{key:string;items:WorkspaceSearchItem[]}>({key:'',items:[]});
- const [q,setQ]=useState<WorkspaceSearchQuery>({q:'',type:'all',body:false,history:false,offset:0,limit:10}),[data,setData]=useState<WorkspaceSearchResult|null>(null),[failed,setFailed]=useState(false),[loading,setLoading]=useState(false),[tick,setTick]=useState(0),[reader,setReader]=useState<MaterialRef|null>(null);const latest=useRef('');
+ const [q,setQ]=useState<WorkspaceSearchQuery>({q:initial,type:'all',body:false,history:false,offset:0,limit:10}),[data,setData]=useState<WorkspaceSearchResult|null>(null),[failed,setFailed]=useState(false),[loading,setLoading]=useState(false),[tick,setTick]=useState(0),[reader,setReader]=useState<MaterialRef|null>(null);const latest=useRef('');
  const [scope,choose]=useState('当前空间本地'),[opened,open]=useState<ReadRow>();
  const baseKey=JSON.stringify([q.q,q.type,q.body,q.history]);
  const c=useProvision(w),cloud=useSnapshot(c,JSON.stringify([w,scope,baseKey])),local=scope!=='云端已发布';

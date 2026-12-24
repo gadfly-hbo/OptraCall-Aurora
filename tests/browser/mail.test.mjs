@@ -23,8 +23,8 @@ async function fixture(t,options={},prepareData){
  t.after(async()=>{await browser.close();await host.close();rmSync(dir,{recursive:true,force:true});assert.deepEqual(errors,[]);});
  return {page,host,context};
 }
-test('browser MAIL ML01–06: default inbox, real independent Task create, exact Brief save and selection survives reload',async t=>{
- const {page,host}=await fixture(t);await page.goto(host.origin+'/');
+test('browser MAIL ML01–06: explicit inbox, real independent Task create, exact Brief save and selection survives reload',async t=>{
+ const {page,host}=await fixture(t);await page.goto(host.origin+'/mail');
  await page.getByRole('heading',{name:'收件箱',exact:true}).waitFor();assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
  await page.getByRole('button',{name:'撰写任务',exact:true}).first().click();
  assert.equal(await page.locator('dialog [name=caseId]').inputValue(),'');await page.locator('dialog [name=name]').fill('信箱真实独立任务');await page.getByRole('button',{name:'创建任务',exact:true}).click();
@@ -62,7 +62,7 @@ test('browser MAIL ML05/06: sidebar and theme preferences merge, narrow reader r
  await page.getByRole('button',{name:/窄屏信箱任务/}).click();await page.locator('.mail-envelope h2').getByText('窄屏信箱任务',{exact:true}).waitFor();assert.equal(page.url(),selected);
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);const geometry=await page.locator('.mail-reader-content').evaluate(e=>({height:e.clientHeight,bottom:e.getBoundingClientRect().bottom}));assert(geometry.height>100&&geometry.bottom<=844.1);
  await page.goto(host.origin+'/cases');await page.getByRole('heading',{name:'围绕目标，持续推进',exact:true}).waitFor();assert.equal(new URL(page.url()).pathname,'/cases');
- await page.goto(host.origin+'/');await page.waitForURL(/\/cases$/);assert.equal(await page.getByRole('heading',{name:'围绕目标，持续推进',exact:true}).count(),1);
+ await page.goto(host.origin+'/');await page.getByPlaceholder('记一件事').waitFor();assert.equal(new URL(page.url()).pathname,'/');await page.getByRole('button',{name:'打开导航'}).click();await page.getByRole('navigation',{name:'主要导航'}).getByText('Case',{exact:true}).click();await page.getByRole('heading',{name:'围绕目标，持续推进',exact:true}).waitFor();
 });
 
 test('browser MAIL ML04/07: failed metadata and Brief reads preserve selection, original text and pause new writes',async t=>{

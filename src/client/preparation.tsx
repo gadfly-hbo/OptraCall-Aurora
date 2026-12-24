@@ -9,7 +9,7 @@ import {Consent,usePolicy} from './assistant-policy.tsx';
 import {assistantError} from './assistant-api.ts';
 
 type Result={turn:Turn;answer:string;view:AssistantView;epoch:number};
-type Input={resume?:string|undefined;topic:Topic;question:string;include?:string[];complete:(result:Result)=>void;current:()=>boolean};
+type Input={textOnly?:boolean;resume?:string|undefined;topic:Topic;question:string;include?:string[];complete:(result:Result)=>void;current:()=>boolean};
 type Work=Input&{view:AssistantView;policy:PolicyView;op:string};
 export function usePreparation(w:string,actor:string,observe=true){
  const state=usePolicy(w,actor,observe),{api}=state;
@@ -71,7 +71,7 @@ export function usePreparation(w:string,actor:string,observe=true){
    check(input);
    if(!view.model||view.stale)throw Error('SOURCE_CHANGED');
    const work={...input,view,policy,op:crypto.randomUUID()},g=policy.grant;
-   if(!policy.valid||policy.state!=='active'||!g||g.mode==='once'||g.mode==='case'||
+   if(input.textOnly||!policy.valid||policy.state!=='active'||!g||g.mode==='once'||g.mode==='case'||
       input.topic.part==='interpret'&&!view.authorized.includes('knowledge:'+input.topic.object+':'+input.topic.version)||
       input.topic.part==='library'&&!view.authorized.some(k=>input.include?.includes(k))||
       (input.topic.part==='reflection'||input.topic.part==='extract')&&input.include?.some(k=>!view.authorized.includes(k))||
@@ -96,7 +96,7 @@ export function usePreparation(w:string,actor:string,observe=true){
  }
  const control=<>{(state.error||message)&&<p className="form-hint" role="status">{state.error||message}</p>}
  {loading&&<button type="button" className="btn secondary small" onClick={()=>void stop()}>停止</button>}
- {consent&&<Consent view={consent.view} policy={consent.policy} onClose={()=>{finish();say('尚未提供。可继续手工办理。');}} busy={loading} confirm={g=>void run(consent,g)}/>}</>;
+ {consent&&<Consent textOnly={!!consent.textOnly} view={consent.view} policy={consent.policy} onClose={()=>{finish();say('尚未提供。可继续手工办理。');}} busy={loading} confirm={g=>void run(consent,g)}/>}</>;
  return {start,loading,control,api,policy:state.policy,savePolicy:state.save};
 }
 

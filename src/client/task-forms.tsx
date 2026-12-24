@@ -40,6 +40,18 @@ function fields(value:unknown):value is Fields{return v.record(value)&&Object.ke
 function ref(value:unknown,w:string):value is TaskReference{return v.record(value)&&value.workspaceId===w&&v.id(value.caseId)&&v.id(value.recordId)&&v.integer(value.version)&&value.version>0&&(value.kind==='decision'||value.kind==='case_agreement'||value.kind==='agreement'&&v.id(value.projectId));}
 function draft(value:unknown,w:string):value is Draft{return v.record(value)&&(value.personalId===undefined||v.id(value.personalId))&&(value.materials===undefined||Array.isArray(value.materials)&&value.materials.length<=64&&value.materials.every(m=>materialSelection(m,w)))&&(value.reviewOf===undefined||reviewSource(value.reviewOf))&&fields(value.values)&&fields(value.initial)&&v.integer(value.revision)&&typeof value.ownerEdited==='boolean'&&typeof value.useAgreement==='boolean'&&typeof value.referenceEdited==='boolean'&&typeof value.useDecision==='boolean'&&(value.agreement===null||ref(value.agreement,w)&&(value.agreement.kind==='agreement'||value.agreement.kind==='case_agreement'))&&(value.decision===null||ref(value.decision,w)&&value.decision.kind==='decision')&&(value.followupOf===null||v.id(value.followupOf))&&(value.initialBody===undefined||v.str(value.initialBody))&&(value.briefReferences===undefined||value.briefReferences===null||Array.isArray(value.briefReferences)&&value.briefReferences.every(r=>ref(r,w)||v.record(r)&&r.kind==='input'&&r.workspaceId===w&&v.id(r.id)&&v.str(r.title)&&v.str(r.note)&&v.str(r.url)));}
 const pendingPrefix=(w:string)=>`aurora.task.pending.${w}.`;
+// Keep the existing recovery format so that rolling back the shell never loses a receipt.
+export function quickReceipt(payload:Payload,actorId:string,note:Pick<Fields,'name'|'owner'|'priority'|'purpose'|'dueDate'|'caseId'>&{body:string}){
+ const {body,...fields}=note;
+ const p:Pending={mode:'create',path:'/api/tasks',payload,root:null,ordinaryKey:'aurora.task.draft.'+payload.workspaceId+'.quick.'+actorId,
+ draft:{actorId,personalId:payload.operationId,values:{...blank,...fields},initial:blank,revision:1,ownerEdited:!!note.owner,initialBody:body,
+ agreement:null,useAgreement:false,referenceEdited:false,decision:null,useDecision:false,followupOf:null}};
+ const key=pendingPrefix(payload.workspaceId)+payload.operationId;
+ return {
+  protect:()=>savePreference(key,p),
+  clear(){try{if(localStorage.getItem(key)===JSON.stringify(p))localStorage.removeItem(key)}catch{/* Recovery remains available. */}}
+ };
+}
 export function readTaskPending(w:string):{items:Pending[];unavailable:boolean}{
  const items:Pending[]=[];let unavailable=false;
  try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(!key?.startsWith(pendingPrefix(w)))continue;try{const p:unknown=JSON.parse(localStorage.getItem(key)??'null');
@@ -54,8 +66,10 @@ export function readTaskPending(w:string):{items:Pending[];unavailable:boolean}{
  }catch{unavailable=true;}}}catch{unavailable=true;}
  return {items,unavailable};
 }
-export function TaskPendingRecovery({workspaceId,onRecover}:{workspaceId:string;onRecover(id:string):void}){
- const pending=readTaskPending(workspaceId);return <>{pending.unavailable&&<p role="alert" className="callout warning">当前设备的任务待核请求暂不可读。请恢复浏览器存储后重试，未自动重放。</p>}{!!pending.items.length&&<section className="callout warning" aria-label="任务待核保存结果"><p>有 {pending.items.length} 项任务保存结果待核对，原操作在导航后继续保留。</p><ul>{pending.items.map(p=><li key={p.payload.operationId}><button className="text-link" onClick={()=>onRecover(p.payload.operationId)}>核对任务原结果 · {p.draft.values.name||p.root?.name||'未命名任务'}</button></li>)}</ul></section>}</>;
+export function TaskPendingRecovery({workspaceId,onRecover,quickActor}:{quickActor?:string|undefined;workspaceId:string;onRecover(id:string):void}){
+ const pending=readTaskPending(workspaceId);
+ if(quickActor)pending.items=pending.items.filter(p=>p.ordinaryKey!=='aurora.task.draft.'+workspaceId+'.quick.'+quickActor);
+ return <>{pending.unavailable&&<p role="alert" className="callout warning">当前设备的任务待核请求暂不可读。请恢复浏览器存储后重试，未自动重放。</p>}{!!pending.items.length&&<section className="callout warning" aria-label="任务待核保存结果"><p>有 {pending.items.length} 项任务保存结果待核对，原操作在导航后继续保留。</p><ul>{pending.items.map(p=><li key={p.payload.operationId}><button className="text-link" onClick={()=>onRecover(p.payload.operationId)}>核对任务原结果 · {p.draft.values.name||p.root?.name||'未命名任务'}</button></li>)}</ul></section>}</>;
 }
 export function TaskReferenceReader({reference,onClose}:{reference:TaskReference;onClose():void}){
  const [value,setValue]=useState<{content:string;at:string;actor:string;source:string;code:string}|null>(null),[failure,setFailure]=useState<string|null>(null),[retry,setRetry]=useState(0);

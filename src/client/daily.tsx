@@ -9,7 +9,7 @@ import {generation} from './workspace-generation.ts';
 import './daily.css';
 
 export const DailyMailbox=createContext<MailDirectory|null>(null);
-type Props={ids:string[];filter:string;path:string;navigate(path:string):void;
+type Props={compact?:boolean;plan?:boolean;ids:string[];filter:string;path:string;navigate(path:string):void;
  read(task:string,action:string):void;reader?:HTMLElement|null;narrow?(question:string):boolean};
 type Pointer={conversation:string;filter:string;path:string;date:string};
 function pointer(key:string):Pointer|undefined{
@@ -63,7 +63,7 @@ export function DailyBar(props:Props){
  if(!box||!h?.personalReady||h.personal?.workspaceId!==box.workspace.id||h.personal.actorId!==box.actor.id)return null;
  return <Work key={box.workspace.id+box.actor.id} {...props} box={box}/>;
 }
-function Work({box,ids,filter,path,navigate,read,reader,narrow}:Props&{box:MailDirectory}){
+function Work({compact,plan,box,ids,filter,path,navigate,read,reader,narrow}:Props&{box:MailDirectory}){
  const w=box.workspace.id,a=box.actor.id,h=useHub()!,date=useDay();
  const key=['aurora.daily',generation,w,a,reader===undefined?'tasks':'mail'].join('.');
  const [last,save]=useState(()=>pointer(key)),[mode,open]=useState<'closed'|'ask'|'plan'|'report'>('closed');
@@ -137,7 +137,7 @@ function Work({box,ids,filter,path,navigate,read,reader,narrow}:Props&{box:MailD
   }
   say('');open('plan');
  }
- const button=<div className="dw-bar">
+ const button=compact?<>{plan&&!!(items.length||carry.length)&&<button className="text-link" onClick={()=>open('plan')}>{carry.length?'昨日未办 '+carry.length:'调整安排'}</button>}{ids.length>=2&&<button className="sx-icon sx-spark" title="梳理工作" aria-label="梳理工作" disabled={!ids.length||ai.loading} onClick={()=>{open('ask');set('')}}>✧</button>}</>:<div className="dw-bar">
   <button aria-label="梳理工作" className="dw-trigger" disabled={!ids.length||ai.loading} onClick={()=>run('')}>✧ 梳理工作</button>
   <button aria-label="先说梳理条件" className="text-link" disabled={!ids.length||ai.loading} onClick={()=>{open('ask');set('');}}>⌄</button>
   {last&&<button className="text-link small" onClick={()=>open('report')}>{restore?'返回梳理':'上次梳理'}</button>}
