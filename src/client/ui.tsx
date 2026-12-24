@@ -12,6 +12,7 @@ const paths: Record<string, ReactNode> = {
   case: <><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4m8-4v4M4 11h16M8 15h3m-3 3h6"/></>,
   flag: <path d="M5 22V3m0 1c5-4 9 4 14 0v10c-5 4-9-4-14 0"/>,
   file: <><path d="M14 2H5v20h14V7zM14 2v5h5M8 12h8M8 16h8"/></>,
+  screen: <path d="M3 4h18v13H3zM12 17v3M8 20h8"/>,
   folder: <path d="M3 8V5h6l2 3h10v12H3z"/>,
   home: <><path d="m3 10 9-7 9 7v11h-6v-7H9v7H3z"/></>,
   task: <><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 9 2 2 4-4m-6 9h8"/></>,

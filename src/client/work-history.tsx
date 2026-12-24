@@ -1,3 +1,4 @@
+import {originalInput} from '../shared/assistant.ts';
 import {useEffect,useMemo,useState} from 'react';
 import type {AssistantView,Thread,Topic,Turn} from '../shared/assistant.ts';
 import {assistantClient,assistantError,topics,levels,workParts} from './assistant-api.ts';
@@ -22,7 +23,7 @@ function label(t:Topic){
  const subject=t.part?workParts[t.part]:'';
  return topics[t.kind]+(subject?' · '+subject:'')+(t.kind==='workspace'?(subject?'':' · 原讨论'):' · v'+t.version)+(t.record?' · '+t.record.slice(0,8):'');
 }
-export function WorkHistory({w,a,close,navigate}:{w:string;a:string;close():void;navigate(path:string):void}){
+export function WorkHistory({w,a,close,navigate,compact=false}:{compact?:boolean;w:string;a:string;close():void;navigate(path:string):void}){
  const api=useMemo(()=>assistantClient(w,a),[w,a]);
  const [rows,setRows]=useState<Row[]>([]),[query,search]=useState('');
  const [limit,more]=useState(12),[hasMore,next]=useState(false);
@@ -86,7 +87,7 @@ export function WorkHistory({w,a,close,navigate}:{w:string;a:string;close():void
   return <div><p className="wh-old-text">{value}</p>
    <button className="text-link" onClick={()=>void navigator.clipboard.writeText(value).then(()=>say('已复制，粘贴前请核对目标和版本。'),()=>fail('请选中输入手工复制。'))}>复制输入</button></div>;
  }
- return <Dialog wide title="旧助手记录" description="仅搜索本人在当前空间的辅助记录。查看不会请求模型或写入业务稿。" onClose={close} busy={writing}>
+ return <Dialog drawer={compact} wide={!compact} className={compact?'sx-history':''} title={compact?'旧讨论记录':'旧助手记录'} description="仅搜索本人在当前空间的辅助记录。查看不会请求模型或写入业务稿。" onClose={close} busy={writing}>
   <div className="dialog-body stack wh-old">
    {error&&<p role="alert">{error}</p>}
    {message&&<p role="status">{message}</p>}
@@ -115,7 +116,7 @@ export function WorkHistory({w,a,close,navigate}:{w:string;a:string;close():void
      const x=view.exchanges.find(x=>x.operationId===t.operationId);
      return <section className="wh-old-turn" key={t.operationId}>
       <small>{time(t.startedAt)} · {t.state==='done'?'已回答':t.state==='cancelled'?'已停止':t.state==='failed'?'未完成':'待核对'}</small>
-      {x&&<><h4>{x.question}</h4><p className="wh-old-text">{x.answer}</p></>}
+      {x&&<>{compact?input(originalInput(view.thread.target,x.question)):<h4>{x.question}</h4>}<p className="wh-old-text">{x.answer}</p></>}
       {t.sources.map(s=><p key={s.key}>{s.title} · {levels[s.level]}</p>)}
       {t.suggestions.map(s=><div key={s.id}><strong>{s.title}</strong> · {({pending:'未采用',discarded:'已放弃',prepared:'已带入原表单',applied:'已采用',unknown:'待核对'})[s.state]}
        {s.state==='pending'&&s.text&&<details><summary>查看原建议</summary><p className="wh-old-text">{s.text}</p>

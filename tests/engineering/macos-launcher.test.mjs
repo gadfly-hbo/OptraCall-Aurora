@@ -68,10 +68,10 @@ return original(file,args,options,callback);};syncBuiltinESMExports();`);
   assert.equal(model.saved,null);
   assert.equal(model.latest,null);
   assert.ok(!JSON.stringify(model).includes(sample)&&!JSON.stringify(model).includes(credentials));
-  assert.equal(JSON.parse(first.stdout.trim()).url,`http://127.0.0.1:${port}/mail`);
+  assert.equal(JSON.parse(first.stdout.trim()).url,`http://127.0.0.1:${port}/`);
   for(let attempt=0;attempt<120&&!readFileSync(join(data,'launcher/host.log'),'utf8').includes('"event":"product_page"');attempt++) await new Promise(r=>setTimeout(r,50));
   const pageEvents=()=>readFileSync(join(data,'launcher/host.log'),'utf8').split('\n').filter(line=>line.includes('"event":"product_page"')).map(JSON.parse);
-  assert.equal(pageEvents().length,1);assert.equal(pageEvents()[0].url,`http://127.0.0.1:${port}/mail`);
+  assert.equal(pageEvents().length,1);assert.equal(pageEvents()[0].url,`http://127.0.0.1:${port}/`);
   const runProfile=async (args,overrides,available)=>{
     const child=spawn(process.execPath,['dist/server/main.mjs',...args],{cwd:repo,env:{
       ...env,TMPDIR:root,AURORA_DATA_DIR:join(root,'standard'),AURORA_PORT:'0',...overrides,
@@ -110,7 +110,7 @@ return original(file,args,options,callback);};syncBuiltinESMExports();`);
   assert.equal(receipt().pid,instance.pid);
   const otherPort=await freePort();
   const actualPort=entry('启动',{env:{...env,AURORA_PORT:String(otherPort)}});
-  assert.equal(actualPort.status,0,actualPort.stdout);assert.equal(JSON.parse(actualPort.stdout.trim()).browser.url,`http://127.0.0.1:${port}/mail`);
+  assert.equal(actualPort.status,0,actualPort.stdout);assert.equal(JSON.parse(actualPort.stdout.trim()).browser.url,`http://127.0.0.1:${port}/`);
   assert.equal(pageEvents().length,1,'reopening must not spawn a second worker');
   const failedOpen=await openProductPage(instance,{platform:'darwin',execute:async()=>{throw new Error('synthetic native open failure');}});
   assert.equal(failedOpen.state,'manual');assert.equal(failedOpen.reason,'automatic_open_failed');
@@ -314,7 +314,7 @@ test('first update from the actual old launcher opens through the new worker wit
   const reopened=await(await fetch(`http://127.0.0.1:${port}/api/workspace`)).json();assert.equal(reopened.workspace.id,workspace);
   const events=()=>readFileSync(join(data,'launcher/host.log'),'utf8').split('\n').filter(line=>line.includes('"event":"product_page"')).map(JSON.parse);
   for(let attempt=0;attempt<120&&!events().length;attempt++) await new Promise(r=>setTimeout(r,50));
-  assert.equal(events().length,1);assert.equal(events()[0].url,`http://127.0.0.1:${port}/mail`);
+  assert.equal(events().length,1);assert.equal(events()[0].url,`http://127.0.0.1:${port}/`);
   assert.ok(['requested','manual'].includes(events()[0].state));assert.notEqual(events()[0].reason,'product_unavailable');
   assert.equal(entry('停止').status,0);assert.equal(events().length,1,'stop must not request a page');
 });

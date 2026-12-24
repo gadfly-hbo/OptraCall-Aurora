@@ -20,7 +20,7 @@ function matches(x:unknown,i:CloudRequest):x is CloudReceipt{
  return receipt(x,i.workspaceId,i.actorId)&&x.operationId===i.operationId&&x.revision===i.expectedRevision+1&&x.route.key===i.target&&
   (i.action==='save'?x.name===i.name&&x.state==='saved':i.action==='disconnect'?x.state==='disconnected':!['saved','disconnected'].includes(x.state));
 }
-function read(w:string,a:string){
+export function read(w:string,a:string){
  return request(path,(x):x is CloudView=>v.record(x)&&x.contract==='aurora.cloud-view/1'&&x.workspaceId===w&&x.actorId===a&&
   Array.isArray(x.routes)&&x.routes.every(route)&&(x.current===null||receipt(x.current,w,a))&&
   typeof x.verifiedNow==='boolean'&&(!x.verifiedNow||x.current?.state==='verified'));

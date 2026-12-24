@@ -5,11 +5,12 @@ import type {AssistantView} from '../shared/assistant.ts';
 import {roundKey,actionName,sameAction,workDay,type DailyItem} from '../shared/daily.ts';
 import {useHub} from './workspace-hub-state.ts';
 import {usePreparation} from './preparation.tsx';
+import {Icon} from './ui.tsx';
 import {generation} from './workspace-generation.ts';
 import './daily.css';
 
 export const DailyMailbox=createContext<MailDirectory|null>(null);
-type Props={ids:string[];filter:string;path:string;navigate(path:string):void;
+type Props={compact?:boolean;plan?:boolean;ids:string[];filter:string;path:string;navigate(path:string):void;
  read(task:string,action:string):void;reader?:HTMLElement|null;narrow?(question:string):boolean};
 type Pointer={conversation:string;filter:string;path:string;date:string};
 function pointer(key:string):Pointer|undefined{
@@ -63,7 +64,7 @@ export function DailyBar(props:Props){
  if(!box||!h?.personalReady||h.personal?.workspaceId!==box.workspace.id||h.personal.actorId!==box.actor.id)return null;
  return <Work key={box.workspace.id+box.actor.id} {...props} box={box}/>;
 }
-function Work({box,ids,filter,path,navigate,read,reader,narrow}:Props&{box:MailDirectory}){
+function Work({compact,plan,box,ids,filter,path,navigate,read,reader,narrow}:Props&{box:MailDirectory}){
  const w=box.workspace.id,a=box.actor.id,h=useHub()!,date=useDay();
  const key=['aurora.daily',generation,w,a,reader===undefined?'tasks':'mail'].join('.');
  const [last,save]=useState(()=>pointer(key)),[mode,open]=useState<'closed'|'ask'|'plan'|'report'>('closed');
@@ -85,6 +86,9 @@ function Work({box,ids,filter,path,navigate,read,reader,narrow}:Props&{box:MailD
  const turn=visible?view?.turns.at(-1):undefined;
  const valid=turn?.state==='done'&&!turn.error&&turn.range===view?.range;
  const suggestions=valid?turn.daily??[]:[];
+ const [skip,exclude]=useState<string[]>([]);
+ useEffect(()=>exclude([]),[turn?.operationId]);
+ const chosen=suggestions.filter(x=>!skip.includes(x.task+':'+x.action));
  const advice=valid?view?.exchanges.find(x=>x.operationId===turn.operationId)?.answer:'';
  const [restore,back]=useState('');
  useEffect(()=>{
@@ -137,7 +141,7 @@ function Work({box,ids,filter,path,navigate,read,reader,narrow}:Props&{box:MailD
   }
   say('');open('plan');
  }
- const button=<div className="dw-bar">
+ const button=compact?<>{plan&&!!(items.length||carry.length)&&<button className="text-link sx-adjust" aria-label={carry.length?'昨日未办 '+carry.length:'调整安排'} onClick={()=>open('plan')}><Icon name="list" size={18}/><span>{carry.length?'昨日未办 '+carry.length:'调整安排'}</span></button>}{ids.length>=2&&<button className="sx-icon sx-spark" title="梳理工作" aria-label="梳理工作" disabled={!ids.length||ai.loading} onClick={()=>{open('ask');set('')}}>✧</button>}</>:<div className="dw-bar">
   <button aria-label="梳理工作" className="dw-trigger" disabled={!ids.length||ai.loading} onClick={()=>run('')}>✧ 梳理工作</button>
   <button aria-label="先说梳理条件" className="text-link" disabled={!ids.length||ai.loading} onClick={()=>{open('ask');set('');}}>⌄</button>
   {last&&<button className="text-link small" onClick={()=>open('report')}>{restore?'返回梳理':'上次梳理'}</button>}
@@ -150,7 +154,9 @@ function Work({box,ids,filter,path,navigate,read,reader,narrow}:Props&{box:MailD
  function card(item:DailyItem,i:number,reason?:string){
   const t=row(item.task)?.task,state=status(box,item);
   return <article key={item.task+item.action} className="dw-row">
-   <span>{String(i+1).padStart(2,'0')}</span><div>
+   {compact&&mode==='report'?<input type="checkbox" aria-label={'安排 '+t?.item.name} checked={chosen.some(x=>sameAction(x,item))}
+    onChange={e=>{const key=item.task+':'+item.action;exclude(e.target.checked?skip.filter(k=>k!==key):[...skip,key])}}/>:
+    <span>{String(i+1).padStart(2,'0')}</span>}<div>
     <strong>{t?.item.name??'原任务不可读'} · {actionName(item.action,row(item.task)?.daily)}</strong>
     <small>{t?.parent.state==='ready'?t.parent.item.name+' · ':''}{t?.item.code} · {state}</small>
     {reason&&<p>{reason}</p>}
@@ -178,7 +184,7 @@ function Work({box,ids,filter,path,navigate,read,reader,narrow}:Props&{box:MailD
     <div className="card card-body">{suggestions.map((x,i)=>card(x,i,x.reason))}
      <details><summary>其余工作</summary>{ids.filter(id=>!suggestions.some(x=>x.task===id)).map(id=><p key={id}><button className="text-link" onClick={()=>handle(id)}>{row(id)?.task.item.name} · {row(id)?.task.item.code}</button></p>)}</details>
     </div>
-    {ask}{!!suggestions.length&&<button className="btn primary" disabled={h.personalBusy||ai.loading} onClick={()=>void adopt(suggestions)}>按这个安排</button>}
+    {ask}{!!suggestions.length&&<button className="btn primary" disabled={h.personalBusy||ai.loading||!chosen.length} onClick={()=>void adopt(chosen)}>按这个安排</button>}
    </>:last&&!ai.loading&&<p>正在核对或原建议已失效，请核对来源与授权。</p>}
    {ids.length>200&&<p>本轮只覆盖前 200 项，请缩小筛选。</p>}
    {!valid&&!ai.loading&&<button className="text-link" disabled={!ids.length} onClick={()=>run('')}>按当前筛选重新梳理</button>}

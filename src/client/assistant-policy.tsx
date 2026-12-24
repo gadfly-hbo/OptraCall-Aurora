@@ -37,8 +37,15 @@ export function usePolicy(w:string,a:string,observe=true){
 }
 type State=ReturnType<typeof usePolicy>;
 const labels={case:'仅本 Case 指定节选',workspace:'工作空间内符合条件的资料',work:'仅当前工作及关联资料',custom:'自定义资料类别',once:'仅本次，不沿用之前的对话'};
-export function Consent({view,policy:p,onClose,confirm,busy}:{view:AssistantView;policy:PolicyView;onClose():void;confirm(g:Grant):void;busy:boolean}){
- const [mode,select]=useState<Grant['mode']>('workspace'),[future,set]=useState(false),[knowledge,know]=useState(true),[business,work]=useState(true);
+// Local text-only composition uses a fresh thread and no context tools.
+export function coversComposition(p:PolicyView){
+ const g=p.grant;
+ return p.valid&&p.state==='active'&&!!g&&(
+  g.mode==='workspace'||g.mode==='custom'&&g.source==='space'||
+  (g.mode==='work'||g.mode==='custom')&&g.object.startsWith('workspace:'));
+}
+export function Consent({view,policy:p,onClose,confirm,busy,textOnly=false}:{textOnly?:boolean;view:AssistantView;policy:PolicyView;onClose():void;confirm(g:Grant):void;busy:boolean}){
+ const [mode,select]=useState<Grant['mode']>(textOnly?'once':'workspace'),[future,set]=useState(false),[knowledge,know]=useState(true),[business,work]=useState(true);
  const [source,origin]=useState<'attached'|'space'>(p.grant?.source??'attached'),[excluded,exclude]=useState<string[]>(p.grant?.excluded??[]),[excerpt,pick]=useState('');
  const filtered=['daily','portfolio'].includes(view.thread.target.part??'');
  const caseId=view.thread.target.part==='writing'&&p.objects.find(o=>o.key==='task:'+view.thread.target.object)?.parent?.slice(5);
@@ -59,17 +66,17 @@ export function Consent({view,policy:p,onClose,confirm,busy}:{view:AssistantView
  const excerpts=materials.filter(x=>x.level==='excerpt'&&x.key.startsWith('material:'));
  return <Dialog title="开启智能辅助" onClose={onClose} busy={busy} description="仅为本人办理管理工作，模型调用可能产生费用。">
   <div className="dialog-body aw-form"><strong>{p.workspace} · {p.model||'请先在 AI 辅助设置中确认模型和处理位置'}</strong>
-  <p>{view.thread.target.part==='check'?'仅核对本轮要求、交付正文及对应上次缺口和正文。编辑意见时提供当前意见。':view.thread.target.part==='compose'?'本次只提供任务名称及工作要求。':view.thread.target.part==='plan'?'本次提供拆解要求、待调整的候选值和按需读取的获准资料。':'资料在本机筛选，问题、所选文字及按需读取的资料交给上述模型服务处理。'}默认排除本人备注、未获准来源和附件。不会授权交接或执行。</p>
-  {(Object.keys(labels) as Grant['mode'][]).filter(k=>(k!=='case'||caseId)&&(!['daily','portfolio'].includes(view.thread.target.part??'')||!['work','custom'].includes(k))).map(k=><label key={k}><input type="radio" name="grant" checked={mode===k} onChange={()=>select(k)}/>{labels[k]}{k==='workspace'?'（推荐）':''}</label>)}
+  <p>{textOnly?'仅提供本次选中的文字，未选中时提供当前输入。':view.thread.target.part==='check'?'仅核对本轮要求、交付正文及对应上次缺口和正文。编辑意见时提供当前意见。':view.thread.target.part==='compose'?'本次只提供任务名称及工作要求。':view.thread.target.part==='plan'?'本次提供拆解要求、待调整的候选值和按需读取的获准资料。':'资料在本机筛选，问题、所选文字及按需读取的资料交给上述模型服务处理。'}默认排除本人备注、未获准来源和附件。不会授权交接或执行。</p>
+  {(Object.keys(labels) as Grant['mode'][]).filter(k=>textOnly?k==='once':(k!=='case'||caseId)&&(!['daily','portfolio'].includes(view.thread.target.part??'')||!['work','custom'].includes(k))).map(k=><label key={k}><input type="radio" name="grant" checked={mode===k} onChange={()=>select(k)}/>{labels[k]}{k==='workspace'?'（推荐）':''}</label>)}
   {mode==='case'&&<><small>只提供当前正文、任务及所选准确节选。请先在参考资料内选取节选，不延伸到新版或其他 Case。</small>
  <select aria-label="指定准确节选" value={excerpt} onChange={e=>pick(e.target.value)}><option value="">选择已选入稿件的节选</option>{excerpts.map(x=><option key={x.key} value={x.key}>{x.title}</option>)}</select></>}
  {mode==='custom'&&<><select aria-label="允许来源" value={source} onChange={e=>origin(e.target.value as 'attached'|'space')}><option value="attached">仅当前工作已关联来源</option><option value="space">工作空间内获准来源</option></select><label><input type="checkbox" checked={business} onChange={()=>work(!business)}/>任务背景与业务记录</label><label><input type="checkbox" checked={knowledge} onChange={()=>know(!knowledge)}/>知识资产</label><small>只在已勾选的类别及来源内使用。逐项恢复不会开启已关闭的类别。</small></>}
-  {(mode!=='case'||!!excluded.length)&&<details><summary>逐项排除或恢复 · 已排除 {excluded.length} 项</summary>
+  {!textOnly&&(mode!=='case'||!!excluded.length)&&<details><summary>逐项排除或恢复 · 已排除 {excluded.length} 项</summary>
  {materials.map(x=><label key={x.key}><input type="checkbox" checked={!omitted(x.key)} onChange={()=>exclude(omitted(x.key)?excluded.filter(k=>sourceId(k)!==sourceId(x.key)):[...excluded,x.key])}/>{x.title}</label>)}
  <small>排除节选同时排除原件及其他版本。只决定本次确认的上限，不能恢复上级禁止的内容。含受限依据的正文需要先核对。</small></details>}
  {mode!=='once'&&mode!=='case'&&<label><input type="checkbox" checked={future} onChange={()=>set(!future)}/>{filtered?'授权全空间现有及后续符合条件的资料':'包含后续新增的符合条件资料'}</label>}
   {filtered&&mode==='workspace'&&<small>{future?'允许使用工作空间内全部符合条件的现有及新增资料。':'仅授权当前目录中勾选的工作。'}本次只梳理所选范围。</small>}
-  <small>未包含新增资料时，只使用本次目录里的来源。当前编辑稿随本人修改更新。可随时暂停或撤销，已提供的内容无法收回。</small></div>
+  {textOnly?<small>{coversComposition(p)?'只处理本次输入，原授权保持。':p.grant&&p.grant.mode!=='once'?'当前授权范围不含这次输入。确认后会将原授权改为仅本次。':'本次结束后不自动续用。'}</small>:<small>未包含新增资料时，只使用本次目录里的来源。当前编辑稿随本人修改更新。可随时暂停或撤销，已提供的内容无法收回。</small>}</div>
   <footer className="dialog-footer"><button type="button" className="btn secondary" disabled={busy} onClick={onClose}>暂不开启</button><button type="button" className="btn primary" disabled={busy||!p.model||mode==='case'&&(!excerpt||omitted(excerpt))} onClick={()=>confirm({mode,future,source,excluded,...(mode==='case'?{excerpt,caseId:caseId as string}:{}),knowledge:mode!=='custom'||knowledge,business:mode!=='custom'||business})}>确认范围</button></footer>
  </Dialog>;
 }
@@ -142,7 +149,7 @@ export function DeliveryPreferences({w,a}:{w:string;a:string}){
  const state=usePolicy(w,a);
  return <CheckPreferences state={state} compact/>;
 }
-function CheckPreferences({state,compact}:{state:State;compact:boolean}){
+export function CheckPreferences({state,compact}:{state:State;compact:boolean}){
  const {policy:p,save}=state;
  const [open,set]=useState(false),[enabled,toggle]=useState(false);
  const [values,edit]=useState({first:true,follow:true,draft:false,requests:0});

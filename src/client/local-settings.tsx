@@ -28,16 +28,16 @@ function requestOf(x:Pending):SaveSettings{
 }
 const channels={manual:'人工交接',copy:'复制任务说明书 / 本地导出',directed:'GitHub 任务市场 · 定向安排',open:'GitHub 任务市场 · 开放领取'};
 const date=(s:string)=>new Intl.DateTimeFormat('zh-CN',{dateStyle:'long',timeStyle:'long'}).format(new Date(s));
-type Props={workspace:{id:string;name:string};actor:{id:string;name:string};theme:Theme;appearance():void};
+type Props={initialSection?:number;workspace:{id:string;name:string};actor:{id:string;name:string};theme:Theme;appearance():void};
 function exportText(values:LocalValues){
  const text=['当前偏好输入 · 仅供本人留存','旧版偏好：'+values.assistant,'默认协作者提示：'+values.recipient,'更多方式偏好：'+channels[values.channel]].join('\n');
  const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
  const a=document.createElement('a');a.href=url;a.download='本地偏好输入.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 
-export function SettingsPage({workspace,actor,theme,appearance}:Props){
+export function SettingsPage({workspace,actor,theme,appearance,initialSection}:Props){
  const w=workspace.id,a=actor.id,key='aurora.settings.'+w+'.'+a;
- const [section,select]=useState(location.hash==='#mail-collaborators'?1:0),[base,setBase]=useState<LocalSettings|null>(null);
+ const [section,select]=useState(initialSection??(location.hash==='#mail-collaborators'?1:0)),[base,setBase]=useState<LocalSettings|null>(null);
  const [draft,edit]=useState<LocalValues>({assistant:'',recipient:'',channel:'copy'});
  const [error,fail]=useState(''),[busy,working]=useState(false),[pending,track]=useState<Pending|null>(null);
  const [conflict,compare]=useState<LocalSettings|null>(null),[reload,retry]=useState(0),[missing,setMissing]=useState(false);
