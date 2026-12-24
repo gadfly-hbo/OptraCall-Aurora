@@ -180,7 +180,7 @@ export function TaskDesk({desk,detail,b,c,readonly,incoming,canNew,navigate,form
  {b.conflict?<p className="td-warning">保存基准已变化，你的稿件仍在。 <button className="text-link" onClick={()=>open('compare')}>核对两份内容</button></p>:
  !editing&&!mode&&!b.pending&&b.dirty&&<p>有一份本人稿，尚未保存为新版。 <button className="text-link td-resume" disabled={!canSave} onClick={edit}>继续写</button></p>}
  {editing?<section className="td-editor">
- <div><button onClick={()=>open('sources')}>＋ 引用资料</button><small>{b.dirty?'本人稿':'从 V'+e.baseVersion+' 编辑'}</small></div>
+ <div><button onClick={()=>open('sources')}>＋ 引用资料</button><small>{b.dirty?'本人稿':e.baseVersion?'从 V'+e.baseVersion+' 编辑':'首稿'}</small></div>
  <Writing b={b} compact={{discuss,close:()=>talk(false)}}>{null}</Writing>
  {warning&&<p>已从本人稿移除，请核对涉及的正文。</p>}
  {undo&&undo.after.generation===b.guard()?.generation&&<button className="text-link" disabled={!canSave} onClick={async()=>{if(await b.replace(undo.before.start,'撤销外部全文',undo.after))keep(undefined)}}>撤销替换</button>}
@@ -229,8 +229,8 @@ export function TaskDesk({desk,detail,b,c,readonly,incoming,canNew,navigate,form
  <label>原文提供者<input value={e.providedBy} maxLength={200} onChange={ev=>b.change({providedBy:ev.target.value})}/></label>
  <button className="sx-main" onClick={close}>返回编辑</button></div></Sheet>}
  {panel==='import'&&<ImportDialog b={b} imported={before=>{const after=b.guard();if(after)keep({before,after})}} onClose={close}/>}
- {panel==='discard'&&s&&<Sheet title="放弃本人稿" style="panel" close={close}><div className="td-stack">将恢复当前正式版，原稿保留副本。
- <button className="sx-main" disabled={!canSave} onClick={async()=>{if(await b.replace({...s,resetReason:true},'放弃前的本人稿',b.guard()))read();else say('基准已变化，请核对。')}}>恢复正式版内容</button></div></Sheet>}
+ {panel==='discard'&&v&&<Sheet title="放弃本人稿" style="panel" close={close}><div className="td-stack">{s?'将恢复当前正式版，原稿保留副本。':'尚无正式版。放弃后将清空本人稿，原稿保留副本。'}
+ <button className="sx-main" disabled={!canSave} onClick={async()=>{if(await b.replace({...s??{body:'',providedBy:'',references:[]},resetReason:true},'放弃前的本人稿',b.guard()))read();else say('基准已变化，请核对。')}}>{s?'恢复正式版内容':'确认放弃'}</button></div></Sheet>}
  {panel==='history'&&<Sheet title="版本与记录" close={close}><div className="td-stack">
  {b.backups.length>0&&<details><summary>保留的本人稿副本</summary>
  {b.backups.map((x,i)=><section key={i}>

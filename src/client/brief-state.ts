@@ -101,12 +101,13 @@ export function useBrief(detail:TaskDetail,stale:boolean,onSaved:(item:TaskRoot)
   put({...editor,baseTaskRevision:view.item.revision});
  },[editor,view,editing,pending,busy,stale,readFailure,storageFailure,localUpdate]);
  const conflict=!!editor&&!!view&&((editor.workspaceGeneration??'')!==workspaceGeneration||editor.baseVersion!==(view.current?.version??0)||editor.baseTaskRevision!==view.item.revision||editor.draftRevision!==(view.draft?.revision??0));
+ const explicitReset=useRef<BriefEditorState|null>(null);
  function retain(){
   const e=editorRef.current,life=lifetime.current;
   if(!live(life)||!editing||!e||!view||started.current||conflict||pendingRef.current||
      failure||busy||stale||storageFailure||readFailure||!needsUpload(e))return;
-  // Opening a saved version is a read. Only an actual edit should claim the first draft revision.
-  if(view.current&&!view.draft&&same(e,editorFrom(view)))return;
+  // Merely opening either kind of editor is a read. An explicit first-draft reset is a write.
+  if(!view.draft&&explicitReset.current!==e&&same(e,editorFrom(view)))return;
   started.current=true;setBusy(true);
   void upload().catch(()=>{/* perform preserves the operation and original text. */})
    .finally(()=>{started.current=false;if(live(life))setBusy(false)});
@@ -135,7 +136,9 @@ export function useBrief(detail:TaskDetail,stale:boolean,onSaved:(item:TaskRoot)
    if(g.generation!==generation.current||g.taskRevision!==fresh.item.revision||g.taskRevision!==v.item.revision||g.version!==(fresh.current?.version??0)||g.version!==(v.current?.version??0)||!coherent||g.start.baseVersion!==g.version||g.start.baseTaskRevision!==g.taskRevision){
     backup('基准变化时保留的未采用候选 · '+label,candidate);setFailure('REVISION_CONFLICT');return false;
    }
-   if(!backup(label)||!put({...candidate,draftRevision:revision}))return false;setEditing(true);setFailure(null);return true;
+   if(!backup(label)||!put({...candidate,draftRevision:revision}))return false;
+   if(version.resetReason&&!fresh.current)explicitReset.current=editorRef.current;
+   setEditing(true);setFailure(null);return true;
   }catch{if(!live(life)||g.cancelled)return false;backup('暂不可核时保留的未采用候选 · '+label,candidate);setReadFailure(true);return false;}
   finally{started.current=false;if(live(life))setBusy(false);}
  }
@@ -178,7 +181,7 @@ export function useBrief(detail:TaskDetail,stale:boolean,onSaved:(item:TaskRoot)
    return {view:v,...adoption(seen)};
   }catch{return null;}finally{started.current=false;if(live(life))setBusy(false);}
  }
- const dirty=!!editor&&(!view?.current||editor.body!==view.current.body||JSON.stringify(editor.references.map(briefSelection))!==JSON.stringify(view.current.references.map(briefSelection))||!sameMaterialSelections(editor.materials,view.current.materials));
+ const dirty=!!editor&&(view&&!view.current?!same(editor,editorFrom({...view,draft:null})):!view?.current||editor.body!==view.current.body||JSON.stringify(editor.references.map(briefSelection))!==JSON.stringify(view.current.references.map(briefSelection))||!sameMaterialSelections(editor.materials,view.current.materials));
  return {view,editor,editing,setReviewing,adoption,assistantBaseline,retain,edit,change,setEditing,pending,busy,failure,readFailure,storageFailure,dirty,conflict,backups,backup,guard,replace,save,rebase,refresh:()=>{setEpoch(n=>n+1);},canRecover:!!view&&!stale&&!readFailure&&!storageFailure&&!busy,canWrite:!!view&&view.item.revision>=detail.item.revision&&!stale&&!readFailure&&!storageFailure&&!pending&&!busy};
 }
 export type BriefController=ReturnType<typeof useBrief>;
