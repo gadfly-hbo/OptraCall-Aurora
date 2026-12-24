@@ -891,4 +891,8 @@ test('P4 selected note goes to Pi only on consent and undo restores the exact un
  assert.match(seen[0],/只改此段/);assert.doesNotMatch(seen[0],/保留前文|保留后文|其余要求不能带出/);
  assert.equal(await note.inputValue(),'保留前文，'+answer+'，保留后文');
  await btn('撤销采用').click();assert.equal(await note.inputValue(),original);
+ await trigger.click();await draft.selectText();await draft.evaluate(e=>e.setSelectionRange(5,9));
+ await p.getByText('仅讨论选段 · 改用全文').click();
+ await btn('讨论').click();await btn('确认范围').click();await btn('填回附言').click();
+ assert.equal(seen.length,2);assert.ok(seen[1].includes(original));assert.equal(await note.inputValue(),answer);
 });

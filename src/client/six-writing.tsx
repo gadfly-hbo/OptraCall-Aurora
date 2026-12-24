@@ -18,27 +18,35 @@ export function Writing(props:Props){
 function Composer({fields,w,a,close}:Props&{w:string;a:string;close():void}){
  const ai=usePreparation(w,a),[index,pick]=useState(0),[question,ask]=useState('');
  const [label,value,apply]=fields[index]!;
+ const draft=useRef<HTMLTextAreaElement>(null);
  const [selection,select]=useState<[number,number]>();
  const [text,edit]=useState(value),[answer,set]=useState<{epoch:number;answer:string}>();
- const stamp=JSON.stringify([label,value,text,question,selection]),current=useRef(stamp);current.current=stamp;
+ const stamp=JSON.stringify([label,value,text,question]),current=useRef(stamp);current.current=stamp;
  const [basis]=useState(()=>fields.map(f=>f[1]));
+ function range():[number,number]|undefined{
+  const node=draft.current;
+  // React can coalesce consecutive select events. Never widen a remembered selection on blur.
+  return node&&node.selectionStart!==node.selectionEnd?[node.selectionStart,node.selectionEnd]:selection;
+ }
+ const latest=useRef(range);latest.current=range;
  function run(){
-  set(undefined);
+  const chosen=range();
+  select(chosen);set(undefined);
   void ai.start({textOnly:true,topic:{kind:'workspace',object:w,version:1,part:'compose',record:crypto.randomUUID()},
-   question:'推敲'+label+'的表述，不代作判断或变更数值。'+question+compositionBoundary+(selection?text.slice(...selection):text),
-   current:()=>current.current===stamp,complete:r=>set({epoch:r.epoch,answer:r.answer})});
+   question:'推敲'+label+'的表述，不代作判断或变更数值。'+question+compositionBoundary+(chosen?text.slice(...chosen):text),
+   current:()=>current.current===stamp&&JSON.stringify(latest.current())===JSON.stringify(chosen),complete:r=>set({epoch:r.epoch,answer:r.answer})});
  }
  const valid=answer&&ai.policy?.valid&&answer.epoch===ai.policy.epoch;
  return <Sheet title={'推敲'+label} style="panel" close={close}>
  {fields.length>1&&<div className="sc-chips">{fields.map(([name,body],i)=><button type="button" key={name} disabled={ai.loading} aria-pressed={index===i}
  onClick={()=>{pick(i);select(undefined);edit(body);set(undefined);ask('')}}>{name}</button>)}</div>}
- <div className="sx-form"><label>本人稿<textarea rows={5} value={text} onSelect={e=>{
+ <div className="sx-form"><label>本人稿<textarea key={index} ref={draft} rows={5} value={text} onSelect={e=>{
   const {selectionStart:a,selectionEnd:b}=e.currentTarget;
   if(a!==b){select([a,b]);set(undefined)}
  }} onChange={e=>{select(undefined);edit(e.target.value);set(undefined)}}/></label>
  <label>想一起想什么？<input value={question} onChange={e=>{ask(e.target.value);set(undefined)}}/></label>
  <button type="button" className="btn secondary" disabled={ai.loading||!(question.trim()||text.trim())} onClick={run}>讨论</button>
- {selection&&<button type="button" className="text-link" onClick={()=>{select(undefined);set(undefined)}}>仅讨论选段 · 改用全文</button>}
+ {selection&&<button type="button" className="text-link" onClick={()=>{draft.current?.setSelectionRange(0,0);select(undefined);set(undefined)}}>仅讨论选段 · 改用全文</button>}
  {ai.control}
  {valid&&<><textarea aria-label="建议稿" rows={6} value={answer.answer} onChange={e=>set({...answer,answer:e.target.value})}/>
  <button type="button" className="btn primary" disabled={basis[index]!==value||!answer.answer.trim()||answer.answer.length>20000}
