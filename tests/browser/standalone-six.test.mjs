@@ -657,10 +657,22 @@ test('P3 selected split has one success, one failed and one lost reply, never re
   await btn('＋ 添加一项').click();await p.getByLabel('候选任务名称').nth(i).fill('事项'+i);
   await p.getByLabel('选择第 '+(i+1)+' 项').setChecked(i!==3);
  }
+ // Each row is temporarily pending while the batch is still submitting.
+ // Wait for the batch result and its directory refresh, then check the lost receipt.
+ const refreshed=()=>p.waitForResponse(r=>r.url().endsWith('/api/workspace/hub')&&r.ok());
+ const first=refreshed();
  await btn('创建 3 项任务').click();
- await btn('核对原结果 · 1 项').waitFor();await btn('核对原结果 · 1 项').click();
- await btn('创建 1 项任务').click();
- await p.getByText(/已建 1 项，未建 0 项，待核对 0 项/).waitFor();
+ await p.getByText(/已建 1 项，未建 1 项，待核对 1 项/).waitFor();await first;
+ assert.equal(calls.length,3);
+ const lookup=p.waitForResponse(r=>r.url().endsWith('/api/operations/'+calls[2][0])&&r.ok());
+ const afterLookup=refreshed();
+ await btn('核对原结果 · 1 项').click();
+ assert.equal((await (await lookup).json()).state,'committed');await afterLookup;
+ const result=p.getByText(/已建 1 项，未建 0 项，待核对 0 项/);
+ await result.waitFor();assert.equal(calls.length,3);
+ const retry=p.waitForResponse(r=>r.url().endsWith('/api/tasks')&&r.request().method()==='POST'&&r.ok());
+ await btn('创建 1 项任务').click();await retry;
+ await result.waitFor();
  assert.deepEqual((await tasks()).map(x=>x.name).sort(),['事项0','事项1','事项2']);
  assert.deepEqual(calls.map(x=>x[1]),['事项0','事项1','事项2','事项1']);
  assert.equal(new Set(calls.map(x=>x[0])).size,3);
@@ -990,18 +1002,22 @@ test('P5 library consent pins both actual answers to their own readable versions
 
 test('P5 exact excerpt stays in my draft and appears in impact',async t=>{
  const {p,btn,enter}=await setup(t);
- await enter('摘录工作');
+ await enter('摘录工作');await p.locator('.sx-row').filter({hasText:'摘录工作'}).first().waitFor();
  await btn('知识').click();await btn('接收').click();
  const body=p.locator('[name=knowledgeBody]');
  await body.fill('📝原句。仅供参考。');
  await btn('确认为知识').click();await btn('用于任务').click();
+ const target=p.getByRole('dialog').getByText('摘录工作',{exact:true});
+ await target.waitFor();
  await btn('仅引用选段').click({timeout:2500});
- await p.getByLabel('选择连续原文').evaluate(el=>{el.focus();el.setSelectionRange(2,4);el.dispatchEvent(new Event('select',{bubbles:true}))});
- await p.getByRole('dialog').getByText('摘录工作',{exact:true}).click();
- await p.locator('[name=briefBody]').waitFor();
+ const excerpt=p.getByLabel('选择连续原文');
+ await excerpt.focus();
+ for(const key of ['Home','ArrowRight','Shift+ArrowRight','Shift+ArrowRight'])await excerpt.press(key);
+ assert.equal(await excerpt.evaluate(el=>el.value.slice(el.selectionStart,el.selectionEnd)),'原句');
+ const stored=p.waitForResponse(r=>r.url().endsWith('/brief/draft')&&r.ok(),{timeout:5000});
+ await target.click();await p.locator('[name=briefBody]').waitFor();await stored;
  const task=(await (await p.request.get(new URL('/api/tasks',p.url()).href)).json()).tasks[0].item;
  const read=async()=> (await p.request.get(new URL('/api/tasks/'+task.id+'/brief',p.url()).href)).json();
- await p.waitForResponse(r=>r.url().endsWith('/brief/draft')&&r.ok(),{timeout:5000});
  const view=await read();assert.equal(view.current.version,1);assert.deepEqual(view.draft.materials[0].range,{kind:'excerpt',start:1,end:3});
  await btn('知识').click();await p.locator('.sk-row').first().click();await btn('知识更多操作').click();await btn('引用与影响').click();
  await p.getByRole('dialog',{name:'引用与影响'}).getByText('本人稿',{exact:true}).waitFor();await p.getByText(/未保存为新版 · 节选/).waitFor();
