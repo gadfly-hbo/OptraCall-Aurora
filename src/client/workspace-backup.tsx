@@ -1,3 +1,6 @@
+import {readWorkspaceRenamePending} from './workspace-rename-storage.ts';
+import {readTaskPending} from './task-forms.tsx';
+import {readPendingSaves} from './case-goal-drafts.ts';
 import {Sheet} from './six-layer.tsx';
 import {useRef,useState,type ReactNode} from 'react';
 import {Dialog} from './ui.tsx';
@@ -55,10 +58,21 @@ export function WorkspaceBackup({w,a,blocked,sheet}:{w:string;a:string;blocked:b
     code==='OPERATIONS_CHANGED'?'备份与当前成果、已存稿、授权或操作记录不一致。当前资料已保留，请先备份当前空间并核对版本。':
     code==='STALE'?'资料、文件或预览已变化，请重新选择备份。':
     code==='BUSY'?'本机还有操作正在进行，完成后请重试。':
+    code==='RENAME_PENDING'?'请先核对空间更名的原操作。当前资料已保留，未提交替换。':
+    code==='IN_FLIGHT'?'有在途操作或待核回执，请先核对邮件、知识云、市场或模型请求。当前资料未替换。':
+    code==='WORK_PENDING'?'请先核对任务、Case 或其他待处理的原操作。当前资料已保留，未提交替换。':
     code==='HOLD'?'无法保留恢复操作标识，尚未提交。请检查浏览器存储后重试。':
     code==='EXPORT'?'无法生成完整备份。请检查原件、会话、个人状态和磁盘空间后重试。':
     '备份未通过检查。请核对格式、版本、空间、本人和文件完整性。当前资料未替换。');
   }finally{setBusy(false);}
+ }
+ // A restore can replace the only receipt for a local operation. Re-read
+ // browser records on both sides of preview and inside the confirmation lock.
+ function checkPending(){
+  const rename=readWorkspaceRenamePending(w,a);
+  if(rename.items.length||rename.unavailable)throw Error('RENAME_PENDING');
+  const tasks=readTaskPending(w),cases=readPendingSaves(w);
+  if(tasks.items.length||tasks.unavailable||cases.pending.length||cases.unavailable)throw Error('WORK_PENDING');
  }
  const locked=(fn:(value:WorkspacePersonal)=>Promise<void>)=>navigator.locks.request(personalKey(w,a),async()=>fn(await loadWorkspacePersonal(w,a)));
  function download(){void run(async()=>{
@@ -80,7 +94,10 @@ export function WorkspaceBackup({w,a,blocked,sheet}:{w:string;a:string;blocked:b
  function select(file:File){reject(false);void run(async()=>{
   setMessage('正在检查备份，尚未替换…');
   try{
+   checkPending();
    const data:BackupPreview=await (await request('preview',file)).json(),personal=await loadWorkspacePersonal(w,a);
+   checkPending();
+   if(data.current.pending)throw Error('IN_FLIGHT');
    data.current.pins=personal.pins.length;data.current.reminders=Object.keys(personal.notifications).length;
    setReview({...data,file,personal});setAgreed(false);
   }catch(e){reject(true);throw e}finally{setMessage('');}
@@ -93,11 +110,12 @@ export function WorkspaceBackup({w,a,blocked,sheet}:{w:string;a:string;blocked:b
    if(status.token===token){settle(token);reopen();return;}
    if(status.token!==generation)throw Error();
    settle(token);setError('当前仍是原资料。请重新选择备份。');
-  }catch{setUnknown(token);setMessage('恢复结果待核对。请勿再次提交。');}
+  }catch{setUnknown(token);if(!sheet)setMessage('恢复结果待核对。请勿再次提交。');}
  }
  function confirm(item:Review){void run(async()=>{
   try{
    await locked(async now=>{
+    checkPending();
     if(JSON.stringify(item.personal)!==JSON.stringify(now))throw Error('STALE');
     if(pending()){setUnknown(pending());return;}
     try{
@@ -128,7 +146,7 @@ export function WorkspaceBackup({w,a,blocked,sheet}:{w:string;a:string;blocked:b
   return <Sheet key={title} title={title} close={()=>{if(!busy)sheet.close()}} back={busy?undefined:back}>
    <div className="sx-local">{control}
    {review?<><p>同一空间、本人、格式和原件检查通过。</p>
-    <dl><div><dt>空间名称</dt><dd>{sheet.name} → {review.workspace.name}</dd></div>
+    <dl><div><dt>空间名称</dt><dd>{review.currentName} → {review.workspace.name}</dd></div>
     {(['tasks','cases','knowledge'] as const).map(k=><div key={k}><dt>{labels[k]}</dt><dd>{review.current[k]} → {review.incoming[k]}</dd></div>)}</dl>
     <details><summary>核对完整范围</summary><p>{review.file.name} · {formatWorkspaceTime(review.createdAt)} · 数据库 {review.schema}</p>
      <h3>备份内容</h3><Counts value={review.incoming}/><h3>当前资料</h3><Counts value={review.current}/><p>{omitted}</p></details>

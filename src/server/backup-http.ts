@@ -8,6 +8,7 @@ import {validPersonal} from '../shared/backup.ts';
 import {body,json,RequestError} from './collaboration-http.ts';
 import {archiveLimit,pack,unpack,type Owner} from './backup-archive.ts';
 import {digest,ensure,inspect} from './backup-snapshot.ts';
+import {mailSignals} from './mail-receipts.ts';
 import {generation,regular} from './workspace-generation.ts';
 
 export const backupRoute='/api/workspace/backup/';
@@ -78,7 +79,11 @@ export function backupHttp(root:string){
     if(!confirm){
      const details=await ctx.previewDetails?.(target);
      preview={token,current:fingerprint,file:fileHash,expires:Date.now()+15*60_000};
-     json(res,200,{...details,token,current,...result});
+     const currentName=lock.prepare('SELECT name FROM workspaces WHERE id=?').get(w)!.name;
+     // Project unresolved outbound mail onto the live preview only. Historical
+     // archives and their verified manifests keep their original counts.
+     for(const status of mailSignals(lock,w,actor.id).values())if(status==='held')current.pending++;
+     json(res,200,{...details,token,currentName,current,...result});
     }else{
      if(previous!.expires<Date.now()||res.destroyed)throw new RequestError(409,'STALE');
      const durable=await ctx.switchTo(target,token);

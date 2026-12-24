@@ -1167,3 +1167,54 @@ test('P6 restored directory does not silently reactivate a persistent model gran
  },{workspaceId:workspace.id,...payload});
  assert.equal(after.valid,false);assert.equal(seen.length,0);
 });
+
+test('P6 checks fresh Host name and unresolved operations both before preview and before replacement',async t=>{
+ const {p,host,btn,row,enter,writes}=await setup(t);
+ await btn('空间菜单').click();await btn('设置').click();await row('本地数据与备份').click();
+ const download=p.waitForEvent('download');await btn('生成本地备份').click();
+ const file=await (await download).path();
+ const other=await p.context().newPage();await other.goto(host.origin+'/');
+ const click=name=>other.getByRole('button',{name,exact:true}).first().click();
+ async function rename(value){
+  await click('空间菜单');await other.getByText('空间资料',{exact:true}).click();
+  await click('更改空间名称');await other.locator('[name=workspaceName]').fill(value);await click('保存名称');
+ }
+ await rename('另一页明确改名');await other.locator('.sx-space').filter({hasText:'另一页明确改名'}).waitFor();
+ const select=()=>p.getByLabel('选择备份文件').setInputFiles(file);
+ await select();await btn('确认替换').waitFor();
+ assert.match(await p.locator('.sx-local dd').first().innerText(),/^另一页明确改名 → /);
+ await p.getByRole('checkbox',{name:/已核对范围/}).check();
+ await other.route('**/api/workspace/rename',async r=>{const res=await r.fetch();assert.ok(res.ok());await r.abort()});
+ await rename('保留原回执');await other.getByText('核对原操作',{exact:true}).waitFor();
+ await btn('确认替换').click();
+ const guard=p.getByText(/请先核对空间更名/);
+ await guard.waitFor();assert.equal(writes.filter(x=>x.endsWith('/backup/restore')).length,0);
+ await select();await btn('重新选择').waitFor();assert.ok(await guard.isVisible());
+ assert.equal(writes.filter(x=>x.endsWith('/backup/preview')).length,1);
+ await click('核对原操作');await other.locator('.sx-space').filter({hasText:'保留原回执'}).waitFor();
+ await select();await btn('确认替换').waitFor();assert.match(await p.locator('.sx-local dd').first().innerText(),/^保留原回执 → /);
+ await btn('取消').click();await p.keyboard.press('Escape');
+ await p.route('**/api/tasks',async r=>{
+  if(r.request().method()!=='POST')return r.continue();
+  const response=await r.fetch();assert.ok(response.ok());await r.abort();
+ });
+ await enter('待核快记');await btn('核对原操作').waitFor();
+ await btn('空间菜单').click();await btn('设置').click();await row('本地数据与备份').click();
+ await select();await p.getByText(/请先核对任务/).waitFor();
+ assert.equal(writes.filter(x=>x.endsWith('/backup/restore')).length,0);
+});
+
+test('P6 rename without a receipt stays read-only until explicit retry with the same operation',async t=>{
+ const {p,btn,row}=await setup(t);
+ const attempts=[];
+ await p.route('**/api/workspace/rename',async r=>{
+  attempts.push(r.request().postDataJSON());
+  return attempts.length===1?r.abort():r.continue();
+ });
+ await btn('空间菜单').click();await row('空间资料').click();await btn('更改空间名称').click();
+ await p.locator('[name=workspaceName]').fill('原号重试');await btn('保存名称').click();
+ await btn('核对原操作').click();await btn('按原操作号重试').waitFor();
+ assert.equal(attempts.length,1);await btn('按原操作号重试').click();
+ await p.locator('.sx-space').filter({hasText:'原号重试'}).waitFor();
+ assert.equal(attempts.length,2);assert.deepEqual(attempts[0],attempts[1]);
+});
