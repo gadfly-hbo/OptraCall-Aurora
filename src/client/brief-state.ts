@@ -108,6 +108,10 @@ export function useBrief(detail:TaskDetail,stale:boolean,onSaved:(item:TaskRoot)
      failure||busy||stale||storageFailure||readFailure||!needsUpload(e))return;
   // Merely opening either kind of editor is a read. An explicit first-draft reset is a write.
   if(!view.draft&&explicitReset.current!==e&&same(e,editorFrom(view)))return;
+  // Following this window's association receipt advances the local revision only.
+  // An unchanged copy still matches the Host draft. Explicit save checks both revisions.
+  if(view.draft&&view.draft.revision===e.draftRevision&&view.draft.baseVersion===e.baseVersion&&
+     same(e,view.draft)&&same(e,editorFrom({...view,draft:null})))return;
   started.current=true;setBusy(true);
   void upload().catch(()=>{/* perform preserves the operation and original text. */})
    .finally(()=>{started.current=false;if(live(life))setBusy(false)});
