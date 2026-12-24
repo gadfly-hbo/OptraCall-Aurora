@@ -72,11 +72,12 @@ export function KnowledgeForm({choosePackage,initial,draftKey,verified,onClose,o
   }catch{if(!signal.aborted)setMessage('同名内容核对失败，原稿保留。')}
  }
  function revise(d:KnowledgeDetail){
-  const s=state.snapshot,b=knowledgeDraft(d.version.snapshot);
+  const s=state.snapshot,b=knowledgeDraft(d.version.snapshot),defaults=emptyKnowledgeSnapshot();
+  const additions=Object.fromEntries(Object.entries(s).filter(([k,v])=>k!=='originals'&&canonicalJson(v)!==canonicalJson(Reflect.get(defaults,k)??null)));
   const files=d.version.snapshot.originals.map(c=>({input:{workspaceId:c.workspaceId,operationId:c.operationId,name:c.name,sizeBytes:c.sizeBytes,sha256:c.sha256,mediaType:c.mediaType,representation:c.representation},content:c}));
   rename(true);
   edit({id:d.item.id,expectedVersion:d.version.version,baseVersion:d.version.version,expectedRevision:d.item.revision,
-   snapshot:{...b,body:s.body,originals:[...new Set([...b.originals,...s.originals])]},files:[...files,...state.files.filter(f=>!f.content||!b.originals.includes(f.content.id))]});
+   snapshot:{...b,...additions,body:s.body,originals:[...new Set([...b.originals,...s.originals])]},files:[...files,...state.files.filter(f=>!f.content||!b.originals.includes(f.content.id))]});
  }
  function close(){if(busy&&pending)return;if(storageFailed&&!pending&&!persist(ref.current))return;
   const s=ref.current;

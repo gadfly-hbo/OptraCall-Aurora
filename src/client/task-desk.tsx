@@ -33,7 +33,7 @@ import {Option,Sheet,Spark} from './six-layer.tsx';
 import {Icon,formatTime,errorText} from './ui.tsx';
 import './task-desk.css';
 
-type Props={verifyingSave:boolean;desk:{directory:ManagementDirectory;read(id:string):void;children:TaskRoot[]};detail:TaskDetail;b:BriefController;c:CollaborationController;readonly:boolean;incoming:boolean;canNew:boolean;
+type Props={checkingTask:boolean;verifyingSave:boolean;desk:{directory:ManagementDirectory;read(id:string):void;children:TaskRoot[]};detail:TaskDetail;b:BriefController;c:CollaborationController;readonly:boolean;incoming:boolean;canNew:boolean;
  navigate(url:string):void;form(request:TaskFormRequest):void;back():void;saved(t:TaskRoot):void;retry():void};
 function PrivateNote({w,actor,id,close}:{w:string;actor:string;id:string;close():void}){
  const state=usePolicy(w,actor),p=state.policy;
@@ -70,7 +70,7 @@ function CompareDraft({b,close}:{b:BriefController;close():void}){
  </div></Sheet>
 }
 
-export function TaskDesk({verifyingSave,desk,detail,b,c,readonly,incoming,canNew,navigate,form,back,saved,retry}:Props){
+export function TaskDesk({checkingTask,verifyingSave,desk,detail,b,c,readonly,incoming,canNew,navigate,form,back,saved,retry}:Props){
  const t=detail.item,w=t.workspaceId,id=t.id,v=b.view,e=b.editor,s=v?.current;
  const self=useSelf(t),facts=self.view,actor=v?.actor.id;
  const [slot,mountSlot]=useState<HTMLSpanElement|null>(null);
@@ -138,16 +138,16 @@ export function TaskDesk({verifyingSave,desk,detail,b,c,readonly,incoming,canNew
  const reuse=useContext(KnowledgeActions);
  useEffect(()=>{
   const input=reuse?.pending;
-  if(!input||input.task!==id||!v||v.item.id!==id||b.busy||b.pending)return;
+  if(!input||input.task!==id||checkingTask||b.busy||!v&&!b.readFailure||v&&v.item.id!==id)return;
   reuse.pick();
-  if(readonly||!canSave){say('当前无法编辑，未加入知识。');return}
+  if(!v||readonly||!canSave||!parentOk||ended||b.pending){say('当前无法编辑，未加入知识。');return}
   const materials=e?.materials??v.draft?.materials??v.current?.materials??[];
   edit();
   const ref=input.source.reference;
   if(ref.kind==='knowledge'&&!materials.some(m=>m.reference.kind==='knowledge'&&m.reference.id===ref.id&&m.reference.version===ref.version)){
    b.change({materials:[...materials.map(({reference,range})=>({reference,range})),input.source]});
   }
- },[reuse?.pending,id,v,b.busy,b.pending,readonly,canSave]);
+ },[reuse?.pending,id,v,b.busy,b.pending,b.readFailure,checkingTask,readonly,canSave,parentOk,ended]);
  const title=t.name;
  const [termination,reason]=useState('');
  useEffect(()=>{

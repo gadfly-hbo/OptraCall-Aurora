@@ -48,12 +48,13 @@ export function parseKnowledgeWrite(value:unknown):KnowledgeWriteInput{
  return {workspaceId:value.workspaceId as string,operationId:value.operationId as string,id:value.id as string,expectedRevision:value.expectedRevision as number,expectedVersion:value.expectedVersion as number,baseVersion:value.baseVersion as number,snapshot:parseKnowledgeSnapshot(value.snapshot),reason:string(value.reason,5000)};
 }
 export function parseKnowledgeQuery(value:Partial<KnowledgeQuery>={}):KnowledgeQuery{
- if(!knowledgeObject(value)||Object.keys(value).some(k=>!['q','category','tag','owner','body','offset','limit','archive','sort','provision'].includes(k)))bad();
+ if(!knowledgeObject(value)||Object.keys(value).some(k=>!['q','category','tag','owner','body','offset','limit','archive','sort','provision','extended'].includes(k)))bad();
  const q=string(value.q??'',200).trim(),category=string(value.category??'',100),tag=scalarString(value.tag??'',100).trim(),owner=string(value.owner??'',200).trim(),body=value.body??false,offset=value.offset??0,limit=value.limit??50;
  if(category&&!KNOWLEDGE_CATEGORIES.includes(category as never)||typeof body!=='boolean'||!knowledgeInteger(offset)||!knowledgeInteger(limit,1)||limit>100||offset>1000000)bad();
  const archive=value.archive??'active',sort=value.sort??'recent';if(!['active','archived','all'].includes(archive)||!['recent','name'].includes(sort))bad();
  if(value.provision!==undefined&&!PROVISION_FILTERS.includes(value.provision))bad();
- return {q,category,tag,owner,body,offset,limit,archive,sort,...(value.provision?{provision:value.provision}:{})};
+ if(value.extended!==undefined&&value.extended!==true)bad();
+ return {q,category,tag,owner,body,offset,limit,archive,sort,...(value.extended?{extended:true as const}:{}),...(value.provision?{provision:value.provision}:{})};
 }
 export function parseKnowledgeSourceRef(value:unknown):KnowledgeSourceRef{
  if(!knowledgeObject(value))return bad();

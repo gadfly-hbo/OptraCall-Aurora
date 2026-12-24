@@ -933,15 +933,19 @@ test('P5 material intake is separate from confirmation and a knowledge reference
  assert.equal(confirmed(),0);
  await p.locator('.sk-head [aria-expanded]').click();await btn('材料与接收记录').click();
  await btn('门店流程 · 从材料继续').click();await btn('确认为知识').click();
+ const task=(await (await p.request.get(new URL('/api/tasks',p.url()).href)).json()).tasks[0].item;
+ await p.route('**/api/tasks/'+task.id,async route=>{await new Promise(resolve=>setTimeout(resolve,500));await route.continue()});
  await btn('用于任务').click();await p.getByRole('dialog').getByText('等待引用',{exact:true}).click();
  await p.locator('[name=briefBody]').waitFor();assert.equal(confirmed(),1);
  assert.equal(writes.filter(x=>x.endsWith('/brief/versions')).length,0);
  await p.locator('[name=briefBody]').fill('仅引用首版');await btn('保存新版').click();
  await p.locator('.td-doc').waitFor();
- const task=(await (await p.request.get(new URL('/api/tasks',p.url()).href)).json()).tasks[0].item;
  const read=async()=> (await p.request.get(new URL('/api/tasks/'+task.id+'/brief',p.url()).href)).json();
  const saved=await read();assert.equal(saved.current.materials[0].reference.version,1);
  await btn('知识').click();await p.locator('.sk-row').first().click();await btn('知识更多操作').click();
+ await btn('引用与影响').click();await p.getByText(/说明书 v2 · 知识 v1/).first().waitFor();
+ assert.equal(await p.getByText(/未保存为新版 · 全文/).count(),0);
+ await p.keyboard.press('Escape');await btn('知识更多操作').click();
  await btn('修订').click();await p.locator('[name=knowledgeBody]').fill('修订后的门店流程');
  await p.locator('[name=knowledgeReason]').fill('更新核对日期');await btn('确认接收新版本').click();
  await p.waitForURL(/version=2/);assert.deepEqual((await read()).current,saved.current);
@@ -1031,13 +1035,15 @@ test('P5 scope search, source search, same-name revision and empty draft disposa
  const id=randomUUID();
  await post('/api/knowledge/'+id+'/confirm',{expectedVersion:0,expectedRevision:0,baseVersion:0,
   snapshot:{...emptyKnowledgeSnapshot(),name:'交付方法',body:'原件内容',scope:'庭院适用',source:'发货原文'},reason:''});
- const matched=async(q,body=false)=>(await (await p.request.get(host.origin+'/api/knowledge?q='+encodeURIComponent(q)+'&body='+(body?'1':'0'))).json()).matched;
+ const matched=async(q,body=false)=>(await (await p.request.get(host.origin+'/api/knowledge?extended=1&q='+encodeURIComponent(q)+'&body='+(body?'1':'0'))).json()).matched;
  assert.equal(await matched('庭院适用'),1);assert.equal(await matched('发货原文'),0);assert.equal(await matched('发货原文',true),1);
  await p.goto(host.origin+'/');await btn('知识').click();await btn('接收').click();
  const body=p.locator('[name=knowledgeBody]');await body.fill('临时');await body.fill('');await p.keyboard.press('Escape');
  assert.equal(await p.evaluate(()=>Object.keys(localStorage).filter(x=>x.startsWith('aurora.knowledge.draft.')).length),0);
  await btn('接收').click();await body.fill('交付方法。更新内容');
+ await p.getByText('适用与分类',{exact:true}).click();await p.locator('[name=knowledgeConditions]').fill('不支持离线');
  await btn('对照同名知识').click();await btn('改为修订此版').click();
+ assert.equal(await p.locator('[name=knowledgeConditions]').inputValue(),'不支持离线');
  assert.equal(await body.inputValue(),'交付方法。更新内容');
  await p.locator('[name=knowledgeReason]').fill('补充条件');await btn('确认接收新版本').click();
  await p.waitForURL(/version=2/);assert.ok(p.url().includes(id));
