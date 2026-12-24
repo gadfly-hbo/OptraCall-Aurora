@@ -243,7 +243,11 @@ test('P1 compact actions follow selection, keyboard return and persistent Case v
  const {p,btn,row,enter,input}=await setup(t);
  await enter('检查方案');await row('检查方案').waitFor();await enter('确认方案');await btn('梳理工作').waitFor();
  await input.fill('新的想法');await btn('梳理工作').waitFor({state:'hidden',timeout:1800});
- await btn('整理快记').waitFor();await input.fill('');
+ await btn('整理快记').waitFor();
+ await row('确认方案').click();await btn('梳理任务进展').waitFor();
+ assert.equal(await btn('整理快记').count(),0);
+ await btn('返回列表').click();await btn('梳理工作').waitFor();assert.equal(await input.inputValue(),'新的想法');
+ await input.fill('');
  await btn('Case').click();await btn('卡片视图').click();
  await p.getByLabel('搜索 Case').fill('待保留');
  await btn('任务').click();await btn('Case').click();

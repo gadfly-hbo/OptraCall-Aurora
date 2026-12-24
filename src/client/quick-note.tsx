@@ -19,7 +19,7 @@ function valid(x:unknown):x is Entry{
  return !!e?.note&&typeof e.op==='string'&&/^[a-f0-9-]{36}$/.test(e.op)&&typeof e.pending==='boolean'&&
  Object.keys(blank).every(k=>typeof e.note[k as keyof Note]==='string');
 }
-type Props={empty:boolean;writing(active:boolean):void;directory:ManagementDirectory;navigate(path:string):void;changed():void};
+type Props={empty:boolean;directory:ManagementDirectory;navigate(path:string):void;changed():void};
 export function SuggestText({w,a,label,value,apply,field}:{w:string;a:string;label:string;value:string;apply(s:string):void;field:React.RefObject<HTMLTextAreaElement|null>}){
  const ai=usePreparation(w,a,!!value.trim()),[choice,choose]=useState<{before:string;after:string;epoch:number}>(),[undo,setUndo]=useState<{after:string;before:string}>();
  const [intent,setIntent]=useState<string>(),[request,setRequest]=useState('');
@@ -46,7 +46,7 @@ export function SuggestText({w,a,label,value,apply,field}:{w:string;a:string;lab
  {undo&&undo.after===value&&<button onClick={()=>{apply(undo.before);setUndo(undefined)}}>撤销采用</button>}</div></>
 }
 
-export function QuickNote({empty,writing,directory,navigate,changed}:Props){
+export function QuickNote({empty,directory,navigate,changed}:Props){
  const w=directory.workspace.id,a=directory.actor.id;
  const key=['aurora.quick',generation,w,a].join('.');
  const [initial]=useState(()=>readTaskDraft(key,valid));
@@ -54,7 +54,6 @@ export function QuickNote({empty,writing,directory,navigate,changed}:Props){
  const [entry,set]=useState<Entry>(()=>initial.state==='ready'?initial.value:{note:blank,op:crypto.randomUUID(),pending:false});
  const [mode,open]=useState(''),[draft,edit]=useState(blank),[message,notice]=useState(''),[saving,save]=useState(false);
  const {note,pending}=entry;
- useEffect(()=>writing(!!note.name.trim()||!!mode),[note.name,mode,writing]);
  useEffect(()=>{
   if(empty&&!pending&&document.activeElement===document.body&&location.pathname==='/')input.current?.focus();
  },[empty]);

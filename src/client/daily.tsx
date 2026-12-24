@@ -5,6 +5,7 @@ import type {AssistantView} from '../shared/assistant.ts';
 import {roundKey,actionName,sameAction,workDay,type DailyItem} from '../shared/daily.ts';
 import {useHub} from './workspace-hub-state.ts';
 import {usePreparation} from './preparation.tsx';
+import {Icon} from './ui.tsx';
 import {generation} from './workspace-generation.ts';
 import './daily.css';
 
@@ -140,7 +141,7 @@ function Work({compact,plan,box,ids,filter,path,navigate,read,reader,narrow}:Pro
   }
   say('');open('plan');
  }
- const button=compact?<>{plan&&!!(items.length||carry.length)&&<button className="text-link" onClick={()=>open('plan')}>{carry.length?'昨日未办 '+carry.length:'调整安排'}</button>}{ids.length>=2&&<button className="sx-icon sx-spark" title="梳理工作" aria-label="梳理工作" disabled={!ids.length||ai.loading} onClick={()=>{open('ask');set('')}}>✧</button>}</>:<div className="dw-bar">
+ const button=compact?<>{plan&&!!(items.length||carry.length)&&<button className="text-link sx-adjust" aria-label={carry.length?'昨日未办 '+carry.length:'调整安排'} onClick={()=>open('plan')}><Icon name="list" size={18}/><span>{carry.length?'昨日未办 '+carry.length:'调整安排'}</span></button>}{ids.length>=2&&<button className="sx-icon sx-spark" title="梳理工作" aria-label="梳理工作" disabled={!ids.length||ai.loading} onClick={()=>{open('ask');set('')}}>✧</button>}</>:<div className="dw-bar">
   <button aria-label="梳理工作" className="dw-trigger" disabled={!ids.length||ai.loading} onClick={()=>run('')}>✧ 梳理工作</button>
   <button aria-label="先说梳理条件" className="text-link" disabled={!ids.length||ai.loading} onClick={()=>{open('ask');set('');}}>⌄</button>
   {last&&<button className="text-link small" onClick={()=>open('report')}>{restore?'返回梳理':'上次梳理'}</button>}

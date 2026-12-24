@@ -40,7 +40,6 @@ type Props={directory:ManagementDirectory;box:ReturnType<typeof useMailbox>;navi
 export function TaskHome({directory,box,navigate,form,changed,globalSearch,menu,prefs,change,helpTopic}:Props){
  const hub=useHub(),[panel,show]=useState(''),[scope,switchScope]=useState<Scope>('active');
  const [filter,setFilter]=useState(empty),[draft,edit]=useState(empty),[expanded,expand]=useState(false);
- const [writing,write]=useState(false);
  const [selected,select]=useState(''),[reader,mount]=useState<HTMLDivElement|null>(null);
  const summary=useRef<HTMLElement>(null),list=useRef<HTMLDivElement>(null),home=useRef<HTMLDivElement>(null);
  const w=directory.workspace.id;
@@ -111,12 +110,12 @@ export function TaskHome({directory,box,navigate,form,changed,globalSearch,menu,
  <h1><button aria-label="任务范围" onClick={()=>show('scope')}>{heading}<span aria-hidden="true">﹀</span></button></h1>
  {(filtered||scope!=='active')&&<button className="sx-icon" aria-label={filtered?'清除筛选':'返回未结束任务'} onClick={()=>{setFilter(empty);setScope(filtered?scope:'active')}}><Icon name="close"/></button>}
  <div className="sx-tools">
- {(workable.length>=2||scope==='today')&&!writing&&!selected&&!box.failed&&complete&&<DailyBar compact plan={scope==='today'} ids={workable} filter={heading+' '+filter.text} path="/" navigate={navigate} read={read} reader={reader}/>}
+ {(workable.length>=2||scope==='today')&&!selected&&!box.failed&&complete&&<DailyBar compact plan={scope==='today'} ids={workable} filter={heading+' '+filter.text} path="/" navigate={navigate} read={read} reader={reader}/>}
  <button className="sx-icon" title="搜索任务" aria-label="搜索任务" onClick={openSearch}><Icon name="search" size={19}/></button>
  {needBell&&<button className="sx-icon sx-dot" aria-label="待处理" onClick={reminder}><Icon name="bell" size={19}/></button>}
  </div></header>
  {box.failed||!complete?<p role="alert">{box.failed?'读取失败，保留上次内容':'部分任务未核全'}　<button className="text-link" onClick={box.retry}>重新读取</button></p>:null}
- <QuickNote writing={write} empty={!!box.data&&!threads.length&&!box.failed} directory={directory} navigate={navigate} changed={changed}/>
+ <QuickNote empty={!!box.data&&!threads.length&&!box.failed} directory={directory} navigate={navigate} changed={changed}/>
  {filtered&&<button className="text-link" onClick={openSearch}>{[filter.text,filter.person,filter.state,filter.caseId==='none'?'独立任务':directory.cases.find(c=>c.id===filter.caseId)?.name,filter.sort].filter(Boolean).join(' · ')}</button>}
  {scope==='today'&&today.map(item=>{
  const t=rows.find(r=>r.task.item.id===item.task);

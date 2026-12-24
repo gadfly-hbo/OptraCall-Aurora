@@ -15,6 +15,14 @@ function origin(t:Topic){
  if(t.kind==='knowledge')return '/knowledge?asset='+t.object+'&version='+t.version;
  return '';
 }
+function originalInput(t:Topic,question:string){
+ if(t.kind!=='workspace'||t.part!=='compose')return question;
+ const boundary='。仅整理下列本人输入，保留原意，不增补事实，只返回建议文字。\n';
+ const at=question.indexOf(boundary);
+ if(at<0)return question;
+ const instruction=question.slice(0,at),text=question.slice(at+boundary.length);
+ return ['整理问题','整理快记','梳理要点','将本人输入按事项分条'].includes(instruction)?text:instruction+'\n'+text;
+}
 function unresolved(t:Turn){
  return t.state==='unknown'||t.activity.some(a=>a.state==='unknown')||t.suggestions.some(s=>s.state==='unknown');
 }
@@ -115,7 +123,7 @@ export function WorkHistory({w,a,close,navigate,compact=false}:{compact?:boolean
      const x=view.exchanges.find(x=>x.operationId===t.operationId);
      return <section className="wh-old-turn" key={t.operationId}>
       <small>{time(t.startedAt)} · {t.state==='done'?'已回答':t.state==='cancelled'?'已停止':t.state==='failed'?'未完成':'待核对'}</small>
-      {x&&<>{compact?input(x.question):<h4>{x.question}</h4>}<p className="wh-old-text">{x.answer}</p></>}
+      {x&&<>{compact?input(originalInput(view.thread.target,x.question)):<h4>{x.question}</h4>}<p className="wh-old-text">{x.answer}</p></>}
       {t.sources.map(s=><p key={s.key}>{s.title} · {levels[s.level]}</p>)}
       {t.suggestions.map(s=><div key={s.id}><strong>{s.title}</strong> · {({pending:'未采用',discarded:'已放弃',prepared:'已带入原表单',applied:'已采用',unknown:'待核对'})[s.state]}
        {s.state==='pending'&&s.text&&<details><summary>查看原建议</summary><p className="wh-old-text">{s.text}</p>
