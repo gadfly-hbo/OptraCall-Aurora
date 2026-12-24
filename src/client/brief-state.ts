@@ -90,16 +90,16 @@ export function useBrief(detail:TaskDetail,stale:boolean,onSaved:(item:TaskRoot)
  // put() keeps the local editor durable. Do not replace the Host copy under review.
  // Only follow a local lifecycle or metadata receipt. A change observed on open still requires review.
  // Advance only an exact mirror of this same version, never a user's edits.
+ const followingReceipt=!!(editor&&view?.current&&localUpdate&&localUpdate.from===editor.baseTaskRevision&&localUpdate.to===view.item.revision&&
+   !editing&&!pending&&!busy&&!readFailure&&!storageFailure&&
+   (editor.workspaceGeneration??'')===workspaceGeneration&&editor.baseTaskRevision<view.item.revision&&
+   editor.baseVersion===view.current.version&&editor.draftRevision===(view.draft?.revision??0)&&
+   !editor.reason&&same(editor,{...editorFrom({...view,draft:null}),reason:''})&&
+   (!view.draft||same(editor,view.draft)));
  useEffect(()=>{
-  if(!editor||!view?.current||!localUpdate||localUpdate.from!==editor.baseTaskRevision||localUpdate.to!==view.item.revision||
-     editing||pending||busy||stale||readFailure||storageFailure||
-     editorRef.current!==editor||viewRef.current!==view||
-     (editor.workspaceGeneration??'')!==workspaceGeneration||editor.baseTaskRevision>=view.item.revision||
-     editor.baseVersion!==view.current.version||editor.draftRevision!==(view.draft?.revision??0)||
-     editor.reason||!same(editor,{...editorFrom({...view,draft:null}),reason:''})||
-     view.draft&&!same(editor,view.draft))return;
+  if(!followingReceipt||stale||editorRef.current!==editor||viewRef.current!==view)return;
   put({...editor,baseTaskRevision:view.item.revision});
- },[editor,view,editing,pending,busy,stale,readFailure,storageFailure,localUpdate]);
+ },[editor,view,stale,followingReceipt]);
  const conflict=!!editor&&!!view&&((editor.workspaceGeneration??'')!==workspaceGeneration||editor.baseVersion!==(view.current?.version??0)||editor.baseTaskRevision!==view.item.revision||editor.draftRevision!==(view.draft?.revision??0));
  const explicitReset=useRef<BriefEditorState|null>(null);
  function retain(){
@@ -182,6 +182,6 @@ export function useBrief(detail:TaskDetail,stale:boolean,onSaved:(item:TaskRoot)
   }catch{return null;}finally{started.current=false;if(live(life))setBusy(false);}
  }
  const dirty=!!editor&&(view&&!view.current?!same(editor,editorFrom({...view,draft:null})):!view?.current||editor.body!==view.current.body||JSON.stringify(editor.references.map(briefSelection))!==JSON.stringify(view.current.references.map(briefSelection))||!sameMaterialSelections(editor.materials,view.current.materials));
- return {view,editor,editing,setReviewing,adoption,assistantBaseline,retain,edit,change,setEditing,pending,busy,failure,readFailure,storageFailure,dirty,conflict,backups,backup,guard,replace,save,rebase,refresh:()=>{setEpoch(n=>n+1);},canRecover:!!view&&!stale&&!readFailure&&!storageFailure&&!busy,canWrite:!!view&&view.item.revision>=detail.item.revision&&!stale&&!readFailure&&!storageFailure&&!pending&&!busy};
+ return {view,editor,editing,followingReceipt,setReviewing,adoption,assistantBaseline,retain,edit,change,setEditing,pending,busy,failure,readFailure,storageFailure,dirty,conflict,backups,backup,guard,replace,save,rebase,refresh:()=>{setEpoch(n=>n+1);},canRecover:!!view&&!stale&&!readFailure&&!storageFailure&&!busy,canWrite:!!view&&view.item.revision>=detail.item.revision&&!stale&&!readFailure&&!storageFailure&&!pending&&!busy};
 }
 export type BriefController=ReturnType<typeof useBrief>;

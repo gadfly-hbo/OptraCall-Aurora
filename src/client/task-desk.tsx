@@ -75,10 +75,10 @@ export function TaskDesk({verifyingSave,desk,detail,b,c,readonly,incoming,canNew
  const close=()=>{if(panel==='source'||panel==='material')updateNotices(n=>n+1);open('')};
  function read(){if(editing&&(b.dirty||v?.draft))b.retain();talk(false);act(undefined);b.setEditing(false);close()}
  function edit(){if(b.canWrite){close();b.edit()}}
- // During the post-save readback an immediate Enter must not bypass the read guard.
+ // During the post-save readback an immediate click or Enter must not bypass the read guard.
  const deferredEdit=useRef<{element:HTMLElement;revision:number;version:number}|null>(null);
  function enterDocument(element:HTMLElement){
-  if(verifyingSave&&s&&!mode&&!panel&&!b.conflict&&!b.pending){
+  if(verifyingSave&&s&&!mode&&!panel&&(!b.conflict||b.followingReceipt)&&!b.pending){
    deferredEdit.current={element,revision:t.revision,version:s.version};
   }else edit();
  }
@@ -86,7 +86,7 @@ export function TaskDesk({verifyingSave,desk,detail,b,c,readonly,incoming,canNew
   const request=deferredEdit.current;
   if(!request)return;
   if(request.element!==document.activeElement||request.revision!==t.revision||request.version!==s?.version||
-     panel||mode||editing||b.pending||b.conflict||b.readFailure||b.storageFailure||document.querySelector('dialog[open]')){
+     panel||mode||editing||b.pending||b.conflict&&!b.followingReceipt||b.readFailure||b.storageFailure||document.querySelector('dialog[open]')){
    deferredEdit.current=null;return;
   }
   if(verifyingSave)return;
@@ -202,7 +202,7 @@ export function TaskDesk({verifyingSave,desk,detail,b,c,readonly,incoming,canNew
  <Writing b={b} compact={{discuss,close:()=>talk(false)}}>{null}</Writing>
  {warning&&<p>已从本人稿移除，请核对涉及的正文。</p>}
  {undo&&undo.after.generation===b.guard()?.generation&&<button className="text-link" disabled={!canSave} onClick={async()=>{if(await b.replace(undo.before.start,'撤销外部全文',undo.after))keep(undefined)}}>撤销替换</button>}
- </section>:s?.body?<div className="td-doc" onBlur={()=>{deferredEdit.current=null}} role="group" aria-label="工作要求" tabIndex={0} onKeyDown={ev=>{if(ev.key==='Enter'&&!ev.nativeEvent.isComposing&&ev.target===ev.currentTarget){ev.preventDefault();enterDocument(ev.currentTarget)}}} onClick={ev=>{if(!mode&&!(ev.target as Element).closest('a,button,summary')&&!window.getSelection()?.toString())edit()}}><BriefDocument version={s}/></div>:
+ </section>:s?.body?<div className="td-doc" onBlur={()=>{deferredEdit.current=null}} role="group" aria-label="工作要求" tabIndex={0} onKeyDown={ev=>{if(ev.key==='Enter'&&!ev.nativeEvent.isComposing&&ev.target===ev.currentTarget){ev.preventDefault();enterDocument(ev.currentTarget)}}} onClick={ev=>{if(!mode&&!(ev.target as Element).closest('a,button,summary')&&!window.getSelection()?.toString())enterDocument(ev.currentTarget)}}><BriefDocument version={s}/></div>:
  !mode&&v&&!b.pending&&!b.dirty&&!b.conflict&&<button className="td-blank" onClick={edit} disabled={!canSave}>写下工作要求</button>}
  <div className="td-sources">
  {refs?.map((r,i)=>{
