@@ -36,7 +36,8 @@ export function SixWorkspace({topic,setTopic,caseAction,directory,box,path,navig
    params.set('view',patch.cases==='卡片'?'cards':'list');navigate('/cases?'+params);
   }
  }
- const atHome=path.split('?')[0]==='/';
+ const target=/^\/tasks\/([a-f0-9-]{36})$/u.exec(path)?.[1]??'';
+ const atHome=path.split('?')[0]==='/'||!!target;
  const context=atHome?topic?'任务':'快记':path.startsWith('/knowledge')?'知识':path.startsWith('/starmap')?'星图':path.startsWith('/cases')?'Case':path.startsWith('/mail')?'协作':'任务';
  function go(target:string){show(false);open(undefined);navigate(target)}
  useEffect(()=>{
@@ -62,7 +63,7 @@ export function SixWorkspace({topic,setTopic,caseAction,directory,box,path,navig
  <main id="main-content" tabIndex={-1} className={atHome?'sx-main-area':'content sx-destination'+(path.startsWith('/mail')?' mail-content':'')}>
  {issue&&<p role="alert">{issue}</p>}{alerts}
  <div className="sx-slot" hidden={!atHome}>
- <TaskHome directory={directory} box={box} navigate={go} changed={changed} form={form} globalSearch={search} menu={()=>show(true)} prefs={prefs} change={change} helpTopic={setTopic}/>
+ <TaskHome target={target} directory={directory} box={box} navigate={go} changed={changed} form={form} globalSearch={search} menu={()=>show(true)} prefs={prefs} change={change} helpTopic={setTopic}/>
  </div>
  {!atHome&&<><div className="sx-return"><button className="sx-icon sx-mobile" aria-label="打开导航" onClick={()=>show(true)}><Icon name="menu"/></button>
  <button onClick={()=>go('/')}><Icon name="back"/> 任务</button>{caseAction}

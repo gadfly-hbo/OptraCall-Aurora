@@ -1,0 +1,226 @@
+import {useEffect,useRef,useState} from 'react';
+import type {TaskRoot} from '../shared/root-contracts.ts';
+import type {TaskDetail} from '../shared/task-contracts.ts';
+import type {BriefController,BriefGuard} from './brief-state.ts';
+import type {CollaborationController} from './collaboration-state.ts';
+import type {ManagementDirectory} from '../shared/management-contracts.ts';
+import {TaskForm,type TaskFormRequest} from './task-forms.tsx';
+import {BriefDocument,BriefSidebar,ImportDialog} from './brief.tsx';
+import {BriefPicker,ExactReferenceReader,referenceKey,referenceLabel} from './brief-sources.tsx';
+import {MaterialReader,materialRangeLabel,materialKinds} from './material-sources.tsx';
+import {createTaskClient} from './task-api.ts';
+import {createBriefClient} from './brief-api.ts';
+import {TaskProcess} from './tasks.tsx';
+import {taskStatusLabels} from './task-status.tsx';
+import {TaskStrategyPanel} from './case-strategies.tsx';
+import {HandoffReader} from './collaboration.tsx';
+import {SelfForm,useSelf} from './self-completions.tsx';
+import {otherTaskWrites} from './self-completion-storage.ts';
+import {OutcomeEntry} from './knowledge-work.tsx';
+import {AddToday} from './daily.tsx';
+import {Writing} from './writing.tsx';
+import {usePolicy} from './assistant-policy.tsx';
+import {Option,Sheet,Spark} from './six-layer.tsx';
+import {Icon,formatTime,errorText} from './ui.tsx';
+import './task-desk.css';
+
+type Props={desk:{directory:ManagementDirectory;read(id:string):void;children:TaskRoot[]};detail:TaskDetail;b:BriefController;c:CollaborationController;readonly:boolean;incoming:boolean;canNew:boolean;
+ navigate(url:string):void;form(request:TaskFormRequest):void;back():void;saved(t:TaskRoot):void;retry():void};
+function PrivateNote({w,actor,id,close}:{w:string;actor:string;id:string;close():void}){
+ const state=usePolicy(w,actor),p=state.policy;
+ const [base,start]=useState<typeof p>(),[value,change]=useState('');
+ useEffect(()=>{if(p&&!base){start(p);change(p.notes[id]??'')}},[p,base]);
+ return <Sheet title="本人备注" close={close}><div className="td-stack">
+ <textarea data-focus aria-label="本人备注" rows={8} maxLength={5000} value={value} disabled={!base} onChange={e=>change(e.target.value)}/>
+ <small>仅本人可见，不用于讨论或交接。</small>
+ {state.error&&<p role="alert">{state.error}</p>}
+ <button className="sx-main" disabled={!base} onClick={()=>void state.save({type:'note',task:id,text:value},'',base).then(ok=>{if(ok)close()})}>保存备注</button></div></Sheet>
+}
+function CompareDraft({b,close}:{b:BriefController;close():void}){
+ const v=b.view!,e=b.editor!,n=e.baseVersion;
+ const [original,set]=useState<typeof v.current>(null),[failed,fail]=useState(false),[count,retry]=useState(0);
+ useEffect(()=>{
+  if(!n||n===v.current?.version)return;
+  const abort=new AbortController();fail(false);
+  void createBriefClient().version(v.item.workspaceId,v.item.id,n,abort.signal).then(r=>{if(!abort.signal.aborted)set(r.version)},()=>{if(!abort.signal.aborted)fail(true)});
+  return ()=>abort.abort();
+ },[n,v.current?.version,count]);
+ const awaiting=!!n&&n!==v.current?.version&&!original;
+ function copy(title:string,x:typeof e|typeof v.draft|typeof v.current){
+  return x&&<section><small>{title}</small><p className="td-text">{x.body||'空白正文'}</p>
+  {x.references.map(r=><div key={referenceKey(r)}>{referenceLabel(r)} {'version' in r?'V'+r.version:''}</div>)}
+  {x.materials?.map((m,i)=><div key={i}>{'title' in m?String(m.title):m.reference.kind} · {materialRangeLabel(m)}</div>)}</section>
+ }
+ return <Sheet title={b.conflict?'保留两份内容':'和保存版比较'} style="panel" close={close}><div className="td-stack td-compare">
+ {awaiting&&<p>{failed?'暂时无法读取原版':'正在读取原版'} {failed&&<button onClick={()=>retry(x=>x+1)}>重试</button>}</p>}
+ {n!==v.current?.version&&copy('原来依据的 V'+n,original)}
+ {copy('当前保存的 V'+v.current?.version,v.current)}
+ {v.draft&&v.draft.revision!==e.draftRevision&&copy('另一处保留的本人稿',v.draft)}
+ {copy('我的本人稿',e)}
+ {b.conflict&&<button className="sx-main" disabled={!b.canWrite||awaiting} onClick={()=>void b.rebase().then(()=>{b.setEditing(true);close()})}>核对过了，继续改我的稿</button>}
+ </div></Sheet>
+}
+
+export function TaskDesk({desk,detail,b,c,readonly,incoming,canNew,navigate,form,back,saved,retry}:Props){
+ const t=detail.item,w=t.workspaceId,id=t.id,v=b.view,e=b.editor,s=v?.current;
+ const self=useSelf(t),facts=self.view,actor=v?.actor.id;
+ const [panel,open]=useState(''),[mode,act]=useState<'complete'|'correct'>();
+ const [refIndex,preview]=useState(0),[handoff,see]=useState(''),[message,say]=useState('');
+ const [undo,keep]=useState<{before:BriefGuard;after:BriefGuard}>();
+ const [discuss,talk]=useState(false),[warning,warn]=useState(false);
+ const editing=b.editing&&!!v&&!!e;
+ const shell=useRef<HTMLDivElement>(null);
+ const close=()=>open('');
+ function read(){if(editing&&(b.dirty||v?.draft))b.retain();talk(false);act(undefined);b.setEditing(false);close()}
+ function edit(){if(b.canWrite){close();b.edit()}}
+ function entry(mode:TaskFormRequest['mode']){
+  if(mode==='edit'||mode==='create'){open(mode);return}
+  close();form({mode,task:detail})
+ }
+ function taskForm(kind:'follow'|'rename'|'edit'){
+  const create=kind==='follow';
+  return <TaskForm key={kind} directory={desk.directory} request={{
+   desk:{kind,source:t,version:s?.version??0},
+   ...(create?{mode:'create',followupOf:id,initialReferences:[],...(t.caseId?{caseId:t.caseId}:{})}:{mode:'edit',task:detail})
+  }} onClose={close} refreshDirectory={retry} onSaved={item=>{
+   close();
+   if(create){retry();desk.read(item.id)}else saved(item)
+  }}/>
+ }
+ const parentOk=detail.parent.state==='none'||detail.parent.state==='ready'&&detail.parent.item.status!=='closed';
+ const local=!readonly&&!!v&&!b.readFailure&&self.ready&&facts?.item.revision===t.revision&&(detail.externalHistory==='never'||facts.canCorrect&&facts.qualification==='known_local')&&!!c.view&&!c.failed;
+ let pending=true;try{pending=otherTaskWrites(w,id)}catch{/* unreadable receipts block new actions */}
+ const eligible=local&&!pending&&!b.pending;
+ const active=eligible&&facts?.canComplete;
+ const current=facts?.current,done=t.status==='done',ended=done||t.status==='terminated';
+ const adopted=c.view?.handoffs.find(h=>h.id===c.view?.adoptedHandoffId);
+ const meta=[detail.parent.item?.name,t.dueDate,t.owner&&(t.owner.kind!=='local'||t.owner.id!==actor)?t.owner.name:'',t.priority==='normal'?'':t.priority==='high'?'高优先级':'低优先级',t.purpose].filter(Boolean);
+ const materials=editing?e.materials:s?.materials;
+ const refs=editing?e.references:s?.references;
+ const source=refs?.[refIndex];
+ const known=[...(v?.draft?.materials??[]),...(s?.materials??[])];
+ const canSave=b.canWrite&&!b.conflict;
+ const title=t.name;
+ const [termination,reason]=useState('');
+ useEffect(()=>{
+  reason('');
+  if(t.status!=='terminated')return;
+  const ctrl=new AbortController();
+  void createTaskClient().history(w,id,undefined,ctrl.signal).then(r=>{
+   if(!ctrl.signal.aborted)reason(r.events.find(x=>x.action==='task_terminated')?.reason??'')
+  },()=>{});
+  return()=>ctrl.abort();
+ },[t.status,t.revision,w,id]);
+ useEffect(()=>{
+  const root=shell.current;if(!root)return;
+  root.scrollTop=0;
+  if(mode||editing&&!discuss)root.querySelector('textarea')?.focus({preventScroll:true});
+ },[editing,mode]);
+ useEffect(()=>{
+  function key(event:KeyboardEvent){
+   if(event.key!=='Escape'||event.isComposing||document.querySelector('dialog[open]')||!shell.current?.getClientRects().length)return;
+   if(panel||editing||mode){event.preventDefault();if(panel)close();else read()}
+  }
+  document.addEventListener('keydown',key,true);return()=>document.removeEventListener('keydown',key,true)
+ });
+ const history=<Option name="版本与记录" click={()=>open('history')}/>;
+ const more=<button className="sx-icon" aria-label={editing?'编辑选项':'更多操作'} onClick={()=>open('menu')}>···</button>;
+ return <div ref={shell} className="td-reader">
+ <header className="td-bar">
+ <button onClick={mode||editing?read:back}><Icon name="back"/> {mode?'返回':editing?'保留稿并返回':'返回列表'}</button>
+ {!mode&&<>
+ {!panel&&!discuss&&!readonly&&!b.pending&&<Spark name={editing?'辅助编写工作要求':'梳理任务进展'} disabled={!canSave} click={()=>{edit();talk(true)}}/>}
+ {editing?<button className="sx-main" disabled={!canSave} onClick={()=>ended&&!e.reason.trim()?open('metadata'):void b.save()}>保存新版</button>:
+ active?<button className="sx-main" onClick={()=>act('complete')}>完成</button>:
+ done&&parentOk&&!readonly?<button className="sx-main" onClick={()=>entry('create')}>建后续</button>:
+ t.status==='terminated'&&eligible&&parentOk?<button className="sx-main" onClick={()=>entry('restore')}>恢复</button>:
+ incoming||detail.externalHistory==='recorded'?<button className="sx-main" onClick={()=>navigate('/mail?task='+id)}>查看往来</button>:null}
+ {more}</>}
+ </header>
+ {panel==='rename'?taskForm('rename'):<h2>{editing||mode?title:<button disabled={readonly} onClick={()=>open(ended||!parentOk?'edit':'rename')}>{title}</button>}</h2>}
+ {panel==='edit'&&taskForm('edit')}
+ {panel==='create'&&taskForm('follow')}
+ {!!meta.length&&<button className="td-meta" onClick={()=>open('detail')}>{meta.join('　')}</button>}
+ {readonly&&<p role="status">正在核对任务信息 <button onClick={retry}>重新读取</button></p>}
+ {self.failed&&<p role="alert">自办资格暂不可读 <button onClick={self.reload}>重试</button></p>}
+ {b.readFailure&&<p role="alert">工作要求暂不可读 <button onClick={b.refresh}>重试</button></p>}
+ {b.storageFailure&&<p role="alert">本设备无法保全原稿，请先复制文字并恢复存储。</p>}
+ {b.pending&&!b.busy?<p role="alert">保存结果待核对 <button disabled={!b.canRecover} onClick={()=>void b.save(true)}>核对说明书原结果</button></p>:
+ b.failure&&!b.conflict&&<p role="alert">{errorText[b.failure]??'原稿保留，尚未保存。'} <button onClick={b.refresh}>核对最新基准</button></p>}
+ {message&&<p role="status">{message}</p>}
+ {mode&&facts&&actor&&<SelfForm key={mode} view={facts} actor={actor} action={mode} inline={mode==='complete'} saved={saved} close={read} refresh={self.reload} blocked={!local}/>}
+ {!mode&&!editing&&current&&<section className="td-result"><small>已完成</small><p className="td-text">{current.note}</p>
+ {eligible&&facts.canCorrect&&<button className="text-link" onClick={()=>act('correct')}>更正并恢复</button>}</section>}
+ {t.status==='terminated'&&<p>已终止{termination?' · '+termination:''}　<button className="text-link" onClick={()=>open('process')}>查看终止记录</button></p>}
+ {adopted&&adopted.briefVersion!==s?.version&&<p>本地 V{s?.version} · <button className="text-link" onClick={()=>see(adopted.id)}>交接采用 V{adopted.briefVersion}</button></p>}
+ {b.conflict?<p className="td-warning">保存基准已变化，你的稿件仍在。 <button className="text-link" onClick={()=>open('compare')}>核对两份内容</button></p>:
+ !editing&&!mode&&!b.pending&&b.dirty&&<p>有一份本人稿，尚未保存为新版。 <button className="text-link" disabled={!canSave} onClick={edit}>继续写</button></p>}
+ {editing?<section className="td-editor">
+ <div><button onClick={()=>open('sources')}>＋ 引用资料</button><small>{b.dirty?'本人稿':'从 V'+e.baseVersion+' 编辑'}</small></div>
+ <Writing b={b} compact={{discuss,close:()=>talk(false)}}>{null}</Writing>
+ {warning&&<p>已从本人稿移除，请核对涉及的正文。</p>}
+ {undo&&undo.after.generation===b.guard()?.generation&&<button className="text-link" disabled={!canSave} onClick={async()=>{if(await b.replace(undo.before.start,'撤销外部全文',undo.after))keep(undefined)}}>撤销替换</button>}
+ </section>:s?.body?<div className="td-doc" role="group" aria-label="工作要求" tabIndex={0} onKeyDown={ev=>{if(ev.key==='Enter'&&ev.target===ev.currentTarget)edit()}} onClick={ev=>{if(!mode&&!(ev.target as Element).closest('a,button,summary')&&!window.getSelection()?.toString())edit()}}><BriefDocument version={s}/></div>:
+ !mode&&v&&!b.pending&&!b.dirty&&!b.conflict&&<button className="td-blank" onClick={edit} disabled={!canSave}>写下工作要求</button>}
+ <div className="td-sources">
+ {refs?.map((r,i)=>{
+  const original=[...s?.references??[],...v?.draft?.references??[]].find(x=>referenceKey(x)===referenceKey(r)&&('version' in x?x.version:0)===('version' in r?r.version:0));
+  return <button key={referenceKey(r)} onClick={()=>{preview(i);open('source')}}><Icon name="file"/>{referenceLabel(original??r)} {'version' in r?' V'+r.version:''}</button>
+ })}
+ {materials?.map((m,i)=>{
+  const match=known.find(x=>JSON.stringify(m.reference)===JSON.stringify(x.reference));
+  return <button key={i} onClick={()=>{preview(i);open('material')}}><Icon name="file"/>{match?.title??materialKinds.find(x=>x[0]===m.reference.kind)?.[1]} {match?.versionLabel} · {materialRangeLabel(m)}</button>
+ })}
+ </div>
+ {detail.followupOf&&<button className="text-link" onClick={()=>desk.read(detail.followupOf!)}>查看原任务</button>}
+ {desk.children.map(child=><p key={child.id}><button className="text-link" onClick={()=>desk.read(child.id)}>后续 · {child.name}</button></p>)}
+ {panel==='menu'&&<Sheet title={editing?'编辑选项':'更多操作'} style="popup" close={close}>
+ {editing?<><Option name="和保存版比较" click={()=>open('compare')}/><Option name="修改说明与提供者" click={()=>open('metadata')}/><Option name="粘贴外部全文" click={()=>open('import')}/>
+ {b.dirty&&<Option name="放弃本人稿" click={()=>open('discard')}/>}</>:<>
+ {canNew&&<Option name="外发与往来" click={()=>{close();navigate('/mail?task='+id)}}/>}
+ <Option name="任务详情" click={()=>open('detail')}/><Option name="编辑要求" click={edit}/></>}
+ {history}
+ {!editing&&<>{actor&&<Option name="本人备注" click={()=>open('note')}/>}<AddToday compact id={id}/>
+ {active&&<Option name="终止任务…" click={()=>entry('terminate')}/>}</>}
+ </Sheet>}
+ {panel==='detail'&&<Sheet title="任务详情" close={close}><div className="td-stack">
+ <small>{t.code} · {taskStatusLabels[t.status]} · {t.creator.name} 创建于 {formatTime(t.createdAt)}</small>
+ <strong>{title}</strong>{t.summary&&<p className="td-text">{t.summary}</p>}
+ <div>负责人　{t.owner?.name??'待指定'}</div><div>期望日期　{t.dueDate??'未设置'}</div>
+ <div>优先级　{{high:'高',normal:'普通',low:'低'}[t.priority]}</div><div>用途　{t.purpose||'未设置'}</div>
+ <Option name="编辑任务信息" click={()=>entry('edit')}/>
+ {t.caseId?<><p>主 Case　{detail.parent.item?.name??'暂不可读'}</p><TaskStrategyPanel task={t} navigate={navigate} changed={retry} blocked={readonly}/></>:detail.canAssociate&&<Option name="关联 Case" click={()=>entry('associate')}/>}
+ {history}</div></Sheet>}
+ {panel==='note'&&actor&&<PrivateNote w={w} actor={actor} id={id} close={close}/>}
+ {panel==='compare'&&v&&e&&<CompareDraft b={b} close={close}/>}
+ {panel==='sources'&&v&&e&&<Sheet title="引用资料" close={close}><div className="td-stack">
+ <BriefPicker workspaceId={w} caseId={t.caseId} projectId={t.projectId} references={e.references} materials={e.materials??[]} knownMaterials={known}
+ disabled={!canSave} onChange={references=>{warn(references.length<e.references.length);b.change({references})}} onMaterialsChange={materials=>{warn(materials.length<(e.materials?.length??0));b.change({materials})}}/>
+ </div></Sheet>}
+ {panel==='material'&&materials?.[refIndex]&&<MaterialReader selection={materials[refIndex]} onClose={close}/>}
+ {panel==='source'&&source&&<ExactReferenceReader reference={source} onClose={close}/>}
+ {panel==='metadata'&&e&&<Sheet title="修改说明与提供者" close={close}><div className="td-stack">
+ <label>修改说明{ended?' · 结束后纠错必填':''}<textarea data-focus value={e.reason} maxLength={5000} onChange={ev=>b.change({reason:ev.target.value})}/></label>
+ <label>原文提供者<input value={e.providedBy} maxLength={200} onChange={ev=>b.change({providedBy:ev.target.value})}/></label>
+ <button className="sx-main" onClick={close}>返回编辑</button></div></Sheet>}
+ {panel==='import'&&<ImportDialog b={b} imported={before=>{const after=b.guard();if(after)keep({before,after})}} onClose={close}/>}
+ {panel==='discard'&&s&&<Sheet title="放弃本人稿" style="panel" close={close}><div className="td-stack">将恢复当前正式版，原稿保留副本。
+ <button className="sx-main" disabled={!canSave} onClick={async()=>{if(await b.replace({...s,resetReason:true},'放弃前的本人稿',b.guard()))read();else say('基准已变化，请核对。')}}>恢复正式版内容</button></div></Sheet>}
+ {panel==='history'&&<Sheet title="版本与记录" close={close}><div className="td-stack">
+ {b.backups.length>0&&<details><summary>保留的本人稿副本</summary>
+ {b.backups.map((x,i)=><section key={i}>
+ <small>{x.label} · {formatTime(x.at)} · V{x.editor.baseVersion}</small>
+ <p className="td-text">{x.editor.body||'空白正文'}</p>
+ {x.editor.references.map(r=><p key={referenceKey(r)}>{referenceLabel(r)} {'version'in r?'V'+r.version:''}</p>)}
+ {x.editor.materials?.map((m,j)=><p key={j}>{m.reference.kind} {'version'in m.reference?'V'+m.reference.version:''} · {materialRangeLabel(m)}</p>)}
+ <button className="text-link" disabled={!canSave} onClick={async()=>{if(await b.replace(x.editor,'恢复副本前的本人稿',b.guard()))close();else say('当前稿未改动，请核对基准。')}}>恢复到本人稿，保留现稿副本</button>
+ </section>)}</details>}
+ <Option name="全部记录"  click={()=>open('process')}/>
+ {facts?.history.map(r=><div key={r.id}><small>{r.action==='complete'?'完成':'更正'} · {r.actor.name} · {formatTime(r.recordedAt)}</small><p className="td-text">{r.note??r.reason}</p></div>)}
+ {current&&<OutcomeEntry w={w} name={title} note={current.note??''} origin={{kind:'self',taskId:id,record:current.id,version:current.taskRevision}}/>}
+ <BriefSidebar b={b} collaboration={c.view} collaborationFailed={c.failed} onReadHandoff={see}/>
+ </div></Sheet>}
+ {panel==='process'&&<TaskProcess detail={detail} c={c} navigate={navigate} onClose={close}/>}
+ {handoff&&<HandoffReader c={c} id={handoff} onClose={()=>see('')}/>}
+ </div>
+}

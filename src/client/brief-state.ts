@@ -88,8 +88,30 @@ export function useBrief(detail:TaskDetail,stale:boolean,onSaved:(item:TaskRoot)
   }catch{/* State retains the exact request and all text. */}finally{started.current=false;if(live(life))setBusy(false);}
  }
  // put() keeps the local editor durable. Do not replace the Host copy under review.
+ // A lifecycle or metadata change alone does not create a competing draft.
+ // Advance only an exact mirror of this same version, never a user's edits.
+ useEffect(()=>{
+  if(!editor||!view?.current||editing||pending||busy||stale||readFailure||storageFailure||
+     editorRef.current!==editor||viewRef.current!==view||
+     (editor.workspaceGeneration??'')!==workspaceGeneration||editor.baseTaskRevision>=view.item.revision||
+     editor.baseVersion!==view.current.version||editor.draftRevision!==(view.draft?.revision??0)||
+     editor.reason||!same(editor,{...editorFrom({...view,draft:null}),reason:''})||
+     view.draft&&!same(editor,view.draft))return;
+  put({...editor,baseTaskRevision:view.item.revision});
+ },[editor,view,editing,pending,busy,stale,readFailure,storageFailure]);
  const conflict=!!editor&&!!view&&((editor.workspaceGeneration??'')!==workspaceGeneration||editor.baseVersion!==(view.current?.version??0)||editor.baseTaskRevision!==view.item.revision||editor.draftRevision!==(view.draft?.revision??0));
- useEffect(()=>{if(reviewing||!editing||!editor||!view||conflict||pending||failure||busy||stale||storageFailure||readFailure||!needsUpload(editor))return;const life=lifetime.current,timer=setTimeout(()=>{if(!live(life)||started.current)return;started.current=true;setBusy(true);void upload().catch(()=>{}).finally(()=>{started.current=false;if(live(life))setBusy(false);});},650);return()=>clearTimeout(timer);},[reviewing,editing,editor,view,conflict,pending,failure,busy,stale,storageFailure,readFailure]);
+ function retain(){
+  const e=editorRef.current,life=lifetime.current;
+  if(!live(life)||!editing||!e||!view||started.current||conflict||pendingRef.current||
+     failure||busy||stale||storageFailure||readFailure||!needsUpload(e))return;
+  started.current=true;setBusy(true);
+  void upload().catch(()=>{/* perform preserves the operation and original text. */})
+   .finally(()=>{started.current=false;if(live(life))setBusy(false)});
+ }
+ useEffect(()=>{
+  if(reviewing||!editing)return;
+  const timer=setTimeout(retain,650);return()=>clearTimeout(timer);
+ },[reviewing,editing,editor,view,conflict,pending,failure,busy,stale,storageFailure,readFailure]);
  async function rebase(){
   const life=lifetime.current,seen=guard();if(!seen||pendingRef.current||started.current||!editorRef.current)return;started.current=true;setBusy(true);
   try{const fresh=await api.view(w,id,seen.abort.signal);if(!live(life)||seen.cancelled)return;const current=viewRef.current!,e=editorRef.current;accept(fresh);setReadFailure(false);
@@ -154,6 +176,6 @@ export function useBrief(detail:TaskDetail,stale:boolean,onSaved:(item:TaskRoot)
   }catch{return null;}finally{started.current=false;if(live(life))setBusy(false);}
  }
  const dirty=!!editor&&(!view?.current||editor.body!==view.current.body||JSON.stringify(editor.references.map(briefSelection))!==JSON.stringify(view.current.references.map(briefSelection))||!sameMaterialSelections(editor.materials,view.current.materials));
- return {view,editor,editing,setReviewing,adoption,assistantBaseline,edit,change,setEditing,pending,busy,failure,readFailure,storageFailure,dirty,conflict,backups,backup,guard,replace,save,rebase,refresh:()=>{setEpoch(n=>n+1);},canRecover:!!view&&!stale&&!readFailure&&!storageFailure&&!busy,canWrite:!!view&&view.item.revision>=detail.item.revision&&!stale&&!readFailure&&!storageFailure&&!pending&&!busy};
+ return {view,editor,editing,setReviewing,adoption,assistantBaseline,retain,edit,change,setEditing,pending,busy,failure,readFailure,storageFailure,dirty,conflict,backups,backup,guard,replace,save,rebase,refresh:()=>{setEpoch(n=>n+1);},canRecover:!!view&&!stale&&!readFailure&&!storageFailure&&!busy,canWrite:!!view&&view.item.revision>=detail.item.revision&&!stale&&!readFailure&&!storageFailure&&!pending&&!busy};
 }
 export type BriefController=ReturnType<typeof useBrief>;

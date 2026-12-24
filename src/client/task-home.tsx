@@ -35,9 +35,9 @@ function due(s:string|null){
  if(s===workDay(d))return '明天';
  return Number(s.slice(5,7))+'月'+Number(s.slice(8))+'日';
 }
-type Props={directory:ManagementDirectory;box:ReturnType<typeof useMailbox>;navigate(path:string):void;form(r:TaskFormRequest):void;
+type Props={target:string;directory:ManagementDirectory;box:ReturnType<typeof useMailbox>;navigate(path:string):void;form(r:TaskFormRequest):void;
  changed():void;globalSearch(q?:string):void;menu():void;prefs:Display;change(p:Partial<Display>):void;helpTopic(t:string):void};
-export function TaskHome({directory,box,navigate,form,changed,globalSearch,menu,prefs,change,helpTopic}:Props){
+export function TaskHome({target,directory,box,navigate,form,changed,globalSearch,menu,prefs,change,helpTopic}:Props){
  const hub=useHub(),[panel,show]=useState(''),[scope,switchScope]=useState<Scope>('active');
  const [filter,setFilter]=useState(empty),[draft,edit]=useState(empty),[expanded,expand]=useState(false);
  const [selected,select]=useState(''),[reader,mount]=useState<HTMLDivElement|null>(null);
@@ -48,6 +48,7 @@ export function TaskHome({directory,box,navigate,form,changed,globalSearch,menu,
  const unread=hub?.data&&hub.complete?attentionUnread(hub.data.attention,hub.personal):null;
  const needBell=unread!==0&&(unread!==null||!!hub?.readError);
  function read(id:string){
+  if(target&&id!==target)navigate('/');
   const previous=list.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
   select(id);show('');helpTopic(id);
   requestAnimationFrame(()=>{
@@ -55,9 +56,10 @@ export function TaskHome({directory,box,navigate,form,changed,globalSearch,menu,
    if(target instanceof HTMLElement)target.focus({preventScroll:true})
   })
  }
+ useEffect(()=>{if(target)read(target)},[target]);
  useEffect(()=>{
   function key(e:KeyboardEvent){
-   if(!home.current?.getClientRects().length||document.querySelector('dialog[open]'))return;
+   if(e.defaultPrevented||e.isComposing||!home.current?.getClientRects().length||document.querySelector('dialog[open]'))return;
    if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='n'){
     e.preventDefault();if(selected)read('');
     requestAnimationFrame(()=>home.current?.querySelector('textarea')?.focus());return;
@@ -134,7 +136,7 @@ export function TaskHome({directory,box,navigate,form,changed,globalSearch,menu,
  </section></div>
  <div className="sx-daily" ref={mount}/>
  {selected&&<section ref={summary} className="sx-reader mail-reader">
- {active?<MailTaskReader compact key={selected} initial={active.task} stale={box.failed} incoming={inMailFolder(active,'inbox')} round="" navigate={navigate} form={form} onSaved={changed} back={()=>read('')}/>:
+ {active?<MailTaskReader compact={{directory,read,children:threads.filter(x=>x.task.followupOf===selected).map(x=>x.task.item)}} key={selected} initial={active.task} stale={box.failed} incoming={inMailFolder(active,'inbox')} round="" navigate={navigate} form={form} onSaved={changed} back={()=>read('')}/>:
  <><p>原任务暂不可读</p><button onClick={()=>read('')}>返回列表</button></>}
  </section>}
  {panel==='reminders'&&<TaskReminders w={w} navigate={p=>{close();navigate(p)}} changed={changed} read={read} close={close}/>}

@@ -1,3 +1,5 @@
+import {Spark} from './six-layer.tsx';
+import {SuggestText} from './quick-note.tsx';
 import {OutcomeEntry} from './knowledge-work.tsx';
 import {useEffect,useRef,useState} from 'react';
 import type {TaskRoot} from '../shared/root-contracts.ts';
@@ -13,7 +15,7 @@ const rejected=(e:unknown)=>e instanceof ManagementClientError&&(e.knownUnapplie
 const explain=(e:unknown)=>e instanceof ManagementClientError?errorText[e.code]??'暂不能安全保存，请保留原稿后核对。':'当前读取或设备存储暂不可用，原稿与原请求保留。';
 const events=['aurora:delivery-pending','storage','aurora:self-pending','aurora-brief-pending','aurora-collaboration-pending','aurora-task-pending','aurora:case-s-pending'];
 function useDeviceChanges(){const [tick,setTick]=useState(0);useEffect(()=>{const changed=()=>setTick(n=>n+1);for(const e of events)window.addEventListener(e,changed);return()=>{for(const e of events)window.removeEventListener(e,changed);};},[]);return tick;}
-function useSelf(task:TaskRoot){const [view,setView]=useState<SelfCompletionView|null>(null),[failed,setFailed]=useState(false),[tick,setTick]=useState(0);const current=useRef<SelfCompletionView|null>(null);
+export function useSelf(task:TaskRoot){const [view,setView]=useState<SelfCompletionView|null>(null),[failed,setFailed]=useState(false),[tick,setTick]=useState(0);const current=useRef<SelfCompletionView|null>(null);
  useEffect(()=>{const abort=new AbortController();setFailed(false);void api.view(task.workspaceId,task.id,abort.signal).then(next=>{if(abort.signal.aborted)return;if(next.item.revision<task.revision)throw new Error('Stale completion read');if(!current.current||next.item.revision>=current.current.item.revision){current.current=next;setView(next);}}).catch(()=>{if(!abort.signal.aborted)setFailed(true);});return()=>abort.abort();},[task.workspaceId,task.id,task.revision,tick]);
  return {view,failed,ready:!!view&&!failed&&view.item.revision>=task.revision,reload:()=>setTick(n=>n+1)};
 }
@@ -23,7 +25,7 @@ export function SelfPendingRecovery({workspaceId:w,changed,navigate}:{workspaceI
  async function recover(entry:SelfEntry){setBusy(true);try{await api.resolve(entry.input);settleSelf(entry);setError('');changed();}catch(e){if(e instanceof ManagementClientError&&e.knownUnapplied){try{settleSelf(entry,true);setError('已核实原请求未保存；原稿另行保留，请打开任务核对当前基准。');}catch{setError('原稿保全失败，原请求仍待核对。');}}else setError(explain(e));}finally{setBusy(false);}}
  return entries.length||unapplied.length||invalid||error?<section className="callout warning" aria-label="自办完成待核操作">{invalid&&<p role="alert">自办原请求暂不可读，原记录保留，暂停新的自办写入。</p>}{error&&<p role="alert">{error}</p>}{entries.map(e=><p key={e.input.operationId}>{e.title} <button className="btn secondary small" disabled={busy||invalid} onClick={()=>void recover(e)}>核对自办原结果 {e.input.operationId.slice(0,8)}</button></p>)}{unapplied.map(e=><details key={e.input.operationId}><summary>已明确未保存 · {e.title}</summary><pre className="body-copy">{e.input.action==='complete'?e.input.note:e.input.reason}</pre><button className="text-link" onClick={()=>navigate(`/tasks/${e.input.taskId}`)}>打开原任务</button></details>)}</section>:null;
 }
-function SelfForm({view,action,close,saved,refresh,blocked=false}:{view:SelfCompletionView;action:'complete'|'correct';close():void;saved(item:TaskRoot):void;refresh():void;blocked?:boolean}){
+export function SelfForm({view,action,close,saved,refresh,blocked=false,inline=false,actor}:{actor?:string;inline?:boolean;view:SelfCompletionView;action:'complete'|'correct';close():void;saved(item:TaskRoot):void;refresh():void;blocked?:boolean}){
  const w=view.item.workspaceId,id=view.item.id,[target]=useState(()=>action==='correct'?view.current?.id:undefined),key=selfDraftKey(w,id,action,target),[copyKey]=useState(()=>key+'.copy.'+crypto.randomUUID());
  const [initial]=useState(()=>{try{const raw=localStorage.getItem(key);if(raw!==null){const d:unknown=JSON.parse(raw);if(!selfDraft(d,w,key,action))throw Error();return {draft:d,invalid:false};}return {draft:{text:'',baseRevision:view.item.revision,pending:null} as SelfDraft,invalid:false};}catch{return {draft:{text:'',baseRevision:view.item.revision,pending:null} as SelfDraft,invalid:true};}});
  const [draft,setDraft]=useState<SelfDraft>(initial.draft),[error,setError]=useState(''),[storageError,setStorageError]=useState(false),[busy,setBusy]=useState(false),mounted=useRef(true);useDeviceChanges();
@@ -42,17 +44,22 @@ function SelfForm({view,action,close,saved,refresh,blocked=false}:{view:SelfComp
   finally{if(mounted.current)setBusy(false);}
  }
  const safeClose=()=>{if(!storageError)close();else setError('原稿尚未安全保全，请恢复存储或先复制屏幕中的文字。');};
- return <Dialog title={action==='complete'?'完成自办行动':'更正自办完成'} description={view.item.name} onClose={safeClose} busy={busy}><form onSubmit={e=>{e.preventDefault();void submit();}}><div className="dialog-body stack">
+ const area=useRef<HTMLTextAreaElement>(null);
+ const content=<form onSubmit={e=>{e.preventDefault();void submit();}}><div className="dialog-body stack">
+  {inline&&action==='complete'&&<div className="td-fact-assist">
+   {draft.text.trim()&&!busy&&!draft.pending&&!initial.invalid&&!conflict&&!blocked&&eligible?<SuggestText field={area} w={w} a={actor!} value={draft.text} label="整理完成说明" direction="仅整理以下本人已提供的完成事实，不从要求推断结果。没有事实时请追问，不添加事实。" apply={text=>persist({...draft,text})}/>:<Spark name="整理完成说明" click={()=>{area.current?.focus();setError('请先写下实际发生的结果。')}} disabled={!!draft.pending||busy||initial.invalid}/>}
+  </div>}
   {error&&<p className="callout warning" role="alert">{error}{storageError&&<button type="button" className="text-link" onClick={()=>persist(draft)}>重试保全原稿</button>}</p>}
   {initial.invalid&&<p role="alert">原设备草稿暂不可读，原始记录保留，未覆盖或发送。</p>}
   {(!eligible||blocked||wrongTarget)&&<p className="callout warning">当前资格或原完成记录已变化，暂停新的自办写入。原操作仍可核对，原稿保持。</p>}
   {others&&<p className="callout warning">本任务还有待核原请求或设备记录暂不可读，请先核对已有结果。</p>}
   {conflict&&<div className="callout warning"><p>当前 Task 已是修订 {view.item.revision}，原稿基准 {draft.baseRevision} 保留。请先核对任务和原完成事实。</p><button type="button" disabled={busy||!!draft.pending||!eligible||blocked||wrongTarget} onClick={()=>persist({...draft,baseRevision:view.item.revision})}>已核对当前任务，保留本稿继续</button></div>}
   {action==='correct'&&view.current&&<blockquote className="body-copy">原完成说明：{view.current.note}<p className="small muted">{view.current.actor.name} · {formatTime(view.current.recordedAt)}</p></blockquote>}
-  <label className="field"><span>{action==='complete'?'完成说明 / 事实':'更正原因'}</span><textarea aria-label={action==='complete'?'完成说明 / 事实':'更正原因'} rows={5} required maxLength={action==='complete'?20000:5000} value={draft.text} disabled={busy||!!draft.pending||initial.invalid} onChange={e=>persist({...draft,text:e.target.value})}/></label>
-  <p className="small muted">{action==='complete'?'只记录本地自办完成，不生成外部交付、验收、Case 结束或目标达成事实。':'原完成事实保留，追加更正并恢复原准备状态；不会重启外部操作或重新打开 Case。'}</p>
+  <label className="field"><span>{action==='complete'?inline?'做成了什么？':'完成说明 / 事实':'更正原因'}</span><textarea ref={area} placeholder={inline?'写下实际结果':''} aria-label={action==='complete'?'完成说明 / 事实':'更正原因'} rows={5} required maxLength={action==='complete'?20000:5000} value={draft.text} disabled={busy||!!draft.pending||initial.invalid} onChange={e=>persist({...draft,text:e.target.value})}/></label>
+  {!inline&&<p className="small muted">{action==='complete'?'只记录本地自办完成，不生成外部交付、验收、Case 结束或目标达成事实。':'原完成事实保留，追加更正并恢复原准备状态；不会重启外部操作或重新打开 Case。'}</p>}
   {!!copies.length&&<details><summary>保留的其他草稿 · {copies.length}</summary>{copies.map(c=><div key={c.key}><pre className="body-copy">{c.draft.text}</pre><button type="button" disabled={busy||!!draft.pending||!!c.draft.pending} onClick={()=>persist(c.draft)}>继续编辑这份原稿</button></div>)}</details>}
- </div><footer className="dialog-footer"><button type="button" className="btn secondary" disabled={busy||storageError} onClick={safeClose}>关闭并保留草稿</button><button type={draft.pending?'button':'submit'} className="btn primary" onClick={draft.pending?()=>void submit():undefined} disabled={busy||initial.invalid||(!draft.pending&&(storageError||blocked||!eligible||wrongTarget||conflict||others||!draft.text.trim()))}>{draft.pending?'核对原完成结果':action==='complete'?'记录完成事实':'保存留痕更正'}</button></footer></form></Dialog>;
+ </div><footer className="dialog-footer">{!inline&&<button type="button" className="btn secondary" disabled={busy||storageError} onClick={safeClose}>关闭并保留草稿</button>}<button type={draft.pending?'button':'submit'} className="btn primary" onClick={draft.pending?()=>void submit():undefined} disabled={busy||initial.invalid||(!draft.pending&&(storageError||blocked||!eligible||wrongTarget||conflict||others||!draft.text.trim()))}>{draft.pending?'核对原完成结果':action==='complete'?inline?'记录完成':'记录完成事实':'保存留痕更正'}</button></footer></form>;
+ return inline?content:<Dialog title={action==='complete'?'完成自办行动':'更正自办完成'} description={view.item.name} onClose={safeClose} busy={busy}>{content}</Dialog>;
 }
 function RecordBody({record:r}:{record:SelfCompletionRecord}){return <article className="self-fact"><strong>{r.action==='complete'?'本地自办完成事实':'原完成事实的更正'}</strong><pre className="body-copy">{r.note??r.reason}</pre><p className="small muted">{r.actor.name} · {formatTime(r.recordedAt)}<br/>{r.caseId?'发生时已关联 Case':'发生时独立任务（无 Case）'}{r.projectId?' · 保留原 Project 历史来源':''}</p><p className="small muted">这是本地自办事实，外部交付、验收和目标实绩分别保留。</p><details><summary>记录来源</summary><p className="small muted">原记录 {r.id} · Task 修订 {r.taskRevision}</p></details></article>;}
 export function SelfTaskPanel({task,navigate,saved,blocked=false,recordId}:{task:TaskRoot;navigate:Navigate;saved(item:TaskRoot):void;blocked?:boolean;recordId?:string}){

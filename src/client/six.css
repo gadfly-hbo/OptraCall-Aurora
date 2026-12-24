@@ -170,15 +170,10 @@
  .six-layer.popup {left:20px;top:60px}
  .six .sx-rail button {min-height:46px}
 }
-.sx-tabs,.sx-summary header {display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.sx-tabs{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
 .sx-tabs {margin:12px 0;font-size:13px}
-.sx-tabs button,.sx-summary header button:not(.sx-main) {padding:7px;color:var(--muted);border-radius:7px}
+.sx-tabs button {padding:7px;color:var(--muted);border-radius:7px}
 .sx-tabs button[aria-pressed=true] {background:var(--tint);color:var(--accent)}
 .sx-rem {border-bottom:1px solid var(--line)}
 .sx-rem .sx-hit {border:0;padding:18px 0 0}
-.sx-summary {overflow:auto;padding:20px clamp(24px,5vw,90px);line-height:1.76;height:100%}
-.sx-summary h2 {font-size:24px;color:var(--ink);overflow-wrap:anywhere;line-height:1.4;margin:44px 0 12px}
-.sx-summary header button:first-child {display:flex;align-items:center;gap:7px;margin-right:auto}
-.sx-body {white-space:pre-wrap;overflow-wrap:anywhere;margin:38px 0}
-@media(max-width:620px){.sx-summary {padding:14px 20px}}
 .six-layer .ol-page>header {display:none}

@@ -47,11 +47,16 @@ export function NextToday({id,navigate}:{id:string;navigate(path:string):void}){
   {pending&&<button className="text-link" onClick={()=>navigate(dailyTaskPath(pending.task,pending.action))}>继续下一项</button>}
  </div>;
 }
-export function AddToday({id}:{id:string}){
+export function AddToday({id,compact}:{id:string;compact?:boolean}){
  const box=useContext(DailyMailbox),h=useHub(),[choosing,choose]=useState(false);
  const facts=box?.threads.find(t=>t.task.item.id===id)?.daily,choices=facts?.choices;
  if(!choices?.length||!h?.personalReady||h.personal?.actorId!==box?.actor.id||h.personal?.workspaceId!==box?.workspace.id)return null;
  const date=workDay(),items=h.personal?.days?.find(x=>x.date===date)?.items??[];
+ if(compact){
+  const added=items.filter(x=>x.task===id);
+  if(added.length)return <div>{added.map(item=><button className="sx-option" key={item.action} disabled={h.personalBusy} onClick={()=>void h.edit({kind:'daily',date,item,move:'remove'})}>移出今日{added.length>1?' · '+actionName(item.action,facts):''}</button>)}</div>;
+  if(choices.length===1)return <button className="sx-option" disabled={h.personalBusy} onClick={()=>void h.edit({kind:'daily',date,add:[{task:id,action:choices[0]!}]})}>加入今日</button>;
+ }
  return <div className="dw-add"><button className="text-link small" aria-expanded={choosing} onClick={()=>choose(!choosing)}>加入今日</button>
  {choosing&&choices.map(action=>{
   const item={task:id,action},added=items.some(x=>sameAction(x,item));

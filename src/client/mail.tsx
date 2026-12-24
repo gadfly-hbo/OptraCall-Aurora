@@ -1,3 +1,4 @@
+import {TaskDesk} from './task-desk.tsx';
 import {ReplyButton} from './dispatch-replies.tsx';
 import {DispatchImport} from './dispatch-import.tsx';
 import {assistantClient} from './assistant-api.ts';
@@ -128,7 +129,7 @@ function ThreadRow({thread:t,active,onClick,checked}:{thread:MailThread;checked:
  const item=t.task.item;
  return <button className={`mail-thread-item ${active?'is-selected':''}`} aria-pressed={active} data-task-id={item.id} onClick={onClick}><div className="mail-thread-top"><strong>{t.recipient??(['draft','ready'].includes(item.status)&&t.task.externalHistory==='never'?'草稿 · 未指定收件方':'外部接收对象待核对')}</strong><time dateTime={item.updatedAt}>{new Date(item.updatedAt).toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'})}</time></div><h2>{item.name}</h2><p>{checked?'已有本轮核对建议 · ':''}{(item.dueDate?'期望 '+item.dueDate+' · ':'')+(t.blocked?'协作受阻，请核对原单':t.waitingLocal?'等待本人答复':t.daily?.next||'打开核对原任务')}</p><footer><span>{t.task.parent.state==='none'?'独立任务':t.task.parent.state==='ready'?t.task.parent.item.name:'原Case暂不可读'}</span><TaskStatus item={item} accepted={!!t.task.executor}/>{item.owner&&<span>{item.owner.name}</span>}{t.deliveries&&<span className="small muted">{t.deliveries.state==='ready'?`${t.deliveries.count} 份已接收交付`:'交付数量暂不可得'}</span>}{t.acceptance&&<span className="small muted">{t.acceptance.state==='ready'?`${t.acceptance.reviewed} 份有验收记录 · ${t.acceptance.gaps} 条原要求缺口`:'验收数量暂不可得'}</span>}{t.blocked&&<span className="badge">受阻</span>}{t.waitingLocal&&<span className="badge">待本地答复</span>}</footer></button>;
 }
-export function MailTaskReader({compact=false,initial,incoming,round,stale,navigate,form,onSaved,back}:{compact?:boolean;initial:TaskDetail;incoming:boolean;round:string;stale:boolean;navigate(path:string):void;form(r:TaskFormRequest):void;onSaved():void;back():void}){
+export function MailTaskReader({compact,initial,incoming,round,stale,navigate,form,onSaved,back}:{compact?:{directory:ManagementDirectory;read(id:string):void;children:TaskRoot[]};initial:TaskDetail;incoming:boolean;round:string;stale:boolean;navigate(path:string):void;form(r:TaskFormRequest):void;onSaved():void;back():void}){
  const [detail,setDetail]=useState(initial),[verified,setVerified]=useState<string|null>(null),[failed,setFailed]=useState(false),[epoch,setEpoch]=useState(0);
  const [readBrief,setReadBrief]=useState<number|null>(null),[readHandoff,setReadHandoff]=useState<string|null>(null);
  const item=detail.item,readKey=`${item.workspaceId}:${item.id}:${initial.item.revision}:${epoch}`;
@@ -139,21 +140,7 @@ export function MailTaskReader({compact=false,initial,incoming,round,stale,navig
  const closed=detail.parent.state==='ready'&&detail.parent.item.status==='closed';
  const recipient=c.view?.handoffs.find(h=>h.id===c.view?.currentHandoffId)??c.view?.handoffs.find(h=>h.id===c.view?.adoptedHandoffId)??c.view?.handoffs.at(-1);
  const canNew=!readonly&&(detail.parent.state==='none'||detail.parent.state==='ready'&&!closed)&&!['done','terminated'].includes(item.status);
- const [expanded,expand]=useState(false);
- if(compact&&!expanded)return <div className="sx-summary">
-  <header><button aria-label="返回列表" onClick={back}><Icon name="back"/> 返回列表</button>
-   {!stale&&!failed&&<AssistantEntry symbol="梳理任务进展" className="sx-icon sx-spark" target={{kind:'task',object:item.id,version:item.revision}}>✧</AssistantEntry>}
-   <button className="sx-main" onClick={()=>expand(true)}>办理</button>
-   <button aria-label="完整任务页" onClick={()=>navigate('/tasks/'+item.id)}>···</button>
-  </header>
-  <h2>{item.name}</h2>
-  <div className="sx-muted">{[detail.parent.state==='ready'?detail.parent.item.name:'',item.owner?.name,item.dueDate].filter(Boolean).join(' · ')}</div>
-  {failed||stale?<p role="alert">暂未核实最新任务。<button className="text-link" onClick={()=>{setEpoch(n=>n+1);onSaved()}}>重新读取</button></p>:null}
-  {b.view?<><p className="sx-body">{b.view.current?.body||item.summary||'还没有填写工作要求。'}</p>
-   {b.view.draft&&<small>有本人稿</small>}</>:<p>工作要求尚未核实，请进入办理查看。</p>}
-  {incoming&&<button className="text-link" onClick={()=>expand(true)}>查看往来与交付</button>}
-  <AddToday id={item.id}/>
- </div>;
+ if(compact)return <TaskDesk desk={compact} {...{detail,b,c,readonly,navigate,form,back,saved,incoming,canNew}} retry={()=>{setEpoch(n=>n+1);onSaved()}}/>;
  return <><header className="mail-reader-toolbar"><button className="text-link mail-back" onClick={back}><Icon name="back"/>返回列表</button><button className="btn primary small" disabled={readonly} onClick={()=>document.getElementById('mail-correspondence')?.scrollIntoView({block:'start'})}><Icon name="send"/>外发与往来</button><button className="btn secondary small" disabled={!b.canWrite} onClick={()=>{b.edit();requestAnimationFrame(()=>document.querySelector('.mail-document')?.scrollIntoView({block:'start'}));}}>编辑说明书</button><AddToday id={item.id}/><AssistantEntry symbol={compact?'梳理任务进展':undefined} className="text-link" target={{kind:'task',object:item.id,version:item.revision}}>{compact?'✧':'梳理任务进展'}</AssistantEntry><button className="text-link" onClick={()=>navigate(`/tasks/${item.id}`)}>完整任务页 ↗</button></header>
   <div className={"mail-reader-content"+(incoming||["review","changes"].includes(item.status)?" dw-review":"")}>
    {failed&&<div className="callout warning" role="alert">任务读取暂时失败，已有正文与原定位保留，新的写入已暂停。<button className="text-link" onClick={()=>setEpoch(n=>n+1)}>重试任务读取</button></div>}

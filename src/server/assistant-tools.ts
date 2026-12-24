@@ -82,7 +82,7 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
  const {conversation:c,target:t}=thread,store=api.assistant;
  const processor=api.modelSettings.read()?.revision;
  const writing=t.part==='writing';
- const changes=writing?null:explicitAttribute(t,thread.input),options=writing?kinds(t,selection).filter(x=>x!=='task'):kinds(t,selection);
+ const changes=writing?null:explicitAttribute(t,thread.input),options:Suggestion['kind'][]=writing&&selection?['selection']:writing?kinds(t,selection).filter(x=>x!=='task'):kinds(t,selection);
  const selected=scope.eligible.find(x=>x.key.startsWith('brief:'));
  if(selection&&(t.kind!=='task'||t.part==='delivery'||t.part==='handoff'))conflict();
  if(selection)exactSelection(selected?.text??'',selection);
@@ -196,6 +196,8 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
     }
    }});
  }
+ // Verify offsets and the full baseline locally. Selection turns cannot inspect other sources.
+ if(writing&&selection)return tools.filter(tool=>tool.name==='aurora_prepare_draft');
  if(t.part==='compose')return [];
  if(t.part==='goalDraft')return tools.slice(0,2);
  if(t.part==='extract'||t.part==='reflection')return tools.slice(0,/^(提炼|修改知识稿)/u.test(thread.input)?2:1);
