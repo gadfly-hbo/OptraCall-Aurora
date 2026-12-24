@@ -848,6 +848,11 @@ test('P4 saved task opens a single dispatch sheet, no implicit material or submi
  assert.equal(await form.locator('textarea:visible').count(),0);
  await form.getByText('附言与材料',{exact:true}).click();
  assert.equal(await form.locator('input:checked').count(),0);
+ for(const width of [1360,900,390]){
+  await p.setViewportSize({width,height:560});
+  const body=form.locator('.dialog-body').first();
+  assert.ok(await body.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&getComputedStyle(e).flexWrap==='nowrap'));
+ }
  await btn('人工交接').click();await btn('复制全文').waitFor();
  await p.keyboard.press('Escape');await p.locator('.td-doc').waitFor();
  assert.equal(writes.filter(x=>x.includes('/dispatch/mail/')||x.includes('/packets')).length,0);

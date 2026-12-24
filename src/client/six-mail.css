@@ -37,5 +37,4 @@
 .six .acceptance-dialog .dialog-body{display:flex;flex-flow:column nowrap;gap:14px}
 .six .acceptance-dialog .dialog-body>*{flex-shrink:0}
 .six .td-bar>span:empty{display:none}
-
-body:has(.six) .dialog.acceptance-dialog[data-writing=true] .dialog-body{flex-wrap:nowrap}
+.six .dispatch-sheet>.dialog-body>*{flex-shrink:0}

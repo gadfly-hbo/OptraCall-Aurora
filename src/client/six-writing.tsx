@@ -1,4 +1,4 @@
-import {createContext,useContext,useRef,useState} from 'react';
+import {createContext,useContext,useEffect,useRef,useState} from 'react';
 import {compositionBoundary} from '../shared/assistant.ts';
 import {usePreparation} from './preparation.tsx';
 import {Sheet,Spark} from './six-layer.tsx';
@@ -23,6 +23,16 @@ function Composer({fields,w,a,close}:Props&{w:string;a:string;close():void}){
  const [text,edit]=useState(value),[answer,set]=useState<{epoch:number;answer:string}>();
  const stamp=JSON.stringify([label,value,text,question]),current=useRef(stamp);current.current=stamp;
  const [basis]=useState(()=>fields.map(f=>f[1]));
+ useEffect(()=>{
+  const node=draft.current!;
+  function remember(){
+   const {selectionStart:a,selectionEnd:b}=node;
+   if(a!==b){select([a,b]);set(undefined)}
+  }
+  node.addEventListener('select',remember);
+  node.addEventListener('selectionchange',remember);
+  return ()=>{node.removeEventListener('select',remember);node.removeEventListener('selectionchange',remember)};
+ },[index]);
  function range():[number,number]|undefined{
   const node=draft.current;
   // React can coalesce consecutive select events. Never widen a remembered selection on blur.
@@ -40,10 +50,7 @@ function Composer({fields,w,a,close}:Props&{w:string;a:string;close():void}){
  return <Sheet title={'推敲'+label} style="panel" close={close}>
  {fields.length>1&&<div className="sc-chips">{fields.map(([name,body],i)=><button type="button" key={name} disabled={ai.loading} aria-pressed={index===i}
  onClick={()=>{pick(i);select(undefined);edit(body);set(undefined);ask('')}}>{name}</button>)}</div>}
- <div className="sx-form"><label>本人稿<textarea key={index} ref={draft} rows={5} value={text} onSelect={e=>{
-  const {selectionStart:a,selectionEnd:b}=e.currentTarget;
-  if(a!==b){select([a,b]);set(undefined)}
- }} onChange={e=>{select(undefined);edit(e.target.value);set(undefined)}}/></label>
+ <div className="sx-form"><label>本人稿<textarea key={index} ref={draft} rows={5} value={text} onChange={e=>{select(undefined);edit(e.target.value);set(undefined)}}/></label>
  <label>想一起想什么？<input value={question} onChange={e=>{ask(e.target.value);set(undefined)}}/></label>
  <button type="button" className="btn secondary" disabled={ai.loading||!(question.trim()||text.trim())} onClick={run}>讨论</button>
  {selection&&<button type="button" className="text-link" onClick={()=>{draft.current?.setSelectionRange(0,0);select(undefined);set(undefined)}}>仅讨论选段 · 改用全文</button>}

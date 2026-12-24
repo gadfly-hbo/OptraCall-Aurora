@@ -108,7 +108,8 @@ body:has(.six) .dialog[data-writing=true] .dialog-header>div{flex:1}
 body:has(.six) .dialog[data-writing=true] .dialog-header h2{font-size:19px}
 body:has(.six) .dialog .sx-spark{color:var(--accent,#245edf);font-size:22px}
 body:has(.six) .dialog[data-writing=true] :is(.form-grid,.record-form-grid,.goal-quantitative-fields){grid-template-columns:minmax(0,1fr)}
-body:has(.six) .dialog[data-writing=true] :is(.dialog-body,.dialog-footer,.field){min-width:0;flex-wrap:wrap}
+body:has(.six) .dialog[data-writing=true] .dialog-body{min-width:0}
+body:has(.six) .dialog[data-writing=true] :is(.dialog-footer,.field){min-width:0;flex-wrap:wrap}
 body:has(.six) .dialog[data-writing=true] .six-layer{--paper:var(--surface);--edge:var(--border);--accent:var(--primary)}
 .sc-crumb{display:flex;align-items:center;gap:8px;margin-bottom:16px}
 .sc-crumb .sc-back{margin-bottom:0}
