@@ -1,5 +1,7 @@
 # 前端＋后端整套开发计划
 
+**独立端六单元 V1.1**　[冻结输入与覆盖关系](../openspec/changes/standalone-six-p3/spec.md) · [阶段验收](../openspec/changes/standalone-six-p3/tasks.md)。任务、Case、知识三入口，Case 下设目录与星图。P2 已合入，P3 获准，后续阶段保持原计划并按三入口回归。下方旧版记录按当时状态保留。
+
 **0.1.0 工程候选（2026-12-14）。** KC6 经 [PR #101](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/101) 合入 a075982。见[版本说明](release-0.1.0.md)、[组合核验](../openspec/changes/release-candidate/source-matrix.md)和[工单 102](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/102)。台账展示拟合入的工程结果，实际状态以完整 SHA 和 main CI 回执为准。设备采用、用户产品验收、商业发布另计。以下日期进展与早期阶段状态按当时记录保留。
 
 **KC6 本地候选（2026-12-13）。** BACKUP 经 [PR #99](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/99) 合入 3703908。[工单 100](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/100) 按[接收矩阵](../openspec/changes/knowledge-reliability/source-matrix.md)核对中断、恢复及有限领域试点。台账为拟合入状态，实际交付待合并与 main CI 回执。专业收益与发布另验。

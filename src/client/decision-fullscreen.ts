@@ -3,7 +3,7 @@ import type {RefObject} from 'react';
 type Mode='off'|'requesting'|'native'|'focus';
 interface RequestTicket {cancelled:boolean;granted:boolean;transitions:number;laterGesture:boolean;dispose():void}
 /** Stable documentElement matches frozen04. A request ticket never owns a later user's fullscreen. */
-export function useDecisionFullscreen(container:RefObject<HTMLElement|null>){
+export function useDecisionFullscreen(container:RefObject<HTMLElement|null>,delegateEscape=false){
  const [mode,setMode]=useState<Mode>('off'),live=useRef(true),current=useRef<Mode>('off'),generation=useRef(0),owned=useRef(false),active=useRef<RequestTicket|null>(null),entry=useRef<HTMLElement|null>(null),scroll=useRef({x:0,y:0,main:0});
  const update=(m:Mode)=>{current.current=m;if(live.current)setMode(m);};
  const restore=()=>{entry.current?.isConnected&&entry.current.focus({preventScroll:true});window.scrollTo(scroll.current.x,scroll.current.y);const main=document.getElementById('main-content');if(main)main.scrollTop=scroll.current.main;};
@@ -33,7 +33,7 @@ export function useDecisionFullscreen(container:RefObject<HTMLElement|null>){
  useEffect(()=>{
   live.current=true;
   const change=()=>{if(owned.current&&document.fullscreenElement!==document.documentElement&&(current.current==='native'||active.current?.granted)){revoke();owned.current=false;const token=++generation.current;update('off');restoreSoon(token);}};
-  const escape=(e:KeyboardEvent)=>{if(e.key==='Escape'&&current.current!=='off'&&(!document.fullscreenElement||owned.current&&document.fullscreenElement===document.documentElement)){e.preventDefault();e.stopImmediatePropagation();exit();}};
+  const escape=(e:KeyboardEvent)=>{if(!delegateEscape&&e.key==='Escape'&&current.current!=='off'&&(!document.fullscreenElement||owned.current&&document.fullscreenElement===document.documentElement)){e.preventDefault();e.stopImmediatePropagation();exit();}};
   document.addEventListener('fullscreenchange',change);window.addEventListener('keydown',escape,true);
   return()=>{live.current=false;generation.current++;revoke();const was=owned.current;owned.current=false;current.current='off';if(was&&document.fullscreenElement===document.documentElement)void document.exitFullscreen().catch(()=>{});document.removeEventListener('fullscreenchange',change);window.removeEventListener('keydown',escape,true);};
  },[]);

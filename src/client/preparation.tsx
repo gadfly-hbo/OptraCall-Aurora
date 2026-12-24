@@ -126,7 +126,7 @@ export function Portfolio(props:SelectionProps){
   <summary>{props.progress?'分析推进情况':'总结 Case'} · 当前筛选 {props.items.length} 项</summary>
   {opened&&<Selection {...props}/>}</details>;
 }
-function Selection({items,w,actor,filter,progress,navigate}:SelectionProps){
+export function Selection({items,w,actor,filter,progress,navigate}:SelectionProps){
  const ai=usePreparation(w,actor),[ids,pick]=useState<string[]>([]);
  const [question,ask]=useState(''),[resume,keep]=useState<{ids:string;c:string}>();
  const storage=[progress?'aurora.progress':'aurora.portfolio',w,actor,generation].join('.');

@@ -1,3 +1,4 @@
+import {Writing} from './six-writing.tsx';
 import {PrepareKnowledge} from './material-work.tsx';
 import {MaterialPicker,MaterialReferences} from './material-sources.tsx';
 import type {MaterialSelection} from '../shared/material-contracts.ts';
@@ -259,7 +260,7 @@ function RecordForm({ item, actorName, request: req, onClose, onSaved, onContext
   }
   const submitLabel = unknown ? '核对原操作' : initial.action === 'create' ? decision ? '保存决定' : '保存观察'
     : initial.action === 'correct' ? '保存更正版本' : initial.action === 'replace' ? '保存替代决定' : initial.action === 'withdraw' ? '确认撤回决定' : initial.action === 'inactivate' ? '确认不再采用' : '确认采用为当前摘要';
-  return <Dialog title={actionTitle(initial)} wide={contentAction || initial.action === 'select_summary'} busy={busy} onClose={onClose}
+  return <Dialog extra={contentAction&&<Writing disabled={busy||unknown||priorRound} fields={[[decision?'决定':'反馈',fields.content,s=>change('content',s)]]}/>} title={actionTitle(initial)} wide={contentAction || initial.action === 'select_summary'} busy={busy} onClose={onClose}
     description={initial.action === 'replace' ? '原决定与新决定建立替代关系；其他议题的有效决定继续保留。'
       : initial.action === 'withdraw' ? '保留决定原文和版本，记录为何不再采用。不会取消在途任务。'
         : initial.action === 'inactivate' ? '保留反馈原文和当前摘要引用；既有事实不会被删除。'

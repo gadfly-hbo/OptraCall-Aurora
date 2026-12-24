@@ -12,9 +12,13 @@ import './case-plan.css';
 
 const key=(x:CaseRoot,a:string)=>['aurora.plan',x.workspaceId,a,generation,x.id].join('.');
 let launch='';
+export function remainingPlan(item:CaseRoot,actor:string){
+ const value=readTaskDraft(key(item,actor),validPlan);
+ return value.state==='ready'?value.value.rows.filter(x=>!x.created).length:0
+}
 export function requestPlan(item:CaseRoot,actor:string){launch=key(item,actor);}
 const tasks=createTaskClient();
-export function CasePlan({item,actor,existing,ready,changed,navigate,form}:{form(r:TaskFormRequest):void;item:CaseRoot;actor:string;existing:TaskRoot[];ready:boolean;changed():void;navigate(p:string):void}){
+export function CasePlan({item,actor,existing,ready,changed,navigate,form,compact}:{compact?:boolean;form(r:TaskFormRequest):void;item:CaseRoot;actor:string;existing:TaskRoot[];ready:boolean;changed():void;navigate(p:string):void}){
  const storage=key(item,actor),ai=usePreparation(item.workspaceId,actor);
  const [initial]=useState(()=>readTaskDraft(storage,validPlan)),raw=useRef(initial.raw);
  const [plan,render]=useState<Plan>(()=>initial.state==='ready'?initial.value:{revision:item.revision,rows:[],question:'',answer:'',folded:false});
@@ -74,6 +78,11 @@ export function CasePlan({item,actor,existing,ready,changed,navigate,form}:{form
    complete:({turn,answer,view,epoch})=>{
     const updates=turn.plans??[],base=restart?snapshot.rows.map(x=>x.created?x:{...x,isolated:true,selected:false,warning:'此前候选，仅供本机核对，未带入本轮。'}):snapshot.rows;
     const merged=mergePlan(base,updates,existing,full);
+    // The user alone selects tasks to create, even after a second proposal.
+    if(compact)for(const r of merged.rows){
+     const prior=base.find(x=>x.row===r.row);
+     if(!r.created&&!r.pending)r.selected=!!prior?.selected&&r.selected;
+    }
     reset(false);if(full.length)expand(full);
     panel.current?.scrollIntoView({block:'start'});
     const info={conversation:view.thread.conversation,model:turn.model.revision,epoch,
@@ -130,13 +139,13 @@ export function CasePlan({item,actor,existing,ready,changed,navigate,form}:{form
   finally{processing.current=false;wait(false);if(created)changed();}
  }
  function add(){
-  const x=blank();save({rows:[...plan.rows,x],folded:false,revision:rows.length?plan.revision:item.revision});expand([...expanded,x.row]);
+  const x=blank();if(compact)x.selected=false;save({rows:[...plan.rows,x],folded:false,revision:rows.length?plan.revision:item.revision});if(!compact)expand([...expanded,x.row]);
  }
  const stage=!existing.length?'拆解任务':existing.every(t=>['done','terminated'].includes(t.status))?'复盘与补缺':existing.some(t=>t.status==='review')?'梳理待办':'检查遗漏';
  function line(x:Candidate,i:number){
   const id=x.row,open=expanded.includes(id);
   return <div key={id} className="wp-line"><fieldset disabled={locked||!!x.pending||!!invalid||closed}>
-   <div className="wp-fields">
+   <div className="wp-fields" data-folded={compact&&!open}>
     <input type="checkbox" aria-label={'选择第 '+(i+1)+' 项'} checked={x.selected} onChange={()=>edit(x,'selected',!x.selected)}/>
     <div><input aria-label="候选任务名称" value={x.name} placeholder="任务名称" maxLength={200} onChange={e=>edit(x,'name',e.target.value)}/>
      <small>{x.summary||'展开补充工作要求'}</small></div>
@@ -153,15 +162,15 @@ export function CasePlan({item,actor,existing,ready,changed,navigate,form}:{form
     <div className="form-grid">{(['summary','purpose'] as const).map(k=><label key={k} className="field"><span>{k==='summary'?'工作摘要':'预期交付'}</span>
      <textarea value={x[k]} maxLength={20000} onChange={e=>edit(x,k,e.target.value)}/></label>)}</div>
     {x.notes&&<p className="wp-answer">建议资料与条件 · {x.notes}</p>}
-    <button className="text-link" disabled={!x.name.trim()||!!pending.length} onClick={()=>start('',[id])}>✦ 起草说明书</button>
+    <button aria-label={compact?"起草本项说明书":undefined} className="text-link" disabled={!x.name.trim()||!!pending.length} onClick={()=>start('',[id])}>{compact?'✧':'✦ 起草说明书'}</button>
     <label className="field"><span>说明书候选 · 可直接修改</span><textarea rows={5} maxLength={200000} value={x.body} onChange={e=>edit(x,'body',e.target.value)}/></label>
     {!!x.body.trim()&&<label><input type="checkbox" checked={x.publish} onChange={()=>replace({...x,publish:!x.publish,warning:''})}/>确认全文随任务保存为 V1</label>}
    </div>}
   </fieldset>{(x.pending||x.error)&&<p className="callout warning">{x.error||'正在核对创建结果…'}</p>}</div>;
  }
  return <section ref={panel} className="card wp-plan" aria-label="任务清单">
-  <div className="wp-heading"><h2>任务</h2><span>{existing.length?'已建 '+existing.length+' 项':'尚未创建任务'}</span>
-  {!closed&&!rows.length&&<button className="btn primary small" disabled={locked} onClick={()=>start(plan.question.trim()||defaultRequest)}>✦ {stage}</button>}
+  <div className="wp-heading" hidden={compact&&!rows.length}><h2>任务</h2><span>{existing.length?'已建 '+existing.length+' 项':'尚未创建任务'}</span>
+  {!compact&&!closed&&!rows.length&&<button className="btn primary small" disabled={locked} onClick={()=>start(plan.question.trim()||defaultRequest)}>✦ {stage}</button>}
   {!!rows.length&&<button className="text-link" disabled={locked} onClick={()=>save({folded:!plan.folded})}>{plan.folded?'继续处理 '+rows.length+' 项':'稍后处理'}</button>}</div>
   {blocked&&<p role="alert">清单不可读或其他窗口已更新，请刷新，未覆盖原稿。</p>}
   {closed&&<p>事项已结束。保留原任务、记录与知识沉淀入口。</p>}
@@ -183,16 +192,16 @@ export function CasePlan({item,actor,existing,ready,changed,navigate,form}:{form
    {!!pending.length&&<button className="btn secondary" disabled={locked} onClick={()=>void commit(true)}>核对原结果 · {pending.length} 项</button>}
    {!closed&&!invalid&&<><div className="wp-actions">
     <button className="text-link" disabled={locked} onClick={add}>＋ 添加一项</button>
-    {!!selected.length&&<button className="text-link" disabled={locked||!!pending.length} onClick={()=>start('',selected.map(x=>x.row))}>为所选起草说明书</button>}
+    {!compact&&!!selected.length&&<button className="text-link" disabled={locked||!!pending.length} onClick={()=>start('',selected.map(x=>x.row))}>为所选起草说明书</button>}
    </div>
    {plan.evidence&&<label className="small"><input type="checkbox" checked={restart} onChange={()=>reset(!restart)}/>仅按本次重做，不沿用此前对话</label>}
-   <div className="wp-ask"><textarea aria-label="拆解要求" maxLength={20000} rows={1} placeholder="调整分工、增减任务，或询问拆解依据…" value={plan.question} disabled={locked} onChange={e=>save({question:e.target.value})}/>
-    <button className="btn primary small" disabled={locked||!!pending.length||!plan.question.trim()} onClick={()=>start(plan.question)}>发送要求</button></div>
+   <div className="wp-ask"><textarea aria-label="拆解要求" maxLength={20000} rows={1} placeholder={compact?item.name:'调整分工、增减任务，或询问拆解依据…'} value={plan.question} disabled={locked} onChange={e=>save({question:e.target.value})}/>
+    <button className="btn primary small" aria-label={compact?'讨论拆解':undefined} disabled={locked||!!pending.length||!compact&&!plan.question.trim()} onClick={()=>start(plan.question.trim()||defaultRequest)}>{compact?'✧':'发送要求'}</button></div>
    </>}
    {ai.control}
    {!!rows.length&&!closed&&<div className="wp-actions">
     <small>仅建勾选项，不自动委托。未选项保留。</small>
-    {!invalid&&<button className="text-link" disabled={locked||!!pending.length} onClick={()=>start(defaultRequest)}>重新核对</button>}
+    {!invalid&&!compact&&<button className="text-link" disabled={locked||!!pending.length} onClick={()=>start(defaultRequest)}>重新核对</button>}
     {!invalid&&<button className="btn primary small" disabled={locked||!!pending.length||stale||!selected.length||selected.some(x=>!x.name.trim())} onClick={()=>void commit()}>创建 {selected.length} 项任务</button>}
    </div>}
    {!invalid&&(!!rows.length||!!plan.evidence)&&!pending.length&&<button className="text-link small" disabled={locked} onClick={()=>{
@@ -201,7 +210,7 @@ export function CasePlan({item,actor,existing,ready,changed,navigate,form}:{form
    }}>{discard?'确认放弃未建建议，已建任务不变':'放弃建议'}</button>}
   </>}
   {message&&<p role="status">{message}</p>}
-  {!!existing.length&&<section className="wp-built"><strong>已建任务 · {existing.length}</strong>
+  {!compact&&!!existing.length&&<section className="wp-built"><strong>已建任务 · {existing.length}</strong>
    {existing.map(t=><div key={t.id} className="wp-existing">
     <button className="text-link" onClick={()=>navigate('/tasks/'+t.id)}>{t.name} · {t.code}</button>
     <button className="text-link" disabled={closed||locked} onClick={()=>void arrange(t)}>{t.owner?.name??'待指定'}</button>
