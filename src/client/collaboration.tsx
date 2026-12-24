@@ -41,7 +41,7 @@ export function activeExecutor(v:CollaborationView|null){
 export function externalSummary(v:CollaborationView|null,never:boolean){const h=v?.handoffs.find(h=>h.id===v.currentHandoffId)??v?.handoffs.findLast(h=>!!h.state.lastRecordedAt);return h?externalLabels[h.state.external]:never?'尚无已记录的外部交接':'外部交接待核对';}
 function baseline(c:CollaborationController){const v=c.view!;return {workspaceId:v.item.workspaceId,id:v.item.id,operationId:crypto.randomUUID(),expectedRevision:v.item.revision,expectedCollaborationRevision:v.revision};}
 function Message({code}:{code:string|null}){return code?<p className="callout warning" role="alert">{errorText[code]??'本次操作未完成，准确记录和当前输入保留，请核对原结果。'}</p>:null;}
-function lastSent(v:CollaborationView){
+export function lastSent(v:CollaborationView){
  return v.handoffs.findLast(h=>h.state.send==='sent');
 }
 export function DispatchVersions({c,b,onReadBrief,onReadHandoff}:{c:CollaborationController;b:BriefController;onReadBrief(n:number):void;onReadHandoff(id:string):void}){
@@ -57,7 +57,7 @@ export function DispatchVersions({c,b,onReadBrief,onReadHandoff}:{c:Collaboratio
   <dt>对方采用</dt><dd>{version(adopted)}</dd>
  </dl></Panel>;
 }
-export function CollaborationPanel({c,b,canNew,recoveryId,onReadBrief,onEditBrief,target}:{target?:{request:string|null;fact:string|null}|undefined;c:CollaborationController;b:BriefController;canNew:boolean;recoveryId?:string;onReadBrief(n:number):void;onEditBrief():void}){
+export function CollaborationPanel({c,b,canNew,recoveryId,onReadBrief,onEditBrief,target,compact}:{compact?:boolean;target?:{request:string|null;fact:string|null}|undefined;c:CollaborationController;b:BriefController;canNew:boolean;recoveryId?:string;onReadBrief(n:number):void;onEditBrief():void}){
  const v=c.view,[preparing,setPreparing]=useState<{kind:PrepareHandoffInput['kind'];predecessor:HandoffSummary|null}|null>(null),[reader,setReader]=useState<string|null>(null),[fact,setFact]=useState<{h:HandoffSummary;kind:ManualFactKind}|null>(null),[request,setRequest]=useState<{h:HandoffSummary;kind:CollaborationRequestInput['kind']}|null>(null),[update,setUpdate]=useState<CollaborationRequest|null>(null),[manualSelection,setSelection]=useState<string|null>(null);
  const history=usePackets(c),[register,showRegister]=useState(false);
  const nativeReceipt=useDispatchReceipt(v?.item.workspaceId,v?.item.id,'native');
@@ -169,7 +169,7 @@ export function CollaborationPanel({c,b,canNew,recoveryId,onReadBrief,onEditBrie
      <dt>对外范围</dt><dd>{h.visibility==='restricted'?'受限共享 · 本次选材':'公开摘要 · 本次选材'}</dd>
      <dt>本地操作者</dt><dd>{h.actor.name} · {formatTime(h.preparedAt)}</dd>
     </dl>
-    <AssistantEntry className="text-link small" target={{kind:'task',object:v.item.id,part:'handoff',record:h.id,version:h.sequence}}>讨论这次交接</AssistantEntry>
+    <AssistantEntry symbol={compact?'讨论这次交接':undefined} className="text-link small" target={{kind:'task',object:v.item.id,part:'handoff',record:h.id,version:h.sequence}}>{compact?'✧':'讨论这次交接'}</AssistantEntry>
    </details>
   </article>):<Empty title={v.handoffs.length?'当前没有有效委托':'尚未准备外发'} action={v.handoffs.length?<button className="btn secondary small" onClick={()=>setSelection('all')}>查看原交接记录</button>:undefined}>先核对当前保存的正文、接收对象和本次选材；准备材料不会产生外发事实。</Empty>}</div>}</>}
  </section>

@@ -940,10 +940,63 @@ test('BF02: a newer baseline arriving during explicit review is shown for anothe
  await page.route('**'+path,async route=>{started();await gate;await route.fulfill({response:await route.fetch()});},{times:1});await page.getByRole('button',{name:'已核对，以当前基准继续我的稿件',exact:true}).click();await entered;await otherSave('# 尚未比较的保存稿C');release();await page.waitForFunction(()=>document.querySelector('.brief-draft-notice')?.innerText.includes('当前保存 v3'));assert.match(await page.locator('.brief-draft-notice').innerText(),/编辑稿基于 v1/,'the comparison must keep the original input baseline until C is explicitly reviewed');assert.equal((await(await page.request.get(host.origin+path)).json()).draft.body,'# 尚未比较的保存稿C');await page.locator('.brief-compare-copy').getByText('# 尚未比较的保存稿C',{exact:true}).first().waitFor();await page.getByRole('button',{name:'已核对，以当前基准继续我的稿件',exact:true}).click();await page.getByRole('button',{name:'保存新版本',exact:true}).click();await page.getByTestId('brief-saved-body').getByRole('heading',{name:'我的未保存稿A',exact:true}).waitFor();assert.equal((await(await page.request.get(host.origin+path)).json()).current.version,4);
 });
 
-test('BF03: explicitly discarding a schema6 Task first draft clears its temporary refs and metadata while preserving the backup',async t=>{
+async function firstBriefFixture(t){
  let oldTask;
  const f=await fixture(t,{},async dataDir=>{const seed=mkdtempSync(join(tmpdir(),'aurora-brief-old-seed-'));try{const store=openWorkspaceStore(seed),w=store.workspace.id,c=store.forActor({kind:'local',id:'synthetic-v6',name:'旧Task记录人'}),a=c.createCase({workspaceId:w,operationId:randomUUID(),name:'真实schema6事项'});oldTask=c.createTask({workspaceId:w,operationId:randomUUID(),caseId:a.id,name:'未建立说明书的旧任务'});store.close();const source=new DatabaseSync(join(seed,'aurora.sqlite')),old=new DatabaseSync(join(dataDir,'aurora.sqlite'));const {TASK_SCHEMA}=await import('../../src/server/task-schema.ts');try{old.exec([WORKSPACE_SCHEMA,ROOT_SCHEMA,CASE_PROJECT_SCHEMA,CASE_RECORD_SCHEMA,PROJECT_RECORD_SCHEMA,TASK_SCHEMA].join(';'));const tables=old.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name NOT GLOB 'sqlite_*'").all();for(const {name}of tables)for(const row of source.prepare(`SELECT * FROM ${name}`).all()){const names=Object.keys(row);old.prepare(`INSERT INTO ${name} (${names.join(',')}) VALUES (${names.map(()=>'?').join(',')})`).run(...Object.values(row));}old.exec('PRAGMA application_id=1096110657;PRAGMA user_version=6');}finally{source.close();old.close();}}finally{rmSync(seed,{recursive:true,force:true});}});
- const {page,host}=f;await page.goto(host.origin+`/tasks/${oldTask.id}`);await page.getByRole('button',{name:'编辑正文',exact:true}).click();await page.getByRole('textbox',{name:'Markdown 说明书全文'}).fill('# 准备丢弃的首稿');await page.locator('.aw-more > summary').filter({hasText:'更多信息'}).click();await page.locator('[name=briefReason]').fill('准备丢弃的修改说明');await page.locator('.brief-editor-reference > summary').click();await page.getByRole('button',{name:'添加临时说明或链接',exact:true}).click();await page.locator('dialog [name=title]').fill('准备丢弃的临时选材');await page.getByRole('button',{name:'加入未提交稿',exact:true}).click();await page.getByText('更多操作',{exact:true}).click();await page.getByRole('button',{name:'明确丢弃编辑稿',exact:true}).click();await page.getByRole('button',{name:'确认丢弃当前修改',exact:true}).click();await assertEventually(async()=>{const v=(await(await page.request.get(host.origin+`/api/tasks/${oldTask.id}/brief`)).json());return v.draft?.body==='';});const after=(await(await page.request.get(host.origin+`/api/tasks/${oldTask.id}/brief`)).json());assert.equal(after.current,null);assert.deepEqual(after.draft.references,[]);assert.equal(after.draft.reason,'');await page.getByRole('button',{name:'完整版本记录',exact:true}).click();await page.getByRole('button',{name:/明确丢弃前保留的编辑稿/}).click();await page.locator('dialog').last().getByText('# 准备丢弃的首稿',{exact:true}).waitFor();
+ return {...f,oldTask};
+}
+async function openLegacyDesk(p,host,oldTask){
+ await p.goto(host.origin+'/');
+ await p.locator('.sx-row').filter({hasText:oldTask.name}).click();
+ await p.getByRole('button',{name:'写下工作要求',exact:true}).click();
+ await p.locator('[name=briefBody]').waitFor();
+}
+test('P2 BF03: opening two untouched first drafts must not race a first publication',async t=>{
+ const {page,context,host,oldTask}=await firstBriefFixture(t);
+ const other=await context.newPage();
+ await openLegacyDesk(page,host,oldTask);
+ await openLegacyDesk(other,host,oldTask);
+ const read=async()=> (await (await page.request.get(host.origin+'/api/tasks/'+oldTask.id+'/brief')).json());
+ await page.waitForTimeout(950);
+ assert.equal((await read()).draft,null);
+ await other.locator('[name=briefBody]').fill('第二个窗口写的首稿');
+ await other.getByRole('button',{name:'保存新版',exact:true}).click();
+ await other.locator('.td-doc').waitFor();
+ const {current}=await read();
+ assert.equal(current.version,1);assert.equal(current.body,'第二个窗口写的首稿');
+});
+test('P2 BF03: cancel or explicitly discard the first desk draft without publishing, retain a backup',async t=>{
+ const {page,host,oldTask}=await firstBriefFixture(t);
+ const click=name=>page.getByRole('button',{name,exact:true}).first().click();
+ const read=async()=> (await (await page.request.get(host.origin+'/api/tasks/'+oldTask.id+'/brief')).json());
+ await openLegacyDesk(page,host,oldTask);
+ await page.locator('[name=briefBody]').fill('尚未正式保存的第一稿');
+ await click('编辑选项');await click('修改说明与提供者');
+ await page.getByLabel('修改说明',{exact:true}).fill('核对措辞');
+ await page.getByLabel('原文提供者',{exact:true}).fill('试点门店');await click('返回编辑');
+ await assertEventually(async()=> (await read()).draft?.reason==='核对措辞');
+ await click('编辑选项');await click('放弃本人稿');
+ await page.getByRole('dialog',{name:'放弃本人稿'}).waitFor({timeout:1800});
+ await page.keyboard.press('Escape');
+ assert.equal(await page.locator('[name=briefBody]').inputValue(),'尚未正式保存的第一稿');
+ await click('编辑选项');await click('放弃本人稿');await click('确认放弃');
+ await assertEventually(async()=> (await read()).draft?.body==='');
+ assert.equal((await read()).current,null);
+ await page.getByRole('button',{name:'写下工作要求'}).waitFor();
+ assert.equal(await page.getByRole('button',{name:'继续写'}).count(),0);
+ await click('更多操作');await click('版本与记录');await page.getByText('保留的本人稿副本').click();
+ await page.getByText('尚未正式保存的第一稿',{exact:true}).waitFor();
+ const snapshot=page.getByRole('dialog',{name:'版本与记录'}).locator('details[open]');
+ assert.match(await snapshot.innerText(),/放弃前的本人稿.*首稿/);
+ await click('恢复到本人稿，保留现稿副本');
+ assert.equal(await page.locator('[name=briefBody]').inputValue(),'尚未正式保存的第一稿');
+ await assertEventually(async()=> (await read()).draft?.body==='尚未正式保存的第一稿');
+ const restored=await read();assert.equal(restored.current,null);
+ assert.equal(restored.draft.providedBy,'试点门店');assert.equal(restored.draft.reason,'核对措辞');
+});
+test('BF03: explicitly discarding a schema6 Task first draft clears its temporary refs and metadata while preserving the backup',async t=>{
+ const {page,host,oldTask}=await firstBriefFixture(t);
+ await page.goto(host.origin+`/tasks/${oldTask.id}`);await page.getByRole('button',{name:'编辑正文',exact:true}).click();await page.getByRole('textbox',{name:'Markdown 说明书全文'}).fill('# 准备丢弃的首稿');await page.locator('.aw-more > summary').filter({hasText:'更多信息'}).click();await page.locator('[name=briefReason]').fill('准备丢弃的修改说明');await page.locator('.brief-editor-reference > summary').click();await page.getByRole('button',{name:'添加临时说明或链接',exact:true}).click();await page.locator('dialog [name=title]').fill('准备丢弃的临时选材');await page.getByRole('button',{name:'加入未提交稿',exact:true}).click();await page.getByText('更多操作',{exact:true}).click();await page.getByRole('button',{name:'明确丢弃编辑稿',exact:true}).click();await page.getByRole('button',{name:'确认丢弃当前修改',exact:true}).click();await assertEventually(async()=>{const v=(await(await page.request.get(host.origin+`/api/tasks/${oldTask.id}/brief`)).json());return v.draft?.body==='';});const after=(await(await page.request.get(host.origin+`/api/tasks/${oldTask.id}/brief`)).json());assert.equal(after.current,null);assert.deepEqual(after.draft.references,[]);assert.equal(after.draft.reason,'');await page.getByRole('button',{name:'完整版本记录',exact:true}).click();await page.getByRole('button',{name:/明确丢弃前保留的编辑稿/}).click();await page.locator('dialog').last().getByText('# 准备丢弃的首稿',{exact:true}).waitFor();
 });
 
 test('BF04: import and old-version restore keep their opening baseline and preserve a rejected candidate when another save arrives',async t=>{

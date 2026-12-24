@@ -1,4 +1,5 @@
-import {PersonalDraft} from './preparation.tsx';
+import {Spark,Sheet} from './six-layer.tsx';
+import {usePreparation,PersonalDraft} from './preparation.tsx';
 import {AssistantEntry} from './assistant.tsx';
 import {readTaskDraft,writeTaskDraft} from './task-draft-storage.ts';
 import {materialTaskOriginKey} from './material-preparation.ts';
@@ -28,7 +29,8 @@ import {Dialog,errorText,savePreference} from './ui.tsx';
 
 const api=createTaskClient(),management=createManagementClient();
 export type TaskFormMode='create'|'edit'|'associate'|'organize'|'terminate'|'restore';
-export interface TaskFormRequest {candidateId?:string;origin?:MaterialRef;initialReferences?:BriefSelection[];materials?:MaterialSelection[];initialBody?:string;reviewOf?:CreateTaskInput['reviewOf'];mode:TaskFormMode;task?:TaskDetail;caseId?:string;strategyId?:string;projectId?:string;name?:string;reference?:TaskReference;followupOf?:string;pendingId?:string;organizationTasks?:TaskDetail[]}
+type DeskAction={kind:'rename'|'edit'|'follow';source:TaskRoot;version:number};
+export interface TaskFormRequest {desk?:DeskAction;candidateId?:string;origin?:MaterialRef;initialReferences?:BriefSelection[];materials?:MaterialSelection[];initialBody?:string;reviewOf?:CreateTaskInput['reviewOf'];mode:TaskFormMode;task?:TaskDetail;caseId?:string;strategyId?:string;projectId?:string;name?:string;reference?:TaskReference;followupOf?:string;pendingId?:string;organizationTasks?:TaskDetail[]}
 type Fields={strategyId?:string;name:string;owner:string;caseId:string;projectId:string;summary:string;purpose:string;priority:string;dueDate:string;reason:string};
 type Payload={workspaceId:string;operationId:string}&Record<string,unknown>;
 interface Draft {actorId?:string;assisted?:boolean;personalId?:string;materials?:MaterialSelection[];reviewOf?:CreateTaskInput['reviewOf'];values:Fields;initial:Fields;revision:number;ownerEdited:boolean;agreement:TaskReference|null;useAgreement:boolean;referenceEdited:boolean;decision:TaskReference|null;useDecision:boolean;followupOf:string|null;editorId?:string;initialBody?:string;briefReferences?:BriefSelection[]|null}
@@ -86,12 +88,12 @@ export function hasCandidateDraft(w:string,r:TaskFormRequest){
  return !!r.candidateId&&readTaskDraft(candidateKey(w,r),(v):v is Draft=>draft(v,w)).state!=='absent';
 }
 export function TaskForm({request,directory,onClose,onSaved,refreshDirectory,onAssociate}:{request:TaskFormRequest;directory:ManagementDirectory;onClose():void;onSaved(item:TaskRoot):void;refreshDirectory():void;onAssociate?(task:TaskDetail):void}){
- const w=directory.workspace.id,mode=request.mode;
+ const w=directory.workspace.id,mode=request.mode,desk=request.desk;
  const editorId=useRef(crypto.randomUUID());
  const [pending,setPending]=useState<Pending|null>(()=>request.pendingId?readTaskPending(w).items.find(p=>p.payload.operationId===request.pendingId&&(!p.draft.actorId||p.draft.actorId===directory.actor.id))??null:null);
  const [root,setRoot]=useState(()=>request.task?.item??pending?.root??null);
  const [missingRecovery]=useState(()=>!!request.pendingId&&!pending);
- const [ordinarySlot]=useState(()=>{try{if(request.origin&&request.origin.workspaceId!==w)throw Error('Foreign draft source');return {key:request.candidateId?candidateKey(w,request):pending?.ordinaryKey??`aurora.task.draft.${w}.${mode}.${root?.id??`new.${request.caseId??'none'}.${request.projectId??'none'}.${request.reference?.recordId??request.followupOf??'plain'}${request.strategyId?`.strategy.${request.strategyId}`:''}${request.reviewOf?`.review.${request.reviewOf.taskId}.${request.reviewOf.deliveryId}.${request.reviewOf.version}`:''}${request.origin?`.source.${materialTaskOriginKey(request.origin)}.window.${knowledgeWindow()}`:''}`}`,unavailable:false};}catch{return {key:`aurora.task.draft.${w}.unavailable.${editorId.current}`,unavailable:true};}});
+ const [ordinarySlot]=useState(()=>{try{if(request.origin&&request.origin.workspaceId!==w)throw Error('Foreign draft source');return {key:request.candidateId?candidateKey(w,request):pending?.ordinaryKey??`aurora.task.draft.${w}.${mode}.${desk?'desk.'+desk.kind+'.'+directory.actor.id+'.':''}${root?.id??`new.${request.caseId??'none'}.${request.projectId??'none'}.${request.reference?.recordId??request.followupOf??'plain'}${request.strategyId?`.strategy.${request.strategyId}`:''}${request.reviewOf?`.review.${request.reviewOf.taskId}.${request.reviewOf.deliveryId}.${request.reviewOf.version}`:''}${request.origin?`.source.${materialTaskOriginKey(request.origin)}.window.${knowledgeWindow()}`:''}`}`,unavailable:false};}catch{return {key:`aurora.task.draft.${w}.unavailable.${editorId.current}`,unavailable:true};}});
  const ordinaryKey=ordinarySlot.key;
  const [ordinaryRead]=useState(()=>readTaskDraft(ordinaryKey,(value):value is Draft=>draft(value,w)));
  const foreign=ordinaryRead.state==='ready'&&!!ordinaryRead.value.actorId&&ordinaryRead.value.actorId!==directory.actor.id;
@@ -124,7 +126,7 @@ export function TaskForm({request,directory,onClose,onSaved,refreshDirectory,onA
  const selectedStrategy=scopedStrategies.find(s=>s.id===values.strategyId),strategyInvalid=!!values.strategyId&&(!values.caseId||!selectedStrategy||selectedStrategy.state!=='active');
  const strategyField=<label className="field"><span>策略 · 可选</span><select name="strategyId" aria-label="任务策略" disabled={saving||!!pending||!values.caseId&&!values.strategyId} value={values.strategyId??''} onChange={e=>change('strategyId',e.target.value)}><option value="">未指定策略</option>{values.strategyId&&!scopedStrategies.some(s=>s.id===values.strategyId)&&<option value={values.strategyId}>原所选策略暂不可核 · {values.strategyId}</option>}{scopedStrategies.map(s=><option key={s.id} value={s.id}>{s.code} · {s.name}{s.state==='inactive'?' · 已停用':''}</option>)}</select>{strategyLoading&&<span role="status">正在核对可选策略…</span>}{strategyInvalid&&!strategyLoading&&<span role="alert">所选策略与当前 Case 不匹配或暂不可核，请明确重选或清空；原稿保留。</span>}{strategyError&&<span>策略暂不可读；未指定策略的任务仍可保存。</span>}</label>;
  const correction=mode==='edit'&&(!root||['done','terminated'].includes(root.status)||!!values.caseId&&(!currentCase||currentCase.status==='closed')||!!request.task&&!['ready','none'].includes(request.task.parent.state));
- const snapshot=():Draft=>({...(mode==='create'?{actorId:directory.actor.id,personalId,assisted}:{}),...(materials.length?{materials}:{}),...(reviewOf?{reviewOf}:{}),values,initial:basis,revision,ownerEdited,agreement,useAgreement,referenceEdited,decision,useDecision,followupOf:initial.followupOf,editorId:editorId.current,initialBody,briefReferences});
+ const snapshot=():Draft=>({...(desk?{actorId:directory.actor.id}:{}),...(mode==='create'?{actorId:directory.actor.id,personalId,assisted}:{}),...(materials.length?{materials}:{}),...(reviewOf?{reviewOf}:{}),values,initial:basis,revision,ownerEdited,agreement,useAgreement,referenceEdited,decision,useDecision,followupOf:initial.followupOf,editorId:editorId.current,initialBody,briefReferences});
  function preserveOrdinary(){if(ordinaryUnreadable)return false;const value=snapshot();if(!writeTaskDraft(ordinaryKey,ordinaryRaw.current,value,(value):value is Draft=>draft(value,w)))return false;ordinaryRaw.current=JSON.stringify(value);return true;}
  useEffect(()=>{if(!pending&&!ordinaryUnreadable)setStorageFailed(!preserveOrdinary());},[values,basis,revision,ownerEdited,agreement,useAgreement,referenceEdited,decision,useDecision,initialBody,briefReferences,reviewOf,materials]);
  useEffect(()=>{if(mode!=='create')return;const abort=new AbortController();void api.directory(abort.signal).then(d=>setNames(d.tasks.map(t=>({caseId:t.item.caseId,name:t.item.name})))).catch(()=>{/* Optional duplicate warning never blocks lightweight creation. */});return()=>abort.abort();},[w,mode]);
@@ -194,6 +196,38 @@ export function TaskForm({request,directory,onClose,onSaved,refreshDirectory,onA
  const invalidReference=selectedRefs.some(r=>r.kind!=='input'&&(r.caseId!==values.caseId||mode==='create'&&r.kind==='agreement'));
  const newWork=(mode==='create'||mode==='associate'||mode==='restore')&&(!!values.caseId&&(!currentCase||currentCase.status==='closed')||mode==='associate'&&!values.caseId);
  const field=(key:keyof Fields,label:string,kind='text')=><label className="field"><span>{label}</span>{kind==='textarea'?<textarea name={key} value={values[key]} rows={key==='reason'?4:3} onChange={e=>change(key,e.target.value)} required={key==='reason'&&(mode==='terminate'||mode==='restore'||correction)}/>:<input name={key} type={kind} value={values[key]} onChange={e=>change(key,e.target.value)} maxLength={key==='name'?200:undefined} required={key==='name'}/>}</label>;
+ if(desk){
+  const follow=desk.kind==='follow',rename=desk.kind==='rename';
+  const ref=materials.find(m=>m.reference.kind==='task_brief')?.reference;
+  const invalid=storageFailed||ordinaryUnreadable||!!conflict||newWork||!values.name.trim()||correction&&!values.reason.trim();
+  const body=<form className={'td-stack td-'+desk.kind} onSubmit={event=>{
+   event.preventDefault();
+   if(!pending&&invalid)return;
+   if(rename&&values.name===basis.name){onClose();return}
+   void submit(event);
+  }}>
+   {failure&&<p role="alert">{errorText[failure]??'保存失败，输入已保留。'}</p>}
+   {(ordinaryUnreadable||storageFailed)&&<p role="alert">无法安全保全输入，原稿保留。请核对其他窗口与设备存储。</p>}
+   {conflict&&<section>任务已变化，当前名称为「{conflict.name}」。
+    <button type="button" onClick={rebase}>核对后继续</button></section>}
+   {newWork&&<p role="alert">主 Case 资格暂不可核或已结束。</p>}
+   <fieldset disabled={saving||!!pending} className="td-stack">
+    {follow&&<small>原任务 · {desk.source.name}</small>}
+    <input autoFocus data-focus aria-label={follow?'后续任务名称':'任务名称'} placeholder={follow?'下一步要做什么？':'任务名称'} value={values.name} required maxLength={200}
+      onKeyDown={ev=>{if(ev.nativeEvent.isComposing&&ev.key==='Enter')ev.preventDefault()}} onChange={ev=>change('name',ev.target.value)}/>
+    {follow&&<label><input type="checkbox" disabled={!desk.version&&!ref} checked={!!ref} onChange={ev=>setMaterials(ev.target.checked?[{reference:{kind:'task_brief',workspaceId:w,taskId:desk.source.id,version:desk.version},range:{kind:'full'}}]:[])}/> 引用原要求 V{ref?.kind==='task_brief'?ref.version:desk.version}</label>}
+    {!rename&&!follow&&<>
+     {field('summary','工作摘要','textarea')}{field('owner','负责人')}{field('dueDate','期望日期','date')}
+     <label>优先级<select value={values.priority} onChange={ev=>change('priority',ev.target.value)}><option value="normal">普通</option><option value="high">高</option><option value="low">低</option></select></label>
+     {field('purpose','用途')}{correction&&field('reason','更正原因','textarea')}
+    </>}
+    {!rename&&!!desk.version&&<FieldSuggestion w={w} actor={directory.actor.id} desk={desk} value={follow?values.name:values.summary} apply={value=>change(follow?'name':'summary',value)}/>}
+   </fieldset>
+   <button type="submit" className="sx-main" disabled={saving||!pending&&invalid}>{pending?'核对原保存结果':follow?'创建任务':'保存'}</button>
+   {rename&&<button type="button" onClick={onClose}>取消</button>}
+  </form>;
+  return rename?body:<Sheet title={follow?'建后续':'编辑任务信息'} close={()=>{if(!saving)onClose()}}>{body}</Sheet>
+ }
  const associationHint=root?.caseId?'主 Case 已固定，不能改挂。':!request.task?.canAssociate?
   (root&&!['draft','ready'].includes(root.status)?'当前状态不允许关联。仅待完善或待外发的独立任务可首次关联。':'仅可首次关联来源可核、尚未转交且无协作记录的独立任务。'):
   conflict||revision!==root?.revision?'任务已有变化，请核对后重新打开。':
@@ -208,7 +242,7 @@ export function TaskForm({request,directory,onClose,onSaved,refreshDirectory,onA
   }catch{setStorageFailed(true);return;}
   onAssociate(request.task);
  }
- return <Dialog title={title} wide={mode==='create'||mode==='edit'} onClose={onClose} busy={saving} description={mode==='create'?'尚未建任务。可只写工作要求，名称在创建时填写。未提交稿不会外发。':mode==='associate'?'仅为可核无外部痕迹的独立任务首次关联主 Case，保留原身份和准确要求。':mode==='edit'?'只调整本地管理属性，不改状态、执行者或外部约定。历史项目仅保留来源。':mode==='terminate'?'保留 Task 与全部历史，此动作不表示任何外部执行已经停止。':'恢复到待完善阶段，重新核对要求；不会自动外发或生成外部承接。'}>
+ return <Dialog title={title} wide={mode==='create'||mode==='edit'} onClose={onClose} busy={saving} description={mode==='create'?'尚未建任务。可只写工作要求，名称在创建时填写。未提交稿不会外发。':mode==='associate'?'关联后主 Case 固定，保留原任务与要求。仅限确认没有外部往来的独立任务。':mode==='edit'?'只调整本地管理属性，不改状态、执行者或外部约定。历史项目仅保留来源。':mode==='terminate'?'保留 Task 与全部历史，此动作不表示任何外部执行已经停止。':'恢复到待完善阶段，重新核对要求；不会自动外发或生成外部承接。'}>
   <form onSubmit={e=>{void submit(e);}}><div className={`dialog-body task-form ${mode==='associate'?'task-association-form':''}`}>
    {mode==='create'&&!pending&&!ordinaryUnreadable&&!storageFailed&&<div><AssistantEntry modal className="text-link" target={{kind:'workspace',object:w,version:1,part:'personal',record:personalId}}>讨论这份个人稿</AssistantEntry> <small className="muted">仅带入本次提问，不自动读取表单或建档。</small></div>}
    {request.origin&&ordinaryRead.state==='ready'&&!pending&&<p className="callout">已恢复此准确来源的本机原草稿；本次准备内容没有覆盖已有输入。</p>}
@@ -238,4 +272,23 @@ export function TaskForm({request,directory,onClose,onSaved,refreshDirectory,onA
    {invalidReference&&<p className="callout warning">请核对准确依据并明确移除外Case或原Project历史引用。原Project准确定位仍可读取；新任务可另选Case共同约定，不自动替换。</p>}
   </div><footer className="dialog-footer"><button type="button" className="btn secondary" disabled={saving} onClick={onClose}>取消</button>{mode==='create'&&!assisted&&!!initialBody.trim()&&!pending&&<button className="btn secondary" type="submit" data-action="private" disabled={saving||reviewNotReady||newWork||invalidReference||!!conflict||strategyInvalid}>只建任务</button>}<button className="btn primary" type="submit" disabled={saving||reviewNotReady||!!pending||newWork||invalidReference||!!conflict||['create','associate'].includes(mode)&&strategyInvalid}>{saving?'正在保存…':mode==='create'?'创建任务':mode==='edit'?correction?'保存留痕更正':'保存任务信息':mode==='associate'?'确认关联':mode==='terminate'?'确认终止任务':'恢复到待完善'}</button></footer></form>
  </Dialog>;
+}
+
+// Use the authorized task sources without putting a private draft into the question.
+function FieldSuggestion({desk,w,actor,value,apply}:{desk:DeskAction;w:string;actor:string;value:string;apply(text:string):void}){
+ const ai=usePreparation(w,actor),follow=desk.kind==='follow';
+ const [choice,set]=useState<{text:string;epoch:number;basis:string}>();
+ const [undo,keep]=useState<{before:string;text:string}>();
+ const basis=JSON.stringify([desk.source.id,desk.source.revision,desk.version,value]),current=useRef(basis);
+ current.current=basis;
+ const label=follow?'讨论下一步':'从已保存要求提炼摘要';
+ return <div className="td-suggest"><Spark name={label} disabled={ai.loading} click={()=>void ai.start({
+  topic:{kind:'task',object:desk.source.id,part:'brief',version:desk.version},
+  question:follow?'根据获准的已完成任务和要求，建议一个后续任务名称，只回复名称。':'仅依据当前任务已保存的这版要求，提炼一段工作摘要，只回复摘要。没有依据时说明缺什么。',
+  current:()=>current.current===basis,complete:r=>set({text:r.answer,epoch:r.epoch,basis})
+ })}/>{ai.control}
+ {choice&&choice.basis===basis&&ai.policy?.valid&&ai.policy.epoch===choice.epoch&&<section>
+ <p className="td-text">{choice.text}</p><button type="button" className="text-link" disabled={follow&&choice.text.length>200}
+ onClick={()=>{apply(choice.text);keep({before:value,text:choice.text});set(undefined)}}>采用到草稿</button></section>}
+ {undo&&value===undo.text&&<button type="button" className="text-link" onClick={()=>{apply(undo.before);keep(undefined)}}>撤销采用</button>}</div>
 }

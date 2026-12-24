@@ -1,3 +1,4 @@
+import {Sheet,Option} from './six-layer.tsx';
 import {useEffect,useRef,useState} from 'react';
 import type {AssistantView,Grant,PolicyView,Suggestion,TextSelection} from '../shared/assistant.ts';
 import {assistantError} from './assistant-api.ts';
@@ -6,6 +7,14 @@ import type {BriefController,BriefGuard} from './brief-state.ts';
 import {Dialog} from './ui.tsx';
 
 type Ready=NonNullable<Awaited<ReturnType<BriefController['assistantBaseline']>>>;
+const checkOnly='只检查所选文字，指出缺项和歧义，直接回复，不生成替换文字。';
+function pendingSuggestion(view:AssistantView){
+ const turn=view.turns.at(-1);
+ if(turn?.state!=='done')return;
+ const exchange=view.exchanges.find(x=>x.operationId===turn.operationId);
+ if(!exchange||exchange.question===checkOnly)return;
+ return turn.suggestions.find(s=>s.state==='pending'&&s.text);
+}
 type Work={ready:Ready;before:BriefGuard;view:AssistantView;op:string;policy:PolicyView;selection?:TextSelection;question:string;action:string};
 type Choice={work:Work;s:Suggestion};
 type Undo={before:BriefGuard;after:BriefGuard;policy:PolicyView};
@@ -19,7 +28,7 @@ function result(original:string,s:Suggestion){
  const a=s.selection;
  return a?original.slice(0,a.start)+s.text+original.slice(a.end):s.text;
 }
-export function Writing({b,children}:{b:BriefController;children:import('react').ReactNode}){
+export function Writing({b,children,compact}:{compact?:{discuss:boolean;close():void};b:BriefController;children:import('react').ReactNode}){
  const v=b.view!,e=b.editor!,id=v.item.id,key='task:'+id;
  const state=usePolicy(v.item.workspaceId,v.actor.id),{api,policy:p}=state;
  const topic={kind:'task' as const,part:'writing' as const,object:id,version:e.baseVersion||1};
@@ -83,7 +92,7 @@ export function Writing({b,children}:{b:BriefController;children:import('react')
     type(view.thread.input);reply(view.exchanges.at(-1)?.answer??'');
     if(view.active)say('仍在处理，可停止或稍后重新读取。');
     else if(turn?.state==='unknown')say('上次处理结果待核对。');
-    else if(turn?.state==='done'&&turn.suggestions.some(s=>s.state==='pending'&&s.text))say('有未采用建议，可继续比较。');
+    else if(pendingSuggestion(view))say('有未采用建议，可继续比较。');
    }
   }).catch(err=>say(assistantError(err)));
   return ()=>{life.current++;};
@@ -102,7 +111,7 @@ export function Writing({b,children}:{b:BriefController;children:import('react')
    const after=b.guard();
    if(!after||after.draftRevision!==work.before.draftRevision+1||after.start.body!==result(work.before.start.body,s))throw Error('REVISION_CONFLICT');
    keep({before:work.before,after,policy:work.policy});choose(undefined);setMerge(undefined);show(false);select(undefined);
-   say('已填入本人编辑稿，尚未保存为新版本。');expand(true);
+   compact?.close();say('已填入本人编辑稿，尚未保存为新版本。');expand(true);
   }catch(err){say(assistantError(err));}finally{wait(false);}
  }
  function beginMerge(item:Choice){
@@ -146,10 +155,10 @@ export function Writing({b,children}:{b:BriefController;children:import('react')
    const text=done.exchanges.find(x=>x.operationId===op)?.answer??'';
    reply(text);say('');expand(true);draft('');
    const s=turn.suggestions.find(s=>s.state==='pending'&&s.kind===(part?'selection':'brief')&&s.text);
-   if(!s||action==='解释')return;
+   if(!s||action==='解释'||action==='只检查这段')return;
    const next={work,s};
    choose(next);
-   if(action==='智能起草'&&!work.before.start.body.trim()&&work.ready.unchanged()&&!done.manualOnly&&turn.suggestions.length===1&&
+   if(!compact&&action==='智能起草'&&!work.before.start.body.trim()&&work.ready.unchanged()&&!done.manualOnly&&turn.suggestions.length===1&&
       !done.catalog.some(x=>['missing','denied','unavailable'].includes(x.level))&&!s.conflict&&text.trim()==='已核对，可填入。'){
     await adopt(next);
    }else{show(true);if(!work.ready.unchanged())say('起草期间你修改了正文或资料。已保留人工稿。');}
@@ -165,12 +174,14 @@ export function Writing({b,children}:{b:BriefController;children:import('react')
    const view=await api.open(topic),policy=await state.refresh();
    if(!view.model){unavailable(true);return;}
    const q=action==='更新相关内容'?'核对以下新旧准确版本，只准备正文变化和拟引用建议。核对变更的金额、期限及关联条件，使用 aurora_cite_source 提议新版。发现冲突先说明：'+updates.join('、'):action==='追问'?question:action==='解释'?'只解释所选文字，不修改。':action==='智能改写'?'仅改写选段，用 selection 准备替换文字。':
+    action==='压缩选段'?'压缩所选文字，保留数字和限制。用 selection 准备替换文字。':
+    action==='只检查这段'?checkOnly:
     action==='自定义要求'?'仅按以下要求修改选段，用 selection 准备替换文字：'+question:
     action==='智能起草'?'根据当前任务和获准依据，起草完整任务说明书。如有疑问先问我。':'检查当前说明书和引用，指出冲突、缺项，准备完善后的全文建议。';
    if(view.active){setLast(view);say('仍在处理，可停止或稍后重新读取。');return;}
    const work:Work={ready,before,view,policy,question:q,action,op:crypto.randomUUID(),...(part?{selection:part}:{})};
    if(action==='比较修改'){
-    const turn=view.turns.at(-1),s=turn?.suggestions.find(s=>s.state==='pending'&&s.text);
+    const turn=view.turns.at(-1),s=pendingSuggestion(view);
     if(!turn||!s||s.baseline===''||turn.range!==view.range)throw Error('SOURCE_CHANGED');
     choose({work:{...work,op:turn.operationId},s});show(true);return;
    }
@@ -192,14 +203,53 @@ export function Writing({b,children}:{b:BriefController;children:import('react')
   try{
    const policy=await state.refresh();
    if(!policy.valid||policy.epoch!==undo.policy.epoch||!await b.replace(undo.before.start,'撤销智能操作前的稿件',undo.after))throw Error('REVISION_CONFLICT');
-   keep(undefined);say('已恢复原稿及资料。');
+   keep(undefined);say('已恢复原稿及资料。');compact?.close();
   }catch(err){say(assistantError(err));}finally{wait(false);}
  }
  const comparing=compare&&choice;
  const turn=last?.turns.at(-1);
  const references=choice?.s.citations??[];
  const background=turn?.sources.filter(x=>x.level!=='metadata'&&!references.includes(x.key)&&!attached.some(a=>x.key==='knowledge:'+a)&&!x.key.startsWith('guide:'))??[];
- const pending=last?.turns.at(-1)?.suggestions.some(x=>x.state==='pending'&&x.text);
+ const pending=last&&pendingSuggestion(last);
+ if(compact){
+  const part=selection&&e.body.slice(selection.start,selection.end)===selection.text?selection:undefined;
+  const intended=choice&&choice.work.ready.unchanged()&&choice.work.policy.epoch===p?.epoch&&
+    (part?choice.s.selection?.start===part.start&&choice.s.selection.end===part.end&&choice.s.selection.text===part.text:!choice.s.selection);
+  const submit=()=>{if(!blocked&&question.trim())void start(part?'自定义要求':'追问',part)};
+  return <>
+   <textarea ref={area} name="briefBody" aria-label="工作要求" placeholder="写下工作要求…" spellCheck={false} maxLength={200000} value={e.body}
+    disabled={!!b.pending} onSelect={selectionChanged} onChange={ev=>{select(undefined);b.change({body:ev.target.value})}}/>
+   {canUndo&&<button className="text-link" disabled={blocked} onClick={()=>void revert()}>撤销采用</button>}
+   {message&&!compact.discuss&&<small role="status">{message}</small>}
+   {compact.discuss&&<Sheet title={part?'修改选段':'工作要求'} close={compact.close}>
+    <div className="td-stack td-talk">
+     <small>{part?'仅选中段落 · '+part.text.length+' 字':'本人稿 · 基于 V'+e.baseVersion}</small>
+     <strong>{v.item.name}</strong>
+     {part&&<blockquote className="td-text">{part.text}</blockquote>}
+     {missingModel&&<p>尚未配置模型，可继续手工编辑。</p>}
+     {(message||state.error)&&<p role="status">{message||state.error}</p>}
+     {answer&&<p className="td-text">{answer}</p>}
+     {choice&&intended?<><Changes from={part?.text??e.body} to={choice.s.text}/>
+      <details><summary>编辑建议</summary><textarea rows={6} aria-label="修改建议" maxLength={100000} value={choice.s.text} onChange={ev=>choose({...choice,s:{...choice.s,text:ev.target.value}})}/></details>
+      {references.length>0&&<p>采用时同步更新依据 · {references.map(k=>last?.catalog.find(x=>x.key===k)?.title??k).join('、')}</p>}
+      {choice.s.conflict&&<p role="alert">存在约束冲突，请核对原文和建议。</p>}
+      <button className="sx-main" disabled={blocked||!choice.s.text.trim()} onClick={()=>void adopt(choice)}>{choice.s.conflict?.internal?'仅保留内部例外':'采用到本人稿'}</button>
+      <button onClick={()=>choose(undefined)}>放弃建议</button></>:choice?<p>原稿、选段或许可已变化，请重新讨论。</p>:null}
+     {running||last?.active?<button onClick={()=>void stop()}>停止</button>:<fieldset disabled={blocked}>
+      <Option name={part?'改得更清楚':e.body.trim()?'检查与完善':'起草全文'} click={()=>void start(part?'智能改写':e.body.trim()?'检查与完善':'智能起草',part)}/>
+      {part&&<><Option name="压缩选段" click={()=>void start('压缩选段',part)}/>
+       <Option name="只检查这段" click={()=>void start('只检查这段',part)}/></>}
+      {!part&&<Option name="调整资料范围" click={()=>void start('调整范围')}/>}
+      {!choice&&pending&&<Option name="比较上次建议" click={()=>void start('比较修改',part)}/>}
+     </fieldset>}
+     <div className="td-question"><textarea data-focus rows={2} aria-label="继续讨论" placeholder={part?'这段想怎么改？':'说说你的想法…'} value={question} disabled={busy}
+      onChange={ev=>draft(ev.target.value)} onKeyDown={ev=>{if(ev.key==='Enter'&&!ev.shiftKey&&!ev.nativeEvent.isComposing){ev.preventDefault();submit()}}}/>
+      <button disabled={blocked||!question.trim()} onClick={submit} aria-label="发送要求">↑</button></div>
+    </div>
+    {request&&<Consent view={request.view} policy={request.policy} busy={busy} onClose={()=>{ask(undefined);say('尚未提供，仍可手工编辑。')}} confirm={g=>void send(request,g)}/>}
+   </Sheet>}
+  </>
+ }
  return <>
  <header className="brief-document-header"><div><p className="eyebrow">本人编辑稿 · 基于 v{e.baseVersion}</p><h2>任务说明书</h2><small>{v.item.caseId?p?.objects.find(x=>x.key==='case:'+v.item.caseId)?.name??'关联 Case':'独立任务'} · {v.item.owner?.name??'未指定负责人'} · {v.item.dueDate??'日期未定'}</small></div>
  <div className="brief-actions">

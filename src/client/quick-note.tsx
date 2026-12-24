@@ -21,7 +21,7 @@ function valid(x:unknown):x is Entry{
  Object.keys(blank).every(k=>typeof e.note[k as keyof Note]==='string');
 }
 type Props={empty:boolean;directory:ManagementDirectory;navigate(path:string):void;changed():void};
-export function SuggestText({w,a,label,value,apply,field}:{w:string;a:string;label:string;value:string;apply(s:string):void;field:React.RefObject<HTMLTextAreaElement|null>}){
+export function SuggestText({w,a,label,value,apply,field,direction:instruction}:{direction?:string;w:string;a:string;label:string;value:string;apply(s:string):void;field:React.RefObject<HTMLTextAreaElement|null>}){
  const ai=usePreparation(w,a,!!value.trim()),[choice,choose]=useState<{before:string;after:string;epoch:number}>(),[undo,setUndo]=useState<{after:string;before:string}>();
  const [intent,setIntent]=useState<string>(),[request,setRequest]=useState('');
  const current=useRef(value);current.current=value;
@@ -31,20 +31,20 @@ export function SuggestText({w,a,label,value,apply,field}:{w:string;a:string;lab
   if(!part.trim())return;
   choose(undefined);setIntent(undefined);
   void ai.start({textOnly:true,topic:{kind:'workspace',object:w,version:1,part:'compose',record:crypto.randomUUID()},
-   question:(direction||label)+compositionBoundary+part,
+   question:(direction||instruction||label)+compositionBoundary+part,
    current:()=>current.current===value,complete:r=>choose({before:value,after:from===to?r.answer:value.slice(0,from)+r.answer+value.slice(to),epoch:r.epoch})});
  }
  return <>{!!value.trim()&&<Spark name={label} click={()=>label==='整理长文'?setIntent(value):start()} disabled={ai.loading}/>}
  <div className="sx-response">{ai.control}
  {intent===value&&<section>
  <label>想怎样整理？<input placeholder="例如，先讨论还缺哪些信息" value={request} onChange={e=>setRequest(e.target.value)}/></label>
- <button onClick={()=>start(request.trim()||'梳理要点')}>整理</button>
- <button onClick={()=>start('将本人输入按事项分条')}>分条</button>
- <button onClick={()=>setIntent(undefined)}>取消</button></section>}
+ <button type="button" onClick={()=>start(request.trim()||'梳理要点')}>整理</button>
+ <button type="button" onClick={()=>start('将本人输入按事项分条')}>分条</button>
+ <button type="button" onClick={()=>setIntent(undefined)}>取消</button></section>}
  {choice&&choice.before===value&&ai.policy?.valid&&choice.epoch===ai.policy.epoch&&<section><p>{choice.after}</p>
- <button onClick={()=>{apply(choice.after);setUndo(choice);choose(undefined)}}>采用到本人稿</button>
- <button onClick={()=>choose(undefined)}>放弃</button></section>}
- {undo&&undo.after===value&&<button onClick={()=>{apply(undo.before);setUndo(undefined)}}>撤销采用</button>}</div></>
+ <button type="button" onClick={()=>{apply(choice.after);setUndo(choice);choose(undefined)}}>采用到本人稿</button>
+ <button type="button" onClick={()=>choose(undefined)}>放弃</button></section>}
+ {undo&&undo.after===value&&<button type="button" onClick={()=>{apply(undo.before);setUndo(undefined)}}>撤销采用</button>}</div></>
 }
 
 export function QuickNote({empty,directory,navigate,changed}:Props){
