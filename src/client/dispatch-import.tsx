@@ -57,8 +57,12 @@ function ImportDialog({workspace,navigate,close}:{workspace:string;navigate(path
  }
  const p=review?.preview;
  return <Dialog className="dispatch-sheet packet-import" title="导入说明书" isolateCancel busy={busy&&!!p} onClose={close}>
-  <div className="dialog-body packet-body">
-   {!p?<><div className="packet-row"><span>粘贴内容，或选择文件</span>
+  <div className="dialog-body packet-body" onDragOver={e=>e.preventDefault()} onDrop={e=>{
+   e.preventDefault();if(p||busy)return;
+   if(e.dataTransfer.files.length!==1){select(undefined);fail('请一次拖入一份说明书或交接包。');return}
+   select(e.dataTransfer.files[0]);fail('')
+  }}>
+   {!p?<><div className="packet-row"><span>粘贴内容，或拖入一个文件</span>
     <input hidden ref={picker} type="file" accept=".md,.markdown,.zip" onChange={e=>{select(e.target.files?.[0]);e.target.value='';fail('');}}/>
     <button className="text-link" disabled={busy} onClick={()=>picker.current?.click()}>选择 Markdown 或交接包</button></div>
     {file?<div className="packet-row"><span>{file.name}</span><button className="text-link" disabled={busy} onClick={()=>select(undefined)}>移除</button></div>

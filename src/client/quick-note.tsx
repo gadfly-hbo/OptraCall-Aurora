@@ -132,7 +132,7 @@ export function QuickNote({empty,directory,navigate,changed}:Props){
  {message&&<p role="alert">{message}</p>}
  {pending&&!saving&&<button className="text-link" onClick={()=>void submit()}>核对原操作</button>}
  {hints.length>0&&!pending&&<button className="text-link" onClick={arrange}>{hints.join(' · ')}</button>}
- {mode==='options'&&<Sheet title="输入选项" style="panel" close={()=>open('')}><Option name="本次安排" click={arrange}/><DispatchImport workspace={w} navigate={navigate}/></Sheet>}
+ {mode==='options'&&<Sheet title="输入选项" style="panel" close={()=>open('')}><Option name="本次安排" click={arrange}/><DispatchImport workspace={w} navigate={path=>{open('');changed();navigate(path)}}/></Sheet>}
  {(long||mode==='arrange')&&<Sheet title={long?'保留长文':'本次安排'} close={()=>open('')}>
  <div className="sx-form"><label>任务名称<input data-focus value={draft.name} onChange={e=>field('name',e.target.value)}/></label>
  {isLong(draft.name)&&<p role="alert">任务名称请控制在 200 字以内，正文已保留。</p>}

@@ -1,3 +1,4 @@
+import {MailBook} from './six-mail.tsx';
 import {useEffect,useRef,useState} from 'react';
 import type {ManagementDirectory} from '../shared/management-contracts.ts';
 import type {Usage} from '../shared/assistant.ts';
@@ -65,6 +66,7 @@ export function SixSettings({directory,panel,open,close,theme,apply,prefs,change
  const parent=parents[panel],option=(k:Panel,value?:string)=><Option name={titles[k]} value={value} click={()=>open(k)}/>;
  const current=tips[context as keyof typeof tips]??tips.快记;
  const section=panel==='mail'?1:panel==='cloud'?2:panel==='backup'?3:0;
+ if(panel==='mail')return <MailBook w={w} back={()=>open('settings')} close={close}/>;
  if(panel==='limits'&&p)return <Limits state={state} close={()=>open('model')}/>;
  return <Sheet key={panel} title={titles[panel]} style={panel==='space'?'workspace':'side'} close={close} back={parent?()=>{ask(false);open(parent)}:undefined}>
  {panel==='space'&&<><Option name={directory.workspace.name} value="空间资料" click={()=>{close();profile()}}/>{option('settings')}{option('help')}</>}
@@ -84,7 +86,7 @@ export function SixSettings({directory,panel,open,close,theme,apply,prefs,change
  <Option name="撤销授权…" click={()=>ask(true)}/></>}
  {confirm&&<div className="sx-end"><button onClick={()=>ask(false)}>取消</button><button className="sx-main" onClick={async()=>{if(await state.save({type:'revoke'}))ask(false)}}>确认撤销</button></div>}
  <label><input type="checkbox" checked={p.discovery} onChange={()=>void state.save({type:'discovery',value:!p.discovery})}/> 允许跨工作发现</label></>}
- {panel==='checks'&&p&&<CheckPreferences state={state} compact={false}/>}
+ {panel==='checks'&&p&&<CheckPreferences inline state={state} compact={false}/>}
  {panel==='usage'&&<><p>{failed?'使用记录读取失败':rows?'最近 '+rows.length+' 条记录':'正在读取…'}</p>
  <Option name="旧讨论记录" click={history}/>{rows?.map((r,i)=><details key={i}><summary>{r.purpose} · {r.state}</summary>{r.at}　{r.processor||r.recipient}<p>{r.object}</p>{r.passages.join(' · ')}</details>)}</>}
  {section>0&&<SettingsPage initialSection={section} workspace={directory.workspace} actor={directory.actor} theme={theme} appearance={()=>open('appearance')}/>}

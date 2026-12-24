@@ -1,3 +1,6 @@
+import {useContext} from 'react';
+import {WritingContext} from './six-writing.tsx';
+import {Sheet,Spark} from './six-layer.tsx';
 import {useEffect,useRef,useState} from 'react';
 import type {AssistantView,Topic} from '../shared/assistant.ts';
 import type {ReviewSource} from '../shared/acceptance-contracts.ts';
@@ -101,7 +104,8 @@ export function DeliveryCheck(props:Props){
   try{show(await ai.api.request(view.thread.conversation,view.active?'stop':'reconcile',{operationId:turn.operationId}));refresh(n=>n+1);}
   catch{say('请核对原请求，没有重新发起。');}
  }
- return <section className="wd-check">
+ const [opened,open]=useState(false),compact=!!useContext(WritingContext)&&!editor;
+ const check=<section className="wd-check">
  {!editor&&original&&<>{original.body&&<div className="wd-body">{original.body.text}</div>}
  <details><summary>本轮依据 · {original.delivery.basis.adoptionFactId?'实际采用':'仅本地核对'} v{original.delivery.basis.brief.version}</summary>
  <div className="wd-body">{original.delivery.basis.brief.body}</div></details>
@@ -129,4 +133,8 @@ export function DeliveryCheck(props:Props){
  {notice&&<p role="status">{notice}</p>}
  {!ready&&notice&&<button type="button" className="text-link" onClick={()=>{say('');refresh(n=>n+1);}}>重读交付</button>}
  </section>;
+ if(!compact)return check;
+ return <><Spark name="对照交付与工作要求" click={()=>open(true)}/>
+ {answer&&<details><summary>查看核对意见</summary><p className="td-text">{answer}</p></details>}
+ {(opened||props.launch)&&<Sheet title="核对交付" close={()=>{open(false);props.consume?.()}}>{check}</Sheet>}</>
 }

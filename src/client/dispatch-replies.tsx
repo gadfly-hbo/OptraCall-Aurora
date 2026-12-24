@@ -1,3 +1,4 @@
+import {Writing} from './six-writing.tsx';
 import {substantiveBody} from './markdown.tsx';
 import {MailAccounts} from './dispatch-accounts.tsx';
 import {createDeliveryClient} from './delivery-api.ts';
@@ -42,6 +43,7 @@ function Feedback({workspaceId,task,hint,message,changed}:{workspaceId:string;ta
   return ()=>controller.abort();
  },[delivery,done,workspaceId,task,hint.operation]);
  const response=delivery?gaps?.find(g=>g.response.gapId===selected)?.response:undefined;
+ const [reflection,reflect]=useState('');
  const [draft,edit]=useState(emptyProof),[confirmed,confirm]=useState(false);
  const external=delivery?externalProof(draft,confirmed):null;
  const noticeOnly=delivery&&body&&!substantiveBody(message.text);
@@ -59,6 +61,8 @@ function Feedback({workspaceId,task,hint,message,changed}:{workspaceId:string;ta
  }
  if(done)return <p role="status">已登记{response||message.supplement?'补交':meanings[done]}{done==='final'?' · 验收另行确认':''}</p>;
  return <div className="reply-feedback">
+  <Writing disabled={busy} fields={[[ '核对疑点',reflection,reflect ]]}/>
+  {reflection&&<details open><summary>本人思考 · 不作为来信原文</summary><textarea value={reflection} onChange={e=>reflect(e.target.value)}/></details>}
   <label>按回信内容登记
    <select disabled={busy} value={action} onChange={e=>{choose(e.target.value as ReplyFeedback['action']|'');verify(false);warn(false);include(false);confirm(false);select('');}}>
     <option value="">请选择</option>

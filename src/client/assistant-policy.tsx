@@ -149,10 +149,10 @@ export function DeliveryPreferences({w,a}:{w:string;a:string}){
  const state=usePolicy(w,a);
  return <CheckPreferences state={state} compact/>;
 }
-export function CheckPreferences({state,compact}:{state:State;compact:boolean}){
+export function CheckPreferences({state,compact,inline=false}:{state:State;compact:boolean;inline?:boolean}){
  const {policy:p,save}=state;
  const [open,set]=useState(false),[enabled,toggle]=useState(false);
- const [values,edit]=useState({first:true,follow:true,draft:false,requests:0});
+ const [values,edit]=useState({first:p?.checks?.first??true,follow:p?.checks?.follow??true,draft:p?.checks?.draft??false,requests:0});
  if(!p)return null;
  function show(on:boolean){
   const c=p?.checks;
@@ -160,6 +160,20 @@ export function CheckPreferences({state,compact}:{state:State;compact:boolean}){
   toggle(on);set(true);
  }
  const close=()=>set(false);
+ if(inline)return <div className="sx-form">
+ <small>处理方　{p.model||'尚未配置模型'}</small>
+ <p>只核对开启后收到的合资格正文，不读附件，也不会自动验收。一次核对可能使用多次请求。</p>
+ {p.auto&&<p>剩余 {p.checks?.requests??0} 次 <button className="text-link" onClick={()=>void save({type:'auto',value:false})}>关闭自动核对</button></p>}
+ <label>模型请求上限<input type="number" min={2} max={1000} value={values.requests||''} onChange={e=>edit({...values,requests:Number(e.target.value)})}/></label>
+ <small>总次数，替换原额度。剩余不足 2 次不启动。</small>
+ <details><summary>核对范围</summary>
+ {([['first','首交核对'],['follow','补交复核'],['draft','准备补充意见']] as const).map(([key,label])=>
+  <label key={key}><input type="checkbox" checked={values[key]} onChange={()=>edit({...values,[key]:!values[key]})}/>{label}</label>)}</details>
+ {(!p.valid||!p.grant?.future||!p.grant.business||p.state!=='active')&&<p>需要包含新增业务资料的有效授权。可继续手工验收。</p>}
+ {state.error&&<p role="alert">{state.error}</p>}
+ <div className="sx-end"><button className="sx-main" disabled={!p.valid||!p.grant?.future||!p.grant.business||p.state!=='active'||!p.model||!Number.isSafeInteger(values.requests)||values.requests<2||values.requests>1000||!values.first&&!values.follow}
+ onClick={()=>void save({type:'checks',...values}).then(ok=>{if(ok)edit({...values,requests:0})})}>{p.auto?'替换限额':'同意并开启'}</button></div>
+ </div>;
  const summary=p.auto&&p.checks?'剩余 '+p.checks.requests+' 次自动请求':'自动核对未启用';
  return <>{compact?<button type="button" className="text-link small" onClick={()=>show(!!p.auto)}>办理偏好</button>:
  <section className="card aw-settings aw-form"><h2>自动辅助</h2>
