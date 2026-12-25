@@ -177,16 +177,16 @@ for(const control of [false,true])test(control?'四项 · 原生 Pi 更正和连
   calls.push(Buffer.concat(chunks).toString());
   res.writeHead(200,{'Content-Type':'text/event-stream'});
   const step=calls.length;
-  const action=step===10?{name:'aurora_search_sources',args:{query:'仅限加盟店',offset:'0'}}:
-   step===11||step===14?{name:'aurora_search_sources',args:{query:insight,offset:'0'}}:
-   step===12?{name:'aurora_case_insight',args:{key:insight,kind:'correct',quote:directive,condition,target:''}}:
-   step===15?{name:'aurora_case_insight',args:{key:insight,kind:'stop',quote:'停用这条',condition:'',target:''}}:
+  const action=step===10||step===14?{name:'aurora_search_sources',args:{query:'仅限加盟店',offset:'0'}}:
+   step===11||step===15||step===18?{name:'aurora_search_sources',args:{query:insight,offset:'0'}}:
+   step===16?{name:'aurora_case_insight',args:{key:insight,kind:'correct',quote:directive,condition,target:''}}:
+   step===19?{name:'aurora_case_insight',args:{key:insight,kind:'stop',quote:'停用这条',condition:'',target:''}}:
    step===6?{name:'aurora_cite_source',args:{key:source}}:
    step===7?{name:'aurora_prepare_draft',args:{kind:'brief',title:'续约建议',text:'先复核加盟条件'}}:
    step===8?{name:'aurora_case_insight',args:{key:source,kind:'observation',quote:'仅限加盟店',condition:'',target:''}}:
    step<8&&step%2===1?{name:'aurora_search_sources',args:{query:source,offset:'0'}}:null;
   const read=!!action;
-  const delta=action?{tool_calls:[{index:0,id:'call_'+step,type:'function',function:{name:action.name,arguments:JSON.stringify(action.args)}}]}:{content:'合成答复'};
+  const delta=action?{tool_calls:[{index:0,id:'call_'+step,type:'function',function:{name:action.name,arguments:JSON.stringify(action.args)}}]}:{content:step===12?'旧观察正文':step===13?'沿用旧观察':'合成答复'};
   for(const [chunk,finish_reason] of [[{role:'assistant',...delta},null],[{},read?'tool_calls':'stop']])
    res.write('data: '+JSON.stringify({id:'message',object:'chat.completion.chunk',model:'sample',choices:[{index:0,delta:chunk,finish_reason}]})+'\n\n');
   res.end('data: [DONE]\n\n');
@@ -237,16 +237,26 @@ for(const control of [false,true])test(control?'四项 · 原生 Pi 更正和连
  assert.equal(api.assistant.policy.assets(0).items.length,0);
  const active=await call('view');
  assert.deepEqual(active.turns.at(-1).suggestions[0].background,[source]);
+ if(control){
+  insight=api.assistant.policy.insights('渠道','',[])[0]!.key;
+  await send('只问原观察');
+  await send('只问刚才的结果');
+  assert.match(calls[12]!,/旧观察正文/);
+  const before=await call('view');
+  assert.equal(before.exchanges.at(-1).answer,'沿用旧观察');
+  assert.equal(before.turns.at(-1).sources.find((s:{key:string})=>s.key===insight)?.level,'metadata');
+ }
  if(control)for(const input of [directive,'停用这条']){
   insight=api.assistant.policy.insights('渠道','',[])[0]!.key;
   await send(input);
   const changed=await call('view');
   assert.equal(changed.turns.at(-1).error,'SOURCE_CHANGED');
+  assert.doesNotMatch(JSON.stringify(changed.exchanges),/旧观察正文|沿用旧观察/);
   assert.match(changed.exchanges.at(-1).answer,/已按本次要求调整指定记忆/);
   assert.equal(api.assistant.policy.currentMemory(insight),false);
   assert.equal(api.assistant.policy.currentMemory(source),true);
  }
- assert.equal(calls.length,control?16:9);
+ assert.equal(calls.length,control?20:9);
  assert.equal(api.assistant.policy.insights('渠道','',[]).length,control?0:1);
  api.caseRecords.write({...base(),action:'withdraw',recordId:fact.id,expectedVersion:2,reason:'停用'});
  const restricted=await call('view');

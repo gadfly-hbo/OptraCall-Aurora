@@ -6,7 +6,7 @@ import {body,json,RequestError} from '../collaboration-http.ts';
 import {RootCommandError} from '../root-commands.ts';
 import {originalInput} from '../../shared/assistant.ts';
 import type {AssistantView,Topic,Thread,TextSelection,Turn,Exchange} from '../../shared/assistant.ts';
-import {collectSources,digest} from '../assistant-sources.ts';
+import {collectSources,digest,metadata} from '../assistant-sources.ts';
 import {turnTools,applyBrief} from '../assistant-tools.ts';
 import type {ManagementTool} from './port.ts';
 import type {createManagementSessions} from './management.ts';
@@ -244,6 +244,13 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
     index.finish(c,operationId,'failed',through!==evidence.text.length?'EVIDENCE':'SOURCE_CHANGED');return;
    }
   }
+  // A reply can inherit memory through Pi history without a new tool call.
+  // Keep the version for redaction, without treating it as a fresh full read.
+  const inherited=context.eligible.filter(x=>x.key.startsWith('memory:')&&context.carried.has(x.key));
+  if(inherited.length)index.amend(c,operationId,turn=>{
+   for(const x of inherited)if(!turn.sources.some(s=>s.key===x.key))
+    turn.sources.push({...metadata(x),level:'metadata'});
+  });
   index.finish(c,operationId,'done','',context.associations,context.learning);
  }
  async function execute(action:string,x:Record<string,unknown>){
