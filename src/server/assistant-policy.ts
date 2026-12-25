@@ -131,6 +131,9 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
  function select(source:string,kind:string,quote:string,condition:string,exclude:readonly string[]){
   return selectInsight(db,w,actor,read(),source,kind,quote,condition,exclude);
  }
- return {insights,select,recall,currentMemory,storedExperience,memoryImpact:(source:string,exclude:string[]=[])=>memoryImpact(db,w,actor,read(),source,exclude),confirmed(o:Outcome){scope(w);return confirmedMethod(db,w,actor,o);},outcomes(){scope(w);return availableOutcomes(db,w,actor);},fact(o:Outcome){scope(w);return outcomeFact(db,w,actor,o);},
+ function insight(key:string,exclude:readonly string[]){
+  return readInsights(db,w,actor,read(),'','',exclude,key)[0];
+ }
+ return {insight,insights,select,recall,currentMemory,storedExperience,memoryImpact:(source:string,exclude:string[]=[])=>memoryImpact(db,w,actor,read(),source,exclude),confirmed(o:Outcome){scope(w);return confirmedMethod(db,w,actor,o);},outcomes(){scope(w);return availableOutcomes(db,w,actor);},fact(o:Outcome){scope(w);return outcomeFact(db,w,actor,o);},
   impact(ids:string[]){return methodImpact(db,w,actor,ids,read().limits);},read,save,record,history,assets,dependencies,consume};
 }

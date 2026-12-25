@@ -40,7 +40,7 @@ export function selectInsight(db:DatabaseSync,w:string,actor:string,p:Policy,sou
  if(!excerpt||condition&&!limit)return;
  return {source,kind:kind as Kind,excerpt,...(limit?{condition:limit}:{})};
 }
-type Hit={key:string;title:string;text:string;link:string;score:number};
+type Hit={key:string;title:string;text:string;link:string;score:number;priority:boolean};
 export function readInsights(db:DatabaseSync,w:string,actor:string,p:Policy,query:string,conversation:string,
  exclude:readonly string[],exact?:string,parentOnly=false):Hit[]{
  if(!mayRecall(p))return [];
@@ -51,7 +51,7 @@ export function readInsights(db:DatabaseSync,w:string,actor:string,p:Policy,quer
   AND NOT EXISTS (SELECT 1 FROM assistant_turns t WHERE t.conversation=? AND t.operation_id=json_extract(v.data,'$.insight.turn'))`+
   (exact?' AND v.id=?':'')+' ORDER BY v.recorded DESC').iterate(w,actor,conversation,...(exact?[exact.split(':')[2]??'']:[]));
  const terms=new Set([...query.toLowerCase().matchAll(/(?=(\p{Script=Han}{2}))|[a-z0-9]{2,}/gu)].map(m=>m[1]??m[0]));
- const found:{key:string;title:string;text:string;link:string;score:number}[]=[];
+ const found:Hit[]=[];
  for(const row of rows){
   const key='memory:insight:'+row.id+':'+row.version;
   const data=JSON.parse(String(row.data)),note:Insight=data.insight;
@@ -64,12 +64,15 @@ export function readInsights(db:DatabaseSync,w:string,actor:string,p:Policy,quer
   const take=(s:Span)=>source[s.field].slice(s.start,s.start+s.length);
   const quote=take(note.excerpt),condition=note.condition?take(note.condition):'';
   const hay=(source.name+' '+quote+' '+condition+' '+(note.qualification??'')+' '+(parent?.title??'')).toLowerCase();
+  const priority=!!note.qualification||note.kind==='counter';
   const score=[...terms].filter(t=>hay.includes(t)).length;
   if(!exact&&!score)continue;
-  found.push({key,title:names[note.kind]+' · '+source.name,text:JSON.stringify({kind:note.kind,quote,condition,
+  found.push({key,priority,title:names[note.kind]+' · '+source.name,text:JSON.stringify({kind:note.kind,quote,condition,
    source:note.source,detail:source.detail,ownerCorrection:note.qualification,target:note.target}),link:'/cases/'+source.case_id,score});
  }
- return found.sort((a,b)=>b.score-a.score).slice(0,6);
+ // Active corrections and counterexamples retain a place regardless
+ // of age. Other matches stay in Core, accessible by a narrower query.
+ return found.sort((a,b)=>Number(b.priority)-Number(a.priority)||b.score-a.score).slice(0,6);
 }
 export function marker(w:string,actor:string,source:string){
  const [,id,record,version]=source.split(':');

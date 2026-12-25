@@ -1,3 +1,4 @@
+import {rankMemory} from './memory-projection.ts';
 import type {Learning} from './case-insights.ts';
 import {handoffBody} from '../shared/handoff-body.ts';
 import type {AssistantAccess} from './assistant-tools.ts';
@@ -531,5 +532,45 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
  // changing the user's selected references. Keep these suggestions read-only.
  const manualOnly=extracting||library||t.part==='interpret'?true:writing?scope.include.length>0||!!scope.temporary:provided.size>0;
  const dependencyKeys=[...provided.keys()].map(x=>'knowledge:'+x);
- return {learning,associations:new Map<string,'background'|'conflict'>(),carried:new Set<string>(),dependencyKeys,passages:[] as string[],locked,title,stale,catalog,allowed,eligible,manualOnly,verifyAccess,reviewedBaseline,mirrorsSaved,baseline:digest([t,baseline]),digest:digest([t,scope,processor,policy.epoch,...(t.part==='check'?[baseline]:[]),[...provided],eligible.map(x=>[x.key,x.digest,x.title])])};
+ const range=digest([t,scope,processor,policy.epoch,...(t.part==='check'?[baseline]:[]),[...provided],eligible.map(x=>[x.key,x.digest,x.title])]);
+ // On-demand reads keep the original authorization boundary. Rehydrate
+ // only prior locators from the same range, checking the live original.
+ function attach(hit:ReturnType<typeof api.assistant.policy.insight>){
+  if(!learning||!hit||!permitted(hit.key)||seen.has(hit.key))return;
+  const {key,title,link,text}=hit;
+  memories.push(key);seen.add(key);
+  eligible.push({key,title,link,text,level:'full',digest:digest(['full',text])});
+ }
+ let staleHistory=false;
+ if(learning){
+  for(const turn of api.assistant.turns(thread.conversation)){
+   if(turn.range!==range)continue;
+   for(const source of turn.sources){
+    if(!source.key.startsWith('memory:insight:'))continue;
+    if(!seen.has(source.key))attach(api.assistant.policy.insight(source.key,scope.exclude));
+    if(!eligible.some(x=>x.key===source.key&&x.digest===source.digest))staleHistory=true;
+   }
+  }
+ }
+ async function expand(query:string,signal?:AbortSignal){
+  if(!learning||query.length<2||query.includes(':'))return;
+  const hits=api.assistant.policy.insights(query,thread.conversation,scope.exclude);
+  if(hits.length>1&&process.env.AURORA_SEMANTICA_PYTHON){
+   const subset=hits.map(x=>{
+    const data=JSON.parse(x.text);
+    return {id:x.key,version:Number(x.key.split(':')[3]),terms:[data.quote,data.condition,data.ownerCorrection].filter(Boolean)};
+   });
+   const ranked=await rankMemory(subset,query,r=>api.assistant.policy.currentMemory(r.id,scope.exclude),undefined,signal);
+   if(ranked.state==='stale')throw new RootCommandError('REVISION_CONFLICT');
+   const exact=new Set(ranked.matches.map(m=>m.id));
+   hits.sort((a,b)=>Number(b.priority)-Number(a.priority)||Number(exact.has(b.key))-Number(exact.has(a.key)));
+  }
+  signal?.throwIfAborted();
+  verifyAccess();
+  for(const item of hits){
+   if(!api.assistant.policy.currentMemory(item.key,scope.exclude))throw new RootCommandError('REVISION_CONFLICT');
+   attach(item);
+  }
+ }
+ return {expand,staleHistory,learning,associations:new Map<string,'background'|'conflict'>(),carried:new Set<string>(),dependencyKeys,passages:[] as string[],locked,title,stale,catalog,allowed,eligible,manualOnly,verifyAccess,reviewedBaseline,mirrorsSaved,baseline:digest([t,baseline]),digest:range};
 }

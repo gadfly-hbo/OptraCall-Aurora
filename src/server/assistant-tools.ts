@@ -100,6 +100,7 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
     if(typeof query!=='string'||query.length>500||!offset||!/^\d{1,8}$/u.test(offset))invalid();
     verify(await collectSources(api,w,thread),signal);
     const q=query.trim().toLowerCase(),start=Number(offset);
+    if(q&&start===0&&scope.learning)await scope.expand(q,signal);
     const exact=scope.eligible.find(x=>x.key===query);
     const matches=scope.eligible.filter(x=>!q||x.title.toLowerCase().includes(q)||x.text.toLowerCase().includes(q));
     const found=exact?[exact]:matches.slice(start,start+16);
@@ -246,7 +247,7 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
  }];
  const batch=scope.learning;
  const canLearn=(key:string)=>/^(record:|memory:[0-9a-f-]{36}:)/u.test(key)&&!key.includes('@');
- const learning:ManagementTool[]=!selection&&batch&&scope.eligible.some(s=>canLearn(s.key)||s.key.startsWith('memory:insight:'))?[{
+ const learning:ManagementTool[]=!selection&&batch&&(scope.eligible.some(s=>canLearn(s.key)||s.key.startsWith('memory:insight:'))||writing)?[{
   name:'aurora_case_insight',description:'获准业务中按价值保留独立个案认识。仅选已读原件的准确片段，保留条件。有新增实绩时按证据关联已有问题，部分证据不证明全局。本人明确更正或停用指定经验时引用本轮完整指令，只调整该条。普通咨询、无新增或禁留时跳过。无需准备稿、请人确认或另建任务。不改变正式依据。',
   fields:{key:'已读决定或反馈 key',kind:'observation 观察、method 方法、question 待核问题、hypothesis 假设、counter 反例、support 支持、correct 更正、stop 停用、archive 暂缓',quote:'原件连续文字，控制时为本人原话',condition:'适用条件原文或空串',target:'反例或支持所对应的已读问题或假设 key，其他填空串'},
   async run({key,kind,quote,condition,target},signal){
@@ -329,6 +330,7 @@ export async function applyBrief(api:AssistantAccess,w:string,c:string,op:string
   if(api.modelSettings.read()?.revision!==turn!.model.revision)conflict();
  }
  verify();
+ if(turn.sources.some(x=>x.key.startsWith('memory:insight:')&&!scope.eligible.some(s=>s.key===x.key&&s.digest===x.digest)))conflict();
  if(scope.manualOnly||scope.locked||target.part==='writing'&&!scope.eligible.some(x=>x.key.startsWith('brief:')))throw new RootCommandError('FORBIDDEN');
  const reviewed=scope.mirrorsSaved&&scope.baseline===s.reviewedBaseline;
  if(scope.stale||(!reviewed&&scope.baseline!==s.baseline)||turn.range!==scope.digest)conflict();

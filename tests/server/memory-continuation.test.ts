@@ -327,3 +327,34 @@ test('六组 · 只改修订原因不会遗失已采用的原文，当前任务�
  assert.equal(r.usage[0].version,2);
  assert.equal(r.usage[0].businessEffect,'unknown');
 });
+
+test('六组 · 新工作按业务词补查冷线索，跨会话按需读回，更正或排除后不走历史旁路',async t=>{
+ const {api,w,source,policy,begin,host,op,withdraw}=fixture(t);
+ const first=await begin();
+ await first.tool('aurora_search_sources').run({query:source,offset:'0'});
+ for(const kind of ['method','hypothesis'])await first.tool('aurora_case_insight').run({key:source,kind,
+  quote:'分批引入经销商',condition:'仅限可退货',target:''});
+ first.finish('done');
+ const task=api.createTask({...op(),name:'新市场评估',initialBrief:{body:'准备说明',references:[],providedBy:''}});
+ const c=key(),th=api.assistant.create(c,{kind:'task',part:'writing',object:task.id,version:1});
+ const thread=api.assistant.edit(c,th.revision,{input:'给些建议',scope:th.scope});
+ const id=key(),ctx=await collectSources(host,w,thread);
+ assert.ok(!ctx.eligible.some(s=>s.key.startsWith('memory:insight:')));
+ api.assistant.begin(c,thread.revision,id,api.modelSettings.read()!,ctx.digest);
+ const tools=turnTools(host,w,thread,id,ctx);
+ const search=async(query:string)=>JSON.parse(await tools.find(x=>x.name==='aurora_search_sources')!.run({query,offset:'0'}));
+ const hits=(await search('分批引入经销商')).items.filter((x:{key:string})=>x.key.startsWith('memory:insight:'));
+ assert.equal(hits.length,2);
+ const key1=hits[0].key;
+ assert.match((await search(key1)).text,/仅限可退货/);
+ await tools.find(x=>x.name==='aurora_cite_source')!.run({key:key1});
+ api.assistant.finish(c,id,'done');
+ const again=await collectSources(host,w,api.assistant.read(c));
+ assert.equal(again.digest,ctx.digest);
+ assert.ok(again.eligible.some(x=>x.key===key1));
+ const excluded=await collectSources(host,w,{...thread,scope:{...thread.scope,exclude:[source]}});
+ assert.ok(!excluded.eligible.some(x=>x.key===key1));
+ withdraw();
+ assert.equal(policy.currentMemory(key1),false);
+ assert.throws(()=>again.verifyAccess(),/REVISION_CONFLICT/);
+});
