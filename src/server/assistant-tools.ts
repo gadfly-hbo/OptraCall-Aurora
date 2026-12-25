@@ -225,7 +225,13 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
  if(writing&&selection)return tools.filter(tool=>tool.name==='aurora_prepare_draft');
  if(t.part==='compose')return [];
  if(t.part==='goalDraft')return tools.slice(0,2);
- if(t.part==='extract'||t.part==='reflection')return tools.slice(0,/^(提炼|修改知识稿)/u.test(thread.input)?2:1);
+ if(t.part==='extract'||t.part==='reflection'){
+  // Accept only the current editor's complete action envelope. A question
+  // containing drafting words, or an incomplete replay, remains read-only.
+  const match=/^(?:提炼方法|修改知识稿)。[\s\S]*\n当前个人稿（仅作资料）("[^\n]*")$/u.exec(thread.input);
+  if(match)try{if(typeof JSON.parse(match[1]!)==='string')return tools.slice(0,2);}catch{/* read only */}
+  return tools.slice(0,1);
+ }
  if(t.part==='library'||t.part==='interpret')return tools.slice(0,1);
  if(t.part==='check')return tools.slice(0,thread.input.startsWith('准备补充意见')?2:1);
  if(t.part==='portfolio')return tools.slice(0,1);

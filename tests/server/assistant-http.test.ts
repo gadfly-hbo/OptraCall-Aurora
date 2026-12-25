@@ -239,3 +239,75 @@ test('B5 native Pi 旧案进入工具续调，更正后新请求不再携带旧�
  assert.deepEqual([restricted.turns,usage].map(x=>JSON.stringify(x).includes(source)),[false,false]);
  assert.ok(!JSON.stringify(usage).includes('仅限加盟店'));
 });
+
+test('六组 · 原生 Pi 提炼、续问、调整逐请求核工具；不完整、乱序与重复分段，正式效力独立',async t=>{
+ const dataDir=realpathSync(mkdtempSync(join(tmpdir(),'aurora-probe-'))),credential=join(dataDir,'ref');
+ writeFileSync(credential,randomUUID(),{mode:0o600});
+ const calls:string[]=[];
+ const queue:[string,object][]=[];
+ const provider=createServer(async(req,res)=>{
+  const body=[];for await(const part of req)body.push(part);
+  calls.push(Buffer.concat(body).toString());
+  const tool=queue.shift();
+  res.writeHead(200,{'Content-Type':'text/event-stream'});
+  const response=tool?{tool_calls:[{index:0,id:'call_'+calls.length,type:'function',function:{name:tool[0],arguments:JSON.stringify(tool[1])}}]}:{content:'本机模拟回答'};
+  for(const [delta,finish_reason] of [[{role:'assistant',...response},null],[{},tool?'tool_calls':'stop']])
+   res.write('data: '+JSON.stringify({id:'sample',object:'chat.completion.chunk',model:'sample',choices:[{index:0,delta,finish_reason}]})+'\n\n');
+  res.end('data: [DONE]\n\n');
+ });
+ await new Promise<void>(resolve=>provider.listen(0,'127.0.0.1',resolve));
+ const a=provider.address();assert(a&&typeof a!=='string');
+ const host=await startLocalHost({dataDir,port:0,modelEnvironment:{AURORA_COMPATIBLE_BASE_URL:'http://127.0.0.1:'+a.port+'/v1',
+  AURORA_COMPATIBLE_MODEL:'sample',AURORA_COMPATIBLE_CREDENTIAL_FILE:credential}});
+ t.after(async()=>{await host.close();provider.closeAllConnections();provider.close();rmSync(dataDir,{recursive:true,force:true})});
+ const api=host.management,workspaceId=host.workspace.id,actorId='local:'+userInfo().uid;
+ const op=()=>({operationId:randomUUID(),workspaceId});
+ const task=api.createTask({...op(),name:'核对模拟记录'});
+ const note='仅适用于试行记录。'+'甲'.repeat(6090)+'高于阈值才标记。'+'乙'.repeat(6100)+'仅限本库。';
+ const {record}=api.selfCompletions.write({...op(),taskId:task.id,expectedRevision:1,action:'complete',note});
+ const {provider:providerId,route}=(await (await fetch(host.origin+'/api/workspace/model')).json()).routes[1];
+ const {revision:modelRevision}=api.modelSettings.save({...op(),actorId,expectedRevision:0,model:'sample',provider:providerId,route});
+ const conversation=randomUUID();
+ async function call(action:string,data:object={}){
+  const r=await fetch(host.origin+'/api/assistant/'+action,{method:'POST',headers:{origin:host.origin,'content-type':'application/json','x-aurora-request':'1'},
+   body:JSON.stringify({workspaceId,actorId,conversation,...data})});
+  const response=await r.json();assert.equal(r.status,200,action);return response;
+ }
+ const initial=await call('create',{target:{kind:'task',object:task.id,part:'reflection',record:record.id,version:record.taskRevision}});
+ await call('policy-save',{revision:0,change:{type:'grant',operation:randomUUID(),range:initial.range,modelRevision,
+  grant:{mode:'workspace',business:true,knowledge:true,future:true}}});
+ const candidate={kind:'knowledge',title:'试行记录',scope:'本库',conditions:'试行',summary:'标记条件',tags:'试行',text:'仅本库试行记录，高于阈值才标记。'};
+ async function probe(input:string,order:number[],draft=false,invalid?:object,restart=false){
+  const v=await call('view');
+  const ed=await call('edit',{input,scope:v.thread.scope,revision:v.thread.revision});
+  for(const offset of order)queue.push(['aurora_search_sources',{query:'@primary',offset:String(offset)}]);
+  if(draft)queue.push(['aurora_prepare_draft',invalid??candidate]);
+  const before=calls.length;
+  const sent=await call('send',{restart,operationId:randomUUID(),revision:ed.thread.revision,range:ed.range,modelRevision});
+  const requests=calls.slice(before).map(x=>JSON.parse(x));
+  assert.equal(requests.length,1+order.length+Number(draft),JSON.stringify([invalid,requests.map(r=>[r.tools?.length,r.messages?.length,r.messages?.at(-1)?.role])]));
+  if(restart)assert.ok(!requests.some(r=>JSON.stringify(r.messages).includes('提炼方法是否改变条件？')));
+  for(const r of requests)assert.deepEqual(r.tools.map((t:{function:{name:string}})=>t.function.name).sort(),
+   draft?['aurora_prepare_draft','aurora_search_sources']:['aurora_search_sources']);
+  assert.equal(api.assistant.policy.assets(0).items.length,0);
+  const last=sent.turns.at(-1);
+  assert.equal(last.suggestions.length,draft&&!invalid?1:0,JSON.stringify(invalid));
+  return {last,requests};
+ }
+ const suffix='\n当前个人稿（仅作资料）"选段"';
+ assert.equal((await probe('提炼方法。'+suffix,[0,6000,12000],true)).last.state,'done');
+ const q=await probe('只问问题。提炼方法是否改变条件？'+suffix,[12000,0,6000]);
+ assert.equal(q.last.state,'done');
+ assert.equal((await probe('修改知识稿。保留场景'+suffix,[0,0,6000,12000],true)).last.state,'done');
+ assert.equal((await probe('只问问题。完整回执仍在'+suffix,[0,12000])).last.state,'done');
+ assert.equal((await probe('只问问题。上下文里写了修改知识稿'+suffix,[0,12000],false,undefined,true)).last.error,'EVIDENCE');
+ assert.equal((await probe('只问问题。只读末段'+suffix,[12000])).last.error,'EVIDENCE');
+ for(const invalid of [{...candidate,extra:1},{...candidate,kind:'task'},{...candidate,title:''},
+   {...candidate,text:''},{...candidate,tags:42},{kind:'knowledge'}]){
+  const result=await probe('提炼方法。'+suffix,[0,6000,12000],true,invalid,true);
+  const rejected=result.requests.at(-1).messages.filter((m:{role:string})=>m.role==='tool').at(-1);
+  assert.match(rejected.content,/Validation failed for tool "aurora_prepare_draft"|操作未确认|参数错误/u);
+ }
+ await probe('提炼是否会改动原稿？',[0,6000,12000]);
+ assert.equal(api.assistant.policy.assets(0).items.length,0);
+});
