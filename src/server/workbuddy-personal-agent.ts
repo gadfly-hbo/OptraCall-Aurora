@@ -1,3 +1,4 @@
+import {canonical} from './reliable-operations.ts';
 import {createHash,randomUUID as key} from 'node:crypto';
 import {lstatSync,renameSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -13,6 +14,8 @@ type Input=Record<string,unknown>;
 // Host-only. Never deserialize authority from model arguments, tool payloads
 // or arbitrary MCP metadata. A host with no trusted task binding omits it.
 export type Host={conversation:string;turn:string;model:boolean;
+ control?:Readonly<{conversation:string;turn:string;operation:string;id:string;version:number;
+  change:'correct'|'retire'|'archive';conditions?:string}>;
  task?:Readonly<{conversation:string;turn:string;name:string;date?:string}>};
 type Proof={id:string;rev:number;collab:number;version:number;draft:number;stamp:string};
 type Job={sent?:string[];range?:{start:number;end:number};kept?:string;ignored?:boolean;link?:string;previous?:string;key:string;id:string;mark:string;start:number;turn?:string;proof:Proof;sources:string;body:string;
@@ -315,6 +318,22 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
      store();
     }
     operation=increments[identity]!;
+   }
+   if(op==='learn'&&host.control){
+    const control=host.control;
+    requireValue(control.conversation===conversation&&control.turn===turn&&a.experience===control.id&&
+     uuid(control.id)&&uuid(control.operation)&&Number.isSafeInteger(control.version)&&
+     !thread.exclude.includes(control.id)&&(!thread.use.length||thread.use.includes(control.id))&&
+     ['correct','retire','archive'].includes(control.change)&&Object.keys(a).every(k=>['action','op','experience'].includes(k)),'NOT_BOUND');
+    // A replay only gets the original receipt. No recovered text, new
+    // authorization or second formal operation may travel with it.
+    const command={key:control.operation,id:control.id,version:control.version,change:control.change,
+      ...(control.change==='correct'?{conditions:text(control.conditions)}:{})};
+    const receipt=space.changeReceipt(control.operation,hash(canonical(command)));
+    if(receipt)return receipt;
+    if(control.change==='correct')await kb.effective({id:control.id,version:control.version});
+    const changed=await kb.manage(command);
+    return {id:changed.id,version:changed.version};
    }
    const result=await kb.agent(a,thread,operation);
    store();return result;

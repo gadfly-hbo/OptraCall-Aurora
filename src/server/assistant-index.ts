@@ -123,7 +123,7 @@ export function createAssistantIndex(db:DatabaseSync,p:Port){
    const row=db.prepare("UPDATE assistant_turns SET state=?,error=?,finished_at=? WHERE conversation=? AND operation_id=? AND state='unknown' RETURNING revision")
     .get(state,error,time(),id,op);
    if(!row)return fail('INVALID_STATE');
-   if(state==='done'&&learning?.items.size&&thread.revision===row.revision&&!thread.scope.temporary&&!thread.scope.include.length){
+   if(state==='done'&&learning&&(learning.items.size||learning.changes.size)&&thread.revision===row.revision&&!thread.scope.temporary&&!thread.scope.include.length){
     commitInsights(db,workspaceId,p.actor,op,learning,thread.scope.exclude,fail);
    }
    if(state==='done'&&associations?.size&&thread.revision===row.revision&&thread.target.part==='writing'&&

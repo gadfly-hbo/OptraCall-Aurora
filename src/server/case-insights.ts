@@ -3,11 +3,12 @@ import type {Policy} from '../shared/assistant.ts';
 import {checksum} from './memory-schema.ts';
 import {currentCaseMemory,mayRecall} from './case-memory.ts';
 
-const names={observation:'个案观察',method:'方法线索',question:'待核问题',hypothesis:'待验证假设'};
+const names={observation:'个案观察',method:'方法线索',question:'待核问题',hypothesis:'待验证假设',counter:'待核反例',support:'待核支持'};
 export type Kind=keyof typeof names;
 type Span={field:'content'|'detail';start:number;length:number};
-export type Insight={source:string;kind:Kind;excerpt:Span;condition?:Span;turn:string};
-export type Learning={epoch:number;items:Map<string,Insight>};
+export type Insight={source:string;kind:Kind;excerpt:Span;condition?:Span;turn:string;target?:string;qualification?:string};
+export type Change={key:string;action:'stop'|'correct'|'archive';qualification:string};
+export type Learning={epoch:number;items:Map<string,Insight>;changes:Map<string,Change>};
 type Row={content:string;detail:string;name:string;case_id:string};
 export function sourceKey(key:string,caseId:string){
  return key.startsWith('record:')&&caseId?'memory:'+caseId+':'+key.slice(7):key;
@@ -39,8 +40,9 @@ export function selectInsight(db:DatabaseSync,w:string,actor:string,p:Policy,sou
  if(!excerpt||condition&&!limit)return;
  return {source,kind:kind as Kind,excerpt,...(limit?{condition:limit}:{})};
 }
+type Hit={key:string;title:string;text:string;link:string;score:number};
 export function readInsights(db:DatabaseSync,w:string,actor:string,p:Policy,query:string,conversation:string,
- exclude:readonly string[],exact?:string){
+ exclude:readonly string[],exact?:string,parentOnly=false):Hit[]{
  if(!mayRecall(p))return [];
  const rows=db.prepare(`SELECT v.id,v.version,v.data FROM memory_versions v
   WHERE v.workspace_id=? AND v.actor_id=? AND json_type(v.data,'$.insight')='object'
@@ -54,15 +56,18 @@ export function readInsights(db:DatabaseSync,w:string,actor:string,p:Policy,quer
   const key='memory:insight:'+row.id+':'+row.version;
   const data=JSON.parse(String(row.data)),note:Insight=data.insight;
   if(exact&&exact!==key||!exact&&data.archived||exclude.includes(key)||p.limits[key]||p.grant?.excluded?.includes(key))continue;
+  if(parentOnly&&note.target)continue;
+  const parent=note.target?readInsights(db,w,actor,p,'','',exclude,note.target,true)[0]:undefined;
+  if(note.target&&!parent)continue;
   const source=original(db,w,actor,p,note.source,exclude);
   if(!source)continue;
   const take=(s:Span)=>source[s.field].slice(s.start,s.start+s.length);
   const quote=take(note.excerpt),condition=note.condition?take(note.condition):'';
-  const hay=(source.name+' '+quote+' '+condition).toLowerCase();
+  const hay=(source.name+' '+quote+' '+condition+' '+(note.qualification??'')+' '+(parent?.title??'')).toLowerCase();
   const score=[...terms].filter(t=>hay.includes(t)).length;
   if(!exact&&!score)continue;
   found.push({key,title:names[note.kind]+' · '+source.name,text:JSON.stringify({kind:note.kind,quote,condition,
-   source:note.source,detail:source.detail}),link:'/cases/'+source.case_id,score});
+   source:note.source,detail:source.detail,ownerCorrection:note.qualification,target:note.target}),link:'/cases/'+source.case_id,score});
  }
  return found.sort((a,b)=>b.score-a.score).slice(0,6);
 }

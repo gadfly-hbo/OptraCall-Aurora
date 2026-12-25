@@ -103,7 +103,12 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
     const exact=scope.eligible.find(x=>x.key===query);
     const matches=scope.eligible.filter(x=>!q||x.title.toLowerCase().includes(q)||x.text.toLowerCase().includes(q));
     const found=exact?[exact]:matches.slice(start,start+16);
-    const result=exact?{...(exact.key==='guide:guide-settings'?{currentSettings}:{}),key:exact.key,title:exact.title,level:exact.level,start,total:exact.text.length,text:exact.text.slice(start,start+6000)}
+    // Report verified effects only within the work being handled. Never
+    // turn other tasks, recipients or history counts into model context.
+    const usage=t.kind==='task'&&exact?.key.startsWith('memory:')&&start===0?
+     store.policy.memoryImpact(exact.key,thread.scope.exclude).filter(row=>row.id===t.object).slice(-3)
+      .map(({draft,version,adoption,businessEffect})=>({draft,version,adoption,businessEffect})):undefined;
+    const result=exact?{...(usage?.length?{usage}:{}),...(exact.key==='guide:guide-settings'?{currentSettings}:{}),key:exact.key,title:exact.title,level:exact.level,start,total:exact.text.length,text:exact.text.slice(start,start+6000)}
      :{total:matches.length,start,items:found.map(x=>({key:x.key,title:x.title,level:x.level}))};
     store.amend(c,op,turn=>{
      requirePending(turn);
@@ -241,18 +246,43 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
  }];
  const batch=scope.learning;
  const canLearn=(key:string)=>/^(record:|memory:[0-9a-f-]{36}:)/u.test(key)&&!key.includes('@');
- const learning:ManagementTool[]=!selection&&batch&&scope.eligible.some(s=>canLearn(s.key))?[{
-  name:'aurora_case_insight',description:'获准业务中按价值保留独立个案认识。仅选已读原件的准确片段，保留条件。普通咨询、无新增或禁留时跳过。无需准备稿、请人确认或另建任务。不改变正式依据。',
-  fields:{key:'已读决定或反馈 key',kind:'observation 观察、method 方法、question 待核问题、hypothesis 假设',quote:'原件中的连续文字',condition:'原件适用条件或空串',target:'无关联填空串'},
+ const learning:ManagementTool[]=!selection&&batch&&scope.eligible.some(s=>canLearn(s.key)||s.key.startsWith('memory:insight:'))?[{
+  name:'aurora_case_insight',description:'获准业务中按价值保留独立个案认识。仅选已读原件的准确片段，保留条件。有新增实绩时按证据关联已有问题，部分证据不证明全局。本人明确更正或停用指定经验时引用本轮完整指令，只调整该条。普通咨询、无新增或禁留时跳过。无需准备稿、请人确认或另建任务。不改变正式依据。',
+  fields:{key:'已读决定或反馈 key',kind:'observation 观察、method 方法、question 待核问题、hypothesis 假设、counter 反例、support 支持、correct 更正、stop 停用、archive 暂缓',quote:'原件连续文字，控制时为本人原话',condition:'适用条件原文或空串',target:'反例或支持所对应的已读问题或假设 key，其他填空串'},
   async run({key,kind,quote,condition,target},signal){
    verify(await collectSources(api,w,thread),signal);
-   if(target||!key||!kind||!quote||typeof condition!=='string'||!canLearn(key)||!scope.passages.some(raw=>{
-    const r=JSON.parse(raw);return r.key===key&&r.text&&r.start===0&&r.total===r.text.length;
-   }))invalid();
+   const read=(k:string)=>scope.passages.some(raw=>{
+    const r=JSON.parse(raw);return r.key===k&&r.text&&r.start===0&&r.total===r.text.length;
+   });
+   if(!key||!kind||!quote||typeof condition!=='string'||!read(key))invalid();
+   const previous=(id:string)=>{
+    if(!id.startsWith('memory:insight:')||!read(id))invalid();
+    const text=scope.eligible.find(x=>x.key===id)?.text;
+    if(!text)invalid();
+    return JSON.parse(text);
+   };
+   if(kind==='correct'||kind==='stop'||kind==='archive'){
+    const prior=previous(key);
+    // Binding to the native owner input is mandatory. An instruction in
+    // evidence, a paraphrase or an assistant response grants no authority.
+    const directive=kind==='correct'?/^(?:请)?(?:更正|纠正|修正)/u:kind==='stop'?/^(?:请)?(?:停用|以后不要再使用)/u:/^(?:请)?(?:归档|暂缓)/u;
+    if(target||quote!==thread.input.trim()||quote.length>1000||!directive.test(quote)||
+       /[?？\r\n]/u.test(quote)||!quote.includes(prior.quote)||
+       (kind==='correct'?(!condition.trim()||condition.length>500||!quote.includes(condition)):!!condition))invalid();
+    batch.changes.set(key,{key,action:kind,qualification:condition});
+    return '已核对本人原话，本轮成功结束后生效，不改原件和正式版本。';
+   }
+   if(!canLearn(key))invalid();
+   if(kind==='counter'||kind==='support'){
+    if(!target)invalid();
+    const parent=previous(target);
+    if(!['question','hypothesis'].includes(parent.kind)||parent.source===sourceKey(key,t.kind==='case'?t.object:''))invalid();
+   }else if(target)invalid();
    const source=sourceKey(key,t.kind==='case'?t.object:'');
    const note=store.policy.select(source,kind,quote,condition,thread.scope.exclude);
    if(!note)invalid();
-   batch.items.set(digest(note),{...note,turn:op});
+   const item={...note,...(target?{target}:{})};
+   batch.items.set(digest(item),{...item,turn:op});
    return '已接收，随本轮成功完成后保留。无需额外办理。';
   }
  }]:[];

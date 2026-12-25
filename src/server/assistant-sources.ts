@@ -512,7 +512,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
     !scope.exclude.includes(parentKey)&&(t.kind==='case'||t.kind==='task')&&(!t.part||writing||t.part==='plan')){
   if(policy.state==='active'&&policy.discovery&&grant?.mode==='workspace'&&grant.business&&grant.future&&
      !scope.exclude.includes(owner)&&!grant.excluded?.includes(owner)){
-   learning={epoch:policy.epoch,items:new Map()};
+   learning={epoch:policy.epoch,items:new Map(),changes:new Map()};
    for(const item of api.assistant.policy.insights(title,thread.conversation,scope.exclude)){
     if(!permitted(item.key))continue;
     memories.push(item.key);

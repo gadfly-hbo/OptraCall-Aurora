@@ -66,13 +66,22 @@ export function memoryImpact(db:DatabaseSync,w:string,actor:string,p:Policy,sour
  const saved=db.prepare(`SELECT json_extract(r.result_json,'$.current.version') version FROM brief_events b
   JOIN root_operations r ON b.operation_id=r.id AND r.workspace_id=b.workspace_id AND r.actor_id=b.actor_id
   WHERE b.workspace_id=? AND b.actor_id=? AND b.task_id=? AND json_extract(r.result_json,'$.draft.id')=?
-  AND json_extract(r.result_json,'$.draft.revision')=? AND json_extract(r.result_json,'$.changed')=1
-  AND json_extract(r.result_json,'$.contract')='aurora.brief-mutation/1'`);
+  AND json_extract(r.result_json,'$.draft.revision')>=? AND json_extract(r.result_json,'$.changed')=1
+  AND json_extract(r.result_json,'$.contract')='aurora.brief-mutation/1'
+  AND json_extract(r.result_json,'$.draft.body')=?
+  AND NOT EXISTS(SELECT 1 FROM root_operations later WHERE later.workspace_id=b.workspace_id
+   AND later.actor_id=b.actor_id AND json_extract(later.result_json,'$.taskId')=b.task_id
+   AND json_extract(later.result_json,'$.draft.id')=json_extract(r.result_json,'$.draft.id')
+   AND json_extract(later.result_json,'$.changed')=1
+   AND json_extract(later.result_json,'$.draft.revision') BETWEEN ? AND json_extract(r.result_json,'$.draft.revision')-1
+   AND (json_extract(later.result_json,'$.draft.body') IS NOT ? OR
+    json_extract(later.result_json,'$.contract')='aurora.brief-mutation/1'))
+  ORDER BY json_extract(r.result_json,'$.draft.revision') LIMIT 1`);
  return rows.flatMap(r=>{
   if(['task:'+r.id,'case:'+r.case_id,'focus:'+r.case_id].some(k=>p.limits[k]||exclude.includes(k)||p.grant?.excluded?.includes(k)))return [];
   const id=String(r.id),draft=Number(r.draft);
   // A successful publication replaces the editing draft with its next mirror.
-  const receipt=saved.get(w,actor,id,r.draftId!,draft+1);
+  const receipt=saved.get(w,actor,id,r.draftId!,draft+1,r.body!,draft+1,r.body!);
   const version=receipt?Number(receipt.version):null;
   return [{id,draft,version,adoption:String(r.adoption),...consequences(db,w,actor,id,version)}];
  });

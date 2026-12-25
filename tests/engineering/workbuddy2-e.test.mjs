@@ -540,3 +540,21 @@ test('B3 Case 反馈不伪造报告也能保留观察和问题，原件撤回自
  assert.ok(!(await next()).items.some(x=>x.id===receipt.id));
  await assert.rejects(agent({...learn,name:'另一个观察'}));
 });
+
+test('六组 · 插件受信本人纠正就地办理、失回执不重复，模型无法签发控制',async t=>{
+ const {base,exp,view,run}=await journey(t);
+ const conversation=key(),turn=key(),host={conversation,turn,model:true};
+ const control={conversation,turn,operation:key(),id:exp.id,version:1,change:'correct',conditions:'仅周末换乘'};
+ const request={op:'learn',experience:exp.id};
+ await assert.rejects(personalSession(base,host)({...request,control}));
+ await assert.rejects(personalSession(base,{...host,control:{...control,turn:key()}})(request));
+ const agent=personalSession(base,{...host,control});
+ const first=await agent(request);
+ assert.equal(first.version,2);
+ assert.equal((await agent(request)).version,2);
+ assert.equal((await view({id:exp.id,version:2})).conditions,'仅周末换乘');
+ await assert.rejects(personalSession(base,{...host,control:{...control,conditions:'其他'}})(request));
+ const count=(await run({action:'list'})).tasks.length;
+ assert.equal((await agent({op:'record',name:'擅自增加任务'})).saved,false);
+ assert.equal((await run({action:'list'})).tasks.length,count);
+});

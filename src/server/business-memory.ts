@@ -339,6 +339,24 @@ export function commitInsights(db:DatabaseSync,w:string,actor:LocalActor,turn:st
  const owner=[w,actor.id] as const;
  const policy=readPolicy(db,...owner);
  if(batch.epoch!==policy.epoch)return;
+ for(const change of batch.changes.values()){
+  if(!currentCaseMemory(db,...owner,policy,change.key,exclude))continue;
+  const [,,id,n]=change.key.split(':');
+  if(!id||!n||!change.key.startsWith('memory:insight:'))continue;
+  const row=db.prepare('SELECT data FROM memory_versions WHERE workspace_id=? AND actor_id=? AND id=? AND version=?').get(...owner,id,n);
+  if(!row)continue;
+  const data=JSON.parse(String(row.data)) as Data;
+  if(!data.insight)continue;
+  if(change.action==='stop')data.blocked='stop';
+  if(change.action==='archive'){data.archived=true;data.organizationOnly=true}
+  if(change.action==='correct'){
+   if(data.insight.qualification===change.qualification)continue;
+   data.insight.qualification=change.qualification;
+   data.author='owner';
+  }
+  const operation=randomUUID();
+  runOperationInTransaction(db,w,actor,operation,{turn,change},()=>appendMemory(db,owner,operation,id,Number(n)+1,data),fail);
+ }
  for(const [identity,insight] of batch.items){
   if(insight.turn!==turn||!currentCaseMemory(db,...owner,policy,insight.source,exclude))continue;
   const stamp=marker(...owner,insight.source);
@@ -346,7 +364,15 @@ export function commitInsights(db:DatabaseSync,w:string,actor:LocalActor,turn:st
    (json_extract(data,'$.changeDigest')=? OR (json_extract(data,'$.blocked') IN ('noLearn','delete')
     AND EXISTS(SELECT 1 FROM json_each(data,'$.markers') WHERE value=?)))`).get(...owner,identity,stamp))continue;
   const operation=randomUUID();
-  const data:Data={caseId:insight.source.split(':')[1]!,kind:insight.kind,text:'原件片段',author:'agent',links:[],
+  const links:Link[]=[];
+  if(insight.target){
+   if(!currentCaseMemory(db,...owner,policy,insight.target,exclude))continue;
+   const [,,id,n]=insight.target.split(':');
+   if(!id||!n)continue;
+   links.push({id,version:Number(n),relation:'answer',part:insight.kind});
+  }
+  const data:Data={caseId:insight.source.split(':')[1]!,kind:insight.target?'outcome':insight.kind as Data['kind'],
+    text:'原件片段',author:'agent',links,
     insight,markers:[stamp],changeDigest:identity,...(insight.kind==='question'?{status:'waiting'}:{})};
   runOperationInTransaction(db,w,actor,operation,{learning:identity},()=>appendMemory(db,owner,operation,operation,1,data),fail);
  }

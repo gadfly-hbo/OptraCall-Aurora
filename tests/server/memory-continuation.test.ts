@@ -250,3 +250,80 @@ test('六组 · 当案反馈独立提炼，撤回发生在工具与结束之间�
  assert.deepEqual(policy.insights('招商','',[]),[]);
  assert.deepEqual(api.memory.search(w,'原件片段'),[]);
 });
+
+test('六组 · 本人只纠正指定经验，旧版本失效；新证据归到原问题，撤回证据不抹去问题',async t=>{
+ const {api,w,host,task,source,begin,policy,op}=fixture(t);
+ const first=await begin();
+ await first.tool('aurora_search_sources').run({query:source,offset:'0'});
+ for(const kind of ['method','question'])await first.tool('aurora_case_insight').run({key:source,kind,
+  quote:'分批引入经销商',condition:'',target:''});
+ first.finish('done');
+ const recall=()=>policy.insights('招商','',[]);
+ const method=recall().find(r=>r.title.includes('方法'))!,question=recall().find(r=>r.title.includes('问题'))!;
+ async function turn(input:string){
+  const c=key(),th=api.assistant.create(c,{kind:'task',object:task.id,part:'writing',version:1});
+  const thread=api.assistant.edit(c,th.revision,{input,scope:th.scope}),id=key(),ctx=await collectSources(host,w,thread);
+  api.assistant.begin(c,thread.revision,id,api.modelSettings.read()!,ctx.digest);
+  const tool=(name:string)=>turnTools(host,w,thread,id,ctx).find(s=>s.name===name)!;
+  const read=(query:string)=>tool('aurora_search_sources').run({query,offset:'0'});
+  return {read,learn:tool('aurora_case_insight'),end:()=>api.assistant.finish(c,id,'done','',ctx.associations,ctx.learning)};
+ }
+ const instruction='更正：分批引入经销商仅限可退货区域';
+ const change={key:method.key,kind:'correct',quote:instruction,condition:'仅限可退货区域',target:''};
+ let next=await turn('解释一下原方法');
+ await next.read(method.key);
+ await assert.rejects(next.learn.run(change));
+ next.end();
+ next=await turn(instruction);
+ await next.read(method.key);
+ await assert.rejects(next.learn.run({...change,condition:'虚构'}));
+ await next.learn.run(change);
+ next.end();
+ assert.equal(policy.currentMemory(method.key),false);
+ assert.equal(policy.currentMemory(question.key),true);
+ assert.equal(policy.currentMemory(source),true);
+ const revised=recall().find(r=>r.title.includes('方法'))!;
+ assert.equal(revised.key,method.key.slice(0,-1)+'2');
+ assert.match(revised.text,/仅限可退货区域/);
+ const a=api.createCase({...op(),name:'招商实绩'});
+ const record=api.caseRecords.write({...op(),caseId:a.id,expectedRevision:a.revision,action:'create',kind:'feedback',
+  content:'东店退货成本上升',detail:'仅一店',factAt:'2026-12-01T00:00:00Z'}).records[0]!;
+ const result='memory:'+a.id+':'+record.id+':1';
+ next=await turn('比较新实绩和原假设');
+ await next.read(question.key);
+ await next.read(result);
+ const reply={key:result,kind:'counter',quote:'东店退货成本上升',condition:'仅一店',target:question.key};
+ await assert.rejects(next.learn.run({...reply,target:revised.key}));
+ await next.learn.run(reply);next.end();
+ const counter=recall().find(r=>r.title.includes('反例'))!;
+ assert.ok(counter&&counter.text.includes(question.key));
+ assert.equal(policy.insights('招商','',[question.key]).some(x=>x.key===counter.key),false);
+ api.caseRecords.write({...op(),caseId:a.id,expectedRevision:api.get('case',w,a.id).revision,action:'inactivate',
+  recordId:record.id,expectedVersion:1,reason:'测试'});
+ assert.equal(policy.currentMemory(counter.key),false);
+ assert.equal(policy.currentMemory(question.key),true);
+ assert.ok(!recall().some(x=>x.text.includes('成本上升')));
+ next=await turn('停用分批引入经销商这条经验');
+ await next.read(revised.key);
+ await next.learn.run({key:revised.key,kind:'stop',quote:'停用分批引入经销商这条经验',condition:'',target:''});
+ next.end();
+ assert.equal(policy.currentMemory(revised.key),false);
+ assert.equal(policy.currentMemory(question.key),true);
+});
+
+test('六组 · 只改修订原因不会遗失已采用的原文，当前任务取材时能核实正式版及效果未知',async t=>{
+ const {api,w,op,task,adopt,trace,publish,host,source}=await prepared(t);
+ const d=await adopt();
+ api.briefs.saveDraft({...op(),id:task.id,expectedDraftRevision:d.draft!.revision,baseVersion:1,
+  baseTaskRevision:task.revision,body:d.draft!.body,references:[],reason:'说明变化',providedBy:''});
+ const saved=await publish();
+ assert.equal(trace()[0]?.version,2);
+ const c=key(),th=api.assistant.create(c,{kind:'task',object:task.id,part:'writing',version:saved.current!.version});
+ const thread=api.assistant.edit(c,th.revision,{input:'核实依据',scope:th.scope});
+ const id=key(),ctx=await collectSources(host,w,thread);
+ api.assistant.begin(c,thread.revision,id,api.modelSettings.read()!,ctx.digest);
+ const read=turnTools(host,w,thread,id,ctx).find(x=>x.name==='aurora_search_sources')!;
+ const r=JSON.parse(await read.run({query:source,offset:'0'}));
+ assert.equal(r.usage[0].version,2);
+ assert.equal(r.usage[0].businessEffect,'unknown');
+});
