@@ -493,3 +493,87 @@ test('四项 · 从新目标补查相关原件、反向条件和改述，跨轮�
  assert.throws(()=>after.verifyAccess());
  assert.ok(policy.currentMemory(opposite.key));
 });
+
+test('四项 · 一次撤回核五处，临近高优先任务仅一个提醒，缺数、未采用、历史和独立依据分别保留',async t=>{
+ const {api,w,host,op,policy,withdraw,source,reopen}=fixture(t);
+ const affected=async(name:string,urgent=false,independent=false)=>{
+  const task=api.createTask({...op(),name,priority:urgent?'high':'normal',dueDate:'2025-12-05',
+   initialBrief:{body:independent?'按协议继续':'待估算',references:[],providedBy:''}});
+  const id=task.id;
+  const brief=()=>api.briefs.view(w,id);
+  async function save(){
+   const d=brief().draft!;
+   return api.briefs.saveMaterialVersion({...op(),id,expectedRevision:api.get('task',w,id).revision,expectedVersion:d.baseVersion,draftRevision:d.revision});
+  }
+  if(!independent){
+   const c=key(),th=api.assistant.create(c,{kind:'task',part:'writing',object:id,version:1});
+   const thread=api.assistant.edit(c,th.revision,{scope:th.scope,input:'起草估算'}),context=await collectSources(host,w,thread),operation=key();
+   api.assistant.begin(c,thread.revision,operation,api.modelSettings.read()!,context.digest);
+   const tools=turnTools(host,w,thread,operation,context);
+   const tool=(n:string)=>tools.find(x=>x.name===n)!;
+   await tool('aurora_search_sources').run({query:'分批引入经销商',offset:'0'});
+   await tool('aurora_search_sources').run({query:source,offset:'0'});
+   await tool('aurora_cite_source').run({key:source});
+   await tool('aurora_prepare_draft').run({kind:'brief',title:'试算',text:'175000'});
+   api.assistant.finish(c,operation,'done','',context.associations,context.learning);
+   const s=api.assistant.turns(c).at(-1)!.suggestions[0]!;
+   await applyBrief(host,w,c,operation,s.id,s.text);
+   await save();
+  }
+  return {id,brief,save,edit(body:string){
+   const b=brief();
+   api.briefs.saveDraft({...op(),id,expectedDraftRevision:b.draft?.revision??0,baseVersion:b.current!.version,
+    baseTaskRevision:api.get('task',w,id).revision,body,reason:'复核',references:[],providedBy:''});
+  }};
+ };
+ const east=await affected('华东续约',true),south=await affected('华南比较',true),past=await affected('历史交接'),
+  standard=await affected('方法修订示例'),separate=await affected('独立协议',true,true);
+ const {emptyKnowledgeSnapshot}=await import('../../src/shared/knowledge-contracts.ts');
+ const asset=key(),formal=await api.knowledge.confirm({...op(),id:asset,expectedVersion:0,expectedRevision:0,baseVersion:0,reason:'',
+  snapshot:{...emptyKnowledgeSnapshot(),name:'独立正式标准',scope:'各区域',body:'按合同分段核算'}});
+ const h=api.collaboration,id=past.id;
+ const original=(await h.prepare({...op(),id,expectedRevision:api.get('task',w,id).revision,expectedCollaborationRevision:0,
+  expectedBriefVersion:2,kind:'initial',predecessorId:null,recipient:'历史接手',visibility:'restricted',publicSummary:'',
+  referenceKeys:[],contentIds:[],requirementsConfirmed:true,note:''})).handoff!;
+ const v=h.view(w,id);
+ await h.fact({...op(),id,expectedRevision:v.item.revision,expectedCollaborationRevision:v.revision,handoffId:original.id,
+  kind:'sent',evidence:'合成已交接',occurredAt:null,materialsProvided:true,rightsDisposition:'',priorStateBasis:''});
+ assert.equal(policy.memoryImpact(source).length,4);
+ const changes=(exclude:string[]=[])=>policy.changes(exclude);
+ const alerts=()=>api.workspaceHub(w).attention.filter(x=>x.source.kind==='memory_change');
+ assert.deepEqual(changes(),[]);
+ withdraw();
+ assert.equal(changes().length,4);
+ assert.equal(changes().find(x=>x.id===south.id)?.state,'needsEvidence');
+ assert.equal(changes().find(x=>x.id===past.id)?.history,true);
+ assert.equal(changes().some(x=>x.id===separate.id),false);
+ assert.deepEqual(changes([source]),[]);
+ assert.ok(!JSON.stringify(changes()).includes('175000'));
+ assert.ok(!JSON.stringify(changes(['task:'+south.id])).includes(south.id));
+ assert.equal(alerts().length,2);
+ assert.ok(alerts().every(x=>x.urgent&&x.mine&&!JSON.stringify(x).includes(source)));
+ policy.save(policy.read().revision,{type:'tips',value:false},'');
+ assert.equal(alerts().length,0);
+ assert.equal(changes().length,4);
+ policy.save(policy.read().revision,{type:'tips',value:true},'');
+ assert.deepEqual(alerts().map(x=>x.id),alerts().map(x=>x.id));
+ east.edit('268000');
+ assert.equal(changes().find(x=>x.id===east.id)?.state,'replacementDraft');
+ await east.save();
+ assert.equal(changes().find(x=>x.id===east.id)?.state,'replaced');
+ assert.equal(api.briefs.version(w,east.id,2).version.body,'175000');
+ assert.deepEqual(alerts().map(x=>x.taskId),[south.id]);
+ const thread=api.assistant.create(key(),{kind:'task',object:south.id,version:api.get('task',w,south.id).revision});
+ const ctx=await collectSources(host,w,thread);
+ assert.ok(ctx.eligible.some(x=>x.key==='task:'+south.id&&x.text.includes('依据已变化')));
+ assert.ok(!ctx.eligible.some(x=>x.text.includes('175000')));
+ standard.edit('补充示例175000');
+ await assert.rejects(standard.save(),/REVISION_CONFLICT/);
+ assert.equal(api.knowledge.history(w,asset).versions.length,1);
+ assert.deepEqual(api.knowledge.version(w,asset,1).version,formal.version);
+ assert.equal(separate.brief().current!.body,'按协议继续');
+ assert.deepEqual(h.handoff(w,id,original.id).handoff.snapshot,original.snapshot);
+ const stable=alerts()[0]!.id;
+ const restored=reopen();
+ assert.deepEqual(restored.workspaceHub(w).attention.filter(x=>x.source.kind==='memory_change').map(x=>x.id),[stable]);
+});

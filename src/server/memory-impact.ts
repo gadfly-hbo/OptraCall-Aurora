@@ -1,6 +1,7 @@
 import type {DatabaseSync} from 'node:sqlite';
 import type {Policy} from '../shared/assistant.ts';
-import {currentCaseMemory} from './case-memory.ts';
+import {checksum} from './memory-schema.ts';
+import {currentCaseMemory,changedEvidence,mayRecall} from './case-memory.ts';
 
 // Start at the owner's actual adoption receipt. Only a save of that exact
 // draft can carry the link into an immutable version. No title or time joins.
@@ -63,7 +64,19 @@ export function consequences(db:DatabaseSync,w:string,actor:string,id:string,ver
 export function memoryImpact(db:DatabaseSync,w:string,actor:string,p:Policy,source:string,exclude:readonly string[]){
  if(!currentCaseMemory(db,w,actor,p,source,exclude))return [];
  const rows=db.prepare(adopted+` AND EXISTS(SELECT 1 FROM json_each(a.payload,'$.background') WHERE value=?)`).all(w,actor,source);
- const saved=db.prepare(`SELECT json_extract(r.result_json,'$.current.version') version FROM brief_events b
+ const saved=publication(db);
+ return rows.flatMap(r=>{
+  if(['task:'+r.id,'case:'+r.case_id,'focus:'+r.case_id].some(k=>p.limits[k]||exclude.includes(k)||p.grant?.excluded?.includes(k)))return [];
+  const id=String(r.id),draft=Number(r.draft);
+  // A successful publication replaces the editing draft with its next mirror.
+  const receipt=saved.get(w,actor,id,r.draftId!,draft+1,r.body!,draft+1,r.body!);
+  const version=receipt?Number(receipt.version):null;
+  return [{id,draft,version,adoption:String(r.adoption),...consequences(db,w,actor,id,version)}];
+ });
+}
+
+function publication(db:DatabaseSync){
+ return db.prepare(`SELECT json_extract(r.result_json,'$.current.version') version FROM brief_events b
   JOIN root_operations r ON b.operation_id=r.id AND r.workspace_id=b.workspace_id AND r.actor_id=b.actor_id
   WHERE b.workspace_id=? AND b.actor_id=? AND b.task_id=? AND json_extract(r.result_json,'$.draft.id')=?
   AND json_extract(r.result_json,'$.draft.revision')>=? AND json_extract(r.result_json,'$.changed')=1
@@ -77,12 +90,45 @@ export function memoryImpact(db:DatabaseSync,w:string,actor:string,p:Policy,sour
    AND (json_extract(later.result_json,'$.draft.body') IS NOT ? OR
     json_extract(later.result_json,'$.contract')='aurora.brief-mutation/1'))
   ORDER BY json_extract(r.result_json,'$.draft.revision') LIMIT 1`);
- return rows.flatMap(r=>{
-  if(['task:'+r.id,'case:'+r.case_id,'focus:'+r.case_id].some(k=>p.limits[k]||exclude.includes(k)||p.grant?.excluded?.includes(k)))return [];
-  const id=String(r.id),draft=Number(r.draft);
-  // A successful publication replaces the editing draft with its next mirror.
-  const receipt=saved.get(w,actor,id,r.draftId!,draft+1,r.body!,draft+1,r.body!);
-  const version=receipt?Number(receipt.version):null;
-  return [{id,draft,version,adoption:String(r.adoption),...consequences(db,w,actor,id,version)}];
- });
+}
+
+// This projection is for the owner only. It deliberately returns no old
+// wording, source identifiers, recipients or out-of-scope counts.
+export function memoryChanges(db:DatabaseSync,w:string,actor:string,p:Policy,exclude:readonly string[],task?:string){
+ type Change={id:string;state:'needsEvidence'|'replacementDraft'|'replaced';history:boolean;stamp:string;at:string};
+ const result=new Map<string,Change>();
+ if(!mayRecall(p))return [];
+ const blocked=(key:string)=>exclude.includes(key)||p.limits[key]||p.grant?.excluded?.includes(key);
+ const saved=publication(db);
+ const current=db.prepare(`SELECT d.current_version,v.body,b.body draft,b.id draftId,b.revision,v.actor_id
+   FROM brief_documents d JOIN brief_versions v ON v.document_id=d.id AND v.workspace_id=d.workspace_id AND v.version=d.current_version
+   LEFT JOIN brief_drafts b ON b.workspace_id=d.workspace_id AND b.task_id=d.task_id AND b.actor_id=?
+   WHERE d.workspace_id=? AND d.task_id=?`);
+ const rows=db.prepare(adopted+(task?' AND t.id=?':'')+' AND t.creator_id=? ORDER BY a.rowid DESC').iterate(w,actor,...(task?[task]:[]),actor);
+ for(const r of rows){
+  const id=String(r.id);
+  if(['task:'+id,'case:'+r.case_id,'focus:'+r.case_id].some(blocked))continue;
+  for(const key of JSON.parse(String(r.background)) as string[]){
+   if(!key.startsWith('memory:')||blocked(key)||currentCaseMemory(db,w,actor,p,key,exclude))continue;
+   const change=changedEvidence(db,w,actor,p,key,exclude);
+   if(!change)continue;
+   const doc=current.get(actor,w,id);
+   if(!doc||doc.actor_id!==actor)continue;
+   const from=saved.get(w,actor,id,r.draftId!,Number(r.draft)+1,r.body!,Number(r.draft)+1,r.body!);
+   const history=!!from&&consequences(db,w,actor,id,Number(from.version)).handoffs.some(h=>h.facts.includes('sent'));
+   const stillInUse=!independentText(r.body,String(doc.body));
+   const draft=doc.draft!==null&&doc.draft!==doc.body;
+   // A discarded, never published proposal must not turn into a warning
+   // on another draft. An edit alone is not proof of a new saved version.
+   if(!from&&(!draft||doc.draftId!==r.draftId||Number(doc.revision)<Number(r.draft)))continue;
+   const state=from&&Number(doc.current_version)>Number(from.version)&&!stillInUse&&
+    (!draft||independentText(r.body,String(doc.draft)))?'replaced':
+    draft&&independentText(r.body,String(doc.draft))?'replacementDraft':'needsEvidence';
+   const before=result.get(id);
+   if(!before||before.state==='replaced'&&state!=='replaced'||before.state==='replacementDraft'&&state==='needsEvidence')
+    result.set(id,{id,state,history:history||!!before?.history,stamp:checksum(w,actor,id,key,change),at:change});
+   else if(history)before.history=true;
+  }
+ }
+ return [...result.values()];
 }

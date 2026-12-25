@@ -1,5 +1,5 @@
 import {readInsights,selectInsight} from './case-insights.ts';
-import {memoryImpact,independentText} from './memory-impact.ts';
+import {memoryImpact,memoryChanges,independentText} from './memory-impact.ts';
 import {restrictedOutcome} from './memory-schema.ts';
 import {currentCaseMemory,relatedDecisions,recalledRecord} from './case-memory.ts';
 import {savedExperience} from './legacy-experience.ts';
@@ -123,7 +123,7 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
  function storedExperience(origin:Outcome){
   return savedExperience(read(),origin,o=>!!outcomeFact(db,w,actor,o)&&!restrictedOutcome(db,w,actor,o));
  }
- function recall(query:string,skip:string,exclude:string[]){return relatedDecisions(db,w,actor,read(),query,skip,exclude)}
+ function recall(query:string,skip:string,exclude:string[],task?:string){return relatedDecisions(db,w,actor,read(),query,skip,exclude,task)}
  function currentMemory(key:string,exclude:string[]=[]){return currentCaseMemory(db,w,actor,read(),key,exclude)}
  function insights(query:string,conversation:string,exclude:readonly string[]){
   return readInsights(db,w,actor,read(),query,conversation,exclude);
@@ -150,6 +150,6 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
   return !!db.prepare("SELECT 1 FROM memory_versions WHERE workspace_id=? AND actor_id=? AND json_extract(data,'$.insight.changedBy')=?").get(w,actor,turn);
  }
  function recalled(key:string,exclude:readonly string[]){return recalledRecord(db,w,actor,read(),key,exclude)}
- return {insight,insights,select,recall,recalled,focus,uniqueSubject,controlReceipt,currentMemory,storedExperience,memoryImpact:(source:string,exclude:string[]=[])=>memoryImpact(db,w,actor,read(),source,exclude),confirmed(o:Outcome){scope(w);return confirmedMethod(db,w,actor,o);},outcomes(){scope(w);return availableOutcomes(db,w,actor);},fact(o:Outcome){scope(w);return outcomeFact(db,w,actor,o);},
+ return {changes:(exclude:readonly string[]=[],task?:string)=>memoryChanges(db,w,actor,read(),exclude,task),insight,insights,select,recall,recalled,focus,uniqueSubject,controlReceipt,currentMemory,storedExperience,memoryImpact:(source:string,exclude:string[]=[])=>memoryImpact(db,w,actor,read(),source,exclude),confirmed(o:Outcome){scope(w);return confirmedMethod(db,w,actor,o);},outcomes(){scope(w);return availableOutcomes(db,w,actor);},fact(o:Outcome){scope(w);return outcomeFact(db,w,actor,o);},
   impact(ids:string[]){return methodImpact(db,w,actor,ids,read().limits);},read,save,record,history,assets,dependencies,consume};
 }

@@ -270,8 +270,14 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
    mirrorsSaved=true;
    if(d.baseTaskRevision<x.revision)reviewedBaseline=digest([t,[x.revision,current,d.revision+1,parent?.revision??0]]);
   }
+  const impact=!scope.include.length&&!scope.temporary&&!stale&&!t.record&&
+    !scope.exclude.includes(owner)&&!scope.exclude.includes(parentKey)&&
+    api.assistant.policy.changes(scope.exclude,id)[0];
+  const update=impact&&impact.state!=='replaced'?{notice:'依据已变化。'+
+   (impact.state==='replacementDraft'?'目前仅有替代稿，尚未正式采用。':'受影响部分缺少有效依据，不沿用旧结论。')+
+   (impact.history?'原交接保留，未对外补发。':'')}:{};
   add('task:'+id,title+' · r'+x.revision,link,'metadata',
-   {name:title,code:x.code,priority:x.priority,status:x.status,dueDate:x.dueDate,summary:x.summary,purpose:x.purpose,currentSaved:current});
+   {...update,name:title,code:x.code,priority:x.priority,status:x.status,dueDate:x.dueDate,summary:x.summary,purpose:x.purpose,currentSaved:current});
   try{
    const facts=api.collaboration.view(w,id);
    const handoff=facts.handoffs.find(h=>h.id===(t.part==='handoff'?t.record:facts.currentHandoffId));
@@ -520,7 +526,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
     add(item.key,item.title,item.link,'full',item.text);
    }
   }
-  for(const item of api.assistant.policy.recall(title,t.kind==='case'?id:parentKey.slice(5),scope.exclude)){
+  for(const item of api.assistant.policy.recall(title,t.kind==='case'?id:parentKey.slice(5),scope.exclude,t.kind==='task'?id:undefined)){
    if(!permitted(item.key))continue;
    memories.push(item.key);
    add(item.key,item.title,item.link,'full',item.text);
@@ -574,7 +580,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
   }
   signal?.throwIfAborted();
   verifyAccess();
-  const related=api.assistant.policy.recall(query,t.kind==='case'?id:parentKey.slice(5),scope.exclude);
+  const related=api.assistant.policy.recall(query,t.kind==='case'?id:parentKey.slice(5),scope.exclude,t.kind==='task'?id:undefined);
   const aliases=new Set<string>();
   for(const item of related){
    // Treat goal and past-use relationships as discovery only. Their

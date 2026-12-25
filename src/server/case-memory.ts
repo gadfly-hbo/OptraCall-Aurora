@@ -52,12 +52,12 @@ function associations(db:DatabaseSync,w:string,actor:string,p:Policy,exclude:rea
    AND json_type(v.data,'$.blocked') IS NULL AND NOT EXISTS(SELECT 1 FROM memory_versions n
    WHERE n.workspace_id=v.workspace_id AND n.actor_id=v.actor_id AND n.id=v.id AND n.version>v.version)`+
    (id?' AND v.id=?':'')).iterate(w,actor,...(id?[id]:[]));
- const result:{id:string;source:string;role:string;title:string}[]=[];
+ const result:{id:string;source:string;role:string;title:string;task:string}[]=[];
  for(const row of rows){
   const entry=JSON.parse(String(row.association));
   if(entry.titleDigest!==checksum(row.name)||['task:'+row.task,'case:'+row.case_id,'focus:'+row.case_id]
      .some(k=>exclude.includes(k)||p.grant?.excluded?.includes(k)||p.limits[k]))continue;
-  result.push({id:String(row.id),source:entry.source,role:entry.role,title:String(row.name)});
+  result.push({id:String(row.id),task:String(row.task),source:entry.source,role:entry.role,title:String(row.name)});
  }
  return result;
 }
@@ -94,13 +94,14 @@ export function recalledRecord(db:DatabaseSync,w:string,actor:string,p:Policy,ke
   link:'/cases/'+id+'?caseRecord='+record+'&version='+version,
   text:JSON.stringify({kind:row.kind,at:row.fact_at,observation:row.content,context:row.detail})};
 }
-export function relatedDecisions(db:DatabaseSync,w:string,actor:string,p:Policy,query:string,skip:string,exclude:readonly string[]){
+export function relatedDecisions(db:DatabaseSync,w:string,actor:string,p:Policy,query:string,skip:string,exclude:readonly string[],currentTask?:string){
  const results:{key:string;title:string;link:string;text:string;score:number}[]=[];
  if(!mayRecall(p))return results;
  const terms=new Set([...query.toLowerCase().matchAll(/(?=(\p{Script=Han}{2}))|[a-z0-9]{3,}/gu)].map(m=>m[1]??m[0]));
  if(!terms.size)return results;
  const related=new Map<string,{id:string;score:number;role:string}>();
  for(const prior of associations(db,w,actor,p,exclude)){
+  if(prior.task===currentTask)continue;
   const score=[...terms].filter(term=>prior.title.toLowerCase().includes(term)).length;
   if(score>(related.get(prior.source)?.score??0))related.set(prior.source,{...prior,score});
  }
@@ -141,4 +142,28 @@ export function relatedDecisions(db:DatabaseSync,w:string,actor:string,p:Policy,
   if(results.length>3)results.pop();
  }
  return results;
+}
+
+// Distinguish an actual correction/withdrawal from a change of visibility.
+// Only the first may produce a reminder. Never infer it from a failed read.
+export function changedEvidence(db:DatabaseSync,w:string,actor:string,p:Policy,key:string,exclude:readonly string[]){
+ if(!mayRecall(p)||excluded(p,exclude,key))return;
+ let change:string|undefined;
+ if(key.startsWith('memory:insight:')){
+  const [,,insight,n]=key.split(':');
+  const row=db.prepare(`SELECT json_extract(data,'$.insight.source') source FROM memory_versions
+   WHERE workspace_id=? AND actor_id=? AND id=? AND version=?`).get(w,actor,insight!,n!);
+  if(!row?.source)return;
+  const latest=db.prepare(`SELECT version,recorded,json_extract(data,'$.blocked') blocked,json_extract(data,'$.archived') archived
+   FROM memory_versions WHERE workspace_id=? AND actor_id=? AND id=? ORDER BY version DESC LIMIT 1`).get(w,actor,insight!);
+  if(!latest||latest.archived||latest.blocked&&latest.blocked!=='stop'||excluded(p,exclude,'memory:insight:'+insight+':'+latest.version))return;
+  if(Number(latest.version)>Number(n))change=String(latest.recorded);
+  key=String(row.source);
+ }
+ const [,id,record,v]=key.split('@')[0]!.split(':');
+ if(!id||!record||!v||id==='personal'||!permitted(p,exclude,id,record+':'+v))return;
+ const row=db.prepare(`SELECT version,actor_id,recorded_at FROM case_record_versions
+   WHERE workspace_id=? AND case_id=? AND record_id=? ORDER BY version DESC LIMIT 1`).get(w,id,record);
+ if(!row||row.actor_id!==actor||!permitted(p,exclude,id,record+':'+row.version))return;
+ return Number(row.version)>Number(v)?String(row.recorded_at):change;
 }
