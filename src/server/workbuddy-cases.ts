@@ -121,11 +121,11 @@ export async function caseWork(c:CoreCommands,contents:ContentCommands,w:string,
   }
   return {workspaceId:w,operationId:entry.steps[n]!};
  }
- const done=(result:object={id})=>{
+ const done=(result:object={id},receipt?:import('../shared/brief-contracts.ts').BriefReceipt)=>{
   if(a.personal&&a.lessons&&['kSave','kConfirm'].includes(op))result={...result,lessons:a.lessons};
   if(a.personal&&a.selection&&['publish','editDraft','kTask'].includes(op)){
    const taskId=string((result as Input).id);
-   const v=c.briefs.view(w,taskId);
+   const v=receipt??c.briefs.view(w,taskId);
    const use={id:taskId,selection:a.selection as import('./business-memory.ts').LessonUse['selection'],
     published:op==='publish',version:v.current?.version??0,draft:v.draft?.revision??0};
    result=use;
@@ -230,24 +230,39 @@ export async function caseWork(c:CoreCommands,contents:ContentCommands,w:string,
   if(op==='reopen')c.reopenRoot('case',{...root,reason:required(a.reason,5000)});
   return done();
  }
+ if(op==='publish'||op==='editDraft'){
+  // A persisted step id proves only an attempt. Check the owner-scoped
+  // receipt before moving the expected draft forward, and replay through
+  // the original Core command so its request digest is checked as well.
+  const v=brief(),prior=v.draft??v.current;
+  const previous=entry.steps[1]&&c.operationResult(w,entry.steps[1]);
+  const committed=op==='publish'?entry.steps[0]&&c.operationResult(w,entry.steps[0]):previous;
+  if(previous)expect('contract' in previous&&previous.contract==='aurora.brief-draft-mutation/1'&&
+   previous.taskId===id&&previous.draft,'OPERATION_CONFLICT');
+  if(committed&&op==='publish')expect(previous&&'contract' in committed&&
+   committed.contract==='aurora.brief-mutation/1'&&committed.taskId===id,'OPERATION_CONFLICT');
+  if(!committed){
+   task();
+   const expected=previous?previous.draft!.revision:integer(a.draft);
+   expect((v.current?.version??0)===version()&&(v.draft?.revision??0)===expected,'REVISION_CONFLICT');
+   expect(!v.draft||v.draft.baseVersion===version(),'REVISION_CONFLICT');
+   expect(!prior?.references.length,'INVALID_REFERENCE');
+  }
+  expect(Array.isArray(a.materials));
+  for(const m of a.materials)selectable(c,w,m.reference,a.personal===true);
+  const providedBy=previous?previous.draft!.providedBy:prior?.providedBy??'';
+  const saved=await linked(1,false,()=>c.briefs.saveMaterialDraft({...step(1),id,expectedDraftRevision:integer(a.draft),baseVersion:version(),
+    baseTaskRevision:rev(),body:string(a.body,200000),references:[],materials:a.materials as MaterialSelection[],
+    providedBy,reason:string(a.reason??'',5000)}));
+  const receipt=op==='publish'?await linked(0,true,()=>c.briefs.saveMaterialVersion({...step(),id,expectedRevision:rev(),
+   expectedVersion:version(),draftRevision:saved.draft!.revision})):saved;
+  return done({id},receipt);
+ }
  const t=task(),taskBase={taskId:id,expectedRevision:rev()},external={...taskBase,expectedCollaborationRevision:integer(a.collab)};
  if(op==='self'||op==='undoSelf'){
   if(op==='self')expect(personal(t.owner,actor),'FORBIDDEN');
   c.selfCompletions.write({...step(),...taskBase,...(op==='self'?{action:'complete' as const,note:string(a.note,20000)}:
    {action:'correct' as const,completionId:string(a.completion),reason:required(a.reason,5000)})});
-  return done();
- }
- if(op==='publish'||op==='editDraft'){
-  const v=brief(),prior=v.draft??v.current;
-  expect((v.current?.version??0)===version()&&(v.draft?.revision??0)===integer(a.draft),'REVISION_CONFLICT');
-  expect(!v.draft||v.draft.baseVersion===version(),'REVISION_CONFLICT');
-  expect(!prior?.references.length,'INVALID_REFERENCE');
-  expect(Array.isArray(a.materials));
-  for(const m of a.materials)selectable(c,w,m.reference,a.personal===true);
-  const saved=await linked(1,false,()=>c.briefs.saveMaterialDraft({...step(1),id,expectedDraftRevision:integer(a.draft),baseVersion:version(),
-    baseTaskRevision:rev(),body:string(a.body,200000),references:[],materials:a.materials as MaterialSelection[],
-    providedBy:prior?.providedBy??'',reason:string(a.reason??'',5000)}));
-  if(op==='publish')await linked(0,true,()=>c.briefs.saveMaterialVersion({...step(),id,expectedRevision:rev(),expectedVersion:version(),draftRevision:saved.draft!.revision}));
   return done();
  }
  const v=chat();

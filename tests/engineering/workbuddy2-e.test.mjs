@@ -384,3 +384,55 @@ test('B5 归档不改原稿依据，停用继续限制后续采用',async t=>{
  await run({action:'experience',key:key(),id:exp.id,version:2,change:'retire'});
  await assert.rejects(cmd('publish',id,{body:'不该采用'}));
 });
+
+test('B5 本人保存分步续办，失回执不重复采用，原请求不能覆盖后来改稿',async t=>{
+ const {agent,k,exp,run,base,ref,read,cmd}=await journey(t);
+ const {DatabaseSync}=await import('node:sqlite');
+ const {writeFileSync}=await import('node:fs');
+ await agent('discover',{name:'地铁口客流'});
+ for(const fault of ['version','ack','changed']){
+  const {id}=await agent('reuse',{id:k.id,experience:exp.id,name:'柜台复核',body:'按时段观察'});
+  const request={action:'publish',key:key(),...await ref(id),body:'更改后的要求'};
+  const file=join(base,'space','receipts.json');
+  function sql(statement){
+   const db=new DatabaseSync(join(base,'space','aurora.sqlite'));
+   try{db.exec(statement)}finally{db.close()}
+  }
+  if(fault==='ack'){
+   await run(request);
+   const log=JSON.parse(readFileSync(file,'utf8'));
+   assert.equal(log[request.key].result.version,request.version+1);
+   delete log[request.key].result;
+   writeFileSync(file,JSON.stringify(log));
+  }else{
+   const {board,attachment}=await import('../../src/server/workbuddy-personal-board.ts');
+   const {reviewWorkBuddySpace}=await import('../../src/server/workbuddy-runtime.ts');
+   const root=join(base,'space'),space=reviewWorkBuddySpace(root).open();
+   const state=JSON.parse(readFileSync(file,'utf8'));
+   const write=()=>writeFileSync(file,JSON.stringify(state));
+   sql("CREATE TRIGGER fail_usage BEFORE INSERT ON memory_versions WHEN json_extract(new.data,'$.use.published')=1 BEGIN SELECT RAISE(ABORT,'FAIL_USE'); END");
+   try{await assert.rejects(board(request,base,root,space,state,write,attachment()),/FAIL_USE/)}
+   finally{sql('DROP TRIGGER fail_usage');await space.close()}
+   const v=await read(id);
+   assert.equal(v.current.version,request.version);
+   assert.equal(v.draft.body,request.body);
+  }
+  if(fault==='changed'){
+   await cmd('editDraft',id,{body:'后续本人改稿'});
+   await assert.rejects(run(request),/REVISION_CONFLICT/);
+   assert.equal((await read(id)).draft.body,'后续本人改稿');
+   continue;
+  }
+  const receipt=await run(request);
+  assert.equal(receipt.version,request.version+1);
+  assert.deepEqual(await run(request),receipt);
+  await assert.rejects(run({...request,body:'另一个请求'}),/OPERATION_CONFLICT/);
+  const v=await read(id);
+  assert.equal(v.current.version,request.version+1);
+  assert.equal(v.current.background.id,exp.id);
+  const db=new DatabaseSync(join(base,'space','aurora.sqlite'),{readOnly:true});
+  try{
+   assert.equal(db.prepare("SELECT count(*) n FROM memory_versions WHERE json_extract(data,'$.use.id')=? AND json_extract(data,'$.use.published')=1").get(id).n,1);
+  }finally{db.close()}
+ }
+});
