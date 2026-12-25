@@ -128,15 +128,18 @@ export async function caseWork(c:CoreCommands,contents:ContentCommands,w:string,
    const v=c.briefs.view(w,taskId);
    const use={id:taskId,selection:a.selection as import('./business-memory.ts').LessonUse['selection'],
     published:op==='publish',version:v.current?.version??0,draft:v.draft?.revision??0};
-   if(use.selection.background){
-    // Separate receipt from the task command. Recovery never resends a handoff.
-    const operation=step(op==='kTask'?1:2);
-    c.memory.recordUse(w,operation.operationId,use);
-   }
    result=use;
   }
   entry.result=result;log[key]=entry;save();return result;
  };
+ // Bind each Core operation before file qualification. The receipt and exact
+ // background are committed or rolled back with the task/draft/version itself.
+ function linked<T>(n:number,published:boolean,work:()=>Promise<T>){
+  const selection=a.selection as import('./business-memory.ts').LessonUse['selection']|undefined;
+  if(!a.personal||!selection?.background)return work();
+  return c.memory.withBackground(w,step(n).operationId,selection,published,work);
+ }
+ if(op==='kTask')return linked(0,false,()=>knowledgeWork(c,contents,w,actor,access,a,step,done));
  if(op.startsWith('k'))return knowledgeWork(c,contents,w,actor,access,a,step,done);
  if(op==='group'){
   const name=required(a.name);
@@ -241,10 +244,10 @@ export async function caseWork(c:CoreCommands,contents:ContentCommands,w:string,
   expect(!prior?.references.length,'INVALID_REFERENCE');
   expect(Array.isArray(a.materials));
   for(const m of a.materials)selectable(c,w,m.reference,a.personal===true);
-  const saved=await c.briefs.saveMaterialDraft({...step(1),id,expectedDraftRevision:integer(a.draft),baseVersion:version(),
+  const saved=await linked(1,false,()=>c.briefs.saveMaterialDraft({...step(1),id,expectedDraftRevision:integer(a.draft),baseVersion:version(),
     baseTaskRevision:rev(),body:string(a.body,200000),references:[],materials:a.materials as MaterialSelection[],
-    providedBy:prior?.providedBy??'',reason:string(a.reason??'',5000)});
-  if(op==='publish')await c.briefs.saveMaterialVersion({...step(),id,expectedRevision:rev(),expectedVersion:version(),draftRevision:saved.draft!.revision});
+    providedBy:prior?.providedBy??'',reason:string(a.reason??'',5000)}));
+  if(op==='publish')await linked(0,true,()=>c.briefs.saveMaterialVersion({...step(),id,expectedRevision:rev(),expectedVersion:version(),draftRevision:saved.draft!.revision}));
   return done();
  }
  const v=chat();

@@ -5,7 +5,8 @@ import type {LocalActor} from '../shared/root-contracts.ts';
 import type {Outcome} from '../shared/knowledge-contracts.ts';
 import {uuid} from '../shared/cloud-knowledge.ts';
 import {outcomeFact} from './knowledge-impact.ts';
-import {canonical,runOperation} from './reliable-operations.ts';
+import {randomUUID} from 'node:crypto';
+import {canonical,runOperation,runOperationInTransaction} from './reliable-operations.ts';
 import type {Lesson} from './legacy-experience.ts';
 
 export type MemoryReceipt={contract:'aurora.memory/1';operationId:string};
@@ -103,6 +104,7 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
    const data:Data={...rest,links};
    if(!uuid(id)||!Number.isSafeInteger(expected)||expected<0||!kinds.includes(data.kind)||!clean(data.text)||
       !Array.isArray(links)||'blocked'in input||'archived'in input||'organizationOnly'in input||'markers'in input||data.lesson&&data.lesson.id!==id)fail('INVALID_INPUT');
+   if(data.lesson&&['archive','unarchive'].includes(data.lesson.change))data.organizationOnly=true;
    if(data.taskId!==undefined&&(!uuid(data.taskId)||!db.prepare('SELECT 1 FROM tasks WHERE workspace_id=? AND id=?').get(w,data.taskId)))fail('FORBIDDEN');
    if(data.caseId!==undefined&&(!uuid(data.caseId)||!db.prepare('SELECT 1 FROM cases WHERE workspace_id=? AND id=?').get(w,data.caseId)))fail('FORBIDDEN');
    if(!data.taskId&&!data.caseId&&!(data.personal===true&&data.author==='owner'))fail('FORBIDDEN');
@@ -237,19 +239,50 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
   }
   return {supports,counters,unmatched:unmatched.size,state:conflict||supports&&counters?'contested':supports||counters?'partial':'waiting'};
  }
- function recordUse(space:string,operationId:string,use:LessonUse){
+ const bindings=new Map<string,{selection:LessonUse['selection'];published:boolean}>();
+ async function withBackground<T>(space:string,op:string,selection:LessonUse['selection'],published:boolean,work:()=>Promise<T>){
   scope(space);
+  if(bindings.has(op))fail('OPERATION_CONFLICT');
+  bindings.set(op,{selection:structuredClone(selection),published});
+  try{return await work()}finally{bindings.delete(op)}
+ }
+ function boundRequest(op:string,request:object){
+  const binding=bindings.get(op);
+  return binding?{...request,personalBackground:binding}:request;
+ }
+ function commitUse(op:string,target:()=>Omit<LessonUse,'selection'|'published'>){
+  const binding=bindings.get(op);
+  if(!binding)return;
+  const use={...target(),...binding};
+  if(!db.isTransaction)fail('STORAGE_UNKNOWN');
   const refs=use.selection.backgrounds??(use.selection.background?[use.selection.background]:[]);
   const links:Link[]=[];
   for(const ref of refs){
    const head=get(ref.id);
    // A pre-36 receipt has no Core revision. Never invent a relationship.
    if(!head?.lesson)continue;
-   if(head.lesson.version!==ref.version||head.lesson.retired)fail('REVISION_CONFLICT');
-   links.push({id:ref.id,version:head.version,relation:'use',part:use.published?'保存版 '+use.version:'编辑稿 '+use.draft});
+   if(head.lesson.retired||head.lesson.version<ref.version)fail('REVISION_CONFLICT');
+   const row=db.prepare(`SELECT version FROM memory_versions WHERE workspace_id=? AND actor_id=? AND id=?
+    AND json_extract(data,'$.lesson.version')=? ORDER BY version DESC LIMIT 1`).get(...owner,ref.id,ref.version);
+   if(!row){
+    // Old plugin versions may predate the first Core revision.
+    if(db.prepare(`SELECT 1 FROM memory_versions WHERE workspace_id=? AND actor_id=? AND id=?
+     AND json_extract(data,'$.organizationOnly') IS NOT 1`).get(...owner,ref.id))fail('REVISION_CONFLICT');
+    continue;
+   }
+   const exact={id:ref.id,version:Number(row.version)};
+   if(!read(w,exact))fail('REVISION_CONFLICT');
+   links.push({...exact,relation:'use',part:use.published?'保存版 '+use.version:'编辑稿 '+use.draft});
   }
-  return save(w,operationId,{id:operationId,expected:0,kind:'usage',taskId:use.id,
-   text:use.published?'本人保存背景参考':'编辑稿背景参考',use,links});
+  const prior=db.prepare(`SELECT json_extract(data,'$.use') u FROM memory_versions
+   WHERE workspace_id=? AND actor_id=? AND json_extract(data,'$.use.id')=?
+   AND json_extract(data,'$.use.version')=? AND json_extract(data,'$.use.draft')=?
+   AND json_extract(data,'$.use.published')=? ORDER BY rowid DESC LIMIT 1`)
+   .get(...owner,use.id,use.version,use.draft,Number(use.published));
+  if(prior&&canonical(JSON.parse(String(prior.u)))===canonical(use))return;
+  const operationId=randomUUID();
+  runOperationInTransaction(db,w,actor,operationId,{op,use},()=>append(operationId,operationId,1,{
+   kind:'usage',taskId:use.id,text:use.published?'本人保存背景参考':'编辑稿背景参考',use,links}),fail);
  }
  function lessonUses(space:string):LessonUse[]{
   scope(space);
@@ -264,5 +297,5 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
   if(!row.version||row.digest!==changeDigest)fail('OPERATION_CONFLICT');
   return {id:String(row.id),version:Number(row.version),unchanged:true};
  }
- return {read,search,impact,save,control,lessonHistory,evaluate,recordUse,lessonUses,changeReceipt};
+ return {read,search,impact,save,control,lessonHistory,evaluate,withBackground,commitUse,boundRequest,lessonUses,changeReceipt};
 }

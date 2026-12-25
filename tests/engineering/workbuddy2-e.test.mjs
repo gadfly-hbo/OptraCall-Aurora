@@ -346,6 +346,7 @@ test('B5 Core 记录背景的准确草稿和采用版本，宿主遗失选择回
   assert.equal(uses()[0].draft,task.draft.revision);
   await cmd('publish',created.id,{body:'按时段观察'});
   assert.equal(uses().length,2);
+  assert.equal(uses().filter(x=>x.published).length,1);
   const saved=await read(created.id);
   assert.equal(uses().find(x=>x.published)?.version,saved.current.version);
   assert.equal(saved.current.version,(task.current?.version??0)+1);
@@ -368,4 +369,18 @@ test('B5 本人更正丢回执按原号接续，停用后仅回办理证明，�
  await assert.rejects(run({...change,conditions:'直营店'}),/OPERATION_CONFLICT/);
  await run({action:'experience',key:key(),id:exp.id,version:2,change:'retire'});
  assert.deepEqual(await run(change),{id:exp.id,version:2,unchanged:true});
+});
+
+test('B5 归档不改原稿依据，停用继续限制后续采用',async t=>{
+ const {agent,k,exp,run,read,cmd}=await journey(t);
+ await agent('discover',{name:'地铁口客流'});
+ const {id}=await agent('reuse',{id:k.id,experience:exp.id,name:'复核',body:'按时段观察'});
+ await run({action:'experience',key:key(),id:exp.id,version:1,change:'archive'});
+ const before=await read(id);
+ await cmd('publish',id,{body:'首次核对'});
+ const saved=await read(id);
+ assert.equal(saved.current.version,before.current.version+1);
+ assert.equal(saved.current.background.version,1);
+ await run({action:'experience',key:key(),id:exp.id,version:2,change:'retire'});
+ await assert.rejects(cmd('publish',id,{body:'不该采用'}));
 });

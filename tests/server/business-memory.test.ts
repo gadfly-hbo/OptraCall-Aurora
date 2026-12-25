@@ -188,3 +188,22 @@ test('B5 先删子项再删父项仍保留子项同源限制',t=>{
   assert.throws(()=>m.save(w,key(),{...child,id:key()}),/FORBIDDEN/);
  }
 });
+
+test('B5 Core 关系写入失败与原业务同回滚，原号重试只建立一次',async t=>{
+ const {dir,w,api,m}=fixture(t);
+ const operationId=key(),input={workspaceId:w,operationId,name:'原子写入'};
+ const ref={id:key(),version:1};
+ const create=()=>m.withBackground(w,operationId,{items:[],background:ref},false,async()=>api.createTask(input));
+ const db=new DatabaseSync(join(dir,'aurora.sqlite'));
+ t.after(()=>db.close());
+ db.exec("CREATE TRIGGER fail_usage BEFORE INSERT ON memory_versions BEGIN SELECT RAISE(ABORT,'memory write failed'); END");
+ await assert.rejects(create(),/memory write failed/);
+ assert.equal(api.operationResult(w,operationId),null);
+ assert.equal(api.list('task',w).filter(x=>x.name===input.name).length,0);
+ db.exec('DROP TRIGGER fail_usage');
+ const task=await create();
+ assert.equal((await create()).id,task.id);
+ assert.equal(m.lessonUses(w).filter(x=>x.id===task.id).length,1);
+ await assert.rejects(m.withBackground(w,operationId,{items:[],background:{id:key(),version:1}},false,
+  async()=>api.createTask(input)),/OPERATION_CONFLICT/);
+});

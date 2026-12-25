@@ -42,8 +42,8 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
  }
  // Keep legacy links, but obtain a new exact draft binding from Core even
  // when the connector lost its local acknowledgement.
- const bound=new Set(uses.map(u=>hash(u)));
- for(const use of space.lessonUses())if(!bound.has(hash(use)))uses.push(use);
+ const bound=new Set(uses.map(u=>canonical(u)));
+ for(const use of space.lessonUses())if(!bound.has(canonical(use)))uses.push(use);
  function lineage(id:unknown,version?:unknown){
   for(const {result} of Object.values(log)){
    if(!result||!('lessons'in result))continue;
