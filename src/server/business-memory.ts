@@ -354,6 +354,7 @@ export function commitInsights(db:DatabaseSync,w:string,actor:LocalActor,turn:st
    data.insight.qualification=change.qualification;
    data.author='owner';
   }
+  data.insight.changedBy=turn;
   const operation=randomUUID();
   runOperationInTransaction(db,w,actor,operation,{turn,change},()=>appendMemory(db,owner,operation,id,Number(n)+1,data),fail);
  }

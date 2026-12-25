@@ -532,6 +532,9 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
  // changing the user's selected references. Keep these suggestions read-only.
  const manualOnly=extracting||library||t.part==='interpret'?true:writing?scope.include.length>0||!!scope.temporary:provided.size>0;
  const dependencyKeys=[...provided.keys()].map(x=>'knowledge:'+x);
+ const referBack=learning&&/^(?:只适用|仅适用|仅限|不适用|以后停用这条|停用这条|先不看)/u.test(thread.input.trim());
+ const last=referBack?api.assistant.turns(thread.conversation).filter(x=>x.state!=='unknown').at(-1):undefined;
+ const focus=last?api.assistant.policy.focus(last,scope.exclude):undefined;
  const range=digest([t,scope,processor,policy.epoch,...(t.part==='check'?[baseline]:[]),[...provided],eligible.map(x=>[x.key,x.digest,x.title])]);
  // On-demand reads keep the original authorization boundary. Rehydrate
  // only prior locators from the same range, checking the live original.
@@ -543,6 +546,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
  }
  let staleHistory=false;
  if(learning){
+  attach(focus);
   for(const turn of api.assistant.turns(thread.conversation)){
    if(turn.range!==range)continue;
    for(const source of turn.sources){
@@ -574,5 +578,5 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
    attach(item);
   }
  }
- return {expand,staleHistory,learning,associations:new Map<string,'background'|'conflict'>(),carried:new Set<string>(),dependencyKeys,passages:[] as string[],locked,title,stale,catalog,allowed,eligible,manualOnly,verifyAccess,reviewedBaseline,mirrorsSaved,baseline:digest([t,baseline]),digest:range};
+ return {focus:focus?.key,expand,staleHistory,learning,associations:new Map<string,'background'|'conflict'>(),carried:new Set<string>(),dependencyKeys,passages:[] as string[],locked,title,stale,catalog,allowed,eligible,manualOnly,verifyAccess,reviewedBaseline,mirrorsSaved,baseline:digest([t,baseline]),digest:range};
 }

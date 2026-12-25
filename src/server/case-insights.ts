@@ -6,7 +6,7 @@ import {currentCaseMemory,mayRecall} from './case-memory.ts';
 const names={observation:'个案观察',method:'方法线索',question:'待核问题',hypothesis:'待验证假设',counter:'待核反例',support:'待核支持'};
 export type Kind=keyof typeof names;
 type Span={field:'content'|'detail';start:number;length:number};
-export type Insight={source:string;kind:Kind;excerpt:Span;condition?:Span;turn:string;target?:string;qualification?:string};
+export type Insight={source:string;kind:Kind;excerpt:Span;condition?:Span;turn:string;target?:string;qualification?:string;changedBy?:string};
 export type Change={key:string;action:'stop'|'correct'|'archive';qualification:string};
 export type Learning={epoch:number;items:Map<string,Insight>;changes:Map<string,Change>};
 type Row={content:string;detail:string;name:string;case_id:string};
@@ -42,7 +42,7 @@ export function selectInsight(db:DatabaseSync,w:string,actor:string,p:Policy,sou
 }
 type Hit={key:string;title:string;text:string;link:string;score:number;priority:boolean};
 export function readInsights(db:DatabaseSync,w:string,actor:string,p:Policy,query:string,conversation:string,
- exclude:readonly string[],exact?:string,parentOnly=false):Hit[]{
+ exclude:readonly string[],exact?:string,parentOnly=false,subject?:{kind:string;quote:string}):Hit[]{
  if(!mayRecall(p))return [];
  const rows=db.prepare(`SELECT v.id,v.version,v.data FROM memory_versions v
   WHERE v.workspace_id=? AND v.actor_id=? AND json_type(v.data,'$.insight')='object'
@@ -63,6 +63,11 @@ export function readInsights(db:DatabaseSync,w:string,actor:string,p:Policy,quer
   if(!source)continue;
   const take=(s:Span)=>source[s.field].slice(s.start,s.start+s.length);
   const quote=take(note.excerpt),condition=note.condition?take(note.condition):'';
+  if(subject){
+   if(note.kind===subject.kind&&quote===subject.quote)found.push({key,title:'',text:'',link:'',score:0,priority:false});
+   if(found.length===2)break;
+   continue;
+  }
   const hay=(source.name+' '+quote+' '+condition+' '+(note.qualification??'')+' '+(parent?.title??'')).toLowerCase();
   const priority=!!note.qualification||note.kind==='counter';
   const score=[...terms].filter(t=>hay.includes(t)).length;

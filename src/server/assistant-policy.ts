@@ -134,6 +134,21 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
  function insight(key:string,exclude:readonly string[]){
   return readInsights(db,w,actor,read(),'','',exclude,key)[0];
  }
- return {insight,insights,select,recall,currentMemory,storedExperience,memoryImpact:(source:string,exclude:string[]=[])=>memoryImpact(db,w,actor,read(),source,exclude),confirmed(o:Outcome){scope(w);return confirmedMethod(db,w,actor,o);},outcomes(){scope(w);return availableOutcomes(db,w,actor);},fact(o:Outcome){scope(w);return outcomeFact(db,w,actor,o);},
+ function uniqueSubject(key:string,kind:string,quote:string,exclude:readonly string[]){
+  const matches=readInsights(db,w,actor,read(),'', '',exclude,undefined,false,{kind,quote});
+  return matches.length===1&&matches[0]?.key===key;
+ }
+ function focus(turn:import('../shared/assistant.ts').Turn|undefined,exclude:readonly string[]){
+  if(turn?.state!=='done')return;
+  const keys=new Set(turn.sources.filter(x=>x.level==='full'&&x.key.startsWith('memory:insight:')).map(x=>x.key));
+  for(const entry of db.prepare(`SELECT id,version FROM memory_versions WHERE workspace_id=? AND actor_id=?
+   AND (json_extract(data,'$.insight.turn')=? AND version=1 OR json_extract(data,'$.insight.changedBy')=?) LIMIT 2`)
+   .all(w,actor,turn.operationId,turn.operationId))keys.add('memory:insight:'+entry.id+':'+entry.version);
+  if(keys.size===1)return insight([...keys][0]!,exclude);
+ }
+ function controlReceipt(turn:string){
+  return !!db.prepare("SELECT 1 FROM memory_versions WHERE workspace_id=? AND actor_id=? AND json_extract(data,'$.insight.changedBy')=?").get(w,actor,turn);
+ }
+ return {insight,insights,select,recall,focus,uniqueSubject,controlReceipt,currentMemory,storedExperience,memoryImpact:(source:string,exclude:string[]=[])=>memoryImpact(db,w,actor,read(),source,exclude),confirmed(o:Outcome){scope(w);return confirmedMethod(db,w,actor,o);},outcomes(){scope(w);return availableOutcomes(db,w,actor);},fact(o:Outcome){scope(w);return outcomeFact(db,w,actor,o);},
   impact(ids:string[]){return methodImpact(db,w,actor,ids,read().limits);},read,save,record,history,assets,dependencies,consume};
 }

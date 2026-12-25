@@ -115,7 +115,7 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
   }
   return {contract:'aurora.assistant/1',thread,title:context?.title??'原对象不可读',stale:context?.stale??true,model,
    range:context?.digest??'',manualOnly:context?.manualOnly??true,catalog,authorized:context?.eligible.map(x=>x.key)??[],turns,exchanges:exchanges.map(x=>
-    visible(x.operationId)||legacy&&x.operationId===turns[0]?.operationId?x:{...x,answer:'原来源待核对，暂不展示历史正文。'}),active,historyUnavailable};
+    visible(x.operationId)||legacy&&x.operationId===turns[0]?.operationId?x:{...x,answer:index.policy.controlReceipt(x.operationId)?'已按本次要求调整指定记忆。原件、历史交接和正式版本未改动。':'原来源待核对，暂不展示历史正文。'}),active,historyUnavailable};
  }
  async function send(c:string,data:Record<string,unknown>,automatic?:string){
   const {operationId,revision,modelRevision,range}=data;

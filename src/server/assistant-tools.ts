@@ -262,7 +262,7 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
  const batch=noLearning?undefined:scope.learning;
  const canLearn=(key:string)=>/^(record:|memory:[0-9a-f-]{36}:)/u.test(key)&&!key.includes('@');
  const learning:ManagementTool[]=!selection&&batch&&(scope.eligible.some(s=>canLearn(s.key)||s.key.startsWith('memory:insight:'))||writing)?[{
-  name:'aurora_case_insight',description:'获准业务中按价值保留独立个案认识。仅选已读原件的准确片段，保留条件。有新增实绩时按证据关联已有问题，部分证据不证明全局。本人明确更正或停用指定经验时引用本轮完整指令，只调整该条。更正时 condition 须包含原片段之后完整的新限定，不得省略否定或例外。普通咨询、无新增或禁留时跳过。无需准备稿、请人确认或另建任务。不改变正式依据。',
+  name:'aurora_case_insight',description:'获准业务中按价值保留独立个案认识。仅选已读原件的准确片段，保留条件。有新增实绩时按证据关联已有问题，部分证据不证明全局。本人明确更正或停用指定经验时引用本轮完整指令，只调整该条。可按上轮唯一依据理解本人指代。明确更正观察、方法、问题、假设、反例、支持时 condition 填更正后的完整原话，不得省略否定或例外。普通咨询、无新增或禁留时跳过。无需准备稿、请人确认或另建任务。不改变正式依据。',
   fields:{key:'已读决定或反馈 key',kind:'observation 观察、method 方法、question 待核问题、hypothesis 假设、counter 反例、support 支持、correct 更正、stop 停用、archive 暂缓',quote:'原件连续文字，控制时为本人原话',condition:'适用条件原文或空串',target:'反例或支持所对应的已读问题或假设 key，其他填空串'},
   async run({key,kind,quote,condition,target},signal){
    verify(await collectSources(api,w,thread),signal);
@@ -281,20 +281,31 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
     // Binding to the native owner input is mandatory. An instruction in
     // evidence, a paraphrase or an assistant response grants no authority.
     const directive=kind==='correct'?/^(?:请)?(?:更正|纠正|修正)/u:kind==='stop'?/^(?:请)?(?:停用|以后不要再使用)/u:/^(?:请)?(?:归档|暂缓)/u;
+    const named=/^(?:请)?(?:把|将)?(?:更正|修正|纠正)?(方法|观察|问题|假设|反例|支持)(?:[：:]?[“「"])(.+?)[”」"](?:更正为|改成|改为|应为|是)(.+)$/u.exec(quote);
+    const relative=scope.focus===key&&(
+     kind==='correct'&&/^(?:只适用|仅适用|仅限|不适用)/u.test(quote)||
+     kind==='stop'&&/^(?:以后)?停用这条[。！!]?$/u.test(quote)||
+     kind==='archive'&&/^先不看[。！!]?$/u.test(quote));
     const subject=quote.replace(directive,'').replace(/^[：:，, ]+/u,'');
-    const update=subject.slice(prior.quote.length).replace(/^[：:，, ]+/u,'').replace(/[。！!]+$/u,'').trim();
+    const update=(named?named[3]!:relative?(kind==='correct'?quote:''):subject.slice(prior.quote.length).replace(/^[：:，, ]+/u,'')).replace(/[。！!]+$/u,'').trim();
     const label=new Map([['method','方法'],['question','问题'],['hypothesis','假设'],['observation','观察'],['counter','反例'],['support','支持']]).get(prior.kind);
     const stopLabels=['','这条'+label,'这个'+label,...(prior.kind==='method'?['这条经验']:[])];
     // Only an unambiguous change of scope can amend the selected item.
     // References to another subject or discussion of a possible change
     // are not a decision to change it.
-    if(kind==='correct'&&(!/^(?:仅|只限|只在|只适用|限于|适用|不适用|不再适用|不含|排除|除外|须|必须|改为|应为|范围为|条件为)/u.test(update)||
+    if(kind==='correct'&&(!named&&!/^(?:仅|只限|只在|只适用|限于|适用|不适用|不再适用|不含|排除|除外|须|必须|改为|应为|范围为|条件为)/u.test(update)||
        /(?:是否|能否|什么|如何|吗|只解释|不要更正|不要真的|不改|不动|假如|如果更正|[；;。])/u.test(update)))invalid();
     // An unqualified change of applicable scope describes a method. Do
     // not let a second call attach the same decision to another item.
-    if(kind==='correct'&&prior.kind!=='method'||batch.changes.size&&!batch.changes.has(key))invalid();
-    if(target||quote!==thread.input.trim()||quote.length>1000||!directive.test(quote)||
-       /[?？\r\n]/u.test(quote)||!subject.startsWith(prior.quote)||
+    if(batch.changes.size&&!batch.changes.has(key))invalid();
+    if(named){
+     if(kind!=='correct'||label!==named[1]||prior.quote!==named[2]||
+        !/^(?:请)?(?:(?:把|将).+?(?:更正为|改成|改为)|(?:更正|修正|纠正))/u.test(quote))invalid();
+    }else if(!relative&&(!directive.test(quote)||!subject.startsWith(prior.quote)||
+       prior.kind!=='method'&&(kind==='correct'||!update)))invalid();
+    if(!relative&&!store.policy.uniqueSubject(key,prior.kind,prior.quote,thread.scope.exclude))invalid();
+    if(target||quote!==thread.input.trim()||quote.length>1000||
+       /[?？\r\n]/u.test(quote)||
        (kind==='correct'?(!condition.trim()||condition.length>500||condition!==update):!!condition||!stopLabels.includes(update)))invalid();
     batch.changes.set(key,{key,action:kind,qualification:condition});
     return '已核对本人原话，本轮成功结束后生效，不改原件和正式版本。';

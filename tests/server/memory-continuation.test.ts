@@ -417,3 +417,44 @@ test('六组 · 只问和拒绝记录不给学习入口，同会话可直接停�
  next.finish('done');
  assert.equal(policy.currentMemory(method!.key),false);
 });
+
+for(const [kind,label] of [['observation','观察'],['question','问题'],['hypothesis','假设'],['method','方法']] as const){
+ test('四项 · 明确原文按类型更正，保留原件与同文其他认识 · '+kind,async t=>{
+  const {policy,begin,source}=fixture(t);
+  const quote='分批引入经销商',search='aurora_search_sources',learn='aurora_case_insight',first=await begin();
+  await first.tool(search).run({query:source,offset:'0'});
+  for(const k of ['observation','question','hypothesis','method'])
+   await first.tool(learn).run({key:source,kind:k,quote,condition:'',target:''});
+  first.finish('done');
+  const all=()=>policy.insights('招商','',[]);
+  const old=all().find(x=>JSON.parse(x.text).kind===kind)!;
+  const condition='不适用于直营店',input='请把'+label+'“'+quote+'”更正为'+condition;
+  const next=await begin(input);
+  await next.tool(search).run({query:quote,offset:'0'});
+  const change=(key:string,text=condition)=>next.tool(learn).run({key,kind:'correct',condition:text,quote:input,target:''});
+  for(const hit of all()){
+   await next.tool(search).run({query:hit.key,offset:'0'});
+   if(hit.key!==old.key)await assert.rejects(change(hit.key));
+  }
+  await assert.rejects(change(old.key,'适用于直营店'));
+  await change(old.key);next.finish('done');
+  assert.equal(policy.currentMemory(old.key),false);
+  assert.equal(policy.currentMemory(source),true);
+  assert.equal(all().length,4);
+  assert.deepEqual(all().filter(x=>JSON.parse(x.text).ownerCorrection===condition).map(x=>JSON.parse(x.text).kind),[kind]);
+ });
+}
+test('四项 · 接着上轮说只适用于加盟店，不能指定别的同文条目',async t=>{
+ const {begin,source,policy}=fixture(t);
+ const quote='分批引入经销商',search='aurora_search_sources',learn='aurora_case_insight',first=await begin();
+ await first.tool(search).run({query:source,offset:'0'});
+ await first.tool(learn).run({key:source,kind:'method',quote,condition:'',target:''});first.finish('done');
+ const method=policy.insights('招商','',[])[0]!;
+ const input='只适用于加盟店',next=await begin(input);
+ await next.tool(search).run({query:quote,offset:'0'});
+ await next.tool(search).run({query:method.key,offset:'0'});
+ await next.tool(learn).run({key:method.key,kind:'correct',condition:input,quote:input,target:''});
+ next.finish('done');
+ assert.equal(policy.currentMemory(method.key),false);
+ assert.equal(JSON.parse(policy.insights('招商','',[])[0]!.text).ownerCorrection,input);
+});
