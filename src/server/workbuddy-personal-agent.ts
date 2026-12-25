@@ -1,3 +1,4 @@
+import {userInfo} from 'node:os';
 import {canonical} from './reliable-operations.ts';
 import {createHash,randomUUID as key} from 'node:crypto';
 import {lstatSync,renameSync,writeFileSync} from 'node:fs';
@@ -13,7 +14,13 @@ import {syncPath} from './workspace-generation.ts';
 type Input=Record<string,unknown>;
 // Host-only. Never deserialize authority from model arguments, tool payloads
 // or arbitrary MCP metadata. A host with no trusted task binding omits it.
-export type Host={conversation:string;turn:string;model:boolean;
+type Binding=Readonly<{actor:string;workspace:string;generation:string;conversation:string;turn:string}>;
+type Delegation=Binding&{
+ task?:Omit<NonNullable<Host['task']>,'conversation'|'turn'>;
+ control?:Omit<NonNullable<Host['control']>,'conversation'|'turn'>;
+};
+export type ResolveDelegation=(context:Binding)=>Delegation|undefined;
+export type Host={conversation:string;turn:string;model:boolean;resolveDelegation?:ResolveDelegation;
  control?:Readonly<{conversation:string;turn:string;operation:string;id:string;version:number;
   change:'correct'|'retire'|'archive';conditions?:string}>;
  task?:Readonly<{conversation:string;turn:string;name:string;date?:string}>};
@@ -115,6 +122,25 @@ export function restoreTurns(dir:string,w:string,active:Fence,incoming:Fence){
 export async function assist(a:Input,host:Host,base:string,dir:string,space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:()=>void){
  const {conversation,turn,model}=host,{op,id}=a;
  requireValue(conversation&&(!model||turn),'NOT_BOUND');
+ // Resolve under the current workspace lease. The resolver sees only host
+ // identity, never proposal text. Use a fresh immutable snapshot per call.
+ if(model&&host.resolveDelegation){
+  const workspace=space.workspace.id;
+  const binding=Object.freeze({actor:'local:'+userInfo().uid,workspace,
+   generation:hash(identity(dir,workspace)),conversation,turn});
+  const proof=host.resolveDelegation(binding);
+  if(proof!==undefined){
+   requireValue(proof&&proof.actor===binding.actor&&proof.workspace===workspace&&
+    proof.generation===binding.generation&&proof.turn===turn&&proof.conversation===conversation,'NOT_BOUND');
+   const task=proof.task,control=proof.control;
+   host={conversation,turn,model,
+    ...(task?{task:{name:task.name,...(task.date===undefined?{}:{date:task.date}),conversation,turn}}:{}),
+    ...(control?{control:{id:control.id,operation:control.operation,change:control.change,
+      version:control.version,...(control.conditions===undefined?{}:{conditions:control.conditions}),conversation,turn}}:{})};
+   if(op==='record'&&!task&&control)throw Error('NOT_BOUND');
+  }
+ }
+ if(model&&op==='learn'&&a.experience&&!a.id&&!host.control)throw Error('NOT_BOUND');
  const {db,store}=cooperation(dir,space.workspace.id);
  const fingerprint=turn&&hash([conversation,turn]);
  const old=fingerprint&&db.prior?.[fingerprint];

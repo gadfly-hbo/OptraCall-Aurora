@@ -558,3 +558,72 @@ test('六组 · 插件受信本人纠正就地办理、失回执不重复，模�
  assert.equal((await agent({op:'record',name:'擅自增加任务'})).saved,false);
  assert.equal((await run({action:'list'})).tasks.length,count);
 });
+
+test('四项 · 连接器按本人空间取独立委托，原生消息双顺序、回查、缺绑定、换代和控制',async t=>{
+ const {personalConnector}=await import('../../src/server/workbuddy-personal.ts');
+ const {PassThrough}=await import('node:stream');
+ const {once}=await import('node:events');
+ const {base,run,view,exp,from}=await journey(t);
+ const input=new PassThrough(),output=new PassThrough();
+ let authority,context;
+ const done=personalConnector(base,input,output,undefined,binding=>{
+  context=binding;
+  return authority;
+ });
+ t.after(async()=>{input.end();await done});
+ let seq=0;
+ const invoke=async(method,params)=>{
+  const id=++seq,answer=once(output,'data');
+  input.write(JSON.stringify({jsonrpc:'2.0',id,method,params})+'\n');
+  const result=JSON.parse((await answer)[0].toString());
+  assert.equal(result.id,id);assert.equal(result.error,undefined);return result.result;
+ };
+ await invoke('initialize',{protocolVersion:'2025-06-18',capabilities:{extensions:{'io.modelcontextprotocol/ui':{}}},clientInfo:{name:'隔离',version:'1'}});
+ input.write(JSON.stringify({jsonrpc:'2.0',method:'notifications/initialized'})+'\n');
+ const meta={'workbuddy.ai/conversationId':key(),'workbuddy.ai/requestId':key()};
+ const call=async args=>{
+  const answer=await invoke('tools/call',{name:'aurora_work',arguments:args,_meta:meta});
+  const body=answer.content[0].text;
+  try{return JSON.parse(body)}catch{return {error:body}}
+ };
+ const count=async()=>(await run({action:'list'})).tasks.length,initial=await count();
+ for(const order of ['before','after']){
+  authority=undefined;
+  meta['workbuddy.ai/requestId']=key();
+  await call({op:'discover',name:'地铁口客流'});
+  assert.ok(context.actor&&context.workspace&&context.generation&&context.turn&&context.conversation);
+  const task={name:'核对样本'+order,date:'2027-01-05'};
+  const signed={...context,task};
+  const req={op:'record',...task};
+  authority=signed;
+  const prior=order==='before'?await call(req):null;
+  await call({op:'inspect',id:from.reportId});
+  assert.ok((await call({op:'learn',id:from.reportId,name:'核对'+order,observation:'仅晚高峰'})).id);
+  if(!prior){
+   meta['workbuddy.ai/task']=signed;
+   for(const invalid of [undefined,...['actor','generation','workspace','conversation','turn'].map(k=>({...signed,[k]:key()}))]){
+    authority=invalid;
+    assert.ok(!(await call(req)).saved);
+   }
+   authority=signed;
+   assert.ok(!(await call({...req,name:'改名'})).saved);
+   assert.equal(await count(),initial+1);
+  }
+  const saved=await call(req);
+  assert.equal(saved.saved,true);if(prior)assert.equal(saved.id,prior.id);
+  assert.equal((await call(req)).id,saved.id);
+ }
+ assert.equal(await count(),initial+2);
+ meta['workbuddy.ai/requestId']=key();authority=undefined;
+ await call({op:'discover',name:'地铁口客流'});
+ const change={operation:key(),id:exp.id,version:1,change:'correct',conditions:'只适用于换乘站'};
+ const req={op:'learn',experience:exp.id};
+ meta['workbuddy.ai/control']=change;
+ assert.ok(!(await call({...req,control:change})).version);
+ assert.equal((await call(req)).saved,false);
+ authority={...context,control:change};
+ assert.equal((await call(req)).version,2);
+ assert.equal((await call(req)).version,2);
+ assert.equal((await view({id:exp.id,version:2})).conditions,change.conditions);
+ assert.equal(await count(),initial+2);
+});
