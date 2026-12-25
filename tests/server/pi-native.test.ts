@@ -114,3 +114,22 @@ test('A02/A08 scoped native replay isolates old tools; read and forget validate 
  assert.deepEqual(await api.history(identity),[]);
  assert.equal(calls.length,2);
 });
+
+test('R5 management tools opt in to constrained sampling without relaxing argument validation',async()=>{
+ const {managementTool}=await import('../../src/server/pi/sdk.ts');
+ const ctx={signal:new AbortController().signal,cancel(){},requestId:randomUUID(),isCurrent:()=>true,emit(){}};
+ let calls=0;
+ const draft={name:'aurora_prepare_draft' as const,description:'合成稿',fields:{title:'标题',text:'正文'},
+  async run(){calls++;return '已准备';}};
+ const opted={...draft,preferStrictParameters:true as const};
+ const tool=managementTool(opted,ctx);
+ assert.equal(managementTool(draft,ctx).constrainedSampling,undefined);
+ assert.deepEqual(tool.constrainedSampling,{type:'json_schema',strict:'prefer'});
+ const data={title:'交接',text:'交接前清点。'};
+ for(const invalid of [{...data,'':''},{...data,extra:'x'},{title:data.title},{...data,text:42}]){
+  await assert.rejects(tool.execute('invalid',invalid,ctx.signal,undefined,{} as never),/参数错误/);
+ }
+ assert.equal(calls,0);
+ await tool.execute('valid',data,ctx.signal,undefined,{} as never);
+ assert.equal(calls,1);
+});
