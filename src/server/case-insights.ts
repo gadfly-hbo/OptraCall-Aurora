@@ -1,0 +1,72 @@
+import type {DatabaseSync} from 'node:sqlite';
+import type {Policy} from '../shared/assistant.ts';
+import {checksum} from './memory-schema.ts';
+import {currentCaseMemory,mayRecall} from './case-memory.ts';
+
+const names={observation:'个案观察',method:'方法线索',question:'待核问题',hypothesis:'待验证假设'};
+export type Kind=keyof typeof names;
+type Span={field:'content'|'detail';start:number;length:number};
+export type Insight={source:string;kind:Kind;excerpt:Span;condition?:Span;turn:string};
+export type Learning={epoch:number;items:Map<string,Insight>};
+type Row={content:string;detail:string;name:string;case_id:string};
+export function sourceKey(key:string,caseId:string){
+ return key.startsWith('record:')&&caseId?'memory:'+caseId+':'+key.slice(7):key;
+}
+function original(db:DatabaseSync,w:string,actor:string,p:Policy,source:string,exclude:readonly string[]){
+ if(!/^memory:[a-f0-9-]{36}:[a-f0-9-]{36}:[1-9]\d*$/u.test(source)||
+    !currentCaseMemory(db,w,actor,p,source,exclude))return;
+ const [,id,ref,v]=source.split(':');
+ return db.prepare(`SELECT r.content,r.detail,r.case_id,c.name FROM case_record_versions r
+  JOIN cases c ON c.workspace_id=r.workspace_id AND c.id=r.case_id
+  WHERE r.workspace_id=? AND r.actor_id=? AND r.case_id=? AND r.record_id=? AND r.version=?`)
+  .get(w,actor,id!,ref!,v!) as Row|undefined;
+}
+function span(row:Row,text:string){
+ if(!text?.trim()||text.length>800)return;
+ for(const field of ['content','detail'] as const){
+  const start=row[field].indexOf(text);
+  if(start!==-1)return {field,start,length:text.length};
+ }
+}
+// Only the typed pointer to an independently retained, actor-owned original
+// survives the turn. Never persist the model's free text or its tool payload.
+export function selectInsight(db:DatabaseSync,w:string,actor:string,p:Policy,source:string,kind:string,
+ quote:string,condition:string,exclude:readonly string[]){
+ if(!Object.hasOwn(names,kind))return;
+ const row=original(db,w,actor,p,source,exclude);
+ if(!row||row.detail.includes('依据 · '))return;
+ const excerpt=span(row,quote),limit=span(row,condition);
+ if(!excerpt||condition&&!limit)return;
+ return {source,kind:kind as Kind,excerpt,...(limit?{condition:limit}:{})};
+}
+export function readInsights(db:DatabaseSync,w:string,actor:string,p:Policy,query:string,conversation:string,
+ exclude:readonly string[],exact?:string){
+ if(!mayRecall(p))return [];
+ const rows=db.prepare(`SELECT v.id,v.version,v.data FROM memory_versions v
+  WHERE v.workspace_id=? AND v.actor_id=? AND json_type(v.data,'$.insight')='object'
+  AND json_extract(v.data,'$.blocked') IS NULL AND NOT EXISTS (SELECT 1 FROM memory_versions n
+  WHERE n.workspace_id=v.workspace_id AND n.actor_id=v.actor_id AND n.id=v.id AND n.version>v.version)
+  AND NOT EXISTS (SELECT 1 FROM assistant_turns t WHERE t.conversation=? AND t.operation_id=json_extract(v.data,'$.insight.turn'))`+
+  (exact?' AND v.id=?':'')+' ORDER BY v.recorded DESC').iterate(w,actor,conversation,...(exact?[exact.split(':')[2]??'']:[]));
+ const terms=new Set([...query.toLowerCase().matchAll(/(?=(\p{Script=Han}{2}))|[a-z0-9]{2,}/gu)].map(m=>m[1]??m[0]));
+ const found:{key:string;title:string;text:string;link:string;score:number}[]=[];
+ for(const row of rows){
+  const key='memory:insight:'+row.id+':'+row.version;
+  const data=JSON.parse(String(row.data)),note:Insight=data.insight;
+  if(exact&&exact!==key||!exact&&data.archived||exclude.includes(key)||p.limits[key]||p.grant?.excluded?.includes(key))continue;
+  const source=original(db,w,actor,p,note.source,exclude);
+  if(!source)continue;
+  const take=(s:Span)=>source[s.field].slice(s.start,s.start+s.length);
+  const quote=take(note.excerpt),condition=note.condition?take(note.condition):'';
+  const hay=(source.name+' '+quote+' '+condition).toLowerCase();
+  const score=[...terms].filter(t=>hay.includes(t)).length;
+  if(!exact&&!score)continue;
+  found.push({key,title:names[note.kind]+' · '+source.name,text:JSON.stringify({kind:note.kind,quote,condition,
+   source:note.source,detail:source.detail}),link:'/cases/'+source.case_id,score});
+ }
+ return found.sort((a,b)=>b.score-a.score).slice(0,6);
+}
+export function marker(w:string,actor:string,source:string){
+ const [,id,record,version]=source.split(':');
+ return checksum(w,actor,'record',id,record,Number(version));
+}

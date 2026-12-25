@@ -1,3 +1,4 @@
+import {sourceKey} from './case-insights.ts';
 import {currentSettings} from '../shared/product-guides.ts';
 import {randomUUID} from 'node:crypto';
 import type {ManagementTool} from './pi/port.ts';
@@ -238,7 +239,25 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
    return '已列入本轮建议，未修改任务和今日安排。';
   },
  }];
- if(t.part==='plan')return [tools[0]!,{
+ const batch=scope.learning;
+ const canLearn=(key:string)=>/^(record:|memory:[0-9a-f-]{36}:)/u.test(key)&&!key.includes('@');
+ const learning:ManagementTool[]=!selection&&batch&&scope.eligible.some(s=>canLearn(s.key))?[{
+  name:'aurora_case_insight',description:'获准业务中按价值保留独立个案认识。仅选已读原件的准确片段，保留条件。普通咨询、无新增或禁留时跳过。无需准备稿、请人确认或另建任务。不改变正式依据。',
+  fields:{key:'已读决定或反馈 key',kind:'observation 观察、method 方法、question 待核问题、hypothesis 假设',quote:'原件中的连续文字',condition:'原件适用条件或空串',target:'无关联填空串'},
+  async run({key,kind,quote,condition,target},signal){
+   verify(await collectSources(api,w,thread),signal);
+   if(target||!key||!kind||!quote||typeof condition!=='string'||!canLearn(key)||!scope.passages.some(raw=>{
+    const r=JSON.parse(raw);return r.key===key&&r.text&&r.start===0&&r.total===r.text.length;
+   }))invalid();
+   const source=sourceKey(key,t.kind==='case'?t.object:'');
+   const note=store.policy.select(source,kind,quote,condition,thread.scope.exclude);
+   if(!note)invalid();
+   batch.items.set(digest(note),{...note,turn:op});
+   return '已接收，随本轮成功完成后保留。无需额外办理。';
+  }
+ }]:[];
+ tools.push(...learning);
+ if(t.part==='plan')return [tools[0]!,...learning,{
   name:'aurora_plan_task',description:'只准备一项任务建议。row 填已有候选标识，新增填 new。patch 填 JSON 对象，只含变化字段。name 名称，summary 摘要，purpose 预期交付，owner 姓名，dueDate YYYY-MM-DD 或空，priority high/normal/low，selected 布尔值，notes 条件和资料依据，body 仅按需填写完整说明书。取消用 selected=false。不会修改正式任务。',
   fields:{row:'候选标识或 new',patch:'JSON 对象字符串'},
   async run({row,patch},signal){

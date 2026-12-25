@@ -1,3 +1,4 @@
+import type {Learning} from './case-insights.ts';
 import {handoffBody} from '../shared/handoff-body.ts';
 import type {AssistantAccess} from './assistant-tools.ts';
 import {createHash} from 'node:crypto';
@@ -506,8 +507,18 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
   return true;
  }
  if(!(await Promise.all(checks)).every(Boolean))throw new RootCommandError('REVISION_CONFLICT');
+ let learning:Learning|undefined;
  if(!locked&&processor&&!parentExcluded&&!scope.temporary&&!scope.include.length&&!policy.limits[owner]&&!policy.limits[parentKey]&&
     !scope.exclude.includes(parentKey)&&(t.kind==='case'||t.kind==='task')&&(!t.part||writing||t.part==='plan')){
+  if(policy.state==='active'&&policy.discovery&&grant?.mode==='workspace'&&grant.business&&grant.future&&
+     !scope.exclude.includes(owner)&&!grant.excluded?.includes(owner)){
+   learning={epoch:policy.epoch,items:new Map()};
+   for(const item of api.assistant.policy.insights(title,thread.conversation,scope.exclude)){
+    if(!permitted(item.key))continue;
+    memories.push(item.key);
+    add(item.key,item.title,item.link,'full',item.text);
+   }
+  }
   for(const item of api.assistant.policy.recall(title,t.kind==='case'?id:parentKey.slice(5),scope.exclude)){
    if(!permitted(item.key))continue;
    memories.push(item.key);
@@ -520,5 +531,5 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
  // changing the user's selected references. Keep these suggestions read-only.
  const manualOnly=extracting||library||t.part==='interpret'?true:writing?scope.include.length>0||!!scope.temporary:provided.size>0;
  const dependencyKeys=[...provided.keys()].map(x=>'knowledge:'+x);
- return {associations:new Map<string,'background'|'conflict'>(),carried:new Set<string>(),dependencyKeys,passages:[] as string[],locked,title,stale,catalog,allowed,eligible,manualOnly,verifyAccess,reviewedBaseline,mirrorsSaved,baseline:digest([t,baseline]),digest:digest([t,scope,processor,policy.epoch,...(t.part==='check'?[baseline]:[]),[...provided],eligible.map(x=>[x.key,x.digest,x.title])])};
+ return {learning,associations:new Map<string,'background'|'conflict'>(),carried:new Set<string>(),dependencyKeys,passages:[] as string[],locked,title,stale,catalog,allowed,eligible,manualOnly,verifyAccess,reviewedBaseline,mirrorsSaved,baseline:digest([t,baseline]),digest:digest([t,scope,processor,policy.epoch,...(t.part==='check'?[baseline]:[]),[...provided],eligible.map(x=>[x.key,x.digest,x.title])])};
 }

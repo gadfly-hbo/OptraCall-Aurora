@@ -1,3 +1,4 @@
+import {readInsights,selectInsight} from './case-insights.ts';
 import {memoryImpact,independentText} from './memory-impact.ts';
 import {restrictedOutcome} from './memory-schema.ts';
 import {currentCaseMemory,relatedDecisions} from './case-memory.ts';
@@ -124,6 +125,12 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
  }
  function recall(query:string,skip:string,exclude:string[]){return relatedDecisions(db,w,actor,read(),query,skip,exclude)}
  function currentMemory(key:string,exclude:string[]=[]){return currentCaseMemory(db,w,actor,read(),key,exclude)}
- return {recall,currentMemory,storedExperience,memoryImpact:(source:string,exclude:string[]=[])=>memoryImpact(db,w,actor,read(),source,exclude),confirmed(o:Outcome){scope(w);return confirmedMethod(db,w,actor,o);},outcomes(){scope(w);return availableOutcomes(db,w,actor);},fact(o:Outcome){scope(w);return outcomeFact(db,w,actor,o);},
+ function insights(query:string,conversation:string,exclude:readonly string[]){
+  return readInsights(db,w,actor,read(),query,conversation,exclude);
+ }
+ function select(source:string,kind:string,quote:string,condition:string,exclude:readonly string[]){
+  return selectInsight(db,w,actor,read(),source,kind,quote,condition,exclude);
+ }
+ return {insights,select,recall,currentMemory,storedExperience,memoryImpact:(source:string,exclude:string[]=[])=>memoryImpact(db,w,actor,read(),source,exclude),confirmed(o:Outcome){scope(w);return confirmedMethod(db,w,actor,o);},outcomes(){scope(w);return availableOutcomes(db,w,actor);},fact(o:Outcome){scope(w);return outcomeFact(db,w,actor,o);},
   impact(ids:string[]){return methodImpact(db,w,actor,ids,read().limits);},read,save,record,history,assets,dependencies,consume};
 }

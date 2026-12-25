@@ -1,3 +1,4 @@
+import {readInsights} from './case-insights.ts';
 import {createHash} from 'node:crypto';
 import {checksum,restrictedOutcome} from './memory-schema.ts';
 import {outcomeFact} from './knowledge-impact.ts';
@@ -62,6 +63,7 @@ function associations(db:DatabaseSync,w:string,actor:string,p:Policy,exclude:rea
 }
 
 export function currentCaseMemory(db:DatabaseSync,w:string,actor:string,p:Policy,key:string,exclude:readonly string[]=[]){
+ if(key.startsWith('memory:insight:'))return readInsights(db,w,actor,p,'','',exclude,key).length===1;
  const [original,via,...extraPath]=key.split('@');
  if(via!==undefined){
   if(!via||extraPath.length||!original||!mayRecall(p)||

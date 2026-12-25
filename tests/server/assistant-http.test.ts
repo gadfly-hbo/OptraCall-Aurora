@@ -178,7 +178,8 @@ test('B5 native Pi 旧案进入工具续调，更正后新请求不再携带旧�
   const step=calls.length;
   const action=step===6?{name:'aurora_cite_source',args:{key:source}}:
    step===7?{name:'aurora_prepare_draft',args:{kind:'brief',title:'续约建议',text:'先复核加盟条件'}}:
-   step%2===1?{name:'aurora_search_sources',args:{query:source,offset:'0'}}:null;
+   step===8?{name:'aurora_case_insight',args:{key:source,kind:'observation',quote:'仅限加盟店',condition:'',target:''}}:
+   step<8&&step%2===1?{name:'aurora_search_sources',args:{query:source,offset:'0'}}:null;
   const read=!!action;
   const delta=action?{tool_calls:[{index:0,id:'call_'+step,type:'function',function:{name:action.name,arguments:JSON.stringify(action.args)}}]}:{content:'合成答复'};
   for(const [chunk,finish_reason] of [[{role:'assistant',...delta},null],[{},read?'tool_calls':'stop']])
@@ -223,7 +224,9 @@ test('B5 native Pi 旧案进入工具续调，更正后新请求不再携带旧�
  const lookup=()=>api.assistant.policy.recall('续约','',[]);
  assert.deepEqual(lookup(),[]);
  await send();
- assert.equal(calls.length,8);
+ assert.equal(calls.length,9);
+ assert.ok(JSON.parse(calls[4]!).tools.some((t:{function:{name:string}})=>t.function.name==='aurora_case_insight'));
+ assert.equal(api.assistant.policy.insights('渠道','',[]).length,1);
  assert.equal(lookup()[0]?.key.split('@')[0],source);
  assert.equal(api.briefs.view(workspaceId,task.id).draft,null);
  assert.equal(api.assistant.policy.assets(0).items.length,0);
@@ -231,6 +234,7 @@ test('B5 native Pi 旧案进入工具续调，更正后新请求不再携带旧�
  assert.deepEqual(active.turns.at(-1).suggestions[0].background,[source]);
  api.caseRecords.write({...base(),action:'withdraw',recordId:fact.id,expectedVersion:2,reason:'停用'});
  const restricted=await call('view');
+ assert.deepEqual(api.assistant.policy.insights('渠道','',[]),[]);
  const usage=await call('usage');
  assert.deepEqual([restricted.turns,usage].map(x=>JSON.stringify(x).includes(source)),[false,false]);
  assert.ok(!JSON.stringify(usage).includes('仅限加盟店'));

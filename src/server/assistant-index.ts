@@ -1,4 +1,5 @@
-import {recordAssociations} from './business-memory.ts';
+import type {Learning} from './case-insights.ts';
+import {commitInsights,recordAssociations} from './business-memory.ts';
 import {assistantPolicy} from './assistant-policy.ts';
 import type {DatabaseSync,SQLOutputValue} from 'node:sqlite';
 import type {RootErrorCode} from './root-commands.ts';
@@ -116,12 +117,15 @@ export function createAssistantIndex(db:DatabaseSync,p:Port){
    return turn;
   },fail);
  }
- function finish(id:string,op:string,state:Exclude<Turn['state'],'unknown'>,error='',associations?:ReadonlyMap<string,'background'|'conflict'>){
+ function finish(id:string,op:string,state:Exclude<Turn['state'],'unknown'>,error='',associations?:ReadonlyMap<string,'background'|'conflict'>,learning?:Learning){
   return runTransaction(db,()=>{
    const thread=read(id);
    const row=db.prepare("UPDATE assistant_turns SET state=?,error=?,finished_at=? WHERE conversation=? AND operation_id=? AND state='unknown' RETURNING revision")
     .get(state,error,time(),id,op);
    if(!row)return fail('INVALID_STATE');
+   if(state==='done'&&learning?.items.size&&thread.revision===row.revision&&!thread.scope.temporary&&!thread.scope.include.length){
+    commitInsights(db,workspaceId,p.actor,op,learning,thread.scope.exclude,fail);
+   }
    if(state==='done'&&associations?.size&&thread.revision===row.revision&&thread.target.part==='writing'&&
       !thread.scope.temporary&&!thread.scope.include.length){
     recordAssociations(db,workspaceId,p.actor,thread.target.object,op,associations,thread.scope.exclude,fail);

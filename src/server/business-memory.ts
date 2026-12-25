@@ -1,3 +1,4 @@
+import {marker,type Insight,type Learning} from './case-insights.ts';
 import {currentCaseMemory,currentEvidence} from './case-memory.ts';
 import {readPolicy} from './assistant-policy.ts';
 import {outcomeKey} from '../shared/knowledge-impact.ts';
@@ -27,7 +28,7 @@ export type MemoryInput={
  status?:'waiting'|'partial'|'answered'|'shelved'|'disproved'|'contested';author?:'owner'|'agent';
 };
 type Association={source:string;role:'background'|'conflict';titleDigest:string;turn:string};
-type Data=Omit<MemoryInput,'id'|'expected'|'links'>&{association?:Association;links:Link[];blocked?:'stop'|'delete'|'noLearn';archived?:boolean;organizationOnly?:boolean;markers?:string[]};
+type Data=Omit<MemoryInput,'id'|'expected'|'links'>&{insight?:Insight;association?:Association;links:Link[];blocked?:'stop'|'delete'|'noLearn';archived?:boolean;organizationOnly?:boolean;markers?:string[]};
 type Item=Data&MemoryRef&{recorded:string};
 type Access={history?:boolean;exclude?:readonly string[];allowed?:(item:Item)=>boolean};
 type Control={id:string;expected:number;action:'stop'|'restore'|'delete'|'noLearn'|'archive'|'unarchive'};
@@ -60,6 +61,7 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
    if(!item||item.blocked||!access.history&&(item.status==='disproved'||item.lesson?.retired))return;
    if(access.exclude?.some(id=>id===item.id||id===item.taskId||id===item.caseId||id===item.origin?.record||
      item.lesson?.sources.some(s=>s.id===id||s.taskId===id||s.caseId===id)))return;
+   if(item.insight&&!currentCaseMemory(db,w,actor.id,readPolicy(db,...owner),'memory:insight:'+item.id+':'+item.version,access.exclude))return;
    if(item.lesson?.sources.some(s=>s.caseId&&!currentEvidence(db,w,actor.id,s.caseId,s.id,s.version)))return;
    if(item.origin&&!outcomeFact(db,w,actor.id,item.origin)||access.allowed&&!access.allowed(item))return;
    first??=item;
@@ -103,7 +105,7 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
    const {id,expected,links=[],...rest}=input;
    const data:Data={...rest,links};
    if(!uuid(id)||!Number.isSafeInteger(expected)||expected<0||!kinds.includes(data.kind)||!clean(data.text)||
-      !Array.isArray(links)||'blocked'in input||'archived'in input||'organizationOnly'in input||'association'in input||'markers'in input||data.lesson&&data.lesson.id!==id)fail('INVALID_INPUT');
+      !Array.isArray(links)||'blocked'in input||'archived'in input||'organizationOnly'in input||'insight'in input||'association'in input||'markers'in input||data.lesson&&data.lesson.id!==id)fail('INVALID_INPUT');
    if(data.lesson&&['archive','unarchive'].includes(data.lesson.change))data.organizationOnly=true;
    if(data.taskId!==undefined&&(!uuid(data.taskId)||!db.prepare('SELECT 1 FROM tasks WHERE workspace_id=? AND id=?').get(w,data.taskId)))fail('FORBIDDEN');
    if(data.caseId!==undefined&&(!uuid(data.caseId)||!db.prepare('SELECT 1 FROM cases WHERE workspace_id=? AND id=?').get(w,data.caseId)))fail('FORBIDDEN');
@@ -121,7 +123,7 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
     .get(...owner,JSON.stringify(protectedIds)))fail('FORBIDDEN');
    const old=get(id);
    if((old?.version??0)!==expected)fail('REVISION_CONFLICT');
-   if(old&&(old.blocked||old.association||old.kind!==data.kind||old.taskId!==data.taskId||old.caseId!==data.caseId||
+   if(old&&(old.blocked||old.insight||old.association||old.kind!==data.kind||old.taskId!==data.taskId||old.caseId!==data.caseId||
       canonical({origin:old.origin??null})!==canonical({origin:data.origin??null})))fail('FORBIDDEN');
    if(old?.links.some(prior=>!links.some(link=>canonical(link)===canonical(prior))))fail('FORBIDDEN');
    if(old?.lesson?.sources.some(s=>!data.lesson?.sources.some(x=>canonical(x)===canonical(s))))fail('FORBIDDEN');
@@ -150,7 +152,7 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
     case 'stop':case 'noLearn':
      if(data.blocked==='noLearn'&&action==='stop')fail('FORBIDDEN');
      data.blocked=action;
-     data.markers=markers(data);
+     data.markers=[...new Set([...(data.markers??[]),...markers(data)])];
      break;
     case 'delete':{
      // No retained quotation or searchable derivative. Old archives cannot replace this tombstone.
@@ -320,7 +322,7 @@ export function recordAssociations(db:DatabaseSync,w:string,actor:LocalActor,tas
  const titleDigest=checksum(task.name);
  for(const [source,role] of selected){
   if(!currentCaseMemory(db,w,actor.id,p,source,exclude))continue;
-  if(source.includes('@'))continue; // An indirect match is not independent evidence.
+  if(source.includes('@')||source.startsWith('memory:insight:'))continue; // An indirect match is not independent evidence.
   const original=source;
   const identity=checksum(...owner,taskId,titleDigest,original,role);
   if(db.prepare("SELECT 1 FROM memory_versions WHERE workspace_id=? AND actor_id=? AND json_extract(data,'$.changeDigest')=?")
@@ -329,5 +331,23 @@ export function recordAssociations(db:DatabaseSync,w:string,actor:LocalActor,tas
   const data:Data={taskId,kind:'usage',text:'提议背景',author:'agent',links:[],changeDigest:identity,
    association:{source:original,role,titleDigest,turn}};
   runOperationInTransaction(db,w,actor,operation,{association:identity},()=>appendMemory(db,owner,operation,operation,1,data),fail);
+ }
+}
+
+export function commitInsights(db:DatabaseSync,w:string,actor:LocalActor,turn:string,batch:Learning,
+ exclude:readonly string[],fail:Fail){
+ const owner=[w,actor.id] as const;
+ const policy=readPolicy(db,...owner);
+ if(batch.epoch!==policy.epoch)return;
+ for(const [identity,insight] of batch.items){
+  if(insight.turn!==turn||!currentCaseMemory(db,...owner,policy,insight.source,exclude))continue;
+  const stamp=marker(...owner,insight.source);
+  if(db.prepare(`SELECT 1 FROM memory_versions v WHERE v.workspace_id=? AND v.actor_id=? AND
+   (json_extract(data,'$.changeDigest')=? OR (json_extract(data,'$.blocked') IN ('noLearn','delete')
+    AND EXISTS(SELECT 1 FROM json_each(data,'$.markers') WHERE value=?)))`).get(...owner,identity,stamp))continue;
+  const operation=randomUUID();
+  const data:Data={caseId:insight.source.split(':')[1]!,kind:insight.kind,text:'原件片段',author:'agent',links:[],
+    insight,markers:[stamp],changeDigest:identity,...(insight.kind==='question'?{status:'waiting'}:{})};
+  runOperationInTransaction(db,w,actor,operation,{learning:identity},()=>appendMemory(db,owner,operation,operation,1,data),fail);
  }
 }

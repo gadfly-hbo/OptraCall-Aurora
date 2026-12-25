@@ -30,7 +30,7 @@ function fixture(t:TestContext){
   api.assistant.begin(c,th.revision,id,model,ctx.digest);
   const tools=turnTools(host,w,th,id,ctx);
   const tool=(name:string)=>tools.find(x=>x.name===name)!;
-  return {id,ctx,tool,finish:(state:'done'|'cancelled')=>api.assistant.finish(c,id,state,'',ctx.associations)};
+  return {id,ctx,tool,finish:(state:'done'|'cancelled')=>api.assistant.finish(c,id,state,'',ctx.associations,ctx.learning)};
  }
  const withdraw=()=>api.caseRecords.write({...base(),action:'withdraw',recordId:record.id,expectedVersion:1,reason:'不再有效'});
  return {api,contents:space.contentsForActor(actor),w,op,c,task,thread,host,policy,source,begin,withdraw,reopen(){space.close();space=openWorkspaceStore(dir);return space.forActor(actor)}};
@@ -197,4 +197,56 @@ test('B5 目标与业务方法异词，通过获准目标回查；不把否定�
  const reverse=await rankMemory([{...negative,terms:['不'+claim]},{...positive,terms:[claim]}],claim,()=>true);
  assert.deepEqual(reverse.matches,[positive]);
  assert.deepEqual(reverse.related,[negative]);
+});
+
+test('六组 · Agent 在正常工作中独立留下观察、问题与方法，无须采用，排除和撤回贯穿重开',async t=>{
+ const {api,c,task,source,policy,begin,reopen,w}=fixture(t);
+ const recall=()=>policy.insights('招商','',[]);
+ const old=api.assistant.read(c);
+ const limited=await collectSources({...assistantAccess(api),processor:()=>'isolated'},w,{...old,scope:{...old.scope,temporary:'片段'}});
+ assert.equal(limited.learning,undefined);
+ for(const state of ['cancelled','done','done'] as const){
+  const {tool,finish}=await begin();
+  const learn=tool('aurora_case_insight');
+  assert.ok(learn);
+  const note=(kind:string,quote='分批引入经销商')=>learn.run({key:source,kind,quote,condition:'仅限可退货',target:''});
+  await assert.rejects(note('observation'));
+  await tool('aurora_search_sources').run({query:source,offset:'0'});
+  await assert.rejects(note('method','虚构原文'));
+  await assert.rejects(note('formal'));
+  for(const kind of ['observation','question','method'])await note(kind);
+  finish(state);
+  assert.equal(recall().length,state==='cancelled'?0:3);
+ }
+ assert.equal(api.briefs.view(w,task.id).draft,null);
+ assert.equal(policy.assets(0).items.length,0);
+ assert.deepEqual(policy.insights('招商','',[source]),[]);
+ api.assistant.forget(c);
+ const next=reopen();
+ const found=next.assistant.policy.insights('招商','',[]);
+ assert.equal(found.length,3);
+ assert.ok(found.every(hit=>hit.text.includes('仅限可退货')));
+ const [,caseId,recordId]=source.split(':');
+ next.caseRecords.write({workspaceId:w,operationId:key(),caseId:caseId!,expectedRevision:next.get('case',w,caseId!).revision,
+  action:'withdraw',recordId:recordId!,expectedVersion:1,reason:'撤回'});
+ assert.deepEqual(next.assistant.policy.insights('招商','',[]),[]);
+ assert.ok(found.every(hit=>!next.assistant.policy.currentMemory(hit.key)));
+});
+
+test('六组 · 当案反馈独立提炼，撤回发生在工具与结束之间时不保留，授权不因此扩大',async t=>{
+ const {api,w,source,host,policy,withdraw}=fixture(t);
+ const [,caseId,record]=source.split(':'),c=key();
+ const th=api.assistant.create(c,{kind:'case',object:caseId!,version:api.get('case',w,caseId!).revision});
+ const thread=api.assistant.edit(c,th.revision,{input:'分析本案反馈',scope:th.scope});
+ const ctx=await collectSources(host,w,thread),id=key();
+ api.assistant.begin(c,thread.revision,id,api.modelSettings.read()!,ctx.digest);
+ const tools=turnTools(host,w,thread,id,ctx);
+ const read='record:'+record+':1';
+ await tools.find(x=>x.name==='aurora_search_sources')!.run({query:read,offset:'0'});
+ await tools.find(x=>x.name==='aurora_case_insight')!.run({key:read,kind:'method',quote:'分批引入经销商',condition:'',target:''});
+ assert.equal(ctx.learning?.items.size,1);
+ withdraw();
+ api.assistant.finish(c,id,'done','',ctx.associations,ctx.learning);
+ assert.deepEqual(policy.insights('招商','',[]),[]);
+ assert.deepEqual(api.memory.search(w,'原件片段'),[]);
 });
