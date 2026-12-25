@@ -1,3 +1,4 @@
+import {currentCaseMemory,relatedDecisions} from './case-memory.ts';
 import {savedExperience} from './legacy-experience.ts';
 import {confirmedMethod,availableOutcomes,methodImpact,outcomeFact} from './knowledge-impact.ts';
 import {outcomeKey} from '../shared/knowledge-impact.ts';
@@ -109,6 +110,8 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
  function storedExperience(origin:Outcome){
   return savedExperience(read(),origin,o=>!!outcomeFact(db,w,actor,o));
  }
- return {storedExperience,confirmed(o:Outcome){scope(w);return confirmedMethod(db,w,actor,o);},outcomes(){scope(w);return availableOutcomes(db,w,actor);},fact(o:Outcome){scope(w);return outcomeFact(db,w,actor,o);},
+ function recall(query:string,skip:string,exclude:string[]){return relatedDecisions(db,w,actor,read(),query,skip,exclude)}
+ function currentMemory(key:string,exclude:string[]=[]){return currentCaseMemory(db,w,actor,read(),key,exclude)}
+ return {recall,currentMemory,storedExperience,confirmed(o:Outcome){scope(w);return confirmedMethod(db,w,actor,o);},outcomes(){scope(w);return availableOutcomes(db,w,actor);},fact(o:Outcome){scope(w);return outcomeFact(db,w,actor,o);},
   impact(ids:string[]){return methodImpact(db,w,actor,ids,read().limits);},read,save,record,history,assets,dependencies,consume};
 }

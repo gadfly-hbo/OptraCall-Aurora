@@ -1,3 +1,4 @@
+import {checksum} from './memory-schema.ts';
 import type {DatabaseSync} from 'node:sqlite';
 import type {LocalActor} from '../shared/root-contracts.ts';
 import type {Outcome} from '../shared/knowledge-contracts.ts';
@@ -16,7 +17,7 @@ export type MemoryInput={
  origin?:Outcome;lesson?:Lesson;links?:Link[];conditions?:string;exceptions?:string;at?:string;
  status?:'waiting'|'partial'|'answered'|'shelved'|'disproved'|'contested';author?:'owner'|'agent';
 };
-type Data=Omit<MemoryInput,'id'|'expected'|'links'>&{links:Link[];blocked?:'stop'|'delete'|'noLearn';archived?:boolean};
+type Data=Omit<MemoryInput,'id'|'expected'|'links'>&{links:Link[];blocked?:'stop'|'delete'|'noLearn';archived?:boolean;organizationOnly?:boolean};
 type Item=Data&MemoryRef&{recorded:string};
 type Access={history?:boolean;exclude?:readonly string[];allowed?:(item:Item)=>boolean};
 type Control={id:string;expected:number;action:'stop'|'restore'|'delete'|'noLearn'|'archive'|'unarchive'};
@@ -42,9 +43,11 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
    if(seen.has(key(next)))continue;
    seen.add(key(next));
    const head=get(next.id);
-   if(!head||head.blocked||!access.history&&head.version!==next.version)return;
+   if(!head||head.blocked||head.lesson?.retired&&!access.history)return;
+   if(!access.history&&head.version!==next.version&&db.prepare(`SELECT 1 FROM memory_versions WHERE
+    workspace_id=? AND actor_id=? AND id=? AND version>? AND json_extract(data,'$.organizationOnly') IS NOT 1`).get(...owner,next.id,next.version))return;
    const item=head.version===next.version?head:get(next.id,next.version);
-   if(!item||item.blocked||!access.history&&item.status==='disproved')return;
+   if(!item||item.blocked||!access.history&&(item.status==='disproved'||item.lesson?.retired))return;
    if(access.exclude?.some(id=>id===item.id||id===item.taskId||id===item.caseId||id===item.origin?.record||
      item.lesson?.sources.some(s=>s.id===id||s.taskId===id)))return;
    if(item.origin&&!outcomeFact(db,w,actor.id,item.origin)||access.allowed&&!access.allowed(item))return;
@@ -69,18 +72,24 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
   return items;
  }
  function append(operationId:string,id:string,version:number,data:Data):MemoryReceipt{
-  db.prepare('INSERT INTO memory_versions VALUES(?,?,?,?,?,?,?)').run(...owner,id,version,operationId,new Date().toISOString(),JSON.stringify(data));
+  const row=[...owner,id,version,operationId,new Date().toISOString(),JSON.stringify(data)] as const;
+  db.prepare('INSERT INTO memory_versions VALUES(?,?,?,?,?,?,?,?)').run(...row,checksum(...row));
   for(const link of data.links)db.prepare('INSERT INTO memory_links VALUES(?,?,?,?,?,?,?,?)')
    .run(...owner,id,version,link.id,link.version,link.relation,link.part);
   return {contract:'aurora.memory/1',operationId};
  }
  function save(space:string,operationId:string,input:MemoryInput,access:Access={}){
   scope(space);
+  function checkAccess(item:Item){
+   if(access.allowed&&!access.allowed(item)||access.exclude?.some(x=>[item.id,item.taskId,item.caseId,item.origin?.record].includes(x)||
+    item.lesson?.sources.some(s=>s.id===x||s.taskId===x)))fail('FORBIDDEN');
+  }
+  if(access.allowed||access.exclude?.length)checkAccess({...input,links:input.links??[],version:input.expected+1,recorded:new Date().toISOString()});
   return runOperation(db,w,actor,operationId,{memory:input},()=>{
    const {id,expected,links=[],...rest}=input;
    const data:Data={...rest,links};
    if(!uuid(id)||!Number.isSafeInteger(expected)||expected<0||!kinds.includes(data.kind)||!clean(data.text)||
-      !Array.isArray(links)||'blocked'in input||'archived'in input)fail('INVALID_INPUT');
+      !Array.isArray(links)||'blocked'in input||'archived'in input||'organizationOnly'in input||data.lesson&&data.lesson.id!==id)fail('INVALID_INPUT');
    if(data.taskId!==undefined&&(!uuid(data.taskId)||!db.prepare('SELECT 1 FROM tasks WHERE workspace_id=? AND id=?').get(w,data.taskId)))fail('FORBIDDEN');
    if(data.caseId!==undefined&&(!uuid(data.caseId)||!db.prepare('SELECT 1 FROM cases WHERE workspace_id=? AND id=?').get(w,data.caseId)))fail('FORBIDDEN');
    if(!data.taskId&&!data.caseId&&!(data.personal===true&&data.author==='owner'))fail('FORBIDDEN');
@@ -88,6 +97,8 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
    if((old?.version??0)!==expected)fail('REVISION_CONFLICT');
    if(old&&(old.blocked||old.kind!==data.kind||old.taskId!==data.taskId||old.caseId!==data.caseId||
       canonical({origin:old.origin??null})!==canonical({origin:data.origin??null})))fail('FORBIDDEN');
+   if(old?.links.some(prior=>!links.some(link=>canonical(link)===canonical(prior))))fail('FORBIDDEN');
+   if(old?.lesson?.sources.some(s=>!data.lesson?.sources.some(x=>canonical(x)===canonical(s))))fail('FORBIDDEN');
    if(old?.archived)data.archived=true;
    if(data.origin&&(data.taskId!==data.origin.taskId||!outcomeFact(db,w,actor.id,data.origin)))fail('FORBIDDEN');
    for(const link of links){
@@ -95,7 +106,7 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
     if(!read(w,link,{...access,history:false}))fail('REVISION_CONFLICT');
    }
    const item={...data,id,version:expected+1,recorded:new Date().toISOString()};
-   if(access.allowed&&!access.allowed(item)||access.exclude?.some(x=>[id,data.taskId,data.caseId,data.origin?.record].includes(x)))fail('FORBIDDEN');
+   checkAccess(item);
    return append(operationId,id,expected+1,data);
   },fail);
  }
@@ -107,12 +118,21 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
    if(!prev||prev.version!==expected)return fail('REVISION_CONFLICT');
    const {recorded,version,id:prior,...data}=prev;
    if(data.blocked==='delete')fail('FORBIDDEN');
+   delete data.organizationOnly;
    switch(action){
-    case 'archive': case 'unarchive':data.archived=action==='archive';break;
+    case 'archive': case 'unarchive':data.archived=action==='archive';data.organizationOnly=true;break;
     case 'stop':case 'noLearn':data.blocked=action;break;
     case 'delete':{
      // No retained quotation or searchable derivative. Old archives cannot replace this tombstone.
-     db.prepare("UPDATE memory_versions SET data=json_object('kind',json_extract(data,'$.kind'),'links',json_extract(data,'$.links'),'blocked','delete','text','') WHERE workspace_id=? AND actor_id=? AND id=?").run(...owner,id);
+     const affected=db.prepare(`WITH RECURSIVE affected(id) AS (
+       SELECT ? UNION SELECT l.id FROM memory_links l JOIN affected a ON l.target=a.id WHERE workspace_id=? AND actor_id=?)
+       SELECT * FROM memory_versions WHERE workspace_id=? AND actor_id=? AND id IN affected`).all(id,...owner,...owner);
+     const scrub=db.prepare('UPDATE memory_versions SET data=?,checksum=? WHERE operation_id=?');
+     for(const row of affected){
+      const {kind,links}=JSON.parse(String(row.data));
+      const json=JSON.stringify({kind,links,blocked:'delete',text:''});
+      scrub.run(json,checksum(...owner,row.id,row.version,row.operation_id,row.recorded,json),row.operation_id!);
+     }
      return append(operationId,id,expected+1,{kind:data.kind,links:[],blocked:'delete',text:''});
     }
     case 'restore':if(!data.blocked)fail('INVALID_INPUT');delete data.blocked;break;
@@ -136,5 +156,17 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
   }
   return items;
  }
- return {read,search,impact,save,control};
+ // Only the owner-side library consumes these records. It reopens every source
+ // before model use. A host receipt is not a second copy of the lesson.
+ function lessonHistory(space:string){
+  scope(space);
+  return db.prepare(`SELECT json_extract(data,'$.lesson') lesson FROM memory_versions
+   WHERE workspace_id=? AND actor_id=? AND json_type(data,'$.lesson')='object'
+   AND NOT EXISTS (SELECT 1 FROM memory_versions n WHERE n.workspace_id=memory_versions.workspace_id
+   AND n.actor_id=memory_versions.actor_id AND n.id=memory_versions.id AND n.version=(SELECT max(v.version)
+   FROM memory_versions v WHERE v.workspace_id=n.workspace_id AND v.actor_id=n.actor_id AND v.id=n.id)
+   AND json_extract(n.data,'$.blocked') IS NOT NULL) ORDER BY rowid`).all(...owner)
+   .map(row=>JSON.parse(String(row.lesson)) as Lesson);
+ }
+ return {read,search,impact,save,control,lessonHistory};
 }

@@ -8,6 +8,7 @@ import { inspectWorkBuddySpace } from './workbuddy-workspace.ts';
 import { openWorkBuddy, reviewWorkBuddySpace } from './workbuddy-runtime.ts';
 import { syncPath } from './workspace-generation.ts';
 import { personalBackup } from './workbuddy-personal-backup.ts';
+import {openCoreStore} from './core-storage.ts';
 import {assist,checkAssociation,type Host} from './workbuddy-personal-agent.ts';
 import {attachment,board} from './workbuddy-personal-board.ts';
 import type { WorkLog } from './workbuddy-cases.ts';
@@ -51,6 +52,9 @@ export function personalSession(base:string,host?:Host){
    try{
     check(held.identity.id===id&&held.identity.token===token&&epoch===cardEpoch(base));
     fields(a,a.action==='preview'?['backup']:a.action==='restore'||a.action==='settle'?['confirm']:[]);
+    // Upgrade under the same verified lease before checking incoming protections.
+    const current=openCoreStore(root);
+    try{check(current.workspace.id===id&&current.dataDir===dir)}finally{current.close()}
     return await backups(dir,id,a);
    }finally{held.lease.close()}
   }

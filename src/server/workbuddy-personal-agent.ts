@@ -14,7 +14,7 @@ export type Host={conversation:string;turn:string;model:boolean};
 type Proof={id:string;rev:number;collab:number;version:number;draft:number;stamp:string};
 type Job={sent?:string[];range?:{start:number;end:number};kept?:string;ignored?:boolean;link?:string;previous?:string;key:string;id:string;mark:string;start:number;turn?:string;proof:Proof;sources:string;body:string;
  result?:string;state:'queued'|'working'|'stopped'|'unknown'|'saved'|'failed';late?:string};
-type Thread=Library&{learned?:string;notes?:{start?:number;mark:string;id:string;revision:number;turn?:string;done?:boolean}[];link?:string;main?:string;use:string[];exclude:string[];jobs:Job[]};
+type Thread=Library&{increments?:Record<string,string>;learned?:string;notes?:{start?:number;mark:string;id:string;revision:number;turn?:string;done?:boolean}[];link?:string;main?:string;use:string[];exclude:string[];jobs:Job[]};
 type Row={started?:boolean;name:string;body:string;task:string;draft:string;id?:string;proof?:Proof;done?:boolean};
 type Plan={name:string;rows:Row[];group:string;id?:string};
 type Fence=Record<string,{id?:string;hash?:string}>;
@@ -201,7 +201,7 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
  }
  const sourceStamp=(task?:string)=>{
   const prior=task?kb.backgroundFor(task):undefined;
-  return hash([sources(),thread.exclude,prior&&kb.list().find(x=>x.id===prior.id)?.version]);
+  return hash([sources(),thread.exclude,prior?.map(ref=>[ref.id,kb.list().find(x=>x.id===ref.id)?.version])]);
  };
  function reference(id:string){
   const x=desk.overview().assets.find(x=>x.id===id&&!x.retired);
@@ -212,7 +212,7 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
  }
  async function context(j:Job){
   const view=await work('taskView',{id:j.id}) as {draft?:Brief;current?:Brief};
-  const background=kb.decorate(j.id,view.draft??view.current,!!view.draft,view.current?.version)?.background;
+  const backgrounds=kb.decorate(j.id,view.draft??view.current,!!view.draft,view.current?.version)?.backgrounds??[];
   type Brief={revision:number;version:number;materials?:import('../shared/material-contracts.ts').MaterialSnapshot[]};
   const selected=(view.draft??view.current)?.materials??[];
   const sent=new Set(thread.jobs.filter(x=>x===j||x.state==='saved'&&x.link===j.link&&x.id===j.id&&x.sources===j.sources)
@@ -233,7 +233,8 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
    requireValue(snapshot.sourceFingerprint===m.sourceFingerprint&&snapshot.bodySha256===m.bodySha256,'REVISION_CONFLICT');
    materials.push({title:m.title,version:m.versionLabel,range:m.range.kind,...provide(hash([m.reference,m.range,m.sourceFingerprint,m.bodySha256]),snapshot.body)});
   }
-  if(background&&!thread.exclude.includes(background.id)&&!thread.use.length){
+  for(const background of backgrounds){
+   requireValue(!thread.exclude.includes(background.id)&&!thread.use.length,'NOT_BOUND');
    const x=await kb.effective(background);
    materials.push({title:x.name,version:'V'+x.version,range:'仅背景经验，非正式依据',
     ...provide(hash(x),[x.conditions,x.sample,x.observation,x.hypothesis,x.unknown,x.counter,x.advice].join('\n'))});
@@ -257,7 +258,7 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
  }
  if(op==='use'||op==='exclude'){
   requireValue(uuid(id)&&(desk.overview().assets.some(x=>x.id===id&&!x.retired)||
-   op==='exclude'&&kb.list().some(x=>x.id===id)));
+   op==='exclude'&&(kb.list().some(x=>x.id===id)||thread.seen?.[id]?.kind==='report')));
   if(model&&op==='use')requireValue(!thread.exclude.includes(id));
   thread.exclude=thread.exclude.filter(x=>x!==id);
   thread.use=thread.use.filter(x=>x!==id);
@@ -295,7 +296,14 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
     if(thread.main!==result.id)return {...result,next:'已记录，保留原对话关联。请本人选择后再续办。'};
     return result;
    }
-   const result=await kb.agent(a,thread,key());
+   let operation:string=key();
+   if(op==='learn'){
+    const increments=thread.increments??={};
+    const identity=hash([turn,a]);
+    if(!increments[identity]){increments[identity]=operation;store()}
+    operation=increments[identity]!;
+   }
+   const result=await kb.agent(a,thread,operation);
    if(op==='learn')thread.learned=turn;
    store();return result;
   }

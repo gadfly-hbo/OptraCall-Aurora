@@ -1,3 +1,4 @@
+import {rankMemory} from './memory-projection.ts';
 import {indexLessons,lessonFields as fields,type Lesson} from './legacy-experience.ts';
 import {randomUUID,createHash} from 'node:crypto';
 import {uuid} from '../shared/cloud-knowledge.ts';
@@ -11,7 +12,8 @@ type Ref={id:string;version:number};
 type Evidence=Ref&{taskId:string;title:string};
 type Report=Awaited<ReturnType<ReturnType<typeof reports>['get']>>;
 type Picked=Ref&{purpose:string};
-type Use={published:boolean;id:string;version:number;draft:number;selection:{items:Picked[];background?:Ref}};
+type Use={published:boolean;id:string;version:number;draft:number;selection:{items:Picked[];background?:Ref;backgrounds?:Ref[]}};
+const backgrounds=(u?:Use)=>u?.selection.backgrounds??(u?.selection.background?[u.selection.background]:[]);
 export type Library={drafts?:Record<string,number>;seen?:Record<string,Ref&{kind:string;taskId?:string;rev?:number}>;sent?:string[];use:string[];exclude:string[]};
 type Material=MaterialSelection&{purpose?:string};
 type Brief={revision:number;version:number;materials?:Material[]};
@@ -48,18 +50,25 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
  function viewed(ref:Ref){
   if(!views.some(v=>same(v,ref)))record({seen:{id:ref.id,version:ref.version}});
  }
- const {groups,latest,sourceIds,history}=indexLessons(lessons);
+ const stored=space.lessons();
+ const {groups,latest,history}=indexLessons([...lessons,...stored]);
+ const invalid=new Set(lessons.filter(x=>!groups.has(x.id)).flatMap(x=>x.sources.map(s=>s.id)));
+ function persist(operation:string,x:Lesson){
+  const expected=stored.filter(s=>s.id===x.id).length;
+  check(x.version===expected+lessons.filter(s=>s.id===x.id).length+1,'REVISION_CONFLICT');
+  space.saveLesson(operation,x,expected);
+ }
  function record(result:object){
   log[randomUUID()]={digest:hash(result),steps:[],result};save();
  }
  async function outbound(id:string,version:number){
-  const ref=uses.findLast(u=>u.id===id&&u.version===version&&u.published)?.selection.background;
-  if(ref)await effective(ref,true);
+  for(const use of uses.filter(u=>u.id===id&&u.version===version&&u.published))
+   for(const ref of backgrounds(use))await effective(ref,true);
  }
  function usage(ref:Ref){
   return {seen:views.some(x=>same(x,ref)),links:uses.flatMap(u=>{
    const purpose=u.selection.items.find(x=>same(x,ref))?.purpose??
-    (u.selection.background&&same(u.selection.background,ref)?'背景经验':null);
+    (backgrounds(u).some(x=>same(x,ref))?'背景经验':null);
    if(!purpose)return [];
    return [{id:u.id,version:u.version,draft:u.published?0:u.draft,purpose}];
   })};
@@ -86,7 +95,7 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
    next.retired=false;
   }else if(change==='retire')next.retired=true;
   else next.archived=change==='archive';
-  record({lesson:next});return next;
+  check(uuid(a.key));persist(a.key,next);return next;
  }
  async function report(x:Evidence,outbound=false){
   check(!exclude.includes(x.id)&&!exclude.includes(x.taskId));
@@ -119,18 +128,18 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
   for(const s of x.sources)await report(s,outbound);
   return x;
  }
- const backgroundFor=(id:string)=>uses.findLast(x=>x.id===id)?.selection.background;
+ const backgroundFor=(id:string)=>backgrounds(uses.findLast(x=>x.id===id));
  function decorate(id:string,b:Brief|undefined,draft=false,version=0){
   if(!b)return b;
   const u=uses.findLast(x=>x.id===id&&x.version===(draft?version:b.version)&&(draft?x.draft===b.revision:x.published));
   const background=u?.selection.background;
-  return {...b,...(background?{background}:{}),materials:b.materials?.map(m=>{
+  return {...b,...(background?{background,backgrounds:backgrounds(u)}:{}),materials:b.materials?.map(m=>{
    const ref=m.reference;
    const choice=ref.kind==='knowledge'&&u?.selection.items.find(i=>same(i,ref));
    return choice?{...m,purpose:choice.purpose}:m;
   })};
  }
- async function select(materials:Material[],background?:Ref){
+ async function select(materials:Material[],background?:Ref,additional:Ref[]=[]){
   check(Array.isArray(materials));
   const items:Picked[]=[];
   for(const {reference:r,range,purpose='背景参考'} of materials){
@@ -147,9 +156,13 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
    }
    items.push({id:r.id,version:r.version,purpose});
   }
-  if(!background)return {items};
-  const {id,version}=await effective(background);
-  return {items,background:{id,version}};
+  const refs:Ref[]=[];
+  for(const ref of [...(background?[background]:[]),...additional]){
+   if(refs.some(x=>same(x,ref)))continue;
+   const {id,version}=await effective(ref);
+   refs.push({id,version});
+  }
+  return refs.length?{items,background:refs[0]!,backgrounds:refs}:{items};
  }
  async function create(a:Input){
   const {id,version}=a;
@@ -158,7 +171,7 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
   const v=await asset(ref);
   check(v.rev===a.rev,'REVISION_CONFLICT');
   const m={reference:v.reference,range:a.range,purpose:a.purpose} as Material;
-  const selection=await select([m],a.background as Ref);
+  const selection=await select([m],a.background as Ref,a.backgrounds as Ref[]|undefined);
   return work('kTask',{key:a.key,name:text(a.name,200),body:a.body??'',reference:v.reference,range:m.range,selection}) as Promise<{id:string}>;
  }
 
@@ -174,12 +187,12 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
    if(t.exclude.includes(item.id)||t.use.length&&!t.use.includes(item.id))return;
    const hay=(item.name+' '+body).toLowerCase(),matches=tokens.filter(w=>hay.includes(w));
    const pos=hay.indexOf(q.toLowerCase()),score=pos>=0?10:matches.length+(semantic?2:0);
-   if(score<(tokens.length>3?2:1))return;
+   if(score<(tokens.length>3&&item.kind!=='experience'?2:1))return;
    const i=Math.max(0,(pos>=0?pos:hay.indexOf(matches[0]??''))-item.name.length-1);
    const length=Math.min(180,brief?body.length:Math.ceil(body.length*.65)),offset=Math.min(Math.max(0,i-40),body.length-length);
    candidates.push({...item,score,...(body?{snippet:(offset?'…':'')+body.slice(offset,offset+length)+(offset+length<body.length?'…':'')}:{})});
   }
-  for(const x of latest)if(!x.retired)add({kind:'experience',id:x.id,version:x.version,name:x.name},Object.values(words(x)).join(' '));
+  for(const x of latest)if(!x.retired&&!x.archived)add({kind:'experience',id:x.id,version:x.version,name:x.name},Object.values(words(x)).join(' '));
   for(const {id,name,version,rev,retired} of assets){
    if(retired||t.exclude.includes(id)||t.use.length&&!t.use.includes(id))continue;
    const d=desk.detail({kind:'knowledge',id,version});
@@ -200,7 +213,7 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
     try{task=await work('taskView',{id}) as {reports:Report[];current?:{body:string};deliveries:{title:string}[]}}catch{incomplete=true;continue}
     add({id,kind:'task',name,version:revision},[summary,task.current?.body,...task.deliveries.map(d=>d.title)].join(' '));
     for(const r of task.reports){
-     if(sourceIds.has(r.reportId))continue;
+     if(invalid.has(r.reportId)||latest.some(x=>x.retired&&x.sources.some(s=>s.id===r.reportId)))continue;
      try{
       const raw=await report({id:r.reportId,taskId:id,version:r.version,title:r.title});
       add({kind:'report',id:r.reportId,taskId:id,version:r.version,name:r.title},name+' '+raw.text);
@@ -209,6 +222,20 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
    }
   }
   const items:Input[]=[];
+  // Re-rank a bounded, already verified shortlist only. No second search for a simple answer.
+  if(!brief&&process.env.AURORA_SEMANTICA_PYTHON){
+   const subset=[];
+   for(const candidate of candidates.filter(x=>x.kind==='experience').slice(0,16)){
+    try{
+     const x=await effective(candidate);
+     subset.push({id:x.id,version:x.version,terms:[x.name,x.conditions,x.counter,x.unknown]});
+    }catch{incomplete=true}
+   }
+   if(subset.length>1){
+    const projection=await rankMemory(subset,q,r=>!exclude.includes(r.id)&&latest.some(x=>same(x,r)&&!x.retired));
+    for(const x of candidates)if(projection.matches.some(r=>same(x,r)))x.score+=2;
+   }
+  }
   candidates.sort((a,b)=>b.score-a.score);
   // Reserve room for the other evidence kind, even among many near matches.
   if(brief){
@@ -258,7 +285,15 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
    check(ref.kind==='knowledge');
    const background=a.experience?t.seen?.[String(a.experience)]:undefined;
    if(a.experience)check(background?.kind==='experience'&&!t.exclude.includes(background.id)&&(!t.use.length||t.use.includes(background.id)));
-   const {id}=await create({...ref,key,name:a.name,body:text(a.body,20000),background,range:{kind:'full'},purpose:'正式依据'});
+   const ids=a.backgrounds??[];
+   check(Array.isArray(ids)&&ids.length<=8);
+   const extra=ids.map(id=>{
+    check(uuid(id));
+    const b=t.seen?.[id];
+    check(b?.kind==='experience'&&!t.exclude.includes(id)&&(!t.use.length||t.use.includes(id)));
+    return b;
+   });
+   const {id}=await create({...ref,key,name:a.name,body:text(a.body,20000),background,backgrounds:extra,range:{kind:'full'},purpose:'正式依据'});
    return {id,draft:true,next:'已存编辑稿。用同一连接器 aurora_panel kind=task 打开此 id。追问修改用 continue，正式采用由本人保存。'};
   }
   if(a.op==='inspect'){
@@ -269,30 +304,41 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
     check(ref.kind==='report'&&ref.taskId);
     body=(await report({...ref,taskId:ref.taskId,title:''})).text;
    }
-   const token=hash([ref.id,ref.version,body.slice(0,8000)]);
+   const start=a.offset===undefined?0:Number(a.offset);
+   check(Number.isSafeInteger(start)&&start>=0&&start%8000===0&&(!start||start<body.length));
+   const tokenFor=(n:number)=>hash([ref.id,ref.version,n,body.slice(n,n+8000)]);
+   if(start)check(t.sent?.includes(tokenFor(start-8000)),'NOT_BOUND');
+   const token=tokenFor(start);
    if(t.sent?.includes(token)){
     if(!a.reason)return {id:a.id,unchanged:true};
     text(a.reason,200);
    }
    t.sent=[...(t.sent??[]).slice(-95),token];
-   return {id:a.id,body:body.slice(0,8000),incomplete:body.length>8000};
+   const end=Math.min(start+8000,body.length);
+   return {id:a.id,body:body.slice(start,end),start,incomplete:body.length>end,...(body.length>end?{nextOffset:end}:{})};
   }
   check(a.op==='learn'&&ref.kind==='report'&&ref.taskId);
-  const duplicate=latest.find(x=>x.sources.some(s=>s.id===ref.id));
-  if(duplicate)return {id:duplicate.id,version:duplicate.version,unchanged:true};
-  check(!sourceIds.has(ref.id),'REVISION_CONFLICT');
+  check(!invalid.has(ref.id),'REVISION_CONFLICT');
+  const name=text(a.name,200);
   const source={taskId:ref.taskId,id:ref.id,version:ref.version,title:''};
   const r=await report(source);
-  check(r.text.trim()&&t.sent?.includes(hash([ref.id,ref.version,r.text.slice(0,8000)])),'NOT_BOUND');
-  source.title=r.title;
+  check(r.text.trim(),'NOT_BOUND');
+  let end=0;
+  while(end<r.text.length&&t.sent?.includes(hash([ref.id,ref.version,end,r.text.slice(end,end+8000)])))end+=8000;
+  check(end>0,'NOT_BOUND');
+  const duplicate=history.find(x=>x.name===name&&x.sources.some(s=>s.id===ref.id&&s.version===ref.version));
+  if(duplicate)return {id:duplicate.id,version:duplicate.version,unchanged:true};
+  check(!latest.some(x=>x.retired&&x.sources.some(s=>s.id===ref.id)),'REVISION_CONFLICT');
+  Object.assign(source,{title:r.title,start:0,end:Math.min(end,r.text.length),incomplete:end<r.text.length});
   const prev=a.experience?t.seen?.[String(a.experience)]:undefined;
   if(a.experience)check(prev?.kind==='experience'&&!t.exclude.includes(prev.id)&&(!t.use.length||t.use.includes(prev.id)));
   if(prev)await effective(prev);
   const old=latest.find(l=>l.id===prev?.id);
-  const content=Object.fromEntries(fields.map(f=>[f,text(a[f],f==='name'?200:500)])) as Record<typeof fields[number],string>;
+  check(['observation','unknown','hypothesis','advice','counter'].some(k=>a[k]!==undefined));
+  const content=Object.fromEntries(fields.map(f=>[f,a[f]===undefined?'':text(a[f],f==='name'?200:500)])) as Record<typeof fields[number],string>;
   const lesson:Lesson={...content,id:old?.id??randomUUID(),version:(old?.version??0)+1,
-   archived:old?.archived??false,retired:false,change:old?'补充或反例':'提炼',at:new Date().toISOString(),sources:[...(old?.sources??[]),source]};
-  record({lesson});
+   archived:old?.archived??false,retired:false,change:old?'补充或反例':'提炼',at:new Date().toISOString(),sources:old?.sources.some(s=>same(s,source))?old.sources:[...(old?.sources??[]),source]};
+  persist(key,lesson);
   return {id:lesson.id,version:lesson.version,backgroundOnly:true,next:'经验已自动保存，无需提交或另建待办。请直接答复问题。'};
  }
  return {list,view,lineage,viewed,outbound,backgroundFor,usage,history,manage,select,decorate,create,agent,effective,asset};

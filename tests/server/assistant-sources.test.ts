@@ -60,3 +60,32 @@ test('A02/07 precise current task, excluded saved version, missing reference and
  await assert.rejects(collectSources(api,w,{...thread,target:{kind:'workspace',object:randomUUID(),version:1}}));
  await assert.rejects(collectSources(api,w,{...thread,target:{kind:'task',object:task.id,version:1,part:'delivery'}}));
 });
+
+test('B3 既有工作空间许可下新案获得本人旧决定，原案纠正会切断旧上下文',async t=>{
+ const dir=mkdtempSync(join(tmpdir(),'aurora-memory-')),store=openWorkspaceStore(dir);
+ t.after(()=>{store.close();rmSync(dir,{recursive:true,force:true})});
+ const w=store.workspace.id,api=store.forActor({kind:'local',id:'local:101',name:'本人'});
+ const op=()=>({workspaceId:w,operationId:randomUUID()});
+ const a=api.createCase({...op(),name:'甲渠道结算'}),b=api.createCase({...op(),name:'乙渠道结算'});
+ const write=()=>({...op(),caseId:a.id,expectedRevision:api.get('case',w,a.id).revision});
+ const prior=api.caseRecords.write({...write(),action:'create',kind:'decision',content:'核对共享额度 180 元',
+  detail:'当时的合同',person:'本人',factAt:'2026-12-04T10:30:00+08:00'}).records[0]!;
+ const thread=api.assistant.create(randomUUID(),{kind:'case',object:b.id,version:b.revision});
+ const {digest}=await import('../../src/server/assistant-sources.ts');
+ const host={...api,processor:()=>'isolated'};
+ const get=()=>collectSources(host,w,thread);
+ const hit=(s:Awaited<ReturnType<typeof get>>)=>s.eligible.find(x=>x.key.startsWith('memory:'));
+ assert.equal(hit(await get()),undefined);
+ api.assistant.policy.save(0,{type:'grant',grant:{mode:'workspace',business:true,knowledge:false,future:true},
+  operation:randomUUID(),range:'',modelRevision:1},digest('isolated'),'case:'+b.id,[]);
+ const context=await get();
+ assert.match(hit(context)?.text??'',/180 元/);
+ assert.equal(hit(await collectSources({...host,processor:()=>'other'},w,thread)),undefined);
+ assert.equal(hit(await collectSources(host,w,{...thread,scope:{...thread.scope,exclude:['case:'+a.id]}})),undefined);
+ api.caseRecords.write({...write(),action:'correct',recordId:prior.id,expectedVersion:1,content:'改按季度额度',
+  detail:prior.detail,person:prior.person,factAt:prior.factAt,reason:'核对合同'});
+ assert.throws(()=>context.verifyAccess(),/REVISION_CONFLICT/);
+ assert.match(hit(await get())?.text??'',/季度额度/);
+ api.assistant.policy.save(1,{type:'pause'},digest('isolated'));
+ assert.equal(hit(await get()),undefined);
+});

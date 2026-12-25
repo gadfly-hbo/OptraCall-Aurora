@@ -139,6 +139,12 @@ function mount(root: string, lease: DatabaseSync, initialize: boolean) {
     }
     return Object.freeze({
       workspace: Object.freeze(workspace),
+      lessons(){return active().memory.lessonHistory(workspace.id)},
+      saveLesson(operation:string,lesson:import('./legacy-experience.ts').Lesson,expected:number){
+        const taskId=lesson.sources[0]!.taskId;
+        return active().memory.save(workspace.id,operation,{id:lesson.id,expected,taskId,
+          kind:'situation',text:lesson.name,lesson,at:lesson.at});
+      },
       work(input:Record<string,unknown>,log:WorkLog,save:()=>void){
         const pending=caseWork(active(),store.contentsForActor(actor),workspace.id,actor,input,log,save,access);
         writes.add(pending);

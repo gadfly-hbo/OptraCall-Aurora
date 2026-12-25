@@ -41,6 +41,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
     (extracting||library)&&(scope.temporary||scope.include.some(k=>!/^knowledge:[0-9a-f-]{36}:[1-9][0-9]*$/u.test(k))))invalid();
  const origins=new Map<string,import('../shared/knowledge-contracts.ts').Outcome>();
  const checks:Promise<boolean>[]=[];
+ const memories:string[]=[];
  let parentKey='';
  let checkRevision:number|undefined;
  const checkInputs=new Set<string>();
@@ -96,6 +97,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
   if(checkRevision!==undefined&&api.get('task',w,id).revision!==checkRevision)throw new RootCommandError('REVISION_CONFLICT');
   if(canonical(api.assistant.read(thread.conversation).scope)!==canonical(scope))throw new RootCommandError('REVISION_CONFLICT');
   if(api.assistant.policy.read().epoch!==policy.epoch||api.processor?.()!==processor)throw new RootCommandError('REVISION_CONFLICT');
+  for(const key of memories)if(!api.assistant.policy.currentMemory(key,scope.exclude))throw new RootCommandError('REVISION_CONFLICT');
   for(const o of origins.values())if(!api.assistant.policy.fact(o))throw new RootCommandError('REVISION_CONFLICT');
   for(const [object,revision] of provided){
    const {item,state}=api.knowledge.management.view(w,object);
@@ -153,6 +155,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
  function readableBody(materials:readonly Pick<MaterialSnapshot,'reference'|'origin'>[]=[]){
   try{return api.assistant.policy.dependencies(id).every(key=>{
    const [kind,asset,version]=key.split(':');
+   if(kind==='memory')return api.assistant.policy.currentMemory(key,scope.exclude);
    if(kind==='task'&&asset){
     const task=api.get('task',w,asset);
     return !local(key)&&!grant?.excluded?.includes(key)&&policy.limits[key]?.mode!=='current'&&(!task.caseId||!local('case:'+task.caseId))&&policy.discovery&&!!grant?.business;
@@ -503,6 +506,14 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
   return true;
  }
  if(!(await Promise.all(checks)).every(Boolean))throw new RootCommandError('REVISION_CONFLICT');
+ if(!locked&&processor&&!parentExcluded&&!scope.temporary&&!scope.include.length&&!policy.limits[owner]&&!policy.limits[parentKey]&&
+    !scope.exclude.includes(parentKey)&&(t.kind==='case'||t.kind==='task')&&(!t.part||writing||t.part==='plan')){
+  for(const item of api.assistant.policy.recall(title,t.kind==='case'?id:parentKey.slice(5),scope.exclude)){
+   if(!permitted(item.key))continue;
+   memories.push(item.key);
+   add(item.key,item.title,item.link,'full',item.text);
+  }
+ }
  const eligible=allowed.filter(s=>permitted(s.key)).filter(s=>!['denied','unavailable','missing'].includes(s.level)&&
   (!parentExcluded||s.key==='temporary'||s.key.startsWith('guide:')));
  // Current commands cannot persist a new knowledge dependency without silently

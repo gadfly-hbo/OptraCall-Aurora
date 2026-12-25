@@ -18,7 +18,7 @@ const archive=(folder:string)=>join(folder,'records.aurora');
 
 function manifest(folder:string,w:string){
  const info=JSON.parse(privateText(join(folder,'manifest.json')));
- valid(info.product===product&&info.workspace===w&&info.schema===SCHEMA_VERSION&&
+ valid(info.product===product&&info.workspace===w&&(info.schema===SCHEMA_VERSION||info.schema===35)&&
   typeof info.createdAt==='string'&&new Date(info.createdAt).toISOString()===info.createdAt);
  return info;
 }
@@ -115,7 +115,7 @@ export function personalBackup(base:string){
    let published=false;
    try{
     const result=await unpack(file,target,db,owner);
-    valid(result.createdAt===meta.createdAt&&result.schema===SCHEMA_VERSION&&digest(file)===meta.sha);
+    valid(result.createdAt===meta.createdAt&&result.schema===meta.schema&&digest(file)===meta.sha);
     restoreTurns(target,w,turns.fence,incoming);
     if(!confirm){
      preview={key,backup,expires:Date.now()+15*60_000,stamp};

@@ -105,3 +105,39 @@ test('B2 本人约定、独立问题、同次排除、补写时撤权及无权�
  assert.throws(()=>next.control(w,key(),{id,expected:2,action:'restore'}),/FORBIDDEN/);
  assert.equal(next.read(w,{id:question.id,version:1},{history:true}),undefined);
 });
+
+test('复核回归 归档不撤权，修订不能洗掉来源，停用记录缺字段拒开',t=>{
+ const {w,dir,m,taskId}=fixture(t),id=key(),other=key();
+ const input={id,taskId,expected:0,text:'180',kind:'observation' as const};
+ m.save(w,key(),input);
+ const draft={...input,id:other};
+ m.save(w,key(),{...draft,links:[{id,version:1,relation:'evidence',part:'第一节'}]});
+ m.control(w,key(),{id,expected:1,action:'archive'});
+ assert.equal(m.read(w,{id:other,version:1})?.text,'180');
+ m.control(w,key(),{id,expected:2,action:'stop'});
+ assert.throws(()=>m.save(w,key(),{...draft,expected:1},{exclude:[id]}),/FORBIDDEN|REVISION_CONFLICT/);
+ const db=new DatabaseSync(join(dir,'aurora.sqlite'));
+ db.exec("UPDATE memory_versions SET data=json_remove(data,'$.blocked') WHERE version=3");
+ db.close();
+ assert.throws(()=>openWorkspaceStore(dir),/integrity/);
+});
+
+test('B3 衍生图只返回原资格内的版本，未接入或撤权时不回放旧图',async()=>{
+ const {rankMemory}=await import('../../src/server/memory-projection.ts');
+ const item={id:key(),version:1,terms:['渠道结算','加盟店']};
+ const no=await rankMemory([item],'渠道结算',()=>true,'');
+ assert.equal(no.state,'not_connected');
+ assert.equal(no.matches.length,0);
+ const python=process.env.AURORA_SEMANTICA_PYTHON;
+ const cancelled=AbortSignal.abort();
+ await assert.rejects(rankMemory([item],'渠道结算',()=>true,python,cancelled));
+ if(python){
+  const found=await rankMemory([item],'渠道结算',()=>true,python);
+  assert.equal(found.state,'ready');
+  assert.deepEqual(found.matches,[{id:item.id,version:1}]);
+  let checks=0;
+  const revoked=await rankMemory([item],'渠道结算',()=>++checks===1,python);
+  assert.equal(revoked.state,'stale');
+  assert.deepEqual(revoked.matches,[]);
+ }
+});

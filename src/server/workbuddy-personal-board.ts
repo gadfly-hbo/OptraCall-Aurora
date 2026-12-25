@@ -301,7 +301,7 @@ export async function board(a:Input,base:string,dir:string,space:ReturnType<type
    const v=await work('taskView',{id}) as {draft?:{revision:number;version:number};current?:{revision:number;version:number}};
    const prior=knowledge.decorate(id,v.draft??v.current,!!v.draft,v.current?.version);
    const materials=(a.materials??prior?.materials??[]) as Parameters<typeof knowledge.select>[0];
-   const selection=await knowledge.select(materials,(a.background===null?undefined:a.background??prior?.background) as Parameters<typeof knowledge.select>[1]);
+   const selection=await knowledge.select(materials,(a.background===null?undefined:a.background??prior?.background) as Parameters<typeof knowledge.select>[1],prior?.backgrounds?.slice(1));
    return work(action,{...t,draft:a.draft,body:a.body,selection,materials:materials.map(({reference,range})=>({reference,range}))});
   }
   case 'partialReport':{

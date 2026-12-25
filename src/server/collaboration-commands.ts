@@ -13,6 +13,7 @@ import type {MaterialSnapshot} from '../shared/material-contracts.ts';
 import type {BriefVersion} from '../shared/brief-contracts.ts';
 import {deliveryTableExists} from './delivery-schema.ts';
 import {resolveAccurateReferences} from './accurate-references.ts';
+import {currentCaseMemory} from './case-memory.ts';
 import {readPolicy,adoptedSources,internalDraft} from './assistant-policy.ts';
 import type {TaskReference,TaskSourceRecord} from '../shared/task-contracts.ts';
 import {randomUUID} from 'node:crypto';
@@ -181,6 +182,7 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
    if('caseId' in m.reference&&blocked('case:'+m.reference.caseId))error('OUTBOUND_BLOCKED');
   }
   for(const key of adoptedSources(db,w,p.actor.id,taskId)){
+   if(key.startsWith('memory:')&&!currentCaseMemory(db,w,p.actor.id,readPolicy(db,w,p.actor.id),key))error('OUTBOUND_BLOCKED');
    if(key.startsWith('knowledge:'))check(key.split(':')[1]!,Number(key.split(':')[2]));
    else if(key.startsWith('task:')){
     const source=scope(w,key.slice(5));

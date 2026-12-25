@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {randomUUID as key} from 'node:crypto';
+import {createHash,randomUUID as key} from 'node:crypto';
 import {mkdtempSync,realpathSync,rmSync,readFileSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -16,16 +16,27 @@ async function fixture(t){
   const v=await run({action:'taskView',id});
   const {reportId}=await run({action:'report',key:key(),id,rev:v.item.revision,version:v.current.version,
     collab:v.chat.revision,title:'核验渠道结算',text:conditions,reportVersion:0});
-  const agent=personalSession(base,{conversation:key(),turn:key(),model:true});
-  await agent({op:'discover',name:'渠道结算'});
-  await agent({op:'inspect',id:reportId});
-  return agent({op:'learn',id:reportId,name:'同名结算',conditions,sample:'单份报告',observation:'当次记录',
-   hypothesis:'原因待核',unknown:'新约',counter:'合作条件改变',advice:'核对原协议'});
+  // Reconstruct the pre-36 receipt format explicitly. New learns write only to Core.
+  const log=JSON.parse(readFileSync(file,'utf8'));
+  const lesson={id:key(),name:'同名结算',conditions,sample:'单份报告',observation:'当次记录',
+   hypothesis:'原因待核',unknown:'新约',counter:'合作条件改变',advice:'核对原协议',
+   version:1,at:new Date().toISOString(),change:'提炼',archived:false,retired:false,
+   sources:[{taskId:id,id:reportId,version:1,title:'核验渠道结算'}]};
+  const add=x=>{
+   const result={lesson:x};
+   log[key()]={digest:createHash('sha256').update(JSON.stringify(result)).digest('hex'),steps:[],result};
+  };
+  add(lesson);
+  if(conditions==='甲'){
+   const corrected={...lesson,version:2,conditions:'仅加盟店',change:'correct'};
+   add(corrected);
+   add({...corrected,version:3,archived:true,change:'archive'});
+   add({...corrected,version:4,archived:true,retired:true,change:'retire'});
+  }
+  writeFileSync(file,JSON.stringify(log));
+  return lesson;
  }
  const a=await learn('甲'),b=await learn('乙');
- await run({action:'experience',key:key(),id:a.id,version:1,change:'correct',conditions:'仅加盟店'});
- await run({action:'experience',key:key(),id:a.id,version:2,change:'archive'});
- await run({action:'experience',key:key(),id:a.id,version:3,change:'retire'});
  const view=(id,version)=>personalSession(base)({action:'kView',id,version});
  const read=()=>readFileSync(file,'utf8');
  const replace=entries=>writeFileSync(file,JSON.stringify(Object.fromEntries(entries)));

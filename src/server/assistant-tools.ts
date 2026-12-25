@@ -116,7 +116,7 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
     });
     const passage=JSON.stringify(result);
     store.policy.record({at:now(),operation:op,recipient:'本机',object:t.kind+':'+t.object,purpose:'资料查找',state:'本机检索',passages:[passage],epoch:store.policy.read().epoch,grantId:store.policy.read().grant?.operation??'',processor:digest(api.processor?.()??''),
-     sources:[...scope.dependencyKeys,...found.filter(s=>s.key.startsWith('knowledge:')||s.key.startsWith('task:')||s.key.startsWith('focus:')).map(s=>s.key)]});
+     sources:[...scope.dependencyKeys,...found.filter(s=>s.key.startsWith('knowledge:')||s.key.startsWith('task:')||s.key.startsWith('focus:')||s.key.startsWith('memory:')).map(s=>s.key)]});
     scope.passages.push(passage);
     return passage;
    }},
@@ -298,9 +298,9 @@ export async function applyBrief(api:AssistantAccess,w:string,c:string,op:string
    references:(base?.references??[]).map(briefSelection),reason:base?.reason??'',providedBy:base?.providedBy??''},
    {checkCurrent:true,verify:()=>{
     verify();
-    if(target.part==='writing')store.policy.record({at:now(),operation:operationId,object:'task:'+target.object,
+    if(target.part==='writing'||turn.sources.some(x=>x.key.startsWith('memory:')&&x.level!=='metadata'))store.policy.record({at:now(),operation:operationId,object:'task:'+target.object,
      recipient:'本人稿',purpose:'采用建议',exception:!!s.conflict?.internal,state:'本人稿采用',passages:[],sources:[...new Set(turn.sources.filter(x=>x.level!=='metadata').flatMap(x=>{
-      if(x.key.startsWith('knowledge:')||x.key.startsWith('task:')&&x.key!=='task:'+target.object)return [x.key];
+      if(x.key.startsWith('memory:')||x.key.startsWith('knowledge:')||x.key.startsWith('task:')&&x.key!=='task:'+target.object)return [x.key];
       const r=base?.materials?.find(m=>materialSourceKey(m)===x.key)?.reference;
       return r?.kind==='knowledge'?['knowledge:'+r.id+':'+r.version]:[];
      }))]});

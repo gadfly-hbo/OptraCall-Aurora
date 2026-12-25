@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import type {DatabaseSync} from 'node:sqlite';
 
 export const MEMORY_SCHEMA=`
@@ -5,7 +6,7 @@ CREATE TABLE memory_versions (
  workspace_id TEXT NOT NULL, actor_id TEXT NOT NULL, id TEXT NOT NULL,
  version INTEGER NOT NULL CHECK(version>0), operation_id TEXT NOT NULL UNIQUE,
  recorded TEXT NOT NULL, data TEXT NOT NULL CHECK(json_valid(data)),
- PRIMARY KEY(workspace_id,actor_id,id,version),
+ checksum TEXT NOT NULL, PRIMARY KEY(workspace_id,actor_id,id,version),
  FOREIGN KEY(operation_id) REFERENCES root_operations(id) DEFERRABLE INITIALLY DEFERRED
 ) STRICT;
 CREATE TABLE memory_links (
@@ -20,7 +21,11 @@ CREATE INDEX memory_activity ON memory_versions(workspace_id,actor_id,recorded D
 `;
 
 // The ledger and both directions must agree, even on first open of an imported archive.
+export const checksum=(...values:unknown[])=>createHash('sha256').update(JSON.stringify(values)).digest('hex');
 export function validMemory(db:DatabaseSync){
+ for(const row of db.prepare('SELECT * FROM memory_versions').iterate()){
+  if(row.checksum!==checksum(row.workspace_id,row.actor_id,row.id,row.version,row.operation_id,row.recorded,row.data))return false;
+ }
  return !db.prepare(`SELECT 1 FROM memory_versions v LEFT JOIN root_operations r ON v.operation_id=r.id
  WHERE r.workspace_id IS NOT v.workspace_id OR r.actor_id IS NOT v.actor_id
  OR json_extract(r.result_json,'$.contract') IS NOT 'aurora.memory/1'

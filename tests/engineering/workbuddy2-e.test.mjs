@@ -258,3 +258,49 @@ test('WB04-04 · an interrupted reuse cannot take over a later choice when retri
  assert.notEqual(old.id,chosen.id);
  assert.equal((await agent('continue',{},'杭州','follow')).task.id,chosen.id);
 });
+
+test('B3 同一报告第二问题独立学习，零填充，换会话发现；本轮排除和旧回复不能覆盖',async t=>{
+ const {base,agent,discover,exp,from,run}=await journey(t);
+ const id=from.reportId;
+ assert.ok((await discover()).items.some(x=>x.id===id));
+ const learn=()=>agent('learn',{id,name:'客流采样',observation:'晚高峰两个时段观察进店少'},'one','second');
+ const second=await learn();
+ assert.notEqual(second.id,exp.id);
+ assert.equal((await learn()).id,second.id);
+ const view=await run({action:'kView',id:second.id,version:1});
+ assert.equal(view.hypothesis,'');
+ assert.equal(view.counter,'');
+ assert.ok(!readFileSync(join(base,'space','receipts.json'),'utf8').includes('晚高峰两个时段观察进店少'));
+ const query=()=>agent('decision',{name:'这次的客流采样要注意什么'},'fresh');
+ assert.ok((await query()).items.some(x=>x.id===second.id));
+ await agent('exclude',{id},'one');
+ await assert.rejects(learn());
+ await run({action:'experience',key:key(),id:second.id,version:1,change:'retire'});
+ assert.ok(!(await query()).items.some(x=>x.id===second.id));
+});
+
+test('B3 后段取材须先读前段，按实际区间续接，不把截断当已覆盖',async t=>{
+ const {agent,cmd,id,ref,run}=await journey(t);
+ const {draft,...task}=await ref(id);
+ const {reportId}=await run({action:'report',...task,key:key(),title:'采样后段',text:'甲'.repeat(8000)+'尾部反例',reportVersion:1});
+ await agent('discover',{name:'采样后段'});
+ await assert.rejects(agent('inspect',{id:reportId,offset:8000}));
+ const first=await agent('inspect',{id:reportId});
+ assert.equal(first.nextOffset,8000);
+ const last=await agent('inspect',{id:reportId,offset:first.nextOffset});
+ assert.equal(last.body,'尾部反例');
+ assert.equal(last.incomplete,false);
+});
+
+test('B3 多项背景绑定同一稿次，首项停用后不得从末项继续采用',async t=>{
+ const {agent,exp,from,k,run,cmd,read}=await journey(t);
+ const more=await agent('learn',{id:from.reportId,name:'客流采样范围',unknown:'周末呢'});
+ await agent('discover',{name:'客流'});
+ const task=await agent('reuse',{id:k.id,experience:exp.id,backgrounds:[more.id],name:'分时复核',body:'周末复核'});
+ const view=await read(task.id);
+ assert.equal(view.draft.background.id,exp.id);
+ assert.equal(view.draft.backgrounds[1].id,more.id);
+ await run({action:'experience',key:key(),id:exp.id,version:1,change:'retire'});
+ await assert.rejects(cmd('publish',task.id,{body:'确认'}));
+ await assert.rejects(agent('continue',{id:task.id}));
+});
