@@ -492,6 +492,33 @@ test('P2.1 return focus one layer at a time, unified lookup and direct correspon
  await btn('返回列表').click();await focus('.sx-row');
 });
 
+for(const move of [false,true])test('P2.1 closing the selection sheet during autosave '+(move?'respects Tab':'preserves focus and selection'),async t=>{
+ const {p,btn,row,enter,writes}=await setup(t);
+ await p.setViewportSize({width:390,height:844});
+ await enter('预订场地');await row('预订场地').click();await btn('写下工作要求').click();
+ const body=p.locator('[name=briefBody]'),gate=Promise.withResolvers();
+ await p.route('**/brief/draft',async route=>{await gate.promise;await route.continue()},{times:1});
+ const selection=()=>body.evaluate(el=>[el.selectionStart,el.selectionEnd]);
+ const sent=p.waitForRequest('**/brief/draft');
+ try{
+  await body.fill('确定场地');await body.selectText();
+  await btn('辅助编写工作要求').click();await p.getByRole('dialog',{name:'修改选段'}).waitFor();
+  await sent;
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(()=>document.activeElement?.matches('[name=briefBody]'),null,{timeout:2000});
+  assert(!await body.isEditable());
+  await p.keyboard.press('x');assert.equal(await body.inputValue(),'确定场地');
+  assert.deepEqual(await selection(),[0,4]);
+  if(move)await p.keyboard.press('Tab');
+  assert.equal(await body.evaluate(el=>el===document.activeElement),!move);
+ }finally{gate.resolve()}
+ await p.waitForFunction(()=>document.querySelector('[name=briefBody]')?.matches(':read-write'));
+ assert.equal(await body.evaluate(el=>el===document.activeElement),!move);
+ assert.deepEqual(await selection(),[0,4]);
+ assert.equal(writes.filter(x=>x.endsWith('/brief/draft')).length,1);
+ assert.equal(writes.filter(x=>x.endsWith('/brief/save')).length,0);
+});
+
 test('P2.1 immediate Enter waits for the verified saved task and cancels on blur',async t=>{
  const {p,btn,row,enter,tasks}=await setup(t);
  await enter('延时回读');await row('延时回读').click();
@@ -1326,6 +1353,33 @@ for(const kind of ['file','body'])test('P7 accepted '+kind+' only offers extract
  await btn('查看交付与原件').click();await p.getByRole('dialog').getByText(/附件.txt/).first().waitFor();
 });
 
+async function checkReplyContrast(p,theme){
+ const button=p.getByRole('button',{name:'收取回信',exact:true}).first();
+ await button.waitFor();
+ assert.equal(await p.locator('html').getAttribute('data-theme'),theme);
+ await p.mouse.move(1,1);
+ for(const state of ['normal','hover','keyboard']){
+  if(state==='hover')await button.hover();
+  if(state==='keyboard'){
+   await p.mouse.move(1,1);
+   await button.focus();await p.keyboard.press('Shift+Tab');await p.keyboard.press('Tab');
+   assert(await button.evaluate(el=>el.matches(':focus-visible')&&getComputedStyle(el).outlineStyle!=='none'));
+  }
+  const ratio=await button.evaluate(el=>{
+   const style=getComputedStyle(el);
+   let surface=el;
+   while(getComputedStyle(surface).backgroundColor==='rgba(0, 0, 0, 0)')surface=surface.parentElement;
+   const luminance=rgb=>rgb.match(/\d+/g).reduce((sum,n,i)=>{
+    const c=Number(n)/255;
+    return sum+[0.2126,0.7152,0.0722][i]*(c<=0.04045?c/12.92:((c+0.055)/1.055)**2.4);
+   },0);
+   const text=luminance(style.color),paper=luminance(getComputedStyle(surface).backgroundColor);
+   return (Math.max(text,paper)+0.05)/(Math.min(text,paper)+0.05);
+  });
+  assert(ratio>=4.5,theme+' '+state+' 收取回信 '+ratio);
+ }
+}
+
 for(const concurrent of ['','summary','acceptance'])test('R001 a registered handoff '+(concurrent?'preserves a concurrent '+concurrent+' change':'advances only an exact local mirror'),async t=>{
  const {startLocalHost}=await import('../../src/server/local-host.ts');
  const {accounts}=await import('../../src/server/dispatch-accounts.ts');
@@ -1380,6 +1434,13 @@ for(const concurrent of ['','summary','acceptance'])test('R001 a registered hand
  assert.equal(await body.inputValue(),'仅核实批次');
  assert.equal(await p.getByText(/保存基准已变化/).count(),0);
  assert(await p.getByRole('button',{name:'保存新版',exact:true}).isEnabled());
+ await p.keyboard.press('Escape');
+ await checkReplyContrast(p,'light');
+ await click('空间菜单');await click('设置');
+ await p.getByRole('button',{name:/外观与显示/}).click();
+ await p.getByRole('button',{name:/深色/}).click();await p.keyboard.press('Escape');
+ await p.setViewportSize({width:390,height:844});
+ await checkReplyContrast(p,'dark');
 });
 
 test('R002 leaving a self outcome draft returns directly to its task, including resume and confirm',async t=>{

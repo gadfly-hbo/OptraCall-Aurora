@@ -212,13 +212,15 @@ export function Writing({b,children,compact}:{compact?:{discuss:boolean;close():
  const background=turn?.sources.filter(x=>x.level!=='metadata'&&!references.includes(x.key)&&!attached.some(a=>x.key==='knowledge:'+a)&&!x.key.startsWith('guide:'))??[];
  const pending=last&&pendingSuggestion(last);
  if(compact){
+  // A read-only draft can keep the selection and receive focus when the sheet closes.
+  const retaining=b.busy&&b.pending&&!b.pending.thenSave&&'body' in b.pending.input;
   const part=selection&&e.body.slice(selection.start,selection.end)===selection.text?selection:undefined;
   const intended=choice&&choice.work.ready.unchanged()&&choice.work.policy.epoch===p?.epoch&&
     (part?choice.s.selection?.start===part.start&&choice.s.selection.end===part.end&&choice.s.selection.text===part.text:!choice.s.selection);
   const submit=()=>{if(!blocked&&question.trim())void start(part?'自定义要求':'追问',part)};
   return <>
    <textarea ref={area} name="briefBody" aria-label="工作要求" placeholder="写下工作要求…" spellCheck={false} maxLength={200000} value={e.body}
-    disabled={!!b.pending} onSelect={selectionChanged} onChange={ev=>{select(undefined);b.change({body:ev.target.value})}}/>
+    readOnly={!!retaining} disabled={!!b.pending&&!retaining} onSelect={selectionChanged} onChange={ev=>{select(undefined);b.change({body:ev.target.value})}}/>
    {canUndo&&<button className="text-link" disabled={blocked} onClick={()=>void revert()}>撤销采用</button>}
    {message&&!compact.discuss&&<small role="status">{message}</small>}
    {compact.discuss&&<Sheet title={part?'修改选段':'工作要求'} close={compact.close}>
