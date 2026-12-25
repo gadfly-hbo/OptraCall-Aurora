@@ -1,7 +1,7 @@
 import {readInsights,selectInsight} from './case-insights.ts';
 import {memoryImpact,independentText} from './memory-impact.ts';
 import {restrictedOutcome} from './memory-schema.ts';
-import {currentCaseMemory,relatedDecisions} from './case-memory.ts';
+import {currentCaseMemory,relatedDecisions,recalledRecord} from './case-memory.ts';
 import {savedExperience} from './legacy-experience.ts';
 import {confirmedMethod,availableOutcomes,methodImpact,outcomeFact} from './knowledge-impact.ts';
 import {outcomeKey} from '../shared/knowledge-impact.ts';
@@ -149,6 +149,7 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
  function controlReceipt(turn:string){
   return !!db.prepare("SELECT 1 FROM memory_versions WHERE workspace_id=? AND actor_id=? AND json_extract(data,'$.insight.changedBy')=?").get(w,actor,turn);
  }
- return {insight,insights,select,recall,focus,uniqueSubject,controlReceipt,currentMemory,storedExperience,memoryImpact:(source:string,exclude:string[]=[])=>memoryImpact(db,w,actor,read(),source,exclude),confirmed(o:Outcome){scope(w);return confirmedMethod(db,w,actor,o);},outcomes(){scope(w);return availableOutcomes(db,w,actor);},fact(o:Outcome){scope(w);return outcomeFact(db,w,actor,o);},
+ function recalled(key:string,exclude:readonly string[]){return recalledRecord(db,w,actor,read(),key,exclude)}
+ return {insight,insights,select,recall,recalled,focus,uniqueSubject,controlReceipt,currentMemory,storedExperience,memoryImpact:(source:string,exclude:string[]=[])=>memoryImpact(db,w,actor,read(),source,exclude),confirmed(o:Outcome){scope(w);return confirmedMethod(db,w,actor,o);},outcomes(){scope(w);return availableOutcomes(db,w,actor);},fact(o:Outcome){scope(w);return outcomeFact(db,w,actor,o);},
   impact(ids:string[]){return methodImpact(db,w,actor,ids,read().limits);},read,save,record,history,assets,dependencies,consume};
 }

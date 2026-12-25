@@ -79,6 +79,21 @@ export function currentCaseMemory(db:DatabaseSync,w:string,actor:string,p:Policy
  return prefix==='memory'&&!!id&&!!record&&!!version&&!extra.length&&permitted(p,exclude,id,record+':'+version)&&
   !!db.prepare(cases+' AND v.case_id=? AND v.record_id=? AND v.version=?').get(w,actor,id,record,version);
 }
+// Resolve a locator from an earlier authorized tool call without persisting
+// its query, an inferred synonym, or a second copy of the underlying text.
+export function recalledRecord(db:DatabaseSync,w:string,actor:string,p:Policy,key:string,exclude:readonly string[]){
+ if(!currentCaseMemory(db,w,actor,p,key,exclude))return;
+ const [base,via]=key.split('@'),[,id,record,version]=base!.split(':');
+ if(id==='personal'){
+  const hit=personal(db,w,actor,p,base!.split(':').slice(2,-1).join(':'),exclude);
+  return hit?{...hit,key}:undefined;
+ }
+ const row=db.prepare(cases+' AND v.case_id=? AND v.record_id=? AND v.version=?').get(w,actor,id!,record!,version!);
+ if(!row||String(row.content).length+String(row.detail).length>3000)return;
+ return {key,title:'历史个案 · '+row.name+' · v'+version+(via?' · 关联线索，待核适用性':''),
+  link:'/cases/'+id+'?caseRecord='+record+'&version='+version,
+  text:JSON.stringify({kind:row.kind,at:row.fact_at,observation:row.content,context:row.detail})};
+}
 export function relatedDecisions(db:DatabaseSync,w:string,actor:string,p:Policy,query:string,skip:string,exclude:readonly string[]){
  const results:{key:string;title:string;link:string;text:string;score:number}[]=[];
  if(!mayRecall(p))return results;
@@ -110,7 +125,7 @@ export function relatedDecisions(db:DatabaseSync,w:string,actor:string,p:Policy,
   if(!permitted(p,exclude,id,ref))continue;
   const body=String(row.content);
   if(body.length+String(row.detail).length>3000)continue;
-  const hay=(row.name+' '+body).toLowerCase();
+  const hay=(row.name+' '+body+' '+row.detail).toLowerCase();
   const direct=[...terms].filter(x=>hay.includes(x)).length;
   const goal=row.creator_id===actor?String(row.expected_outcome).toLowerCase():'';
   const goalScore=goal?[...terms].filter(x=>goal.includes(x)).length:0;

@@ -458,3 +458,38 @@ test('四项 · 接着上轮说只适用于加盟店，不能指定别的同文�
  assert.equal(policy.currentMemory(method.key),false);
  assert.equal(JSON.parse(policy.insights('招商','',[])[0]!.text).ownerCorrection,input);
 });
+
+test('四项 · 从新目标补查相关原件、反向条件和改述，跨轮重核，不把改述当事实',async t=>{
+ const {api,w,op,host,policy}=fixture(t);
+ const goal='降低进入市场的试错成本';
+ const news=(name:string,content:string,expectedOutcome='')=>{
+  const a=api.createCase({...op(),name,expectedOutcome});
+  const r=api.caseRecords.write({...op(),caseId:a.id,expectedRevision:a.revision,action:'create',kind:'decision',
+    content,detail:'按区域逐步招商',person:'本人',factAt:'2026-12-01T00:00:00Z'}).records[0]!;
+  return {a,r};
+ };
+ const {a,r}=news('北区新城','分批引入经销商',goal);
+ news('南区直营','直营店不宜分批引入经销商');
+ const task=api.createTask({...op(),name:'试营安排',initialBrief:{body:'准备说明',references:[],providedBy:''}});
+ const c=key(),th=api.assistant.create(c,{kind:'task',part:'writing',object:task.id,version:1});
+ const thread=api.assistant.edit(c,th.revision,{input:'准备入市方案',scope:th.scope});
+ const id=key(),ctx=await collectSources(host,w,thread);
+ api.assistant.begin(c,thread.revision,id,api.modelSettings.read()!,ctx.digest);
+ const search=async(query:string)=>JSON.parse(await turnTools(host,w,thread,id,ctx)[0]!.run({query,offset:'0'}));
+ const byGoal=(await search(goal)).items.find((s:{title:string})=>s.title.includes('北区新城'));
+ assert.ok(byGoal?.key.includes('@goal-'));
+ assert.match((await search(byGoal.key)).text,/分批引入经销商/);
+ assert.equal((await search('医疗器械')).total,0);
+ const alternate=await search('分批引入经销商');
+ const opposite=alternate.items.find((s:{title:string})=>s.title.includes('南区直营'));
+ assert.match((await search(opposite.key)).text,/不宜/);
+ assert.ok((await search('按区域逐步招商')).total>=2);
+ api.assistant.finish(c,id,'done');
+ const after=await collectSources(host,w,api.assistant.read(c));
+ assert.ok(after.eligible.some(s=>s.key===byGoal.key));
+ assert.ok(!after.staleHistory);
+ api.caseRecords.write({...op(),caseId:a.id,expectedRevision:api.get('case',w,a.id).revision,action:'withdraw',recordId:r.id,expectedVersion:1,reason:'作废'});
+ assert.ok(!policy.currentMemory(byGoal.key));
+ assert.throws(()=>after.verifyAccess());
+ assert.ok(policy.currentMemory(opposite.key));
+});

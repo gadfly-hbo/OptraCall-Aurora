@@ -538,7 +538,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
  const range=digest([t,scope,processor,policy.epoch,...(t.part==='check'?[baseline]:[]),[...provided],eligible.map(x=>[x.key,x.digest,x.title])]);
  // On-demand reads keep the original authorization boundary. Rehydrate
  // only prior locators from the same range, checking the live original.
- function attach(hit:ReturnType<typeof api.assistant.policy.insight>){
+ function attach(hit:Pick<ReadSource,'key'|'title'|'link'|'text'>|undefined){
   if(!learning||!hit||!permitted(hit.key)||seen.has(hit.key))return;
   const {key,title,link,text}=hit;
   memories.push(key);seen.add(key);
@@ -550,8 +550,9 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
   for(const turn of api.assistant.turns(thread.conversation)){
    if(turn.range!==range)continue;
    for(const source of turn.sources){
-    if(!source.key.startsWith('memory:insight:'))continue;
-    if(!seen.has(source.key))attach(api.assistant.policy.insight(source.key,scope.exclude));
+    if(!source.key.startsWith('memory:'))continue;
+    if(!seen.has(source.key))attach(source.key.startsWith('memory:insight:')?
+     api.assistant.policy.insight(source.key,scope.exclude):api.assistant.policy.recalled(source.key,scope.exclude));
     if(!eligible.some(x=>x.key===source.key&&x.digest===source.digest))staleHistory=true;
    }
   }
@@ -573,10 +574,19 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
   }
   signal?.throwIfAborted();
   verifyAccess();
+  const related=api.assistant.policy.recall(query,t.kind==='case'?id:parentKey.slice(5),scope.exclude);
+  const aliases=new Set<string>();
+  for(const item of related){
+   // Treat goal and past-use relationships as discovery only. Their
+   // locators are rechecked independently of the underlying evidence.
+   if(item.key.includes('@'))aliases.add(item.key);
+   attach(item);
+  }
   for(const item of hits){
    if(!api.assistant.policy.currentMemory(item.key,scope.exclude))throw new RootCommandError('REVISION_CONFLICT');
    attach(item);
   }
+  return aliases;
  }
  return {focus:focus?.key,expand,staleHistory,learning,associations:new Map<string,'background'|'conflict'>(),carried:new Set<string>(),dependencyKeys,passages:[] as string[],locked,title,stale,catalog,allowed,eligible,manualOnly,verifyAccess,reviewedBaseline,mirrorsSaved,baseline:digest([t,baseline]),digest:range};
 }
