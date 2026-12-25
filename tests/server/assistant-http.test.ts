@@ -166,17 +166,22 @@ test('PIA host binds provider and exact receipt, native tools, original operatio
  await call('view',{},404);
 });
 
-test('B5 native Pi 旧案进入工具续调，更正后新请求不再携带旧材料，未建正式知识',async t=>{
+for(const control of [false,true])test(control?'四项 · 原生 Pi 更正和连续停用只回执，不泄露过期答复':'B5 native Pi 旧案进入工具续调，更正后新请求不再携带旧材料，未建正式知识',async t=>{
  const dataDir=realpathSync(mkdtempSync(join(tmpdir(),'aurora-native-memory-'))),credential=join(dataDir,'ref');
  writeFileSync(credential,randomUUID(),{mode:0o600});
  const calls:string[]=[];
- let source='';
+ let source='',insight='';
+ const condition='仅限加盟店试行',directive='请把观察“仅限加盟店”改为'+condition;
  const provider=createServer(async(req,res)=>{
   const chunks=[];for await(const part of req)chunks.push(part);
   calls.push(Buffer.concat(chunks).toString());
   res.writeHead(200,{'Content-Type':'text/event-stream'});
   const step=calls.length;
-  const action=step===6?{name:'aurora_cite_source',args:{key:source}}:
+  const action=step===10?{name:'aurora_search_sources',args:{query:'仅限加盟店',offset:'0'}}:
+   step===11||step===14?{name:'aurora_search_sources',args:{query:insight,offset:'0'}}:
+   step===12?{name:'aurora_case_insight',args:{key:insight,kind:'correct',quote:directive,condition,target:''}}:
+   step===15?{name:'aurora_case_insight',args:{key:insight,kind:'stop',quote:'停用这条',condition:'',target:''}}:
+   step===6?{name:'aurora_cite_source',args:{key:source}}:
    step===7?{name:'aurora_prepare_draft',args:{kind:'brief',title:'续约建议',text:'先复核加盟条件'}}:
    step===8?{name:'aurora_case_insight',args:{key:source,kind:'observation',quote:'仅限加盟店',condition:'',target:''}}:
    step<8&&step%2===1?{name:'aurora_search_sources',args:{query:source,offset:'0'}}:null;
@@ -206,9 +211,9 @@ test('B5 native Pi 旧案进入工具续调，更正后新请求不再携带旧�
  const first=await call('create',{target:{kind:'task',object:task.id,part:'writing',version:1}});
  await call('policy-save',{revision:0,change:{type:'grant',operation:randomUUID(),range:first.range,modelRevision,
   grant:{mode:'workspace',business:true,knowledge:false,future:true}}});
- async function send(){
+ async function send(input=calls.length===4?'准备渠道续约说明书':'核对渠道续约条件'){
   const view=await call('view');
-  const edited=await call('edit',{input:calls.length===4?'准备渠道续约说明书':'核对渠道续约条件',scope:view.thread.scope,revision:view.thread.revision});
+  const edited=await call('edit',{input,scope:view.thread.scope,revision:view.thread.revision});
   source=edited.authorized.find((k:string)=>k.startsWith('memory:'));
   assert.ok(source);
   const sent=await call('send',{operationId:randomUUID(),revision:edited.thread.revision,range:edited.range,modelRevision});
@@ -232,8 +237,20 @@ test('B5 native Pi 旧案进入工具续调，更正后新请求不再携带旧�
  assert.equal(api.assistant.policy.assets(0).items.length,0);
  const active=await call('view');
  assert.deepEqual(active.turns.at(-1).suggestions[0].background,[source]);
+ if(control)for(const input of [directive,'停用这条']){
+  insight=api.assistant.policy.insights('渠道','',[])[0]!.key;
+  await send(input);
+  const changed=await call('view');
+  assert.equal(changed.turns.at(-1).error,'SOURCE_CHANGED');
+  assert.match(changed.exchanges.at(-1).answer,/已按本次要求调整指定记忆/);
+  assert.equal(api.assistant.policy.currentMemory(insight),false);
+  assert.equal(api.assistant.policy.currentMemory(source),true);
+ }
+ assert.equal(calls.length,control?16:9);
+ assert.equal(api.assistant.policy.insights('渠道','',[]).length,control?0:1);
  api.caseRecords.write({...base(),action:'withdraw',recordId:fact.id,expectedVersion:2,reason:'停用'});
  const restricted=await call('view');
+ assert.match(restricted.exchanges[2].answer,/原来源待核对/);
  assert.deepEqual(api.assistant.policy.insights('渠道','',[]),[]);
  const usage=await call('usage');
  assert.deepEqual([restricted.turns,usage].map(x=>JSON.stringify(x).includes(source)),[false,false]);

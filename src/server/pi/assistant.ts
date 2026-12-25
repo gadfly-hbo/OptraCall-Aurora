@@ -107,7 +107,9 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
   const legacy=!context?.locked&&turns.length===1&&turns[0]?.range===''&&!turns[0].sources.length&&!turns[0].suggestions.length&&
    turns[0].state==='done'&&context&&thread.target.kind==='workspace'&&!thread.target.part&&
    !thread.scope.temporary&&!thread.scope.include.length&&!thread.scope.exclude.length;
-  for(const t of turns)if(!visible(t.operationId)){
+  // Decide before redaction. Clearing a stale turn's sources must never make its answer visible again.
+  const readable=new Set(turns.filter(t=>visible(t.operationId)).map(t=>t.operationId));
+  for(const t of turns)if(!readable.has(t.operationId)){
    delete t.daily;delete t.plans;t.sources=[];
    for(const x of t.suggestions){x.title='原候选';x.text='';delete x.method;delete x.selection;delete x.citations;delete x.conflict;delete x.background;}
    t.activity=t.activity.filter(a=>a.operationId).map(a=>({...a,label:'原业务操作'}));
@@ -115,7 +117,7 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
   }
   return {contract:'aurora.assistant/1',thread,title:context?.title??'原对象不可读',stale:context?.stale??true,model,
    range:context?.digest??'',manualOnly:context?.manualOnly??true,catalog,authorized:context?.eligible.map(x=>x.key)??[],turns,exchanges:exchanges.map(x=>
-    visible(x.operationId)||legacy&&x.operationId===turns[0]?.operationId?x:{...x,answer:index.policy.controlReceipt(x.operationId)?'已按本次要求调整指定记忆。原件、历史交接和正式版本未改动。':'原来源待核对，暂不展示历史正文。'}),active,historyUnavailable};
+    readable.has(x.operationId)||legacy&&x.operationId===turns[0]?.operationId?x:{...x,answer:index.policy.controlReceipt(x.operationId)?'已按本次要求调整指定记忆。原件、历史交接和正式版本未改动。':'原来源待核对，暂不展示历史正文。'}),active,historyUnavailable};
  }
  async function send(c:string,data:Record<string,unknown>,automatic?:string){
   const {operationId,revision,modelRevision,range}=data;
