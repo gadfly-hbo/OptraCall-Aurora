@@ -360,6 +360,17 @@ export function commitInsights(db:DatabaseSync,w:string,actor:LocalActor,turn:st
  for(const [identity,insight] of batch.items){
   if(insight.turn!==turn||!currentCaseMemory(db,...owner,policy,insight.source,exclude))continue;
   const stamp=marker(...owner,insight.source);
+  // Re-selecting the same passage with a different condition must not undo
+  // owner control. Keep a different question or independent evidence separate.
+  const {field,start,length}=insight.excerpt;
+  if(db.prepare(`SELECT 1 FROM memory_versions WHERE workspace_id=? AND actor_id=?
+    AND json_extract(data,'$.insight.source')=? AND json_extract(data,'$.insight.kind')=?
+    AND json_extract(data,'$.insight.target') IS ?
+    AND json_extract(data,'$.insight.excerpt.field')=? AND json_extract(data,'$.insight.excerpt.start')=?
+    AND json_extract(data,'$.insight.excerpt.length')=? AND
+    (json_extract(data,'$.blocked')='stop' OR json_extract(data,'$.archived')=1 OR
+     json_extract(data,'$.insight.qualification') IS NOT NULL)`).get(...owner,insight.source,insight.kind,
+      insight.target??null,field,start,length))continue;
   if(db.prepare(`SELECT 1 FROM memory_versions v WHERE v.workspace_id=? AND v.actor_id=? AND
    (json_extract(data,'$.changeDigest')=? OR (json_extract(data,'$.blocked') IN ('noLearn','delete')
     AND EXISTS(SELECT 1 FROM json_each(data,'$.markers') WHERE value=?)))`).get(...owner,identity,stamp))continue;

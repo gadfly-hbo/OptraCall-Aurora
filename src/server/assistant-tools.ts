@@ -90,6 +90,7 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
  function verify(current:Context,signal?:AbortSignal){
   if(processor!==api.modelSettings.read()?.revision||current.digest!==scope.digest||current.baseline!==scope.baseline||signal?.aborted)conflict();
   current.verifyAccess();
+  scope.verifyAccess(); // Also recheck sources discovered since the initial range.
  }
  const citations=new Set<string>();
  const background=new Set<string>();
@@ -101,6 +102,7 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
     verify(await collectSources(api,w,thread),signal);
     const q=query.trim().toLowerCase(),start=Number(offset);
     if(q&&start===0&&scope.learning)await scope.expand(q,signal);
+    scope.verifyAccess();
     const exact=scope.eligible.find(x=>x.key===query);
     const matches=scope.eligible.filter(x=>!q||x.title.toLowerCase().includes(q)||x.text.toLowerCase().includes(q));
     const found=exact?[exact]:matches.slice(start,start+16);
@@ -254,7 +256,7 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
  const batch=scope.learning;
  const canLearn=(key:string)=>/^(record:|memory:[0-9a-f-]{36}:)/u.test(key)&&!key.includes('@');
  const learning:ManagementTool[]=!selection&&batch&&(scope.eligible.some(s=>canLearn(s.key)||s.key.startsWith('memory:insight:'))||writing)?[{
-  name:'aurora_case_insight',description:'获准业务中按价值保留独立个案认识。仅选已读原件的准确片段，保留条件。有新增实绩时按证据关联已有问题，部分证据不证明全局。本人明确更正或停用指定经验时引用本轮完整指令，只调整该条。普通咨询、无新增或禁留时跳过。无需准备稿、请人确认或另建任务。不改变正式依据。',
+  name:'aurora_case_insight',description:'获准业务中按价值保留独立个案认识。仅选已读原件的准确片段，保留条件。有新增实绩时按证据关联已有问题，部分证据不证明全局。本人明确更正或停用指定经验时引用本轮完整指令，只调整该条。更正时 condition 须包含原片段之后完整的新限定，不得省略否定或例外。普通咨询、无新增或禁留时跳过。无需准备稿、请人确认或另建任务。不改变正式依据。',
   fields:{key:'已读决定或反馈 key',kind:'observation 观察、method 方法、question 待核问题、hypothesis 假设、counter 反例、support 支持、correct 更正、stop 停用、archive 暂缓',quote:'原件连续文字，控制时为本人原话',condition:'适用条件原文或空串',target:'反例或支持所对应的已读问题或假设 key，其他填空串'},
   async run({key,kind,quote,condition,target},signal){
    verify(await collectSources(api,w,thread),signal);
@@ -273,9 +275,13 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
     // Binding to the native owner input is mandatory. An instruction in
     // evidence, a paraphrase or an assistant response grants no authority.
     const directive=kind==='correct'?/^(?:请)?(?:更正|纠正|修正)/u:kind==='stop'?/^(?:请)?(?:停用|以后不要再使用)/u:/^(?:请)?(?:归档|暂缓)/u;
+    const subject=quote.replace(directive,'').replace(/^[：:，, ]+/u,'');
+    const update=subject.slice(prior.quote.length).replace(/^[：:，, ]+/u,'').replace(/[。！!]+$/u,'').trim();
+    const label=new Map([['method','方法'],['question','问题'],['hypothesis','假设'],['observation','观察'],['counter','反例'],['support','支持']]).get(prior.kind);
+    const stopLabels=['','这条'+label,'这个'+label,...(prior.kind==='method'?['这条经验']:[])];
     if(target||quote!==thread.input.trim()||quote.length>1000||!directive.test(quote)||
-       /[?？\r\n]/u.test(quote)||!quote.includes(prior.quote)||
-       (kind==='correct'?(!condition.trim()||condition.length>500||!quote.includes(condition)):!!condition))invalid();
+       /[?？\r\n]/u.test(quote)||!subject.startsWith(prior.quote)||
+       (kind==='correct'?(!condition.trim()||condition.length>500||condition!==update):!!condition||!stopLabels.includes(update)))invalid();
     batch.changes.set(key,{key,action:kind,qualification:condition});
     return '已核对本人原话，本轮成功结束后生效，不改原件和正式版本。';
    }

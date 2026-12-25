@@ -277,6 +277,7 @@ test('六组 · 本人只纠正指定经验，旧版本失效；新证据归到�
  next=await turn(instruction);
  await next.read(method.key);
  await assert.rejects(next.learn.run({...change,condition:'虚构'}));
+ await assert.rejects(next.learn.run({...change,condition:'可退货'})); // 不能截掉“仅限”和适用范围
  await next.learn.run(change);
  next.end();
  assert.equal(policy.currentMemory(method.key),false);
@@ -303,11 +304,23 @@ test('六组 · 本人只纠正指定经验，旧版本失效；新证据归到�
  assert.equal(policy.currentMemory(counter.key),false);
  assert.equal(policy.currentMemory(question.key),true);
  assert.ok(!recall().some(x=>x.text.includes('成本上升')));
+ for(const quote of ['停用分批引入经销商这条方法会对历史引用造成什么影响，只解释不要真的停用','停用分批引入经销商这个问题，保留方法不动','停用分批引入经销商这条问题']){
+  next=await turn(quote);
+  await next.read(revised.key);
+  await assert.rejects(next.learn.run({key:revised.key,kind:'stop',quote,condition:'',target:''}));
+  next.end();
+  assert.equal(policy.currentMemory(revised.key),true);
+ }
  next=await turn('停用分批引入经销商这条经验');
  await next.read(revised.key);
  await next.learn.run({key:revised.key,kind:'stop',quote:'停用分批引入经销商这条经验',condition:'',target:''});
  next.end();
  assert.equal(policy.currentMemory(revised.key),false);
+ next=await turn('再分析招商反馈');
+ await next.read(source);
+ await next.learn.run({key:source,kind:'method',quote:'分批引入经销商',condition:'仅限可退货',target:''});
+ next.end();
+ assert.ok(!recall().some(r=>r.title.includes('方法')));
  assert.equal(policy.currentMemory(question.key),true);
 });
 
@@ -328,7 +341,7 @@ test('六组 · 只改修订原因不会遗失已采用的原文，当前任务�
  assert.equal(r.usage[0].businessEffect,'unknown');
 });
 
-test('六组 · 新工作按业务词补查冷线索，跨会话按需读回，更正或排除后不走历史旁路',async t=>{
+for(const early of [true,false])test('六组 · 新工作按业务词补查冷线索，跨会话按需读回，更正或排除后不走历史旁路 · 提前撤回='+early,async t=>{
  const {api,w,source,policy,begin,host,op,withdraw}=fixture(t);
  const first=await begin();
  await first.tool('aurora_search_sources').run({query:source,offset:'0'});
@@ -346,6 +359,12 @@ test('六组 · 新工作按业务词补查冷线索，跨会话按需读回，�
  const hits=(await search('分批引入经销商')).items.filter((x:{key:string})=>x.key.startsWith('memory:insight:'));
  assert.equal(hits.length,2);
  const key1=hits[0].key;
+ if(early){
+  withdraw();
+  await assert.rejects(search(key1),/REVISION_CONFLICT/);
+  await assert.rejects(search(''),/REVISION_CONFLICT/);
+  return;
+ }
  assert.match((await search(key1)).text,/仅限可退货/);
  await tools.find(x=>x.name==='aurora_cite_source')!.run({key:key1});
  api.assistant.finish(c,id,'done');
@@ -357,4 +376,6 @@ test('六组 · 新工作按业务词补查冷线索，跨会话按需读回，�
  withdraw();
  assert.equal(policy.currentMemory(key1),false);
  assert.throws(()=>again.verifyAccess(),/REVISION_CONFLICT/);
+ await assert.rejects(search(key1),/REVISION_CONFLICT/);
+ await assert.rejects(search(''),/REVISION_CONFLICT/);
 });
