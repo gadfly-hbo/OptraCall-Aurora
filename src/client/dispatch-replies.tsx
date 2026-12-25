@@ -29,7 +29,8 @@ async function openGaps(w:string,taskId:string,round:string,signal:AbortSignal){
  }
  return choices;
 }
-type Changed={changed?:(()=>void)|undefined};
+type TaskRevisions={from:number;to:number};
+type Changed={changed?:((revisions?:TaskRevisions)=>void)|undefined};
 function Feedback({workspaceId,task,hint,message,changed}:{workspaceId:string;task:string;hint:ReplyHint|SavedReply;message:ReplyOriginal}&Changed){
  const [action,choose]=useState<ReplyFeedback['action']|''>(''),[verified,verify]=useState(false),[body,include]=useState(false);
  const [busy,wait]=useState(false),[error,warn]=useState(false),[done,finish]=useState(message.registered);
@@ -54,9 +55,10 @@ function Feedback({workspaceId,task,hint,message,changed}:{workspaceId:string;ta
   wait(true);warn(false);
   try{
    const input:ReplyFeedback={workspaceId,roundId:hint.operation,key:hint.key,digest:message.digest,action,body:delivery&&body,verified,...(response?{response}:{}),...(external?{external}:{})};
-   await api.request('/api/dispatch/replies/'+task+'/feedback',(x):x is {action:string}=>v.record(x)&&x.action===action&&
+   const receipt=await api.request('/api/dispatch/replies/'+task+'/feedback',(x):x is {action:string;taskRevisions?:unknown}=>v.record(x)&&x.action===action&&
     (delivery?v.id(x.delivery)&&(!response||response.deliveryId===x.delivery):x.delivery===null),input);
-   finish(action);changed?.();
+   const r=receipt.taskRevisions;
+   finish(action);changed?.(v.record(r)&&v.integer(r.from)&&v.integer(r.to)&&r.to>r.from?{from:r.from,to:r.to}:undefined);
   }catch{warn(true);}finally{wait(false);}
  }
  if(done)return <p role="status">已登记{response||message.supplement?'补交':meanings[done]}{done==='final'?' · 验收另行确认':''}</p>;

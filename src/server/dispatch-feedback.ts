@@ -83,8 +83,8 @@ export async function feedback(root:RootCommands,task:string,value:ReplyFeedback
    ...(input.external?{external:input.external}:{}),source:{author:msg.from,occurredAt:null},summary:msg.text.slice(0,1000),done:'',notDone:'',limits:'',evidence,materials,
    ...(response?{respondsTo:response.gapId,replaces:{deliveryId:response.deliveryId,version:response.version}}:{replaces:null})},
    {beforeCommit:valid,channelReceipt:true});
-  return {action,delivery:result.delivery.id};
+  return {action,delivery:result.delivery.id,taskRevisions:{from:plan.revision,to:result.item.revision}};
  }
  if(action!=='accepted')await record(action,plan.fact);
- return {action,delivery:null};
+ return {action,delivery:null,taskRevisions:{from:plan.revision,to:expectedRevision}};
 }

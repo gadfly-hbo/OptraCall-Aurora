@@ -18,7 +18,7 @@ import {createKnowledgeClient} from './knowledge-api.ts';
 import {readKnowledgeDraft,knowledgeDraftPrefix,discardKnowledgeDraft,saveKnowledgeDraft,knowledgeWindow,knowledgeDraftKey,type KnowledgeDraftState} from './knowledge-storage.ts';
 
 const knowledge=createKnowledgeClient();
-type Entry={w:string;name:string;origin:Outcome;note?:string;delivery?:DeliveryDetail|null};
+type Entry={onOpen?():void;w:string;name:string;origin:Outcome;note?:string;delivery?:DeliveryDetail|null};
 function unavailable(d:DeliveryDetail){
  if(d.supersededBy)return '此份交付已被替换。';
  if(!d.delivery.materials.some(m=>m.kind==='body')||d.body?.noticeOnly)return '此份交付无可提炼的正文。';
@@ -41,7 +41,7 @@ export function OutcomeEntry(props:Entry){
  const actor=useHub()?.data?.actor.id;
  return actor?<EntryActions key={outcomeKey(props.origin)} {...props} actor={actor}/>:null;
 }
-function EntryActions({w,name,origin:o,actor,note,delivery}:Entry&{actor:string}){
+function EntryActions({w,name,origin:o,actor,note,delivery,onOpen}:Entry&{actor:string}){
  const compact=!!useContext(WritingContext);
  const navigate=useContext(ProductNavigation),{policy,error,save,api}=usePolicy(w,actor);
  const [message,say]=useState(''),[busy,set]=useState(false);
@@ -49,16 +49,17 @@ function EntryActions({w,name,origin:o,actor,note,delivery}:Entry&{actor:string}
  useEffect(()=>{let live=true;void api.confirmed(o).then(x=>{if(live)remember(x.item);}).catch(()=>{});return ()=>{live=false;};},[api,o.record,o.version]);
  const saved=policy?.experiences?.[outcomeKey(o)],controller=useRef(new AbortController());
  useEffect(()=>()=>controller.current.abort(),[]);
+ function enter(path:string){if(navigate){onOpen?.();navigate(path)}}
  async function start(){
   const signal=controller.current.signal;set(true);
   try{
    if(compact){
     const existing=(await api.confirmed(o)).item;signal.throwIfAborted();
-    if(existing){navigate?.('/knowledge?asset='+existing.id+'&version='+existing.version);return}
+    if(existing){enter('/knowledge?asset='+existing.id+'&version='+existing.version);return}
     for(let i=0;i<localStorage.length;i++){
      const k=localStorage.key(i);if(!k?.startsWith(knowledgeDraftPrefix(w)))continue;
      const m=readKnowledgeDraft(k,w)?.method;
-     if(m?.actor===actor&&outcomeKey(m.origin)===outcomeKey(o)){navigate?.('/knowledge?draft='+m.id);return}
+     if(m?.actor===actor&&outcomeKey(m.origin)===outcomeKey(o)){enter('/knowledge?draft='+m.id);return}
     }
    }
    const id=crypto.randomUUID(),snapshot={...emptyKnowledgeSnapshot(),category:'方法知识' as const,
@@ -83,7 +84,7 @@ function EntryActions({w,name,origin:o,actor,note,delivery}:Entry&{actor:string}
    if(known)state.method!.related.unshift(known.id);
    signal.throwIfAborted();
    saveKnowledgeDraft(knowledgeDraftKey(w,knowledgeWindow(),id),state);
-   navigate?.('/knowledge?draft='+id);
+   enter('/knowledge?draft='+id);
   }catch{say('请核对成果正文、原件和本地存储。原成果保持。');}finally{set(false);}
  }
  const offer=known===null&&!!policy?.tips&&!saved?.ignored;

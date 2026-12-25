@@ -316,7 +316,9 @@ test('A15 mail supplement requires the exact open gap, adds one version, keeps t
  const notified:number[]=[];let commands=f.r();
  commands.deliveries.observeReceipts(receipt=>notified.push(receipt.delivery.version));
  const initial=await save('original');
- const deliveryId=(await feedback(commands,id,initial)).delivery!;
+ const from=f.view().item.revision;
+ const receipt=await feedback(commands,id,initial),deliveryId=receipt.delivery!;
+ assert.deepEqual(receipt.taskRevisions,{from,to:f.view().item.revision});
  const before=f.r().deliveries.metadata(workspaceId,id,deliveryId,1);
  const {gap,communication}=await f.r().acceptance.write({workspaceId,operationId:randomUUID(),taskId:id,deliveryId,version:1,
   expectedRevision:f.view().item.revision,expectedCollaborationRevision:f.view().revision,decision:'supplement',note:'请补充测试环境',
@@ -638,8 +640,10 @@ test('A14 a Markdown link and quoted answer are not a first delivery, even if ex
 for(const action of ['question','awaiting_reply'] as const)test('A10 '+action+' is a separate fact, leaves assignment and delivery unchanged',async t=>{
  const {f,feedback,workspaceId,id,key,digest,roundId}=await archivedText(t,'请问需要支持哪些系统？等您回复。');
  const input={workspaceId,key,digest,roundId,action,verified:true,body:false};
- await feedback(f.r(),id,input);
- f.reopen();await feedback(f.r(),id,input);
+ const from=f.view().item.revision;
+ const receipt=await feedback(f.r(),id,input);
+ assert.deepEqual(receipt.taskRevisions,{from,to:from+1});
+ f.reopen();assert.deepEqual(await feedback(f.r(),id,input),receipt);
  assert.deepEqual(f.view().facts.map(x=>x.kind),['sent',action]);
  assert.equal(f.view().handoffs[0]!.state.external,'sent');
  assert.equal(f.r().deliveries.list(workspaceId,id).deliveries.length,0);
