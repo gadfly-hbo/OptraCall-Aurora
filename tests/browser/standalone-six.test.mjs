@@ -1071,11 +1071,38 @@ test('P5 extract selection does not include adjacent draft text, edit then undo 
  assert(seen.length>=2);
  for(const request of seen){
   assert.match(request,/个案数值/);assert.match(request,/排除.*原因/);assert.match(request,/保留明确规定的阈值/);
+  const {messages,tools}=JSON.parse(request);
+  const draft=tools.find(t=>t.function.name==='aurora_prepare_draft').function;
+  assert.match(draft.description,/单句规定.*个案事实.*禁止调用/);
+  assert.match(draft.description,/非空标题.*正文.*空参数/);
+  const system=messages.find(m=>m.role==='system'||m.role==='developer').content;
+  assert.match(system,/候选正文.*规定.*数量.*单位/);
+  assert.match(system,/单次观察.*同一数字/);
+  assert.match(system,/没有.*方法.*不调用.*aurora_prepare_draft/);
  }
  assert.ok(seen[0].includes('只改这个段落'));assert.ok(seen.every(x=>!x.includes('不提供的邻文')&&!x.includes('其余保留')));
  assert.equal(await body.inputValue(),original);await btn('填回本人稿').click();
  assert.equal(await body.inputValue(),'不提供的邻文改写后的选段其余保留');
  await btn('撤销调整').click();assert.equal(await body.inputValue(),original);
+});
+
+test('P5 extraction binds only @primary to the authorized outcome and returns its exact revision',async t=>{
+ const {p,btn,host,post,queue,seen}=await writingHost(t);
+ const {item}=await post('/api/tasks',{name:'封存规则'});
+ const path='/api/tasks/'+item.id+'/self-completions',note='每套必须封存三张。';
+ await post(path,{action:'complete',expectedRevision:1,note});
+ const {current}=await (await p.request.get(host.origin+path)).json();
+ await p.goto(host.origin+'/');await btn('任务范围').click();await btn('全部任务').click();
+ await p.locator('.sx-row').filter({hasText:item.name}).first().click();
+ await btn('更多操作').click();await btn('提炼知识').click();
+ for(const query of ['@primarx','@primary'])queue.push(['aurora_search_sources',{query,offset:'0'}]);
+ const sent=p.waitForResponse(r=>r.url().endsWith('/api/assistant/send'));
+ await btn('推敲提炼稿').click();await btn('智能提炼').click();await btn('确认范围').click();
+ await sent;
+ const replies=JSON.parse(seen.at(-1)).messages.filter(m=>m.role==='tool').map(m=>JSON.parse(m.content));
+ assert.deepEqual(replies[0].items,[]);
+ assert.equal(replies[1].key,'self:'+current.id+':'+current.taskRevision);
+ assert.equal(replies[1].text,note);
 });
 
 test('P5 scope search, source search, same-name revision and empty draft disposal',async t=>{
