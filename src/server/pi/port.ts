@@ -23,5 +23,6 @@ export interface ManagementTool {
  name:'aurora_recommend_action'|'aurora_plan_task'|'aurora_search_sources'|'aurora_cite_source'|'aurora_report_conflict'|'aurora_prepare_draft'|'aurora_update_attribute';
  description:string;
  fields:Record<string,string>;
+ preferStrictParameters?:true;
  run(input:Record<string,string>,signal?:AbortSignal):Promise<string>;
 }

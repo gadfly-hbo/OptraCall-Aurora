@@ -1075,8 +1075,12 @@ test('P5 extract selection does not include adjacent draft text, edit then undo 
   const draft=tools.find(t=>t.function.name==='aurora_prepare_draft').function;
   assert.match(draft.description,/单句规定.*个案事实.*禁止调用/);
   assert.match(draft.description,/非空标题.*正文.*空参数/);
+  assert.match(draft.parameters.properties.text.description,/正文.*场景.*条件.*例外/u);
+  assert.equal(draft.parameters.additionalProperties,false);
+  assert.deepEqual([...draft.parameters.required].sort(),['conditions','kind','scope','summary','tags','text','title']);
   const system=messages.find(m=>m.role==='system'||m.role==='developer').content;
   assert.match(system,/候选正文.*规定.*数量.*单位/);
+  assert.match(system,/只读正文.*标题.*标签/u);
   assert.match(system,/单次观察.*同一数字/);
   assert.match(system,/没有.*方法.*不调用.*aurora_prepare_draft/);
  }
@@ -1089,7 +1093,7 @@ test('P5 extract selection does not include adjacent draft text, edit then undo 
 test('P5 extraction binds only @primary to the authorized outcome and returns its exact revision',async t=>{
  const {p,btn,host,post,queue,seen}=await writingHost(t);
  const {item}=await post('/api/tasks',{name:'封存规则'});
- const path='/api/tasks/'+item.id+'/self-completions',note='每套必须封存三张。';
+ const path='/api/tasks/'+item.id+'/self-completions',note='试行组封存要求：每套必须封存三张。';
  await post(path,{action:'complete',expectedRevision:1,note});
  const {current}=await (await p.request.get(host.origin+path)).json();
  await p.goto(host.origin+'/');await btn('任务范围').click();await btn('全部任务').click();
@@ -1103,6 +1107,31 @@ test('P5 extraction binds only @primary to the authorized outcome and returns it
  assert.deepEqual(replies[0].items,[]);
  assert.equal(replies[1].key,'self:'+current.id+':'+current.taskRevision);
  assert.equal(replies[1].text,note);
+
+ const initial=await (await sent).json(),before=seen.length;
+ assert(!seen.some(raw=>raw.includes('本轮只回答问题')));
+ await p.getByLabel('提问或调整知识稿').fill('适用范围是什么？其他组呢？');
+ queue.push(['aurora_search_sources',{query:'@primary',offset:'0'}]);
+ const follow=p.waitForResponse(r=>r.url().endsWith('/api/assistant/send'));
+ await btn('只问问题').click();
+ const view=await (await follow).json();
+ assert.equal(view.thread.conversation,initial.thread.conversation);
+ assert.deepEqual(view.authorized,[replies[1].key]);
+ assert.equal(view.turns.length,2);
+ assert.deepEqual(view.turns[1].suggestions,[]);
+ const requests=seen.slice(before).map(raw=>JSON.parse(raw));
+ assert.equal(requests.length,2);
+ const last=requests[1].messages.filter(m=>m.role==='tool').at(-1);
+ assert.deepEqual(JSON.parse(last.content),replies[1]);
+ for(const {messages,tools} of requests){
+  assert.deepEqual(tools.map(t=>t.function.name),['aurora_search_sources']);
+  const system=messages.find(m=>m.role==='system'||m.role==='developer').content;
+  assert.match(system,/适用范围.*原文.*场景/u);
+  assert.match(system,/未说明.*排除/u);
+  assert.match(system,/必要条件.*动作/u);
+  assert.match(system,/本轮只回答问题.*引用.*完整规则.*条件.*例外/u);
+ }
+ assert.equal(await p.locator('[name=knowledgeBody]').inputValue(),note);
 });
 
 test('P5 scope search, source search, same-name revision and empty draft disposal',async t=>{

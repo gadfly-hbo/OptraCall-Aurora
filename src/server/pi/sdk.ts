@@ -172,6 +172,7 @@ export function managementTool(tool:import('./port.ts').ManagementTool,ctx:Conte
  const fields=Object.keys(tool.fields).sort();
  const properties=Object.fromEntries(fields.map(name=>[name,{type:'string',description:tool.fields[name]}]));
  return {name:tool.name,label:tool.name,description:tool.description,
+  ...(tool.preferStrictParameters?{constrainedSampling:{type:'json_schema',strict:'prefer'} as const}:{}),
   parameters:{type:'object',properties,required:fields,additionalProperties:false} as unknown as NonNullable<Tools>[number]['parameters'],
   async execute(_call,params,signal){
    if(!ctx.isCurrent()||signal?.aborted)throw Error('CANCELLED');
