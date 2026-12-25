@@ -85,7 +85,9 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
  const writing=t.part==='writing';
  // A refusal is a veto, never evidence of permission. Check only owner
  // input, not quoted source content or an assistant interpretation.
- const noLearning=/^(?:请)?只(?:问|读|解释|咨询)|(?:不要|不许|禁止|不得|别|不必|不用|无需|不再|不)(?:再|自动|为我)?(?:记录|保存|保留|记住|学习|留存|记忆|记下|沉淀|提炼)/u.test(thread.input.trim());
+ const ownerText=thread.input.trim();
+ const readOnly=/(?:只|仅)(?:是|想|需|需要|要)?(?:问|读|解释|咨询|了解|回答)/u.test(ownerText);
+ const noLearning=readOnly||/(?:不要|不许|禁止|不得|别|不必|不用|无需|不再)[^。！？；\n]*(?:记|保存|保留|学习|留存|沉淀|提炼)|不(?:留|记|保存|学习|保留)/u.test(ownerText);
  const changes=writing?null:explicitAttribute(t,thread.input),options:Suggestion['kind'][]=writing&&selection?['selection']:writing?kinds(t,selection).filter(x=>x!=='task'):kinds(t,selection);
  const selected=scope.eligible.find(x=>x.key.startsWith('brief:'));
  if(selection&&(t.kind!=='task'||t.part==='delivery'||t.part==='handoff'))conflict();
@@ -227,6 +229,7 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
    }});
  }
  // Verify offsets and the full baseline locally. Selection turns cannot inspect other sources.
+ if(readOnly&&(writing||t.kind==='case'||t.part==='plan'))return selection?[]:tools.slice(0,1);
  if(writing&&selection)return tools.filter(tool=>tool.name==='aurora_prepare_draft');
  if(t.part==='compose')return [];
  if(t.part==='goalDraft')return tools.slice(0,2);
@@ -287,6 +290,9 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
     // are not a decision to change it.
     if(kind==='correct'&&(!/^(?:仅|只限|只在|只适用|限于|适用|不适用|不再适用|不含|排除|除外|须|必须|改为|应为|范围为|条件为)/u.test(update)||
        /(?:是否|能否|什么|如何|吗|只解释|不要更正|不要真的|不改|不动|假如|如果更正|[；;。])/u.test(update)))invalid();
+    // An unqualified change of applicable scope describes a method. Do
+    // not let a second call attach the same decision to another item.
+    if(kind==='correct'&&prior.kind!=='method'||batch.changes.size&&!batch.changes.has(key))invalid();
     if(target||quote!==thread.input.trim()||quote.length>1000||!directive.test(quote)||
        /[?？\r\n]/u.test(quote)||!subject.startsWith(prior.quote)||
        (kind==='correct'?(!condition.trim()||condition.length>500||condition!==update):!!condition||!stopLabels.includes(update)))invalid();

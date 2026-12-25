@@ -278,7 +278,8 @@ test('六组 · 本人只纠正指定经验，旧版本失效；新证据归到�
   const quote='更正：分批引入经销商'+suffix;
   next=await turn(quote);
   await next.read(method.key);
-  await assert.rejects(next.learn.run({...change,quote,condition:suffix}));
+  if(quote.includes('只解释'))assert.equal(next.learn,undefined);
+  else await assert.rejects(next.learn.run({...change,quote,condition:suffix}));
   next.end();
   assert.equal(policy.currentMemory(method.key),true);
  }
@@ -286,7 +287,10 @@ test('六组 · 本人只纠正指定经验，旧版本失效；新证据归到�
  await next.read(method.key);
  await assert.rejects(next.learn.run({...change,condition:'虚构'}));
  await assert.rejects(next.learn.run({...change,condition:'可退货'})); // 不能截掉“仅限”和适用范围
+ await next.read(question.key);
+ await assert.rejects(next.learn.run({...change,key:question.key}));
  await next.learn.run(change);
+ await assert.rejects(next.learn.run({...change,key:question.key}));
  next.end();
  assert.equal(policy.currentMemory(method.key),false);
  assert.equal(policy.currentMemory(question.key),true);
@@ -315,7 +319,8 @@ test('六组 · 本人只纠正指定经验，旧版本失效；新证据归到�
  for(const quote of ['停用分批引入经销商这条方法会对历史引用造成什么影响，只解释不要真的停用','停用分批引入经销商这个问题，保留方法不动','停用分批引入经销商这条问题']){
   next=await turn(quote);
   await next.read(revised.key);
-  await assert.rejects(next.learn.run({key:revised.key,kind:'stop',quote,condition:'',target:''}));
+  if(quote.includes('只解释'))assert.equal(next.learn,undefined);
+  else await assert.rejects(next.learn.run({key:revised.key,kind:'stop',quote,condition:'',target:''}));
   next.end();
   assert.equal(policy.currentMemory(revised.key),true);
  }
@@ -396,10 +401,11 @@ test('六组 · 只问和拒绝记录不给学习入口，同会话可直接停�
  await first.tool(learn).run({key:source,kind:'method',quote,condition:'',target:''});
  first.finish('done');
  const [method]=policy.insights('招商','',[]);
- for(const input of ['只问问题。请只解释这条方法，不要记录任何经验','拟稿，但不要保留任何经验']){
+ for(const input of ['只问问题。请只解释这条方法，不要记录任何经验','这次只问问题，请不要把这条方法记下来','拟稿，但不要保留任何经验','请拟稿，别把这次工作记住']){
   const read=await begin(input);
   await read.tool(search).run({query:source,offset:'0'});
   assert.equal(read.tool(learn),undefined);
+  if(input.includes('只问'))assert.equal(read.tool('aurora_prepare_draft'),undefined);
   read.finish('done');
   assert.equal(policy.insights('招商','',[]).length,1);
  }
