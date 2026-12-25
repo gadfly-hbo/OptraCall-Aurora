@@ -69,3 +69,24 @@ test('B2-01 交付经验绑定真实验收的准确版本，不把收件或同�
  assert.equal(policy.storedExperience({...origin,kind:'self'}),undefined);
  assert.equal(policy.storedExperience({...origin,version:2}),undefined);
 });
+
+test('B5 个人成果经验只有在持续授权、准确原件与使用范围同时成立时才进入候选',t=>{
+ const dir=realpathSync(mkdtempSync(join(tmpdir(),'old-memory-')));
+ const store=openWorkspaceStore(dir);
+ t.after(()=>{store.close();rmSync(dir,{recursive:true,force:true})});
+ const w=store.workspace.id,api=store.forActor({kind:'local',id:'local:711',name:'本人'});
+ const op=()=>({workspaceId:w,operationId:key()});
+ const task=api.createTask({...op(),name:'甲'});
+ const {record}=api.selfCompletions.write({...op(),taskId:task.id,expectedRevision:task.revision,action:'complete',note:'甲'});
+ const origin={kind:'self' as const,taskId:task.id,record:record.id,version:record.taskRevision};
+ const p=api.assistant.policy;
+ p.save(0,{type:'experience',origin,text:'续约核季度共用额度',ignored:true},'');
+ assert.equal(p.recall('渠道续约','',[]).length,0);
+ p.save(1,{type:'grant',grant:{mode:'workspace',future:true,knowledge:true,business:true},operation:key(),range:'',modelRevision:1},'test','task:'+task.id);
+ const first=p.recall('渠道续约','',[])[0]!;
+ assert.match(first.text,/共用额度/);
+ assert.equal(p.recall('渠道续约','',['task:'+task.id]).length,0);
+ p.save(2,{type:'experience',origin,text:'续约按加盟店核对',ignored:true},'');
+ assert.equal(p.currentMemory(first.key),false);
+ assert.equal(p.recall('进货','',[]).length,0);
+});

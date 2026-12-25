@@ -165,3 +165,56 @@ test('PIA host binds provider and exact receipt, native tools, original operatio
  await call('forget',{revision:cut.thread.revision});
  await call('view',{},404);
 });
+
+test('B5 native Pi 旧案进入工具续调，更正后新请求不再携带旧材料，未建正式知识',async t=>{
+ const dataDir=realpathSync(mkdtempSync(join(tmpdir(),'aurora-native-memory-'))),credential=join(dataDir,'ref');
+ writeFileSync(credential,randomUUID(),{mode:0o600});
+ const calls:string[]=[];
+ let source='';
+ const provider=createServer(async(req,res)=>{
+  const chunks=[];for await(const part of req)chunks.push(part);
+  calls.push(Buffer.concat(chunks).toString());
+  res.writeHead(200,{'Content-Type':'text/event-stream'});
+  const read=calls.length%2===1;
+  const delta=read?{tool_calls:[{index:0,id:'call_'+calls.length,type:'function',function:{name:'aurora_search_sources',arguments:JSON.stringify({query:source,offset:'0'})}}]}:{content:'合成答复'};
+  for(const [chunk,finish_reason] of [[{role:'assistant',...delta},null],[{},read?'tool_calls':'stop']])
+   res.write('data: '+JSON.stringify({id:'message',object:'chat.completion.chunk',model:'sample',choices:[{index:0,delta:chunk,finish_reason}]})+'\n\n');
+  res.end('data: [DONE]\n\n');
+ });
+ await new Promise<void>(resolve=>provider.listen(0,'127.0.0.1',resolve));
+ const address=provider.address();assert(address&&typeof address!=='string');
+ const host=await startLocalHost({dataDir,port:0,modelEnvironment:{AURORA_COMPATIBLE_BASE_URL:'http://127.0.0.1:'+address.port+'/v1',AURORA_COMPATIBLE_MODEL:'sample',AURORA_COMPATIBLE_CREDENTIAL_FILE:credential}});
+ t.after(async()=>{await host.close();provider.closeAllConnections();provider.close();rmSync(dataDir,{recursive:true,force:true})});
+ const workspaceId=host.workspace.id,actorId='local:'+userInfo().uid,conversation=randomUUID();
+ async function call(action:string,data:object={}){
+  const r=await fetch(host.origin+'/api/assistant/'+action,{method:'POST',headers:{origin:host.origin,'content-type':'application/json','x-aurora-request':'1'},
+   body:JSON.stringify({workspaceId,actorId,conversation,...data})});
+  const result=await r.json();assert.equal(r.status,200,JSON.stringify(result).slice(0,180));return result;
+ }
+ const api=host.management,op=()=>({workspaceId,operationId:randomUUID()});
+ const parent=api.createCase({...op(),name:'甲渠道'});
+ const base=()=>({...op(),caseId:parent.id,expectedRevision:api.get('case',workspaceId,parent.id).revision});
+ const fact=api.caseRecords.write({...base(),action:'create',kind:'decision',content:'原金额壹佰捌拾',person:'本人',detail:'核对记录',factAt:'2026-12-04T10:30:00+08:00'}).records[0]!;
+ const task=api.createTask({...op(),name:'渠道续约',initialBrief:{body:'核实约定',references:[],providedBy:''}});
+ const {provider:providerId,route}=(await (await fetch(host.origin+'/api/workspace/model')).json()).routes[1];
+ const {revision:modelRevision}=api.modelSettings.save({...op(),actorId,expectedRevision:0,model:'sample',provider:providerId,route});
+ const first=await call('create',{target:{kind:'task',object:task.id,part:'writing',version:1}});
+ await call('policy-save',{revision:0,change:{type:'grant',operation:randomUUID(),range:first.range,modelRevision,
+  grant:{mode:'workspace',business:true,knowledge:false,future:true}}});
+ async function send(){
+  const view=await call('view');
+  const edited=await call('edit',{input:'核对渠道续约条件',scope:view.thread.scope,revision:view.thread.revision});
+  source=edited.authorized.find((k:string)=>k.startsWith('memory:'));
+  assert.ok(source);
+  const sent=await call('send',{operationId:randomUUID(),revision:edited.thread.revision,range:edited.range,modelRevision});
+  assert.equal(sent.turns.at(-1).state,'done',sent.turns.at(-1).error);
+ }
+ await send();
+ assert.match(calls[1]!,/原金额壹佰捌拾/);
+ api.caseRecords.write({...base(),action:'correct',recordId:fact.id,expectedVersion:1,content:'仅限加盟店',person:fact.person,detail:fact.detail,factAt:fact.factAt,reason:'复核'});
+ await send();
+ assert.equal(calls.length,4);
+ assert.ok(!calls.slice(2).join('').includes('原金额壹佰捌拾'));
+ assert.match(calls[3]!,/仅限加盟店/);
+ assert.equal(api.assistant.policy.assets(0).items.length,0);
+});
