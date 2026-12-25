@@ -18,7 +18,7 @@ type Thread=Library&{increments?:Record<string,string>;learned?:string;notes?:{s
 type Row={started?:boolean;name:string;body:string;task:string;draft:string;id?:string;proof?:Proof;done?:boolean};
 type Plan={name:string;rows:Row[];group:string;id?:string};
 type Fence=Record<string,{id?:string;hash?:string}>;
-type State={prior?:Fence;seen?:Record<string,true>;owner:string;threads:Record<string,Thread>;plans:Record<string,Plan>;records:Record<string,{key:string;hash:string;id?:string}>};
+type State={prior?:Fence;seen?:Record<string,true|'learn'>;owner:string;threads:Record<string,Thread>;plans:Record<string,Plan>;records:Record<string,{key:string;hash:string;id?:string}>};
 const hash=(x:unknown)=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 function requireValue(ok:unknown,reason='INVALID_INPUT'):asserts ok {if(!ok)throw Error(reason)}
 function text(v:unknown,max=200){
@@ -300,11 +300,16 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
    if(op==='learn'){
     const increments=thread.increments??={};
     const identity=hash([turn,a]);
-    if(!increments[identity]){increments[identity]=operation;store()}
+    // Mark the turn before Core writes. Learning in another turn must
+    // never re-enable delayed task creation or depend on a final ACK.
+    if(!increments[identity]||db.seen?.[fingerprint]!=='learn'){
+     (db.seen??={})[fingerprint]='learn';
+     increments[identity]??=operation;
+     store();
+    }
     operation=increments[identity]!;
    }
    const result=await kb.agent(a,thread,operation);
-   if(op==='learn')thread.learned=turn;
    store();return result;
   }
   if(op==='search'){
@@ -337,7 +342,7 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
   }
   if(op==='record'){
    const name=text(a.name),date=a.date||null,receipt=hash([conversation,turn]);
-   if(thread.learned===turn&&!db.records[receipt])return {saved:false,next:'已记入业务经验，本轮没有在学习前登记待办。不要因学习追加任务。'};
+   if((thread.learned===turn||db.seen?.[receipt]==='learn')&&!db.records[receipt])return {saved:false,next:'本轮没有在学习前登记待办。不要因学习追加任务，学习结果以原回执为准。'};
    requireValue(date===null||typeof date==='string'&&/^\d{4}-\d\d-\d\d$/.test(date)&&new Date(date).toISOString().startsWith(date));
    const firstAttempt=!db.records[receipt];
    const r=db.records[receipt]??={key:key(),hash:hash([name,date])};

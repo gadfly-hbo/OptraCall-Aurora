@@ -452,5 +452,13 @@ test('B5 既有待办授权先办理，随后同轮学习不吞掉原待办回�
  assert.equal(again.saved,true);
  assert.equal(again.id,saved.id);
  await assert.rejects(record('增加另一待办'),/OPERATION_CONFLICT/);
+ for(const round of ['first','second']){
+  await agent('discover',{name:'地铁口客流'},conversation,round);
+  await agent('inspect',{id:from.reportId},conversation,round);
+  await agent('learn',{id:from.reportId,name:'观察'+round,unknown:'能否推广'},conversation,round);
+  assert.equal((await agent('record',{name:'不应登记'},conversation,round)).saved,false);
+ }
+ assert.equal((await agent('record',{name:'不应登记'},conversation,'first')).saved,false);
+ assert.equal((await record('下周复测')).id,saved.id);
  assert.equal((await run({action:'list'})).tasks.length,before+1);
 });
