@@ -563,7 +563,7 @@ test('四项 · 连接器按本人空间取独立委托，原生消息双顺序�
  const {personalConnector}=await import('../../src/server/workbuddy-personal.ts');
  const {PassThrough}=await import('node:stream');
  const {once}=await import('node:events');
- const {base,run,view,exp,from}=await journey(t);
+ const {base,run,view,exp,from,k}=await journey(t);
  const input=new PassThrough(),output=new PassThrough();
  let authority,context;
  const done=personalConnector(base,input,output,undefined,binding=>{
@@ -622,6 +622,8 @@ test('四项 · 连接器按本人空间取独立委托，原生消息双顺序�
  assert.ok(!(await call({...req,control:change})).version);
  assert.equal((await call(req)).saved,false);
  authority={...context,control:change};
+ assert.equal((await call({op:'reuse',id:k.id,experience:exp.id,name:'未授权引用',body:'拒绝'})).saved,false);
+ assert.equal(await count(),initial+2);
  assert.equal((await call(req)).version,2);
  assert.equal((await call(req)).version,2);
  assert.equal((await view({id:exp.id,version:2})).conditions,change.conditions);

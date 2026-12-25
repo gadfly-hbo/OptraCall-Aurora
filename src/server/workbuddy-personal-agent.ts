@@ -137,7 +137,8 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
     ...(task?{task:{name:task.name,...(task.date===undefined?{}:{date:task.date}),conversation,turn}}:{}),
     ...(control?{control:{id:control.id,operation:control.operation,change:control.change,
       version:control.version,...(control.conditions===undefined?{}:{conditions:control.conditions}),conversation,turn}}:{})};
-   if(op==='record'&&!task&&control)throw Error('NOT_BOUND');
+   if(control&&!task&&(op==='record'||op==='reuse'))
+    return {saved:false,next:'本轮仅有经验控制委托，不另建任务。'};
   }
  }
  if(model&&op==='learn'&&a.experience&&!a.id&&!host.control)throw Error('NOT_BOUND');
@@ -320,7 +321,7 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
     const receipt=hash([conversation,turn]);
     // A plain task mandate never authorizes a different operation with
     // attached formal materials. Preserve exact pre-existing retries.
-    if(!db.records[receipt]&&(host.task||thread.learned===turn||db.seen?.[receipt]==='learn'))
+    if(!db.records[receipt]&&(host.task||host.control||thread.learned===turn||db.seen?.[receipt]==='learn'))
      return {saved:false,next:'未授权另建引用任务，保留已办结果。'};
     const firstAttempt=!db.records[receipt];
     const r=db.records[receipt]??={key:key(),hash:hash(a)};

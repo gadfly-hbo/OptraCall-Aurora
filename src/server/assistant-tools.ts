@@ -87,7 +87,8 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
  // input, not quoted source content or an assistant interpretation.
  const ownerText=thread.input.trim();
  const readOnly=/(?:只|仅)(?:是|想|需|需要|要)?(?:问|读|解释|咨询|了解|回答)/u.test(ownerText);
- const noLearning=readOnly||/(?:不要|不许|禁止|不得|别|不必|不用|无需|不再)[^。！？；\n]*(?:记|保存|保留|学习|留存|沉淀|提炼)|不(?:留|记|保存|学习|保留)/u.test(ownerText);
+ const deferred=/(?:先别|暂不|先不执行|不执行|不要执行|别执行|不生效|不要生效|未决定|没决定|不确定|保持不变|不变更|仅限本次|只限本次|只限这次|仅本次|仅这次|只在本次|只在这次|暂时不要|先不改|不要改|不用改|不要调整|不修改)/u.test(ownerText);
+ const noLearning=readOnly||deferred||/(?:不要|不许|禁止|不得|别|不必|不用|无需|不再)[^。！？；\n]*(?:记|保存|保留|学习|留存|沉淀|提炼)|不(?:留|记|保存|学习|保留)/u.test(ownerText);
  const changes=writing?null:explicitAttribute(t,thread.input),options:Suggestion['kind'][]=writing&&selection?['selection']:writing?kinds(t,selection).filter(x=>x!=='task'):kinds(t,selection);
  const selected=scope.eligible.find(x=>x.key.startsWith('brief:'));
  if(selection&&(t.kind!=='task'||t.part==='delivery'||t.part==='handoff'))conflict();
@@ -298,10 +299,12 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
     // An unqualified change of applicable scope describes a method. Do
     // not let a second call attach the same decision to another item.
     if(batch.changes.size&&!batch.changes.has(key))invalid();
+    const scoped=kind==='correct'&&prior.kind==='method'&&quote.startsWith(prior.quote)&&
+     /^(?:仅适用于|只适用于|不适用于|仅限于)/u.test(quote.slice(prior.quote.length));
     if(named){
      if(kind!=='correct'||label!==named[1]||prior.quote!==named[2]||
         !/^(?:请)?(?:(?:把|将).+?(?:更正为|改成|改为)|(?:更正|修正|纠正))/u.test(quote))invalid();
-    }else if(!relative&&(!directive.test(quote)||!subject.startsWith(prior.quote)||
+    }else if(!relative&&!scoped&&(!directive.test(quote)||!subject.startsWith(prior.quote)||
        prior.kind!=='method'&&(kind==='correct'||!update)))invalid();
     if(!relative&&!store.policy.uniqueSubject(key,prior.kind,prior.quote,thread.scope.exclude))invalid();
     if(target||quote!==thread.input.trim()||quote.length>1000||

@@ -450,13 +450,27 @@ test('四项 · 接着上轮说只适用于加盟店，不能指定别的同文�
  await first.tool(search).run({query:source,offset:'0'});
  await first.tool(learn).run({key:source,kind:'method',quote,condition:'',target:''});first.finish('done');
  const method=policy.insights('招商','',[])[0]!;
+ for(const [input,condition] of [['请把方法“分批引入经销商”改为仅限加盟店，先别执行，我还没决定','仅限加盟店，先别执行，我还没决定'],['仅限本次方案使用，原方法保持不变','仅限本次方案使用，原方法保持不变']] as const){
+  const attempt=await begin(input);
+  await attempt.tool(search).run({query:quote,offset:'0'});
+  await attempt.tool(search).run({query:method.key,offset:'0'});
+  if(attempt.tool(learn))await assert.rejects(attempt.tool(learn).run({key:method.key,kind:'correct',condition,quote:input,target:''}));
+  attempt.finish('done');
+  assert.ok(policy.currentMemory(method.key));
+ }
  const input='只适用于加盟店',next=await begin(input);
  await next.tool(search).run({query:quote,offset:'0'});
  await next.tool(search).run({query:method.key,offset:'0'});
  await next.tool(learn).run({key:method.key,kind:'correct',condition:input,quote:input,target:''});
  next.finish('done');
  assert.equal(policy.currentMemory(method.key),false);
- assert.equal(JSON.parse(policy.insights('招商','',[])[0]!.text).ownerCorrection,input);
+ const updated=policy.insights('招商','',[])[0]!;
+ assert.equal(JSON.parse(updated.text).ownerCorrection,input);
+ const stop=await begin('停用这条');
+ await stop.tool(search).run({query:updated.key,offset:'0'});
+ await stop.tool(learn).run({key:updated.key,kind:'stop',condition:'',quote:'停用这条',target:''});
+ stop.finish('done');
+ assert.equal(policy.currentMemory(updated.key),false);
 });
 
 test('四项 · 从新目标补查相关原件、反向条件和改述，跨轮重核，不把改述当事实',async t=>{
@@ -496,8 +510,9 @@ test('四项 · 从新目标补查相关原件、反向条件和改述，跨轮�
 
 test('四项 · 一次撤回核五处，临近高优先任务仅一个提醒，缺数、未采用、历史和独立依据分别保留',async t=>{
  const {api,w,host,op,policy,withdraw,source,reopen}=fixture(t);
+ const due=new Date();due.setDate(due.getDate()+1);
  const affected=async(name:string,urgent=false,independent=false)=>{
-  const task=api.createTask({...op(),name,priority:urgent?'high':'normal',dueDate:'2025-12-05',
+  const task=api.createTask({...op(),name,priority:urgent?'high':'normal',dueDate:due.toLocaleDateString('sv-SE'),
    initialBrief:{body:independent?'按协议继续':'待估算',references:[],providedBy:''}});
   const id=task.id;
   const brief=()=>api.briefs.view(w,id);
@@ -574,6 +589,75 @@ test('四项 · 一次撤回核五处，临近高优先任务仅一个提醒，�
  assert.equal(separate.brief().current!.body,'按协议继续');
  assert.deepEqual(h.handoff(w,id,original.id).handoff.snapshot,original.snapshot);
  const stable=alerts()[0]!.id;
+ south.edit('363000');
+ assert.equal(changes().find(x=>x.id===south.id)?.state,'replacementDraft');
+ assert.equal(alerts()[0]!.id,stable);
+ await south.save();
+ assert.equal(changes().find(x=>x.id===south.id)?.state,'replaced');
+ assert.deepEqual(alerts(),[]);
  const restored=reopen();
- assert.deepEqual(restored.workspaceHub(w).attention.filter(x=>x.source.kind==='memory_change').map(x=>x.id),[stable]);
+ assert.deepEqual(restored.workspaceHub(w).attention.filter(x=>x.source.kind==='memory_change').map(x=>x.id),[]);
+});
+
+test('四项 · A06 业务原话一次限定并保留例外，回看同案、关联案、在办和历史稿',async t=>{
+ const {op,api,host,w,policy,reopen}=fixture(t);
+ const name='续约审核',quote='共用季度额度',condition='只适用于加盟店，上次让利只是赶春节';
+ const a=api.createCase({...op(),name});
+ const r=api.caseRecords.write({...op(),caseId:a.id,expectedRevision:a.revision,action:'create',kind:'decision',
+  content:quote,detail:'按合同核对',person:'本人',factAt:'2026-12-01T00:00:00Z'}).records[0]!;
+ const source='memory:'+a.id+':'+r.id+':1';
+ const task=()=>api.createTask({...op(),name,initialBrief:{body:'准备说明',references:[],providedBy:''}});
+ const current=task(),past=task();
+ async function turn(id:string,input:string){
+  const c=key(),th=api.assistant.create(c,{kind:'task',part:'writing',object:id,version:1});
+  const thread=api.assistant.edit(c,th.revision,{input,scope:th.scope});
+  const nonce=key(),ctx=await collectSources(host,w,thread);
+  api.assistant.begin(c,thread.revision,nonce,api.modelSettings.read()!,ctx.digest);
+  const tools=turnTools(host,w,thread,nonce,ctx);
+  const tool=(name:string)=>tools.find(t=>t.name===name)!;
+  const read=(query:string)=>tool('aurora_search_sources').run({query,offset:'0'});
+  return {tool,read,c,nonce,finish:()=>api.assistant.finish(c,nonce,'done','',ctx.associations,ctx.learning)};
+ }
+ const first=await turn(current.id,'比较本轮合同');
+ await first.read(source);
+ await first.tool('aurora_case_insight').run({key:source,kind:'method',quote,condition:'',target:''});
+ first.finish();
+ const method=policy.insights(name,'',[])[0]!;
+ for(const dest of [current,past]){
+  const work=await turn(dest.id,'拟稿');
+  await work.read(method.key);
+  await work.tool('aurora_cite_source').run({key:method.key});
+  await work.tool('aurora_prepare_draft').run({kind:'brief',title:'审核',text:quote});
+  work.finish();
+  const s=api.assistant.turns(work.c).at(-1)!.suggestions[0]!;
+  await applyBrief(host,w,work.c,work.nonce,s.id,s.text);
+ }
+ const save=(d:typeof current)=>api.briefs.saveMaterialVersion({...op(),id:d.id,expectedRevision:d.revision,expectedVersion:1,
+  draftRevision:api.briefs.view(w,d.id).draft!.revision});
+ const published=await save(past);
+ const h=api.collaboration,id=past.id;
+ const handoff=(await h.prepare({...op(),id,expectedRevision:published.item.revision,expectedCollaborationRevision:0,
+  expectedBriefVersion:2,kind:'initial',predecessorId:null,recipient:'合成接手',visibility:'restricted',publicSummary:'',
+  referenceKeys:[],contentIds:[],requirementsConfirmed:true,note:''})).handoff!;
+ const v=h.view(w,id);
+ await h.fact({...op(),id,expectedRevision:v.item.revision,expectedCollaborationRevision:v.revision,handoffId:handoff.id,
+  kind:'sent',evidence:'历史交接回执',occurredAt:null,materialsProvided:true,rightsDisposition:'',priorStateBasis:''});
+ const input=quote+condition,change=await turn(current.id,input);
+ await change.read(method.key);
+ await change.tool('aurora_case_insight').run({key:method.key,kind:'correct',quote:input,condition,target:''});
+ change.finish();
+ assert.equal(policy.currentMemory(method.key),false);
+ await assert.rejects(save(current),/REVISION_CONFLICT/);
+ assert.equal(policy.changes().find(x=>x.id===past.id)?.history,true);
+ const b=api.createCase({...op(),name:'加盟店续约'});
+ const next=reopen();
+ const access={...assistantAccess(next),processor:()=>'isolated'};
+ for(const id of [a.id,b.id]){
+  const own=next.assistant.create(key(),{kind:'case',object:id,version:next.get('case',w,id).revision});
+  const ctx=await collectSources(access,w,own);
+  assert.ok(ctx.eligible.some(x=>x.key.startsWith('memory:insight:')&&JSON.parse(x.text).ownerCorrection===condition));
+  assert.ok(!ctx.eligible.some(x=>x.key===method.key));
+ }
+ assert.equal(next.briefs.view(w,current.id).draft!.body,quote);
+ assert.deepEqual(next.collaboration.handoff(w,id,handoff.id).handoff.snapshot,handoff.snapshot);
 });

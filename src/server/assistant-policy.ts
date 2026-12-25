@@ -140,11 +140,12 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
  }
  function focus(turn:import('../shared/assistant.ts').Turn|undefined,exclude:readonly string[]){
   if(turn?.state!=='done')return;
-  const keys=new Set(turn.sources.filter(x=>x.level==='full'&&x.key.startsWith('memory:insight:')).map(x=>x.key));
+  const keys=new Map<string,string>();
+  for(const x of turn.sources)if(x.level==='full'&&x.key.startsWith('memory:insight:'))keys.set(x.key.split(':')[2]!,x.key);
   for(const entry of db.prepare(`SELECT id,version FROM memory_versions WHERE workspace_id=? AND actor_id=?
    AND (json_extract(data,'$.insight.turn')=? AND version=1 OR json_extract(data,'$.insight.changedBy')=?) LIMIT 2`)
-   .all(w,actor,turn.operationId,turn.operationId))keys.add('memory:insight:'+entry.id+':'+entry.version);
-  if(keys.size===1)return insight([...keys][0]!,exclude);
+   .all(w,actor,turn.operationId,turn.operationId))keys.set(String(entry.id),'memory:insight:'+entry.id+':'+entry.version);
+  if(keys.size===1)return insight([...keys.values()][0]!,exclude);
  }
  function controlReceipt(turn:string){
   return !!db.prepare("SELECT 1 FROM memory_versions WHERE workspace_id=? AND actor_id=? AND json_extract(data,'$.insight.changedBy')=?").get(w,actor,turn);

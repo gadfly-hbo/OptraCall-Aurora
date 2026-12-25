@@ -14,8 +14,9 @@ export function readWorkspaceHub(db:DatabaseSync,w:string,actor:LocalActor,p:Por
   // Project into the existing personal attention stream. Its stable id
   // retains read/later/hidden preferences. No polling, mail or new task.
   const changes=new Map<string,ReturnType<typeof memoryChanges>[number]>();
-  const today=new Date().toLocaleDateString('sv-SE');
-  const imminent=(t:TaskRoot)=>t.priority==='high'&&!!t.dueDate&&t.dueDate<=today&&t.status!=='done'&&t.status!=='terminated';
+  const next=new Date(readAt);next.setDate(next.getDate()+1);
+  const tomorrow=next.toLocaleDateString('sv-SE');
+  const imminent=(t:TaskRoot)=>t.priority==='high'&&!!t.dueDate&&t.dueDate<=tomorrow&&t.status!=='done'&&t.status!=='terminated';
   if(tasks.some(imminent))try{
    const policy=readPolicy(db,w,actor.id);
    if(policy.tips)for(const c of memoryChanges(db,w,actor.id,policy,[]))if(c.state!=='replaced')changes.set(c.id,c);
