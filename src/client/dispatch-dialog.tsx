@@ -138,7 +138,7 @@ export function RegisterDialog({c,history,onClose,onSaved,initial}:{initial?:str
 export function DispatchDialog({c,b,original,kind,predecessor,history,onClose,onEditBrief,onSubmit}:{
  original?:import('../shared/dispatch.ts').EmailStatus;
  c:CollaborationController;b:BriefController;kind:HandoffKind;predecessor:HandoffSummary|null;
- history:History;onClose():void;onEditBrief():void;onSubmit():void;
+ history:History;onClose():void;onEditBrief():void;onSubmit(registered:boolean):void;
 }){
  const v=c.view!,item=v.item,saved=b.view!.current!,version=saved.version;
  const key=['aurora.dispatch','draft',item.workspaceId,v.actor.id,item.id,kind,predecessor?.id??'first'].join('.');
@@ -201,12 +201,12 @@ export function DispatchDialog({c,b,original,kind,predecessor,history,onClose,on
    const result=await submitMail(item.workspaceId,item.id,review);
    if(!alive.current)return;
    if(result.state==='accepted'&&result.registered)try{sessionStorage.removeItem(key);}catch{/* Draft storage may be unavailable. */}
-   onSubmit();onClose();announceLocalChange(item.workspaceId);c.refresh();history.refresh();
+   onSubmit(result.state==='accepted'&&result.registered);onClose();announceLocalChange(item.workspaceId);c.refresh();history.refresh();
   }catch(e){
    if(!alive.current)return;
    reviewMail(undefined);preview.current=null;
    fail(e instanceof ManagementClientError?'请先核对原投递记录，切勿重复提交。':e instanceof Error?e.message:'请重新核对。');
-   onSubmit();c.refresh();
+   onSubmit(false);c.refresh();
   }finally{if(alive.current)working(undefined);sending.current=false;}
  }
  function switchMode(mode:DispatchTab){reset();address(original?.to??'');from('');patch({mode});}

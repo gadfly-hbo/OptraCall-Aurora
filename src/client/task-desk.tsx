@@ -33,7 +33,7 @@ import {Option,Sheet,Spark} from './six-layer.tsx';
 import {Icon,formatTime,errorText} from './ui.tsx';
 import './task-desk.css';
 
-type Props={checkingTask:boolean;verifyingSave:boolean;desk:{directory:ManagementDirectory;read(id:string):void;children:TaskRoot[]};detail:TaskDetail;b:BriefController;c:CollaborationController;readonly:boolean;incoming:boolean;canNew:boolean;
+type Props={checkingTask:boolean;verifyingSave:boolean;registered(revisions:{from:number;to:number}):void;desk:{returnToMore():void;directory:ManagementDirectory;read(id:string):void;children:TaskRoot[]};detail:TaskDetail;b:BriefController;c:CollaborationController;readonly:boolean;incoming:boolean;canNew:boolean;
  navigate(url:string):void;form(request:TaskFormRequest):void;back():void;saved(t:TaskRoot):void;retry():void};
 function PrivateNote({w,actor,id,close}:{w:string;actor:string;id:string;close():void}){
  const state=usePolicy(w,actor),p=state.policy;
@@ -70,7 +70,7 @@ function CompareDraft({b,close}:{b:BriefController;close():void}){
  </div></Sheet>
 }
 
-export function TaskDesk({checkingTask,verifyingSave,desk,detail,b,c,readonly,incoming,canNew,navigate,form,back,saved,retry}:Props){
+export function TaskDesk({registered,checkingTask,verifyingSave,desk,detail,b,c,readonly,incoming,canNew,navigate,form,back,saved,retry}:Props){
  const t=detail.item,w=t.workspaceId,id=t.id,v=b.view,e=b.editor,s=v?.current;
  const self=useSelf(t),facts=self.view,actor=v?.actor.id;
  const [slot,mountSlot]=useState<HTMLSpanElement|null>(null);
@@ -209,7 +209,7 @@ export function TaskDesk({checkingTask,verifyingSave,desk,detail,b,c,readonly,in
  {panel==='send'&&(!mail.ready||mail.held||!c.view||!s)&&<Sheet title="核对外发记录" style="panel" close={close}>
  <p>请先核对原交接和已保存要求。</p><Option name="查看往来" click={()=>open('letters')}/></Sheet>}
  {panel==='send'&&c.view&&s&&mail.ready&&!mail.held&&<>
- <DispatchDialog key={id+':'+s.version+':'+c.view.revision} onClose={close} onEditBrief={edit} onSubmit={changed} {...(round&&mail.delivered?.operationId===round.id?{original:mail.delivered}:{})} c={c} b={b} history={packets} kind={round?'update':'initial'} predecessor={round??null}/>
+ <DispatchDialog key={id+':'+s.version+':'+c.view.revision} onClose={close} onEditBrief={edit} onSubmit={ok=>{if(ok)registered({from:t.revision,to:t.revision+1});changed()}} {...(round&&mail.delivered?.operationId===round.id?{original:mail.delivered}:{})} c={c} b={b} history={packets} kind={round?'update':'initial'} predecessor={round??null}/>
  </>}
  {panel==='register'&&<RegisterDialog history={packets} c={c} onClose={close} onSaved={close}/>}
  {panel==='reply'&&round&&<RequestDialog c={c} h={round} kind="clarification" onClose={close}/>}
@@ -242,7 +242,7 @@ export function TaskDesk({checkingTask,verifyingSave,desk,detail,b,c,readonly,in
   {request&&<><p className="td-text">待转达 · {request.message}</p>
    <RequestMail request={request} disabled={!c.canWrite} refresh={changed}/></>}
   <div className="sx-correspond">
-  {mail.delivered&&<ReplyButton sender={mail.delivered} workspaceId={w} task={id} changed={changed}/>}
+  {mail.delivered&&<ReplyButton sender={mail.delivered} workspaceId={w} task={id} changed={r=>{if(r)registered(r);changed()}}/>}
   {unlocked&&<button className="text-link" disabled={!c.canWrite} onClick={()=>open('fact')}>补录反馈</button>}
  </div></section>}
  {(sent||incoming||detail.externalHistory==='recorded'||t.status==='review'||t.status==='changes')&&<LatestDelivery slot={slot} task={t} collaboration={c.view} blocked={readonly||c.failed} saved={saved} refresh={retry} history={()=>open('letters')}/>}
@@ -282,7 +282,7 @@ export function TaskDesk({checkingTask,verifyingSave,desk,detail,b,c,readonly,in
  {unlocked&&round&&c.canWrite&&<Option name="请求停止" click={()=>open('stop')}/>}
  <Option name="任务详情" click={()=>open('detail')}/><Option name="编辑要求" click={edit}/></>}
  {history}
- {current&&<OutcomeEntry w={w} name={title} note={current.note??''} origin={{kind:'self',taskId:id,record:current.id,version:current.taskRevision}}/>}
+ {current&&<OutcomeEntry w={w} name={title} onOpen={()=>{desk.returnToMore();close()}} note={current.note??''} origin={{kind:'self',taskId:id,record:current.id,version:current.taskRevision}}/>}
  {!editing&&<>{actor&&<Option name="本人备注" click={()=>open('note')}/>}<AddToday compact id={id}/>
  {active&&<Option name="终止任务…" click={()=>open('terminate')}/>}</>}
  </Sheet>}

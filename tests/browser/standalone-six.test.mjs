@@ -1040,6 +1040,11 @@ test('P5 extract selection does not include adjacent draft text, edit then undo 
   ['aurora_prepare_draft',{kind:'knowledge',summary:'检查',tags:'核对',scope:'样本',conditions:'',title:'抽样方法',text:'建议内容'}]);
  await btn('推敲提炼稿').click();await btn('智能提炼').click();await btn('确认范围').click();
  await p.getByLabel('编辑提炼建议').fill('改写后的选段');
+ // Check the active Provider request, including the continuation after reading the source.
+ assert(seen.length>=2);
+ for(const request of seen){
+  assert.match(request,/个案数值/);assert.match(request,/排除.*原因/);assert.match(request,/保留明确规定的阈值/);
+ }
  assert.ok(seen[0].includes('只改这个段落'));assert.ok(seen.every(x=>!x.includes('不提供的邻文')&&!x.includes('其余保留')));
  assert.equal(await body.inputValue(),original);await btn('填回本人稿').click();
  assert.equal(await body.inputValue(),'不提供的邻文改写后的选段其余保留');
@@ -1319,4 +1324,79 @@ for(const kind of ['file','body'])test('P7 accepted '+kind+' only offers extract
  }
  assert.equal(await btn('提炼知识').count(),0);assert.match(await p.locator('.sx-latest').innerText(),/无可提炼的正文/);
  await btn('查看交付与原件').click();await p.getByRole('dialog').getByText(/附件.txt/).first().waitFor();
+});
+
+for(const concurrent of ['','summary','acceptance'])test('R001 a registered handoff '+(concurrent?'preserves a concurrent '+concurrent+' change':'advances only an exact local mirror'),async t=>{
+ const {startLocalHost}=await import('../../src/server/local-host.ts');
+ const {accounts}=await import('../../src/server/dispatch-accounts.ts');
+ const {hash}=await import('../../src/server/dispatch-files.ts');
+ const {submission}=await import('../../src/server/dispatch-submission.ts');
+ const dir=realpathSync(mkdtempSync(join(tmpdir(),'aurora-sent-')));
+ const host=await startLocalHost({dataDir:dir,port:0,modelEnvironment:{},cloudEnvironment:{}});
+ const browser=await chromium.launch({executablePath:process.env.AURORA_BROWSER_EXECUTABLE});
+ t.after(async()=>{await browser.close();await host.close();rmSync(dir,{recursive:true,force:true})});
+ const p=await browser.newPage(),workspaceId=host.workspace.id,storage=new Map();
+ p.setDefaultTimeout(6500);
+ const book=accounts(host.management.dispatchDirectory,hash(dir),{
+  async add(_,grant,value){storage.set(grant,value)},async get(_,grant){return storage.get(grant)},async remove(_,grant){storage.delete(grant)},
+ });
+ await book.connect({workspaceId,operationId:randomUUID(),expectedRevision:0},'qq',null,
+  async()=>({email:'owner@qq.com',identity:'owner@qq.com',read:true,secret:randomUUID()}));
+ let sent=0;
+ const mail=submission(host.management,book,{},()=>false,async()=>{sent++;return {state:'accepted'}});
+ await p.route('**/api/dispatch/mail/*/*',async route=>{
+  const req=route.request(),action=req.url().split('/').at(-1);
+  if(!['preview','confirm','cancel'].includes(action))return route.continue();
+  const input=req.postDataJSON(),id=req.url().split('/').at(-2);
+  const result=action==='preview'?await mail.preview(input):action==='confirm'?await mail.confirm({...input,id}):mail.cancel({...input,id});
+  if(concurrent==='acceptance'&&action==='confirm'){
+   const c=host.management.collaboration,v=c.view(workspaceId,task.id);
+   await c.fact({workspaceId,id:task.id,operationId:randomUUID(),expectedRevision:v.item.revision,expectedCollaborationRevision:v.revision,
+    handoffId:v.currentHandoffId,kind:'accepted',evidence:'另一窗口已确认承接',occurredAt:null,materialsProvided:true,rightsDisposition:'',priorStateBasis:''});
+  }
+  if(concurrent==='summary'&&action==='confirm'){
+   const taskId=task.id;
+   const current=host.management.tasks.detail(workspaceId,taskId).item;
+   host.management.tasks.update({workspaceId,id:taskId,operationId:randomUUID(),expectedRevision:current.revision,summary:'另一窗口补充信息',reason:'补充说明'});
+  }
+  await route.fulfill({json:result??{cancelled:true}});
+ });
+ const click=async name=>p.getByRole('button',{name,exact:true}).last().click();
+ await p.goto(host.origin+'/');const quick=p.getByPlaceholder('记一件事');
+ await quick.fill('核实批次');await quick.press('Enter');await p.locator('.sx-row').first().click();
+ const task=(await (await p.request.get(host.origin+'/api/tasks')).json()).tasks[0].item;
+ await click('写下工作要求');const body=p.locator('[name=briefBody]');
+ await body.fill('仅核实批次');await click('保存新版');await p.locator('.td-doc').waitFor();
+ await click('更多操作');await click('外发与往来');await p.getByLabel('收件人',{exact:true}).fill('sample@example.org');
+ await click('预览邮件');await click('确认发送');await p.getByRole('button',{name:'收取回信'}).first().waitFor();
+ assert.equal(sent,1);
+ if(concurrent){
+  await p.getByRole('button',{name:'核对两份内容'}).waitFor();
+  if(concurrent==='summary')assert.equal(host.management.tasks.detail(workspaceId,task.id).item.summary,'另一窗口补充信息');
+  else assert.equal(host.management.collaboration.view(workspaceId,task.id).facts.at(-1).kind,'accepted');
+  return;
+ }
+ await p.locator('.td-doc').click();await body.waitFor();
+ assert.equal(await body.inputValue(),'仅核实批次');
+ assert.equal(await p.getByText(/保存基准已变化/).count(),0);
+ assert(await p.getByRole('button',{name:'保存新版',exact:true}).isEnabled());
+});
+
+test('R002 leaving a self outcome draft returns directly to its task, including resume and confirm',async t=>{
+ const {p,btn,row,enter}=await setup(t);
+ await enter('自办抽检');await row('自办抽检').click();await btn('完成').click();
+ await p.getByPlaceholder('写下实际结果').fill('抽检记录已核对。');await btn('记录完成').click();
+ const more=btn('更多操作'),body=p.locator('[name=knowledgeBody]');
+ async function extract(){await more.click();await btn('提炼知识').click();await body.waitFor()}
+ async function returned(){
+  await body.waitFor({state:'hidden'});await btn('更正并恢复').waitFor();
+  assert.equal(await p.locator('dialog[open]').count(),0);
+  await p.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='更多操作',null,{timeout:2500});
+  await p.getByText('抽检记录已核对。',{exact:true}).first().waitFor();
+ }
+ await btn('更正并恢复').waitFor();await extract();await body.fill('逐项核对原始记录。');
+ await p.keyboard.press('Escape');await returned();await extract();
+ assert.equal(await body.inputValue(),'逐项核对原始记录。');
+ await p.locator('[name=knowledgeName]').fill('抽检核对');await p.getByLabel('方法适用范围').fill('抽检');
+ await btn('确认为知识').click();await returned();
 });

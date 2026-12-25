@@ -43,6 +43,7 @@ export function TaskHome({target,directory,box,navigate,form,changed,globalSearc
  const hub=useHub(),[panel,show]=useState(''),[scope,switchScope]=useState<Scope>('active');
  const [filter,setFilter]=useState(empty),[draft,edit]=useState(empty),[expanded,expand]=useState(false);
  const [selected,select]=useState(''),[reader,mount]=useState<HTMLDivElement|null>(null);
+ const returnToMore=useRef('');
  const summary=useRef<HTMLElement>(null),list=useRef<HTMLDivElement>(null),home=useRef<HTMLDivElement>(null);
  const w=directory.workspace.id;
  const threads=box.data?.threads??[];
@@ -54,7 +55,9 @@ export function TaskHome({target,directory,box,navigate,form,changed,globalSearc
   const previous=list.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
   select(id);show('');helpTopic(id);
   requestAnimationFrame(()=>{
-   const target=id?summary.current?.querySelector('button'):
+   const trigger=id&&id===returnToMore.current?summary.current?.querySelector('button[aria-label="更多操作"]'):null;
+   returnToMore.current='';
+   const target=id?trigger??summary.current?.querySelector('button'):
     previous?.isConnected&&previous.getClientRects().length?previous:list.current?.querySelector('.sx-head button');
    if(target instanceof HTMLElement)target.focus({preventScroll:true})
   })
@@ -139,7 +142,7 @@ export function TaskHome({target,directory,box,navigate,form,changed,globalSearc
  </section></div>
  <div className="sx-daily" ref={mount}/>
  {selected&&<section ref={summary} className="sx-reader mail-reader">
- {active?<MailTaskReader compact={{directory,read,children:threads.filter(x=>x.task.followupOf===selected).map(x=>x.task.item)}} key={selected} initial={active.task} stale={box.failed} incoming={inMailFolder(active,'inbox')} round="" navigate={navigate} form={form} onSaved={changed} back={()=>read('')}/>:
+ {active?<MailTaskReader compact={{directory,read,returnToMore:()=>{returnToMore.current=selected},children:threads.filter(x=>x.task.followupOf===selected).map(x=>x.task.item)}} key={selected} initial={active.task} stale={box.failed} incoming={inMailFolder(active,'inbox')} round="" navigate={navigate} form={form} onSaved={changed} back={()=>read('')}/>:
  <><p>原任务暂不可读</p><button onClick={()=>read('')}>返回列表</button></>}
  </section>}
  {panel==='reminders'&&<TaskReminders w={w} navigate={p=>{close();navigate(p)}} changed={changed} read={read} close={close}/>}
