@@ -24,9 +24,9 @@ function fixture(t:TestContext){
  const policy=api.assistant.policy;
  policy.save(0,{type:'grant',grant:{business:true,knowledge:true,future:true,mode:'workspace'},operation:key(),range:'',modelRevision:1},digest('isolated'),'task:'+task.id);
  const source='memory:'+a.id+':'+record.id+':1';
- async function begin(){
+ async function begin(input='准备一版说明书'){
   const last=api.assistant.read(c);
-  const th=api.assistant.edit(c,last.revision,{input:'准备一版说明书',scope:last.scope}),ctx=await collectSources(host,w,th),id=key();
+  const th=api.assistant.edit(c,last.revision,{input,scope:last.scope}),ctx=await collectSources(host,w,th),id=key();
   api.assistant.begin(c,th.revision,id,model,ctx.digest);
   const tools=turnTools(host,w,th,id,ctx);
   const tool=(name:string)=>tools.find(x=>x.name===name)!;
@@ -274,6 +274,14 @@ test('六组 · 本人只纠正指定经验，旧版本失效；新证据归到�
  await next.read(method.key);
  await assert.rejects(next.learn.run(change));
  next.end();
+ for(const suffix of ['会有什么后果，只解释不要真的更正','这个问题，仅核对可退货区域，保留方法不动']){
+  const quote='更正：分批引入经销商'+suffix;
+  next=await turn(quote);
+  await next.read(method.key);
+  await assert.rejects(next.learn.run({...change,quote,condition:suffix}));
+  next.end();
+  assert.equal(policy.currentMemory(method.key),true);
+ }
  next=await turn(instruction);
  await next.read(method.key);
  await assert.rejects(next.learn.run({...change,condition:'虚构'}));
@@ -378,4 +386,28 @@ for(const early of [true,false])test('六组 · 新工作按业务词补查冷�
  assert.throws(()=>again.verifyAccess(),/REVISION_CONFLICT/);
  await assert.rejects(search(key1),/REVISION_CONFLICT/);
  await assert.rejects(search(''),/REVISION_CONFLICT/);
+});
+
+test('六组 · 只问和拒绝记录不给学习入口，同会话可直接停用上轮经验',async t=>{
+ const {policy,begin,source}=fixture(t);
+ const search='aurora_search_sources',learn='aurora_case_insight',quote='分批引入经销商';
+ const first=await begin();
+ await first.tool(search).run({query:source,offset:'0'});
+ await first.tool(learn).run({key:source,kind:'method',quote,condition:'',target:''});
+ first.finish('done');
+ const [method]=policy.insights('招商','',[]);
+ for(const input of ['只问问题。请只解释这条方法，不要记录任何经验','拟稿，但不要保留任何经验']){
+  const read=await begin(input);
+  await read.tool(search).run({query:source,offset:'0'});
+  assert.equal(read.tool(learn),undefined);
+  read.finish('done');
+  assert.equal(policy.insights('招商','',[]).length,1);
+ }
+ const input='停用分批引入经销商这条经验',next=await begin(input);
+ const metadata=JSON.parse(await next.tool(search).run({query:quote,offset:'0'}));
+ assert.ok(metadata.items.some((s:{key:string})=>s.key===method!.key));
+ await next.tool(search).run({query:method!.key,offset:'0'});
+ await next.tool(learn).run({key:method!.key,quote:input,kind:'stop',condition:'',target:''});
+ next.finish('done');
+ assert.equal(policy.currentMemory(method!.key),false);
 });

@@ -554,7 +554,9 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
  }
  async function expand(query:string,signal?:AbortSignal){
   if(!learning||query.length<2||query.includes(':'))return;
-  const hits=api.assistant.policy.insights(query,thread.conversation,scope.exclude);
+  // Keep the initial range stable, but an explicit lookup can also
+  // resolve records committed by a previous turn in this conversation.
+  const hits=api.assistant.policy.insights(query,'',scope.exclude);
   if(hits.length>1&&process.env.AURORA_SEMANTICA_PYTHON){
    const subset=hits.map(x=>{
     const data=JSON.parse(x.text);

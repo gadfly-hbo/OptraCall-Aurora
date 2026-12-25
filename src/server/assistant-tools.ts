@@ -83,6 +83,9 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
  const {conversation:c,target:t}=thread,store=api.assistant;
  const processor=api.modelSettings.read()?.revision;
  const writing=t.part==='writing';
+ // A refusal is a veto, never evidence of permission. Check only owner
+ // input, not quoted source content or an assistant interpretation.
+ const noLearning=/^(?:请)?只(?:问|读|解释|咨询)|(?:不要|不许|禁止|不得|别|不必|不用|无需|不再|不)(?:再|自动|为我)?(?:记录|保存|保留|记住|学习|留存|记忆|记下|沉淀|提炼)/u.test(thread.input.trim());
  const changes=writing?null:explicitAttribute(t,thread.input),options:Suggestion['kind'][]=writing&&selection?['selection']:writing?kinds(t,selection).filter(x=>x!=='task'):kinds(t,selection);
  const selected=scope.eligible.find(x=>x.key.startsWith('brief:'));
  if(selection&&(t.kind!=='task'||t.part==='delivery'||t.part==='handoff'))conflict();
@@ -155,11 +158,11 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
      if(writing&&kind==='brief'){
       for(const source of background){
        selectedSources.add(source);
-       if(!scope.associations.has(source))scope.associations.set(source,'background');
+       if(!noLearning&&!scope.associations.has(source))scope.associations.set(source,'background');
       }
       if(issue?.key.startsWith('memory:')){
        selectedSources.add(issue.key);
-       scope.associations.set(issue.key,'conflict');
+       if(!noLearning)scope.associations.set(issue.key,'conflict');
       }
       background.clear();
      }
@@ -253,7 +256,7 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
    return '已列入本轮建议，未修改任务和今日安排。';
   },
  }];
- const batch=scope.learning;
+ const batch=noLearning?undefined:scope.learning;
  const canLearn=(key:string)=>/^(record:|memory:[0-9a-f-]{36}:)/u.test(key)&&!key.includes('@');
  const learning:ManagementTool[]=!selection&&batch&&(scope.eligible.some(s=>canLearn(s.key)||s.key.startsWith('memory:insight:'))||writing)?[{
   name:'aurora_case_insight',description:'获准业务中按价值保留独立个案认识。仅选已读原件的准确片段，保留条件。有新增实绩时按证据关联已有问题，部分证据不证明全局。本人明确更正或停用指定经验时引用本轮完整指令，只调整该条。更正时 condition 须包含原片段之后完整的新限定，不得省略否定或例外。普通咨询、无新增或禁留时跳过。无需准备稿、请人确认或另建任务。不改变正式依据。',
@@ -279,6 +282,11 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
     const update=subject.slice(prior.quote.length).replace(/^[：:，, ]+/u,'').replace(/[。！!]+$/u,'').trim();
     const label=new Map([['method','方法'],['question','问题'],['hypothesis','假设'],['observation','观察'],['counter','反例'],['support','支持']]).get(prior.kind);
     const stopLabels=['','这条'+label,'这个'+label,...(prior.kind==='method'?['这条经验']:[])];
+    // Only an unambiguous change of scope can amend the selected item.
+    // References to another subject or discussion of a possible change
+    // are not a decision to change it.
+    if(kind==='correct'&&(!/^(?:仅|只限|只在|只适用|限于|适用|不适用|不再适用|不含|排除|除外|须|必须|改为|应为|范围为|条件为)/u.test(update)||
+       /(?:是否|能否|什么|如何|吗|只解释|不要更正|不要真的|不改|不动|假如|如果更正|[；;。])/u.test(update)))invalid();
     if(target||quote!==thread.input.trim()||quote.length>1000||!directive.test(quote)||
        /[?？\r\n]/u.test(quote)||!subject.startsWith(prior.quote)||
        (kind==='correct'?(!condition.trim()||condition.length>500||condition!==update):!!condition||!stopLabels.includes(update)))invalid();
