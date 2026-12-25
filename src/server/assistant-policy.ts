@@ -1,3 +1,4 @@
+import {savedExperience} from './legacy-experience.ts';
 import {confirmedMethod,availableOutcomes,methodImpact,outcomeFact} from './knowledge-impact.ts';
 import {outcomeKey} from '../shared/knowledge-impact.ts';
 import type {Outcome} from '../shared/knowledge-contracts.ts';
@@ -105,6 +106,9 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
    db.prepare('UPDATE assistant_preferences SET settings=? WHERE workspace_id=? AND actor_id=?').run(JSON.stringify(p),w,actor);
   },code=>{throw new RootCommandError(code);});
  }
- return {confirmed(o:Outcome){scope(w);return confirmedMethod(db,w,actor,o);},outcomes(){scope(w);return availableOutcomes(db,w,actor);},fact(o:Outcome){scope(w);return outcomeFact(db,w,actor,o);},
+ function storedExperience(origin:Outcome){
+  return savedExperience(read(),origin,o=>!!outcomeFact(db,w,actor,o));
+ }
+ return {storedExperience,confirmed(o:Outcome){scope(w);return confirmedMethod(db,w,actor,o);},outcomes(){scope(w);return availableOutcomes(db,w,actor);},fact(o:Outcome){scope(w);return outcomeFact(db,w,actor,o);},
   impact(ids:string[]){return methodImpact(db,w,actor,ids,read().limits);},read,save,record,history,assets,dependencies,consume};
 }

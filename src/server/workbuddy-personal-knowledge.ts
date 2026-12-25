@@ -1,3 +1,4 @@
+import {indexLessons,lessonFields as fields,type Lesson} from './legacy-experience.ts';
 import {randomUUID,createHash} from 'node:crypto';
 import {uuid} from '../shared/cloud-knowledge.ts';
 import type {MaterialSelection} from '../shared/material-contracts.ts';
@@ -9,8 +10,6 @@ type Input=Record<string,unknown>;
 type Ref={id:string;version:number};
 type Evidence=Ref&{taskId:string;title:string};
 type Report=Awaited<ReturnType<ReturnType<typeof reports>['get']>>;
-const fields=['name','conditions','sample','observation','hypothesis','unknown','counter','advice'] as const;
-type Lesson=Ref&Record<typeof fields[number],string>&{sources:Evidence[];at:string;retired:boolean;archived:boolean;change:string};
 type Picked=Ref&{purpose:string};
 type Use={published:boolean;id:string;version:number;draft:number;selection:{items:Picked[];background?:Ref}};
 export type Library={drafts?:Record<string,number>;seen?:Record<string,Ref&{kind:string;taskId?:string;rev?:number}>;sent?:string[];use:string[];exclude:string[]};
@@ -31,10 +30,10 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
  const work=(op:string,data:Input)=>space.work({op,key:randomUUID(),...data,personal:true},log,save);
  const desk=space.desk();
  let reportReads=0,verifiedFiles=0;
- const history:Lesson[]=[],uses:Use[]=[],views:Ref[]=[];
+ const lessons:Lesson[]=[],uses:Use[]=[],views:Ref[]=[];
  for(const {result} of Object.values(log)){
   if(!result)continue;
-  if('lesson'in result)history.push(result.lesson as Lesson);
+  if('lesson'in result&&result.lesson)lessons.push(result.lesson as Lesson);
   if('selection'in result)uses.push(result as Use);
   if('seen'in result)views.push(result.seen as Ref);
  }
@@ -49,7 +48,7 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
  function viewed(ref:Ref){
   if(!views.some(v=>same(v,ref)))record({seen:{id:ref.id,version:ref.version}});
  }
- const latest=[...new Map(history.map(x=>[x.id,x])).values()];
+ const {groups,latest,sourceIds,history}=indexLessons(lessons);
  function record(result:object){
   log[randomUUID()]={digest:hash(result),steps:[],result};save();
  }
@@ -67,10 +66,12 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
  }
  function list(){return latest.map(({id,name,version,retired,archived,sources})=>({id,name,version,retired,archived,reports:sources.map(s=>s.id),experience:true}))}
  function view(id:string,version:unknown){
-  const x=history.find(l=>l.id===id&&l.version===version);
+  const versions=groups.get(id);
+  check(versions&&typeof version==='number'&&Number.isSafeInteger(version));
+  const x=versions[version-1];
   check(x);
-  return {...x,current:latest.find(l=>l.id===id)!.version,experience:true,...usage(x),
-   history:{versions:history.filter(l=>l.id===id).map(({version,name,at,change})=>({version,name,at,change})).reverse()}};
+  return {...x,current:versions.length,experience:true,...usage(x),
+   history:{versions:versions.map(({version,name,at,change})=>({version,name,at,change})).reverse()}};
  }
  async function manage(a:Input){
   const prior=latest.find(x=>x.id===a.id);
@@ -111,8 +112,10 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
   return v;
  }
  async function effective(ref:Ref,outbound=false){
-  const x=history.find(l=>same(l,ref));
-  check(!exclude.includes(ref.id)&&x&&!x.retired&&!history.some(l=>l.id===ref.id&&l.version>ref.version&&!['archive','unarchive'].includes(l.change)),'REVISION_CONFLICT');
+  const versions=groups.get(ref.id);
+  check(versions&&Number.isSafeInteger(ref.version),'REVISION_CONFLICT');
+  const x=versions[ref.version-1];
+  check(!exclude.includes(ref.id)&&x&&!x.retired&&!versions.some(l=>l.version>ref.version&&!['archive','unarchive'].includes(l.change)),'REVISION_CONFLICT');
   for(const s of x.sources)await report(s,outbound);
   return x;
  }
@@ -197,7 +200,7 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
     try{task=await work('taskView',{id}) as {reports:Report[];current?:{body:string};deliveries:{title:string}[]}}catch{incomplete=true;continue}
     add({id,kind:'task',name,version:revision},[summary,task.current?.body,...task.deliveries.map(d=>d.title)].join(' '));
     for(const r of task.reports){
-     if(history.some(l=>l.sources.some(x=>x.id===r.reportId)))continue;
+     if(sourceIds.has(r.reportId))continue;
      try{
       const raw=await report({id:r.reportId,taskId:id,version:r.version,title:r.title});
       add({kind:'report',id:r.reportId,taskId:id,version:r.version,name:r.title},name+' '+raw.text);
@@ -277,6 +280,7 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
   check(a.op==='learn'&&ref.kind==='report'&&ref.taskId);
   const duplicate=latest.find(x=>x.sources.some(s=>s.id===ref.id));
   if(duplicate)return {id:duplicate.id,version:duplicate.version,unchanged:true};
+  check(!sourceIds.has(ref.id),'REVISION_CONFLICT');
   const source={taskId:ref.taskId,id:ref.id,version:ref.version,title:''};
   const r=await report(source);
   check(r.text.trim()&&t.sent?.includes(hash([ref.id,ref.version,r.text.slice(0,8000)])),'NOT_BOUND');
