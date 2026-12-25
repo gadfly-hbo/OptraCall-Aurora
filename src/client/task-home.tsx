@@ -3,7 +3,8 @@ import type {ManagementDirectory} from '../shared/management-contracts.ts';
 import {inMailFolder,queryMail,needsMail,type MailThread,type MailFolder} from '../shared/mail-contracts.ts';
 import {workDay} from '../shared/daily.ts';
 import {MailTaskReader,type useMailbox} from './mail.tsx';
-import {DailyBar} from './daily.tsx';
+import {actionName} from '../shared/daily.ts';
+import {useDay,DailyBar} from './daily.tsx';
 import {TaskReminders} from './task-reminders.tsx';
 import {QuickNote} from './quick-note.tsx';
 import {Option,Sheet} from './six-layer.tsx';
@@ -37,9 +38,9 @@ function due(s:string|null){
  if(s===workDay(d))return '明天';
  return Number(s.slice(5,7))+'月'+Number(s.slice(8))+'日';
 }
-type Props={target:string;directory:ManagementDirectory;box:ReturnType<typeof useMailbox>;navigate(path:string):void;form(r:TaskFormRequest):void;
+type Props={activeView:string|null;fromCalendar:boolean;target:string;directory:ManagementDirectory;box:ReturnType<typeof useMailbox>;navigate(path:string):void;form(r:TaskFormRequest):void;
  changed():void;globalSearch(q?:string):void;menu():void;prefs:Display;change(p:Partial<Display>):void;helpTopic(t:string):void};
-export function TaskHome({target,directory,box,navigate,form,changed,globalSearch,menu,prefs,change,helpTopic}:Props){
+export function TaskHome({activeView,fromCalendar,target,directory,box,navigate,form,changed,globalSearch,menu,prefs,change,helpTopic}:Props){
  const hub=useHub(),[panel,show]=useState(''),[scope,switchScope]=useState<Scope>('active');
  const [filter,setFilter]=useState(empty),[draft,edit]=useState(empty),[expanded,expand]=useState(false);
  const [selected,select]=useState(''),[reader,mount]=useState<HTMLDivElement|null>(null);
@@ -47,7 +48,8 @@ export function TaskHome({target,directory,box,navigate,form,changed,globalSearc
  const summary=useRef<HTMLElement>(null),list=useRef<HTMLDivElement>(null),home=useRef<HTMLDivElement>(null);
  const w=directory.workspace.id;
  const threads=box.data?.threads??[];
- const today=hub?.personal?.days?.find(x=>x.date===workDay())?.items??[];
+ const date=useDay();
+ const today=hub?.personal?.days?.find(x=>x.date===date)?.items??[];
  const unread=hub?.data&&hub.complete?attentionUnread(hub.data.attention,hub.personal):null;
  const needBell=unread!==0&&(unread!==null||!!hub?.readError);
  function read(id:string){
@@ -63,6 +65,7 @@ export function TaskHome({target,directory,box,navigate,form,changed,globalSearc
   })
  }
  useEffect(()=>{if(target)read(target)},[target]);
+ useEffect(()=>{if(activeView==='today'){setFilter(empty);setScope('today')}else if(activeView==='tasks'&&scope==='today'){setScope('active')}},[activeView]);
  useEffect(()=>{
   function key(e:KeyboardEvent){
    if(e.defaultPrevented||e.isComposing||!home.current?.getClientRects().length||document.querySelector('dialog[open]'))return;
@@ -118,20 +121,22 @@ export function TaskHome({target,directory,box,navigate,form,changed,globalSearc
  <h1><button aria-label="任务范围" onClick={()=>show('scope')}>{heading}<span aria-hidden="true">﹀</span></button></h1>
  {(filtered||scope!=='active')&&<button className="sx-icon" aria-label={filtered?'清除筛选':'返回未结束任务'} onClick={()=>{setFilter(empty);setScope(filtered?scope:'active')}}><Icon name="close"/></button>}
  <div className="sx-tools">
+ {scope==='today'&&<button className="sx-icon" aria-label="打开今日日历" onClick={()=>navigate('/?view=calendar')}><Icon name="calendar"/></button>}
  {(workable.length>=2||scope==='today')&&!selected&&!box.failed&&complete&&<DailyBar compact plan={scope==='today'} ids={workable} filter={heading+' '+filter.text} path="/" navigate={navigate} read={read} reader={reader}/>}
  <button className="sx-icon" title="搜索任务" aria-label="搜索任务" onClick={openSearch}><Icon name="search" size={19}/></button>
  {needBell&&<button className="sx-icon sx-dot" aria-label="待处理" onClick={reminder}><Icon name="bell" size={19}/></button>}
  </div></header>
  {box.failed||!complete?<p role="alert">{box.failed?'读取失败，保留上次内容':'部分任务未核全'}　<button className="text-link" onClick={box.retry}>重新读取</button></p>:null}
- <QuickNote empty={!!box.data&&!threads.length&&!box.failed} directory={directory} navigate={navigate} changed={changed}/>
+ <QuickNote plan={scope==='today'?date:undefined} empty={!!box.data&&!threads.length&&!box.failed} directory={directory} navigate={navigate} changed={changed}/>
  {filtered&&<button className="text-link" onClick={openSearch}>{[filter.text,filter.person,filter.state,filter.caseId==='none'?'独立任务':directory.cases.find(c=>c.id===filter.caseId)?.name,filter.sort].filter(Boolean).join(' · ')}</button>}
- {scope==='today'&&today.map(item=>{
+ {scope==='today'&&today.map((item,index)=>{
  const t=rows.find(r=>r.task.item.id===item.task);
  if(filtered&&!t)return null;
  return <div key={item.task+item.action} className="sx-today">
  <button aria-pressed={selected===item.task} onClick={()=>read(item.task)}>{t?labelFor(t):'原任务暂不可读'}</button>
- {t&&<small>{needsMail(t)?state(t)+' ':''}{due(t.task.item.dueDate)}</small>}
- <button className="text-link" disabled={!hub?.personalReady} onClick={()=>void hub?.edit({kind:'daily',date:workDay(),item,move:'remove'})}>移出今日</button></div>})}
+ {t&&<small>{today.filter(x=>x.task===item.task).length>1?actionName(item.action,t.daily)+' ':''}{t.daily?.completed.includes(item.action)?'已办理 ':!t.daily?.choices.includes(item.action)?'待复核 ':''}{needsMail(t)?state(t)+' ':''}{due(t.task.item.dueDate)}</small>}
+ {index>0&&t?.daily?.choices.includes(item.action)&&<button className="sx-icon" aria-label="提前一位" title="提前一位" disabled={!hub?.personalReady} onClick={()=>void hub?.edit({kind:'daily',date,item,move:'up'})}>↑</button>}
+ <button className="text-link" disabled={!hub?.personalReady} onClick={()=>void hub?.edit({kind:'daily',date,item,move:'remove'})}>移出今日</button></div>})}
  {!rows.length&&(scope!=='today'||!!hub?.personalReady)&&complete&&box.data&&!box.failed&&(filtered||scope!=='active')&&<p className="sx-muted">没有匹配的任务</p>}
  {scope!=='today'&&(view==='表格'&&rows.length?<table className="sx-table"><thead><tr><th>任务</th><th>负责人</th><th>状态</th><th>日期</th></tr></thead><tbody>
  {rows.map(t=><tr key={t.task.item.id}><td><button aria-pressed={selected===t.task.item.id} onClick={()=>read(t.task.item.id)}>{labelFor(t)}</button></td><td>{t.task.item.owner?.kind==='local'&&t.task.item.owner.id===directory.actor.id?'我':t.task.item.owner?.name}</td><td>{state(t)}</td><td>{due(t.task.item.dueDate)}</td></tr>)}</tbody></table>:
@@ -142,7 +147,7 @@ export function TaskHome({target,directory,box,navigate,form,changed,globalSearc
  </section></div>
  <div className="sx-daily" ref={mount}/>
  {selected&&<section ref={summary} className="sx-reader mail-reader">
- {active?<MailTaskReader compact={{directory,read,returnToMore:()=>{returnToMore.current=selected},children:threads.filter(x=>x.task.followupOf===selected).map(x=>x.task.item)}} key={selected} initial={active.task} stale={box.failed} incoming={inMailFolder(active,'inbox')} round="" navigate={navigate} form={form} onSaved={changed} back={()=>read('')}/>:
+ {active?<MailTaskReader compact={{fromCalendar,directory,read,returnToMore:()=>{returnToMore.current=selected},children:threads.filter(x=>x.task.followupOf===selected).map(x=>x.task.item)}} key={selected} initial={active.task} stale={box.failed} incoming={inMailFolder(active,'inbox')} round="" navigate={navigate} form={form} onSaved={changed} back={()=>read('')}/>:
  <><p>原任务暂不可读</p><button onClick={()=>read('')}>返回列表</button></>}
  </section>}
  {panel==='reminders'&&<TaskReminders w={w} navigate={p=>{close();navigate(p)}} changed={changed} read={read} close={close}/>}

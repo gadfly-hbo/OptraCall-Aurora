@@ -1,3 +1,7 @@
+import {GoalDialog,OpenGoal,type FocusGoal} from './five-goals.tsx';
+import {TaskCalendar} from './task-calendar.tsx';
+import {QuickNote} from './quick-note.tsx';
+import './five.css';
 import {generation} from './workspace-generation.ts';
 import {KnowledgeActions,type Picked} from './six-knowledge.tsx';
 import {CaseTools} from './six-cases.tsx';
@@ -18,6 +22,7 @@ import './six.css';
 type Props={caseForm(r:FormRequest&{stay?:boolean}):void;refresh:number;topic:string;setTopic(id:string):void;caseAction:ReactNode;directory:ManagementDirectory;box:ReturnType<typeof useMailbox>;path:string;navigate(path:string):void;theme:Theme;
  setTheme(t:Theme):void;history():void;search(q?:string):void;form(r:TaskFormRequest&{stay?:boolean}):void;changed():void;children:ReactNode;alerts:ReactNode};
 export function SixWorkspace({caseForm,refresh,topic,setTopic,caseAction,directory,box,path,navigate,theme,setTheme,history,search,form,changed,children,alerts}:Props){
+ const [goal,showGoal]=useState<FocusGoal>();
  const [pending,pick]=useState<Picked>();
  const [menu,show]=useState(false),[panel,open]=useState<Panel|undefined>(()=>generation&&location.search==='?restored=1'?'backup':undefined),[issue,warn]=useState('');
  const key='aurora.display.'+directory.workspace.id+'.'+directory.actor.id;
@@ -44,9 +49,12 @@ export function SixWorkspace({caseForm,refresh,topic,setTopic,caseAction,directo
   }
  }
  const target=/^\/tasks\/([a-f0-9-]{36})$/u.exec(path)?.[1]??'';
- const atHome=path.split('?')[0]==='/'||!!target;
+ const root=path.split('?')[0]==='/';
+ const landing=root&&!params.has('view')&&!params.has('restored');
+ const calendar=root&&layout==='calendar';
+ const atHome=root&&!landing&&!calendar||!!target;
  const context=atHome?topic?'任务':'快记':path.startsWith('/knowledge')?'知识':path.startsWith('/starmap')?'星图':path.startsWith('/cases')?'Case':path.startsWith('/mail')?'协作':'任务';
- const [goals,shelf]=useState(false),positions=useRef(new Map<string,number>()),rows=useRef(new Map<string,string>()),origin=useRef('');
+ const [goals,shelf]=useState(''),positions=useRef(new Map<string,number>()),focus=useRef(''),rows=useRef(new Map<string,string>()),origin=useRef('');
  const [map,start]=useState<{id:string;temporary:boolean;source:string}|null>(null);
  const camera=useRef(new Map<string,Camera>()),container=useRef<HTMLDialogElement>(null);
  const screen=useDecisionFullscreen(container,true);
@@ -63,11 +71,15 @@ export function SixWorkspace({caseForm,refresh,topic,setTopic,caseAction,directo
   start(null);screen.exit();
  }
  function go(next:string){
-  show(false);open(undefined);shelf(false);
+  show(false);open(undefined);shelf('');showGoal(undefined);
+  if(next.startsWith('/cases/')){
+   if(path.startsWith('/cases?by='))rows.current.set('returnGroup',path);
+   else if(!path.startsWith('/cases/'))rows.current.delete('returnGroup')
+  }
   if(map){screen.exit();start(null)}
   if(next==='/cases'&&remembered.current&&!map&&!path.startsWith('/cases'))launch('',false,next);
-  origin.current=next.startsWith('/tasks/')&&path.startsWith('/cases')?path:'';
-  navigate(next);
+  origin.current=next.startsWith('/tasks/')&&(path.startsWith('/cases')||calendar)?path:'';
+  navigate(next==='/'?'/?view=tasks':next);
  }
  const compactCase=caseList||/^\/cases\/[a-f0-9-]{36}$/u.test(path);
  useEffect(()=>{if(map&&map.source!==path){start(null);screen.exit()}},[path]);
@@ -81,7 +93,7 @@ export function SixWorkspace({caseForm,refresh,topic,setTopic,caseAction,directo
    }
    if(e.key==='F1'){e.preventDefault();open('help')}
    if(!atHome&&(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='n'){
-    e.preventDefault();navigate('/');
+    e.preventDefault();navigate('/?view=tasks');
     requestAnimationFrame(()=>document.querySelector<HTMLTextAreaElement>('.sx-quick textarea')?.focus());
    }
    if(!atHome&&(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();search()}
@@ -106,26 +118,29 @@ export function SixWorkspace({caseForm,refresh,topic,setTopic,caseAction,directo
  },[panel,menu]);
  const rail=<aside className="sx-rail">
  <div className="brand"><span className="brand-mark"><span/><i/></span><div><strong>OptraCall <em>Aurora</em></strong><span>持续做出更好的决策</span></div></div>
- <nav aria-label="主要导航">{([['task','任务','/'],['folder','Case','/cases'],['book','知识','/knowledge']] as const).map(([icon,name,url])=>
- <button key={url} aria-current={(map?url==='/cases':url==='/'?atHome||context==='任务'||context==='协作':path.startsWith(url))?'page':undefined} onClick={()=>go(url)}><Icon name={icon} size={18}/>{name}</button>)}</nav>
+ <nav aria-label="主要导航">{([['home','首页','/'],['task','任务','/?view=tasks'],['calendar','日历','/?view=calendar'],['folder','Case','/cases'],['book','知识','/knowledge']] as const).map(([icon,name,url])=>
+ <button key={url} aria-current={(map?url==='/cases':url==='/'?landing:icon==='calendar'?calendar:icon==='task'?atHome||context==='协作':path.startsWith(url)||icon==='folder'&&path.startsWith('/goals'))?'page':undefined} onClick={()=>{if(icon==='home'){show(false);navigate('/')}else go(url)}}><Icon name={icon} size={18}/>{name}</button>)}</nav>
  <button className="sx-space" onPointerDown={retainEditor} aria-label="空间菜单" onClick={()=>{show(false);open('space')}}><Icon name="screen"/><span>{directory.workspace.name}</span>﹀</button>
  </aside>;
  useEffect(()=>{if(pending&&target!==pending.task)pick(undefined)},[target]);
  return <KnowledgeActions.Provider value={{pending,pick,cloud:()=>open('cloud'),menu:()=>show(true)}}><div className="six mail-app" onPointerDownCapture={e=>{if((e.target as Element).closest('button[aria-label="打开导航"]'))retainEditor()}}>
  {rail}
- <main id="main-content" tabIndex={-1} className={atHome||compactCase||context==='知识'?'sx-main-area':'content sx-destination'+(path.startsWith('/mail')?' mail-content':'')}>
+ <main id="main-content" tabIndex={-1} className={root||atHome||compactCase||context==='知识'?'sx-main-area':'content sx-destination'+(path.startsWith('/mail')?' mail-content':'')}>
  {issue&&<p role="alert">{issue}</p>}{alerts}
+ {calendar&&<TaskCalendar directory={directory} path={path} focus={focus} positions={positions.current} mail={box.data} failed={box.failed} retry={box.retry} go={go} menu={()=>show(true)} changed={changed}/>}
+ {landing&&<QuickNote empty={false} landing={{menu:()=>show(true),refresh,goal:value=>{go('/cases?by=goal');showGoal(value)}}} directory={directory} navigate={go} changed={changed}/>}
  <div className="sx-slot" hidden={!atHome}>
- <TaskHome target={target} directory={directory} box={box} navigate={next=>go(next==='/'&&target&&origin.current?origin.current:next)} changed={changed} form={form} globalSearch={search} menu={()=>show(true)} prefs={prefs} change={change} helpTopic={setTopic}/>
+ <TaskHome activeView={atHome&&!target?layout:null} fromCalendar={origin.current.startsWith('/?view=calendar')} target={target} directory={directory} box={box} navigate={next=>go(next==='/'&&target&&origin.current?origin.current:next)} changed={changed} form={form} globalSearch={search} menu={()=>show(true)} prefs={prefs} change={change} helpTopic={setTopic}/>
  </div>
- <CaseTools.Provider value={{directory,refresh,pin:caseAction,go,form,star:launch,menu:()=>show(true),goals:()=>shelf(true),changed,layout:prefs.cases,change:cases=>change({cases}),position:positions.current,rows:rows.current}}>
+ <OpenGoal.Provider value={showGoal}><CaseTools.Provider value={{directory,refresh,pin:caseAction,go,form,star:launch,menu:()=>show(true),goals:(path='/goals')=>shelf(path),changed,layout:prefs.cases,change:cases=>change({cases}),position:positions.current,rows:rows.current}}>
  {compactCase&&children}
- {goals&&<GoalShelf w={directory.workspace.id} caseForm={caseForm} form={form} close={()=>shelf(false)} go={go} refresh={refresh} changed={changed}/>}
+ {goals&&<GoalShelf start={goals} w={directory.workspace.id} caseForm={caseForm} form={form} close={()=>shelf('')} go={go} refresh={refresh} changed={changed}/>}
  {map&&<Star container={container} mode={screen.mode} toggle={screen.toggle} close={leave} initial={map.id} camera={camera.current} directory={directory} caseForm={r=>caseForm({...r,stay:true})} form={r=>form({...r,stay:true})} go={go} refresh={refresh} changed={changed}/>}
- {context==='知识'?children:!atHome&&!compactCase&&<><div className="sx-return"><button className="sx-icon sx-mobile" aria-label="打开导航" onClick={()=>show(true)}><Icon name="menu"/></button>
+ {context==='知识'?children:!root&&!atHome&&!compactCase&&<><div className="sx-return"><button className="sx-icon sx-mobile" aria-label="打开导航" onClick={()=>show(true)}><Icon name="menu"/></button>
  <button onClick={()=>go('/')}><Icon name="back"/> 任务</button>{caseAction}
  {(caseList||path.startsWith('/starmap'))&&<button onClick={()=>go('/goals')}>目标管理</button>}<button className="sx-icon" aria-label="搜索工作空间" onClick={()=>search()}><Icon name="search"/></button></div>{children}</>}
- </CaseTools.Provider>
+ {goal&&<GoalDialog key={'key' in goal?goal.key:goal.id+':'+goal.version} value={goal} close={()=>{showGoal(undefined);changed()}}/>}
+ </CaseTools.Provider></OpenGoal.Provider>
  </main>
  {menu&&<Sheet title="导航" style="nav" close={()=>show(false)}>{rail}</Sheet>}
  {panel&&<SixSettings panel={panel} directory={directory} open={open} close={()=>open(undefined)} changed={changed} history={history}

@@ -62,10 +62,10 @@ test('browser MAIL ML05/06: sidebar and theme preferences merge, narrow reader r
  await page.getByRole('button',{name:/窄屏信箱任务/}).click();await page.locator('.mail-envelope h2').getByText('窄屏信箱任务',{exact:true}).waitFor();assert.equal(page.url(),selected);
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);const geometry=await page.locator('.mail-reader-content').evaluate(e=>({height:e.clientHeight,bottom:e.getBoundingClientRect().bottom}));assert(geometry.height>100&&geometry.bottom<=844.1);
  await page.goto(host.origin+'/cases');await page.getByRole('heading',{name:'围绕目标，持续推进',exact:true}).waitFor();assert.equal(new URL(page.url()).pathname,'/cases');
- await page.goto(host.origin+'/');await page.getByPlaceholder('记一件事').waitFor();assert.equal(new URL(page.url()).pathname,'/');await page.getByRole('button',{name:'打开导航'}).click();
+ await page.goto(host.origin+'/');await page.getByPlaceholder('想做什么？').waitFor();assert.equal(new URL(page.url()).pathname,'/');await page.getByRole('button',{name:'打开导航'}).click();
  const nav=page.getByRole('navigation',{name:'主要导航'});
  await nav.waitFor();
- assert.deepEqual((await nav.getByRole('button').allTextContents()).map(text=>text.trim()),['任务','Case','知识']);
+ assert.deepEqual((await nav.getByRole('button').allTextContents()).map(text=>text.trim()),['首页','任务','日历','Case','知识']);
  await nav.getByText('Case',{exact:true}).click();
  await page.getByPlaceholder('新建 Case，输入名称').waitFor();
  assert.equal(new URL(page.url()).pathname,'/cases');

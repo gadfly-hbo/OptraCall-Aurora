@@ -1,3 +1,5 @@
+import {generation} from './workspace-generation.ts';
+export const goalEntryPrefix=(w:string,a:string)=>['aurora.goal-entry',generation,w,encodeURIComponent(a),''].join('.');
 import type {GoalConfirm} from '../shared/goal-management-contracts.ts';
 import type {GoalReceipt,GoalWrite} from '../shared/goal-contracts.ts';
 export function unchangedGoalReason(input:GoalWrite|GoalConfirm,receipt:GoalReceipt):string|null {return input.action==='revise'&&'reason'in input&&typeof input.reason==='string'&&input.reason.trim()&&receipt.definition.revision<=(input.expectedRevision??0)?input.reason:null;}

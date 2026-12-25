@@ -4,6 +4,7 @@ import type {ManagementDirectory} from '../shared/management-contracts.ts';
 import type {CaseStrategyView} from '../shared/case-strategy-contracts.ts';
 import {createCaseStrategyClient} from './case-strategy-api.ts';
 import {CaseLinks} from './six-case-links.tsx';
+import {GroupedCases,MainTarget} from './five-goals.tsx';
 import {CaseGoalPanel} from './goals.tsx';
 import {CaseNote} from './six-case-note.tsx';
 import {selectWorkspaceAttention} from './workspace-attention.ts';
@@ -23,7 +24,7 @@ import {Icon,readPreference,savePreference} from './ui.tsx';
 import './six-cases.css';
 
 export type Tools={directory:ManagementDirectory;menu():void;star(id?:string):void;go(path:string):void;form(r:TaskFormRequest):void;
- refresh:number;changed():void;pin:ReactNode;goals():void;layout:string;change(s:string):void;rows:Map<string,string>;position:Map<string,number>};
+ refresh:number;changed():void;pin:ReactNode;goals(path?:string):void;layout:string;change(s:string):void;rows:Map<string,string>;position:Map<string,number>};
 export const CaseTools=createContext<Tools|null>(null);
 function MapButton({id}:{id?:string}){
  const tools=useContext(CaseTools)!;
@@ -78,24 +79,27 @@ export function CaseDirectory({pinned,path}:{pinned:string[];path:string}){
  const items=d.cases.filter(c=>(v.scope==='全部'||(v.scope==='我关注'?pinned.includes(c.id):v.scope==='未结束'?c.status!=='closed':status[c.status]===v.scope))&&
  [c.name,c.code,c.owner?.name,c.background,c.expectedOutcome].join(' ').toLowerCase().includes(v.q.trim().toLowerCase()))
  .sort((x,y)=>v.sort==='按名称'?x.name.localeCompare(y.name,'zh'):v.sort==='最近创建'?y.createdAt.localeCompare(x.createdAt):y.updatedAt.localeCompare(x.updatedAt));
+ const group=new URLSearchParams(path.split('?')[1]).get('by');
  const open=(id:string)=>t.go('/cases/'+id),close=()=>show('');
  return <div className="sc-scroll" ref={ref}><section className="sc-body">
- <div className="sc-head"><Mobile/><button className="sc-title" aria-label="Case 菜单" onClick={()=>show('Case')}>Case <small>⌄</small></button>
+ <div className="sc-head"><Mobile/><button className="sc-title" aria-label="Case 菜单" onClick={()=>show('Case')}>{group==='goal'?'按目标查看':group==='free'?'未关联目标':'Case'} <small>⌄</small></button>
  {items.length>1&&<Spark name="梳理多案" click={()=>show('梳理多案')}/>}<MapButton/>
  {(!!d.cases.length||t.layout==="卡片")&&<button className="sx-icon" aria-label="查找 Case" onClick={()=>{change({search:true});requestAnimationFrame(()=>input.current?.focus())}}><Icon name="search"/></button>}</div>
  {v.search&&<div className="sc-search"><input ref={input} type="search" aria-label="搜索 Case" placeholder="搜索 Case" value={v.q} onChange={e=>change({q:e.target.value})}/><button onClick={()=>change({q:'',search:false})}>取消</button></div>}
  <CaseNote directory={d} open={open} saved={id=>{t.changed();open(id)}}/>
+ {group==='goal'||group==='free'?<GroupedCases free={group==='free'} query={v.q} open={open}/>:<>
  {v.scope!=='未结束'&&<button className="sc-sub" onClick={()=>change({scope:'未结束'})}>{v.scope} ×</button>}
  {!items.length&&!!d.cases.length&&<p className="sc-sub">此范围没有匹配的 Case</p>}
  <div className={t.layout==='卡片'?'sc-grid':''}>{items.map(c=>{
  const count=d.taskCounts[c.id],signals=pending.get(c.id);
  return <button className="sc-row" data-origin={c.id} key={c.id} onClick={()=>{t.rows.set("cases",c.id);open(c.id)}}>
  <strong>{c.name}{pinned.includes(c.id)&&<small>已关注</small>}</strong>
- {signals?<span>{signals} 件待处理</span>:!!count?.review&&<span>{count.review} 件待验收</span>}<small>{status[c.status]}</small></button>})}</div>
+ {signals?<span>{signals} 件待处理</span>:!!count?.review&&<span>{count.review} 件待验收</span>}<small>{status[c.status]}</small></button>})}</div></>}
  </section>
  {page&&<Sheet key={page} title={page} extra={page==='持续推进'&&<Spark name="梳理推进情况" click={()=>show('梳理推进情况')}/>} style={page==='Case'?'panel':'side'} close={close} {...(page!=='Case'?{back:()=>show('Case')}:{})}>
  {page==='Case'?<>
- <div className="sc-chips">{scopes.map(s=><button key={s} aria-pressed={v.scope===s} onClick={()=>{change({scope:s});close()}}>{s}</button>)}</div>
+ <Option name="按目标查看" click={()=>{close();t.go('/cases?by=goal')}}/><Option name="未关联目标" click={()=>{close();t.go('/cases?by=free')}}/>
+ <div className="sc-chips">{scopes.map(s=><button key={s} aria-pressed={v.scope===s} onClick={()=>{change({scope:s});if(group)t.go('/cases');close()}}>{s}</button>)}</div>
  <div className="sc-chips">{['列表','卡片'].map(s=><button key={s} aria-label={s+'视图'} aria-pressed={s===t.layout} onClick={()=>{t.change(s);close()}}>{s}</button>)}</div>
  <div className="sc-chips">{sorts.map(s=><button key={s} aria-pressed={s===v.sort} onClick={()=>{change({sort:s});close()}}>{s}</button>)}</div>
  <Option name="持续推进" click={()=>show('持续推进')}/><Option name="所有目标" click={()=>{close();t.goals()}}/></>:
@@ -140,10 +144,11 @@ export function CaseDesk({item,edit,status:apply,busy,lifecycle,reason,history,r
  {x.status==='review'?<span>待验收</span>:x.status==='done'?<small>已完成</small>:x.status==='terminated'?<small>已终止</small>:null}<small>{x.dueDate}</small></button>)}
  const sub=['决定与反馈','共同约定','关键节点','成果','全部历史'].includes(page);
  return <div className="sc-scroll" ref={ref}><section className="sc-body">
- <div className="sc-crumb"><Mobile/><button className="sc-back" aria-label="返回 Case" onClick={()=>t.go('/cases')}><Icon name="back"/> Case</button></div>
+ <div className="sc-crumb"><Mobile/><button className="sc-back" aria-label="返回 Case" onClick={()=>t.go(t.rows.get('returnGroup')||'/cases')}><Icon name="back" /> Case</button></div>
  <div className="sc-head"><h1>{item.name}</h1>
  {!closed&&<AssistantEntry className="sx-icon sx-spark" symbol="梳理本案" target={{kind:'case',object:id,version:item.revision}}>✧</AssistantEntry>}
  <MapButton id={id}/><button className="sx-icon" aria-label="更多" onClick={()=>show('更多')}>···</button></div>
+ <MainTarget id={id}/>
  {agreement&&<button className="sc-agreement" onClick={()=>show('共同约定')}>{agreement.content}</button>}
  {closed?<p className="sc-sub">已结束 · {reason??'结束依据待核'}　<button disabled={disabled||!reason} onClick={()=>lifecycle('reopen')}>重新推进</button></p>:
  view&&<CaseNote key={item.round} directory={t.directory} view={view} saved={t.changed} open={()=>{}}/>}

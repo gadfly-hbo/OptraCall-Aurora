@@ -1,5 +1,7 @@
 # 开发方案与原件总索引
 
+**独立端五入口 V1.2**　[冻结基准与覆盖范围](../openspec/changes/standalone-five-v12/spec.md) · [执行清单](../openspec/changes/standalone-five-v12/tasks.md)。首页、任务、日历、Case、知识；星图仍在 Case 内。下方历史批准版未覆盖部分继续有效。运行采用另核。
+
 **独立端六单元 V1.1**　[冻结输入与覆盖关系](../openspec/changes/standalone-six-p3/spec.md) · [阶段验收](../openspec/changes/standalone-six-p3/tasks.md)。任务、Case、知识三入口，Case 下设目录与星图。P2 已合入，P3 获准，后续阶段保持原计划并按三入口回归。下方旧版记录按当时状态保留。
 
 **独立端六单元 v1.0（2026-12-24）**　[离线原件交接入口、摘要及优先关系](../openspec/changes/standalone-six-p0/result.md) · [404 项主验与现状](../openspec/changes/standalone-six-p0/matrix.csv) · [复现与回退](../openspec/changes/standalone-six-p0/verification.md)。产品负责人和 PM 按授权交接原设计会话资料，仓内保留脱敏索引。分阶段计划 v0.1 已认可，仅授权 P0。

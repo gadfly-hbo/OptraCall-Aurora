@@ -946,7 +946,7 @@ async function firstBriefFixture(t){
  return {...f,oldTask};
 }
 async function openLegacyDesk(p,host,oldTask){
- await p.goto(host.origin+'/');
+ await p.goto(host.origin+'/?view=tasks');
  await p.locator('.sx-row').filter({hasText:oldTask.name}).click();
  await p.getByRole('button',{name:'写下工作要求',exact:true}).click();
  await p.locator('[name=briefBody]').waitFor();
