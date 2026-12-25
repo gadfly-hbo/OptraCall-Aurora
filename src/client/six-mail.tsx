@@ -42,7 +42,7 @@ export function LatestDelivery({slot,task,collaboration,blocked,saved,refresh,hi
  {item.integrity!=='complete'&&item.acceptanceBasis!=='external'&&<p role="alert">请核实缺少的交付原件。</p>}
  <button className="text-link" onClick={()=>read(true)}>查看交付与原件</button>
  {reading&&<DeliveryReader task={task} id={d.id} version={d.version} onClose={()=>read(false)}/>}
- <AcceptanceFacts slot={slot} key={d.id+':'+d.version} actor={collaboration?.actor.id??''} current={!item.supersededBy} task={task}
+ <AcceptanceFacts detail={item} slot={slot} key={d.id+':'+d.version} actor={collaboration?.actor.id??''} current={!item.supersededBy} task={task}
   source={{taskId:id,deliveryId:d.id,version:d.version}} collaborationRevision={collaboration?.revision??null}
   blocked={blocked} saved={saved} refresh={refresh}/>
  </>}

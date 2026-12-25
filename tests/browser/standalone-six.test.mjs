@@ -1,6 +1,6 @@
 import {emptyKnowledgeSnapshot} from '../../src/shared/knowledge-contracts.ts';
 import {confirmedGoalFields} from './goal-fixture.mjs';
-import {randomUUID} from 'node:crypto';
+import {createHash,randomUUID} from 'node:crypto';
 import {createServer} from 'node:http';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
@@ -1218,4 +1218,105 @@ for(const legacy of [false,true])test('P6 '+(legacy?'settings':'workspace')+' re
  assert.equal(attempts.length,1);await btn('按原操作号重试').click();
  await p.locator(legacy?'.workspace-switcher':'.sx-space').filter({hasText:'原号重试'}).waitFor();
  assert.equal(attempts.length,2);assert.deepEqual(attempts[0],attempts[1]);
+});
+
+async function reviewFixture(t){
+ const ui=await setup(t),{p,host}=ui;
+ const {workspace}=await (await p.request.get(host.origin+'/api/management')).json();
+ const post=async (path,input)=>{
+  const r=await p.request.post(host.origin+'/api/'+path,{headers:{Origin:host.origin,'X-Aurora-Request':'1'},
+   data:{workspaceId:workspace.id,operationId:randomUUID(),...input}});
+  assert(r.ok(),await r.text());return r.json();
+ };
+ return {...ui,post,workspaceId:workspace.id};
+}
+
+test('P7 scoped list filters by type and name without discarding adjacent labels',async t=>{
+ const {p,btn,post}=await reviewFixture(t);
+ const {item}=await post('cases',{name:'春季试销'});
+ await post('cases',{name:'其他门店'});
+ const {strategy,item:updated}=await post('cases/'+item.id+'/strategies',{action:'create',name:'首批试点',body:'核实供货',expectedCaseRevision:item.revision});
+ await post('tasks',{name:'核对包装',caseId:item.id,strategyId:strategy.id,expectedStrategyRevision:strategy.revision,expectedCaseRevision:updated.revision});
+ await p.reload();await p.setViewportSize({width:390,height:844});
+ await btn('打开导航').click();await btn('Case').click();await btn('全局星图').click();
+ await p.locator('.sc-node').first().waitFor();await btn('关系列表').click();
+ const list=p.locator('.sc-relations'),type=list.getByLabel('类型'),q=p.getByLabel('搜索星图');
+ assert.equal(await type.count(),1);assert.equal(await type.inputValue(),'');
+ await type.selectOption({label:'策略'});await q.fill('首批');
+ const row=list.locator('button:has(strong)');assert.equal(await row.count(),1);
+ assert.match(await list.innerText(),/1 项/);assert.match(await row.innerText(),/春季试销/);assert.match(await row.innerText(),/核对包装/);
+ await row.press('Enter');await btn('修订策略').waitFor();await p.keyboard.press('Escape');
+ assert(await row.evaluate(e=>document.activeElement===e));assert.equal(await q.inputValue(),'首批');
+ assert.equal(await type.locator('option:checked').innerText(),'策略');
+ await q.fill('其他门店');assert.equal(await row.count(),0);
+ await q.fill('');assert.equal(await row.count(),1);
+ await btn('关系图').click();assert.equal(await p.locator('.sc-node').count(),4);
+ await btn('关系列表').click();assert.equal(await type.inputValue(),'');
+ await p.getByLabel('星图范围').selectOption(item.id);
+ await type.selectOption({label:'Case'});assert.equal(await row.count(),1);assert.doesNotMatch(await list.innerText(),/其他门店/);
+ await q.fill('其他门店');await list.getByRole('button',{name:'清除筛选'}).click();
+ assert.equal(await type.inputValue(),'');assert.equal(await q.inputValue(),'');
+ assert.equal(await p.getByLabel('星图范围').inputValue(),item.id);
+ assert.equal(await row.count(),3);assert.doesNotMatch(await list.innerText(),/其他门店/);
+ assert(await type.evaluate(e=>document.activeElement===e));
+});
+
+test('P7 failed map retry keeps the keyboard in the map',async t=>{
+ const {p,btn,post}=await reviewFixture(t);
+ await post('cases',{name:'原案'});await p.reload();await btn('Case').click();
+ await p.route('**/api/decision-map',r=>r.abort(),{times:1});
+ await btn('全局星图').click();await btn('重试').press('Enter');await p.locator('.sc-node').waitFor();
+ assert(await p.locator('.sc-map').evaluate(e=>e.contains(document.activeElement)));
+});
+
+test('P7 keyboard opens exact knowledge and returns to the activating row',async t=>{
+ const {p,btn,post}=await reviewFixture(t);
+ for(const name of ['包装尺寸','包装日期'])await post('knowledge/'+randomUUID()+'/confirm',{expectedRevision:0,expectedVersion:0,baseVersion:0,
+  snapshot:{...emptyKnowledgeSnapshot(),name,body:'已核实。'},reason:''});
+ await p.setViewportSize({width:390,height:844});
+ await btn('打开导航').click();await btn('知识').click();
+ const row=p.locator('.sk-row').filter({hasText:'包装尺寸'});await p.route('**/api/knowledge/*/versions/1*',r=>r.abort(),{times:1});await row.press('Enter');
+ const retry=btn('重试准确知识版本');await retry.waitFor();assert(await retry.evaluate(e=>document.activeElement===e));
+ await retry.press('Enter');
+ const title=p.locator('.sk-reader h1');await title.waitFor();assert.equal(await title.innerText(),'包装尺寸');
+ assert(await title.evaluate(e=>document.activeElement===e));
+ await btn('返回目录').press('Enter');await row.waitFor();
+ assert(await row.evaluate(e=>document.activeElement===e));
+ await row.press('Enter');await title.waitFor();
+ assert(await title.evaluate(e=>document.activeElement===e));
+});
+
+for(const kind of ['file','body'])test('P7 accepted '+kind+' only offers extraction with a usable body',async t=>{
+ const {p,btn,post,workspaceId,host}=await reviewFixture(t);
+ const {item}=await post('tasks',{name:'核对样品',initialBrief:{body:'核实样品规格。',references:[],providedBy:''}});
+ const base='tasks/'+item.id,path=base+'/collaboration';
+ const {handoff}=await post(path+'/prepare',{expectedRevision:item.revision,expectedCollaborationRevision:0,expectedBriefVersion:1,
+  kind:'initial',predecessorId:null,recipient:'试点组',visibility:'restricted',publicSummary:'',referenceKeys:[],contentIds:[],requirementsConfirmed:true,note:''});
+ const revisions=async()=>{
+  const v=await (await p.request.get(host.origin+'/api/'+path)).json();return {expectedRevision:v.item.revision,expectedCollaborationRevision:v.revision};
+ };
+ for(const fact of ['sent','accepted','started'])await post(path+'/facts',{...await revisions(),handoffId:handoff.id,kind:fact,evidence:'合成记录 '+fact,
+  occurredAt:null,materialsProvided:true,rightsDisposition:'',priorStateBasis:''});
+ const raw=Buffer.from('试点组签收样品，包装尺寸核对完毕。');
+ const meta={workspaceId,operationId:randomUUID(),name:'附件.txt',mediaType:'text/plain',representation:{kind:'text',coverage:'full'},
+  sizeBytes:raw.length,sha256:createHash('sha256').update(raw).digest('hex')};
+ const upload=await p.request.post(host.origin+'/api/contents',{headers:{Origin:host.origin,'X-Aurora-Request':'1','Content-Type':'application/octet-stream',
+  'X-Aurora-Content':Buffer.from(JSON.stringify(meta)).toString('base64url')},data:raw});
+ assert(upload.ok(),await upload.text());
+ const {delivery}=await post(base+'/deliveries',{...await revisions(),title:'样品交付',kind:'final',summary:'仅为摘要',done:'核实样品',notDone:'',evidence:'',limits:'',
+  source:{author:'试点组',occurredAt:null},basis:{kind:'handoff',handoffId:handoff.id},materials:[{kind,contentId:(await upload.json()).content.id,required:true}],replaces:null});
+ await post(base+'/deliveries/'+delivery.id+'/1/reviews',{...await revisions(),decision:'accepted',note:'',completeTask:true,previousReviewId:null,
+  correctionReason:null,stateEffect:'keep',supplementAndSend:false,opinions:[]});
+ await p.reload();await btn('任务范围').click();await btn('全部任务').click();await p.locator('.sx-row').filter({hasText:'核对样品'}).click();await btn('更正验收记录').waitFor();
+ if(kind==='body'){
+  const start=p.getByRole('button',{name:'提炼知识',exact:true,disabled:false});
+  await p.route('**/api/'+base+'/deliveries/'+delivery.id+'/1',r=>r.abort(),{times:1});
+  await start.press('Enter');await p.getByText(/请核对成果正文/).waitFor();
+  assert.equal(await p.locator('[name=knowledgeBody]').count(),0);assert(await start.evaluate(e=>document.activeElement===e));
+  await start.press('Enter');
+  assert.equal(await p.locator('[name=knowledgeBody]').inputValue(),raw.toString());
+  return;
+ }
+ assert.equal(await btn('提炼知识').count(),0);assert.match(await p.locator('.sx-latest').innerText(),/无可提炼的正文/);
+ await btn('查看交付与原件').click();await p.getByRole('dialog').getByText(/附件.txt/).first().waitFor();
 });

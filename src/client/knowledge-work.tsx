@@ -11,13 +11,19 @@ import {useHub} from './workspace-hub-state.ts';
 import {assistantClient} from './assistant-api.ts';
 import {usePolicy} from './assistant-policy.tsx';
 import {usePreparation} from './preparation.tsx';
+import type {DeliveryDetail} from '../shared/delivery-contracts.ts';
 import {createDeliveryClient} from './delivery-api.ts';
 import {createBriefClient} from './brief-api.ts';
 import {createKnowledgeClient} from './knowledge-api.ts';
 import {readKnowledgeDraft,knowledgeDraftPrefix,discardKnowledgeDraft,saveKnowledgeDraft,knowledgeWindow,knowledgeDraftKey,type KnowledgeDraftState} from './knowledge-storage.ts';
 
 const knowledge=createKnowledgeClient();
-type Entry={w:string;name:string;origin:Outcome;note?:string};
+type Entry={w:string;name:string;origin:Outcome;note?:string;delivery?:DeliveryDetail|null};
+function unavailable(d:DeliveryDetail){
+ if(d.supersededBy)return '此份交付已被替换。';
+ if(!d.delivery.materials.some(m=>m.kind==='body')||d.body?.noticeOnly)return '此份交付无可提炼的正文。';
+ return !d.body||!d.completeOriginal?'请先核对交付原件。':'';
+}
 export function FindOutcomes({w}:{w:string}){
  const actor=useHub()?.data?.actor.id;
  const [open,show]=useState(false),[rows,set]=useState<Awaited<ReturnType<ReturnType<typeof assistantClient>['outcomes']>>>(),[failure,fail]=useState(false);
@@ -35,7 +41,7 @@ export function OutcomeEntry(props:Entry){
  const actor=useHub()?.data?.actor.id;
  return actor?<EntryActions key={outcomeKey(props.origin)} {...props} actor={actor}/>:null;
 }
-function EntryActions({w,name,origin:o,actor,note}:Entry&{actor:string}){
+function EntryActions({w,name,origin:o,actor,note,delivery}:Entry&{actor:string}){
  const compact=!!useContext(WritingContext);
  const navigate=useContext(ProductNavigation),{policy,error,save,api}=usePolicy(w,actor);
  const [message,say]=useState(''),[busy,set]=useState(false);
@@ -68,7 +74,8 @@ function EntryActions({w,name,origin:o,actor,note}:Entry&{actor:string}){
    }
    if(o.kind==='delivery'){
     const d=await createDeliveryClient().detail(w,o.taskId,o.record,o.version,signal);
-    if(!d.body||!d.completeOriginal||d.supersededBy)throw Error();
+    const reason=unavailable(d);
+    if(reason||!d.body){say(reason);return}
     if(compact&&!snapshot.body)snapshot.body=d.body.text;
     state.method!.related=(d.delivery.basis.brief.materials??[]).flatMap(m=>m.reference.kind==='knowledge'?[m.reference.id]:[]);
     state.snapshot.sources=[{kind:'delivery',workspaceId:w,taskId:o.taskId,deliveryId:o.record,version:o.version,materialId:d.body.materialId,contentId:d.body.contentId,receiptId:null}];
@@ -79,23 +86,27 @@ function EntryActions({w,name,origin:o,actor,note}:Entry&{actor:string}){
    navigate?.('/knowledge?draft='+id);
   }catch{say('请核对成果正文、原件和本地存储。原成果保持。');}finally{set(false);}
  }
- const [report,preview]=useState('');
  const offer=known===null&&!!policy?.tips&&!saved?.ignored;
+ // The latest task already has the exact detail. History only has a summary.
+ const [check,preview]=useState<{reason:string;text:string}>();
  useEffect(()=>{
-  if(!offer||o.kind!=='delivery')return;
+  if(o.kind!=='delivery'||delivery||(!offer&&delivery!==null))return;
   const c=new AbortController();
   void createDeliveryClient().detail(w,o.taskId,o.record,o.version,c.signal).then(d=>{
-   if(!c.signal.aborted&&d.completeOriginal&&!d.supersededBy)preview(d.body?.text??'');
-  }).catch(()=>{});
+   if(!c.signal.aborted)preview({reason:unavailable(d),text:d.body?.text??''});
+  }).catch(()=>{if(!c.signal.aborted)preview({reason:'请先核对交付原件。',text:''})});
   return ()=>c.abort();
- },[offer,o.kind,w,o.record,o.version,o.taskId]);
+ },[delivery,offer,o.kind,w,o.record,o.version,o.taskId]);
+ const reason=delivery?unavailable(delivery):check?.reason??(delivery===null?'正在核对成果…':'');
+ const report=delivery?.body?.text??check?.text;
+ if(reason&&!known)return <small className="sx-muted">{reason}</small>;
  const clue=offer&&[note,report].join(' ').match(/抽样|步骤|经验|改进|避免|去重|核对|流程|方法|复用/u)?.[0];
- const hint=!!clue;
+ const hint=!!clue&&!reason;
  return <div className="kw-entry">
   {saved?.text&&<div className="body-copy"><strong>本次经验</strong><p>{saved.text}</p></div>}
   {known&&<a className="text-link" href={'/knowledge?asset='+known.id+'&version='+known.version}>查看已提炼的方法 v{known.version}</a>}
   {hint&&<span>成果提到「{clue}」，可整理可复用的步骤。</span>}
-  {(!compact||!known)&&<button type="button" className="text-link" disabled={busy||!policy&&!error} onClick={()=>void start()}>提炼知识</button>}
+  {!reason&&(!compact||!known)&&<button type="button" className="text-link" disabled={!policy&&!error} aria-disabled={busy} onClick={()=>{if(!busy)void start()}}>提炼知识</button>}
   {hint&&<button type="button" className="text-link" onClick={()=>void save({type:'experience',origin:o,text:saved?.text??'',ignored:true})}>忽略提示</button>}
   {(message||error)&&<p role="alert">{message||error}</p>}
  </div>;

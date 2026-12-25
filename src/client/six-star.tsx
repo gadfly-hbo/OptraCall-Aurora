@@ -1,6 +1,6 @@
 import {GoalFacts} from './six-goal-facts.tsx';
 import {useEffect,useLayoutEffect,useMemo,useRef,useState,type RefObject,type ComponentProps} from 'react';
-import {decisionDestination,decisionKey,decisionRelations,type DecisionMap,type DecisionNode} from '../shared/decision-map-contracts.ts';
+import {decisionDestination,decisionKey,type DecisionMap,type DecisionNode} from '../shared/decision-map-contracts.ts';
 import type {ManagementDirectory} from '../shared/management-contracts.ts';
 import type {GoalDetail} from '../shared/goal-management-contracts.ts';
 import type {CaseStrategyView} from '../shared/case-strategy-contracts.ts';
@@ -30,16 +30,18 @@ export function GoalShelf({w,close,go,refresh,form,caseForm}:Shelf){
  return <Sheet title="所有目标" close={close}><div className="sc-pad sc-goals"><GoalsPage compact workspaceId={w} form={form} caseForm={caseForm}
  path={path} revision={refresh} navigate={p=>p.startsWith('/goals')?move(p):go(p)}/></div></Sheet>
 }
-export type Camera={scope:string;q:string;zoom:number;list:boolean;x:number;y:number};
+export type Camera={scope:string;q:string;zoom:number;list:boolean;kind:string;x:number;y:number};
 type Props=Actions&{container:RefObject<HTMLDialogElement|null>;mode:string;toggle():void;close():void;initial:string;camera:Map<string,Camera>;directory:ManagementDirectory};
 function label(n:DecisionNode){return n.title+(n.version?' · V'+n.version:'')}
-const blank={scope:'',q:'',zoom:1,list:false,x:0,y:0};
+const blank={scope:'',q:'',zoom:1,list:false,kind:'',x:0,y:0};
 export function Star(props:Props){
  const {container,mode,toggle,initial,camera,directory,close,changed,refresh,caseForm,form}=props;
  const w=directory.workspace.id,scroller=useRef<HTMLDivElement>(null);
  const [view,set]=useState(()=>camera.get(initial)??{...blank,scope:initial,zoom:window.innerWidth<1000?.84:1}),[page,show]=useState(''),[key,pick]=useState('');
  const [data,load]=useState<DecisionMap>(),[error,warn]=useState('');
- const {scope,q,zoom,list}=view;
+ const {scope,q,zoom,list,kind}=view;
+ const typeFilter=useRef<HTMLSelectElement>(null),switcher=useRef<HTMLButtonElement>(null);
+ function retry(){switcher.current?.focus();changed()}
  function change(patch:Partial<Camera>){set(old=>({...old,...patch}))}
  useLayoutEffect(()=>{
   const el=container.current!,before=document.activeElement;
@@ -55,21 +57,24 @@ export function Star(props:Props){
   return ()=>c.abort();
  },[w,refresh]);
  const slice=useMemo(()=>data?project(data,scope,q):{nodes:[],edges:[]},[data,scope,q]);
- const {nodes,edges}=slice,layout=useMemo(()=>geometry(slice),[slice]);
+ // Narrow the rows, not the visible relationships of each matching object.
+ const context=useMemo(()=>list&&q&&data?project(data,scope,''):slice,[list,q,data,scope,slice]);
+ const {nodes,edges}=slice,rows=list&&kind?nodes.filter(n=>n.kind===kind):nodes;
+ const layout=useMemo(()=>geometry(slice),[slice]);
  useLayoutEffect(()=>{
   if(!data||!scroller.current)return;
   scroller.current.scrollTo(view.x,view.y)
- },[data,scope,list,q,zoom]);
+ },[data,scope,list,kind,q,zoom]);
  const cases=data?.nodes.filter(n=>n.kind==='case')??[],node=nodes.find(n=>n.key===key);
  const neighbors=useMemo(()=>{
-  const items=new Map(nodes.map(x=>[x.key,x]));
-  const result=new Map<string,{key:string;text:string}[]>();
-  for(const e of edges)for(const [id,other] of [[e.from,e.to],[e.to,e.from]] as const){
+  const items=new Map(context.nodes.map(x=>[x.key,x]));
+  const result=new Map<string,string[]>();
+  for(const e of context.edges)for(const [id,other] of [[e.from,e.to],[e.to,e.from]] as const){
    const entries=result.get(id)??[];
-   entries.push({key:e.key,text:decisionRelations[e.kind]+' · '+label(items.get(other)!)});result.set(id,entries);
+   entries.push((e.kind==='reference'?'引用 · ':'')+label(items.get(other)!));result.set(id,entries);
   }
   return result;
- },[nodes,edges]);
+ },[context]);
  const related=new Set([key]);
  for(const e of edges)if(e.from===key||e.to===key){related.add(e.from);related.add(e.to)}
  function select(n:DecisionNode){pick(n.key);show('')}
@@ -83,17 +88,26 @@ export function Star(props:Props){
  <select aria-label="星图范围" value={scope} onChange={e=>change({scope:e.target.value,q:'',x:0,y:0})}>
  <option value="">全局</option>{missing&&<option value={scope}>本案待核</option>}{cases.map(c=><option key={c.key} value={c.objectId}>{c.title}</option>)}</select>
  <label><Icon name="search"/><input aria-label="搜索星图" type="search" placeholder="搜索" value={q} onChange={e=>change({q:e.target.value,x:0,y:0})}/></label>
- <button className="sx-icon" aria-label={list?'关系图':'关系列表'} onClick={()=>change({list:!list,x:0,y:0})}><Icon name="menu"/></button>
+ <button ref={switcher} className="sx-icon" aria-label={list?'关系图':'关系列表'} onClick={()=>change({list:!list,kind:'',x:0,y:0})}><Icon name="menu"/></button>
  <button className="sx-icon" aria-label={mode==='native'?'退出原生全屏':'原生全屏'} onClick={toggle}>⛶</button>
  <button className="sx-icon" aria-label="星图新建" onClick={()=>show('新建')}>＋</button></header>
- {(error||data?.state==='unavailable'||missing&&data)&&<p role="alert">{error||'当前范围暂不可读'}　<button onClick={changed}>重试</button></p>}
- {data?.state==='partial'&&<p role="status">{[...new Set(data.issues.map(i=>({missing:'原件缺失',forbidden:'无权查看',unavailable:'暂不可读'})[i.state]))].join(' · ')}　<button onClick={changed}>重试</button></p>}
+ {(error||data?.state==='unavailable'||missing&&data)&&<p role="alert">{error||'当前范围暂不可读'}　<button onClick={retry}>重试</button></p>}
+ {data?.state==='partial'&&<p role="status">{[...new Set(data.issues.map(i=>({missing:'原件缺失',forbidden:'无权查看',unavailable:'暂不可读'})[i.state]))].join(' · ')}　<button onClick={retry}>重试</button></p>}
  <div className="sc-canvas" ref={scroller} onScroll={e=>change({x:e.currentTarget.scrollLeft,y:e.currentTarget.scrollTop})}>
  {!data&&!error&&<p role="status">正在读取…</p>}
- {data&&data.state!=='unavailable'&&!missing&&!nodes.length&&<p>{q?'未找到匹配项':'暂无关系'}</p>}
- {list?<div className="sc-relations">{nodes.map(n=><button key={n.key} onClick={()=>select(n)}>
- <small>{names[n.kind]}</small><strong>{label(n)}</strong>
- {neighbors.get(n.key)?.map(e=><span key={e.key}>{e.text}</span>)}</button>)}</div>:
+ {!list&&data&&data.state!=='unavailable'&&!missing&&!nodes.length&&<p>{q?'未找到匹配项':'暂无关系'}</p>}
+ {list?<div className="sc-relations">
+ {data&&data.state!=='unavailable'&&!missing&&<>
+ <div className="sc-types"><select ref={typeFilter} aria-label="类型" value={kind} onChange={e=>change({kind:e.target.value,x:0,y:0})}>
+ <option value="">全部类型</option>{columns.map(k=><option key={k} value={k}>{names[k]}</option>)}</select>
+ <small role="status">{rows.length} 项</small></div>
+ {!rows.length&&<p>{q||kind?<>未找到匹配项　<button className="text-link" onClick={()=>{
+  change({kind:'',q:'',x:0,y:0});typeFilter.current?.focus()
+ }}>清除筛选</button></>:'暂无关系'}</p>}
+ </>}
+ {rows.map(n=><button key={n.key} onClick={()=>select(n)}>
+ <strong>{label(n)}</strong>
+ <small>{names[n.kind]} · {neighbors.get(n.key)?.join('、')||(n.independent?'独立':'暂无可见关联')}</small></button>)}</div>:
  <div className="sc-paper" style={{width:layout.width,zoom}}>
  <div className="sc-labels">{columns.map(k=><span key={k} data-kind={k}>{names[k]}　{nodes.filter(n=>n.kind===k).length}</span>)}</div>
  <div className="sc-graph" style={{height:layout.height,marginTop:"max(22px, calc((100dvh - 212px - "+layout.height+"px) / 2))"}}>
@@ -114,9 +128,9 @@ export function Star(props:Props){
  <Option name="新建目标" click={()=>show('目标')}/><Option name="新建 Case" click={()=>{dismiss();caseForm({kind:'case',mode:'create'})}}/>
  {origin&&origin.status!=='closed'&&<Option name="添加策略" click={()=>show('策略')}/>}
  {(!scope||origin&&origin.status!=='closed')&&<Option name="新建任务" click={()=>{dismiss();form({mode:'create',...(scope?{caseId:scope}:{})})}}/>}</Sheet>}
- {page==='目标'&&<GoalDefinitionEditor w={w} base={null} currentRevision={0} close={dismiss} saved={g=>{dismiss();changed();change({scope:'',q:''});pick(decisionKey('goal',g.id,g.version))}}/>}
+ {page==='目标'&&<GoalDefinitionEditor w={w} base={null} currentRevision={0} close={dismiss} saved={g=>{dismiss();changed();change({scope:'',q:'',kind:''});pick(decisionKey('goal',g.id,g.version))}}/>}
  {page==='策略'&&origin&&<StrategyForm request={{item:origin,kind:'create'}} changed={changed} close={dismiss}/>}
- {node&&data&&<NodeSheet key={node.key} node={node} data={data} {...props} w={w} choose={n=>{change({q:'',...(scope&&!project(data,scope,'').nodes.some(x=>x.key===n.key)?{scope:''}:{})});pick(n.key)}} close={()=>pick('')}/>}
+ {node&&data&&<NodeSheet key={node.key} node={node} data={data} {...props} w={w} choose={n=>{change({q:'',kind:'',...(scope&&!project(data,scope,'').nodes.some(x=>x.key===n.key)?{scope:''}:{})});pick(n.key)}} close={()=>pick('')}/>}
  </dialog>
 }
 
