@@ -78,3 +78,16 @@ for(const damage of ['gap','duplicate'])test('B2-01 插件版本不明只隔离�
  delete after[newlyViewed[0]];
  assert.deepEqual(after,before);
 });
+
+test('B4 历史经验停用后拒绝覆盖缺少停用回执的副本，保留当前可用档',async t=>{
+ const {a,base,entries,replace}=await fixture(t);
+ const app=personalSession(base);
+ replace(entries.filter(([,r])=>r.result?.lesson?.id!==a.id||r.result.lesson.version===1));
+ const {backup}=await app({action:'backup'});
+ replace(entries);
+ await assert.rejects(app({action:'preview',backup}));
+ const current=await app({action:'backup'});
+ const ready=await app({action:'preview',backup:current.backup});
+ assert.ok((await app({action:'restore',confirm:ready.confirm})).restored);
+ assert.equal((await personalSession(base)({action:'kView',id:a.id,version:4})).retired,true);
+});

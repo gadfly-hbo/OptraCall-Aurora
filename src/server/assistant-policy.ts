@@ -1,3 +1,4 @@
+import {restrictedOutcome} from './memory-schema.ts';
 import {currentCaseMemory,relatedDecisions} from './case-memory.ts';
 import {savedExperience} from './legacy-experience.ts';
 import {confirmedMethod,availableOutcomes,methodImpact,outcomeFact} from './knowledge-impact.ts';
@@ -39,7 +40,7 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
    if(revision!==p.revision)throw new RootCommandError('REVISION_CONFLICT');
    switch(x.type){
     case 'experience':
-     if(!x.origin||typeof x.text!=='string'||x.text.length>100000||typeof x.ignored!=='boolean'||!outcomeFact(db,w,actor,x.origin))invalid();
+     if(!x.origin||typeof x.text!=='string'||x.text.length>100000||typeof x.ignored!=='boolean'||!outcomeFact(db,w,actor,x.origin)||restrictedOutcome(db,w,actor,x.origin))invalid();
      (p.experiences??={})[outcomeKey(x.origin)]={text:x.text,ignored:x.ignored};break;
     case 'note':
      if(typeof x.text!=='string'||x.text.length>5000)invalid();
@@ -108,7 +109,7 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
   },code=>{throw new RootCommandError(code);});
  }
  function storedExperience(origin:Outcome){
-  return savedExperience(read(),origin,o=>!!outcomeFact(db,w,actor,o));
+  return savedExperience(read(),origin,o=>!!outcomeFact(db,w,actor,o)&&!restrictedOutcome(db,w,actor,o));
  }
  function recall(query:string,skip:string,exclude:string[]){return relatedDecisions(db,w,actor,read(),query,skip,exclude)}
  function currentMemory(key:string,exclude:string[]=[]){return currentCaseMemory(db,w,actor,read(),key,exclude)}

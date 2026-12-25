@@ -175,3 +175,16 @@ test('B4 删除后不允许从相同成果另起标题重建，独立成果仍�
  const another=complete();
  m.save(w,key(),{...first,id:key(),taskId:another.taskId,origin:another});
 });
+
+test('B5 先删子项再删父项仍保留子项同源限制',t=>{
+ const {w,m,taskId}=fixture(t);
+ const parent={id:key(),taskId,kind:'observation' as const,text:'甲',expected:0};
+ const child={id:key(),taskId,kind:'outcome' as const,text:'乙',expected:0,evidence:{
+  observation:key(),population:'一组',measure:'口径',baseline:'去年',window:'本季',position:'support' as const}};
+ m.save(w,key(),parent);
+ m.save(w,key(),{...child,links:[{id:parent.id,version:1,relation:'evidence',part:'对照'}]});
+ for(const {id} of [child,parent]){
+  m.control(w,key(),{id,expected:1,action:'delete'});
+  assert.throws(()=>m.save(w,key(),{...child,id:key()}),/FORBIDDEN/);
+ }
+});

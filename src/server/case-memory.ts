@@ -1,4 +1,5 @@
 import {createHash} from 'node:crypto';
+import {restrictedOutcome} from './memory-schema.ts';
 import {outcomeFact} from './knowledge-impact.ts';
 import type {DatabaseSync} from 'node:sqlite';
 import type {Policy} from '../shared/assistant.ts';
@@ -27,7 +28,7 @@ function personal(db:DatabaseSync,w:string,actor:string,p:Policy,source:string,e
     !text?.trim()||text.length>3000)return;
  const fact=outcomeFact(db,w,actor,{kind,taskId,record,version:Number(v)});
  // A composite legacy note cannot safely express the rights of its attachments.
- if(!fact||fact.inputs.length)return;
+ if(!fact||fact.inputs.length||restrictedOutcome(db,w,actor,{kind,taskId,record,version:Number(v)}))return;
  const fingerprint=createHash('sha256').update(JSON.stringify([source,text])).digest('hex');
  const key='memory:personal:'+source+':'+fingerprint;
  if([key,kind+':'+record+':'+v,'task:'+taskId,fact.parent,fact.parent.replace('case:','focus:')]

@@ -89,4 +89,13 @@ test('B5 个人成果经验只有在持续授权、准确原件与使用范围�
  p.save(2,{type:'experience',origin,text:'续约按加盟店核对',ignored:true},'');
  assert.equal(p.currentMemory(first.key),false);
  assert.equal(p.recall('进货','',[]).length,0);
+ const id=key();
+ api.memory.save(w,key(),{id,expected:0,kind:'observation',origin,taskId:task.id,text:'续约按加盟店核对'});
+ api.memory.control(w,key(),{id,expected:1,action:'stop'});
+ assert.equal(p.recall('渠道续约','',[]).length,0);
+ api.memory.control(w,key(),{id,expected:2,action:'delete'});
+ assert.equal(p.recall('渠道续约','',[]).length,0);
+ assert.equal(p.storedExperience(origin),undefined);
+ assert.ok(!JSON.stringify(p.read()).includes('续约按加盟店核对'));
+ assert.throws(()=>p.save(p.read().revision,{type:'experience',origin,text:'续约按加盟店核对',ignored:true},''));
 });

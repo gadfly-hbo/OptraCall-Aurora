@@ -1,4 +1,5 @@
 import {createHash} from 'node:crypto';
+import type {Outcome} from '../shared/knowledge-contracts.ts';
 import type {DatabaseSync} from 'node:sqlite';
 
 export const MEMORY_SCHEMA=`
@@ -22,6 +23,13 @@ CREATE INDEX memory_activity ON memory_versions(workspace_id,actor_id,recorded D
 
 // The ledger and both directions must agree, even on first open of an imported archive.
 export const checksum=(...values:unknown[])=>createHash('sha256').update(JSON.stringify(values)).digest('hex');
+export const outcomeMarker=(w:string,a:string,o:Outcome)=>checksum(w,a,'outcome',o.kind,o.taskId,o.record,o.version);
+export function restrictedOutcome(db:DatabaseSync,w:string,a:string,o:Outcome){
+ return !!db.prepare(`SELECT 1 FROM memory_versions v,json_each(v.data,'$.markers') m
+  WHERE workspace_id=? AND actor_id=? AND json_extract(v.data,'$.blocked') IS NOT NULL
+  AND m.value=? AND NOT EXISTS (SELECT 1 FROM memory_versions n WHERE n.workspace_id=v.workspace_id
+  AND n.actor_id=v.actor_id AND n.id=v.id AND n.version>v.version) LIMIT 1`).get(w,a,outcomeMarker(w,a,o));
+}
 export function validMemory(db:DatabaseSync){
  for(const row of db.prepare('SELECT * FROM memory_versions').iterate()){
   if(row.checksum!==checksum(row.workspace_id,row.actor_id,row.id,row.version,row.operation_id,row.recorded,row.data))return false;

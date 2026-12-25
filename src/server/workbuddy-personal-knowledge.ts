@@ -1,3 +1,4 @@
+import {canonical} from './reliable-operations.ts';
 import {rankMemory} from './memory-projection.ts';
 import {indexLessons,lessonFields as fields,type Lesson} from './legacy-experience.ts';
 import {randomUUID,createHash} from 'node:crypto';
@@ -11,8 +12,8 @@ type Input=Record<string,unknown>;
 type Ref={id:string;version:number};
 type Evidence=Ref&{taskId:string;title:string};
 type Report=Awaited<ReturnType<ReturnType<typeof reports>['get']>>;
-type Picked=Ref&{purpose:string};
-type Use={published:boolean;id:string;version:number;draft:number;selection:{items:Picked[];background?:Ref;backgrounds?:Ref[]}};
+type Use=import('./business-memory.ts').LessonUse;
+type Picked=Use['selection']['items'][number];
 const backgrounds=(u?:Use)=>u?.selection.backgrounds??(u?.selection.background?[u.selection.background]:[]);
 export type Library={drafts?:Record<string,number>;seen?:Record<string,Ref&{kind:string;taskId?:string;rev?:number}>;sent?:string[];use:string[];exclude:string[]};
 type Material=MaterialSelection&{purpose?:string};
@@ -39,6 +40,10 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
   if('selection'in result)uses.push(result as Use);
   if('seen'in result)views.push(result.seen as Ref);
  }
+ // Keep legacy links, but obtain a new exact draft binding from Core even
+ // when the connector lost its local acknowledgement.
+ const bound=new Set(uses.map(u=>hash(u)));
+ for(const use of space.lessonUses())if(!bound.has(hash(use)))uses.push(use);
  function lineage(id:unknown,version?:unknown){
   for(const {result} of Object.values(log)){
    if(!result||!('lessons'in result))continue;
@@ -53,10 +58,10 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
  const stored=space.lessons();
  const {groups,latest,history}=indexLessons([...lessons,...stored]);
  const invalid=new Set(lessons.filter(x=>!groups.has(x.id)).flatMap(x=>x.sources.map(s=>s.id)));
- function persist(operation:string,x:Lesson){
+ function persist(operation:string,x:Lesson,changeDigest?:string){
   const expected=stored.filter(s=>s.id===x.id).length;
   check(x.version===expected+lessons.filter(s=>s.id===x.id).length+1,'REVISION_CONFLICT');
-  space.saveLesson(operation,x,expected);
+  space.saveLesson(operation,x,expected,changeDigest);
  }
  function record(result:object){
   log[randomUUID()]={digest:hash(result),steps:[],result};save();
@@ -83,6 +88,10 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
    history:{versions:versions.map(({version,name,at,change})=>({version,name,at,change})).reverse()}};
  }
  async function manage(a:Input){
+  check(uuid(a.key));
+  const digest=hash(canonical(a));
+  const receipt=space.changeReceipt(a.key,digest);
+  if(receipt)return receipt;
   const prior=latest.find(x=>x.id===a.id);
   check(prior&&prior.version===a.version,'REVISION_CONFLICT');
   const change=text(a.change);
@@ -95,7 +104,7 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
    next.retired=false;
   }else if(change==='retire')next.retired=true;
   else next.archived=change==='archive';
-  check(uuid(a.key));persist(a.key,next);return next;
+  persist(a.key,next,digest);return next;
  }
  async function report(x:Evidence,outbound=false){
   check(!exclude.includes(x.id)&&!exclude.includes(x.taskId));
@@ -326,16 +335,20 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
   let end=0;
   while(end<r.text.length&&t.sent?.includes(hash([ref.id,ref.version,end,r.text.slice(end,end+8000)])))end+=8000;
   check(end>0,'NOT_BOUND');
-  const duplicate=history.find(x=>x.name===name&&x.sources.some(s=>s.id===ref.id&&s.version===ref.version));
-  if(duplicate)return {id:duplicate.id,version:duplicate.version,unchanged:true};
-  check(!latest.some(x=>x.retired&&x.sources.some(s=>s.id===ref.id)),'REVISION_CONFLICT');
+  check(['observation','unknown','hypothesis','advice','counter'].some(k=>a[k]!==undefined));
+  const content=Object.fromEntries(fields.map(f=>[f,a[f]===undefined?'':text(a[f],f==='name'?200:500)])) as Record<typeof fields[number],string>;
+  const duplicate=history.find(x=>x.name===name&&fields.every(f=>x[f]===content[f])&&
+   x.sources.some(s=>same(s,source))&&(!a.experience||x.id===a.experience));
+  if(duplicate){
+   const current=latest.find(x=>x.id===duplicate.id)!;
+   return {id:current.id,version:current.version,retired:current.retired,unchanged:true};
+  }
+  check(!latest.some(x=>x.retired&&x.sources.some(s=>same(s,source))),'REVISION_CONFLICT');
   Object.assign(source,{title:r.title,start:0,end:Math.min(end,r.text.length),incomplete:end<r.text.length});
   const prev=a.experience?t.seen?.[String(a.experience)]:undefined;
   if(a.experience)check(prev?.kind==='experience'&&!t.exclude.includes(prev.id)&&(!t.use.length||t.use.includes(prev.id)));
   if(prev)await effective(prev);
   const old=latest.find(l=>l.id===prev?.id);
-  check(['observation','unknown','hypothesis','advice','counter'].some(k=>a[k]!==undefined));
-  const content=Object.fromEntries(fields.map(f=>[f,a[f]===undefined?'':text(a[f],f==='name'?200:500)])) as Record<typeof fields[number],string>;
   const lesson:Lesson={...content,id:old?.id??randomUUID(),version:(old?.version??0)+1,
    archived:old?.archived??false,retired:false,change:old?'补充或反例':'提炼',at:new Date().toISOString(),sources:old?.sources.some(s=>same(s,source))?old.sources:[...(old?.sources??[]),source]};
   persist(key,lesson);

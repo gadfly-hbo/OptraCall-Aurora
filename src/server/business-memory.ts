@@ -1,4 +1,5 @@
-import {checksum} from './memory-schema.ts';
+import {outcomeKey} from '../shared/knowledge-impact.ts';
+import {checksum,outcomeMarker} from './memory-schema.ts';
 import type {DatabaseSync} from 'node:sqlite';
 import type {LocalActor} from '../shared/root-contracts.ts';
 import type {Outcome} from '../shared/knowledge-contracts.ts';
@@ -12,10 +13,12 @@ export type MemoryRef={id:string;version:number};
 const relations=['scope','evidence','answer','correction','use','result','formal'] as const;
 type Link=MemoryRef&{relation:typeof relations[number];part:string};
 const kinds=['situation','observation','question','method','hypothesis','progress','usage','outcome'] as const;
+export type LessonUse={id:string;draft:number;version:number;published:boolean;
+ selection:{items:(MemoryRef&{purpose:string})[];background?:MemoryRef;backgrounds?:MemoryRef[]}};
 type Comparison={population:string;measure:string;baseline:string;window:string};
 type Evidence=Comparison&{observation:string;position:'support'|'counter'|'unknown'};
 export type MemoryInput={
- evidence?:Evidence;
+ evidence?:Evidence;use?:LessonUse;changeDigest?:string;
  id:string;expected:number;kind:typeof kinds[number];text:string;taskId?:string;caseId?:string;personal?:true;
  origin?:Outcome;lesson?:Lesson;links?:Link[];conditions?:string;exceptions?:string;at?:string;
  status?:'waiting'|'partial'|'answered'|'shelved'|'disproved'|'contested';author?:'owner'|'agent';
@@ -83,7 +86,7 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
  }
  function markers(input:Pick<MemoryInput,'origin'|'evidence'|'lesson'>){
   const ids:string[]=[];
-  if(input.origin)ids.push(checksum(...owner,'outcome',input.origin.kind,input.origin.taskId,input.origin.record,input.origin.version));
+  if(input.origin)ids.push(outcomeMarker(w,actor.id,input.origin));
   if(input.evidence)ids.push(checksum(...owner,'observation',input.evidence.observation));
   for(const s of input.lesson?.sources??[])ids.push(checksum(...owner,'report',s.taskId,s.id,s.version));
   return ids;
@@ -145,7 +148,7 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
     case 'stop':case 'noLearn':
      if(data.blocked==='noLearn'&&action==='stop')fail('FORBIDDEN');
      data.blocked=action;
-     if(action==='noLearn')data.markers=markers(data);
+     data.markers=markers(data);
      break;
     case 'delete':{
      // No retained quotation or searchable derivative. Old archives cannot replace this tombstone.
@@ -157,8 +160,16 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
      for(const row of affected){
       const old=JSON.parse(String(row.data));
       const {kind,links}=old;
-      if(row.id===id)for(const token of markers(old))protectedIds.add(token);
-      const json=JSON.stringify({kind,links,blocked:'delete',text:''});
+      if(old.blocked==='delete')continue;
+      if(old.origin){
+       const path='$.experiences."'+outcomeKey(old.origin)+'"';
+       db.prepare(`UPDATE assistant_preferences SET settings=json_set(json_remove(settings,?),
+        '$.revision',json_extract(settings,'$.revision')+1,'$.epoch',json_extract(settings,'$.epoch')+1)
+        WHERE workspace_id=? AND actor_id=? AND json_type(settings,?) IS NOT NULL`).run(path,...owner,path);
+      }
+      const retained=[...new Set([...(old.markers??[]),...markers(old)])];
+      if(row.id===id)for(const token of retained)protectedIds.add(token);
+      const json=JSON.stringify({kind,links,blocked:'delete',text:'',markers:retained});
       scrub.run(json,checksum(...owner,row.id,row.version,row.operation_id,row.recorded,json),row.operation_id!);
      }
      return append(operationId,id,expected+1,{kind:data.kind,links:[],blocked:'delete',text:'',markers:[...protectedIds]});
@@ -226,5 +237,32 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
   }
   return {supports,counters,unmatched:unmatched.size,state:conflict||supports&&counters?'contested':supports||counters?'partial':'waiting'};
  }
- return {read,search,impact,save,control,lessonHistory,evaluate};
+ function recordUse(space:string,operationId:string,use:LessonUse){
+  scope(space);
+  const refs=use.selection.backgrounds??(use.selection.background?[use.selection.background]:[]);
+  const links:Link[]=[];
+  for(const ref of refs){
+   const head=get(ref.id);
+   // A pre-36 receipt has no Core revision. Never invent a relationship.
+   if(!head?.lesson)continue;
+   if(head.lesson.version!==ref.version||head.lesson.retired)fail('REVISION_CONFLICT');
+   links.push({id:ref.id,version:head.version,relation:'use',part:use.published?'保存版 '+use.version:'编辑稿 '+use.draft});
+  }
+  return save(w,operationId,{id:operationId,expected:0,kind:'usage',taskId:use.id,
+   text:use.published?'本人保存背景参考':'编辑稿背景参考',use,links});
+ }
+ function lessonUses(space:string):LessonUse[]{
+  scope(space);
+  return db.prepare(`SELECT json_extract(data,'$.use') u FROM memory_versions WHERE workspace_id=?
+   AND actor_id=? AND json_type(data,'$.use')='object' ORDER BY rowid`).all(...owner).map(r=>JSON.parse(String(r.u)));
+ }
+ function changeReceipt(space:string,operation:string,changeDigest:string){
+  scope(space);
+  const row=db.prepare(`SELECT id,json_extract(data,'$.lesson.version') version,json_extract(data,'$.changeDigest') digest
+   FROM memory_versions WHERE workspace_id=? AND actor_id=? AND operation_id=?`).get(...owner,operation);
+  if(!row)return;
+  if(!row.version||row.digest!==changeDigest)fail('OPERATION_CONFLICT');
+  return {id:String(row.id),version:Number(row.version),unchanged:true};
+ }
+ return {read,search,impact,save,control,lessonHistory,evaluate,recordUse,lessonUses,changeReceipt};
 }

@@ -126,7 +126,14 @@ export async function caseWork(c:CoreCommands,contents:ContentCommands,w:string,
   if(a.personal&&a.selection&&['publish','editDraft','kTask'].includes(op)){
    const taskId=string((result as Input).id);
    const v=c.briefs.view(w,taskId);
-   result={id:taskId,selection:a.selection,published:op==='publish',version:v.current?.version??0,draft:v.draft?.revision??0};
+   const use={id:taskId,selection:a.selection as import('./business-memory.ts').LessonUse['selection'],
+    published:op==='publish',version:v.current?.version??0,draft:v.draft?.revision??0};
+   if(use.selection.background){
+    // Separate receipt from the task command. Recovery never resends a handoff.
+    const operation=step(op==='kTask'?1:2);
+    c.memory.recordUse(w,operation.operationId,use);
+   }
+   result=use;
   }
   entry.result=result;log[key]=entry;save();return result;
  };

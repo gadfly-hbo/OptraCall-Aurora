@@ -319,3 +319,53 @@ test('B4 插件拒绝停用前预览，恢复当前档后仍停用，旧代次�
  const fresh=personalSession(base);
  assert.ok((await fresh({action:'kView',id:exp.id,version:2})).retired);
 });
+
+test('B5 同一报告同名不同观察分别保存，旧增量重试不冒充现行版',async t=>{
+ const {agent,learn,exp,run,from}=await journey(t);
+ const more=await agent('learn',{id:from.reportId,...note,observation:'两个时段均属晚高峰'});
+ assert.notEqual(more.id,exp.id);
+ await run({action:'experience',key:key(),id:exp.id,version:1,change:'correct',conditions:'仅工作日'});
+ assert.equal((await learn()).version,2);
+ await run({action:'experience',key:key(),id:exp.id,version:2,change:'retire'});
+ const replay=await learn();
+ assert.equal(replay.version,3);
+ assert.equal(replay.retired,true);
+ assert.ok((await agent('decision',{name:'地铁口客流'},'fresh')).items.some(x=>x.id===more.id));
+});
+
+test('B5 Core 记录背景的准确草稿和采用版本，宿主遗失选择回执不绕过停用',async t=>{
+ const {agent,base,k,exp,run,read,cmd}=await journey(t);
+ await agent('discover',{name:'地铁口客流'});
+ const created=await agent('reuse',{id:k.id,experience:exp.id,name:'渠道选址',body:'按时段观察'});
+ const task=await read(created.id);
+ const {DatabaseSync}=await import('node:sqlite');
+ const db=new DatabaseSync(join(base,'space','aurora.sqlite'),{readOnly:true});
+ const uses=()=>db.prepare("SELECT json_extract(v.data,'$.use') u FROM memory_links l JOIN memory_versions v ON v.id=l.id AND v.version=l.version WHERE l.relation='use' AND l.target=?").all(exp.id).map(x=>JSON.parse(x.u));
+ try{
+  assert.equal(uses().length,1);
+  assert.equal(uses()[0].draft,task.draft.revision);
+  await cmd('publish',created.id,{body:'按时段观察'});
+  assert.equal(uses().length,2);
+  const saved=await read(created.id);
+  assert.equal(uses().find(x=>x.published)?.version,saved.current.version);
+  assert.equal(saved.current.version,(task.current?.version??0)+1);
+ }finally{db.close()}
+ await run({action:'experience',key:key(),id:exp.id,version:1,change:'retire'});
+ const file=join(base,'space','receipts.json');
+ const log=JSON.parse(readFileSync(file,'utf8'));
+ for(const [k,v] of Object.entries(log))if(v.result?.selection)delete log[k];
+ const {writeFileSync}=await import('node:fs');
+ writeFileSync(file,JSON.stringify(log));
+ assert.equal((await read(created.id)).current.background.id,exp.id);
+ await assert.rejects(cmd('publish',created.id,{body:'旧稿'}));
+});
+
+test('B5 本人更正丢回执按原号接续，停用后仅回办理证明，同号异文拒绝',async t=>{
+ const {run,exp}=await journey(t);
+ const change={action:'experience',key:key(),id:exp.id,version:1,change:'correct',conditions:'仅加盟店'};
+ assert.equal((await run(change)).version,2);
+ assert.deepEqual(await run(change),{id:exp.id,version:2,unchanged:true});
+ await assert.rejects(run({...change,conditions:'直营店'}),/OPERATION_CONFLICT/);
+ await run({action:'experience',key:key(),id:exp.id,version:2,change:'retire'});
+ assert.deepEqual(await run(change),{id:exp.id,version:2,unchanged:true});
+});
