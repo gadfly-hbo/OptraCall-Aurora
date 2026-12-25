@@ -109,7 +109,7 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
    !thread.scope.temporary&&!thread.scope.include.length&&!thread.scope.exclude.length;
   for(const t of turns)if(!visible(t.operationId)){
    delete t.daily;delete t.plans;t.sources=[];
-   for(const x of t.suggestions){x.title='原候选';x.text='';delete x.method;delete x.selection;delete x.citations;delete x.conflict;}
+   for(const x of t.suggestions){x.title='原候选';x.text='';delete x.method;delete x.selection;delete x.citations;delete x.conflict;delete x.background;}
    t.activity=t.activity.filter(a=>a.operationId).map(a=>({...a,label:'原业务操作'}));
    if(t.state==='done'&&!legacy)t.error='SOURCE_CHANGED';
   }
@@ -289,7 +289,9 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
       const [,object]=k.split(':');
       try{return !object||!!api.knowledge.management.view(w,object,Number(k.split(':')[2])||undefined).restricted;}catch{return true;}
      });
-    return restricted||x.state==='权限变更'?{...x,passages:[]}:x;
+    if(!restricted&&x.state!=='权限变更')return x;
+    const {sources,background,adoption,...receipt}=x;
+    return {...receipt,passages:[]};
    });
    for(const task of p.objects.filter(o=>o.key.startsWith('task:'))){
     const id=task.key.slice(5);
@@ -305,7 +307,8 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
     }
     for(const h of api.collaboration.view(w,id).handoffs){
      const snap=api.collaboration.handoff(w,id,h.id).handoff.snapshot;
-     const permitted=show&&!(snap.brief.materialManifest??[]).some(m=>m.reference.kind==='knowledge'&&
+     const permitted=show&&index.policy.dependencies(id,snap.brief.body).every(k=>
+       !k.startsWith('memory:')||index.policy.currentMemory(k))&&!(snap.brief.materialManifest??[]).some(m=>m.reference.kind==='knowledge'&&
       (p.limits['knowledge:'+m.reference.id]||api.knowledge.management.view(w,m.reference.id).state.outboundBlocked));
      history.push({at:h.preparedAt,object:task.key,operation:h.id,
       recipient:permitted?h.recipient:'原接收方',purpose:'交接 #'+h.sequence+' · 说明书 v'+h.briefVersion,

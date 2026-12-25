@@ -227,4 +227,11 @@ test('B5 native Pi 旧案进入工具续调，更正后新请求不再携带旧�
  assert.equal(lookup()[0]?.key.split('@')[0],source);
  assert.equal(api.briefs.view(workspaceId,task.id).draft,null);
  assert.equal(api.assistant.policy.assets(0).items.length,0);
+ const active=await call('view');
+ assert.deepEqual(active.turns.at(-1).suggestions[0].background,[source]);
+ api.caseRecords.write({...base(),action:'withdraw',recordId:fact.id,expectedVersion:2,reason:'停用'});
+ const restricted=await call('view');
+ const usage=await call('usage');
+ assert.deepEqual([restricted.turns,usage].map(x=>JSON.stringify(x).includes(source)),[false,false]);
+ assert.ok(!JSON.stringify(usage).includes('仅限加盟店'));
 });
