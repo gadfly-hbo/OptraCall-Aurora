@@ -304,3 +304,18 @@ test('B3 多项背景绑定同一稿次，首项停用后不得从末项继续�
  await assert.rejects(cmd('publish',task.id,{body:'确认'}));
  await assert.rejects(agent('continue',{id:task.id}));
 });
+
+test('B4 插件拒绝停用前预览，恢复当前档后仍停用，旧代次拒写',async t=>{
+ const {base,exp,run}=await journey(t);
+ const original=await run({action:'backup'});
+ const {confirm}=await run({action:'preview',backup:original.backup});
+ await run({action:'experience',key:key(),id:exp.id,version:1,change:'retire'});
+ await assert.rejects(run({action:'restore',confirm}));
+ await assert.rejects(run({action:'preview',backup:original.backup}));
+ const current=await run({action:'backup'});
+ const ready=await run({action:'preview',backup:current.backup});
+ assert.ok((await run({action:'restore',confirm:ready.confirm})).restored);
+ await assert.rejects(run({action:'experience',key:key(),id:exp.id,version:2,change:'restore'}));
+ const fresh=personalSession(base);
+ assert.ok((await fresh({action:'kView',id:exp.id,version:2})).retired);
+});

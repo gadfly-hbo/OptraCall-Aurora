@@ -674,3 +674,18 @@ for(const scenario of ['unknown','waiting','active','submitted','done','stopped'
   assert.equal(sends(),total);
  });
 }
+
+test('B4 独立端预览之后删除，拒旧档并成功还原保护后的档案',async t=>{
+ const f=await fixture(t),caseId=f.add('结算').id,id=randomUUID(),op=randomUUID();
+ const m=f.host.management.memory;
+ m.save(f.w,op,{id,expected:0,kind:'method',caseId,text:'合成撤回金额'});
+ const old=await f.download(),preview=await f.preview(old);
+ m.control(f.w,randomUUID(),{id,expected:1,action:'delete'});
+ assert.equal((await f.confirm(old,preview.token)).ok,false);
+ assert.equal((await f.post('preview',old)).ok,false);
+ const current=await f.download(),next=await f.preview(current);
+ assert.equal((await f.confirm(current,next.token)).status,200);
+ await f.reopen();
+ assert.equal(f.host.management.memory.search(f.w,'撤回金额').length,0);
+ assert.deepEqual(f.host.management.operationResult(f.w,op),{contract:'aurora.memory/1',operationId:op});
+});

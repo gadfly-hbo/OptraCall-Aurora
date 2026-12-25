@@ -12,12 +12,15 @@ export type MemoryRef={id:string;version:number};
 const relations=['scope','evidence','answer','correction','use','result','formal'] as const;
 type Link=MemoryRef&{relation:typeof relations[number];part:string};
 const kinds=['situation','observation','question','method','hypothesis','progress','usage','outcome'] as const;
+type Comparison={population:string;measure:string;baseline:string;window:string};
+type Evidence=Comparison&{observation:string;position:'support'|'counter'|'unknown'};
 export type MemoryInput={
+ evidence?:Evidence;
  id:string;expected:number;kind:typeof kinds[number];text:string;taskId?:string;caseId?:string;personal?:true;
  origin?:Outcome;lesson?:Lesson;links?:Link[];conditions?:string;exceptions?:string;at?:string;
  status?:'waiting'|'partial'|'answered'|'shelved'|'disproved'|'contested';author?:'owner'|'agent';
 };
-type Data=Omit<MemoryInput,'id'|'expected'|'links'>&{links:Link[];blocked?:'stop'|'delete'|'noLearn';archived?:boolean;organizationOnly?:boolean};
+type Data=Omit<MemoryInput,'id'|'expected'|'links'>&{links:Link[];blocked?:'stop'|'delete'|'noLearn';archived?:boolean;organizationOnly?:boolean;markers?:string[]};
 type Item=Data&MemoryRef&{recorded:string};
 type Access={history?:boolean;exclude?:readonly string[];allowed?:(item:Item)=>boolean};
 type Control={id:string;expected:number;action:'stop'|'restore'|'delete'|'noLearn'|'archive'|'unarchive'};
@@ -78,6 +81,13 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
    .run(...owner,id,version,link.id,link.version,link.relation,link.part);
   return {contract:'aurora.memory/1',operationId};
  }
+ function markers(input:Pick<MemoryInput,'origin'|'evidence'|'lesson'>){
+  const ids:string[]=[];
+  if(input.origin)ids.push(checksum(...owner,'outcome',input.origin.kind,input.origin.taskId,input.origin.record,input.origin.version));
+  if(input.evidence)ids.push(checksum(...owner,'observation',input.evidence.observation));
+  for(const s of input.lesson?.sources??[])ids.push(checksum(...owner,'report',s.taskId,s.id,s.version));
+  return ids;
+ }
  function save(space:string,operationId:string,input:MemoryInput,access:Access={}){
   scope(space);
   function checkAccess(item:Item){
@@ -89,10 +99,21 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
    const {id,expected,links=[],...rest}=input;
    const data:Data={...rest,links};
    if(!uuid(id)||!Number.isSafeInteger(expected)||expected<0||!kinds.includes(data.kind)||!clean(data.text)||
-      !Array.isArray(links)||'blocked'in input||'archived'in input||'organizationOnly'in input||data.lesson&&data.lesson.id!==id)fail('INVALID_INPUT');
+      !Array.isArray(links)||'blocked'in input||'archived'in input||'organizationOnly'in input||'markers'in input||data.lesson&&data.lesson.id!==id)fail('INVALID_INPUT');
    if(data.taskId!==undefined&&(!uuid(data.taskId)||!db.prepare('SELECT 1 FROM tasks WHERE workspace_id=? AND id=?').get(w,data.taskId)))fail('FORBIDDEN');
    if(data.caseId!==undefined&&(!uuid(data.caseId)||!db.prepare('SELECT 1 FROM cases WHERE workspace_id=? AND id=?').get(w,data.caseId)))fail('FORBIDDEN');
    if(!data.taskId&&!data.caseId&&!(data.personal===true&&data.author==='owner'))fail('FORBIDDEN');
+   if(data.evidence){
+    const e=data.evidence;
+    if(data.kind!=='outcome'||!uuid(e.observation)||!['support','counter','unknown'].includes(e.position)||
+     ![e.population,e.baseline,e.measure,e.window].every(clean))fail('INVALID_INPUT');
+   }
+   const protectedIds=markers(data);
+   if(protectedIds.length&&db.prepare(`SELECT 1 FROM memory_versions v,json_each(v.data,'$.markers') m
+    WHERE workspace_id=? AND actor_id=? AND json_extract(v.data,'$.blocked') IN ('delete','noLearn')
+    AND m.value IN (SELECT value FROM json_each(?)) AND NOT EXISTS (SELECT 1 FROM memory_versions n
+    WHERE n.workspace_id=v.workspace_id AND n.actor_id=v.actor_id AND n.id=v.id AND n.version>v.version) LIMIT 1`)
+    .get(...owner,JSON.stringify(protectedIds)))fail('FORBIDDEN');
    const old=get(id);
    if((old?.version??0)!==expected)fail('REVISION_CONFLICT');
    if(old&&(old.blocked||old.kind!==data.kind||old.taskId!==data.taskId||old.caseId!==data.caseId||
@@ -121,21 +142,30 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
    delete data.organizationOnly;
    switch(action){
     case 'archive': case 'unarchive':data.archived=action==='archive';data.organizationOnly=true;break;
-    case 'stop':case 'noLearn':data.blocked=action;break;
+    case 'stop':case 'noLearn':
+     if(data.blocked==='noLearn'&&action==='stop')fail('FORBIDDEN');
+     data.blocked=action;
+     if(action==='noLearn')data.markers=markers(data);
+     break;
     case 'delete':{
      // No retained quotation or searchable derivative. Old archives cannot replace this tombstone.
      const affected=db.prepare(`WITH RECURSIVE affected(id) AS (
        SELECT ? UNION SELECT l.id FROM memory_links l JOIN affected a ON l.target=a.id WHERE workspace_id=? AND actor_id=?)
        SELECT * FROM memory_versions WHERE workspace_id=? AND actor_id=? AND id IN affected`).all(id,...owner,...owner);
+     const protectedIds=new Set<string>();
      const scrub=db.prepare('UPDATE memory_versions SET data=?,checksum=? WHERE operation_id=?');
      for(const row of affected){
-      const {kind,links}=JSON.parse(String(row.data));
+      const old=JSON.parse(String(row.data));
+      const {kind,links}=old;
+      if(row.id===id)for(const token of markers(old))protectedIds.add(token);
       const json=JSON.stringify({kind,links,blocked:'delete',text:''});
       scrub.run(json,checksum(...owner,row.id,row.version,row.operation_id,row.recorded,json),row.operation_id!);
      }
-     return append(operationId,id,expected+1,{kind:data.kind,links:[],blocked:'delete',text:''});
+     return append(operationId,id,expected+1,{kind:data.kind,links:[],blocked:'delete',text:'',markers:[...protectedIds]});
     }
-    case 'restore':if(!data.blocked)fail('INVALID_INPUT');delete data.blocked;break;
+    case 'restore':
+     if(!data.blocked||data.origin&&!outcomeFact(db,w,actor.id,data.origin)||data.links.some(link=>!read(w,link)))fail('FORBIDDEN');
+     delete data.blocked;delete data.markers;break;
     default:fail('INVALID_INPUT');
    }
    return append(operationId,id,expected+1,data);
@@ -168,5 +198,33 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
    AND json_extract(n.data,'$.blocked') IS NOT NULL) ORDER BY rowid`).all(...owner)
    .map(row=>JSON.parse(String(row.lesson)) as Lesson);
  }
- return {read,search,impact,save,control,lessonHistory};
+ // Compare only explicitly linked observations. Repetition is not replication,
+ // and absence of a counterexample cannot establish a result.
+ function evaluate(space:string,ref:MemoryRef,scope:Comparison,access:Access={}){
+  const question=read(space,ref,access);
+  if(!question||!['question','hypothesis'].includes(question.kind))return;
+  const groups=new Map<string,Set<string>>();
+  const unmatched=new Set<string>();
+  const rows=db.prepare(`SELECT DISTINCT id,version FROM memory_links WHERE workspace_id=? AND actor_id=?
+   AND target=? AND revision=? AND relation='answer'`).all(...owner,ref.id,ref.version);
+  for(const row of rows){
+   const current=read(space,{id:String(row.id),version:Number(row.version)},access);
+   const e=current?.evidence;
+   if(!e)continue;
+   if(e.population!==scope.population||e.measure!==scope.measure||e.window!==scope.window||e.baseline!==scope.baseline){
+    unmatched.add(e.observation);continue;
+   }
+   const group=groups.get(e.observation)??new Set<string>();
+   group.add(e.position);
+   groups.set(e.observation,group);
+  }
+  let supports=0,counters=0,conflict=false;
+  for(const positions of groups.values()){
+   if(positions.size>1)conflict=true;
+   else if(positions.has('support'))supports++;
+   else if(positions.has('counter'))counters++;
+  }
+  return {supports,counters,unmatched:unmatched.size,state:conflict||supports&&counters?'contested':supports||counters?'partial':'waiting'};
+ }
+ return {read,search,impact,save,control,lessonHistory,evaluate};
 }

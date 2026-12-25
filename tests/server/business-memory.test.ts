@@ -141,3 +141,37 @@ test('B3 衍生图只返回原资格内的版本，未接入或撤权时不回�
   assert.deepEqual(revoked.matches,[]);
  }
 });
+
+test('B4 同源转述不增证据，范围和观察窗口不同保留差异，纠正撤销原支持',t=>{
+ const {w,m,taskId}=fixture(t),id=key(),question={id,version:1};
+ m.save(w,key(),{id,taskId,kind:'question',expected:0,text:'渠道能否扩大？',status:'waiting'});
+ const scope={population:'加盟店',measure:'实收',baseline:'去年同期',window:'上半年'};
+ function outcome(observation:string,position:'support'|'counter',population='加盟店'){
+  const item=key();
+  m.save(w,key(),{id:item,expected:0,taskId,text:'实绩',kind:'outcome',links:[{...question,relation:'answer',part:'实收'}],
+   evidence:{...scope,population,observation,position}});
+  return item;
+ }
+ const original=key(),other=key();
+ outcome(original,'support');outcome(original,'support');outcome(key(),'counter','直营店');
+ const counter=outcome(other,'counter');
+ assert.deepEqual(m.evaluate(w,question,scope),{supports:1,counters:1,unmatched:1,state:'contested'});
+ m.control(w,key(),{id:counter,expected:1,action:'stop'});
+ assert.deepEqual(m.evaluate(w,question,scope),{supports:1,counters:0,unmatched:1,state:'partial'});
+ assert.equal(m.read(w,question)?.status,'waiting');
+});
+
+test('B4 删除后不允许从相同成果另起标题重建，独立成果仍可记忆',t=>{
+ const {w,m,api}=fixture(t);
+ function complete(){
+  const task=api.createTask({workspaceId:w,operationId:key(),name:'季度对账'});
+  const {record}=api.selfCompletions.write({workspaceId:w,operationId:key(),taskId:task.id,expectedRevision:task.revision,action:'complete',note:'合成观察'});
+  return {kind:'self' as const,taskId:task.id,record:record.id,version:record.taskRevision};
+ }
+ const origin=complete(),id=key(),first={id,taskId:origin.taskId,origin,expected:0,kind:'observation' as const,text:'核查对账'};
+ m.save(w,key(),first);
+ m.control(w,key(),{id,expected:1,action:'delete'});
+ assert.throws(()=>m.save(w,key(),{...first,id:key(),text:'重命名'}),/FORBIDDEN/);
+ const another=complete();
+ m.save(w,key(),{...first,id:key(),taskId:another.taskId,origin:another});
+});
