@@ -64,13 +64,13 @@ test('B3 Pi 只把自主选中的已读背景关联到业务，离开前生效�
  assert.equal(again.assistant.policy.recall('试错成本','',[]).length,0);
 });
 
-async function prepared(t:TestContext){
+async function prepared(t:TestContext,text='分批引入经销商，提供并核对退货条件'){
  const f=fixture(t);
  const {begin,source,api,w,c,host,policy,task}=f;
  const {tool,id,finish}=await begin();
  await tool('aurora_search_sources').run({query:source,offset:'0'});
  await tool('aurora_cite_source').run({key:source});
- await tool('aurora_prepare_draft').run({kind:'brief',title:'试营',text:'分批引入经销商，提供并核对退货条件'});
+ await tool('aurora_prepare_draft').run({kind:'brief',title:'试营',text});
  await tool('aurora_prepare_draft').run({kind:'brief',title:'独立稿',text:'维持现状'});
  finish('done');
  assert.equal(api.assistant.turns(c).at(-1)!.suggestions[1]!.background,undefined);
@@ -116,6 +116,23 @@ test('B4 已保存的旧稿在交接前再次核实原件，不能使用过期�
   expectedBriefVersion:2,kind:'initial',predecessorId:null,recipient:'本人另拟',visibility:'restricted',publicSummary:'',
   referenceKeys:[],contentIds:[],requirementsConfirmed:true,note:''}),/OUTBOUND_BLOCKED/);
 });
+for(const phase of ['保存','交接'])test('B4 金额仅追加币种仍受原件撤回限制 · '+phase,async t=>{
+ const {api,w,task,adopt,publish,withdraw,op}=await prepared(t,'175000');
+ const d=await adopt();
+ api.briefs.saveDraft({...op(),id:task.id,expectedDraftRevision:d.draft!.revision,baseVersion:1,
+  baseTaskRevision:task.revision,body:'175000CNY',references:[],reason:'补充币种',providedBy:''});
+ if(phase==='保存'){
+  withdraw();
+  await assert.rejects(publish(),/REVISION_CONFLICT/);
+  return;
+ }
+ const saved=await publish();
+ withdraw();
+ const h=api.collaboration,id=task.id;
+ await assert.rejects(h.prepare({...op(),id,expectedRevision:saved.item.revision,expectedCollaborationRevision:h.view(w,id).revision,
+  expectedBriefVersion:2,kind:'initial',predecessorId:null,recipient:'合成经办人',visibility:'restricted',publicSummary:'',
+  referenceKeys:[],contentIds:[],requirementsConfirmed:true,note:''}),/OUTBOUND_BLOCKED/);
+});
 test('B4 本地实际交付和验收归回采用的说明书版本，验收通过不作业务成功',async t=>{
  const {api,contents,op,task,adopt,trace,publish}=await prepared(t);
  await adopt();
@@ -146,8 +163,8 @@ test('B4 更正后不发布旧依据，新写的不同版本不冒领原经验',
   await assert.rejects(publish(),/REVISION_CONFLICT/);
  }
  const newDraft=api.briefs.saveDraft({...op(),id:task.id,expectedDraftRevision:prior.revision,baseVersion:1,
-  baseTaskRevision:task.revision,body:'独立手工要求：交付清单，验收签字',references:[],reason:'',providedBy:''});
- assert.equal(newDraft.draft!.body,'独立手工要求：交付清单，验收签字');
+  baseTaskRevision:task.revision,body:'独立手工要求：交付清单并验收签字',references:[],reason:'',providedBy:''});
+ assert.equal(newDraft.draft!.body,'独立手工要求：交付清单并验收签字');
  const saved=await publish();
  assert.equal(saved.current?.version,2);
  const h=api.collaboration,id=task.id;

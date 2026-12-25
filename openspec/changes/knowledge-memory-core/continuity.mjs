@@ -92,6 +92,12 @@ try{
  const q='渠道续约';
  const direct=rows.filter(x=>x.terms.some(t=>t.includes(q))).map(x=>x.id);
  const graph=await rankMemory(rows,q,()=>true);
- console.log(JSON.stringify({route:'comparison',direct:direct.length,graph:graph.state,matched:graph.matches.length}));
- if(graph.state==='ready')assert.deepEqual(graph.matches.map(x=>x.id),direct);
+ console.log(JSON.stringify({route:'comparison',direct:direct.length,graph:graph.state,matched:graph.matches.length,related:graph.related.length}));
+ if(graph.state==='ready'){
+  // The query is a prefix, not the full rule. It must remain retrievable
+  // without receiving the ranking bonus for an exact statement.
+  assert.deepEqual(graph.matches,[]);
+  assert.deepEqual(graph.related.map(x=>x.id),direct);
+  assert.equal(graph.related[0].version,2);
+ }
 }finally{rmSync(root,{recursive:true,force:true})}

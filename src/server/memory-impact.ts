@@ -20,10 +20,17 @@ const adopted=`SELECT t.id,t.case_id,json_extract(r.result_json,'$.draft.id') dr
 // Do not infer that old drafts without a usable receipt are independent.
 export function independentText(before:unknown,after:string){
  if(typeof before!=='string')return false;
- const units=(body:string)=>body.normalize('NFKC').toLowerCase().match(/\p{Script=Han}|(?:(?!\p{Script=Han})[\p{L}\p{N}])+/gu)??[];
- const previous=new Set<string>(units(before));
- const next=units(after);
- return previous.size>0&&next.length>0&&!next.some(word=>previous.has(word));
+ // Compare normalized fragments, not whitespace-delimited tokens. A unit
+ // suffix, separators or formatting do not turn a copied amount into new text.
+ const normalize=(body:string)=>body.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+ const prior=normalize(before),next=normalize(after);
+ if(!prior||!next||prior.includes(next)||next.includes(prior))return false;
+ const fragments=(body:string)=>body.match(/\p{N}+|(?:(?!\p{Script=Han})\p{L})+/gu)??[];
+ const retained=new Set<string>(fragments(prior));
+ for(const m of prior.matchAll(/(?=(\p{Script=Han}{2}))/gu))retained.add(m[1]!);
+ if(fragments(next).some(x=>retained.has(x)))return false;
+ for(const m of next.matchAll(/(?=(\p{Script=Han}{2}))/gu))if(retained.has(m[1]!))return false;
+ return true;
 }
 
 export function draftAllowed(db:DatabaseSync,w:string,actor:string,p:Policy,task:string,draft:string,revision:number,body:string){
