@@ -436,3 +436,21 @@ test('B5 本人保存分步续办，失回执不重复采用，原请求不能�
   }finally{db.close()}
  }
 });
+
+test('B5 既有待办授权先办理，随后同轮学习不吞掉原待办回执或多建任务',async t=>{
+ const {agent,from,run}=await journey(t);
+ const turn=key(),conversation='joint';
+ const record=name=>agent('record',{name},conversation,turn);
+ const before=(await run({action:'list'})).tasks.length;
+ const saved=await record('下周复测');
+ assert.equal(saved.saved,true);
+ await agent('discover',{name:'地铁口客流'},conversation,turn);
+ await agent('inspect',{id:from.reportId},conversation,turn);
+ const learned=await agent('learn',{id:from.reportId,name:'补充观察',unknown:'工作日可否复现'},conversation,turn);
+ assert.ok(learned.id);
+ const again=await record('下周复测');
+ assert.equal(again.saved,true);
+ assert.equal(again.id,saved.id);
+ await assert.rejects(record('增加另一待办'),/OPERATION_CONFLICT/);
+ assert.equal((await run({action:'list'})).tasks.length,before+1);
+});

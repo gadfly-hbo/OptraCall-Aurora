@@ -336,8 +336,8 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
    return data;
   }
   if(op==='record'){
-   if(thread.learned===turn)return {saved:false,next:'已记入业务经验。需要新增任务时请另行明确提出。'};
    const name=text(a.name),date=a.date||null,receipt=hash([conversation,turn]);
+   if(thread.learned===turn&&!db.records[receipt])return {saved:false,next:'已记入业务经验，本轮没有在学习前登记待办。不要因学习追加任务。'};
    requireValue(date===null||typeof date==='string'&&/^\d{4}-\d\d-\d\d$/.test(date)&&new Date(date).toISOString().startsWith(date));
    const firstAttempt=!db.records[receipt];
    const r=db.records[receipt]??={key:key(),hash:hash([name,date])};
@@ -345,7 +345,7 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
    if(!r.id)store();
    const taskId=r.id??space.createTask({workspaceId:space.workspace.id,operationId:r.key,name,dueDate:date}).id;
    created(r,taskId,firstAttempt);
-   return {...label(taskId),saved:true,next:'仅简答名称及日期，不再调用工具。'};
+   return {...label(taskId),saved:true,next:'单条待办仅简答名称及日期，不再调用工具。若同轮另有已明确的报告工作，按原范围继续，不重复登记。'};
   }
   if(op==='submit'){
    requireValue(claimed,'NOT_BOUND');
