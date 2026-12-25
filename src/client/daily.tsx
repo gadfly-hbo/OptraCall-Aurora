@@ -20,7 +20,7 @@ function pointer(key:string):Pointer|undefined{
     /^\/(mail|tasks)(\?|$)/u.test(p.path)&&p.date===workDay())return p;
  }catch{/* No reliable return position. */}
 }
-function useDay(){
+export function useDay(){
  const [date,set]=useState(workDay);
  useEffect(()=>{
   const tick=()=>set(workDay());
@@ -29,7 +29,7 @@ function useDay(){
  },[]);
  return date;
 }
-function status(box:MailDirectory,row:DailyItem){
+export function status(box:MailDirectory,row:DailyItem){
  const facts=box.threads.find(t=>t.task.item.id===row.task)?.daily;
  return facts?.completed.includes(row.action)?'已办理':facts?.choices.includes(row.action)?'待办理':'待复核';
 }

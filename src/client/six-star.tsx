@@ -25,8 +25,8 @@ import {Option,Sheet} from './six-layer.tsx';
 
 type Actions={caseForm(r:FormRequest):void;form(r:TaskFormRequest):void;go(p:string):void;refresh:number;changed():void};
 type Shelf=Actions&{w:string;close():void};
-export function GoalShelf({w,close,go,refresh,form,caseForm}:Shelf){
- const [path,move]=useState('/goals');
+export function GoalShelf({w,close,go,refresh,form,caseForm,start}:Shelf&{start:string}){
+ const [path,move]=useState(start);
  return <Sheet title="所有目标" close={close}><div className="sc-pad sc-goals"><GoalsPage compact workspaceId={w} form={form} caseForm={caseForm}
  path={path} revision={refresh} navigate={p=>p.startsWith('/goals')?move(p):go(p)}/></div></Sheet>
 }

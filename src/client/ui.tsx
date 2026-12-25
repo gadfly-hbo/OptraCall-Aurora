@@ -14,6 +14,7 @@ const paths: Record<string, ReactNode> = {
   file: <><path d="M14 2H5v20h14V7zM14 2v5h5M8 12h8M8 16h8"/></>,
   screen: <path d="M3 4h18v13H3zM12 17v3M8 20h8"/>,
   folder: <path d="M3 8V5h6l2 3h10v12H3z"/>,
+  calendar:<><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 10h18M7 14h2m3 0h2M7 17h2"/></>,
   home: <><path d="m3 10 9-7 9 7v11h-6v-7H9v7H3z"/></>,
   task: <><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 9 2 2 4-4m-6 9h8"/></>,
   send: <path d="m21 3-7 18-4-7-7-4L21 3Zm0 0L10 14"/>,

@@ -22,7 +22,7 @@ async function setup(t){
  p.setDefaultTimeout(11000);
  t.after(async()=>{await browser.close();await host.close();rmSync(dir,{recursive:true,force:true});assert.deepEqual(errors,[])});
  const btn=name=>p.getByRole('button',{name,exact:true}).first();
- await p.goto(host.origin+'/');
+ await p.goto(host.origin+'/?view=tasks');
  const input=p.getByPlaceholder('记一件事');
  await input.waitFor();
  const tasks=async()=>(await (await p.request.get(host.origin+'/api/tasks')).json()).tasks.map(t=>t.item);
@@ -33,7 +33,7 @@ async function setup(t){
 
 test('P1.1 empty start, IME, single Enter, exact defaults and reopening',async t=>{
  const {p,input,btn,tasks,writes,row}=await setup(t);
- assert.deepEqual(await p.getByRole('navigation',{name:'主要导航'}).locator('button').allTextContents(),['任务','Case','知识']);
+ assert.deepEqual(await p.getByRole('navigation',{name:'主要导航'}).locator('button').allTextContents(),['首页','任务','日历','Case','知识']);
  assert.equal(await p.getByText('✧',{exact:true}).count(),0);
  assert.equal(await p.getByText('撰写任务',{exact:true}).count(),0);
  await input.fill('  ');await input.press('Enter');
@@ -178,7 +178,7 @@ async function writingHost(t){
 }
 test('P1.3 help sends only the selection with single consent, adopt and undo locally',async t=>{
  const {workspace,actor,p,btn,seen,host,answer,post}=await writingHost(t);
- await p.goto(host.origin+'/');await p.getByPlaceholder('记一件事').fill('相邻快记不得提交');
+ await p.goto(host.origin+'/?view=tasks');await p.getByPlaceholder('记一件事').fill('相邻快记不得提交');
  await p.keyboard.press('F1');await btn('整理问题描述').click();
  const input=p.getByLabel('遇到了什么？');await input.fill('前文不提供仅处理这句');
  await input.evaluate(el=>el.setSelectionRange(5,10));await btn('整理问题').click();
@@ -337,7 +337,7 @@ test('P2 explicit adoption and exact undo on blank, full and selected drafts',as
  const agreement=await post('/api/cases/'+ca.id+'/planning',{expectedRevision:ca.revision,expectedRound:ca.round,action:'save_agreement',expectedVersion:0,content:'准确Case共同约定'});
  const reference={kind:'case_agreement',workspaceId:workspace.id,caseId:ca.id,recordId:agreement.record.id,version:1};
  const {item}=await post('/api/tasks',{name:'不带出的对象',caseId:ca.id,references:[reference],initialBrief:{body:'',providedBy:'',references:[reference]}});
- await p.goto(host.origin+'/');await p.locator('.sx-row').first().click();
+ await p.goto(host.origin+'/?view=tasks');await p.locator('.sx-row').first().click();
  await btn('更多操作').click();await btn('本人备注').click();
  await p.getByLabel('本人备注',{exact:true}).last().fill('不可外发的备注');await btn('保存备注').click();
  await btn('写下工作要求').click();
@@ -393,7 +393,7 @@ test('P2 one step follow-up retains origin, does not copy facts, returns to same
 test('P2 rename, reference the original version and keep the two-way link',async t=>{
  const {p,btn,host,post,seen}=await writingHost(t);
  const {item}=await post('/api/tasks',{name:'旧名',initialBrief:{body:'只概括这里',references:[],providedBy:''}});
- await p.goto(host.origin+'/');await p.locator('.sx-row').first().click();
+ await p.goto(host.origin+'/?view=tasks');await p.locator('.sx-row').first().click();
  await p.locator('.td-reader h2 button:enabled').click();
  const field=p.getByLabel('任务名称',{exact:true});
  await field.fill('');assert(await btn('保存').isDisabled());await field.fill('新名');await field.press('Enter');
@@ -422,7 +422,7 @@ test('P2 simultaneous writers retain the original, published and local texts, no
  await p.waitForTimeout(950);
  assert.deepEqual(await briefState(),initialDraft);
  const other=await p.context().newPage();other.setDefaultTimeout(5000);
- await other.goto(host.origin+'/');await other.locator('.sx-row').first().click();
+ await other.goto(host.origin+'/?view=tasks');await other.locator('.sx-row').first().click();
  await other.getByText('写下工作要求').click();
  await other.locator('[name=briefBody]').fill('另一个窗口');await other.getByText('保存新版',{exact:true}).click();
  await other.locator('.td-doc').waitFor();
@@ -487,7 +487,7 @@ test('P2.1 return focus one layer at a time, unified lookup and direct correspon
  await p.locator('.td-doc').press('Enter');await focus('[name=briefBody]');assert.equal(await body.inputValue(),'确定场地');
  await p.keyboard.press('Escape');await focus('.td-doc');
  await btn('更多操作').click();await btn('外发与往来').click();await p.getByRole('dialog',{name:'外发任务'}).waitFor();
- assert.equal(p.url(),host.origin+'/');assert.equal(await btn('完整任务页').count(),0);
+ assert.equal(p.url(),host.origin+'/?view=tasks');assert.equal(await btn('完整任务页').count(),0);
  await p.keyboard.press('Escape');await focus('.td-doc');
  await btn('返回列表').click();await focus('.sx-row');
 });
@@ -556,7 +556,7 @@ test('P2.1 missing and forbidden exact references signal in place, no substituti
  let status=403;
  await p.route('**/planning/'+agreement.record.id,r=>status?r.fulfill({status,json:{error:{code:status===403?'FORBIDDEN':'NOT_FOUND'}}}):r.continue());
  for(const [code,text] of [[403,'无权读取'],[404,'原准确版缺失'],[0,'Case共同约定']]){
-  status=code;await p.goto(host.origin+'/');await p.locator('.sx-row').first().click();
+  status=code;await p.goto(host.origin+'/?view=tasks');await p.locator('.sx-row').first().click();
   await p.locator('.td-sources').getByText(text,{exact:false}).first().waitFor({timeout:2400});
   const {current}=await (await p.request.get(host.origin+'/api/tasks/'+item.id+'/brief')).json();
   assert.equal(current.references[0].recordId,reference.recordId);assert.equal(current.version,1);
@@ -570,7 +570,7 @@ test('P2.1 distinguish submitted, not yet adopted and local versions',async t=>{
  const rev=async()=>{const r=await (await p.request.get(host.origin+path)).json();return {expectedRevision:r.item.revision,expectedCollaborationRevision:r.revision}};
  const {handoff}=await post(path+'/prepare',{...await rev(),expectedBriefVersion:1,kind:'initial',predecessorId:null,recipient:'门店',visibility:'restricted',publicSummary:'',referenceKeys:[],contentIds:[],requirementsConfirmed:true,note:''});
  await post(path+'/facts',{...await rev(),handoffId:handoff.id,kind:'sent',evidence:'本地合成记录',occurredAt:null,materialsProvided:true,rightsDisposition:'',priorStateBasis:''});
- await p.goto(host.origin+'/');await p.locator('.sx-row').first().click();
+ await p.goto(host.origin+'/?view=tasks');await p.locator('.sx-row').first().click();
  const versions=p.locator('.td-versions');await versions.waitFor();
  assert.match(await versions.innerText(),/已交接 V1.*采用未登记/);
  assert.equal(await btn('完成').count(),0);
@@ -586,7 +586,7 @@ for(const delayed of [false,true])test(delayed?
  const {p,btn,host,post}=await writingHost(t);
  const ca=(await post('/api/cases',{name:'固定归属'})).item;
  const {item}=await post('/api/tasks',{name:'独立核对'});
- await p.goto(host.origin+'/');await p.locator('.sx-row').first().click();
+ await p.goto(host.origin+'/?view=tasks');await p.locator('.sx-row').first().click();
  await btn('写下工作要求').click();await p.locator('[name=briefBody]').fill('按原件确认');await btn('保存新版').click();
  await p.locator('.td-doc').waitFor();
  await btn('更多操作').click();await btn('任务详情').click();await btn('关联 Case').click();
@@ -625,7 +625,7 @@ for(const delayed of [false,true])test(delayed?
 test('P2.2 check-only selection cannot offer a replacement even when a provider returns one',async t=>{
  const {p,btn,host,post,queue}=await writingHost(t);
  await post('/api/tasks',{name:'仅核对',initialBrief:{body:'保留核对原文',providedBy:'',references:[]}});
- await p.goto(host.origin+'/');await p.locator('.sx-row').first().click();await p.locator('.td-doc').click();
+ await p.goto(host.origin+'/?view=tasks');await p.locator('.sx-row').first().click();await p.locator('.td-doc').click();
  const body=p.locator('[name=briefBody]');await body.selectText();
  queue.push(['aurora_prepare_draft',{kind:'selection',title:'不应显示',text:'替换文本'}]);
  await btn('辅助编写工作要求').click();await btn('只检查这段').click();await btn('确认范围').click();
@@ -855,7 +855,7 @@ test('P3 whitespace does not claim a draft and keyboard transitions stay in the 
  await post('/api/cases',{name:'键盘办理'});
  const ctx=await first.context().browser().newContext(),p=await ctx.newPage(),other=await ctx.newPage();p.setDefaultTimeout(8000);const button=name=>p.getByRole('button',{name,exact:true}).first();
  for(const page of [p,other]){
-  await page.goto(host.origin+'/');await page.getByRole('button',{name:'Case',exact:true}).click();
+  await page.goto(host.origin+'/?view=tasks');await page.getByRole('button',{name:'Case',exact:true}).click();
  }
  const check=async()=>{
   const field=page=>page.locator('.sc-note textarea');
@@ -922,7 +922,7 @@ test('P4 drop a single Markdown document and preview before creating a private t
 test('P4 selected note goes to Pi only on consent and undo restores the exact unsent text',async t=>{
  const {p,btn,host,seen,post,answer}=await writingHost(t);
  await post('/api/tasks',{name:'测试外发',initialBrief:{body:'其余要求不能带出',references:[],providedBy:''}});
- await p.goto(host.origin+'/');await p.locator('.sx-row').first().click();
+ await p.goto(host.origin+'/?view=tasks');await p.locator('.sx-row').first().click();
  await btn('更多操作').click();await btn('外发与往来').click();
  await p.getByText('附言与材料',{exact:true}).click();
  const note=p.getByLabel('附言',{exact:true}),original='保留前文，只改此段，保留后文';
@@ -1054,7 +1054,7 @@ test('P5 extract selection does not include adjacent draft text, edit then undo 
  const {p,btn,host,post,queue,seen}=await writingHost(t);
  const {item}=await post('/api/tasks',{name:'核对采样'});
  const path='/api/tasks/'+item.id+'/self-completions';
- await p.goto(host.origin+'/');await p.locator('.sx-row').filter({hasText:item.name}).first().click();
+ await p.goto(host.origin+'/?view=tasks');await p.locator('.sx-row').filter({hasText:item.name}).first().click();
  await btn('完成').click();await p.getByPlaceholder('写下实际结果').fill('已核对样本。');
  await btn('记录完成').click();await btn('更正并恢复').waitFor();
  const {current}=await (await p.request.get(host.origin+path)).json();
@@ -1096,7 +1096,7 @@ test('P5 extraction binds only @primary to the authorized outcome and returns it
  const path='/api/tasks/'+item.id+'/self-completions',note='试行组封存要求：每套必须封存三张。';
  await post(path,{action:'complete',expectedRevision:1,note});
  const {current}=await (await p.request.get(host.origin+path)).json();
- await p.goto(host.origin+'/');await btn('任务范围').click();await btn('全部任务').click();
+ await p.goto(host.origin+'/?view=tasks');await btn('任务范围').click();await btn('全部任务').click();
  await p.locator('.sx-row').filter({hasText:item.name}).first().click();
  await btn('更多操作').click();await btn('提炼知识').click();
  for(const query of ['@primarx','@primary'])queue.push(['aurora_search_sources',{query,offset:'0'}]);
@@ -1216,7 +1216,7 @@ test('P6 downloaded bytes, failed preflight, review without writing and lost res
  await btn('核对原结果').waitFor();assert.equal(await btn('确认替换').count(),0);
  await Promise.all([p.waitForNavigation(),btn('核对原结果').click()]);
  await p.getByText(/原目录保留.*授权待核对/).waitFor();assert.equal(restoreCount(),1);
- assert.deepEqual(await p.getByRole('navigation',{name:'主要导航',includeHidden:true}).locator('button').allTextContents(),['任务','Case','知识']);
+ assert.deepEqual(await p.getByRole('navigation',{name:'主要导航',includeHidden:true}).locator('button').allTextContents(),['首页','任务','日历','Case','知识']);
 });
 
 test('P6 settings return preserves editor selection, scroll and route',async t=>{
@@ -1235,7 +1235,7 @@ test('P6 settings return preserves editor selection, scroll and route',async t=>
 
 test('P6 restored directory does not silently reactivate a persistent model grant',async t=>{
  const {workspace,actor,p,btn,seen,host,post}=await writingHost(t);
- await p.goto(host.origin+'/');
+ await p.goto(host.origin+'/?view=tasks');
  const payload={actorId:actor.id,conversation:''},conversation=randomUUID();
  const before=await post('/api/assistant/policy',payload);
  const view=await post('/api/assistant/create',{actorId:actor.id,conversation,target:{kind:'workspace',object:workspace.id,version:1,part:'compose',record:randomUUID()}});
@@ -1261,7 +1261,7 @@ test('P6 checks fresh Host name and unresolved operations both before preview an
  await btn('空间菜单').click();await btn('设置').click();await row('本地数据与备份').click();
  const download=p.waitForEvent('download');await btn('生成本地备份').click();
  const file=await (await download).path();
- const other=await p.context().newPage();await other.goto(host.origin+'/');
+ const other=await p.context().newPage();await other.goto(host.origin+'/?view=tasks');
  const click=name=>other.getByRole('button',{name,exact:true}).first().click();
  async function rename(value){
   await click('空间菜单');await other.getByText('空间资料',{exact:true}).click();
@@ -1472,7 +1472,7 @@ for(const concurrent of ['','summary','acceptance'])test('R001 a registered hand
   await route.fulfill({json:result??{cancelled:true}});
  });
  const click=async name=>p.getByRole('button',{name,exact:true}).last().click();
- await p.goto(host.origin+'/');const quick=p.getByPlaceholder('记一件事');
+ await p.goto(host.origin+'/?view=tasks');const quick=p.getByPlaceholder('记一件事');
  await quick.fill('核实批次');await quick.press('Enter');await p.locator('.sx-row').first().click();
  const task=(await (await p.request.get(host.origin+'/api/tasks')).json()).tasks[0].item;
  await click('写下工作要求');const body=p.locator('[name=briefBody]');

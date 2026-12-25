@@ -33,7 +33,7 @@ import {Option,Sheet,Spark} from './six-layer.tsx';
 import {Icon,formatTime,errorText} from './ui.tsx';
 import './task-desk.css';
 
-type Props={checkingTask:boolean;verifyingSave:boolean;registered(revisions:{from:number;to:number}):void;desk:{returnToMore():void;directory:ManagementDirectory;read(id:string):void;children:TaskRoot[]};detail:TaskDetail;b:BriefController;c:CollaborationController;readonly:boolean;incoming:boolean;canNew:boolean;
+type Props={checkingTask:boolean;verifyingSave:boolean;registered(revisions:{from:number;to:number}):void;desk:{fromCalendar?:boolean;returnToMore():void;directory:ManagementDirectory;read(id:string):void;children:TaskRoot[]};detail:TaskDetail;b:BriefController;c:CollaborationController;readonly:boolean;incoming:boolean;canNew:boolean;
  navigate(url:string):void;form(request:TaskFormRequest):void;back():void;saved(t:TaskRoot):void;retry():void};
 function PrivateNote({w,actor,id,close}:{w:string;actor:string;id:string;close():void}){
  const state=usePolicy(w,actor),p=state.policy;
@@ -190,7 +190,7 @@ export function TaskDesk({registered,checkingTask,verifyingSave,desk,detail,b,c,
  const more=<button className="sx-icon" aria-label={editing?'编辑选项':'更多操作'} onClick={()=>open('menu')}>···</button>;
  return <div ref={shell} className="td-reader">
  <header className="td-bar">
- <button onClick={mode||editing?read:back}><Icon name="back"/> {mode?'返回':editing?'保留稿并返回':'返回列表'}</button>
+ <button onClick={mode||editing?read:back}><Icon name="back"/> {mode?'返回':editing?'保留稿并返回':desk.fromCalendar?'返回日历':'返回列表'}</button>
  {!mode&&<>
  {!panel&&!discuss&&!readonly&&!b.pending&&(editing||!round)&&<Spark name={editing?'辅助编写工作要求':'梳理任务进展'} disabled={!canSave} click={()=>{edit();talk(true)}}/>}
  {editing?<button className="sx-main" disabled={!canSave} onClick={()=>ended&&!e.reason.trim()?open('metadata'):void b.save()}>保存新版</button>:

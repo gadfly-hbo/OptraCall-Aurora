@@ -1,5 +1,7 @@
 # 当前 UI 基准与正式增量
 
+**独立端五入口 V1.2**　[冻结基准与覆盖范围](../openspec/changes/standalone-five-v12/spec.md) · [执行清单](../openspec/changes/standalone-five-v12/tasks.md)。首页、任务、日历、Case、知识；星图仍在 Case 内。下方历史批准版未覆盖部分继续有效。运行采用另核。
+
 **独立端六单元 V1.1**　[冻结输入与覆盖关系](../openspec/changes/standalone-six-p3/spec.md) · [阶段验收](../openspec/changes/standalone-six-p3/tasks.md)。任务、Case、知识三入口，Case 下设目录与星图。P2 已合入，P3 获准，后续阶段保持原计划并按三入口回归。下方旧版记录按当时状态保留。
 
 **独立端六单元 v1.0 增量（2026-12-24）**　[批准输入及覆盖表](../openspec/changes/standalone-six-p0/result.md)优先于下文 04、MU、CA 和 AV 的对应界面与交互。任务起步，任务／Case／星图／知识四入口，星图默认铺满，视觉 A，辅助只显示 ✧。原投影只读，图内操作委托有权原对象。未覆盖业务语义、品牌及工程门禁保留。仅 P0 获准，尚未切换产品。
