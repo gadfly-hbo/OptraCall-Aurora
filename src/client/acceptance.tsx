@@ -2,6 +2,7 @@ import {createPortal} from 'react-dom';
 import {useContext} from 'react';
 import {Writing,WritingContext} from './six-writing.tsx';
 import {ExternalRecord} from './delivery-external.tsx';
+import type {DeliveryDetail} from '../shared/delivery-contracts.ts';
 import {OutcomeEntry} from './knowledge-work.tsx';
 import {GapMail,useGapTarget,communicate} from './dispatch-gap.tsx';
 import {DeliveryCheck} from './delivery-check.tsx';
@@ -25,7 +26,7 @@ function useDevice(){const [n,setN]=useState(0);useEffect(()=>{const f=()=>setN(
 export function AcceptancePendingRecovery({workspaceId:w,changed,navigate}:{workspaceId:string;changed():void;navigate(path:string):void}){useDevice();let rows:AcceptancePending[]=[],invalid=false;try{rows=readAcceptancePending(w);}catch{invalid=true;}const [busy,setBusy]=useState(false),[error,setError]=useState('');async function resolve(e:AcceptancePending){setBusy(true);try{await api.resolve(e.input);settleAcceptance(e);changed();setError('');}catch(x){if(x instanceof ManagementClientError&&x.knownUnapplied){try{settleAcceptance(e,true);changed();setError('已核实原请求未保存，原稿保留。请打开原任务核对基准。');}catch{setError(explain(x));}}else setError(explain(x));}finally{setBusy(false);}}
  return rows.length||invalid||error?<section className="callout warning" aria-label="验收待核操作">{invalid&&<p role="alert">验收原请求暂不可读，原记录保留，暂停相关新写入。</p>}{error&&<p role="alert">{error}</p>}{rows.map(e=><p key={e.input.operationId}>{e.title} <button className="btn secondary small" disabled={busy||invalid} onClick={()=>void resolve(e)}>核对验收原结果 {e.input.operationId.slice(0,8)}</button> <button className="text-link" onClick={()=>navigate(`/tasks/${e.input.taskId}?tab=delivery`)}>打开原任务</button></p>)}</section>:null;
 }
-export function AcceptanceFacts({slot,actor,current,launch,consume,task,source,collaborationRevision,blocked=false,saved,refresh,onPrepare,onResponse,readonly=false}:{slot?:HTMLElement|null;actor?:string;current?:boolean;launch?:boolean;consume?:()=>void;task:TaskRoot;source:ReviewSource;collaborationRevision:number|null;blocked?:boolean;saved(t:TaskRoot):void;refresh():void;onPrepare?(d:ProfessionalReviewDraft):void;onResponse?(g:GapRecord):void;readonly?:boolean}){
+export function AcceptanceFacts({slot,actor,current,detail,launch,consume,task,source,collaborationRevision,blocked=false,saved,refresh,onPrepare,onResponse,readonly=false}:{slot?:HTMLElement|null;actor?:string;current?:boolean;detail?:DeliveryDetail;launch?:boolean;consume?:()=>void;task:TaskRoot;source:ReviewSource;collaborationRevision:number|null;blocked?:boolean;saved(t:TaskRoot):void;refresh():void;onPrepare?(d:ProfessionalReviewDraft):void;onResponse?(g:GapRecord):void;readonly?:boolean}){
  const compact=!!useContext(WritingContext);
  const [mailResult,reportMail]=useState('');
  const [data,setData]=useState<AcceptanceView|null>(null),[failed,setFailed]=useState(false),[tick,setTick]=useState(0),[open,setOpen]=useState<'review'|'supplement'|GapRecord|null>(null),[error,setError]=useState(''),[preparing,setPreparing]=useState(false);
@@ -41,7 +42,7 @@ export function AcceptanceFacts({slot,actor,current,launch,consume,task,source,c
  async function prepare(){setPreparing(true);try{const d=await api.prepare(task.workspaceId,source);onPrepare?.(d);setError('');}catch(e){setError(explain(e));}finally{setPreparing(false);}}
  const action=<button className={slot?'sx-main':'btn secondary small'} disabled={lock} onClick={()=>setOpen('review')}>{data?.current?'更正验收记录':'验收此份交付'}</button>;
  return <section className="acceptance-facts"  aria-label="本份验收与补充">
- {actor&&current&&!readonly&&data?.current?.decision==='accepted'&&<OutcomeEntry w={task.workspaceId} name={task.name} note={data.current.note} origin={{kind:'delivery',taskId:task.id,record:source.deliveryId,version:source.version}}/>}
+ {actor&&current&&!readonly&&ready&&data?.current?.decision==='accepted'&&<OutcomeEntry delivery={detail??null} w={task.workspaceId} name={task.name} note={data.current.note} origin={{kind:'delivery',taskId:task.id,record:source.deliveryId,version:source.version}}/>}
  {actor&&current&&!readonly&&data&&!data.current&&!open&&<DeliveryCheck w={task.workspaceId} actor={actor} source={source} blocked={lock}
   prepare={()=>setOpen('supplement')} launch={!!launch} consume={()=>consume?.()}/>}
  {!compact&&<details><summary>其他讨论与专业审阅草稿</summary><AssistantEntry className="text-link small" target={{kind:'task',object:task.id,part:'delivery',record:source.deliveryId,version:source.version}}>讨论这份交付</AssistantEntry></details>}{failed?<p className="callout warning" role="alert">本份验收暂不可读，不能当作尚未验收。<button className="text-link" onClick={()=>setTick(n=>n+1)}>重试验收记录</button></p>:!data?<p role="status" className="small muted">正在读取准确验收记录…</p>:<>

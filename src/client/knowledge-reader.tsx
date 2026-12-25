@@ -15,7 +15,7 @@ import {KnowledgeComparePicker,KnowledgeComparisonReader,KnowledgeKnownReference
 import {KnowledgeDialogPortal} from './knowledge-sources.tsx';
 import {knowledgeManagementLabels} from './knowledge-management-form.tsx';
 import type {KnowledgeManagementAction,KnowledgeManagementView,KnowledgeManagementHistory} from '../shared/knowledge-management-contracts.ts';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {formatWorkspaceTime as formatTime} from './workspace-time.ts';
 import {Dialog} from './ui.tsx';
 import {MarkdownDocument} from './markdown.tsx';
@@ -39,6 +39,16 @@ export function KnowledgeReader({workspaceId,id,version,onClose,onVersion,onPrep
  const actions=useContext(KnowledgeActions),tools=useContext(CaseTools);
  const rights=useImpact(workspaceId,actions?[id]:[],refresh+managementTick);
  const [panel,open]=useState('');
+ const heading=useRef<HTMLHeadingElement>(null),retry=useRef<HTMLButtonElement>(null),entered=useRef(false);
+ useLayoutEffect(()=>{
+  const target=heading.current??retry.current;
+  if(!target||entered.current)return;
+  entered.current=!!heading.current;
+  const active=document.activeElement;
+  if(active===document.body||active?.closest('.sk-catalog')||active?.id==='main-content'){
+   target.focus({preventScroll:true});
+  }
+ },[data,error]);
  const close=()=>open('');
  const active=verified&&!!managementView&&!managementView.state.retired;
  const exportable=active&&!managementView?.state.outboundBlocked&&rights.result?.[0]?.restricted===false;
@@ -49,9 +59,9 @@ export function KnowledgeReader({workspaceId,id,version,onClose,onVersion,onPrep
  {data&&<>{exportable&&<Spark name="解读本版" click={()=>open('解读本版')}/>}
  <button disabled={!active} onClick={()=>open('用于任务')}>用于任务</button>
  <button aria-label="知识更多操作" onClick={()=>open('更多')}>···</button></>}</header>
- {!data&&(!error?<p>正在核对准确版本…</p>:<p role="alert">{error}<button onClick={()=>setTick(n=>n+1)}>重试准确知识版本</button></p>)}
+ {!data&&(!error?<p>正在核对准确版本…</p>:<p role="alert">{error}<button ref={retry} onClick={()=>setTick(n=>n+1)}>重试准确知识版本</button></p>)}
  {data&&<>
- <h1>{data.version.snapshot.name}</h1>
+ <h1 ref={heading} tabIndex={-1}>{data.version.snapshot.name}</h1>
  <div className="sk-meta"><button onClick={()=>setHistory(true)}>v{version}　⌄</button>
  {data.item.currentVersion!==version&&<button onClick={()=>onVersion(data.item.currentVersion)}>查看当前版 v{data.item.currentVersion}</button>}
  {data.version.snapshot.scope} {data.version.snapshot.conditions} {managementView?.state.archived&&' · 已归档'}</div>
