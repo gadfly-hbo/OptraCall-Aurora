@@ -1,0 +1,60 @@
+import type {DatabaseSync} from 'node:sqlite';
+import type {Policy} from '../shared/assistant.ts';
+import {currentCaseMemory} from './case-memory.ts';
+
+// Start at the owner's actual adoption receipt. Only a save of that exact
+// draft can carry the link into an immutable version. No title or time joins.
+const adopted=`SELECT t.id,t.case_id,json_extract(r.result_json,'$.draft.id') draftId,
+ json_extract(r.result_json,'$.draft.revision') draft,
+ json_extract(a.payload,'$.adoption') adoption,json_extract(a.payload,'$.background') background
+ FROM assistant_usage a JOIN root_operations r ON r.workspace_id=a.workspace_id
+ AND r.actor_id=a.actor_id AND r.id=json_extract(a.payload,'$.operation')
+ JOIN tasks t ON t.workspace_id=a.workspace_id AND t.id=json_extract(r.result_json,'$.taskId')
+ WHERE a.workspace_id=? AND a.actor_id=? AND json_extract(a.payload,'$.state')='本人稿采用'
+ AND json_extract(a.payload,'$.object')='task:'||t.id
+ AND json_extract(r.result_json,'$.contract')='aurora.brief-draft-mutation/1'
+ AND json_extract(r.result_json,'$.changed')=1 AND json_array_length(a.payload,'$.background')>0`;
+
+export function draftAllowed(db:DatabaseSync,w:string,actor:string,p:Policy,task:string,draft:string,revision:number){
+ const rows=db.prepare(adopted+` AND t.id=? AND draftId=? AND draft=?`).iterate(w,actor,task,draft,revision);
+ for(const row of rows){
+  const sources:string[]=JSON.parse(String(row.background));
+  if(sources.some(k=>!currentCaseMemory(db,w,actor,p,k)))return false;
+ }
+ return true;
+}
+
+export function consequences(db:DatabaseSync,w:string,actor:string,id:string,version:number|null){
+ const handoffs=version===null?[]:db.prepare(`SELECT id FROM handoffs WHERE workspace_id=? AND actor_id=?
+  AND task_id=? AND brief_version=? ORDER BY sequence`).all(w,actor,id,version).map(h=>({
+   id:String(h.id),facts:db.prepare(`SELECT kind FROM collaboration_facts WHERE workspace_id=? AND task_id=?
+    AND handoff_id=? ORDER BY revision`).all(w,id,h.id!).map(f=>String(f.kind))
+  }));
+ const deliveries=version===null?[]:db.prepare(`SELECT d.delivery_id,d.version,d.handoff_id FROM delivery_versions d
+  WHERE d.workspace_id=? AND d.task_id=? AND d.brief_version=? AND d.actor_id=? ORDER BY d.rowid`).all(w,id,version,actor)
+  .filter(d=>!d.handoff_id||handoffs.some(h=>h.id===d.handoff_id)).map(d=>({
+   id:String(d.delivery_id),version:Number(d.version),handoff:d.handoff_id?String(d.handoff_id):null,
+   reviews:db.prepare(`SELECT decision,corrects_id FROM delivery_reviews WHERE workspace_id=? AND task_id=?
+    AND delivery_id=? AND version=? AND actor_id=? ORDER BY task_revision`).all(w,id,d.delivery_id!,d.version!,actor)
+    .map(r=>({decision:String(r.decision),correction:!!r.corrects_id}))
+  }));
+ return {handoffs,deliveries,businessEffect:'unknown' as const};
+}
+
+export function memoryImpact(db:DatabaseSync,w:string,actor:string,p:Policy,source:string,exclude:readonly string[]){
+ if(!currentCaseMemory(db,w,actor,p,source,exclude))return [];
+ const rows=db.prepare(adopted+` AND EXISTS(SELECT 1 FROM json_each(a.payload,'$.background') WHERE value=?)`).all(w,actor,source);
+ const saved=db.prepare(`SELECT json_extract(r.result_json,'$.current.version') version FROM brief_events b
+  JOIN root_operations r ON b.operation_id=r.id AND r.workspace_id=b.workspace_id AND r.actor_id=b.actor_id
+  WHERE b.workspace_id=? AND b.actor_id=? AND b.task_id=? AND json_extract(r.result_json,'$.draft.id')=?
+  AND json_extract(r.result_json,'$.draft.revision')=? AND json_extract(r.result_json,'$.changed')=1
+  AND json_extract(r.result_json,'$.contract')='aurora.brief-mutation/1'`);
+ return rows.flatMap(r=>{
+  if(['task:'+r.id,'case:'+r.case_id,'focus:'+r.case_id].some(k=>p.limits[k]||exclude.includes(k)||p.grant?.excluded?.includes(k)))return [];
+  const id=String(r.id),draft=Number(r.draft);
+  // A successful publication replaces the editing draft with its next mirror.
+  const receipt=saved.get(w,actor,id,r.draftId!,draft+1);
+  const version=receipt?Number(receipt.version):null;
+  return [{id,draft,version,adoption:String(r.adoption),...consequences(db,w,actor,id,version)}];
+ });
+}

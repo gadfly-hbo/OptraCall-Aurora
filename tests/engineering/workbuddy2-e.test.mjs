@@ -462,3 +462,77 @@ test('B5 既有待办授权先办理，随后同轮学习不吞掉原待办回�
  assert.equal((await record('下周复测')).id,saved.id);
  assert.equal((await run({action:'list'})).tasks.length,before+1);
 });
+
+test('D05 同轮已有受信委托，先学后办和先办后学各只登记一次，参数和范围不能由工具伪造',async t=>{
+ const {base,from,run}=await journey(t);
+ const before=(await run({action:'list'})).tasks.length;
+ for(const order of ['after','before']){
+  const conversation=key(),turn=key(),name='复核季度额度'+order,date='2027-01-02';
+  const host={conversation,turn,model:true};
+  const task={conversation,turn,name,date};
+  const record={op:'record',name,date};
+  const agent=personalSession(base,{...host,task});
+  const result=order==='before'?await agent(record):null;
+  await agent({op:'discover',name:'地铁口客流'});
+  await agent({op:'inspect',id:from.reportId});
+  await agent({op:'learn',id:from.reportId,name:'本轮'+order,observation:'仅晚高峰'});
+  if(!result){
+   for(const other of [undefined,{...task,turn:key()},{...task,conversation:key()}]){
+    assert.equal((await personalSession(base,{...host,task:other})({...record,task})).saved,false);
+   }
+   assert.equal((await agent({...record,name:'额外任务'})).saved,false);
+   assert.equal((await agent({...record,date:'2027-02-02'})).saved,false);
+  }
+  const saved=await agent(record);
+  assert.equal(saved.saved,true);
+  if(result)assert.equal(result.id,saved.id);
+  assert.equal((await personalSession(base,host)(record)).id,saved.id);
+ }
+ assert.equal((await run({action:'list'})).tasks.length,before+2);
+});
+
+test('B5 插件按原业务目的接续不同说法，撤回原报告使用权后不再返回线索',async t=>{
+ const {agent,run,ref,create}=await journey(t);
+ const id=await create('task','减少新市场试错投入');
+ const {draft:_,...task}=await ref(id);
+ const report=await run({action:'report',...task,key:key(),title:'经销商入驻',text:'先试签少量代理商',reportVersion:0});
+ const conversation=key();
+ await agent('discover',{name:'经销商入驻'},conversation);
+ await agent('inspect',{id:report.reportId},conversation);
+ const lesson=await agent('learn',{id:report.reportId,name:'经销商入驻',observation:'先试签少量代理商'},conversation);
+ const other=key(),query=()=>agent('decision',{name:'试错投入'},other);
+ assert.ok((await query()).items.some(x=>x.id===lesson.id));
+ await agent('discover',{name:'经销商入驻'},other);
+ await agent('exclude',{id:report.reportId},other);
+ assert.ok(!(await query()).items.some(x=>x.id===lesson.id));
+});
+
+test('B3 Case 反馈不伪造报告也能保留观察和问题，原件撤回自动阻断',async t=>{
+ const {run,create,group,base}=fixture(t);
+ const id=await create('case','加盟退款试点');
+ await group('feedback',id,{text:'一家店退款到账，其他门店未核',detail:'合成现场记录'});
+ const {records}=await run({action:'caseView',id});
+ const record=records[0];
+ const agent=personalSession(base,{model:true,conversation:key(),turn:key()});
+ const found=await agent({op:'discover',name:'退款'});
+ assert.ok(found.items.some(x=>x.kind==='feedback'&&x.id===record.id));
+ const learn={op:'learn',id:record.id,name:'退款进展',observation:'一家店到账',unknown:'其他门店是否到账'};
+ await assert.rejects(agent(learn),/NOT_BOUND/);
+ assert.match((await agent({op:'inspect',id:record.id})).body,/未核/);
+ const receipt=await agent(learn);
+ assert.equal((await agent(learn)).id,receipt.id);
+ const next=()=>personalSession(base,{model:true,conversation:key(),turn:key()})({op:'decision',name:'加盟退款'});
+ assert.ok((await next()).items.some(x=>x.id===receipt.id&&x.unknown==='其他门店是否到账'));
+ assert.equal((await run({action:'list'})).tasks.length,0);
+ const {openCoreStore}=await import('../../src/server/core-storage.ts');
+ const {userInfo}=await import('node:os');
+ const s=openCoreStore(join(base,'space'));
+ try{
+  const c=s.forActor({kind:'local',id:'local:'+userInfo().uid,name:userInfo().username});
+  const workspaceId=s.workspace.id;
+  c.caseRecords.write({workspaceId,operationId:key(),caseId:id,expectedRevision:c.get('case',workspaceId,id).revision,
+   action:'inactivate',recordId:record.id,expectedVersion:1,reason:'退款记录有误'});
+ }finally{s.close()}
+ assert.ok(!(await next()).items.some(x=>x.id===receipt.id));
+ await assert.rejects(agent({...learn,name:'另一个观察'}));
+});

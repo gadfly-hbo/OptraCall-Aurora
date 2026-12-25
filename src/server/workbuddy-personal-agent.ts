@@ -10,7 +10,10 @@ import {download} from './workbuddy-personal-board.ts';
 import {syncPath} from './workspace-generation.ts';
 
 type Input=Record<string,unknown>;
-export type Host={conversation:string;turn:string;model:boolean};
+// Host-only. Never deserialize authority from model arguments, tool payloads
+// or arbitrary MCP metadata. A host with no trusted task binding omits it.
+export type Host={conversation:string;turn:string;model:boolean;
+ task?:Readonly<{conversation:string;turn:string;name:string;date?:string}>};
 type Proof={id:string;rev:number;collab:number;version:number;draft:number;stamp:string};
 type Job={sent?:string[];range?:{start:number;end:number};kept?:string;ignored?:boolean;link?:string;previous?:string;key:string;id:string;mark:string;start:number;turn?:string;proof:Proof;sources:string;body:string;
  result?:string;state:'queued'|'working'|'stopped'|'unknown'|'saved'|'failed';late?:string};
@@ -258,7 +261,7 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
  }
  if(op==='use'||op==='exclude'){
   requireValue(uuid(id)&&(desk.overview().assets.some(x=>x.id===id&&!x.retired)||
-   op==='exclude'&&(kb.list().some(x=>x.id===id)||thread.seen?.[id]?.kind==='report')));
+   op==='exclude'&&(kb.list().some(x=>x.id===id)||['report','feedback','decision'].includes(thread.seen?.[id]?.kind??''))));
   if(model&&op==='use')requireValue(!thread.exclude.includes(id));
   thread.exclude=thread.exclude.filter(x=>x!==id);
   thread.use=thread.use.filter(x=>x!==id);
@@ -342,7 +345,11 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
   }
   if(op==='record'){
    const name=text(a.name),date=a.date||null,receipt=hash([conversation,turn]);
-   if((thread.learned===turn||db.seen?.[receipt]==='learn')&&!db.records[receipt])return {saved:false,next:'本轮没有在学习前登记待办。不要因学习追加任务，学习结果以原回执为准。'};
+   const boundTask=host.task;
+   const delegated=boundTask&&boundTask.conversation===conversation&&boundTask.turn===turn&&
+    boundTask.name===name&&(boundTask.date??null)===date;
+   if(!db.records[receipt]&&!delegated&&(boundTask||thread.learned===turn||db.seen?.[receipt]==='learn'))
+    return {saved:false,next:'缺少与本轮待办一致的办理依据，未追加任务。学习结果以原回执为准。'};
    requireValue(date===null||typeof date==='string'&&/^\d{4}-\d\d-\d\d$/.test(date)&&new Date(date).toISOString().startsWith(date));
    const firstAttempt=!db.records[receipt];
    const r=db.records[receipt]??={key:key(),hash:hash([name,date])};

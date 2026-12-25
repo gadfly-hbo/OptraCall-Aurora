@@ -1,3 +1,5 @@
+import {currentCaseMemory,currentEvidence} from './case-memory.ts';
+import {readPolicy} from './assistant-policy.ts';
 import {outcomeKey} from '../shared/knowledge-impact.ts';
 import {checksum,outcomeMarker} from './memory-schema.ts';
 import type {DatabaseSync} from 'node:sqlite';
@@ -24,7 +26,8 @@ export type MemoryInput={
  origin?:Outcome;lesson?:Lesson;links?:Link[];conditions?:string;exceptions?:string;at?:string;
  status?:'waiting'|'partial'|'answered'|'shelved'|'disproved'|'contested';author?:'owner'|'agent';
 };
-type Data=Omit<MemoryInput,'id'|'expected'|'links'>&{links:Link[];blocked?:'stop'|'delete'|'noLearn';archived?:boolean;organizationOnly?:boolean;markers?:string[]};
+type Association={source:string;role:'background'|'conflict';titleDigest:string;turn:string};
+type Data=Omit<MemoryInput,'id'|'expected'|'links'>&{association?:Association;links:Link[];blocked?:'stop'|'delete'|'noLearn';archived?:boolean;organizationOnly?:boolean;markers?:string[]};
 type Item=Data&MemoryRef&{recorded:string};
 type Access={history?:boolean;exclude?:readonly string[];allowed?:(item:Item)=>boolean};
 type Control={id:string;expected:number;action:'stop'|'restore'|'delete'|'noLearn'|'archive'|'unarchive'};
@@ -56,7 +59,8 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
    const item=head.version===next.version?head:get(next.id,next.version);
    if(!item||item.blocked||!access.history&&(item.status==='disproved'||item.lesson?.retired))return;
    if(access.exclude?.some(id=>id===item.id||id===item.taskId||id===item.caseId||id===item.origin?.record||
-     item.lesson?.sources.some(s=>s.id===id||s.taskId===id)))return;
+     item.lesson?.sources.some(s=>s.id===id||s.taskId===id||s.caseId===id)))return;
+   if(item.lesson?.sources.some(s=>s.caseId&&!currentEvidence(db,w,actor.id,s.caseId,s.id,s.version)))return;
    if(item.origin&&!outcomeFact(db,w,actor.id,item.origin)||access.allowed&&!access.allowed(item))return;
    first??=item;
    for(const link of item.links)pending.push(link);
@@ -78,32 +82,28 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
   }
   return items;
  }
- function append(operationId:string,id:string,version:number,data:Data):MemoryReceipt{
-  const row=[...owner,id,version,operationId,new Date().toISOString(),JSON.stringify(data)] as const;
-  db.prepare('INSERT INTO memory_versions VALUES(?,?,?,?,?,?,?,?)').run(...row,checksum(...row));
-  for(const link of data.links)db.prepare('INSERT INTO memory_links VALUES(?,?,?,?,?,?,?,?)')
-   .run(...owner,id,version,link.id,link.version,link.relation,link.part);
-  return {contract:'aurora.memory/1',operationId};
+ function append(operationId:string,id:string,version:number,data:Data){
+  return appendMemory(db,owner,operationId,id,version,data);
  }
  function markers(input:Pick<MemoryInput,'origin'|'evidence'|'lesson'>){
   const ids:string[]=[];
   if(input.origin)ids.push(outcomeMarker(w,actor.id,input.origin));
   if(input.evidence)ids.push(checksum(...owner,'observation',input.evidence.observation));
-  for(const s of input.lesson?.sources??[])ids.push(checksum(...owner,'report',s.taskId,s.id,s.version));
+  for(const s of input.lesson?.sources??[])ids.push(checksum(...owner,s.caseId?'record':'report',s.caseId??s.taskId,s.id,s.version));
   return ids;
  }
  function save(space:string,operationId:string,input:MemoryInput,access:Access={}){
   scope(space);
   function checkAccess(item:Item){
    if(access.allowed&&!access.allowed(item)||access.exclude?.some(x=>[item.id,item.taskId,item.caseId,item.origin?.record].includes(x)||
-    item.lesson?.sources.some(s=>s.id===x||s.taskId===x)))fail('FORBIDDEN');
+    item.lesson?.sources.some(s=>s.id===x||s.taskId===x||s.caseId===x)))fail('FORBIDDEN');
   }
   if(access.allowed||access.exclude?.length)checkAccess({...input,links:input.links??[],version:input.expected+1,recorded:new Date().toISOString()});
   return runOperation(db,w,actor,operationId,{memory:input},()=>{
    const {id,expected,links=[],...rest}=input;
    const data:Data={...rest,links};
    if(!uuid(id)||!Number.isSafeInteger(expected)||expected<0||!kinds.includes(data.kind)||!clean(data.text)||
-      !Array.isArray(links)||'blocked'in input||'archived'in input||'organizationOnly'in input||'markers'in input||data.lesson&&data.lesson.id!==id)fail('INVALID_INPUT');
+      !Array.isArray(links)||'blocked'in input||'archived'in input||'organizationOnly'in input||'association'in input||'markers'in input||data.lesson&&data.lesson.id!==id)fail('INVALID_INPUT');
    if(data.lesson&&['archive','unarchive'].includes(data.lesson.change))data.organizationOnly=true;
    if(data.taskId!==undefined&&(!uuid(data.taskId)||!db.prepare('SELECT 1 FROM tasks WHERE workspace_id=? AND id=?').get(w,data.taskId)))fail('FORBIDDEN');
    if(data.caseId!==undefined&&(!uuid(data.caseId)||!db.prepare('SELECT 1 FROM cases WHERE workspace_id=? AND id=?').get(w,data.caseId)))fail('FORBIDDEN');
@@ -121,7 +121,7 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
     .get(...owner,JSON.stringify(protectedIds)))fail('FORBIDDEN');
    const old=get(id);
    if((old?.version??0)!==expected)fail('REVISION_CONFLICT');
-   if(old&&(old.blocked||old.kind!==data.kind||old.taskId!==data.taskId||old.caseId!==data.caseId||
+   if(old&&(old.blocked||old.association||old.kind!==data.kind||old.taskId!==data.taskId||old.caseId!==data.caseId||
       canonical({origin:old.origin??null})!==canonical({origin:data.origin??null})))fail('FORBIDDEN');
    if(old?.links.some(prior=>!links.some(link=>canonical(link)===canonical(prior))))fail('FORBIDDEN');
    if(old?.lesson?.sources.some(s=>!data.lesson?.sources.some(x=>canonical(x)===canonical(s))))fail('FORBIDDEN');
@@ -298,4 +298,36 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
   return {id:String(row.id),version:Number(row.version),unchanged:true};
  }
  return {read,search,impact,save,control,lessonHistory,evaluate,withBackground,commitUse,boundRequest,lessonUses,changeReceipt};
+}
+
+function appendMemory(db:DatabaseSync,owner:readonly [string,string],operationId:string,id:string,version:number,data:Data):MemoryReceipt{
+  const row=[...owner,id,version,operationId,new Date().toISOString(),JSON.stringify(data)] as const;
+  db.prepare('INSERT INTO memory_versions VALUES(?,?,?,?,?,?,?,?)').run(...row,checksum(...row));
+  for(const link of data.links)db.prepare('INSERT INTO memory_links VALUES(?,?,?,?,?,?,?,?)')
+   .run(...owner,id,version,link.id,link.version,link.relation,link.part);
+  return {contract:'aurora.memory/1',operationId};
+ }
+
+// A draft can teach the relationship between two independently retained
+// objects. Neither the user's prompt, the generated draft nor a quote belongs
+// in this index. Resolve both endpoints afresh on every subsequent use.
+export function recordAssociations(db:DatabaseSync,w:string,actor:LocalActor,taskId:string,turn:string,
+ selected:ReadonlyMap<string,Association['role']>,exclude:readonly string[],fail:Fail){
+ const owner=[w,actor.id] as const;
+ const p=readPolicy(db,...owner);
+ const task=db.prepare('SELECT name,case_id FROM tasks WHERE workspace_id=? AND id=? AND creator_id=?').get(w,taskId,actor.id);
+ if(!task||['task:'+taskId,'case:'+task.case_id,'focus:'+task.case_id].some(k=>p.limits[k]||exclude.includes(k)||p.grant?.excluded?.includes(k)))return;
+ const titleDigest=checksum(task.name);
+ for(const [source,role] of selected){
+  if(!currentCaseMemory(db,w,actor.id,p,source,exclude))continue;
+  if(source.includes('@'))continue; // An indirect match is not independent evidence.
+  const original=source;
+  const identity=checksum(...owner,taskId,titleDigest,original,role);
+  if(db.prepare("SELECT 1 FROM memory_versions WHERE workspace_id=? AND actor_id=? AND json_extract(data,'$.changeDigest')=?")
+    .get(...owner,identity))continue;
+  const operation=randomUUID();
+  const data:Data={taskId,kind:'usage',text:'提议背景',author:'agent',links:[],changeDigest:identity,
+   association:{source:original,role,titleDigest,turn}};
+  runOperationInTransaction(db,w,actor,operation,{association:identity},()=>appendMemory(db,owner,operation,operation,1,data),fail);
+ }
 }

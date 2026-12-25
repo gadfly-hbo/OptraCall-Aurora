@@ -175,8 +175,12 @@ test('B5 native Pi 旧案进入工具续调，更正后新请求不再携带旧�
   const chunks=[];for await(const part of req)chunks.push(part);
   calls.push(Buffer.concat(chunks).toString());
   res.writeHead(200,{'Content-Type':'text/event-stream'});
-  const read=calls.length%2===1;
-  const delta=read?{tool_calls:[{index:0,id:'call_'+calls.length,type:'function',function:{name:'aurora_search_sources',arguments:JSON.stringify({query:source,offset:'0'})}}]}:{content:'合成答复'};
+  const step=calls.length;
+  const action=step===6?{name:'aurora_cite_source',args:{key:source}}:
+   step===7?{name:'aurora_prepare_draft',args:{kind:'brief',title:'续约建议',text:'先复核加盟条件'}}:
+   step%2===1?{name:'aurora_search_sources',args:{query:source,offset:'0'}}:null;
+  const read=!!action;
+  const delta=action?{tool_calls:[{index:0,id:'call_'+step,type:'function',function:{name:action.name,arguments:JSON.stringify(action.args)}}]}:{content:'合成答复'};
   for(const [chunk,finish_reason] of [[{role:'assistant',...delta},null],[{},read?'tool_calls':'stop']])
    res.write('data: '+JSON.stringify({id:'message',object:'chat.completion.chunk',model:'sample',choices:[{index:0,delta:chunk,finish_reason}]})+'\n\n');
   res.end('data: [DONE]\n\n');
@@ -203,7 +207,7 @@ test('B5 native Pi 旧案进入工具续调，更正后新请求不再携带旧�
   grant:{mode:'workspace',business:true,knowledge:false,future:true}}});
  async function send(){
   const view=await call('view');
-  const edited=await call('edit',{input:'核对渠道续约条件',scope:view.thread.scope,revision:view.thread.revision});
+  const edited=await call('edit',{input:calls.length===4?'准备渠道续约说明书':'核对渠道续约条件',scope:view.thread.scope,revision:view.thread.revision});
   source=edited.authorized.find((k:string)=>k.startsWith('memory:'));
   assert.ok(source);
   const sent=await call('send',{operationId:randomUUID(),revision:edited.thread.revision,range:edited.range,modelRevision});
@@ -216,5 +220,11 @@ test('B5 native Pi 旧案进入工具续调，更正后新请求不再携带旧�
  assert.equal(calls.length,4);
  assert.ok(!calls.slice(2).join('').includes('原金额壹佰捌拾'));
  assert.match(calls[3]!,/仅限加盟店/);
+ const lookup=()=>api.assistant.policy.recall('续约','',[]);
+ assert.deepEqual(lookup(),[]);
+ await send();
+ assert.equal(calls.length,8);
+ assert.equal(lookup()[0]?.key.split('@')[0],source);
+ assert.equal(api.briefs.view(workspaceId,task.id).draft,null);
  assert.equal(api.assistant.policy.assets(0).items.length,0);
 });

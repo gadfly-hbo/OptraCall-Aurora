@@ -1,3 +1,4 @@
+import {consequences} from './memory-impact.ts';
 import { mkdirSync,lstatSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import { checkWorkspaceLocation, inspectWorkBuddySpace } from './workbuddy-workspace.ts';
@@ -139,12 +140,19 @@ function mount(root: string, lease: DatabaseSync, initialize: boolean) {
     }
     return Object.freeze({
       workspace: Object.freeze(workspace),
+      caseEvidence(id:string){
+        return active().caseRecords.view(workspace.id,id).records.filter(r=>r.actor.id===actor.id&&
+         r.state==='active'&&!r.materials?.length&&!r.detail.includes('依据 · '));
+      },
+      consequences(id:string,version:number){
+        return readBasis(db=>consequences(db,workspace.id,actor.id,id,version));
+      },
       lessonUses(){return active().memory.lessonUses(workspace.id)},
       lessons(){return active().memory.lessonHistory(workspace.id)},
       changeReceipt(operation:string,digest:string){return active().memory.changeReceipt(workspace.id,operation,digest)},
       saveLesson(operation:string,lesson:import('./legacy-experience.ts').Lesson,expected:number,changeDigest?:string){
-        const taskId=lesson.sources[0]!.taskId;
-        return active().memory.save(workspace.id,operation,{id:lesson.id,expected,taskId,
+        const {caseId,taskId}=lesson.sources[0]!;
+        return active().memory.save(workspace.id,operation,{id:lesson.id,expected,...(caseId!==undefined?{caseId}:{taskId}),
           kind:'situation',text:lesson.name,lesson,at:lesson.at,...(changeDigest?{changeDigest}:{})});
       },
       work(input:Record<string,unknown>,log:WorkLog,save:()=>void){

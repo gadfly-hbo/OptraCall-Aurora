@@ -1,3 +1,4 @@
+import {recordAssociations} from './business-memory.ts';
 import {assistantPolicy} from './assistant-policy.ts';
 import type {DatabaseSync,SQLOutputValue} from 'node:sqlite';
 import type {RootErrorCode} from './root-commands.ts';
@@ -7,7 +8,7 @@ import {canonical,runTransaction} from './reliable-operations.ts';
 
 export interface TurnReceipt {contract:'aurora.assistant-intent/1';operationId:string;startedAt:string}
 interface Port {
- workspaceId:string;actor:{id:string};
+ workspaceId:string;actor:import('../shared/root-contracts.ts').LocalActor;
  scope(value:unknown):void;
  fail(code:RootErrorCode):never;
  operation<T extends TurnReceipt>(id:string,request:object,action:()=>T):T;
@@ -115,12 +116,16 @@ export function createAssistantIndex(db:DatabaseSync,p:Port){
    return turn;
   },fail);
  }
- function finish(id:string,op:string,state:Exclude<Turn['state'],'unknown'>,error=''){
+ function finish(id:string,op:string,state:Exclude<Turn['state'],'unknown'>,error='',associations?:ReadonlyMap<string,'background'|'conflict'>){
   return runTransaction(db,()=>{
-   read(id);
+   const thread=read(id);
    const row=db.prepare("UPDATE assistant_turns SET state=?,error=?,finished_at=? WHERE conversation=? AND operation_id=? AND state='unknown' RETURNING revision")
     .get(state,error,time(),id,op);
    if(!row)return fail('INVALID_STATE');
+   if(state==='done'&&associations?.size&&thread.revision===row.revision&&thread.target.part==='writing'&&
+      !thread.scope.temporary&&!thread.scope.include.length){
+    recordAssociations(db,workspaceId,p.actor,thread.target.object,op,associations,thread.scope.exclude,fail);
+   }
    if(state==='done')db.prepare("UPDATE assistant_threads SET input='',revision=revision+1 WHERE conversation=? AND revision=?").run(id,Number(row.revision));
   },fail);
  }

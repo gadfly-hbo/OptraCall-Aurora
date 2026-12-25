@@ -170,7 +170,7 @@ export async function board(a:Input,base:string,dir:string,space:ReturnType<type
   const support=[];
   if(a.experience){
    const x=await knowledge.effective(a.experience as {id:string;version:number});
-   valid(!a.draftId&&from?.kind==='report'&&x.sources.some(s=>s.id===from.reportId&&s.taskId===from.taskId&&s.version===from.version));
+   valid(x.sources.every(s=>s.taskId)&&!a.draftId&&from?.kind==='report'&&x.sources.some(s=>s.id===from.reportId&&s.taskId===from.taskId&&s.version===from.version));
    for(const s of x.sources)if(s.id!==from.reportId)support.push({kind:'report',taskId:s.taskId,reportId:s.id,version:s.version});
    const index=lessons.findIndex(l=>l.id===x.id);
    lessons.splice(index<0?lessons.length:index,index<0?0:1,{id:x.id,version:x.version});

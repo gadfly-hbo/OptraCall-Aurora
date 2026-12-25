@@ -1,0 +1,158 @@
+import {test,type TestContext} from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash,randomUUID as key} from 'node:crypto';
+import {mkdtempSync,realpathSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {openWorkspaceStore} from '../../src/server/storage.ts';
+import {collectSources,digest} from '../../src/server/assistant-sources.ts';
+import {assistantAccess,turnTools,applyBrief} from '../../src/server/assistant-tools.ts';
+
+function fixture(t:TestContext){
+ const dir=realpathSync(mkdtempSync(join(tmpdir(),'aurora-continuation-')));
+ let space=openWorkspaceStore(dir);
+ t.after(()=>{space.close();rmSync(dir,{recursive:true,force:true})});
+ const actor={kind:'local' as const,id:'local:701',name:'本人'},w=space.workspace.id;
+ const api=space.forActor(actor),host={...assistantAccess(api),processor:()=>'isolated'};
+ const op=()=>({workspaceId:w,operationId:key()});
+ const model=api.modelSettings.save({...op(),actorId:actor.id,expectedRevision:0,model:'sample',provider:'openai',route:'official'});
+ const a=api.createCase({...op(),name:'东区招商'});
+ const base=()=>({...op(),caseId:a.id,expectedRevision:api.get('case',w,a.id).revision});
+ const record=api.caseRecords.write({...base(),action:'create',kind:'decision',content:'分批引入经销商',detail:'仅限可退货',person:'本人',factAt:'2026-12-01T00:00:00Z'}).records[0]!;
+ const task=api.createTask({...op(),name:'招商试错成本',initialBrief:{body:'原要求',references:[],providedBy:''}});
+ const c=key(),thread=api.assistant.create(c,{kind:'task',part:'writing',object:task.id,version:1});
+ const policy=api.assistant.policy;
+ policy.save(0,{type:'grant',grant:{business:true,knowledge:true,future:true,mode:'workspace'},operation:key(),range:'',modelRevision:1},digest('isolated'),'task:'+task.id);
+ const source='memory:'+a.id+':'+record.id+':1';
+ async function begin(){
+  const last=api.assistant.read(c);
+  const th=api.assistant.edit(c,last.revision,{input:'准备一版说明书',scope:last.scope}),ctx=await collectSources(host,w,th),id=key();
+  api.assistant.begin(c,th.revision,id,model,ctx.digest);
+  const tools=turnTools(host,w,th,id,ctx);
+  const tool=(name:string)=>tools.find(x=>x.name===name)!;
+  return {id,ctx,tool,finish:(state:'done'|'cancelled')=>api.assistant.finish(c,id,state,'',ctx.associations)};
+ }
+ const withdraw=()=>api.caseRecords.write({...base(),action:'withdraw',recordId:record.id,expectedVersion:1,reason:'不再有效'});
+ return {api,contents:space.contentsForActor(actor),w,op,c,task,thread,host,policy,source,begin,withdraw,reopen(){space.close();space=openWorkspaceStore(dir);return space.forActor(actor)}};
+}
+test('B3 Pi 只把自主选中的已读背景关联到业务，离开前生效，重开复用，撤回即失效',async t=>{
+ const {policy,source,begin,api,w,c,reopen,task}=fixture(t);
+ const lookup=()=>policy.recall('降低试错成本','',[]);
+ assert.equal(lookup().length,0);
+ for(const phase of ['unread','readOnly','cancelled','done','repeat']){
+  const {tool,finish}=await begin();
+  const cite=()=>tool('aurora_cite_source').run({key:source});
+  if(phase==='unread')await assert.rejects(cite());
+  await tool('aurora_search_sources').run({query:source,offset:'0'});
+  if(phase!=='unread'){
+   await cite();
+   if(phase!=='readOnly')await tool('aurora_prepare_draft').run({kind:'brief',title:'试营',text:'分批引入经销商，提供并核对退货条件'});
+  }
+  finish(phase==='cancelled'?'cancelled':'done');
+  assert.equal(lookup().length,phase==='done'||phase==='repeat'?1:0);
+ }
+ assert.equal(api.assistant.policy.assets(0).items.length,0);
+ assert.equal(api.briefs.view(w,task.id).draft,null);
+ assert.equal(policy.recall('试错成本','',['task:'+task.id]).length,0);
+ assert.deepEqual(policy.recall('分批引入','',[lookup()[0]!.key]),[]);
+ api.assistant.forget(c);
+ const again=reopen();
+ assert.equal(again.assistant.policy.recall('试错成本','',[])[0]?.key.split('@')[0],source);
+ const [,caseId,recordId]=source.split(':');
+ again.caseRecords.write({workspaceId:w,operationId:key(),caseId:caseId!,expectedRevision:again.get('case',w,caseId!).revision,
+  action:'withdraw',recordId:recordId!,expectedVersion:1,reason:'已停止'});
+ assert.equal(again.assistant.policy.recall('试错成本','',[]).length,0);
+});
+
+async function prepared(t:TestContext){
+ const f=fixture(t);
+ const {begin,source,api,w,c,host,policy,task}=f;
+ const {tool,id,finish}=await begin();
+ await tool('aurora_search_sources').run({query:source,offset:'0'});
+ await tool('aurora_cite_source').run({key:source});
+ await tool('aurora_prepare_draft').run({kind:'brief',title:'试营',text:'分批引入经销商，提供并核对退货条件'});
+ await tool('aurora_prepare_draft').run({kind:'brief',title:'独立稿',text:'维持现状'});
+ finish('done');
+ assert.equal(api.assistant.turns(c).at(-1)!.suggestions[1]!.background,undefined);
+ const s=api.assistant.turns(c).at(-1)!.suggestions[0]!;
+ const adopt=()=>applyBrief(host,w,c,id,s.id,s.text);
+ const trace=()=>policy.memoryImpact(source);
+ const publish=()=>api.briefs.saveMaterialVersion({...f.op(),id:task.id,expectedRevision:task.revision,expectedVersion:1,
+  draftRevision:api.briefs.view(w,task.id).draft!.revision});
+ return {...f,adopt,trace,publish};
+}
+test('B4 本人采用与正式版、实际交接逐项回查，不依赖最近百条，不把收件算成效果',async t=>{
+ const {api,w,task,adopt,trace,publish,op,policy,source}=await prepared(t);
+ assert.deepEqual(trace(),[]);
+ const adopted=await adopt();
+ assert.equal(trace()[0]?.draft,adopted.draft!.revision);
+ assert.equal(trace()[0]?.version,null);
+ const saved=await publish();
+ const h=api.collaboration,id=task.id;
+ const p=await h.prepare({...op(),id,expectedRevision:saved.item.revision,expectedCollaborationRevision:h.view(w,id).revision,
+  expectedBriefVersion:2,kind:'initial',predecessorId:null,recipient:'合成经办人',visibility:'restricted',publicSummary:'',
+  referenceKeys:[],contentIds:[],requirementsConfirmed:false,note:''});
+ for(const kind of ['sent','received'] as const){
+  const v=h.view(w,id);
+  await h.fact({...op(),id,expectedRevision:v.item.revision,expectedCollaborationRevision:v.revision,handoffId:p.handoff!.id,kind,
+   evidence:'合成内部登记',occurredAt:null,materialsProvided:true,rightsDisposition:'',priorStateBasis:''});
+ }
+ for(let i=0;i<105;i++)policy.record({at:new Date().toISOString(),operation:key(),state:'本机检索',object:'task:'+id,recipient:'本机',purpose:'查找',passages:[]});
+ const uses=trace();
+ assert.equal(uses.length,1);
+ assert.equal(uses[0]?.version,2);
+ assert.equal(uses[0]?.adoption,'unchanged');
+ assert.deepEqual(uses[0]?.handoffs,[{id:p.handoff!.id,facts:['sent','received']}]);
+ assert.equal(uses[0]?.businessEffect,'unknown');
+ assert.deepEqual(policy.memoryImpact(source,['task:'+id]),[]);
+});
+test('B4 本地实际交付和验收归回采用的说明书版本，验收通过不作业务成功',async t=>{
+ const {api,contents,op,task,adopt,trace,publish}=await prepared(t);
+ await adopt();
+ const saved=await publish(),bytes=Buffer.from('合成验收材料');
+ const c=(await contents.save({...op(),name:'正文.md',mediaType:'text/markdown',representation:{kind:'text',coverage:'full'},
+  sizeBytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')},bytes)).content;
+ const received=await api.deliveries.receive({...op(),taskId:task.id,expectedRevision:saved.item.revision,expectedCollaborationRevision:0,
+  title:'试营方案',kind:'final',summary:'试营',done:'原要求',notDone:'',evidence:'',limits:'',source:{author:null,occurredAt:null},
+  basis:{kind:'local-assessment',briefVersion:2},materials:[{kind:'body',contentId:c.id,required:true}],replaces:null});
+ await api.acceptance.write({...op(),taskId:task.id,deliveryId:received.delivery.id,version:1,expectedRevision:received.item.revision,
+  expectedCollaborationRevision:0,decision:'accepted',note:'',completeTask:true,previousReviewId:null,correctionReason:null,
+  stateEffect:'keep',supplementAndSend:false,opinions:[]});
+ assert.deepEqual(trace()[0]?.deliveries,[{id:received.delivery.id,version:1,handoff:null,reviews:[{decision:'accepted',correction:false}]}]);
+ assert.equal(trace()[0]?.businessEffect,'unknown');
+});
+test('B4 更正后不发布旧依据，新写的不同版本不冒领原经验',async t=>{
+ const {api,w,task,adopt,trace,publish,withdraw,op}=await prepared(t);
+ const d=await adopt();
+ withdraw();
+ await assert.rejects(publish(),/REVISION_CONFLICT/);
+ assert.equal(api.briefs.view(w,task.id).current?.version,1);
+ assert.equal(api.briefs.view(w,task.id).draft?.revision,d.draft!.revision);
+ assert.deepEqual(trace(),[]);
+ const newDraft=api.briefs.saveDraft({...op(),id:task.id,expectedDraftRevision:d.draft!.revision,baseVersion:1,
+  baseTaskRevision:task.revision,body:'独立手工要求',references:[],reason:'',providedBy:''});
+ assert.equal(newDraft.draft!.body,'独立手工要求');
+ assert.equal((await publish()).current?.version,2);
+});
+
+test('B5 目标与业务方法异词，通过获准目标回查；不把否定问句中的短词当整句命中',async t=>{
+ const {api,w,op,policy}=fixture(t);
+ const goal='降低进入市场的试错成本';
+ const a=api.createCase({...op(),name:'北区新城',expectedOutcome:goal});
+ const b=api.createCase({...op(),name:'隔离',expectedOutcome:goal});
+ for(const c of [a,b])api.caseRecords.write({...op(),caseId:c.id,expectedRevision:c.revision,action:'create',kind:'decision',
+  content:'分批引入经销商',detail:'可退货区域',person:'本人',factAt:'2026-12-01T00:00:00Z'});
+ const hits=policy.recall(goal,'',['case:'+b.id]);
+ assert.equal(hits.length,1);
+ assert.match(hits[0]!.text,/分批引入经销商/);
+ assert.match(hits[0]!.title,/目标/);
+ const {rankMemory}=await import('../../src/server/memory-projection.ts');
+ if(!process.env.AURORA_SEMANTICA_PYTHON)return;
+ const positive={id:key(),version:1},negative={id:key(),version:1},hidden={id:key(),version:1};
+ const q='直营店不宜分批引入经销商';
+ const rows=[{...positive,terms:['分批引入经销商']},{...negative,terms:[q]},{...hidden,terms:[q]}];
+ const results=await rankMemory(rows,q,x=>x.id!==hidden.id);
+ assert.equal(results.state,'ready');
+ assert.deepEqual(results.matches,[negative]);
+ assert.deepEqual(results.related,[positive]);
+});

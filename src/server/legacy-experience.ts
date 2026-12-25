@@ -16,8 +16,11 @@ export function savedExperience(policy:Policy,origin:Outcome,valid:(o:Outcome)=>
 }
 
 export const lessonFields=['name','conditions','sample','observation','hypothesis','unknown','counter','advice'] as const;
+export type LessonOrigin={id:string;version:number;title:string}&(
+ {taskId:string;caseId?:never}|{caseId:string;taskId?:never}
+);
 export type Lesson=Record<typeof lessonFields[number],string>&{
- id:string;version:number;sources:{taskId:string;id:string;version:number;title:string}[];
+ id:string;version:number;sources:LessonOrigin[];
  at:string;retired:boolean;archived:boolean;change:string;
 };
 
@@ -38,7 +41,7 @@ export function indexLessons(rows:Lesson[]){
   if(!uuid(id)||versions.some((v,i)=>v.version!==i+1||
    typeof v.retired!=='boolean'||typeof v.archived!=='boolean'||typeof v.change!=='string'||
    !lessonFields.every(f=>typeof v[f]==='string')||!Array.isArray(v.sources)||!v.sources.length||
-   v.sources.some(s=>!uuid(s?.id)||!uuid(s.taskId)||!Number.isSafeInteger(s.version)||s.version<1))){
+   v.sources.some(s=>!uuid(s?.id)||!(uuid(s.taskId)&&s.caseId===undefined||uuid(s.caseId)&&s.taskId===undefined)||!Number.isSafeInteger(s.version)||s.version<1))){
    groups.delete(id);
    continue;
   }

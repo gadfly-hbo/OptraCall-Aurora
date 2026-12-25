@@ -23,6 +23,7 @@ export interface Thread {
 }
 export interface Source {key:string;title:string;level:'metadata'|'full'|'excerpt'|'summary'|'missing'|'denied'|'unavailable';digest:string;link:string}
 export interface Suggestion {
+ background?:string[];
  method?:{summary:string;tags:string[];scope:string;conditions:string};
  conflict?:{key:string;quote:string;internal:boolean};citations?:string[];id:string;kind:'brief'|'selection'|'task'|'decision'|'feedback'|'agreement'|'milestone'|'strategy'|'goal'|'knowledge'|'review'|'reviewTask'|'case';
  title:string;text:string;state:'pending'|'prepared'|'discarded'|'applied'|'unknown';baseline:string;reviewedBaseline?:string;operationId?:string;selection?:TextSelection;appliedDigest?:string;
@@ -71,6 +72,7 @@ export type PolicyChange=
  |{type:'pause'|'resume'|'revoke'}
  |{type:'grant';grant:Grant;operation:string;range:string;modelRevision:number};
 export interface Usage {
+ background?:string[];adoption?:'unchanged'|'edited'|'preexisting';
  at:string;object:string;operation:string;recipient:string;purpose:string;
  grantId?:string;exception?:boolean;sources?:string[];epoch?:number;processor?:string;state:'正式引用保存'|'交接已登记发送'|'准备交接'|'本人稿采用'|'本机检索'|'提交待核对'|'确认接收'|'服务返回错误'|'权限变更';
  passages:string[];

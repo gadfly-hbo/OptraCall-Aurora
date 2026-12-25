@@ -1,3 +1,4 @@
+import {memoryImpact} from './memory-impact.ts';
 import {restrictedOutcome} from './memory-schema.ts';
 import {currentCaseMemory,relatedDecisions} from './case-memory.ts';
 import {savedExperience} from './legacy-experience.ts';
@@ -113,6 +114,6 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
  }
  function recall(query:string,skip:string,exclude:string[]){return relatedDecisions(db,w,actor,read(),query,skip,exclude)}
  function currentMemory(key:string,exclude:string[]=[]){return currentCaseMemory(db,w,actor,read(),key,exclude)}
- return {recall,currentMemory,storedExperience,confirmed(o:Outcome){scope(w);return confirmedMethod(db,w,actor,o);},outcomes(){scope(w);return availableOutcomes(db,w,actor);},fact(o:Outcome){scope(w);return outcomeFact(db,w,actor,o);},
+ return {recall,currentMemory,storedExperience,memoryImpact:(source:string,exclude:string[]=[])=>memoryImpact(db,w,actor,read(),source,exclude),confirmed(o:Outcome){scope(w);return confirmedMethod(db,w,actor,o);},outcomes(){scope(w);return availableOutcomes(db,w,actor);},fact(o:Outcome){scope(w);return outcomeFact(db,w,actor,o);},
   impact(ids:string[]){return methodImpact(db,w,actor,ids,read().limits);},read,save,record,history,assets,dependencies,consume};
 }
