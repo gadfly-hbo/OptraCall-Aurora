@@ -152,8 +152,8 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
  }
  // A brief and its precise source selections travel together. If a source is
  // denied or ambiguous, the derived body cannot be exposed as an independent hit.
- function readableBody(materials:readonly Pick<MaterialSnapshot,'reference'|'origin'>[]=[]){
-  try{return api.assistant.policy.dependencies(id).every(key=>{
+ function readableBody(materials:readonly Pick<MaterialSnapshot,'reference'|'origin'>[]=[],body?:string){
+  try{return api.assistant.policy.dependencies(id,body).every(key=>{
    const [kind,asset,version]=key.split(':');
    if(kind==='memory')return api.assistant.policy.currentMemory(key,scope.exclude);
    if(kind==='task'&&asset){
@@ -173,7 +173,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
    const original=api.briefs.version(w,id,snapshot.version).version;
    return snapshot.workspaceId===w&&snapshot.taskId===id&&original.id===snapshot.id&&
     original.version===snapshot.version&&(original.body===snapshot.body||handoffBody(original.body).body===snapshot.body)&&
-    !scope.exclude.includes('brief:'+id+':'+snapshot.version)&&readableBody(original.materials);
+    !scope.exclude.includes('brief:'+id+':'+snapshot.version)&&readableBody(original.materials,original.body);
   }catch{return false;}
  }
  function brief(body:string,version:number,revision?:number){
@@ -384,7 +384,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
    }
    if(selected&&!(t.part==='draft'&&stale)){
     const outsideExcerpt=grant?.mode==='case'&&selected.materials?.some(m=>materialSourceKey(m)!==grant.excerpt);
-    if(outsideExcerpt||!readableBody(selected.materials))add('brief:'+id+':'+v,'说明书依据待核对','','denied','');
+    if(outsideExcerpt||!readableBody(selected.materials,selected.body))add('brief:'+id+':'+v,'说明书依据待核对','','denied','');
     else if('baseVersion' in selected)brief(selected.body,selected.baseVersion,selected.revision);
     else brief(selected.body,selected.version);
     for(const m of selected.materials??[]){

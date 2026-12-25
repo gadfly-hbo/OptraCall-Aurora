@@ -464,7 +464,7 @@ test('B5 既有待办授权先办理，随后同轮学习不吞掉原待办回�
 });
 
 test('D05 同轮已有受信委托，先学后办和先办后学各只登记一次，参数和范围不能由工具伪造',async t=>{
- const {base,from,run}=await journey(t);
+ const {base,from,run,k,exp}=await journey(t);
  const before=(await run({action:'list'})).tasks.length;
  for(const order of ['after','before']){
   const conversation=key(),turn=key(),name='复核季度额度'+order,date='2027-01-02';
@@ -478,8 +478,12 @@ test('D05 同轮已有受信委托，先学后办和先办后学各只登记一�
   await agent({op:'learn',id:from.reportId,name:'本轮'+order,observation:'仅晚高峰'});
   if(!result){
    for(const other of [undefined,{...task,turn:key()},{...task,conversation:key()}]){
-    assert.equal((await personalSession(base,{...host,task:other})({...record,task})).saved,false);
+    const attempt=personalSession(base,{...host,task:other});
+    assert.equal((await attempt({...record,task})).saved,false);
+    assert.equal((await attempt({op:'reuse',id:k.id,experience:exp.id,name,body:'另建'})).saved,false);
    }
+   assert.equal((await agent({op:'reuse',id:k.id,experience:exp.id,name,body:'另建'})).saved,false);
+   assert.equal((await run({action:'list'})).tasks.length,before);
    assert.equal((await agent({...record,name:'额外任务'})).saved,false);
    assert.equal((await agent({...record,date:'2027-02-02'})).saved,false);
   }

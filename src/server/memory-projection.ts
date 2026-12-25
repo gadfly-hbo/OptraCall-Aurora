@@ -31,10 +31,10 @@ export async function rankMemory(candidates:Candidate[],q:string,current:(r:Memo
   for(const hit of data.matches){
    const ref=ids.get(hit.key);
    if(!ref||matches.includes(ref)||related.includes(ref)||hit.basis!=='memory'||!rows.find(r=>r.key===hit.key)?.fields.memory.includes(hit.term))throw Error();
-   // The worker matches substrings in either direction. A shorter term
-   // can omit a negation, exception or location. Keep it for comparison.
-   if(norm(hit.term).includes(query))matches.push(ref);
-   else if(norm(hit.term).length>=2&&query.includes(norm(hit.term)))related.push(ref);
+   // Either side of a substring match can omit a negation or condition.
+   const term=norm(hit.term);
+   if(query&&term===query)matches.push(ref);
+   else if(term&&query&&(query.includes(term)||term.includes(query)))related.push(ref);
    else throw Error();
   }
   return {state:'ready',matches,related};

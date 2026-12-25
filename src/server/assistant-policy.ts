@@ -1,4 +1,4 @@
-import {memoryImpact} from './memory-impact.ts';
+import {memoryImpact,independentText} from './memory-impact.ts';
 import {restrictedOutcome} from './memory-schema.ts';
 import {currentCaseMemory,relatedDecisions} from './case-memory.ts';
 import {savedExperience} from './legacy-experience.ts';
@@ -17,9 +17,19 @@ export function readPolicy(db:DatabaseSync,w:string,actor:string):Policy{
  const row=db.prepare('SELECT settings FROM assistant_preferences WHERE workspace_id=? AND actor_id=?').get(w,actor);
  return row?JSON.parse(String(row.settings)):{revision:0,epoch:0,state:'off',tips:true,auto:false,discovery:true,notes:{},limits:{}};
 }
-export function adoptedSources(db:DatabaseSync,w:string,actor:string,id:string){
- const rows=db.prepare("SELECT DISTINCT k.value FROM assistant_usage a,json_each(a.payload,'$.sources') k WHERE a.workspace_id=? AND a.actor_id=? AND json_extract(a.payload,'$.state')='本人稿采用' AND json_extract(a.payload,'$.object')=?").all(w,actor,'task:'+id);
- return rows.map(x=>String(x.value));
+export function adoptedSources(db:DatabaseSync,w:string,actor:string,id:string,body?:string){
+ const rows=db.prepare(`SELECT k.value, CASE WHEN k.value LIKE 'memory:%' AND
+   EXISTS(SELECT 1 FROM json_each(a.payload,'$.background') b WHERE b.value=k.value)
+   THEN json_extract(r.result_json,'$.draft.body') END original
+  FROM assistant_usage a JOIN json_each(a.payload,'$.sources') k
+  LEFT JOIN root_operations r ON r.workspace_id=a.workspace_id AND r.actor_id=a.actor_id
+   AND r.id=json_extract(a.payload,'$.operation') AND json_extract(r.result_json,'$.taskId')=?
+   AND json_extract(r.result_json,'$.contract')='aurora.brief-draft-mutation/1'
+  WHERE a.workspace_id=? AND a.actor_id=? AND json_extract(a.payload,'$.state')='本人稿采用'
+   AND json_extract(a.payload,'$.object')=?`).iterate(id,w,actor,'task:'+id);
+ const result=new Set<string>();
+ for(const row of rows)if(body===undefined||!independentText(row.original,body))result.add(String(row.value));
+ return [...result];
 }
 export function internalDraft(db:DatabaseSync,w:string,actor:string,id:string){
  return !!db.prepare("SELECT 1 FROM assistant_usage WHERE workspace_id=? AND actor_id=? AND json_extract(payload,'$.object')=? AND json_extract(payload,'$.exception')=1 LIMIT 1").get(w,actor,'task:'+id);
@@ -96,7 +106,7 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
   const page=queryKnowledgeDirectory(db,w,parseKnowledgeQuery({offset}),actor);
   return {nextOffset:page.nextOffset,items:page.items.map(({id,name,currentVersion,management})=>({id,name,currentVersion,management}))};
  }
- function dependencies(id:string){scope(w);return adoptedSources(db,w,actor,id);}
+ function dependencies(id:string,body?:string){scope(w);return adoptedSources(db,w,actor,id,body);}
  // Reserve each provider request, including tool continuations. Consumption changes
  // the balance only, so closing the switch does not race a settings revision bump.
  function consume(id:string,processor:string){

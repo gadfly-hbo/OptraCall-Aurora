@@ -106,6 +106,16 @@ test('B4 本人采用与正式版、实际交接逐项回查，不依赖最近�
  assert.equal(uses[0]?.businessEffect,'unknown');
  assert.deepEqual(policy.memoryImpact(source,['task:'+id]),[]);
 });
+test('B4 已保存的旧稿在交接前再次核实原件，不能使用过期授权',async t=>{
+ const {api,w,task,adopt,publish,withdraw,op}=await prepared(t);
+ await adopt();
+ const saved=await publish();
+ withdraw();
+ const h=api.collaboration,id=task.id;
+ await assert.rejects(h.prepare({...op(),id,expectedRevision:saved.item.revision,expectedCollaborationRevision:h.view(w,id).revision,
+  expectedBriefVersion:2,kind:'initial',predecessorId:null,recipient:'本人另拟',visibility:'restricted',publicSummary:'',
+  referenceKeys:[],contentIds:[],requirementsConfirmed:true,note:''}),/OUTBOUND_BLOCKED/);
+});
 test('B4 本地实际交付和验收归回采用的说明书版本，验收通过不作业务成功',async t=>{
  const {api,contents,op,task,adopt,trace,publish}=await prepared(t);
  await adopt();
@@ -129,10 +139,21 @@ test('B4 更正后不发布旧依据，新写的不同版本不冒领原经验',
  assert.equal(api.briefs.view(w,task.id).current?.version,1);
  assert.equal(api.briefs.view(w,task.id).draft?.revision,d.draft!.revision);
  assert.deepEqual(trace(),[]);
- const newDraft=api.briefs.saveDraft({...op(),id:task.id,expectedDraftRevision:d.draft!.revision,baseVersion:1,
-  baseTaskRevision:task.revision,body:'独立手工要求',references:[],reason:'',providedBy:''});
- assert.equal(newDraft.draft!.body,'独立手工要求');
- assert.equal((await publish()).current?.version,2);
+ let prior=d.draft!;
+ for(const body of [prior.body,'  '+prior.body+'  ',prior.body+'\n另附说明']){
+  prior=api.briefs.saveDraft({...op(),id:task.id,expectedDraftRevision:prior.revision,baseVersion:1,
+   baseTaskRevision:task.revision,body,references:[],reason:'元数据调整',providedBy:''}).draft!;
+  await assert.rejects(publish(),/REVISION_CONFLICT/);
+ }
+ const newDraft=api.briefs.saveDraft({...op(),id:task.id,expectedDraftRevision:prior.revision,baseVersion:1,
+  baseTaskRevision:task.revision,body:'独立手工要求：交付清单，验收签字',references:[],reason:'',providedBy:''});
+ assert.equal(newDraft.draft!.body,'独立手工要求：交付清单，验收签字');
+ const saved=await publish();
+ assert.equal(saved.current?.version,2);
+ const h=api.collaboration,id=task.id;
+ assert.ok((await h.prepare({...op(),id,expectedRevision:saved.item.revision,expectedCollaborationRevision:h.view(w,id).revision,
+  expectedBriefVersion:2,kind:'initial',predecessorId:null,recipient:'本人另拟',visibility:'restricted',publicSummary:'',
+  referenceKeys:[],contentIds:[],requirementsConfirmed:false,note:''})).handoff);
 });
 
 test('B5 目标与业务方法异词，通过获准目标回查；不把否定问句中的短词当整句命中',async t=>{
@@ -155,4 +176,8 @@ test('B5 目标与业务方法异词，通过获准目标回查；不把否定�
  assert.equal(results.state,'ready');
  assert.deepEqual(results.matches,[negative]);
  assert.deepEqual(results.related,[positive]);
+ const claim='允许代理商退货';
+ const reverse=await rankMemory([{...negative,terms:['不'+claim]},{...positive,terms:[claim]}],claim,()=>true);
+ assert.deepEqual(reverse.matches,[positive]);
+ assert.deepEqual(reverse.related,[negative]);
 });

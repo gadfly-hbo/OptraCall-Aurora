@@ -181,7 +181,7 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
    if(m.reference.kind==='knowledge'&&restrictedMethod(db,w,p.actor.id,m.reference.id,m.reference.version,limits,new Set(),true))error('OUTBOUND_BLOCKED');
    if('caseId' in m.reference&&blocked('case:'+m.reference.caseId))error('OUTBOUND_BLOCKED');
   }
-  for(const key of adoptedSources(db,w,p.actor.id,taskId)){
+  for(const key of adoptedSources(db,w,p.actor.id,taskId,original?.body)){
    if(key.startsWith('memory:')&&!currentCaseMemory(db,w,p.actor.id,readPolicy(db,w,p.actor.id),key))error('OUTBOUND_BLOCKED');
    if(key.startsWith('knowledge:'))check(key.split(':')[1]!,Number(key.split(':')[2]));
    else if(key.startsWith('task:')){

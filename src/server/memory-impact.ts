@@ -5,7 +5,7 @@ import {currentCaseMemory} from './case-memory.ts';
 // Start at the owner's actual adoption receipt. Only a save of that exact
 // draft can carry the link into an immutable version. No title or time joins.
 const adopted=`SELECT t.id,t.case_id,json_extract(r.result_json,'$.draft.id') draftId,
- json_extract(r.result_json,'$.draft.revision') draft,
+ json_extract(r.result_json,'$.draft.revision') draft,json_extract(r.result_json,'$.draft.body') body,
  json_extract(a.payload,'$.adoption') adoption,json_extract(a.payload,'$.background') background
  FROM assistant_usage a JOIN root_operations r ON r.workspace_id=a.workspace_id
  AND r.actor_id=a.actor_id AND r.id=json_extract(a.payload,'$.operation')
@@ -15,9 +15,21 @@ const adopted=`SELECT t.id,t.case_id,json_extract(r.result_json,'$.draft.id') dr
  AND json_extract(r.result_json,'$.contract')='aurora.brief-draft-mutation/1'
  AND json_extract(r.result_json,'$.changed')=1 AND json_array_length(a.payload,'$.background')>0`;
 
-export function draftAllowed(db:DatabaseSync,w:string,actor:string,p:Policy,task:string,draft:string,revision:number){
- const rows=db.prepare(adopted+` AND t.id=? AND draftId=? AND draft=?`).iterate(w,actor,task,draft,revision);
+// Only an unambiguous replacement releases a previous background. A
+// changed reason, extra paragraph or partial edit is not such evidence.
+// Do not infer that old drafts without a usable receipt are independent.
+export function independentText(before:unknown,after:string){
+ if(typeof before!=='string')return false;
+ const units=(body:string)=>body.normalize('NFKC').toLowerCase().match(/\p{Script=Han}|(?:(?!\p{Script=Han})[\p{L}\p{N}])+/gu)??[];
+ const previous=new Set<string>(units(before));
+ const next=units(after);
+ return previous.size>0&&next.length>0&&!next.some(word=>previous.has(word));
+}
+
+export function draftAllowed(db:DatabaseSync,w:string,actor:string,p:Policy,task:string,draft:string,revision:number,body:string){
+ const rows=db.prepare(adopted+` AND t.id=? AND draftId=? AND draft<=?`).iterate(w,actor,task,draft,revision);
  for(const row of rows){
+  if(Number(row.draft)<revision&&independentText(row.body,body))continue;
   const sources:string[]=JSON.parse(String(row.background));
   if(sources.some(k=>!currentCaseMemory(db,w,actor,p,k)))return false;
  }

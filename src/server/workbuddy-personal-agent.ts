@@ -289,6 +289,10 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
   if(['decision','discover','inspect','learn','reuse'].includes(String(op))){
    if(op==='reuse'){
     const receipt=hash([conversation,turn]);
+    // A plain task mandate never authorizes a different operation with
+    // attached formal materials. Preserve exact pre-existing retries.
+    if(!db.records[receipt]&&(host.task||thread.learned===turn||db.seen?.[receipt]==='learn'))
+     return {saved:false,next:'未授权另建引用任务，保留已办结果。'};
     const firstAttempt=!db.records[receipt];
     const r=db.records[receipt]??={key:key(),hash:hash(a)};
     requireValue(r.hash===hash(a),'OPERATION_CONFLICT');
