@@ -52,7 +52,7 @@ export function counts(db:DatabaseSync,personal?:WorkspacePersonal):BackupCounts
 }
 export function verifyDatabase(db:DatabaseSync,w:string,actor:LocalActor,expected=SCHEMA_VERSION){
  const {version,workspace}=validateDatabase(db);
- ensure((expected===32||expected===33||expected===34||expected===SCHEMA_VERSION)&&version===expected&&workspace.id===w&&db.prepare('PRAGMA integrity_check(1)').get()?.integrity_check==='ok');
+ ensure((expected===32||expected===33||expected===34||expected===35||expected===SCHEMA_VERSION)&&version===expected&&workspace.id===w&&db.prepare('PRAGMA integrity_check(1)').get()?.integrity_check==='ok');
  // A local archive may not give the importing operator another user's history.
  for(const table of ['root_operations','content_intents','assistant_threads','local_settings','cloud_knowledge','market_intents']){
   ensure(!db.prepare('SELECT 1 FROM '+table+' WHERE workspace_id<>? OR actor_id<>? LIMIT 1').get(w,actor.id));
@@ -160,6 +160,12 @@ export function protectOperations(current:DatabaseSync,incoming:DatabaseSync){
   for(const row of current.prepare('SELECT * FROM '+table+' '+where).iterate()){
    if(JSON.stringify(row)!==JSON.stringify(lookup.get(...keys.map(k=>row[k]!))))throw new RequestError(409,'OPERATIONS_CHANGED');
   }
+ }
+ if(current.prepare('SELECT 1 FROM memory_versions LIMIT 1').get()){
+  if(Number(incoming.prepare('PRAGMA user_version').get()!.user_version)<36)throw new RequestError(409,'OPERATIONS_CHANGED');
+  retain('memory_versions');
+  retain('memory_links');
+  retain('root_operations',"WHERE json_extract(result_json,'$.contract')='aurora.memory/1'");
  }
  for(const table of ['assistant_preferences','assistant_usage']){
   if(current.prepare('SELECT 1 FROM '+table+' LIMIT 1').get()){

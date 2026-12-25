@@ -337,10 +337,10 @@ test('MARKET restores an exact schema 32 backup with original preferences and re
  assert.deepEqual((await fetch(f.host.origin+'/api/operations/'+request.operationId).then(r=>r.json())).item,original);
  const value=await fetch(f.host.origin+'/api/workspace/local-settings').then(r=>r.json());
  assert.equal(value.channel,'manual');assert.equal(value.revision,1);
- assert.equal((await fetch(f.host.origin+'/api/health').then(r=>r.json())).storage.schemaVersion,35);
+ assert.equal((await fetch(f.host.origin+'/api/health').then(r=>r.json())).storage.schemaVersion,36);
 });
 
-function mailArchive(file:Buffer,path:string,sql:string,schema=35){
+function mailArchive(file:Buffer,path:string,sql:string,schema=36){
  const offset=44+file.readUInt32BE(8);
  const manifest=JSON.parse(file.subarray(44,offset).toString());
  const end=offset+manifest.files[0].size;
@@ -357,7 +357,7 @@ function mailArchive(file:Buffer,path:string,sql:string,schema=35){
 
 test('Agent Mail restores an exact pre-mail archive and refuses it once mail history exists',async t=>{
  const f=await fixture(t),item=f.add('迁移前保留的记录');
- const prior=mailArchive(await f.download(),join(f.dataDir,'pre-mail.sqlite'),'DROP TABLE IF EXISTS assistant_preferences;DROP TABLE IF EXISTS assistant_usage;DROP TABLE agent_mail_records;PRAGMA user_version=33;',33);
+ const prior=mailArchive(await f.download(),join(f.dataDir,'pre-mail.sqlite'),'DROP TABLE memory_links;DROP TABLE memory_versions;DROP TABLE IF EXISTS assistant_preferences;DROP TABLE IF EXISTS assistant_usage;DROP TABLE agent_mail_records;PRAGMA user_version=33;',33);
  const preview=await f.preview(prior);
  assert.equal(preview.schema,33);
  assert.equal((await f.confirm(prior,preview.token)).status,200);
@@ -365,7 +365,7 @@ test('Agent Mail restores an exact pre-mail archive and refuses it once mail his
  assert.deepEqual(f.host.management.get('case',f.w,item.id),item);
  const active=new DatabaseSync(join(f.dataDir,'restored-'+preview.token,'aurora.sqlite'));
  try {
-  assert.equal(active.prepare('PRAGMA user_version').get()!.user_version,35);
+  assert.equal(active.prepare('PRAGMA user_version').get()!.user_version,36);
   const key=randomUUID();
   active.prepare("INSERT INTO agent_mail_records VALUES(?,?,'contact',?,NULL,?)").run(f.w,'local:'+userInfo().uid,key,JSON.stringify({key}));
  } finally { active.close(); }
@@ -426,7 +426,7 @@ test('Agent Mail backup keeps owner and operation history, including pending res
   const initial=JSON.parse(String(db.prepare("SELECT payload FROM agent_mail_records WHERE kind='thread'").get()!.payload)) as Thread;
   assert.equal(initial.entries[0]!.status,'unknown');
   const exact=await f.download();
-  assert.equal((await f.preview(exact)).schema,35);
+  assert.equal((await f.preview(exact)).schema,36);
   assert.equal((await f.post('preview',before)).status,409);
   db.prepare("UPDATE agent_mail_records SET payload=? WHERE kind='thread'").run(JSON.stringify({...initial,status:'结果待人工核对'}));
   assert.equal((await f.post('preview',exact)).status,409);
@@ -481,7 +481,7 @@ test('Agent Mail validates the original handoff, recipient, applied result, file
 test('Agent Mail keeps explicitly cancelled unsent invitations alongside the subsequent contact',async t=>{
  const {f,sends}=await mailFixture(t,false,true);
  const prior=await f.download();
- assert.equal((await f.preview(prior)).schema,35);
+ assert.equal((await f.preview(prior)).schema,36);
  assert.equal(sends(),3);
 });
 
@@ -499,7 +499,7 @@ test('Agent Mail rejects a changed authorization despite a syntactically valid s
   referenceKeys:[],contentIds:[],requirementsConfirmed:true,note:''},'directed',
   sealGrant(deviceKey(),deviceKey().publicKey,route,'codex',Date.now(),randomUUID())).finally(()=>legacy.close());
  assert.equal(pending.intent?.state,'pending');
- assert.equal((await f.preview(await f.download())).schema,35);
+ assert.equal((await f.preview(await f.download())).schema,36);
  const db=new DatabaseSync(join(f.dataDir,'aurora.sqlite'));
  try{
   db.exec("UPDATE agent_mail_records SET payload=json_set(payload,'$.mailAuthorization.tool','qoder') WHERE kind='seal'");
@@ -536,7 +536,7 @@ test('B07a failed generation preparation retains the original writer across subs
 test('W2 pre-policy backup cannot undo revocation, exact settings and notes restore with the workspace',async t=>{
  const f=await fixture(t),actorId='local:'+userInfo().uid;
  const task=f.host.management.createTask({workspaceId:f.w,operationId:randomUUID(),name:'回访'});
- const old=mailArchive(await f.download(),join(f.dataDir,'v34.sqlite'),'DROP TABLE assistant_preferences;DROP TABLE assistant_usage;PRAGMA user_version=34;',34);
+ const old=mailArchive(await f.download(),join(f.dataDir,'v34.sqlite'),'DROP TABLE memory_links;DROP TABLE memory_versions;DROP TABLE assistant_preferences;DROP TABLE assistant_usage;PRAGMA user_version=34;',34);
  assert.equal((await f.preview(old)).schema,34);
  let generation='';
  const policy=async(data:object={})=>{

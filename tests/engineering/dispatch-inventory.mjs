@@ -18,7 +18,7 @@ export function inventory(root){
  try{
   db.exec('PRAGMA query_only=ON; PRAGMA trusted_schema=OFF; BEGIN');
   const schema=db.prepare('PRAGMA user_version').get().user_version;
-  if(schema!==35)throw Error('Inventory schema not verified');
+  if(schema!==35&&schema!==36)throw Error('Inventory schema not verified');
   const all=sql=>db.prepare(sql).all();
   const keys=row=>({workspace:fingerprint(row.workspace_id),task:fingerprint(row.task_id),handoff:fingerprint(row.handoff_id),operation:fingerprint(row.operation_id)});
   const handoffs=all(`SELECT h.workspace_id,h.task_id,h.id AS handoff_id,h.operation_id,h.brief_version,t.status,

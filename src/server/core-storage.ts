@@ -1,3 +1,4 @@
+import {MEMORY_SCHEMA,validMemory} from './memory-schema.ts';
 import type {mailRecords} from './agent-mail-store.ts';
 import {pendingDeviceJob} from './device-eligibility.ts';
 import {AGENT_MAIL_SCHEMA} from './agent-mail-schema.ts';
@@ -124,13 +125,13 @@ function readWorkspace(database: DatabaseSync): WorkspaceInfo {
 
 export function validateDatabase(database: DatabaseSync): { version: number; workspace: WorkspaceInfo } {
   const version = Number(database.prepare('PRAGMA user_version').get()?.user_version);
-  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, SCHEMA_VERSION].includes(version)) throw new StorageInitializationError('Unsupported Aurora schema version.');
+  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, SCHEMA_VERSION].includes(version)) throw new StorageInitializationError('Unsupported Aurora schema version.');
   if (database.prepare('PRAGMA application_id').get()?.application_id !== APPLICATION_ID) {
     throw new StorageInitializationError('Existing database is not an Aurora storage database.');
   }
   if (!hasExpectedSchema(database, version)) throw new StorageInitializationError('Incompatible Aurora database schema.');
   if (database.prepare('PRAGMA quick_check(1)').get()?.quick_check !== 'ok'
-    || database.prepare('PRAGMA foreign_key_check').all().length > 0) {
+    || (version>=36&&!validMemory(database)) || database.prepare('PRAGMA foreign_key_check').all().length > 0) {
     throw new StorageInitializationError('Aurora database integrity check failed.');
   }
   return { version, workspace: readWorkspace(database) };
@@ -258,6 +259,7 @@ export function openCoreStore(dataDir:string,records?:HostRecords):CoreStore {
           if(version<33)database.exec(MARKET_SETTINGS_SCHEMA);
           if(version<34)database.exec(AGENT_MAIL_SCHEMA);
           if(version<35)database.exec(ASSISTANCE_SCHEMA);
+          if(version<36)database.exec(MEMORY_SCHEMA);
           database.exec(`PRAGMA application_id = ${APPLICATION_ID}`);
           database.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
         }
