@@ -1120,3 +1120,18 @@ test('深化 4 · A04 独立原件只提供核对方法，受限金额、标题�
  assert.equal(p.currentMemory(protectedKey,exclude),false);
  assert.equal(p.insight(rule.key,[...exclude,f.source]),undefined);
 });
+
+test('深化 5 · X08 X16 X50 X55 本案边界及一次地点保留，无权把建议改成规定',async t=>{
+ const f=fixture(t);
+ const c=f.api.createCase({...f.op(),name:'东区招商调拨模拟'});
+ const r=f.api.caseRecords.write({...f.op(),caseId:c.id,expectedRevision:c.revision,action:'create',kind:'decision',person:'本人',
+  content:'等于及低于阈值均不标记，其他处置未知',detail:'本次在东仓模拟，建议未交接',factAt:'2026-12-02T00:00:00Z'}).records[0]!;
+ const src='memory:'+c.id+':'+r.id+':1',a=await f.begin('请查调拨模拟阈值');
+ await a.tool('aurora_search_sources').run({query:src,offset:'0'});
+ const save=(quote:string)=>a.tool('aurora_case_insight').run({key:src,kind:'choice',quote,condition:r.detail,target:''});
+ await assert.rejects(save('各仓必须执行'));await save(r.content);a.finish('done');
+ const p=f.reopen().assistant.policy;
+ const x=JSON.parse(p.insights('低于阈值','',[])[0]!.text);
+ assert.equal(x.quote,r.content);assert.equal(x.condition,r.detail);assert.equal(x.caseOnly,c.id);
+ assert.equal(p.assets(0).items.length,0);
+});

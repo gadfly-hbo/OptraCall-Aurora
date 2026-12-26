@@ -1019,3 +1019,82 @@ test('深化 4 · A04 换工作只允许独立核对方法，原报告标题和�
  assert.doesNotMatch(JSON.stringify([view,read]),/地铁口|两个时段|换乘/);
  await assert.rejects(later({op:'inspect',id:exp.id}));
 });
+
+test('深化 5 · C01 本人委托年度约定免建案，精确回执、临时不用、过期和停用',async t=>{
+ const {run,base}=fixture(t),quote='今年新城试营看覆盖，续约看净收入',year=new Date().getFullYear();
+ const agreement={operation:key(),year,quote},turn=key(),conversation=key();
+ const bind=(fields={},id=turn)=>personalSession(base,{conversation,turn:id,model:true,resolveDelegation:b=>({...b,...fields})});
+ const query=name=>personalSession(base,{conversation:key(),turn:key(),model:true})({op:'decision',name});
+ const learn={op:'learn'};
+ await assert.rejects(bind({},key())({...learn,agreement}));
+ await assert.rejects(bind({agreement:{...agreement,year:year-1}},key())(learn));
+ assert.equal((await bind({agreement,memory:'read'},key())(learn)).saved,false);
+ await assert.rejects(bind({agreement})({...learn,name:'伪造'}));
+ const x=await bind({agreement})(learn);
+ assert.equal(x.version,1);
+ assert.equal((await bind({agreement})(learn)).id,x.id);
+ await assert.rejects(bind({})(learn));
+ const desk=await run({action:'list'});
+ assert.equal(desk.tasks.length,0);assert.equal(desk.cases.length,0);assert.equal(desk.knowledge.length,0);
+ const detail=await run({action:'kView',id:x.id,version:x.version});
+ assert.equal(detail.agreementYear,year);assert.deepEqual(detail.sources,[]);
+ for(const q of ['新城试营','续约'])assert.ok((await query(q)).items.some(i=>i.advice===quote&&i.id===x.id));
+ assert.equal((await bind({memory:'off'},key())({op:'decision',name:'续约'})).saved,false);
+ assert.ok((await query('续约')).items.length);
+ t.mock.timers.enable({apis:['Date'],now:new Date(year+1,0,1)});
+ assert.equal((await query('续约')).items.length,0);t.mock.timers.reset();
+ await run({action:'experience',key:key(),...x,change:'retire'});
+ assert.equal((await query('续约')).items.length,0);
+});
+test('深化 5 · C04 旧依据停用，重入拦住依赖交接，未增任务或发出，其他工作照常',async t=>{
+ const {agent,k,exp,cmd,run,read,base}=await journey(t);
+ await agent('discover',{name:'地铁口客流'});
+ const {id}=await agent('reuse',{id:k.id,experience:exp.id,name:'次日待签协议',body:'按旧客流估算'});
+ await cmd('publish',id,{body:'按旧客流估算'});
+ const prep={keys:[],recipient:'试点组',date:'2027-02-01'};
+ const {stamp}=await cmd('preflight',id,prep),before=await run({action:'list'});
+ await run({action:'experience',key:key(),id:exp.id,version:1,change:'retire'});
+ await assert.rejects(cmd('prepare',id,{...prep,stamp}));
+ await assert.rejects(cmd('preflight',id,prep));
+ assert.equal((await read(id)).chat.handoffs.length,0);
+ assert.equal((await run({action:'list'})).tasks.length,before.tasks.length);
+ assert.ok((await personalSession(base,{conversation:key(),turn:key(),model:true})({op:'decision',name:'地铁口'})).items.some(i=>i.id===k.id));
+});
+
+test('深化 5 · X08 X16 X20 X50 WorkBuddy 跨会话咨询一次取材，通用跳过，草稿不生效',async t=>{
+ const {base,run,group,create}=fixture(t),c=await create('case','调拨模拟');
+ await group('decision',c,{text:'等于及低于阈值均不标记，其他处置未知',detail:'本次在东仓模拟，建议未交接'});
+ const r=(await run({action:'caseView',id:c})).records[0],a=personalSession(base,{conversation:key(),turn:key(),model:true});
+ await a({op:'discover',name:'调拨模拟'});await a({op:'inspect',id:r.id});
+ await a({op:'learn',id:r.id,name:'调拨模拟',observation:r.content,conditions:r.detail});
+ const {personalConnector}=await import('../../src/server/workbuddy-personal.ts');
+ const {PassThrough}=await import('node:stream');
+ const {once}=await import('node:events');
+
+ const input=new PassThrough(),output=new PassThrough();
+ let hits=0;
+ const done=personalConnector(base,input,output,undefined,()=>{
+  hits++;
+ });
+ t.after(async()=>{input.end();await done});
+ let seq=0;
+ const invoke=async(method,params)=>{
+  const id=++seq,answer=once(output,'data');
+  input.write(JSON.stringify({jsonrpc:'2.0',id,method,params})+'\n');
+  const result=JSON.parse((await answer)[0].toString());
+  assert.equal(result.id,id);assert.equal(result.error,undefined);return result.result;
+ };
+ await invoke('initialize',{protocolVersion:'2025-06-18',capabilities:{extensions:{'io.modelcontextprotocol/ui':{}}},clientInfo:{name:'隔离',version:'1'}});
+ input.write(JSON.stringify({jsonrpc:'2.0',method:'notifications/initialized'})+'\n');
+ const meta={'workbuddy.ai/conversationId':key(),'workbuddy.ai/requestId':key()};
+ const call=async scope=>JSON.parse((await invoke('tools/call',{name:'aurora_decision',
+  arguments:{scope,topic:'调拨模拟'},_meta:meta})).content[0].text);
+ const g=await call('general');
+ assert.deepEqual(g.items,[]);assert.equal(g.skipped,true);assert.equal(hits,0);
+ const x=await call('personal');
+ assert.equal(hits,1);assert.ok(x.items.some(v=>v.reason===r.detail&&v.choice===r.content&&v.caseOnly===c));
+ const {draftId:id,revision}=await run({action:'kSave',key:key(),name:'调拨意见',body:'适用范围未定'});
+ await assert.rejects(run({action:'kConfirm',id,revision,key:key()}));
+ assert.ok((await run({action:'kCompare',id,revision})).stamp);
+ assert.equal((await run({action:'list'})).tasks.length,0);
+});

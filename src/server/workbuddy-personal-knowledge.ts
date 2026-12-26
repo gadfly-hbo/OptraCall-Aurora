@@ -59,6 +59,7 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
  }
  const stored=space.lessons();
  const {groups,latest,history}=indexLessons([...lessons,...stored]);
+ const inPeriod=(x:Lesson)=>x.agreementYear===undefined||x.agreementYear===new Date().getFullYear();
  function refused(x:Ref){
   const versions=groups.get(x.id);
   return declined.some(r=>r.id===x.id&&r.version<=x.version&&versions?.slice(r.version,x.version)
@@ -185,7 +186,7 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
   const versions=groups.get(ref.id);
   check(versions&&Number.isSafeInteger(ref.version),'REVISION_CONFLICT');
   const x=versions[ref.version-1];
-  check(!exclude.includes(ref.id)&&x&&!x.retired&&!versions.some(l=>l.version>ref.version&&!['archive','unarchive'].includes(l.change)),'REVISION_CONFLICT');
+  check(!exclude.includes(ref.id)&&x&&inPeriod(x)&&!x.retired&&!versions.some(l=>l.version>ref.version&&!['archive','unarchive'].includes(l.change)),'REVISION_CONFLICT');
   for(const s of x.sources)await report(s,outbound);
   return x;
  }
@@ -265,7 +266,7 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
   const taskNames=new Map(tasks.filter(row=>!exclude.includes(row.id)).map(row=>[row.id,row.name]));
   const caseNames=new Map(cases.map(c=>[c.id,c.name]));
   for(const x of latest){
-   if(x.retired||x.archived||x.sources.some(s=>exclude.includes(s.id)||exclude.includes(s.caseId??s.taskId)))continue;
+   if(!inPeriod(x)||x.retired||x.archived||x.sources.some(s=>exclude.includes(s.id)||exclude.includes(s.caseId??s.taskId)))continue;
    const purpose=t.use.length?'':x.sources.map(s=>(s.caseId!==undefined?caseNames.get(s.caseId):taskNames.get(s.taskId))??'').join(' ');
    add({kind:'experience',id:x.id,version:x.version,name:x.name},[...Object.values(words(x)),purpose].join(' '));
   }
@@ -335,7 +336,7 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
     const ref={id:x.id,version:x.version,...(extra&&refused(x)?
      {formal:'本人已拒绝将此版转为正式知识，不再建议正式化。'}:{})};
     if(['knowledge','experience'].includes(x.kind))viewed(ref);
-    const data=extra?{...item,...ref,...extra,...(choices.length?{decisions:choices}:{}),snippet:undefined,caution:'背景个案，非因果或正式依据'}:item;
+    const data=extra?{...item,...ref,...extra,...(choices.length?{decisions:choices}:{}),snippet:undefined,caution:lesson?.agreementYear?'仅限本人指定年度和范围，不作正式依据':'背景个案，非因果或正式依据'}:item;
     const token=hash(data);
     if(brief){
      const compact={...ref,kind:x.kind,name:x.name};
@@ -368,7 +369,7 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
    // whether an analogy or a counterexample matters to this decision.
    const items:Input[]=[],seen=t.seen??={};
    let more=false,incomplete=false;
-   const rows=latest.filter(x=>!x.archived&&!x.retired&&!exclude.includes(x.id)&&(!t.use.length||t.use.includes(x.id))&&
+   const rows=latest.filter(x=>inPeriod(x)&&!x.archived&&!x.retired&&!exclude.includes(x.id)&&(!t.use.length||t.use.includes(x.id))&&
     !x.sources.some(s=>exclude.includes(s.id)||exclude.includes(s.caseId??s.taskId)))
     .sort((a,b)=>b.at.localeCompare(a.at)||a.id.localeCompare(b.id));
    for(let i=offset;i<rows.length;i++){
@@ -438,6 +439,7 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
   const prev=a.experience?t.seen?.[String(a.experience)]:undefined;
   if(a.experience)check(prev?.kind==='experience'&&!exclude.includes(prev.id)&&(!t.use.length||t.use.includes(prev.id)));
   const base=prev?groups.get(prev.id)?.[prev.version-1]:undefined;
+  check(base?.agreementYear===undefined,'REVISION_CONFLICT');
   const name=text(a.name??base?.name,200);
   const source:Evidence={...(ref.caseId?{caseId:ref.caseId}:{taskId:ref.taskId!}),id:ref.id,version:ref.version,title:''};
   const r=await report(source);

@@ -55,6 +55,7 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
    if(seen.has(key(next)))continue;
    seen.add(key(next));
    const head=get(next.id);
+   if(!access.history&&head?.lesson?.agreementYear!==undefined&&head.lesson.agreementYear!==new Date().getFullYear())return;
    if(!head||head.blocked||head.lesson?.retired&&!access.history)return;
    if(!access.history&&head.version!==next.version&&db.prepare(`SELECT 1 FROM memory_versions WHERE
     workspace_id=? AND actor_id=? AND id=? AND version>? AND json_extract(data,'$.organizationOnly') IS NOT 1`).get(...owner,next.id,next.version))return;
@@ -91,6 +92,7 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
  function markers(input:Pick<Data,'origin'|'evidence'|'lesson'|'insight'>){
   if(input.insight)return [marker(...owner,input.insight.source)];
   const ids:string[]=[];
+  if(input.lesson?.agreementYear!==undefined)ids.push(checksum(...owner,'agreement',input.lesson.agreementYear,input.lesson.advice));
   if(input.origin)ids.push(outcomeMarker(w,actor.id,input.origin));
   if(input.evidence)ids.push(checksum(...owner,'observation',input.evidence.observation));
   for(const s of input.lesson?.sources??[]){
@@ -111,6 +113,8 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
    const data:Data={...rest,links};
    if(!uuid(id)||!Number.isSafeInteger(expected)||expected<0||!kinds.includes(data.kind)||!clean(data.text)||
       !Array.isArray(links)||'blocked'in input||'archived'in input||'organizationOnly'in input||'insight'in input||'association'in input||'markers'in input||data.lesson&&data.lesson.id!==id)fail('INVALID_INPUT');
+   if(data.lesson?.agreementYear!==undefined&&(!Number.isSafeInteger(data.lesson.agreementYear)||data.lesson.sources.length||
+      data.taskId||data.caseId||!data.personal||data.author!=='owner'||data.kind!=='method'))fail('INVALID_INPUT');
    if(data.lesson&&['archive','unarchive'].includes(data.lesson.change))data.organizationOnly=true;
    if(data.taskId!==undefined&&(!uuid(data.taskId)||!db.prepare('SELECT 1 FROM tasks WHERE workspace_id=? AND id=?').get(w,data.taskId)))fail('FORBIDDEN');
    if(data.caseId!==undefined&&(!uuid(data.caseId)||!db.prepare('SELECT 1 FROM cases WHERE workspace_id=? AND id=?').get(w,data.caseId)))fail('FORBIDDEN');
@@ -131,6 +135,7 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
    if((old?.version??0)!==expected)fail('REVISION_CONFLICT');
    if(old&&(old.blocked||old.insight||old.association||old.kind!==data.kind||old.taskId!==data.taskId||old.caseId!==data.caseId||
       canonical({origin:old.origin??null})!==canonical({origin:data.origin??null})))fail('FORBIDDEN');
+   if(old&&old.lesson?.agreementYear!==data.lesson?.agreementYear)fail('FORBIDDEN');
    if(old?.links.some(prior=>!links.some(link=>canonical(link)===canonical(prior))))fail('FORBIDDEN');
    if(old?.lesson?.sources.some(s=>!data.lesson?.sources.some(x=>canonical(x)===canonical(s))))fail('FORBIDDEN');
    if(old?.archived)data.archived=true;
@@ -279,7 +284,7 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
    // A pre-36 receipt has no Core revision. Never invent a relationship.
    if(head?.blocked)fail('REVISION_CONFLICT');
    if(!head?.lesson)continue;
-   if(head.lesson.retired||head.lesson.version<ref.version)fail('REVISION_CONFLICT');
+   if(head.lesson.agreementYear!==undefined&&head.lesson.agreementYear!==new Date().getFullYear()||head.lesson.retired||head.lesson.version<ref.version)fail('REVISION_CONFLICT');
    const row=db.prepare(`SELECT version FROM memory_versions WHERE workspace_id=? AND actor_id=? AND id=?
     AND json_extract(data,'$.lesson.version')=? ORDER BY version DESC LIMIT 1`).get(...owner,ref.id,ref.version);
    if(!row){

@@ -16,6 +16,7 @@ type Input=Record<string,unknown>;
 // or arbitrary MCP metadata. A host with no trusted task binding omits it.
 type Binding=Readonly<{actor:string;workspace:string;generation:string;conversation:string;turn:string}>;
 type Delegation=Binding&{
+ agreement?:Readonly<{operation:string;year:number;quote:string}>;
  memory?:'read'|'off';
  task?:Omit<NonNullable<Host['task']>,'conversation'|'turn'>;
  control?:Omit<NonNullable<Host['control']>,'conversation'|'turn'>;
@@ -32,7 +33,7 @@ type Thread=Library&{increments?:Record<string,string>;learned?:string;notes?:{s
 type Row={started?:boolean;name:string;body:string;task:string;draft:string;id?:string;proof?:Proof;done?:boolean};
 type Plan={name:string;rows:Row[];group:string;id?:string};
 type Fence=Record<string,{id?:string;hash?:string}>;
-type State={limits?:Record<string,{memory?:'read'|'off';task?:string;control?:string;deletion?:string;omit?:string[]}>;prior?:Fence;seen?:Record<string,true|'learn'>;owner:string;threads:Record<string,Thread>;plans:Record<string,Plan>;records:Record<string,{key:string;hash:string;id?:string}>};
+type State={limits?:Record<string,{memory?:'read'|'off';task?:string;control?:string;agreement?:string;deletion?:string;omit?:string[]}>;prior?:Fence;seen?:Record<string,true|'learn'>;owner:string;threads:Record<string,Thread>;plans:Record<string,Plan>;records:Record<string,{key:string;hash:string;id?:string}>};
 const hash=(x:unknown)=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 function requireValue(ok:unknown,reason='INVALID_INPUT'):asserts ok {if(!ok)throw Error(reason)}
 function text(v:unknown,max=200){
@@ -125,6 +126,7 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
  requireValue(conversation&&(!model||turn),'NOT_BOUND');
  // Resolve under the current workspace lease. The resolver sees only host
  // identity, never proposal text. Use a fresh immutable snapshot per call.
+ let agreement:Delegation['agreement'];
  let restrictions:Delegation['memory'];
  if(model&&host.resolveDelegation){
   const workspace=space.workspace.id;
@@ -137,6 +139,12 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
    restrictions=proof.memory;
    requireValue(restrictions===undefined||restrictions==='read'||restrictions==='off','NOT_BOUND');
    const task=proof.task,control=proof.control;
+   if(proof.agreement){
+    const {year,quote,operation}=proof.agreement;
+    requireValue(!control&&!task&&uuid(operation)&&year===new Date().getFullYear()&&
+     text(quote,500)===quote&&quote.startsWith('今年')&&!/[?？\n]|是否|假如|如果|本次|这次|暂时/u.test(quote),'NOT_BOUND');
+    agreement={year,quote,operation};
+   }
    host={conversation,turn,model,resolveDelegation:host.resolveDelegation,
     ...(task?{task:{name:task.name,...(task.date===undefined?{}:{date:task.date}),conversation,turn}}:{}),
     ...(control?{control:{id:control.id,operation:control.operation,change:control.change,
@@ -176,6 +184,12 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
    requireValue(!next[key]||next[key]===value,'NOT_BOUND');
    next[key]=value;
   }
+  if(agreement){
+   const digest=hash(canonical(agreement));
+   requireValue(!next.agreement||next.agreement===digest,'NOT_BOUND');
+   next.agreement=digest;
+  }
+  requireValue(!next.agreement||!next.control&&!next.task,'NOT_BOUND');
   if(Object.keys(next).length&&canonical(next)!==canonical(prior??{})){
    (db.limits??={})[fingerprint]=next;
    store();
@@ -183,9 +197,9 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
   restrictions=next.memory;
   if(next.memory&&(op==='learn'||op==='reuse'||next.memory==='off'&&['decision','discover','inspect'].includes(String(op))))
    return {saved:false,next:'仅按本轮可用范围继续。不重试或另建任务。'};
-  if((next.control||next.task)&&(!host.task||op==='reuse')&&(op==='record'||op==='reuse'))
+  if((next.control||next.task||next.agreement)&&(!host.task||op==='reuse')&&(op==='record'||op==='reuse'))
    return {saved:false,next:'本轮无匹配的独立委托，不另建任务。'};
-  if(next.control&&!host.control&&op==='learn')throw Error('NOT_BOUND');
+  if((next.control&&!host.control||next.agreement&&!agreement)&&op==='learn')throw Error('NOT_BOUND');
  }
  const thread:Thread=db.threads[conversation]??={use:[],exclude:[],jobs:[]};
  for(const j of thread.jobs)if(pending(j)&&Date.now()-j.start>180000){j.state='unknown';store()}
@@ -410,6 +424,17 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
      store();
     }
     operation=increments[identity]!;
+   }
+   if(op==='learn'&&agreement){
+    const {operation:id,year,quote}=agreement;
+    requireValue(!thread.use.length&&!excluded.length&&Object.keys(a).every(k=>k==='action'||k==='op'),'NOT_BOUND');
+    const digest=hash(canonical(agreement));
+    const prior=space.changeReceipt(id,digest);
+    if(prior)return prior;
+    space.saveLesson(id,{id,version:1,agreementYear:year,sources:[],name:'本人年度约定',
+     advice:quote,conditions:'仅限'+year+'年，本人指定范围',sample:'本人原话',observation:'',hypothesis:'',counter:'',unknown:'',
+     at:new Date().toISOString(),change:'本人指定',archived:false,retired:false},0,digest);
+    return {id,version:1};
    }
    if(op==='learn'&&host.control){
     const control=host.control;

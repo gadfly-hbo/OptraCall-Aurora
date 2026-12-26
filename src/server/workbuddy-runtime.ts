@@ -164,6 +164,8 @@ function mount(root: string, lease: DatabaseSync, initialize: boolean) {
         active().memory.control(workspace.id,operation,{action:'delete',id,expected:version,lessonOnly:true,...(relearn==='prevent'?{}:{relearn})},verifiedBodies);
       },
       saveLesson(operation:string,lesson:import('./legacy-experience.ts').Lesson,expected:number,changeDigest?:string){
+        if(lesson.agreementYear!==undefined)return active().memory.save(workspace.id,operation,{
+          id:lesson.id,expected,personal:true,author:'owner',kind:'method',text:lesson.name,lesson,at:lesson.at,...(changeDigest?{changeDigest}:{})});
         const {caseId,taskId}=lesson.sources[0]!;
         return active().memory.save(workspace.id,operation,{id:lesson.id,expected,...(caseId!==undefined?{caseId}:{taskId}),
           kind:'situation',text:lesson.name,lesson,at:lesson.at,...(changeDigest?{changeDigest}:{})});

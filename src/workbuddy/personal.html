@@ -1320,9 +1320,9 @@ function knowledge(r,v){
   return;
  }
  if(v.experience){
-  detail.append(node('span','个案观察 · 尚不能证明因果','tag'),node('p',v.hypothesis+'。'+v.advice),
+  detail.append(node('span',v.agreementYear?'本人年度约定 · '+v.agreementYear:'个案观察 · 尚不能证明因果','tag'),node('p',[v.hypothesis,v.advice].filter(Boolean).join('。')),
    node('div','适用条件　'+v.conditions+'\n反例　'+v.counter+'\n待核　'+v.unknown,'note paper'),node('h3','来源'));
-  for(const x of v.sources)detail.append(link(x.title+' V'+x.version,()=>go({kind:'task',id:x.taskId,tab:1,report:x.id})));
+  for(const x of v.sources)detail.append(link(x.title+' V'+x.version,()=>go(x.caseId?{kind:'case',id:x.caseId}:{kind:'task',id:x.taskId,tab:1,report:x.id})));
   detail.append(node('h3','证据摘要'),node('p',v.sample+' · '+v.observation));
   if(v.declinedFormal)detail.append(node('small','本版仅作经验，不再建议正式化。'));
   if(version===v.current)detail.append(link('删除经验',()=>askFor('删除这条经验',
@@ -1333,11 +1333,12 @@ function knowledge(r,v){
    },'确认删除')));
   if(live){
    if(cooperate)detail.append(link('排除此资料',async()=>{await assist('exclude',{id});message('后续不再提供。已读内容可能保留在宿主。')}));
-   actions.append(button('整理成正式稿',async()=>{
+   if(v.sources.at(-1)?.taskId)actions.append(button('整理成正式稿',async()=>{
     const x=v.sources.at(-1),from={kind:'report',taskId:x.taskId,reportId:x.id,version:x.version};
     const original=await call('reportView',{id:x.taskId,reportId:x.id,version:x.version});
     knowledgeForm(null,{...original,from,conditions:v.conditions,experience:{id,version}},v.advice);
-   },true),button('纠正',()=>{
+   },true));
+   actions.append(button('纠正',()=>{
     askFor('纠正经验',Object.entries(lessonFields).map(([f,l])=>field(f,l)).join(''),()=>manage('correct',Object.fromEntries(Object.keys(lessonFields).map(f=>[f,val(f)]))),'保存纠正');
     for(const f of Object.keys(lessonFields)){$('#'+f).maxLength=f==='name'?200:500;$('#'+f).value=v[f]}
    }),link('不再使用',stop));
