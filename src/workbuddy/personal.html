@@ -1297,6 +1297,8 @@ function knowledge(r,v){
  const stop=()=>askFor('不再使用','<p>不再用于新任务或推荐。已有记录保留。</p>',()=>manage('retire',v.experience?{}:{note:'本人停止使用'}),'确认停用');
  if(pos.tab===1){
   if(v.seen)detail.append(node('p','讨论中提供过摘要或原文 · 不代表采用'));
+  if(v.priorHandoffs?.length)detail.append(node('p','更正前的交接 · 保留原版，未自动采用更正','note'));
+  for(const h of v.priorHandoffs||[])detail.append(node('small','经验 V'+h.lessonVersion+' · 说明书 V'+h.version+(h.facts.includes('sent')?' · 已记录发出':' · 已准备')),jump('task',h.id,h.version));
   for(const x of v.links||[]){
    detail.append(node('small',(x.draft?'曾选入编辑稿':'已采用 · 说明书 V'+x.version)+' · '+x.purpose),jump('task',x.id,x.draft?undefined:x.version));
   }

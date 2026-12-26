@@ -673,3 +673,27 @@ test('七组复核 · 缩权后不从续办稿返回经验',async t=>{
  const next=await agent('continue',{},conversation,key());
  assert.ok(JSON.stringify(next).includes(note.observation));
 });
+
+test('续补 X11-W.04 · 更正后从新版本回查旧版交接，重入不重复',async t=>{
+ const {agent,k,exp,cmd,run,read,view}=await journey(t);
+ await agent('discover',{name:'地铁口客流'});
+ const {id}=await agent('reuse',{id:k.id,experience:exp.id,name:'异地选址',body:'工作日抽样'});
+ await cmd('publish',id,{body:'工作日抽样'});
+ const prep={keys:[],recipient:'试点组',date:'2027-02-01'};
+ const {stamp}=await cmd('preflight',id,prep);
+ const {handoff}=await cmd('prepare',id,{...prep,stamp});
+ await cmd('fact',id,{handoff,kind:'sent',evidence:'隔离模拟'});
+ const before=await read(id);
+ const change={action:'experience',key:key(),id:exp.id,version:1,change:'correct',conditions:'仅试营'};
+ const updated=await run(change);
+ assert.equal((await run(change)).unchanged,true);
+ assert.equal(updated.version,2);
+ const now=await view(updated),old=await view(exp);
+ assert.equal(now.history.versions.length,2);
+ assert.equal(now.links.length,0);
+ assert.deepEqual(now.priorHandoffs,[{id,version:before.current.version,lessonVersion:1,handoff,facts:['sent']}]);
+ assert.equal(old.links.find(l=>!l.draft).handoffs[0].id,handoff);
+ assert.deepEqual((await read(id)).chat.handoffs,before.chat.handoffs);
+ assert.deepEqual((await run({action:'briefVersion',id,version:before.current.version})).background,{id:exp.id,version:1});
+ await assert.rejects(cmd('preflight',id,prep));
+});

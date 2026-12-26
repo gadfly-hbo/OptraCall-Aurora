@@ -84,7 +84,15 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
   check(versions&&typeof version==='number'&&Number.isSafeInteger(version));
   const x=versions[version-1];
   check(x);
-  return {...x,current:versions.length,experience:true,...usage(x),
+  // An old handoff is evidence of prior use, never adoption of the correction.
+  const priorHandoffs=uses.flatMap(u=>{
+   const ref=backgrounds(u).find(b=>b.id===id&&b.version<x.version);
+   if(!u.published||!ref||!versions.slice(ref.version,x.version).some(v=>v.change==='correct'))return [];
+   return space.consequences(u.id,u.version).handoffs.map(h=>({
+    id:u.id,version:u.version,lessonVersion:ref.version,handoff:h.id,facts:h.facts
+   }));
+  });
+  return {...x,current:versions.length,experience:true,...usage(x),priorHandoffs,
    history:{versions:versions.map(({version,name,at,change})=>({version,name,at,change})).reverse()}};
  }
  async function manage(a:Input){
