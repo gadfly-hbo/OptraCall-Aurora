@@ -874,6 +874,10 @@ test('七组 5 · 目录第七项以后仍可找到，原件和停用始终先�
  const notes=hits.items.filter((x:{key:string})=>x.key.startsWith('memory:insight:'));
  assert.equal(notes.length,8);
  assert.equal(f.policy.insights('招商','',[]).length,6);
+ const explore=async(offset:string)=>JSON.parse(await b.tool('aurora_search_sources').run({query:'@experience',offset}));
+ const page=await explore('0'),tail=await explore(String(page.nextOffset));
+ assert.equal(page.nextOffset,8);assert.equal(tail.items.length,1);
+ assert.equal(new Set([...page.items,...tail.items].map(x=>x.key)).size,9);
  f.withdraw();
  assert.throws(b.ctx.verifyAccess);
  b.finish('cancelled');
@@ -977,4 +981,28 @@ test('续补 X38-D · 本人拒绝正式化单独记录，未禁学、未覆盖�
  assert.equal(later.insights('抽样','',[]).length,1);
  assert.equal(later.assets(0).items.length,0);
  assert.ok(Object.values(later.read().experiences!)[0]!.declinedFormal);
+});
+
+test('续补 B5-02 · 无词无关联，按需探索获准线索、核对原文和反例，撤回后失效',async t=>{
+ const f=fixture(t),{api,op,w}=f;
+ authorizeLearning(f);
+ const item=api.createCase({...op(),name:'外地例外'});
+ api.caseRecords.write({...op(),caseId:item.id,expectedRevision:api.get('case',w,item.id).revision,
+  action:'create',kind:'decision',content:'直营店不宜分批引入经销商',detail:'合同不允许',person:'本人',factAt:'2026-12-02T00:00:00Z'});
+ const turn=await f.begin('降低进入市场的试错成本');
+ const query=async(q:string,offset=0)=>JSON.parse(await turn.tool('aurora_search_sources').run({query:q,offset:String(offset)}));
+ const plain=await query('降低进入市场的试错成本');
+ assert.ok(!plain.items.some((x:any)=>x.key===f.source&&x.preview));
+ const list=await query('@experience');
+ assert.match(list.notice,/线索/);
+ assert.ok(list.items.some((x:any)=>x.key===f.source&&x.preview.includes('分批引入经销商')));
+ assert.ok(list.items.some((x:any)=>x.preview.includes('不宜')));
+ await assert.rejects(turn.tool('aurora_cite_source').run({key:f.source}));
+ assert.match((await query(f.source)).text,/仅限可退货/);
+ assert.equal((await query('@experience',8)).items.length,0);
+ f.withdraw();
+ await assert.rejects(query(f.source));
+ turn.finish('cancelled');
+ const next=await f.begin('这次不要使用历史经验');
+ assert.doesNotMatch(await next.tool('aurora_search_sources').run({query:'@experience',offset:'0'}),/分批引入/);
 });

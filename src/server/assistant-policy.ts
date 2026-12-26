@@ -2,7 +2,7 @@ import {outcomeRight,outcomeKeys} from './memory-outcomes.ts';
 import {restorable,readInsights,selectInsight} from './case-insights.ts';
 import {memoryImpact,memoryChanges,independentText} from './memory-impact.ts';
 import {restrictedOutcome} from './memory-schema.ts';
-import {currentCaseMemory,relatedDecisions,recalledRecord} from './case-memory.ts';
+import {currentCaseMemory,exploreMemory,relatedDecisions,recalledRecord} from './case-memory.ts';
 import {savedExperience} from './legacy-experience.ts';
 import {confirmedMethod,availableOutcomes,methodImpact,outcomeFact} from './knowledge-impact.ts';
 import {outcomeKey} from '../shared/knowledge-impact.ts';
@@ -169,6 +169,7 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
  return {
   outcomeKeys:(q:string,exclude:readonly string[])=>outcomeKeys(db,w,actor,read(),q,exclude),
   outcomeRight:(key:string,exclude:readonly string[])=>outcomeRight(db,w,actor,read(),key,exclude),
+  explore:(exclude:readonly string[],start:number)=>exploreMemory(db,w,actor,read(),exclude,start),
   changes:(exclude:readonly string[]=[],task?:string)=>memoryChanges(db,w,actor,read(),exclude,task),insight,insights,select,recall,recalled,focus,restoreKey,uniqueSubject,controlReceipt,currentMemory,storedExperience,memoryImpact:(source:string,exclude:string[]=[])=>memoryImpact(db,w,actor,read(),source,exclude),confirmed(o:Outcome){scope(w);return confirmedMethod(db,w,actor,o);},outcomes(){scope(w);return availableOutcomes(db,w,actor);},fact(o:Outcome){scope(w);return outcomeFact(db,w,actor,o);},
   impact(ids:string[]){return methodImpact(db,w,actor,ids,read().limits);},read,save,record,history,assets,dependencies,consume};
 }

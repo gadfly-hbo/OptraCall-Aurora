@@ -329,6 +329,30 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
    next:items.length?'按需 inspect 核对原文。报告、决定、反馈有实质增量时随本轮 learn，反例带 experience。只迁移适用条件，不照搬异地数值。要沿用依据建任务时用 reuse。':'本次未命中。不要虚构依据。'};
  }
  async function agent(a:Input,t:Library,key:string){
+  if(a.op==='discover'&&a.name==='@experience'){
+   const offset=a.offset??0;
+   check(typeof offset==='number'&&Number.isSafeInteger(offset)&&offset>=0,'INVALID_INPUT');
+   // As with discover, the host limits candidates. Only the Agent decides
+   // whether an analogy or a counterexample matters to this decision.
+   const items:Input[]=[],seen=t.seen??={};
+   let more=false,incomplete=false;
+   const rows=latest.filter(x=>!x.archived&&!x.retired&&!t.exclude.includes(x.id)&&(!t.use.length||t.use.includes(x.id))&&
+    !x.sources.some(s=>t.exclude.includes(s.id)||t.exclude.includes(s.caseId??s.taskId)))
+    .sort((a,b)=>b.at.localeCompare(a.at)||a.id.localeCompare(b.id));
+   for(let i=offset;i<rows.length;i++){
+    if(i>=offset+4){more=true;break}
+    const x=rows[i]!;
+    try{
+     await effective(x);
+     const ref={kind:'experience',id:x.id,version:x.version};
+     viewed(ref);seen[x.id]=ref;
+     const clip=(value:string)=>[...value].slice(0,80).join('');
+     items.push({...ref,name:clip(x.name),conditions:clip(x.conditions),counter:clip(x.counter),advice:clip(x.advice),
+      preview:true,...(declined.some(r=>same(r,x))?{formal:'本人已拒绝此版正式化，不再建议'}:{})});
+    }catch{incomplete=true}
+   }
+   return {items,incomplete,...(more?{nextOffset:offset+4}:{}),next:'仅为获准个案线索，未按相关性匹配。按需 inspect 核对完整条件和反例，不当正式依据。'};
+  }
   if(a.op==='discover'||a.op==='decision')return discover(text(a.name,100),t,a.op==='decision');
   check(uuid(a.id));
   const ref=t.seen?.[a.id];
@@ -350,7 +374,10 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
   }
   if(a.op==='inspect'){
    let body:string;
-   if(ref.kind==='knowledge'){
+   if(ref.kind==='experience'){
+    const current=await effective(ref);
+    body=JSON.stringify({...words(current),...(declined.some(r=>same(r,ref))?{formal:'本人拒绝此版正式化，不再建议'}:{})});
+   }else if(ref.kind==='knowledge'){
     const v=await asset(ref);check(v.rev===ref.rev);body=v.snapshot.body;
    }else{
     if(ref.caseId)body=(await report({id:ref.id,version:ref.version,caseId:ref.caseId,title:''})).text;

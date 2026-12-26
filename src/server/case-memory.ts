@@ -9,7 +9,7 @@ import type {Policy} from '../shared/assistant.ts';
 // A recorded choice is evidence about that case, never a standing instruction.
 // Project the original revision directly. No second copy, generation or implicit
 // permission for its attachments. The same check is used at handoff.
-const cases=`SELECT v.case_id,v.record_id,v.version,v.fact_at,v.content,v.detail,r.kind,c.name,c.expected_outcome,c.revision case_revision,c.creator_id
+const cases=`SELECT v.recorded_at,v.case_id,v.record_id,v.version,v.fact_at,v.content,v.detail,r.kind,c.name,c.expected_outcome,c.revision case_revision,c.creator_id
  FROM case_record_versions v JOIN case_records r ON r.id=v.record_id
  JOIN cases c ON c.id=v.case_id AND c.workspace_id=v.workspace_id
  WHERE v.workspace_id=? AND v.actor_id=? AND v.state='active'
@@ -96,6 +96,33 @@ export function recalledRecord(db:DatabaseSync,w:string,actor:string,p:Policy,ke
   link:'/cases/'+id+'?caseRecord='+record+'&version='+version,
   text:JSON.stringify({kind:row.kind,at:row.fact_at,observation:row.content,context:row.detail})};
 }
+// Optional browse, never an assertion that an unranked example is relevant.
+// Walk only current references. Apply the same owner and source tests as
+// exact retrieval before counting offsets, and materialize just one page.
+export function exploreMemory(db:DatabaseSync,w:string,actor:string,p:Policy,exclude:readonly string[],start:number){
+ const page:{key:string;title:string;text:string;link:string}[]=[];
+ if(!mayRecall(p))return page;
+ const candidates=db.prepare(`SELECT locator FROM (
+  SELECT 'memory:insight:'||v.id||':'||v.version locator,v.recorded at_time FROM memory_versions v
+   WHERE v.workspace_id=? AND v.actor_id=? AND json_type(v.data,'$.insight')='object'
+    AND json_extract(v.data,'$.blocked') IS NULL AND json_extract(v.data,'$.archived') IS NOT 1
+    AND NOT EXISTS(SELECT 1 FROM memory_versions n WHERE n.workspace_id=v.workspace_id AND n.actor_id=v.actor_id AND n.id=v.id AND n.version>v.version)
+  UNION ALL
+  SELECT 'memory:'||v.case_id||':'||v.record_id||':'||v.version,v.recorded_at FROM (`+
+    cases+
+  `) v WHERE v.kind IN ('decision','feedback')
+ ) ORDER BY at_time DESC,locator`).iterate(w,actor,w,actor);
+ for(const row of candidates){
+  const key=String(row.locator);
+  const hit=key.startsWith('memory:insight:')?readInsights(db,w,actor,p,'','',exclude,key)[0]:recalledRecord(db,w,actor,p,key,exclude);
+  if(!hit)continue;
+  if(start>0){start--;continue}
+  page.push(hit);
+  if(page.length===9)break;
+ }
+ return page;
+}
+
 export function relatedDecisions(db:DatabaseSync,w:string,actor:string,p:Policy,query:string,skip:string,exclude:readonly string[],currentTask?:string){
  const results:{key:string;title:string;link:string;text:string;score:number}[]=[];
  if(!mayRecall(p))return results;

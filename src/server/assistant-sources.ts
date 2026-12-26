@@ -38,7 +38,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
  const {object:id,version:v}=t;
  const {workspace}=api.workspaceSettings.read(w);
  const policy=api.assistant.policy.read(),grant=policy.grant;
- const temporaryExclusion=/^(?:请)?(?:这次|本次|本轮)(?:先)?(?:别用|不用|不要用|排除|不参考|不要参考)/u.test(thread.input.trim());
+ const temporaryExclusion=/^(?:请)?(?:这次|本次|本轮)(?:先)?(?:别用|不用|不要使用|不要用|排除|不参考|不要参考)/u.test(thread.input.trim());
  const privateTurn=temporaryExclusion||/(?:不要|不许|禁止|不得|别|不必|不用|无需|不再)[^。！？；\n]*(?:记|保存|保留|学习|留存|沉淀|提炼)|不(?:留|记|保存|学习|保留)/u.test(thread.input);
  const writing=t.part==='writing',owner=t.kind+':'+id;
  const extracting=t.part==='extract'||t.part==='reflection',library=t.part==='library';
@@ -606,6 +606,16 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
  }
  async function expand(query:string,start:number,signal?:AbortSignal){
   if(!learning||query.length<2||query.includes(':'))return;
+  if(query==='@experience'){
+   const candidates=api.assistant.policy.explore(scope.exclude,start);
+   const page:ReadSource[]=[];
+   for(const hit of candidates.slice(0,8)){
+    attach(hit);
+    const item=eligible.find(s=>s.key===hit.key&&s.text===hit.text);
+    if(item)page.push(item);
+   }
+   return {page,total:start+page.length,more:candidates.length>8};
+  }
   // Keep the initial range stable, but an explicit lookup can also
   // resolve records committed by a previous turn in this conversation.
   const hits=api.assistant.policy.insights(query,'',scope.exclude,true);

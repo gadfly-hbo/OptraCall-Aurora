@@ -788,3 +788,22 @@ test('续补 X39-W · 本人放弃本次整理，重开恢复原稿，迟到不�
  assert.ok((await agent('organize',{...b,body:'新的整理稿'},'one','later')).draft);
  assert.equal((await view(k)).current,3);
 });
+
+test('续补 B5-02 · 插件无关联异词时由 Agent 自选经验目录，不放宽排除、原件或停用',async t=>{
+ const {agent,run,exp,base,from}=await journey(t);
+ const search=(name,conversation='one')=>agent('discover',{name},conversation);
+ const miss=await search('如何改善铺位判断');
+ assert.equal(miss.items.some(x=>x.id===exp.id),false);
+ const found=await search('@experience');
+ assert.equal(found.items.find(x=>x.id===exp.id).counter,note.counter);
+ assert.ok(found.items.every(x=>x.kind==='experience'));
+ assert.match(found.next,/线索/);
+ const detail=await agent('inspect',{id:exp.id});
+ assert.equal(JSON.parse(detail.body).unknown,note.unknown);
+ const panel=personalSession(base,{conversation:'one',turn:'panel',model:false});
+ await panel({action:'assist',op:'exclude',id:from.reportId});
+ assert.equal((await search('@experience')).items.length,0);
+ await assert.rejects(agent('inspect',{id:exp.id}));
+ await run({action:'experience',key:key(),id:exp.id,version:1,change:'retire'});
+ assert.equal((await search('@experience','fresh')).items.length,0);
+});
