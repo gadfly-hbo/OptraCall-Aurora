@@ -241,11 +241,11 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
   const {tasks,cases,assets}=desk.overview(true);
   const tokens=[...new Set(q.toLowerCase().match(/[a-z0-9]{2,}/g)??[])];
   for(const pair of q.matchAll(/(?=(\p{Script=Han}{2}))/gu))if(!tokens.includes(pair[1]!))tokens.push(pair[1]!);
-  const found=t.exclude.length||t.use.length?{semantic:'restricted',items:[]}:await work('kSearch',{q,semantic:true}) as {semantic:string;items:(Ref&{basis:string})[]};
+  const found=exclude.length||t.use.length?{semantic:'restricted',items:[]}:await work('kSearch',{q,semantic:true}) as {semantic:string;items:(Ref&{basis:string})[]};
   type Candidate=Ref&{kind:string;name:string;score:number;taskId?:string;caseId?:string;rev?:number;snippet?:string;conditions?:string};
   const candidates:Candidate[]=[];
   function add(item:Omit<Candidate,'score'>,body='',semantic=false){
-   if(t.exclude.includes(item.id)||t.use.length&&!t.use.includes(item.id))return;
+   if(exclude.includes(item.id)||t.use.length&&!t.use.includes(item.id))return;
    const hay=(item.name+' '+body).toLowerCase(),matches=tokens.filter(w=>hay.includes(w));
    const pos=hay.indexOf(q.toLowerCase()),score=pos>=0?tokens.length+10:matches.length+(semantic?2:0);
    if(score<(tokens.length>3&&item.kind!=='experience'?2:1))return;
@@ -253,15 +253,15 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
    const length=Math.min(180,brief?body.length:Math.ceil(body.length*.65)),offset=Math.min(Math.max(0,i-40),body.length-length);
    candidates.push({...item,score,...(body?{snippet:(offset?'…':'')+body.slice(offset,offset+length)+(offset+length<body.length?'…':'')}:{})});
   }
-  const taskNames=new Map(tasks.filter(row=>!t.exclude.includes(row.id)).map(row=>[row.id,row.name]));
+  const taskNames=new Map(tasks.filter(row=>!exclude.includes(row.id)).map(row=>[row.id,row.name]));
   const caseNames=new Map(cases.map(c=>[c.id,c.name]));
   for(const x of latest){
-   if(x.retired||x.archived||x.sources.some(s=>t.exclude.includes(s.id)||t.exclude.includes(s.caseId??s.taskId)))continue;
+   if(x.retired||x.archived||x.sources.some(s=>exclude.includes(s.id)||exclude.includes(s.caseId??s.taskId)))continue;
    const purpose=t.use.length?'':x.sources.map(s=>(s.caseId!==undefined?caseNames.get(s.caseId):taskNames.get(s.taskId))??'').join(' ');
    add({kind:'experience',id:x.id,version:x.version,name:x.name},[...Object.values(words(x)),purpose].join(' '));
   }
   for(const {id,name,version,rev,retired} of assets){
-   if(retired||t.exclude.includes(id)||t.use.length&&!t.use.includes(id))continue;
+   if(retired||exclude.includes(id)||t.use.length&&!t.use.includes(id))continue;
    const d=desk.detail({kind:'knowledge',id,version});
    if('conditions'in d)add({kind:'knowledge',id,name,version,rev,conditions:d.conditions.slice(0,160)},d.body,
     found.items.some(x=>same(x,{id,version})&&x.basis.startsWith('语义')));
@@ -270,15 +270,15 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
   if(!brief&&!t.use.length){
    for(const {id,name,revision} of cases){
     try{
-     if(t.exclude.includes(id))continue;
-     const records=space.caseEvidence(id).filter(r=>!t.exclude.includes(r.id)&&!invalid.has(r.id)&&
+     if(exclude.includes(id))continue;
+     const records=space.caseEvidence(id).filter(r=>!exclude.includes(r.id)&&!invalid.has(r.id)&&
       !latest.some(x=>x.retired&&x.sources.some(s=>same(s,r))));
      add({id,kind:'case',name,version:revision},records.map(r=>(r.kind==='decision'?'决定':'反馈')+' '+r.content).join(' '));
      for(const r of records)add({id:r.id,caseId:id,kind:r.kind,version:r.version,name:r.code},r.content+' '+r.detail);
     }catch{incomplete=true}
    }
    for(const {id,name,revision,summary} of tasks){
-    if(t.exclude.includes(id))continue;
+    if(exclude.includes(id))continue;
     let task;
     try{task=await work('taskView',{id}) as {reports:Report[];current?:{body:string};deliveries:{title:string}[]}}catch{incomplete=true;continue}
     add({id,kind:'task',name,version:revision},[summary,task.current?.body,...task.deliveries.map(d=>d.title)].join(' '));
@@ -356,8 +356,8 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
    // whether an analogy or a counterexample matters to this decision.
    const items:Input[]=[],seen=t.seen??={};
    let more=false,incomplete=false;
-   const rows=latest.filter(x=>!x.archived&&!x.retired&&!t.exclude.includes(x.id)&&(!t.use.length||t.use.includes(x.id))&&
-    !x.sources.some(s=>t.exclude.includes(s.id)||t.exclude.includes(s.caseId??s.taskId)))
+   const rows=latest.filter(x=>!x.archived&&!x.retired&&!exclude.includes(x.id)&&(!t.use.length||t.use.includes(x.id))&&
+    !x.sources.some(s=>exclude.includes(s.id)||exclude.includes(s.caseId??s.taskId)))
     .sort((a,b)=>b.at.localeCompare(a.at)||a.id.localeCompare(b.id));
    for(let i=offset;i<rows.length;i++){
     if(i>=offset+4){more=true;break}
@@ -376,17 +376,17 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
   if(a.op==='discover'||a.op==='decision')return discover(text(a.name,100),t,a.op==='decision');
   check(uuid(a.id));
   const ref=t.seen?.[a.id];
-  check(ref&&!t.exclude.includes(ref.id)&&(!t.use.length||t.use.includes(ref.id)));
+  check(ref&&!exclude.includes(ref.id)&&(!t.use.length||t.use.includes(ref.id)));
   if(a.op==='reuse'){
    check(ref.kind==='knowledge');
    const background=a.experience?t.seen?.[String(a.experience)]:undefined;
-   if(a.experience)check(background?.kind==='experience'&&!t.exclude.includes(background.id)&&(!t.use.length||t.use.includes(background.id)));
+   if(a.experience)check(background?.kind==='experience'&&!exclude.includes(background.id)&&(!t.use.length||t.use.includes(background.id)));
    const ids=a.backgrounds??[];
    check(Array.isArray(ids)&&ids.length<=8);
    const extra=ids.map(id=>{
     check(uuid(id));
     const b=t.seen?.[id];
-    check(b?.kind==='experience'&&!t.exclude.includes(id)&&(!t.use.length||t.use.includes(id)));
+    check(b?.kind==='experience'&&!exclude.includes(id)&&(!t.use.length||t.use.includes(id)));
     return b;
    });
    const {id}=await create({...ref,key,name:a.name,body:text(a.body,20000),background,backgrounds:extra,range:{kind:'full'},purpose:'正式依据'});
@@ -424,7 +424,7 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
   check(a.op==='learn'&&(ref.kind==='report'&&ref.taskId||['decision','feedback'].includes(ref.kind)&&ref.caseId));
   check(!invalid.has(ref.id),'REVISION_CONFLICT');
   const prev=a.experience?t.seen?.[String(a.experience)]:undefined;
-  if(a.experience)check(prev?.kind==='experience'&&!t.exclude.includes(prev.id)&&(!t.use.length||t.use.includes(prev.id)));
+  if(a.experience)check(prev?.kind==='experience'&&!exclude.includes(prev.id)&&(!t.use.length||t.use.includes(prev.id)));
   const base=prev?groups.get(prev.id)?.[prev.version-1]:undefined;
   const name=text(a.name??base?.name,200);
   const source:Evidence={...(ref.caseId?{caseId:ref.caseId}:{taskId:ref.taskId!}),id:ref.id,version:ref.version,title:''};

@@ -33,12 +33,22 @@ function validate(t:Topic,w:string){
 export type ReadSource=Source&{text:string};
 export function metadata({text:_text,...source}:ReadSource){return source;}
 export async function collectSources(api:AssistantAccess,w:string,thread:Thread){
- const {target:t,scope}=thread;
+ const {target:t}=thread;
+ let {scope}=thread;
  validate(t,w);
  const {object:id,version:v}=t;
  const {workspace}=api.workspaceSettings.read(w);
  const policy=api.assistant.policy.read(),grant=policy.grant;
- const temporaryExclusion=/^(?:请)?(?:这次|本次|本轮)(?:先)?(?:别用|不用|不要使用|不要用|排除|不参考|不要参考)/u.test(thread.input.trim());
+ const temporaryExclusion=/^(?:请|麻烦你?)?(?:帮我)?(?:这次|本次|本轮)(?:先)?(?:别用|不用|不要使用|不要用|排除|不参考|不要参考)/u.test(thread.input.trim());
+ // Narrow a unique reference only. Ambiguous requests retain the broad
+ // protection. Do not persist the derived exclusion in the owner's grant.
+ const instruction=thread.input.trim().replace(/^(?:请|麻烦你?)?(?:帮我)?/u,'');
+ const prior=()=>api.assistant.turns(thread.conversation).filter(x=>x.state!=='unknown').at(-1);
+ const skip=temporaryExclusion&&/^(?:这次|本次|本轮)(?:先)?(?:别用|不用|不要使用|不要用|排除|不参考|不要参考)这条(?:经验|记忆)(?:[。！!]?|[，,]继续(?:(?!别|不|仅|除)[\p{Script=Han}]){0,12})$/u.test(instruction)?
+  api.assistant.policy.focus(prior(),scope.exclude):undefined;
+ const skipSource=skip&&JSON.parse(skip.text).source as string|undefined;
+ const precise=skip&&skipSource&&/^memory:[a-f0-9-]{36}:[a-f0-9-]{36}:[1-9]\d*$/u.test(skipSource);
+ if(precise)scope={...scope,exclude:[...scope.exclude,skip.key,skipSource,'record:'+skipSource.split(':')[2]]};
  const privateTurn=temporaryExclusion||/(?:不要|不许|禁止|不得|别|不必|不用|无需|不再)[^。！？；\n]*(?:记|保存|保留|学习|留存|沉淀|提炼)|不(?:留|记|保存|学习|保留)/u.test(thread.input);
  const writing=t.part==='writing',owner=t.kind+':'+id;
  const extracting=t.part==='extract'||t.part==='reflection',library=t.part==='library';
@@ -109,7 +119,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
   const current=day();
   if(current<from||until&&current>until)throw new RootCommandError('REVISION_CONFLICT');
   if(checkRevision!==undefined&&api.get('task',w,id).revision!==checkRevision)throw new RootCommandError('REVISION_CONFLICT');
-  if(canonical(api.assistant.read(thread.conversation).scope)!==canonical(scope))throw new RootCommandError('REVISION_CONFLICT');
+  if(canonical(api.assistant.read(thread.conversation).scope)!==canonical(thread.scope))throw new RootCommandError('REVISION_CONFLICT');
   if(api.assistant.policy.read().epoch!==policy.epoch||api.processor?.()!==processor)throw new RootCommandError('REVISION_CONFLICT');
   for(const key of memories){
    // A question can keep its identity while an answer is withdrawn.
@@ -505,7 +515,8 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
  const locked=t.kind==='case'&&(grant?.excluded?.includes('focus:'+id)||grant?.excluded?.includes('case:'+id))||grant?.mode==='case'&&parentKey!=='case:'+grant.caseId||local(owner)||local(parentKey)||['paused','revoked'].includes(policy.state)||
   (!!grant&&(grant.processor!==digest(processor??'')||(attachedOnly||['work','once'].includes(grant.mode))&&grant.object!==owner));
  function permitted(key:string){
-  if(temporaryExclusion&&/^(?:record|memory|material|self|delivery|knowledge):/.test(key))return false;
+  if(precise&&(scope.exclude.includes(key)||key.startsWith('record:'+skipSource.split(':')[2]+':')||key.startsWith(skipSource+'@')))return false;
+  if(temporaryExclusion&&!precise&&/^(?:record|memory|material|self|delivery|knowledge):/.test(key))return false;
   if(locked||grant?.excluded?.includes(key))return false;
   if(extracting&&!key.startsWith('knowledge:')&&(!key.startsWith('delivery:')&&!key.startsWith('self:')||[owner,parentKey].some(k=>scope.exclude.includes(k)||grant?.excluded?.includes(k))))return false;
   if((library||t.part==='interpret')&&!key.startsWith('knowledge:'))return false;
@@ -540,7 +551,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
  }
  if(!(await Promise.all(checks)).every(Boolean))throw new RootCommandError('REVISION_CONFLICT');
  let learning:Learning|undefined;
- if(!temporaryExclusion&&!locked&&processor&&!parentExcluded&&!scope.temporary&&!scope.include.length&&!policy.limits[owner]&&!policy.limits[parentKey]&&
+ if((!temporaryExclusion||precise)&&!locked&&processor&&!parentExcluded&&!scope.temporary&&!scope.include.length&&!policy.limits[owner]&&!policy.limits[parentKey]&&
     !scope.exclude.includes(parentKey)&&(t.kind==='case'||t.kind==='task'||t.kind==='workspace'&&grant?.memory===true&&!t.part)&&(!t.part||writing||t.part==='plan')){
   if(policy.state==='active'&&policy.discovery&&grant?.mode==='workspace'&&grant.business&&grant.future&&
      !scope.exclude.includes(owner)&&!grant.excluded?.includes(owner)){
@@ -563,9 +574,9 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
  // changing the user's selected references. Keep these suggestions read-only.
  const manualOnly=extracting||library||t.part==='interpret'?true:writing?scope.include.length>0||!!scope.temporary:provided.size>0;
  const dependencyKeys=[...provided.keys()].map(x=>'knowledge:'+x);
- const referBack=learning&&/^(?:恢复使用这条|确认删除这条|我没说|我没有说|我并没有说|只适用|仅适用|仅限|不适用|以后停用这条|停用这条|先不看)/u.test(thread.input.trim());
- const last=referBack?api.assistant.turns(thread.conversation).filter(x=>x.state!=='unknown').at(-1):undefined;
- const restore=last&&/^恢复使用这条/.test(thread.input.trim())?api.assistant.policy.restoreKey(last,scope.exclude):undefined;
+ const referBack=learning&&/^(?:重新启用这条|恢复这条|把这条|将这条|恢复使用这条|确认删除这条|我没说|我没有说|我并没有说|只适用|仅适用|仅限|不适用|以后停用这条|停用这条|先不看)/u.test(instruction);
+ const last=referBack?prior():undefined;
+ const restore=last&&/^(?:重新启用|恢复使用|恢复)这条/.test(instruction)?api.assistant.policy.restoreKey(last,scope.exclude):undefined;
  const focus=last?api.assistant.policy.focus(last,scope.exclude):undefined;
  const range=digest([t,scope,processor,policy.epoch,...(t.part==='check'?[baseline]:[]),[...provided],eligible.map(x=>[x.key,x.digest,x.title])]);
  // On-demand reads keep the original authorization boundary. Rehydrate
@@ -593,7 +604,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
  let staleHistory=temporaryExclusion;
  if(learning){
   attach(focus);
-  for(const turn of api.assistant.contextTurns(thread.conversation)){
+  for(const turn of temporaryExclusion?[]:api.assistant.contextTurns(thread.conversation)){
    if(turn.range!==range)continue;
    for(const source of turn.sources){
     if(!source.key.startsWith('memory:'))continue;

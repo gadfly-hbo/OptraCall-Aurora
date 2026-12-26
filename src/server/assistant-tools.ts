@@ -267,7 +267,7 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
    return '已列入本轮建议，未修改任务和今日安排。';
   },
  }];
- const batch=noLearning&&!/^确认删除这条记忆/u.test(ownerText)?undefined:scope.learning;
+ const batch=noLearning&&!/^(?:请)?确认删除这条(?:记忆|经验)/u.test(ownerText)?undefined:scope.learning;
  const canLearn=(key:string)=>/^(record:|memory:outcome:|memory:[0-9a-f-]{36}:)/u.test(key)&&!key.includes('@');
  const learning:ManagementTool[]=!selection&&batch&&(scope.eligible.some(s=>canLearn(s.key)||s.key.startsWith('memory:insight:'))||writing||store.policy.read().grant?.memory)?[{
   name:'aurora_case_insight',description:'获准业务中按价值保留独立个案认识。先取得读取回执，再选已读原件的准确片段，不能与首次读取并发。可和已有依据的起草一并提交，保留条件。有新增实绩时按证据关联已有问题，部分证据不证明全局。本人明确更正或停用指定经验时引用本轮完整指令，只调整该条。可按上轮唯一依据理解本人指代。明确更正观察、方法、问题、假设、反例、支持时 condition 填更正后的完整原话，不得省略否定或例外。普通咨询、无新增或禁留时跳过。无需准备稿、请人确认或另建任务。不改变正式依据。',
@@ -283,7 +283,7 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
     const restore=kind==='restore';
     const selected=restore?scope.restore:scope.focus;
     if(!selected||key!=='@owner'||target||condition||quote!==ownerText||batch.items.size||batch.changes.size||
-       !(restore?/^恢复使用这条(?:经验|记忆)[。！!]?$/u:/^确认删除这条记忆[，,]保留原件[，,](?:阻止同源重学|允许重新提炼|拒绝标记[，,]已知可能重学|禁止从本案再次提炼)[。！!]?$/u).test(quote))invalid();
+       !(restore?/^(?:请|麻烦你?)?(?:帮我)?(?:恢复使用|重新启用|恢复)这条(?:经验|记忆)[。！!]?$/u:/^(?:请)?确认删除这条(?:记忆|经验)[，,]保留原件[，,](?:阻止同源重学|不允许从原件重新学习|允许重新提炼|拒绝标记[，,]已知可能重学|禁止从本案再次提炼)[。！!]?$/u).test(quote))invalid();
     const fromCase=quote.includes('禁止从本案');
     if(fromCase&&!JSON.parse(scope.eligible.find(x=>x.key===selected)?.text??'{}').source?.match(/^memory:[a-f0-9-]{36}:/u))invalid();
     batch.changes.set(selected,{key:selected,action:kind,qualification:'',
@@ -322,7 +322,7 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
     const denial=scope.focus===key&&kind==='correct'&&prior.kind==='hypothesis'&&/^我(?:没|没有|并没有)说.{2,}/u.test(quote);
     const relative=denial||scope.focus===key&&(
      kind==='correct'&&/^(?:只适用|仅适用|仅限|不适用)/u.test(quote)||
-     kind==='stop'&&/^(?:以后)?停用这条[。！!]?$/u.test(quote)||
+     kind==='stop'&&/^(?:请|麻烦你?)?(?:帮我)?(?:以后)?(?:停用这条(?:经验|记忆)?|(?:把|将)这条(?:经验|记忆)停用)[。！!]?$/u.test(quote)||
      kind==='archive'&&/^先不看[。！!]?$/u.test(quote));
     const subject=quote.replace(directive,'').replace(/^[：:，, ]+/u,'');
     const update=(named?named[3]!:relative?(kind==='correct'?quote:''):subject.slice(prior.quote.length).replace(/^[：:，, ]+/u,'')).replace(/[。！!]+$/u,'').trim();

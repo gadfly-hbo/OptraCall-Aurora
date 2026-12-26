@@ -32,7 +32,7 @@ type Thread=Library&{increments?:Record<string,string>;learned?:string;notes?:{s
 type Row={started?:boolean;name:string;body:string;task:string;draft:string;id?:string;proof?:Proof;done?:boolean};
 type Plan={name:string;rows:Row[];group:string;id?:string};
 type Fence=Record<string,{id?:string;hash?:string}>;
-type State={limits?:Record<string,{memory?:'read'|'off';task?:string;control?:string;deletion?:string}>;prior?:Fence;seen?:Record<string,true|'learn'>;owner:string;threads:Record<string,Thread>;plans:Record<string,Plan>;records:Record<string,{key:string;hash:string;id?:string}>};
+type State={limits?:Record<string,{memory?:'read'|'off';task?:string;control?:string;deletion?:string;omit?:string[]}>;prior?:Fence;seen?:Record<string,true|'learn'>;owner:string;threads:Record<string,Thread>;plans:Record<string,Plan>;records:Record<string,{key:string;hash:string;id?:string}>};
 const hash=(x:unknown)=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 function requireValue(ok:unknown,reason='INVALID_INPUT'):asserts ok {if(!ok)throw Error(reason)}
 function text(v:unknown,max=200){
@@ -200,7 +200,9 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
  }
  const desk=space.desk();
  const work=(op:string,input:Input)=>space.work({op,key:key(),...input},log,save);
- const kb=library(space,log,save,thread.exclude);
+ const omit=model&&fingerprint?db.limits?.[fingerprint]?.omit:undefined;
+ const excluded=omit?[...thread.exclude,...omit]:thread.exclude;
+ const kb=library(space,log,save,excluded);
  if(!model&&op==='useDraft'){
   requireValue(uuid(id)&&Number.isInteger(a.revision));
   const d=await work('kDraft',{draftId:id,revision:a.revision}) as {confirmed:boolean};
@@ -208,11 +210,11 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
   thread.drafts={[id]:Number(a.revision)};store();return {};
  }
  async function modelDraft(draftId:string,revision:number){
-  requireValue(!thread.exclude.includes(draftId)&&!thread.use.length,'NOT_BOUND');
+  requireValue(!excluded.includes(draftId)&&!thread.use.length,'NOT_BOUND');
   const lineage=kb.lineage(draftId);
   requireValue(restrictions!=='off'||!lineage.length,'NOT_BOUND');
   for(const ref of lineage)await kb.effective(ref);
-  return await work('kDraft',{draftId,revision,personal:true,exclude:thread.exclude}) as
+  return await work('kDraft',{draftId,revision,personal:true,exclude:excluded}) as
    {confirmed:boolean;snapshot:{name:string;body:string;conditions:string}};
  }
  if(model&&op==='draft'){
@@ -290,11 +292,11 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
  }
  const sourceStamp=(task?:string)=>{
   const prior=task?kb.backgroundFor(task):undefined;
-  return hash([sources(),thread.exclude,prior?.map(ref=>[ref.id,kb.list().find(x=>x.id===ref.id)?.version])]);
+  return hash([sources(),excluded,prior?.map(ref=>[ref.id,kb.list().find(x=>x.id===ref.id)?.version])]);
  };
  function reference(id:string){
   const x=desk.overview().assets.find(x=>x.id===id&&!x.retired);
-  requireValue(x&&!thread.exclude.includes(id)&&(!thread.use.length||thread.use.includes(id)));
+  requireValue(x&&!excluded.includes(id)&&(!thread.use.length||thread.use.includes(id)));
   const d=desk.detail({kind:'knowledge',id,version:x.version});
   requireValue('body' in d);
   return {id,name:x.name,version:x.version,body:d.body.slice(0,8000)};
@@ -315,7 +317,7 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
   for(const m of selected){
    if(m.reference.kind==='knowledge'){
     const ref=m.reference;
-    if(thread.exclude.includes(ref.id)||thread.use.length&&!thread.use.includes(ref.id))continue;
+    if(excluded.includes(ref.id)||thread.use.length&&!thread.use.includes(ref.id))continue;
     await kb.asset(ref,false);
    }
    const {snapshot}=await work('material',{reference:m.reference,range:m.range}) as {snapshot:typeof m};
@@ -323,7 +325,7 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
    materials.push({title:m.title,version:m.versionLabel,range:m.range.kind,...provide(hash([m.reference,m.range,m.sourceFingerprint,m.bodySha256]),snapshot.body)});
   }
   for(const background of backgrounds){
-   requireValue(!thread.exclude.includes(background.id)&&!thread.use.length,'NOT_BOUND');
+   requireValue(!excluded.includes(background.id)&&!thread.use.length,'NOT_BOUND');
    const x=await kb.effective(background);
    materials.push({title:x.name,version:'V'+x.version,range:'仅背景经验，非正式依据',
     ...provide(hash(x),[x.conditions,x.sample,x.observation,x.hypothesis,x.unknown,x.counter,x.advice].join('\n'))});
@@ -348,7 +350,13 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
  if(op==='use'||op==='exclude'){
   requireValue(uuid(id)&&(desk.overview().assets.some(x=>x.id===id&&!x.retired)||
    op==='exclude'&&(kb.list().some(x=>x.id===id)||['report','feedback','decision'].includes(thread.seen?.[id]?.kind??''))));
-  if(model&&op==='use')requireValue(!thread.exclude.includes(id));
+  if(model&&op==='exclude'&&a.scope==='turn'){
+   const limits=(db.limits??={})[fingerprint]??={};
+   if(!limits.omit?.includes(id)){(limits.omit??=[]).push(id);store()}
+   return {id,op,scope:'turn'};
+  }
+  requireValue(a.scope===undefined);
+  if(model&&op==='use')requireValue(!excluded.includes(id));
   thread.exclude=thread.exclude.filter(x=>x!==id);
   thread.use=thread.use.filter(x=>x!==id);
   if(op==='use')requireValue(thread.use.length<6);
@@ -407,7 +415,7 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
     const control=host.control;
     requireValue(control.conversation===conversation&&control.turn===turn&&a.experience===control.id&&
      uuid(control.id)&&uuid(control.operation)&&Number.isSafeInteger(control.version)&&
-     !thread.exclude.includes(control.id)&&(!thread.use.length||thread.use.includes(control.id))&&
+     !excluded.includes(control.id)&&(!thread.use.length||thread.use.includes(control.id))&&
      ['correct','retire','archive','delete'].includes(control.change)&&Object.keys(a).every(k=>['action','op','experience'].includes(k)),'NOT_BOUND');
     // A replay only gets the original receipt. No recovered text, new
     // authorization or second formal operation may travel with it.
@@ -432,7 +440,7 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
    const related=(x:{id:string;name:string})=>hits.has(x.id)||x.name.includes(q);
    return {items:[...tasks.filter(t=>!limited(t.id)&&related(t)).slice(0,12).map(t=>({kind:'task',...label(t.id,view)})),
     ...cases.filter(related).map(({id,name,status})=>({kind:'case',id,name,status})),
-    ...assets.filter(x=>related(x)&&(!thread.use.length||thread.use.includes(x.id))&&!x.retired&&!thread.exclude.includes(x.id))
+    ...assets.filter(x=>related(x)&&(!thread.use.length||thread.use.includes(x.id))&&!x.retired&&!excluded.includes(x.id))
      .map(({id,name,version})=>({kind:'knowledge',id,name,version}))].slice(0,20)};
   }
   if(op==='read'||op==='status'){
@@ -443,7 +451,7 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
    const c=cases.find(x=>x.id===target);
    if(c)return {name:c.name,status:c.status,tasks:tasks.filter(t=>t.caseId===target).map(t=>label(t.id,view))};
    if(op==='status'){
-    const item=view.assets.find(x=>x.id===target&&!x.retired&&!thread.exclude.includes(target)&&(!thread.use.length||thread.use.includes(target)));
+    const item=view.assets.find(x=>x.id===target&&!x.retired&&!excluded.includes(target)&&(!thread.use.length||thread.use.includes(target)));
     requireValue(item);
     return {id:target,name:item.name,version:item.version};
    }

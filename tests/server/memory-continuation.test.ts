@@ -1026,3 +1026,37 @@ test('深化 1 · 多案归纳与原话分开，独立保存、排除和撤回',
  assert.ok(!p.insight(hit.key,[other.key]));
  f.withdraw();assert.ok(!p.insight(hit.key,[]));
 });
+
+test('深化 2 · 本人自然指代停用和恢复，非本人原话不能生效',async t=>{
+ const f=fixture(t),x=await remember(f,'method');
+ const stop='请帮我把这条经验停用。',turn=await f.begin(stop);
+ await turn.tool('aurora_search_sources').run({query:x.key,offset:'0'});
+ const change=(quote:string)=>turn.tool('aurora_case_insight').run({kind:'stop',key:x.key,quote,condition:'',target:''});
+ await assert.rejects(change('停用这条'));
+ await change(stop);turn.finish('done');
+ assert.equal(f.policy.insights('招商','',[]).length,0);
+ const quote='请重新启用这条经验',step=await f.begin(quote);
+ await step.tool('aurora_case_insight').run({kind:'restore',key:'@owner',quote,condition:'',target:''});
+ step.finish('done');assert.equal(f.policy.insights('招商','',[]).length,1);
+});
+test('深化 2 · 本轮明确排除上轮唯一经验，另一来源可用，下轮不受影响',async t=>{
+ const f=fixture(t);
+ const a=f.api.createCase({...f.op(),name:'西区招商'});
+ const other=f.api.caseRecords.write({...f.op(),caseId:a.id,expectedRevision:a.revision,action:'create',kind:'feedback',content:'招商窗口独立',detail:'仅西区',factAt:'2026-12-02T00:00:00Z'}).records[0]!;
+ const first=await remember(f,'method');
+ const step=await f.begin('这次别用这条经验，继续招商');
+ const hit=await step.tool('aurora_search_sources').run({query:'招商',offset:'0'});
+ assert.ok(hit.includes(other.id));assert.ok(!hit.includes(first.key)&&!hit.includes(f.source));
+ assert.ok(step.ctx.staleHistory);assert.equal(step.tool('aurora_case_insight'),undefined);step.finish('done');
+ const again=await f.begin('招商');assert.ok((await again.tool('aurora_search_sources').run({query:'招商',offset:'0'})).includes(first.key));again.finish('done');
+});
+
+test('深化 2 · 本人删除按明确对象和重学决定办理，缺失信息不办',async t=>{
+ const f=fixture(t);const x=await remember(f,'method');
+ const quote='请确认删除这条经验，保留原件，不允许从原件重新学习。';
+ const step=await f.begin(quote),tool=step.tool('aurora_case_insight');
+ const remove=(value:string)=>tool.run({key:'@owner',kind:'delete',quote:value,condition:'',target:''});
+ await assert.rejects(remove('请确认删除这条经验'));await remove(quote);step.finish('done');
+ assert.equal(f.policy.currentMemory(x.key),false);assert.equal(f.policy.currentMemory(f.source),true);
+ assert.equal(await remember(f,'method'),undefined);
+});

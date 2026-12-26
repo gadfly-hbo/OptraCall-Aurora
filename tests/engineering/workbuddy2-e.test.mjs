@@ -906,3 +906,14 @@ test('深化 1 · 仅补反例保留本人条件、历史假设和问题，不�
  assert.equal(updated.counter,args.counter);assert.equal((await view(v)).counter,note.counter);
  assert.equal((await agent('learn',args,'next')).version,out.version);
 });
+
+test('深化 2 · 插件本轮排除只影响指定原件与派生，跨轮不需要面板恢复',async t=>{
+ const {agent,from,k,exp}=await journey(t);
+ const turn=key(),c='one';
+ await agent('exclude',{id:from.reportId,scope:'turn'},c,turn);
+ await assert.rejects(agent('inspect',{id:from.reportId},c,turn));
+ await assert.rejects(agent('inspect',{id:exp.id},c,turn));
+ assert.ok((await agent('inspect',{id:k.id},c,turn)).body);
+ assert.ok((await agent('inspect',{id:from.reportId,reason:'另一个问题'},c,key())).body);
+ await assert.rejects(agent('inspect',{id:from.reportId},c,turn));
+});
