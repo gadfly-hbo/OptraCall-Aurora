@@ -1557,3 +1557,43 @@ for(const loss of ['confirmed','unknown','withdrawn'])test('七组 7 · 提炼�
  assert.deepEqual(lookups,reads?ops:[]);
  assert.equal(host.management.assistant.policy.assets(0).items.length,Number(loss==='confirmed'));
 });
+
+test('续补 X51-D · 选段与旧摘要冲突，未授权字段留在本地',async t=>{
+ const {p,btn,host,post,queue,seen}=await writingHost(t);
+ const {item}=await post('/api/tasks',{name:'核对采样'});
+ const path='/api/tasks/'+item.id+'/self-completions';
+ await p.goto(host.origin+'/');await p.locator('.sx-row').filter({hasText:item.name}).first().click();
+ await btn('完成').click();await p.getByPlaceholder('写下实际结果').fill('已核对样本。');
+ await btn('记录完成').click();await btn('更正并恢复').waitFor();
+ const {current}=await (await p.request.get(host.origin+path)).json();
+ await btn('更多操作').click();await btn('提炼知识').click();
+ const body=p.locator('[name=knowledgeBody]');await body.waitFor();
+ assert.equal(await body.inputValue(),'已核对样本。');
+ await p.getByText('适用与分类',{exact:true}).click();
+ const summary=p.locator('[name=summary]');
+ await summary.fill('仅供直营门店，旧摘要独有');
+ const original='不提供的邻文只改这个段落其余保留';
+ await body.fill(original);await body.evaluate(el=>el.setSelectionRange(6,12));
+ queue.push(['aurora_search_sources',{query:'self:'+current.id+':'+current.taskRevision,offset:'0'}],
+  ['aurora_prepare_draft',{kind:'knowledge',summary:'检查',tags:'核对',scope:'样本',conditions:'',title:'抽样方法',text:'建议内容'}]);
+ await btn('推敲提炼稿').click();await btn('智能提炼').click();await btn('确认范围').click();
+ await p.getByLabel('编辑提炼建议').fill('仅供加盟店');
+
+ await btn('填回本人稿').click();
+ const warning=p.getByRole('status').filter({hasText:'摘要与正文的适用范围可能冲突'});
+ assert.equal(await warning.count(),1);
+ assert.equal(await summary.inputValue(),'仅供直营门店，旧摘要独有');
+ assert.equal(await body.inputValue(),'不提供的邻文仅供加盟店其余保留');
+ assert.ok(seen.every(x=>!x.includes('旧摘要独有')&&!x.includes('不提供的邻文')));
+ assert.equal(host.management.assistant.policy.assets(0).items.length,0);
+ assert.ok(await warning.evaluate(el=>{const r=el.getBoundingClientRect();return document.elementFromPoint(r.x+8,r.y+8)===el}));
+ if(process.env.SHOTS)await p.screenshot({path:join(process.env.SHOTS,'scope2.png')});
+ await btn('撤销调整').click();assert.equal(await body.inputValue(),original);
+ assert.equal(await warning.count(),0);
+ await body.fill('仅供直营门店。');assert.equal(await warning.count(),0);
+ await body.fill('仅适用于乙区。');assert.equal(await warning.count(),1);
+ await summary.fill('仅限乙区');assert.equal(await warning.count(),0);
+ await p.getByLabel('方法适用范围').fill('乙区');
+ await btn('确认为知识').click();await body.waitFor({state:'hidden'});
+ assert.equal(host.management.assistant.policy.assets(0).items.length,1);
+});

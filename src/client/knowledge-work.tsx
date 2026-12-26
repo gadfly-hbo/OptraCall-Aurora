@@ -113,6 +113,20 @@ function EntryActions({w,name,origin:o,actor,note,delivery,onOpen}:Entry&{actor:
  </div>;
 }
 type Editor={bodyRef:{current:HTMLTextAreaElement|null};state:KnowledgeDraftState;locked:boolean;draftKey:string;edit(patch:Partial<KnowledgeDraftState>):void;close():void;baseline:KnowledgeDetail|null};
+// Compare explicit exclusive clauses locally. No neighbouring text or owner
+// metadata goes to the provider. Differences are advisory, never a rewrite.
+function scopeDifference(s:Editor['state']['snapshot']){
+ const clause=(value:string)=>{
+  const matches=[...value.matchAll(/(?<![不非])(?:仅适用于|仅限于?|仅供|只适用于|只限于?|只供)\s*([^，,。；;！!？?\n、]{1,80})/gu)];
+  return matches.length===1?matches[0]![1]!.trim().normalize('NFKC'):'';
+ };
+ const body=clause(s.body);
+ if(!body)return;
+ for(const [field,value] of [['摘要',s.summary],['适用范围',s.scope],['条件',s.conditions],['标题',s.name]] as const){
+  const other=clause(value);
+  if(other&&other!==body)return field+'与正文的适用范围可能冲突。原'+field+'保留了「'+other+'」的限制。';
+ }
+}
 export function MethodDraft(props:Editor){
  const actor=useHub()?.data?.actor.id;
  if(!actor||props.state.method?.actor!==actor)return null;
@@ -202,6 +216,7 @@ function MethodActions({bodyRef,state,edit,locked,close,draftKey,baseline,actor}
    }});
  }
  const compact=!!useContext(WritingContext),[assist,show]=useState(false);
+ const difference=scopeDifference(s);
  return <section className="kw-work">
   <div className="kw-line"><strong>{state.expectedVersion?'修订 '+s.name+' · v'+state.baseVersion+' → v'+(state.expectedVersion+1):'新知识 · v1'}</strong>
   <a className="text-link" target="_blank" rel="noreferrer" href={'/tasks/'+o.taskId+(o.kind==='delivery'?'?tab=delivery&delivery='+o.record+'&version='+o.version:'?completion='+o.record)}>核对原成果</a>
@@ -226,6 +241,7 @@ function MethodActions({bodyRef,state,edit,locked,close,draftKey,baseline,actor}
     const after={...proposed.after,body:s.body.slice(0,proposed.start)+proposed.text+s.body.slice(proposed.end)};
     undo({before:s,after});edit({snapshot:after});offerDraft(undefined)
    }}>填回本人稿</button></>}
+  {difference&&<p className="callout warning" role="status">{difference}</p>}
   {previous&&previous.after===s&&<button type="button" className="text-link" disabled={disabled} onClick={()=>{edit({snapshot:previous.before});undo(undefined);}}>撤销调整</button>}
   <div className="kw-line">{message&&<span role="status">{message}</span>}
   <button type="button" className="text-link" disabled={disabled} onClick={()=>set(!confirm)}>放弃本稿</button>
