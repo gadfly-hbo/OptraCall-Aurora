@@ -101,7 +101,7 @@ export function selectInsight(db:DatabaseSync,w:string,actor:string,p:Policy,sou
 }
 type Hit={key:string;title:string;text:string;link:string;score:number;priority:boolean};
 export function readInsights(db:DatabaseSync,w:string,actor:string,p:Policy,query:string,conversation:string,
- exclude:readonly string[],exact?:string,parentOnly=false,subject?:{kind:string;quote:string}):Hit[]{
+ exclude:readonly string[],exact?:string,parentOnly=false,subject?:{kind:string;quote:string},limit=6):Hit[]{
  if(!mayRecall(p))return [];
  const rows=db.prepare(`SELECT v.id,v.version,v.data FROM memory_versions v
   WHERE v.workspace_id=? AND v.actor_id=? AND json_type(v.data,'$.insight')='object'
@@ -140,7 +140,7 @@ export function readInsights(db:DatabaseSync,w:string,actor:string,p:Policy,quer
  }
  // Active corrections and counterexamples retain a place regardless
  // of age. Other matches stay in Core, accessible by a narrower query.
- return found.sort((a,b)=>Number(b.priority)-Number(a.priority)||b.score-a.score).slice(0,6);
+ return found.sort((a,b)=>Number(b.priority)-Number(a.priority)||b.score-a.score).slice(0,limit);
 }
 // An explicit owner instruction can restore a stopped item, but never
 // supplies authority to retrieve its old text or revive withdrawn evidence.

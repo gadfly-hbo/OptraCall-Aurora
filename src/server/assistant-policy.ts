@@ -22,7 +22,7 @@ export function readPolicy(db:DatabaseSync,w:string,actor:string):Policy{
 export function adoptedSources(db:DatabaseSync,w:string,actor:string,id:string,body?:string){
  const rows=db.prepare(`SELECT k.value, CASE WHEN k.value LIKE 'memory:%' AND
    EXISTS(SELECT 1 FROM json_each(a.payload,'$.background') b WHERE b.value=k.value)
-   THEN json_extract(r.result_json,'$.draft.body') END original
+   THEN substr(json_extract(r.result_json,'$.draft.body'),1+coalesce(json_extract(a.payload,'$.priorCharacters'),0)) END original
   FROM assistant_usage a JOIN json_each(a.payload,'$.sources') k
   LEFT JOIN root_operations r ON r.workspace_id=a.workspace_id AND r.actor_id=a.actor_id
    AND r.id=json_extract(a.payload,'$.operation') AND json_extract(r.result_json,'$.taskId')=?
@@ -126,8 +126,8 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
  }
  function recall(query:string,skip:string,exclude:string[],task?:string){return relatedDecisions(db,w,actor,read(),query,skip,exclude,task)}
  function currentMemory(key:string,exclude:string[]=[]){return currentCaseMemory(db,w,actor,read(),key,exclude)}
- function insights(query:string,conversation:string,exclude:readonly string[]){
-  return readInsights(db,w,actor,read(),query,conversation,exclude);
+ function insights(query:string,conversation:string,exclude:readonly string[],directory=false){
+  return readInsights(db,w,actor,read(),query,conversation,exclude,undefined,false,undefined,directory?Number.MAX_SAFE_INTEGER:6);
  }
  function select(source:string,kind:string,quote:string,condition:string,exclude:readonly string[],body?:string){
   return selectInsight(db,w,actor,read(),source,kind,quote,condition,exclude,body);

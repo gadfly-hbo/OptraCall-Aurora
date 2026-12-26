@@ -72,7 +72,7 @@ export type PolicyChange=
  |{type:'pause'|'resume'|'revoke'}
  |{type:'grant';grant:Grant;operation:string;range:string;modelRevision:number};
 export interface Usage {
- background?:string[];adoption?:'unchanged'|'edited'|'preexisting';
+ priorCharacters?:number;background?:string[];adoption?:'unchanged'|'edited'|'preexisting';
  at:string;object:string;operation:string;recipient:string;purpose:string;
  grantId?:string;exception?:boolean;sources?:string[];epoch?:number;processor?:string;state:'正式引用保存'|'交接已登记发送'|'准备交接'|'本人稿采用'|'本机检索'|'提交待核对'|'确认接收'|'服务返回错误'|'权限变更';
  passages:string[];

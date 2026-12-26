@@ -850,3 +850,40 @@ test('七组 4 · 未选方案保留原因而不视为失败',async t=>{
  assert.match(item.title,/未选/);
  assert.equal(JSON.parse(item.text).condition,'仅限可退货');
 });
+
+test('七组 5 · 目录第七项以后仍可找到，原件和停用始终先于排序',async t=>{
+ const f=fixture(t);
+ const a=await f.begin();
+ await a.tool('aurora_search_sources').run({query:f.source,offset:'0'});
+ for(const quote of ['分批引入经销商','分批','批引','引入','入经','经销','销商','经销商']){
+  await a.tool('aurora_case_insight').run({key:f.source,kind:'observation',quote,condition:'',target:''});
+ }
+ a.finish('done');
+ const b=await f.begin('查看以往招商');
+ const hits=JSON.parse(await b.tool('aurora_search_sources').run({query:'招商',offset:'0'}));
+ const notes=hits.items.filter((x:{key:string})=>x.key.startsWith('memory:insight:'));
+ assert.equal(notes.length,8);
+ assert.equal(f.policy.insights('招商','',[]).length,6);
+ f.withdraw();
+ assert.throws(b.ctx.verifyAccess);
+ b.finish('cancelled');
+});
+test('七组 5 · 原有段落保留时只检查实际新增的金额段，变形数字仍需核对',async t=>{
+ const f=fixture(t),{api,w,task,c,host}=f;
+ const a=await f.begin();
+ await a.tool('aurora_search_sources').run({query:f.source,offset:'0'});
+ await a.tool('aurora_cite_source').run({key:f.source});
+ await a.tool('aurora_prepare_draft').run({kind:'brief',title:'招商',text:'原要求\n175000'});
+ a.finish('done');
+ const s=api.assistant.turns(c).at(-1)!.suggestions[0]!;
+ await applyBrief(host,w,c,a.id,s.id,s.text);
+ f.withdraw();
+ function change(body:string){
+  const d=api.briefs.view(w,task.id).draft!;
+  api.briefs.saveDraft({...f.op(),id:task.id,expectedDraftRevision:d.revision,baseVersion:d.baseVersion,baseTaskRevision:api.get('task',w,task.id).revision,body,reason:'',references:[],providedBy:''});
+  return f.policy.changes([])[0]?.state;
+ }
+ assert.equal(change('原要求\n１７５,０００元'),'needsEvidence');
+ assert.equal(change('原要求\n17.5万'),'needsEvidence');
+ assert.equal(change('原要求\n363000'),'replacementDraft');
+});

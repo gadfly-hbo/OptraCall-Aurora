@@ -7,6 +7,7 @@ import {currentCaseMemory,changedEvidence,mayRecall} from './case-memory.ts';
 // draft can carry the link into an immutable version. No title or time joins.
 const adopted=`SELECT t.id,t.case_id,json_extract(r.result_json,'$.draft.id') draftId,
  json_extract(r.result_json,'$.draft.revision') draft,json_extract(r.result_json,'$.draft.body') body,
+ substr(json_extract(r.result_json,'$.draft.body'),1+coalesce(json_extract(a.payload,'$.priorCharacters'),0)) affected,
  json_extract(a.payload,'$.adoption') adoption,json_extract(a.payload,'$.background') background
  FROM assistant_usage a JOIN root_operations r ON r.workspace_id=a.workspace_id
  AND r.actor_id=a.actor_id AND r.id=json_extract(a.payload,'$.operation')
@@ -26,6 +27,12 @@ export function independentText(before:unknown,after:string){
  const normalize=(body:string)=>body.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
  const prior=normalize(before),next=normalize(after);
  if(!prior||!next||prior.includes(next)||next.includes(prior))return false;
+ const quantities=(value:string)=>[...value.normalize('NFKC').replace(/[,，]/gu,'').matchAll(/\d+(?:\.\d+)?[ ]*[万亿千]?/gu)].map(m=>{
+  const number=parseFloat(m[0]);
+  return Math.round(number*(m[0].endsWith('万')?1e4:m[0].endsWith('亿')?1e8:m[0].endsWith('千')?1e3:1)*100);
+ });
+ const numbers=new Set(quantities(before));
+ if(quantities(after).some(n=>numbers.has(n)))return false;
  const fragments=(body:string)=>body.match(/\p{N}+|(?:(?!\p{Script=Han})\p{L})+/gu)??[];
  const retained=new Set<string>(fragments(prior));
  for(const m of prior.matchAll(/(?=(\p{Script=Han}{2}))/gu))retained.add(m[1]!);
@@ -37,7 +44,7 @@ export function independentText(before:unknown,after:string){
 export function draftAllowed(db:DatabaseSync,w:string,actor:string,p:Policy,task:string,draft:string,revision:number,body:string){
  const rows=db.prepare(adopted+` AND t.id=? AND draftId=? AND draft<=?`).iterate(w,actor,task,draft,revision);
  for(const row of rows){
-  if(Number(row.draft)<revision&&independentText(row.body,body))continue;
+  if(Number(row.draft)<revision&&independentText(row.affected,body))continue;
   const sources:string[]=JSON.parse(String(row.background));
   if(sources.some(k=>!currentCaseMemory(db,w,actor,p,k)))return false;
  }
@@ -116,14 +123,14 @@ export function memoryChanges(db:DatabaseSync,w:string,actor:string,p:Policy,exc
    if(!doc||doc.actor_id!==actor)continue;
    const from=saved.get(w,actor,id,r.draftId!,Number(r.draft)+1,r.body!,Number(r.draft)+1,r.body!);
    const history=!!from&&consequences(db,w,actor,id,Number(from.version)).handoffs.some(h=>h.facts.includes('sent'));
-   const stillInUse=!independentText(r.body,String(doc.body));
+   const stillInUse=!independentText(r.affected,String(doc.body));
    const draft=doc.draft!==null&&doc.draft!==doc.body;
    // A discarded, never published proposal must not turn into a warning
    // on another draft. An edit alone is not proof of a new saved version.
    if(!from&&(!draft||doc.draftId!==r.draftId||Number(doc.revision)<Number(r.draft)))continue;
    const state=from&&Number(doc.current_version)>Number(from.version)&&!stillInUse&&
-    (!draft||independentText(r.body,String(doc.draft)))?'replaced':
-    draft&&independentText(r.body,String(doc.draft))?'replacementDraft':'needsEvidence';
+    (!draft||independentText(r.affected,String(doc.draft)))?'replaced':
+    draft&&independentText(r.affected,String(doc.draft))?'replacementDraft':'needsEvidence';
    const before=result.get(id);
    if(!before||before.state==='replaced'&&state!=='replaced'||before.state==='replacementDraft'&&state==='needsEvidence')
     result.set(id,{id,state,history:history||!!before?.history,stamp:checksum(w,actor,id,key,change),at:change});

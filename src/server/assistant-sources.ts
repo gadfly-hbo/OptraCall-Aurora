@@ -588,13 +588,13 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
    }
   }
  }
- async function expand(query:string,signal?:AbortSignal){
+ async function expand(query:string,start:number,signal?:AbortSignal){
   if(!learning||query.length<2||query.includes(':'))return;
   // Keep the initial range stable, but an explicit lookup can also
   // resolve records committed by a previous turn in this conversation.
-  const hits=api.assistant.policy.insights(query,'',scope.exclude);
+  const hits=api.assistant.policy.insights(query,'',scope.exclude,true);
   if(hits.length>1&&process.env.AURORA_SEMANTICA_PYTHON){
-   const subset=hits.map(x=>{
+   const subset=hits.slice(0,32).map(x=>{
     const data=JSON.parse(x.text);
     return {id:x.key,version:Number(x.key.split(':')[3]),terms:[data.quote,data.condition,data.ownerCorrection].filter(Boolean)};
    });
@@ -618,11 +618,20 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
    if(item.key.includes('@'))aliases.add(item.key);
    attach(item);
   }
-  for(const item of hits){
-   if(!api.assistant.policy.currentMemory(item.key,scope.exclude))throw new RootCommandError('REVISION_CONFLICT');
-   attach(item);
+  // Only materialize this directory page in the live session. Prior pages
+  // stay readable by key. Rebuild ordering independently of previous reads.
+  const matched=new Set(hits.map(x=>x.key));
+  const base=eligible.filter(x=>!matched.has(x.key)&&(aliases.has(x.key)||x.title.toLowerCase().includes(query)||x.text.toLowerCase().includes(query)));
+  const ordered=[...base,...hits.filter(x=>permitted(x.key))];
+  const page=ordered.slice(start,start+16);
+  for(const item of page){
+   if(!matched.has(item.key))continue;
+   const fresh=api.assistant.policy.insight(item.key,scope.exclude);
+   if(!fresh||fresh.text!==item.text)throw new RootCommandError('REVISION_CONFLICT');
+   attach(fresh);
   }
-  return aliases;
+  return {total:ordered.length,page:page.map(y=>eligible.find(x=>x.key===y.key)!)};
+
  }
  return {privateTurn,restore,focus:focus?.key,expand,staleHistory,learning,associations:new Map<string,'background'|'conflict'>(),carried:new Set<string>(),dependencyKeys,passages:[] as string[],locked,title,stale,catalog,allowed,eligible,manualOnly,verifyAccess,reviewedBaseline,mirrorsSaved,baseline:digest([t,baseline]),digest:range};
 }
