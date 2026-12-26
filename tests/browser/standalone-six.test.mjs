@@ -1517,3 +1517,43 @@ test('R002 leaving a self outcome draft returns directly to its task, including 
  await p.locator('[name=knowledgeName]').fill('抽检核对');await p.getByLabel('方法适用范围').fill('抽检');
  await btn('确认为知识').click();await returned();
 });
+
+for(const loss of ['confirmed','unknown','withdrawn'])test('七组 7 · 提炼确认回执 '+loss,async t=>{
+ const {p,btn,host,post}=await writingHost(t);
+ const {item}=await post('/api/tasks',{name:'纸袋记录'});
+ const path='/api/tasks/'+item.id+'/self-completions';
+ const completed=await post(path,{action:'complete',expectedRevision:1,note:'纸袋每批单独计数。'});
+ await p.goto(host.origin+'/');await btn('任务范围').click();await btn('全部任务').click();
+ await p.locator('.sx-row').filter({hasText:item.name}).first().click();
+ await btn('更多操作').click();await btn('提炼知识').click();
+ const body=p.locator('[name=knowledgeBody]');
+ const text='每批先登记批号，再独立核对。';
+ await body.fill(text);await p.locator('[name=knowledgeName]').fill('纸袋核对');
+ await p.getByLabel('方法适用范围').fill('纸袋');
+ const ops=[],lookups=[];
+ p.on('request',r=>{if(r.url().includes('/api/operations/'))lookups.push(r.url().split('/').at(-1))});
+ await p.route('**/api/knowledge/*/confirm',async route=>{
+  const input=route.request().postDataJSON();
+  ops.push(input.operationId);
+  if(loss==='unknown')return route.abort();
+  if(loss==='withdrawn'){
+   await post(path,{action:'correct',completionId:completed.record.id,expectedRevision:completed.item.revision,reason:'原记录错误'});
+   return route.continue();
+  }
+  const saved=await route.fetch();
+  assert.ok(saved.ok());
+  return route.abort();
+ });
+ const reads=loss==='withdrawn'?null:p.waitForResponse(r=>r.url().includes('/api/operations/'),{timeout:3500});
+ await btn('确认为知识').click();
+ if(reads)await reads;
+ if(loss==='confirmed')await body.waitFor({state:'hidden'});
+ else{
+  if(loss==='unknown')await btn('核对知识原结果').waitFor();
+  else await p.getByText(/所选准确来源|准确来源.*变化|版本或来源已变化|资格已变化|原稿.*保留/).first().waitFor();
+  assert.equal(await body.inputValue(),text);
+ }
+ assert.equal(ops.length,1);
+ assert.deepEqual(lookups,reads?ops:[]);
+ assert.equal(host.management.assistant.policy.assets(0).items.length,Number(loss==='confirmed'));
+});

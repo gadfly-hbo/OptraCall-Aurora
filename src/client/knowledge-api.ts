@@ -48,8 +48,10 @@ export function createKnowledgeClient(fetchRequest:typeof fetch=globalThis.fetch
    const item=x.item,versions=x.versions;
    return versions.every((row,index)=>v.record(row)&&row.id===id&&row.workspaceId===w&&v.integer(row.version)&&row.version>0&&(before===undefined||row.version<before)&&row.version<=item.currentVersion&&v.integer(row.baseVersion)&&row.baseVersion<row.version&&v.str(row.category)&&v.str(row.name)&&!!row.name.trim()&&v.str(row.reason)&&hash(row.snapshotHash)&&hash(row.fingerprint)&&actor(row.actor)&&v.instant(row.recordedAt)&&v.id(row.operationId)&&(index===0||Number(versions[index-1].version)>row.version))&&(x.next===null||x.next===versions.at(-1)?.version);
   },undefined,signal);},
-  async resolve(value:KnowledgeWriteInput,signal?:AbortSignal){const i=input(value),found=await request(`/api/operations/${i.operationId}`,(x):x is {state:'committed'|'not_found';item:KnowledgeReceipt|null}=>v.record(x)&&x.contract==='aurora.operation/1'&&x.workspaceId===i.workspaceId&&x.operationId===i.operationId&&(x.state==='committed'&&knowledgeReceipt(x.item,i)||x.state==='not_found'&&x.item===null),undefined,signal);
-   if(found.item)return checked(found.item);try{return await write(i,signal);}catch(e){if(e instanceof ManagementClientError&&['INVALID_INPUT','FORBIDDEN','NOT_FOUND','INVALID_STATE','REVISION_CONFLICT','OPERATION_CONFLICT'].includes(e.code))e.knownUnapplied=true;throw e;}
+  async resolve(value:KnowledgeWriteInput,signal?:AbortSignal,lookupOnly=false){const i=input(value),found=await request(`/api/operations/${i.operationId}`,(x):x is {state:'committed'|'not_found';item:KnowledgeReceipt|null}=>v.record(x)&&x.contract==='aurora.operation/1'&&x.workspaceId===i.workspaceId&&x.operationId===i.operationId&&(x.state==='committed'&&knowledgeReceipt(x.item,i)||x.state==='not_found'&&x.item===null),undefined,signal);
+   if(found.item)return checked(found.item);
+   if(lookupOnly)throw new ManagementClientError('OUTCOME_UNKNOWN');
+   try{return await write(i,signal);}catch(e){if(e instanceof ManagementClientError&&['INVALID_INPUT','FORBIDDEN','NOT_FOUND','INVALID_STATE','REVISION_CONFLICT','OPERATION_CONFLICT'].includes(e.code))e.knownUnapplied=true;throw e;}
   },
   originalPath:(id:string,n:number,contentId:string)=>`/api/knowledge/${encodeURIComponent(id)}/versions/${n}/originals/${encodeURIComponent(contentId)}`,
  };

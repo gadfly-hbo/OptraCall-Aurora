@@ -104,7 +104,15 @@ export function KnowledgeForm({choosePackage,initial,draftKey,verified,onClose,o
     if(baseline&&canonicalJson(input.snapshot)!==canonicalJson(knowledgeDraft(baseline.version.snapshot))&&!input.reason.trim()){setMessage('正式内容有变化，请简述此次修改说明。原稿仍保留。');return;}
     attempted=input;if(!persist({...state,snapshot:input.snapshot}))return;entry=holdKnowledge(draftKey,ref.current,input);const held=JSON.parse(entry.draftRaw) as KnowledgeDraftState;ref.current=held;setState(held);
    }
-   setBusy(true);setMessage('');dispatched=true;const result=resolve?await api.resolve(entry.input,abort.current.signal):await api.write(entry.input,abort.current.signal);await accepted(entry,result);
+   setBusy(true);setMessage('');dispatched=true;
+   const signal=abort.current.signal,original=entry.input;
+   const result=resolve?await api.resolve(original,signal):await api.write(original,signal).catch(error=>{
+    // A lost acknowledgement is not a new decision. Read the original
+    // receipt once. A miss must never initiate a second write here.
+    if(!state.method||!alive.current||signal.aborted||!(error instanceof ManagementClientError)||error.code!=='OUTCOME_UNKNOWN')throw error;
+    return api.resolve(original,signal,true).catch(()=>{throw error});
+   });
+   await accepted(entry,result);
   }catch(e){
    if(!alive.current)return;
    if(!entry&&attempted){try{entry=knowledgeConfirmationRequest(state.workspaceId,attempted!.operationId)??undefined;if(entry){const held=JSON.parse(entry.draftRaw) as KnowledgeDraftState;ref.current=held;setState(held);}}catch{/* Preserve unreadable storage without dispatch. */}}
