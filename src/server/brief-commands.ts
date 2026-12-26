@@ -1,3 +1,5 @@
+import {draftAllowed} from './memory-impact.ts';
+import {readPolicy} from './assistant-policy.ts';
 import {sqlText} from './sql-text.ts';
 import {qualifyMaterialSelections} from './material-consumers.ts';
 import type {MaterialWritePort} from './material-source-types.ts';
@@ -135,6 +137,7 @@ export function createBriefCommands(db:DatabaseSync,p:Port):BriefCommands & {cre
     verify();const before=task(input.workspaceId,input.id),saved=current(before),d=draft(before);
     if(before.revision!==input.expectedRevision||(saved?.version??0)!==input.expectedVersion||!d||d.revision!==input.draftRevision||d.baseVersion!==input.expectedVersion||d.baseTaskRevision!==input.expectedRevision)p.fail('REVISION_CONFLICT',before);
     if(saved&&saved.body===d.body&&p.canonical(saved.references)===p.canonical(d.references)&&p.canonical(saved.materials??[])===p.canonical(d.materials??[]))return receipt('aurora.brief-mutation/1',before,input.operationId,false);
+    if(!draftAllowed(db,w,p.actor.id,readPolicy(db,w,p.actor.id),before.id,d.id,d.revision,d.body))p.fail('REVISION_CONFLICT',before);
     p.qualifyCorrection(before,d.reason);
     const after=p.updateTask(before,{status:['draft','ready'].includes(before.status)?d.body.trim()?'ready':'draft':before.status});
     const version=append(after,input.operationId,d.body,d.references,d.reason,d.providedBy,before,d.materials??[]);

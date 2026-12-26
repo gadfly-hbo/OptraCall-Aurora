@@ -1,3 +1,6 @@
+import {outcomeKey} from '../shared/knowledge-impact.ts';
+import {rankMemory} from './memory-projection.ts';
+import type {Learning} from './case-insights.ts';
 import {handoffBody} from '../shared/handoff-body.ts';
 import type {AssistantAccess} from './assistant-tools.ts';
 import {createHash} from 'node:crypto';
@@ -30,17 +33,30 @@ function validate(t:Topic,w:string){
 export type ReadSource=Source&{text:string};
 export function metadata({text:_text,...source}:ReadSource){return source;}
 export async function collectSources(api:AssistantAccess,w:string,thread:Thread){
- const {target:t,scope}=thread;
+ const {target:t}=thread;
+ let {scope}=thread;
  validate(t,w);
  const {object:id,version:v}=t;
  const {workspace}=api.workspaceSettings.read(w);
  const policy=api.assistant.policy.read(),grant=policy.grant;
+ const temporaryExclusion=/^(?:请|麻烦你?)?(?:帮我)?(?:这次|本次|本轮)(?:先)?(?:别用|不用|不要使用|不要用|排除|不参考|不要参考)/u.test(thread.input.trim());
+ // Narrow a unique reference only. Ambiguous requests retain the broad
+ // protection. Do not persist the derived exclusion in the owner's grant.
+ const instruction=thread.input.trim().replace(/^(?:请|麻烦你?)?(?:帮我)?/u,'');
+ const prior=()=>api.assistant.turns(thread.conversation).filter(x=>x.state!=='unknown').at(-1);
+ const skip=temporaryExclusion&&/^(?:这次|本次|本轮)(?:先)?(?:别用|不用|不要使用|不要用|排除|不参考|不要参考)这条(?:经验|记忆)(?:[。！!]?|[，,]继续(?:(?!别|不|仅|除)[\p{Script=Han}]){0,12})$/u.test(instruction)?
+  api.assistant.policy.focus(prior(),scope.exclude):undefined;
+ const skipSource=skip&&JSON.parse(skip.text).source as string|undefined;
+ const precise=skip&&skipSource&&/^memory:[a-f0-9-]{36}:[a-f0-9-]{36}:[1-9]\d*$/u.test(skipSource);
+ if(precise)scope={...scope,exclude:[...scope.exclude,skip.key,skipSource,'record:'+skipSource.split(':')[2]]};
+ const privateTurn=temporaryExclusion||/(?:不要|不许|禁止|不得|别|不必|不用|无需|不再)[^。！？；\n]*(?:记|保存|保留|学习|留存|沉淀|提炼)|不(?:留|记|保存|学习|保留)/u.test(thread.input);
  const writing=t.part==='writing',owner=t.kind+':'+id;
  const extracting=t.part==='extract'||t.part==='reflection',library=t.part==='library';
  if(t.part==='interpret'&&(scope.include.length||scope.temporary)||
     (extracting||library)&&(scope.temporary||scope.include.some(k=>!/^knowledge:[0-9a-f-]{36}:[1-9][0-9]*$/u.test(k))))invalid();
  const origins=new Map<string,import('../shared/knowledge-contracts.ts').Outcome>();
  const checks:Promise<boolean>[]=[];
+ const memories:string[]=[];
  let parentKey='';
  let checkRevision:number|undefined;
  const checkInputs=new Set<string>();
@@ -80,6 +96,13 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
   }catch(e){unavailable('summary','本人待处理与近期记录',e);}
  }
  const limited=new Set<string>();
+ // A date without a time includes the entire local day. The policy epoch
+ // and knowledge revision need not change when the clock crosses midnight.
+ function day(){
+  const now=new Date();
+  return [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+ }
+ let from='',until='';
  const rights=new Map<string,boolean>(),provided=new Map<string,number>();
  const processor=api.processor?.();
  // An exclusion follows the original across tasks, versions and later deselection.
@@ -93,9 +116,18 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
  // Material and goal resolution can yield. Recheck transitive restrictions
  // synchronously at the point of use, including inside the draft transaction.
  function verifyAccess(){
+  const current=day();
+  if(current<from||until&&current>until)throw new RootCommandError('REVISION_CONFLICT');
   if(checkRevision!==undefined&&api.get('task',w,id).revision!==checkRevision)throw new RootCommandError('REVISION_CONFLICT');
-  if(canonical(api.assistant.read(thread.conversation).scope)!==canonical(scope))throw new RootCommandError('REVISION_CONFLICT');
+  if(canonical(api.assistant.read(thread.conversation).scope)!==canonical(thread.scope))throw new RootCommandError('REVISION_CONFLICT');
   if(api.assistant.policy.read().epoch!==policy.epoch||api.processor?.()!==processor)throw new RootCommandError('REVISION_CONFLICT');
+  for(const key of memories){
+   // A question can keep its identity while an answer is withdrawn.
+   if(key.startsWith('memory:insight:')){
+    const fresh=api.assistant.policy.insight(key,scope.exclude);
+    if(!fresh||!eligible.some(s=>s.key===key&&s.text===fresh.text))throw new RootCommandError('REVISION_CONFLICT');
+   }else if(!api.assistant.policy.currentMemory(key,scope.exclude))throw new RootCommandError('REVISION_CONFLICT');
+  }
   for(const o of origins.values())if(!api.assistant.policy.fact(o))throw new RootCommandError('REVISION_CONFLICT');
   for(const [object,revision] of provided){
    const {item,state}=api.knowledge.management.view(w,object);
@@ -113,6 +145,8 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
   if(grant&&!grant.future&&!grant.keys.some(k=>k==='knowledge:'+object+':'+version||k.startsWith('material:'+object+':'+version+':')))return false;
   if(local('knowledge:'+object)||policy.limits['knowledge:'+object]?.mode==='current'&&owner!=='knowledge:'+object||grant&&!grant.knowledge||state.retired||state.outboundBlocked||excluded.has(object))return false;
   const s=api.knowledge.version(w,object,version).version.snapshot;
+  const current=day();
+  if(s.validFrom&&s.validFrom>current||s.validUntil&&s.validUntil<current)return false;
   for(const o of s.outcomes??[]){
    const f=api.assistant.policy.fact(o),task='task:'+o.taskId,source=(o.kind==='self'?'self':'delivery')+':'+o.record+':'+o.version;
    if(!f||grant&&!grant.business||[task,f.parent,source].some(k=>k&&(local(k)||policy.limits[k]?.mode==='current'&&k!==owner&&k!==parentKey||scope.exclude.includes(k)||grant?.excluded?.includes(k))))return false;
@@ -131,7 +165,11 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
     (s.materials??[]).every(x=>x.origin?.kind!=='package'&&x.reference.kind!=='delivery'&&
       (!('caseId' in x.reference)||!local('case:'+x.reference.caseId))&&x.reference.kind!=='task_brief'&&
       (x.reference.kind!=='knowledge'||!limited.has(x.reference.id)&&localOnly(x.reference.id,x.reference.version)));
-  if(ok&&!provided.has(object))provided.set(object,item.revision);
+  if(ok){
+   if(!provided.has(object))provided.set(object,item.revision);
+   if(s.validFrom&&s.validFrom>from)from=s.validFrom;
+   if(s.validUntil&&(!until||s.validUntil<until))until=s.validUntil;
+  }
   rights.set(key,ok);return ok;
  }
  function knowledge(object:string,version:number){
@@ -150,9 +188,10 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
  }
  // A brief and its precise source selections travel together. If a source is
  // denied or ambiguous, the derived body cannot be exposed as an independent hit.
- function readableBody(materials:readonly Pick<MaterialSnapshot,'reference'|'origin'>[]=[]){
-  try{return api.assistant.policy.dependencies(id).every(key=>{
+ function readableBody(materials:readonly Pick<MaterialSnapshot,'reference'|'origin'>[]=[],body?:string){
+  try{return api.assistant.policy.dependencies(id,body).every(key=>{
    const [kind,asset,version]=key.split(':');
+   if(kind==='memory')return api.assistant.policy.currentMemory(key,scope.exclude);
    if(kind==='task'&&asset){
     const task=api.get('task',w,asset);
     return !local(key)&&!grant?.excluded?.includes(key)&&policy.limits[key]?.mode!=='current'&&(!task.caseId||!local('case:'+task.caseId))&&policy.discovery&&!!grant?.business;
@@ -170,7 +209,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
    const original=api.briefs.version(w,id,snapshot.version).version;
    return snapshot.workspaceId===w&&snapshot.taskId===id&&original.id===snapshot.id&&
     original.version===snapshot.version&&(original.body===snapshot.body||handoffBody(original.body).body===snapshot.body)&&
-    !scope.exclude.includes('brief:'+id+':'+snapshot.version)&&readableBody(original.materials);
+    !scope.exclude.includes('brief:'+id+':'+snapshot.version)&&readableBody(original.materials,original.body);
   }catch{return false;}
  }
  function brief(body:string,version:number,revision?:number){
@@ -265,8 +304,14 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
    mirrorsSaved=true;
    if(d.baseTaskRevision<x.revision)reviewedBaseline=digest([t,[x.revision,current,d.revision+1,parent?.revision??0]]);
   }
+  const impact=!scope.include.length&&!scope.temporary&&!stale&&!t.record&&
+    !scope.exclude.includes(owner)&&!scope.exclude.includes(parentKey)&&
+    api.assistant.policy.changes(scope.exclude,id)[0];
+  const update=impact&&impact.state!=='replaced'?{notice:'依据已变化。'+
+   (impact.state==='replacementDraft'?'目前仅有替代稿，尚未正式采用。':'受影响部分缺少有效依据，不沿用旧结论。')+
+   (impact.history?'原交接保留，未对外补发。':'')}:{};
   add('task:'+id,title+' · r'+x.revision,link,'metadata',
-   {name:title,code:x.code,priority:x.priority,status:x.status,dueDate:x.dueDate,summary:x.summary,purpose:x.purpose,currentSaved:current});
+   {...update,name:title,code:x.code,priority:x.priority,status:x.status,dueDate:x.dueDate,summary:x.summary,purpose:x.purpose,currentSaved:current});
   try{
    const facts=api.collaboration.view(w,id);
    const handoff=facts.handoffs.find(h=>h.id===(t.part==='handoff'?t.record:facts.currentHandoffId));
@@ -381,7 +426,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
    }
    if(selected&&!(t.part==='draft'&&stale)){
     const outsideExcerpt=grant?.mode==='case'&&selected.materials?.some(m=>materialSourceKey(m)!==grant.excerpt);
-    if(outsideExcerpt||!readableBody(selected.materials))add('brief:'+id+':'+v,'说明书依据待核对','','denied','');
+    if(outsideExcerpt||!readableBody(selected.materials,selected.body))add('brief:'+id+':'+v,'说明书依据待核对','','denied','');
     else if('baseVersion' in selected)brief(selected.body,selected.baseVersion,selected.revision);
     else brief(selected.body,selected.version);
     for(const m of selected.materials??[]){
@@ -470,6 +515,8 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
  const locked=t.kind==='case'&&(grant?.excluded?.includes('focus:'+id)||grant?.excluded?.includes('case:'+id))||grant?.mode==='case'&&parentKey!=='case:'+grant.caseId||local(owner)||local(parentKey)||['paused','revoked'].includes(policy.state)||
   (!!grant&&(grant.processor!==digest(processor??'')||(attachedOnly||['work','once'].includes(grant.mode))&&grant.object!==owner));
  function permitted(key:string){
+  if(precise&&(scope.exclude.includes(key)||key.startsWith('record:'+skipSource.split(':')[2]+':')||key.startsWith(skipSource+'@')))return false;
+  if(temporaryExclusion&&!precise&&/^(?:record|memory|material|self|delivery|knowledge):/.test(key))return false;
   if(locked||grant?.excluded?.includes(key))return false;
   if(extracting&&!key.startsWith('knowledge:')&&(!key.startsWith('delivery:')&&!key.startsWith('self:')||[owner,parentKey].some(k=>scope.exclude.includes(k)||grant?.excluded?.includes(k))))return false;
   if((library||t.part==='interpret')&&!key.startsWith('knowledge:'))return false;
@@ -503,11 +550,126 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
   return true;
  }
  if(!(await Promise.all(checks)).every(Boolean))throw new RootCommandError('REVISION_CONFLICT');
+ let learning:Learning|undefined;
+ if((!temporaryExclusion||precise)&&!locked&&processor&&!parentExcluded&&!scope.temporary&&!scope.include.length&&!policy.limits[owner]&&!policy.limits[parentKey]&&
+    !scope.exclude.includes(parentKey)&&(t.kind==='case'||t.kind==='task'||t.kind==='workspace'&&grant?.memory===true&&!t.part)&&(!t.part||writing||t.part==='plan')){
+  if(policy.state==='active'&&policy.discovery&&grant?.mode==='workspace'&&grant.business&&grant.future&&
+     !scope.exclude.includes(owner)&&!grant.excluded?.includes(owner)){
+   learning={epoch:policy.epoch,items:new Map(),changes:new Map()};
+   for(const item of api.assistant.policy.insights(title,thread.conversation,scope.exclude)){
+    if(!permitted(item.key))continue;
+    memories.push(item.key);
+    add(item.key,item.title,item.link,'full',item.text);
+   }
+  }
+  for(const item of api.assistant.policy.recall(title,t.kind==='case'?id:parentKey.slice(5),scope.exclude,t.kind==='task'?id:undefined)){
+   if(!permitted(item.key))continue;
+   memories.push(item.key);
+   add(item.key,item.title,item.link,'full',item.text);
+  }
+ }
  const eligible=allowed.filter(s=>permitted(s.key)).filter(s=>!['denied','unavailable','missing'].includes(s.level)&&
   (!parentExcluded||s.key==='temporary'||s.key.startsWith('guide:')));
  // Current commands cannot persist a new knowledge dependency without silently
  // changing the user's selected references. Keep these suggestions read-only.
  const manualOnly=extracting||library||t.part==='interpret'?true:writing?scope.include.length>0||!!scope.temporary:provided.size>0;
  const dependencyKeys=[...provided.keys()].map(x=>'knowledge:'+x);
- return {carried:new Set<string>(),dependencyKeys,passages:[] as string[],locked,title,stale,catalog,allowed,eligible,manualOnly,verifyAccess,reviewedBaseline,mirrorsSaved,baseline:digest([t,baseline]),digest:digest([t,scope,processor,policy.epoch,...(t.part==='check'?[baseline]:[]),[...provided],eligible.map(x=>[x.key,x.digest,x.title])])};
+ const referBack=learning&&/^(?:重新启用这条|恢复这条|把这条|将这条|恢复使用这条|确认删除这条|我没说|我没有说|我并没有说|只适用|仅适用|仅限|不适用|以后停用这条|停用这条|先不看)/u.test(instruction);
+ const last=referBack?prior():undefined;
+ const restore=last&&/^(?:重新启用|恢复使用|恢复)这条/.test(instruction)?api.assistant.policy.restoreKey(last,scope.exclude):undefined;
+ const focus=last?api.assistant.policy.focus(last,scope.exclude):undefined;
+ const range=digest([t,scope,processor,policy.epoch,...(t.part==='check'?[baseline]:[]),[...provided],eligible.map(x=>[x.key,x.digest,x.title])]);
+ // On-demand reads keep the original authorization boundary. Rehydrate
+ // only prior locators from the same range, checking the live original.
+ function attach(hit:Pick<ReadSource,'key'|'title'|'link'|'text'>|undefined){
+  if(!learning||!hit||!permitted(hit.key)||seen.has(hit.key))return;
+  const {key,title,link,text}=hit;
+  memories.push(key);seen.add(key);
+  eligible.push({key,title,link,text,level:'full',digest:digest(['full',text])});
+ }
+ async function attachOutcome(key:string){
+  if(seen.has(key)||!learning||!permitted(key))return;
+  const row=api.assistant.policy.outcomeRight(key,scope.exclude);
+  if(!row)return;
+  let text=row.text;
+  const {taskId,record,version,kind}=row.origin;
+  if(kind==='delivery'){
+   const result=await api.deliveries.evidence?.(w,taskId,record,version);
+   if(!result||result.basisState!=='ready'||!result.detail.completeOriginal||result.detail.supersededBy)return;
+   text=result.detail.text??'';
+   if(createHash('sha256').update(text).digest('hex')!==row.hash)return;
+  }
+  if(text.trim())attach({key,title:row.name+' · '+(kind==='self'?'自办成果':'已验收正文')+' v'+version+(policy.experiences?.[outcomeKey(row.origin)]?.declinedFormal?' · 本人已拒绝此版正式化，不再建议':''),link:'/tasks/'+taskId,text});
+ }
+ let staleHistory=temporaryExclusion;
+ if(learning){
+  attach(focus);
+  for(const turn of temporaryExclusion?[]:api.assistant.contextTurns(thread.conversation)){
+   if(turn.range!==range)continue;
+   for(const source of turn.sources){
+    if(!source.key.startsWith('memory:'))continue;
+    if(source.key.startsWith('memory:outcome:'))await attachOutcome(source.key);
+    if(!seen.has(source.key))attach(source.key.startsWith('memory:insight:')?
+     api.assistant.policy.insight(source.key,scope.exclude):api.assistant.policy.recalled(source.key,scope.exclude));
+    if(!eligible.some(x=>x.key===source.key&&x.digest===source.digest))staleHistory=true;
+   }
+  }
+ }
+ async function expand(query:string,start:number,signal?:AbortSignal){
+  if(!learning||query.length<2||query.includes(':'))return;
+  if(query==='@experience'){
+   const candidates=api.assistant.policy.explore(scope.exclude,start);
+   const page:ReadSource[]=[];
+   for(const hit of candidates.slice(0,8)){
+    attach(hit);
+    const item=eligible.find(s=>s.key===hit.key&&s.text===hit.text);
+    if(item)page.push(item);
+   }
+   return {page,total:start+page.length,more:candidates.length>8};
+  }
+  // Keep the initial range stable, but an explicit lookup can also
+  // resolve records committed by a previous turn in this conversation.
+  const hits=api.assistant.policy.insights(query,'',scope.exclude,true);
+  if(hits.length>1&&process.env.AURORA_SEMANTICA_PYTHON){
+   const subset=hits.slice(0,32).map(x=>{
+    const data=JSON.parse(x.text);
+    return {id:x.key,version:Number(x.key.split(':')[3]),terms:[data.ownerCorrection,data.inference?.method,data.inference?.boundary,data.inference?.counter,data.inference?.revisit,data.quote,data.condition].filter(Boolean)};
+   });
+   const ranked=await rankMemory(subset,query,r=>api.assistant.policy.currentMemory(r.id,scope.exclude),undefined,signal);
+   if(ranked.state==='stale')throw new RootCommandError('REVISION_CONFLICT');
+   const exact=new Set(ranked.matches.map(m=>m.id));
+   hits.sort((a,b)=>Number(b.priority)-Number(a.priority)||Number(exact.has(b.key))-Number(exact.has(a.key)));
+  }
+  signal?.throwIfAborted();
+  verifyAccess();
+  const related=api.assistant.policy.recall(query,t.kind==='case'?id:parentKey.slice(5),scope.exclude,t.kind==='task'?id:undefined);
+  const aliases=new Set<string>();
+  const originals=api.assistant.policy.outcomeKeys(query,scope.exclude).filter(permitted);
+  for(const item of related){
+   // Treat goal and past-use relationships as discovery only. Their
+   // locators are rechecked independently of the underlying evidence.
+   if(item.key.includes('@'))aliases.add(item.key);
+   attach(item);
+  }
+  // Only materialize this directory page in the live session. Prior pages
+  // stay readable by key. Rebuild ordering independently of previous reads.
+  const matched=new Set([...originals,...hits.map(x=>x.key)]);
+  const base=eligible.filter(x=>!matched.has(x.key)&&(aliases.has(x.key)||x.title.toLowerCase().includes(query)||x.text.toLowerCase().includes(query)));
+  const ordered=[...base,...hits.filter(x=>permitted(x.key)),...originals.map(key=>({key,text:''}))];
+  const page=ordered.slice(start,start+16);
+  for(const item of page){
+   if(!matched.has(item.key))continue;
+   if(item.key.startsWith('memory:outcome:')){
+    signal?.throwIfAborted();
+    await attachOutcome(item.key);
+    continue;
+   }
+   const fresh=api.assistant.policy.insight(item.key,scope.exclude);
+   if(!fresh||fresh.text!==item.text)throw new RootCommandError('REVISION_CONFLICT');
+   attach(fresh);
+  }
+  return {total:ordered.length,page:page.flatMap(y=>eligible.filter(x=>x.key===y.key))};
+
+ }
+ return {privateTurn,restore,focus:focus?.key,expand,staleHistory,learning,associations:new Map<string,'background'|'conflict'>(),carried:new Set<string>(),dependencyKeys,passages:[] as string[],locked,title,stale,catalog,allowed,eligible,manualOnly,verifyAccess,reviewedBaseline,mirrorsSaved,baseline:digest([t,baseline]),digest:range};
 }

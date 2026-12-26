@@ -174,6 +174,13 @@ export function managementTool(tool:import('./port.ts').ManagementTool,ctx:Conte
  return {name:tool.name,label:tool.name,description:tool.description,
   ...(tool.preferStrictParameters?{constrainedSampling:{type:'json_schema',strict:'prefer'} as const}:{}),
   parameters:{type:'object',properties,required:fields,additionalProperties:false} as unknown as NonNullable<Tools>[number]['parameters'],
+  // Validate before Pi's schema coercion. The management contract is
+  // string-only. Preserve the actual submitted arguments on rejection.
+  prepareArguments(args:unknown){
+   if(!args||typeof args!=='object'||Array.isArray(args)||
+      Object.values(args).some(value=>typeof value!=='string'))throw Error('参数错误');
+   return args as Record<string,string>;
+  },
   async execute(_call,params,signal){
    if(!ctx.isCurrent()||signal?.aborted)throw Error('CANCELLED');
    const data=params as Record<string,string>;

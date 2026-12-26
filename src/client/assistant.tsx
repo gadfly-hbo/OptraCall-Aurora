@@ -189,7 +189,13 @@ export function Assistant({pins,w,actor,workspace,page,start,close,navigate,chan
   }
   catch(e){notify(assistantError(e));}
  }
- async function save(scope:Range,send:boolean){
+ // Only point to a successful discussion's existing review. The Host binds
+ // range to target, versions, processor and grant epoch, and rechecks on send.
+ function caseReviewKey({target,scope}:AssistantView['thread']){
+  return target.kind==='case'&&!target.part&&!scope.temporary&&!scope.include.length&&!scope.exclude.length
+   ?key+'.caseReview.'+target.object:null;
+ }
+ async function save(scope:Range,send:boolean,reuseCaseReview=false){
   if(!view||!thread||!c||conflict)return;
   const g=generation.current,question=text.current,op=crypto.randomUUID();
   if(!keep(base(c),String(thread.revision))||!keep(scopeKey(c),JSON.stringify(scope)))
@@ -209,6 +215,16 @@ export function Assistant({pins,w,actor,workspace,page,start,close,navigate,chan
       fresh.range!==view.range&&JSON.stringify(scope)===JSON.stringify(thread.scope)){
     notify('模型或资料范围已变化，请重新核对后发送。');return;
    }
+   if(reuseCaseReview){
+    const policy=await client.policy();
+    if(g!==generation.current)return;
+    if(fresh.stale||!fresh.authorized.length||policy.state==='paused'||policy.state==='revoked'){
+     notify('模型或资料范围已变化，请重新核对后发送。');return;
+    }
+    if(policy.state!=='active'||!policy.valid||!policy.grant||policy.grant.mode==='once'){
+     setRange('send');return;
+    }
+   }
    if(!keep(pending(c),op)){notify('无法保留本次操作编号，输入尚未提交。请恢复浏览器存储。');return;}
    dispatched=true;
    wait(op);lock(false);
@@ -219,7 +235,9 @@ export function Assistant({pins,w,actor,workspace,page,start,close,navigate,chan
    const result=next.turns.find(x=>x.operationId===op);
    if(result?.state==='done'){
     if(text.current===question){change('');keep(key+'.input.'+c,null);}
-    redo(false);keep(key+'.permit.'+c,fresh.range+':'+fresh.model.revision);select(undefined);
+    redo(false);select(undefined);
+    const review=caseReviewKey(fresh.thread);
+    if(keep(key+'.permit.'+c,fresh.range+':'+fresh.model.revision)&&review&&!selection)keep(review,c);
    }
    if(result?.activity.some(x=>x.state==='saved'))changed();
   }catch(e){
@@ -240,8 +258,15 @@ export function Assistant({pins,w,actor,workspace,page,start,close,navigate,chan
  function submit(){
   if(!view?.model||!c||active||busy||conflict||view.stale||unknown||missingTurn||view.historyUnavailable||!text.current.trim())return;
   if(windowScope(c)){setRange('edit');return;}
-  if(read(key+'.permit.'+c)!==view.range+':'+view.model.revision)setRange('send');
-  else void save(view.thread.scope,true);
+  const signature=view.range+':'+view.model.revision;
+  if(read(key+'.permit.'+c)===signature)return void save(view.thread.scope,true);
+  const review=caseReviewKey(view.thread);
+  const previous=review&&!selection&&!view.turns.length?read(review):null;
+  if(previous&&previous!==c){
+   if(!view.authorized.length){notify(assistantError(Error('FORBIDDEN')));return;}
+   if(read(key+'.permit.'+previous)===signature)return void save(view.thread.scope,true,true);
+  }
+  setRange('send');
  }
  async function stop(){
   if(!active||!c)return;

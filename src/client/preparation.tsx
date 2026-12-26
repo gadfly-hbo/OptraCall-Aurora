@@ -41,8 +41,22 @@ export function usePreparation(w:string,actor:string,observe=true){
    check(work);
    if(ready.range!==view.range)throw Error('REVISION_CONFLICT');
    request.current=work;say('正在整理…');
-   const done=await api.request(c,'send',{revision:ready.thread.revision,modelRevision:work.view.model!.revision,
-    operationId:op,range:ready.range,restart:!work.resume||!!grant});
+   let done:AssistantView;
+   try{
+    done=await api.request(c,'send',{revision:ready.thread.revision,modelRevision:work.view.model!.revision,
+     operationId:op,range:ready.range,restart:!work.resume||!!grant});
+   }catch(e){
+    if(!['reflection','extract'].includes(work.topic.part??'')||
+      !(e instanceof TypeError||e instanceof SyntaxError||e instanceof Error&&['UNKNOWN','STORAGE_UNKNOWN'].includes(e.message)))throw e;
+    check(work);
+    if(request.current!==work)return;
+    const original=await api.request(c,'reconcile',{operationId:op}).catch(()=>null);
+    if(!original||!original.turns.some(t=>t.operationId===op&&t.state!=='unknown')){
+     check(work);
+     say('提炼结果待核，已保留本人稿，未重复提交。');return;
+    }
+    done=original;
+   }
    if(request.current!==work)return;
    check(work);
    const turn=done.turns.find(t=>t.operationId===op);

@@ -1,4 +1,4 @@
-import {lstatSync,readFileSync,readdirSync} from 'node:fs';
+import {writeFileSync,lstatSync,readFileSync,readdirSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
 import {digest} from './backup-snapshot.ts';
 import {join} from 'node:path';
@@ -22,6 +22,42 @@ export function privateText(path:string,limit=4096){
 export function identity(dir:string,id:string){
  const {dev,ino}=regular(join(dir,'aurora.sqlite'));
  return JSON.stringify({product,id,dev,ino});
+}
+
+// Only protocol identifiers and scope receipts live in this private index.
+// The workspace lease serializes operations. Never adopt an unbound file,
+// or silently replace a missing index after a deletion or a restoration.
+export function turnIndex<T>(dir:string,id:string,token:string,create:boolean,run:(db:DatabaseSync)=>T):T{
+ const path=join(dir,'turns.sqlite'),owner=identity(dir,id);
+ check(uuid(token)&&!exists(path+'-wal')&&!exists(path+'-shm'));
+ if(create){
+  check(!exists(path+'-journal'));
+  writeFileSync(path,'',{flag:'wx',mode:0o600});
+ }
+ const file=regular(path);
+ check(file.uid===userInfo().uid&&!(file.mode&0o077)&&(create||file.size>=4096&&file.size%4096===0)&&file.size<=16*1024*1024);
+ if(exists(path+'-journal')){
+  const j=regular(path+'-journal');check(j.uid===file.uid&&!(j.mode&0o077));
+ }
+ const db=new DatabaseSync(path);
+ try{
+  db.exec('PRAGMA trusted_schema=OFF; PRAGMA max_page_count=4096; PRAGMA synchronous=FULL');
+  if(create){
+   db.exec(`BEGIN;
+    CREATE TABLE binding(owner TEXT NOT NULL,token TEXT PRIMARY KEY) WITHOUT ROWID;
+    CREATE TABLE turns(id TEXT PRIMARY KEY,scope TEXT NOT NULL) WITHOUT ROWID;
+    CREATE TABLE increments(turn TEXT,part TEXT,operation TEXT NOT NULL,PRIMARY KEY(turn,part)) WITHOUT ROWID;`);
+   db.prepare('INSERT INTO binding VALUES(?,?)').run(owner,token);
+   db.exec('COMMIT');
+  }
+  check(db.prepare('SELECT owner FROM binding WHERE token=?').get(token)?.owner===owner);
+  check(db.prepare('PRAGMA page_size').get()?.page_size===4096);
+  check(Number(db.prepare('PRAGMA page_count').get()?.page_count)*4096===regular(path).size);
+  return run(db);
+ }catch(error){
+  if((error as {errcode?:number}).errcode===13)throw Error('NO_SPACE');
+  throw error;
+ }finally{db.close()}
 }
 
 // The binding lives outside the workspace so a missing database (or a missing
@@ -71,7 +107,12 @@ export function checkClearTree(root:string,id:string){
     if(original&&name.startsWith('restored-')&&uuid(name.slice(9))){
      directory(path);visit(path);
      }else if(name==='cooperation.json'){
-     check(JSON.parse(privateText(path,16*1024*1024)).owner===identity(dir,id));
+     const snapshot=JSON.parse(privateText(path,16*1024*1024));
+     check(snapshot.owner===identity(dir,id));
+     if(snapshot.turnIndex)check(exists(join(dir,'turns.sqlite')));
+    }else if(name==='turns.sqlite'){
+     const snapshot=JSON.parse(privateText(join(dir,'cooperation.json'),16*1024*1024));
+     turnIndex(dir,id,snapshot.turnIndex,false,db=>check(db.prepare('PRAGMA quick_check').get()?.quick_check==='ok'));
     }else if(name==='board.json'){
      readBoard(dir,id);
     }else if(name==='contents'){

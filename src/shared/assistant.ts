@@ -23,6 +23,7 @@ export interface Thread {
 }
 export interface Source {key:string;title:string;level:'metadata'|'full'|'excerpt'|'summary'|'missing'|'denied'|'unavailable';digest:string;link:string}
 export interface Suggestion {
+ background?:string[];
  method?:{summary:string;tags:string[];scope:string;conditions:string};
  conflict?:{key:string;quote:string;internal:boolean};citations?:string[];id:string;kind:'brief'|'selection'|'task'|'decision'|'feedback'|'agreement'|'milestone'|'strategy'|'goal'|'knowledge'|'review'|'reviewTask'|'case';
  title:string;text:string;state:'pending'|'prepared'|'discarded'|'applied'|'unknown';baseline:string;reviewedBaseline?:string;operationId?:string;selection?:TextSelection;appliedDigest?:string;
@@ -52,18 +53,21 @@ export interface AssistantView {
  active:string|null;historyUnavailable:boolean;manualOnly?:boolean;
 }
 export type Limit={mode:'inherit'|'current'|'local';outbound:boolean};
-export type Grant={excluded?:string[];source?:'attached'|'space';caseId?:string;excerpt?:string;mode:'case'|'workspace'|'work'|'custom'|'once';future:boolean;knowledge:boolean;business:boolean};
+export type Grant={memory?:boolean;excluded?:string[];source?:'attached'|'space';caseId?:string;excerpt?:string;mode:'case'|'workspace'|'work'|'custom'|'once';future:boolean;knowledge:boolean;business:boolean};
 export interface CheckOptions {first:boolean;follow:boolean;draft:boolean;requests:number}
 export interface Policy {
- experiences?:Record<string,{text:string;ignored:boolean}>;
+ experiences?:Record<string,{text:string;ignored:boolean;declinedFormal?:true}>;
  checks?:CheckOptions&{id:string;processor:string};
  revision:number;epoch:number;state:'off'|'active'|'paused'|'revoked';
  tips:boolean;auto:boolean;discovery:boolean;
  notes:Record<string,string>;limits:Record<string,Limit>;
  grant?:Grant&{object:string;operation:string;processor:string;at:string;keys:string[]};
 }
+export type OwnerMemory={key:string;name:string;qualification:string;stopped?:boolean};
 export type PolicyChange=
+ |{type:'memory';key:string;action:'correct'|'stop'|'restore';qualification:string}
  |({type:'checks'}&CheckOptions)
+ |{type:'declineFormal';origin:import('./knowledge-contracts.ts').Outcome}
  |{type:'experience';origin:import('./knowledge-contracts.ts').Outcome;text:string;ignored:boolean}
  |{type:'note';task:string;text:string}
  |{type:'limit';key:string;limit:Limit}
@@ -71,6 +75,7 @@ export type PolicyChange=
  |{type:'pause'|'resume'|'revoke'}
  |{type:'grant';grant:Grant;operation:string;range:string;modelRevision:number};
 export interface Usage {
+ retained?:{start:number;end:number}[];priorCharacters?:number;background?:string[];adoption?:'unchanged'|'edited'|'preexisting';
  at:string;object:string;operation:string;recipient:string;purpose:string;
  grantId?:string;exception?:boolean;sources?:string[];epoch?:number;processor?:string;state:'正式引用保存'|'交接已登记发送'|'准备交接'|'本人稿采用'|'本机检索'|'提交待核对'|'确认接收'|'服务返回错误'|'权限变更';
  passages:string[];

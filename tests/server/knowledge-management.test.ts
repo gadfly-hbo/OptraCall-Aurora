@@ -65,7 +65,7 @@ test('B03 genuine schema 31 shape upgrades without reinterpreting old notes and 
  assert.equal(m.view(w,input.id).state.outboundBlocked,undefined);
  const current=new DatabaseSync(file),old=join(dir,'prior.sqlite');
  t.after(()=>current.close());
- assert(hasExpectedSchema(current,35));
+ assert(hasExpectedSchema(current,36));
  current.prepare('VACUUM INTO ?').run(old);
  const prior=new DatabaseSync(old);t.after(()=>prior.close());
  const {protectOperations}=await import('../../src/server/backup-snapshot.ts');

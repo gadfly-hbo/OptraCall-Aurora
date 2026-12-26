@@ -170,7 +170,7 @@ export async function board(a:Input,base:string,dir:string,space:ReturnType<type
   const support=[];
   if(a.experience){
    const x=await knowledge.effective(a.experience as {id:string;version:number});
-   valid(!a.draftId&&from?.kind==='report'&&x.sources.some(s=>s.id===from.reportId&&s.taskId===from.taskId&&s.version===from.version));
+   valid(x.sources.every(s=>s.taskId)&&!a.draftId&&from?.kind==='report'&&x.sources.some(s=>s.id===from.reportId&&s.taskId===from.taskId&&s.version===from.version));
    for(const s of x.sources)if(s.id!==from.reportId)support.push({kind:'report',taskId:s.taskId,reportId:s.id,version:s.version});
    const index=lessons.findIndex(l=>l.id===x.id);
    lessons.splice(index<0?lessons.length:index,index<0?0:1,{id:x.id,version:x.version});
@@ -185,7 +185,7 @@ export async function board(a:Input,base:string,dir:string,space:ReturnType<type
  }
  valid(uuid(id));
  if(action==='experience'){
-  allow('id version key change name conditions sample observation hypothesis counter advice unknown');
+  allow(a.change==='delete'?'id version key change relearn':'id version key change name conditions sample observation hypothesis counter advice unknown');
   valid(uuid(key));return knowledge.manage(a);
  }
  if(action==='kOriginal'){
@@ -301,8 +301,9 @@ export async function board(a:Input,base:string,dir:string,space:ReturnType<type
    const v=await work('taskView',{id}) as {draft?:{revision:number;version:number};current?:{revision:number;version:number}};
    const prior=knowledge.decorate(id,v.draft??v.current,!!v.draft,v.current?.version);
    const materials=(a.materials??prior?.materials??[]) as Parameters<typeof knowledge.select>[0];
-   const selection=await knowledge.select(materials,(a.background===null?undefined:a.background??prior?.background) as Parameters<typeof knowledge.select>[1]);
-   return work(action,{...t,draft:a.draft,body:a.body,selection,materials:materials.map(({reference,range})=>({reference,range}))});
+   const selection=await knowledge.select(materials,(a.background===null?undefined:a.background??prior?.background) as Parameters<typeof knowledge.select>[1],prior?.backgrounds?.slice(1));
+   const positions=knowledge.carry(id,v.draft??v.current,!!v.draft,v.current?.version??0,a.body,selection.backgrounds??[]);
+   return work(action,{...t,draft:a.draft,body:a.body,selection:{...selection,...positions},materials:materials.map(({reference,range})=>({reference,range}))});
   }
   case 'partialReport':{
    allow('id key version rev collab reportVersion title text');

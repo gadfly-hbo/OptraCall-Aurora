@@ -1,4 +1,4 @@
-import {sourceTitle,uiText,uiLabel} from './language.ts';
+import {insightTitle,sourceTitle,uiText,uiLabel} from './language.ts';
 import {useEffect,useMemo,useState} from 'react';
 import {useHub} from './workspace-hub-state.ts';
 import type {AssistantView,Grant,Limit,PolicyChange,PolicyView,Usage} from '../shared/assistant.ts';
@@ -76,15 +76,29 @@ export function Consent({view,policy:p,onClose,confirm,busy,textOnly=false}:{tex
  {materials.map(x=><label key={x.key}><input type="checkbox" checked={!omitted(x.key)} onChange={()=>exclude(omitted(x.key)?excluded.filter(k=>sourceId(k)!==sourceId(x.key)):[...excluded,x.key])}/>{sourceTitle(x)}</label>)}
  <small>{uiText("排除节选同时排除原件及其他版本。只决定本次确认的上限，不能恢复上级禁止的内容。含受限依据的正文需要先核对。")}</small></details>}
  {mode!=='once'&&mode!=='case'&&<label><input type="checkbox" checked={future} onChange={()=>set(!future)}/>{filtered?uiText('授权全空间现有及后续符合条件的资料'):uiText('包含后续新增的符合条件资料')}</label>}
+  {mode==='workspace'&&future&&<small>{uiText("允许跨工作发现时，助手可在本机为你长期保留获准业务经验，供本人跨案使用。可在使用范围中关闭发现或撤销授权。")}</small>}
   {filtered&&mode==='workspace'&&<small>{future?uiText('允许使用工作空间内全部符合条件的现有及新增资料。'):uiText('仅授权当前目录中勾选的工作。')}{uiText("本次只梳理所选范围。")}</small>}
   {textOnly?<small>{coversComposition(p)?uiText('只处理本次输入，原授权保持。'):p.grant&&p.grant.mode!=='once'?uiText('当前授权范围不含这次输入。确认后会将原授权改为仅本次。'):uiText('本次结束后不自动续用。')}</small>:<small>{uiText("未包含新增资料时，只使用本次目录里的来源。当前编辑稿随本人修改更新。可随时暂停或撤销，已提供的内容无法收回。")}</small>}</div>
-  <footer className="dialog-footer"><button type="button" className="btn secondary" disabled={busy} onClick={onClose}>{uiText("暂不开启")}</button><button type="button" className="btn primary" disabled={busy||!p.model||mode==='case'&&(!excerpt||omitted(excerpt))} onClick={()=>confirm({mode,future,source,excluded,...(mode==='case'?{excerpt,caseId:caseId as string}:{}),knowledge:mode!=='custom'||knowledge,business:mode!=='custom'||business})}>{uiText("确认范围")}</button></footer>
+  <footer className="dialog-footer"><button type="button" className="btn secondary" disabled={busy} onClick={onClose}>{uiText("暂不开启")}</button><button type="button" className="btn primary" disabled={busy||!p.model||mode==='case'&&(!excerpt||omitted(excerpt))} onClick={()=>confirm({mode,future,source,excluded,...(mode==='workspace'&&future?{memory:true}:{}),...(mode==='case'?{excerpt,caseId:caseId as string}:{}),knowledge:mode!=='custom'||knowledge,business:mode!=='custom'||business})}>{uiText("确认范围")}</button></footer>
  </Dialog>;
 }
 export function Limits({state,initial='',close}:{state:State;initial?:string;close():void}){
  const {policy:p,save}=state;
  const [only,filter]=useState(false),[q,query]=useState(''),[key,select]=useState(initial);
  const object=p?.objects.find(x=>x.key===key);
+ const [rows,list]=useState<import('../shared/assistant.ts').OwnerMemory[]>([]),[failed,fail]=useState(false);
+ const [note,edit]=useState(''),[stop,check]=useState(false);
+ useEffect(()=>{
+  let live=true;
+  list([]);fail(false);
+  state.api.memories().then(v=>{if(live)list(v)},()=>{if(live)fail(true)});
+  return ()=>{live=false};
+ },[state.api,p?.revision]);
+ const entries=rows.map(row=>({...row,name:insightTitle(row.name,row.stopped)}));
+ const memory=entries.find(x=>x.key===key);
+ function choose(value:string){
+  select(value);check(false);edit(rows.find(x=>x.key===value)?.qualification??'');
+ }
  const [rule,set]=useState<Limit>({mode:'inherit',outbound:false});
  useEffect(()=>{set(p?.limits[key]??{mode:'inherit',outbound:false});},[p,key]);
  if(!p)return null;
@@ -93,15 +107,21 @@ export function Limits({state,initial='',close}:{state:State;initial?:string;clo
  return <Dialog title={uiText("管理例外")} description={uiText("原件查看权限不变。上级和来源限制优先，子项只能进一步收紧。")} onClose={close}>
   <div className="dialog-body aw-form"><input aria-label={uiText("查找资料")} placeholder={uiText("按名称或编号查找")} value={q} onChange={e=>query(e.target.value)}/>
    <label><input type="checkbox" checked={only} onChange={()=>filter(!only)}/>{uiText("只看已有例外")}</label>
-   <select aria-label={uiText("调整对象")} value={key} onChange={e=>select(e.target.value)}><option value="">{uiText("选择 Case、任务或知识")}</option>
-   {p.objects.filter(o=>o.key===key||(!only||p.limits[o.key])&&o.name.includes(q)).map(o=><option key={o.key} value={o.key}>{o.name}</option>)}</select>
+   <select aria-label={uiText("调整对象")} value={key} onChange={e=>choose(e.target.value)}><option value="">{uiText("选择 Case、任务、知识或经验")}</option>
+   {p.objects.filter(o=>o.key===key||(!only||p.limits[o.key])&&o.name.includes(q)).map(o=><option key={o.key} value={o.key}>{o.name}</option>)}
+   {entries.filter(o=>o.key===key||(!only||o.qualification||o.stopped)&&(o.name+' '+o.qualification).includes(q)).map(o=><option key={o.key} value={o.key}>{o.name}</option>)}</select>
+   {failed&&<small role="alert">{uiText("经验暂时不可用，其他例外可照常调整。")}</small>}
+   {memory&&<><strong>{memory.name}</strong>
+    <label>{uiText("本人更正")}<textarea maxLength={800} value={note} disabled={stop||memory.stopped} onChange={e=>edit(e.target.value)}/></label>
+    <label><input type="checkbox" checked={stop} onChange={e=>check(e.target.checked)}/>{memory.stopped?uiText('恢复使用这条经验'):uiText('停用这条经验')}</label>
+    <small>{uiText("仅调整这条经验。原件和其他经验保持不变。")}</small></>}
    {object&&<><strong>{object.name}</strong>
    {parent&&<p>{uiText("上级 Case · ")}{uiLabel(mode[parent.mode])} {parent.outbound&&uiText('· 禁止外发')}</p>}
    {(Object.keys(mode) as Limit['mode'][]).map(m=><label key={m}><input type="radio" name="limit" checked={rule.mode===m} onChange={()=>set({...rule,mode:m})}/>{uiLabel(mode[m])}</label>)}
    <label><input type="checkbox" checked={rule.outbound} onChange={()=>set({...rule,outbound:!rule.outbound})}/>{uiText("另行禁止交接外发")}</label>
    <small>{uiText("仅限本机可继续手工查看和编辑，不交给模型。仅当前工作限制跨工作发现。实际提供还需核对原件及接收方。")}</small></>}
    {state.error&&<p role="alert">{uiLabel(state.error)}</p>}</div>
-  <footer className="dialog-footer"><button className="btn secondary" onClick={close}>{uiText("取消")}</button><button className="btn primary" disabled={!object} onClick={()=>void save({type:'limit',key,limit:rule}).then(v=>{if(v)close();})}>{uiText("保存例外")}</button></footer>
+  <footer className="dialog-footer"><button className="btn secondary" onClick={close}>{uiText("取消")}</button><button className="btn primary" disabled={memory?!stop&&(memory.stopped||!note.trim()||note.trim()===memory.qualification):!object} onClick={()=>void save(memory?{type:'memory',key,action:stop?(memory.stopped?'restore':'stop'):'correct',qualification:stop?'':note}:{type:'limit',key,limit:rule}).then(v=>{if(v)close();})}>{uiText("保存例外")}</button></footer>
  </Dialog>;
 }
 export function AssistanceSettings({w,a}:{w:string;a:string}){

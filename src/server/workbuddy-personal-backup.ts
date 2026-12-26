@@ -1,3 +1,4 @@
+import {isDeepStrictEqual} from 'node:util';
 import {randomUUID} from 'node:crypto';
 import {chmodSync,closeSync,fsyncSync,lstatSync,mkdirSync,mkdtempSync,openSync,statfsSync,readdirSync,renameSync,rmSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -18,7 +19,7 @@ const archive=(folder:string)=>join(folder,'records.aurora');
 
 function manifest(folder:string,w:string){
  const info=JSON.parse(privateText(join(folder,'manifest.json')));
- valid(info.product===product&&info.workspace===w&&info.schema===SCHEMA_VERSION&&
+ valid(info.product===product&&info.workspace===w&&(info.schema===SCHEMA_VERSION||info.schema===35)&&
   typeof info.createdAt==='string'&&new Date(info.createdAt).toISOString()===info.createdAt);
  return info;
 }
@@ -94,6 +95,14 @@ export function personalBackup(base:string){
    valid(entries&&typeof entries==='object'&&!Array.isArray(entries));
    const incoming=Object.hasOwn(entries,'turns')?entries.turns:{};
    delete entries.turns;
+   // Pre-36 controls and the exact adopted background can exist solely in
+   // receipts.json. Check them under the lease at preview AND confirmation.
+   for(const [key,entry] of Object.entries(records as Record<string,{result?:Record<string,unknown>}>)){
+    const r=entry.result;
+    if(r&&('lesson' in r||'declinedFormal' in r||'lessons' in r||'selection' in r)){
+     if(!Object.hasOwn(entries,key)||!isDeepStrictEqual(entries[key],entry))throw Error('OPERATIONS_CHANGED');
+    }
+   }
    valid(Buffer.byteLength(JSON.stringify(entries))<=16*1024*1024);
    for(const key of Object.keys(entries)){
     // Handoff content deduplication and pending report attachments have one operation each.
@@ -115,7 +124,7 @@ export function personalBackup(base:string){
    let published=false;
    try{
     const result=await unpack(file,target,db,owner);
-    valid(result.createdAt===meta.createdAt&&result.schema===SCHEMA_VERSION&&digest(file)===meta.sha);
+    valid(result.createdAt===meta.createdAt&&result.schema===meta.schema&&digest(file)===meta.sha);
     restoreTurns(target,w,turns.fence,incoming);
     if(!confirm){
      preview={key,backup,expires:Date.now()+15*60_000,stamp};

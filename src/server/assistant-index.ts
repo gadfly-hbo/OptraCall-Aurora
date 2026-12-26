@@ -1,3 +1,6 @@
+import {createHash} from 'node:crypto';
+import type {Insight,Change,Learning} from './case-insights.ts';
+import {commitInsights,recordAssociations} from './business-memory.ts';
 import {assistantPolicy} from './assistant-policy.ts';
 import type {DatabaseSync,SQLOutputValue} from 'node:sqlite';
 import type {RootErrorCode} from './root-commands.ts';
@@ -7,7 +10,7 @@ import {canonical,runTransaction} from './reliable-operations.ts';
 
 export interface TurnReceipt {contract:'aurora.assistant-intent/1';operationId:string;startedAt:string}
 interface Port {
- workspaceId:string;actor:{id:string};
+ workspaceId:string;actor:import('../shared/root-contracts.ts').LocalActor;
  scope(value:unknown):void;
  fail(code:RootErrorCode):never;
  operation<T extends TurnReceipt>(id:string,request:object,action:()=>T):T;
@@ -20,6 +23,10 @@ function asThread(row:Row):Thread{
  return {conversation:String(row.conversation),target:JSON.parse(String(row.target)),input:String(row.input),
   revision:Number(row.revision),updatedAt:String(row.updated_at),scope:JSON.parse(String(row.scope))};
 }
+function publicModel(raw:string){
+ const {provider,route,model,revision}=JSON.parse(raw);
+ return {provider,route,model,revision};
+}
 function asTurn(row:Row):Turn{
  // The same JSON column holds proposals. Structured task rows are never
  // actionable as legacy single-item suggestions.
@@ -28,7 +35,7 @@ function asTurn(row:Row):Turn{
  const plans=proposals.filter((x:{plan?:unknown})=>x.plan).map((x:{plan:unknown})=>x.plan);
  return {operationId:String(row.operation_id),revision:Number(row.revision),state:row.state as Turn['state'],
   startedAt:String(row.started_at),finishedAt:row.finished_at as string|null,error:String(row.error),range:String(row.range_key),
-  model:JSON.parse(String(row.model)),sources:JSON.parse(String(row.sources)),
+  model:publicModel(String(row.model)),sources:JSON.parse(String(row.sources)),
   ...(daily.length?{daily}:{}),suggestions:daily.length||plans.length?proposals.filter((x:{plan?:unknown;daily?:unknown})=>!x.plan&&!x.daily):proposals,...(plans.length?{plans}:{}),activity:JSON.parse(String(row.activity))};
 }
 export function createAssistantIndex(db:DatabaseSync,p:Port){
@@ -85,7 +92,7 @@ export function createAssistantIndex(db:DatabaseSync,p:Port){
   const row=db.prepare('SELECT activity FROM assistant_turns WHERE conversation=? AND operation_id=?').get(id,operationId);
   return row?JSON.parse(String(row.activity)):[];
  }
- function begin(id:string,revision:number,operationId:string,saved:Pick<SavedModel,'provider'|'route'|'model'|'revision'>,range='',intent:object={}){
+ function begin(id:string,revision:number,operationId:string,saved:Pick<SavedModel,'provider'|'route'|'model'|'revision'>,range='',intent:object={},boundary?:{restart:boolean;privateTurn:boolean}){
   check(id);
   const model={provider:saved.provider,route:saved.route,model:saved.model,revision:saved.revision};
   let dispatch=false;
@@ -96,7 +103,7 @@ export function createAssistantIndex(db:DatabaseSync,p:Port){
    if(db.prepare("SELECT 1 FROM assistant_turns WHERE conversation=? AND state='unknown'").get(id))fail('INVALID_STATE');
    const startedAt=time();
    db.prepare("INSERT INTO assistant_turns(conversation,operation_id,revision,model,started_at,state,error,range_key,sources,suggestions,activity) VALUES(?,?,?,?,?,'unknown','',?,'[]','[]','[]')")
-    .run(id,operationId,revision,JSON.stringify(model),startedAt,range);
+    .run(id,operationId,revision,JSON.stringify({...model,...boundary}),startedAt,range);
    db.prepare('UPDATE assistant_threads SET updated_at=? WHERE conversation=?').run(startedAt,id);
    dispatch=true;
    return {contract:'aurora.assistant-intent/1',operationId,startedAt};
@@ -115,12 +122,78 @@ export function createAssistantIndex(db:DatabaseSync,p:Port){
    return turn;
   },fail);
  }
- function finish(id:string,op:string,state:Exclude<Turn['state'],'unknown'>,error=''){
+ function contextTurns(id:string){
+  if(!db.prepare('SELECT 1 FROM assistant_threads WHERE workspace_id=? AND actor_id=? AND conversation=?').get(...owner,id))return [];
+  return db.prepare("SELECT * FROM assistant_turns WHERE conversation=? AND sequence>=coalesce((SELECT max(sequence) FROM assistant_turns WHERE conversation=? AND state='done' AND json_extract(model,'$.restart')=1),0) ORDER BY sequence").all(id,id).map(asTurn);
+ }
+ function wasPrivate(id:string){
+  read(id);
+  return !!db.prepare("SELECT json_extract(model,'$.privateTurn') AS flag FROM assistant_turns WHERE conversation=? ORDER BY sequence DESC LIMIT 1").get(id)?.flag;
+ }
+ // Recovery journal contains offsets and keys only. Never copy a passage or owner instruction.
+ function stage(id:string,op:string,b:Learning){
+  const th=read(id);
+  const pointer=(s:string)=>({start:th.input.indexOf(s),length:s.length});
+  // An inference is not a source offset. Never journal its prose in the thread.
+  const items=[...b.items].map(([key,{agreement,delivery,inference,...item}])=>[key,{...item,
+   ...(inference?{bases:inference.bases}:{}),
+   ...(agreement?{owner:pointer(agreement.quote),year:agreement.year}:{}),...(delivery?{hash:delivery.hash}:{})}]);
+  const changes=[...b.changes].map(([key,{qualification,...change}])=>[key,{...change,span:pointer(qualification)}]);
+  db.prepare("UPDATE assistant_turns SET model=json_set(model,'$.pending',json(?)) WHERE conversation=? AND operation_id=? AND revision=? AND state='unknown'")
+    .run(JSON.stringify({epoch:b.epoch,items,changes}),id,op,th.revision);
+ }
+ function pending(){
+  return db.prepare("SELECT t.conversation AS id,t.operation_id AS op FROM assistant_turns t JOIN assistant_threads a USING(conversation) WHERE a.workspace_id=? AND a.actor_id=? AND a.target IS NOT NULL AND t.state='unknown' AND json_type(t.model,'$.pending')='object' ORDER BY t.sequence LIMIT 16").all(...owner) as {id:string;op:string}[];
+ }
+ function recover(id:string,op:string,current:Learning|undefined,bodies:Map<string,string>,inferences:readonly string[]=[]){
+  const th=read(id);
+  const raw=db.prepare("SELECT json_extract(model,'$.pending') AS journal FROM assistant_turns WHERE conversation=? AND operation_id=? AND revision=? AND state='unknown'").get(id,op,th.revision)?.journal;
+  if(!raw||!current)return;
+  type Offset={start:number;length:number};
+  const journal=JSON.parse(String(raw)) as {epoch:number;items:[string,Insight&{bases?:string[];owner?:Offset;year?:number;hash?:string}][];changes:[string,Change&{span:Offset}][]};
+  if(journal.epoch!==current.epoch)return;
+  const part=(text:string,s:Offset)=>text.slice(s.start,s.start+s.length);
+  for(const [key,{owner,year,hash,bases,...item}] of journal.items){
+   if(owner&&year)item.agreement={quote:part(th.input,owner),year};
+   if(hash){
+    const body=bodies.get(item.source);
+    if(!body)continue;
+    item.delivery={hash,quote:part(body,item.excerpt),condition:item.condition?part(body,item.condition):''};
+   }
+   if(bases){
+    // Only the same successful native operation may fill a staged
+    // digest. No tools are replayed. Never import an unstaged call.
+    const {turn,...anchor}=item;
+    if(turn!==op)continue;
+    for(const raw of inferences){
+     try{
+      const {method,boundary,counter,revisit}=JSON.parse(raw);
+      const inference={method,boundary,counter,revisit,bases};
+      if(createHash('sha256').update(canonical({...anchor,inference})).digest('hex')===key){
+       item.inference=inference;break;
+      }
+     }catch{ /* Ignore invalid model arguments. */ }
+    }
+    if(!item.inference)continue;
+   }
+   current.items.set(key,item);
+  }
+  for(const [key,{span,...change}] of journal.changes)current.changes.set(key,{...change,qualification:part(th.input,span)});
+  return current;
+ }
+ function finish(id:string,op:string,state:Exclude<Turn['state'],'unknown'>,error='',associations?:ReadonlyMap<string,'background'|'conflict'>,learning?:Learning){
   return runTransaction(db,()=>{
-   read(id);
-   const row=db.prepare("UPDATE assistant_turns SET state=?,error=?,finished_at=? WHERE conversation=? AND operation_id=? AND state='unknown' RETURNING revision")
+   const thread=read(id);
+   const row=db.prepare("UPDATE assistant_turns SET model=json_remove(model,'$.pending'),state=?,error=?,finished_at=? WHERE conversation=? AND operation_id=? AND state='unknown' RETURNING revision")
     .get(state,error,time(),id,op);
    if(!row)return fail('INVALID_STATE');
+   if(state==='done'&&learning&&(learning.items.size||learning.changes.size)&&thread.revision===row.revision&&!thread.scope.temporary&&!thread.scope.include.length){
+    commitInsights(db,workspaceId,p.actor,op,learning,thread.scope.exclude,fail);
+   }
+   if(state==='done'&&associations?.size&&thread.revision===row.revision&&thread.target.part==='writing'&&
+      !thread.scope.temporary&&!thread.scope.include.length){
+    recordAssociations(db,workspaceId,p.actor,thread.target.object,op,associations,thread.scope.exclude,fail);
+   }
    if(state==='done')db.prepare("UPDATE assistant_threads SET input='',revision=revision+1 WHERE conversation=? AND revision=?").run(id,Number(row.revision));
   },fail);
  }
@@ -132,5 +205,5 @@ export function createAssistantIndex(db:DatabaseSync,p:Port){
    db.prepare("UPDATE assistant_threads SET target=NULL,input='',scope='{}',revision=revision+1 WHERE conversation=?").run(id);
   },fail);
  }
- return {policy:assistantPolicy(db,workspaceId,actorId,p.scope),create,edit,list,read,turns,activity,begin,amend,finish,forget};
+ return {policy:assistantPolicy(db,workspaceId,actorId,p.scope,p.actor),create,edit,list,read,turns,contextTurns,stage,pending,recover,wasPrivate,activity,begin,amend,finish,forget};
 }

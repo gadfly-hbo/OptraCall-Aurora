@@ -86,7 +86,7 @@ export function SixSettings({directory,panel,open,close,theme,apply,prefs,change
  {panel==='provider'&&<ModelSettings w={w} a={a}/>}
  {panel==='grants'&&p&&<><h3>{p.model||uiText('未配置模型')}</h3><p>{uiText(status)}　{p.grant?uiLabel(({case:'指定 Case',work:'当前工作及关联资料',custom:'自定义资料',workspace:'工作空间',once:'仅本次'})[p.grant.mode]):uiText('使用时确认范围')}</p>
  {p.grant&&<p>{p.grant.processor} · {p.grant.future?uiText('包含新增'):uiText('不含新增')} · {p.grant.business?uiText('业务资料'):uiText('无业务资料')} · {p.grant.knowledge?uiText('知识'):uiText('无知识')}</p>}
- <p className="sx-muted">{uiText("扩大范围须在对应工作中重新授权。暂停或撤销不能收回已经提供的资料。")}</p>
+ <p className="sx-muted">{uiText("关闭跨工作发现会停止新增和取用个人业务记忆。")}{uiText("扩大范围须在对应工作中重新授权。暂停或撤销不能收回已经提供的资料。")}</p>
  {p.grant&&<><button className="sx-option" disabled={p.state==='paused'&&!p.valid} onClick={()=>void state.save({type:p.state==='paused'?'resume':'pause'})}>{p.state==='paused'?uiText('恢复原授权'):uiText('暂停后续请求')}</button>
  <Option name={uiText("撤销授权…")} click={()=>ask(true)}/></>}
  {confirm&&<div className="sx-end"><button onClick={()=>ask(false)}>{uiText("取消")}</button><button className="sx-main" onClick={async()=>{if(await state.save({type:'revoke'}))ask(false)}}>{uiText("确认撤销")}</button></div>}

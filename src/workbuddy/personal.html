@@ -432,8 +432,16 @@ let readSequence=0;
 async function syncAgent(){
  if(!cooperate)return;
  const n=++readSequence,serial=loading;
- const s=await assist('state',{id:tab===0?pos.id:undefined,known:knownJob?.key});
+ const draft=current?.draftId&&!current.confirmed?{draftId:current.draftId,revision:current.revision}:{};
+ const s=await assist('state',{id:tab===0?pos.id:undefined,known:knownJob?.key,...draft});
  if(serial!==loading||n!==readSequence)return;
+ if(s.undo&&!actions.querySelector('[data-undo-organize]')){
+  const undo=link('撤销本次整理',async()=>{
+   await assist('discardOrganize',s.undo);await refresh();await go({...pos});
+   message('已撤销本次整理，原稿已恢复。');
+  });
+  undo.dataset.undoOrganize='';actions.append(undo);
+ }
  if(s.job&&knownJob?.key===s.job.key)Object.assign(s.job,{body:knownJob.body,result:knownJob.result});
  if(s.job?.result)knownJob=s.job;
  const bar=$('#association');
@@ -697,8 +705,8 @@ function casePage(v,r){
  };
  const tasks=v.tasks.map(x=>x.item),pending=tasks.filter(t=>!['done','terminated'].includes(t.status)),nodes=v.nodes.filter(n=>n.state==='pending');
  const refs=[...v.reports,...v.deliveries.filter(d=>d.relation==='primary').flatMap(x=>x.deliveries||[])];
- const last=v.records.filter(x=>x.kind==='decision').sort((a,b)=>b.recordedAt.localeCompare(a.recordedAt))[0];
- const feedback=v.records.some(x=>x.kind==='feedback'&&(!last||x.recordedAt>last.recordedAt));
+ const last=v.records.filter(x=>x.kind==='decision'&&x.state==='active').sort((a,b)=>b.recordedAt.localeCompare(a.recordedAt))[0];
+ const feedback=v.records.some(x=>x.kind==='feedback'&&x.state==='active'&&(!last||x.recordedAt>last.recordedAt));
  const record=decision=>{
   const choices=refs.filter(x=>!x.supersededBy);
   const label=decision?'记录决定':'追加反馈';
@@ -736,7 +744,12 @@ function casePage(v,r){
    if(last)detail.append(node('h3','最近决定'),node('p',last.content));
    for(const c of v.closures)detail.append(node('small','第 '+c.round+' 轮 · '+c.reason+(c.reopen?' · 重开原因 · '+c.reopen.reason:'')));
   }else for(const x of v.records){
-   detail.append(node('h3',(x.kind==='decision'?'决定':'反馈')+' · '+date(x.factAt)),node('p',x.content,'paper'),node('small',x.detail));
+   const heading=node('h3',(x.kind==='decision'?'决定':'反馈')+' · '+date(x.factAt));
+   if(x.state!=='active')heading.textContent+=' · '+({withdrawn:'已撤回',inactive:'已失效',replaced:'已替换'}[x.state]||'状态待核');
+   if(pos.record===x.id&&pos.edition===x.version&&x.state==='active'){
+    heading.id='sourceRecord';heading.textContent+=' · '+x.code+' V'+x.version;
+   }
+   detail.append(heading,node('p',x.content,'paper'),node('small',x.detail));
    for(const m of x.materials||[]){
     const b=m.reference;
     const row=refs.find(y=>b.kind==='delivery'&&y.taskId===b.taskId&&y.id===b.deliveryId&&y.version===b.version);
@@ -1165,7 +1178,12 @@ async function go(route){
    await paint(r,v);
    if(cooperate)await syncAgent().catch(fail);
    if(serial!==loading)return;
-   if(!pos.report)detail.scrollTop=pos.offset||0;
+   if(tab===1&&pos.tab===2&&pos.record){
+    const source=detail.querySelector('#sourceRecord');
+    if(source)source.scrollIntoView({block:'start'});
+    else{detail.prepend(node('p','原记录版本不可用，以下为当前记录。','note warn'));detail.scrollTop=0}
+    delete pos.record;delete pos.edition;
+   }else if(!pos.report)detail.scrollTop=pos.offset||0;
    remember(0);return;
   }catch(e){
    if(serial!==loading)return;
@@ -1225,7 +1243,7 @@ function knowledgeForm(v,report,advice=''){
  sheet(draftId?'编辑草稿':v?'修订知识':report?'整理成正式稿':'新建知识',
   '<small id="basis"></small><div id="prior" class="paper"></div>'+field('name','名称')+field('note','正文','area')+
   field('conditions','适用条件','area')+(!report&&!v?'<label for="raw">原件（可选）</label><input type="file" id="raw"><small>文件只保留原件，不自动解析。对话只粘贴本人选段。</small>':''),
-  [button('取消',close),...(v?.base?[button('另存草稿',()=>save(true))]:[]),button(revise?'保留修订稿':'保存为草稿',()=>save(false),true)]);
+  [button(draftId?'放弃本次修改':'取消',close),...(v?.base?[button('另存草稿',()=>save(true))]:[]),button(revise?'保留修订稿':'保存为草稿',()=>save(false),true)]);
  $('#note').maxLength=200000;$('#conditions').maxLength=20000;
  if(!v&&!report)options('origin','来源',['直接写入 · 来源未知','本人选定对话片段']);
  if($('#origin'))for(const [i,k] of ['manual','dialog'].entries())$('#origin').options[i].value=k;
@@ -1287,6 +1305,7 @@ function useKnowledge(v){
  $('.inner').insertAdjacentHTML('beforeend',field('part','节选填唯一原文，摘要填说明')+field('newTask','新建任务名称'));
  $('#newTask').value=s.name+' · 核验';
 }
+const unresolvedConfirmations=new Set();
 function knowledge(r,v){
  const {id,version}=v,live=!!version&&version===v.current&&!r.retired;
  const route={kind:'knowledge',id};
@@ -1297,6 +1316,8 @@ function knowledge(r,v){
  const stop=()=>askFor('不再使用','<p>不再用于新任务或推荐。已有记录保留。</p>',()=>manage('retire',v.experience?{}:{note:'本人停止使用'}),'确认停用');
  if(pos.tab===1){
   if(v.seen)detail.append(node('p','讨论中提供过摘要或原文 · 不代表采用'));
+  if(v.priorHandoffs?.length)detail.append(node('p','更正前的交接 · 保留原版，未自动采用更正','note'));
+  for(const h of v.priorHandoffs||[])detail.append(node('small','经验 V'+h.lessonVersion+' · 说明书 V'+h.version+(h.facts.includes('sent')?' · 已记录发出':' · 已准备')),jump('task',h.id,h.version));
   for(const x of v.links||[]){
    detail.append(node('small',(x.draft?'曾选入编辑稿':'已采用 · 说明书 V'+x.version)+' · '+x.purpose),jump('task',x.id,x.draft?undefined:x.version));
   }
@@ -1310,19 +1331,36 @@ function knowledge(r,v){
   return;
  }
  if(v.experience){
-  detail.append(node('span','个案观察 · 尚不能证明因果','tag'),node('p',v.hypothesis+'。'+v.advice),
-   node('div','适用条件　'+v.conditions+'\n反例　'+v.counter+'\n待核　'+v.unknown,'note paper'),node('h3','来源'));
-  for(const x of v.sources)detail.append(link(x.title+' V'+x.version,()=>go({kind:'task',id:x.taskId,tab:1,report:x.id})));
-  detail.append(node('h3','证据摘要'),node('p',v.sample+' · '+v.observation));
+  detail.append(node('span',v.agreementYear?'本人年度约定 · '+v.agreementYear:'个案观察 · 尚不能证明因果','tag'));
+  const advice=[v.hypothesis,v.advice].filter(Boolean).join('。');
+  if(advice)detail.append(node('p',advice));
+  const notes=['conditions','counter','unknown'].filter(k=>v[k]).map(k=>lessonFields[k]+'　'+v[k]);
+  if(notes.length)detail.append(node('div',notes.join('\n'),'note paper'));
+  if(v.sources.length)detail.append(node('h3','来源'));
+  for(const x of v.sources)detail.append(link(x.title+' V'+x.version,()=>go(x.caseId?{kind:'case',id:x.caseId,tab:2,record:x.id,edition:x.version}:{kind:'task',id:x.taskId,tab:1,report:x.id})));
+  const facts=[v.sample,v.observation].filter(Boolean).join(' · ');
+  if(!v.agreementYear&&facts)detail.append(node('h3','证据摘要'),node('p',facts));
+  if(v.declinedFormal)detail.append(node('small','本版仅作经验，不再建议正式化。'));
+  if(version===v.current)detail.append(link('删除经验',()=>askFor('删除这条经验',
+   '<p>删除本地经验及历次内容，无法撤销。原报告、本人稿、正式版本和历史交接保留。外部副本不受影响。</p><label for="relearn">后续学习</label><select id="relearn"><option value="prevent">阻止原件及同文重学，保留标识</option><option value="allow">允许重新学习，不留限制标识</option></select>',
+   async key=>{
+    await call('experience',{...pointer(v),key,change:'delete',relearn:val('relearn')});
+    await updated('经验已删除',{kind:'knowledge',list:true});
+   },'确认删除')));
   if(live){
    if(cooperate)detail.append(link('排除此资料',async()=>{await assist('exclude',{id});message('后续不再提供。已读内容可能保留在宿主。')}));
-   actions.append(button('整理成正式稿',async()=>{
+   if(v.sources.at(-1)?.taskId)actions.append(button('整理成正式稿',async()=>{
     const x=v.sources.at(-1),from={kind:'report',taskId:x.taskId,reportId:x.id,version:x.version};
     const original=await call('reportView',{id:x.taskId,reportId:x.id,version:x.version});
     knowledgeForm(null,{...original,from,conditions:v.conditions,experience:{id,version}},v.advice);
-   },true),button('纠正',()=>{
-    askFor('纠正经验',Object.entries(lessonFields).map(([f,l])=>field(f,l)).join(''),()=>manage('correct',Object.fromEntries(Object.keys(lessonFields).map(f=>[f,val(f)]))),'保存纠正');
-    for(const f of Object.keys(lessonFields)){$('#'+f).maxLength=f==='name'?200:500;$('#'+f).value=v[f]}
+   },true));
+   actions.append(button('纠正',()=>{
+    const editable=v.agreementYear?{advice:'本人年度约定',conditions:'适用条件'}:lessonFields;
+    askFor('纠正经验',Object.entries(editable).map(([f,l])=>field(f,l)).join(''),()=>{
+     const changes=Object.keys(editable).filter(f=>val(f)!==v[f]);
+     return changes.length?manage('correct',Object.fromEntries(changes.map(f=>[f,val(f)]))):close();
+    },'保存纠正');
+    for(const f of Object.keys(editable)){$('#'+f).maxLength=f==='name'?200:500;$('#'+f).value=v[f]}
    }),link('不再使用',stop));
   }
  }else{
@@ -1345,10 +1383,25 @@ function knowledge(r,v){
   }
   if(v.draftId&&!v.confirmed){
    const arg={id:r.id,revision:r.revision};
-   if(s.body.trim())actions.append(button('核对并确认',async()=>{
+   const identity=arg.id+':'+arg.revision;
+   const pendingText='正式确认结果待核，已保留草稿，未重复提交。';
+   if(unresolvedConfirmations.has(identity))detail.append(node('small',pendingText));
+   else if(s.body.trim())actions.append(button('核对并确认',async()=>{
     const check=await call('kCompare',arg);
+    if(check.version)return updated('已核实原办理。',{kind:'knowledge',id:check.id,version:check.version});
     sheet('确认正式知识','<h3></h3><div class="paper"></div><small></small>',[button('取消',close),button('确认正式版',async()=>{
-     const saved=await call('kConfirm',{...arg,key:uid(),stamp:check.stamp});
+     let saved;
+     try{saved=await call('kConfirm',{...arg,key:uid(),stamp:check.stamp})}
+     catch(e){
+      if(!['TIMEOUT','UNKNOWN','STORAGE_UNKNOWN'].includes(e.message))throw e;
+      // kCompare consults the exact draft operation receipt before returning a preview.
+      saved=await call('kCompare',arg).catch(()=>null);
+      if(!saved?.version){
+       unresolvedConfirmations.add(identity);
+       close();actions.replaceChildren();message(pendingText);
+       return;
+      }
+     }
      await updated(saved.changed?'正式版已保存。':'与现行内容相同，沿用原版。',{kind:'knowledge',id:saved.id,version:saved.version});
     },true)]);
     $('.inner h3').textContent=r.name;
@@ -1360,14 +1413,23 @@ function knowledge(r,v){
    if(cooperate&&s.body.trim())detail.append(link('对话中使用草稿',async()=>{
     await assist('useDraft',arg);message('仅供本次会话讨论，请在对话中说“参考我选中的草稿”。');
    }));
-   if(cooperate&&s.body.trim())actions.append(link('智能整理',async()=>{
+   if(cooperate&&s.body.trim()){
+    const start=link('智能整理',async()=>{
     const {mark}=await assist('organize',arg);
     const text='帮我整理知识。用 aurora_work outline(mark='+mark+') 阅读本人选定的草稿，再用 organize(mark 相同,body 整理后的完整正文) 回填。保留条件与未知，不扩写事实。';
+    let discarded=false;
+    const stop=link('放弃本次整理',async()=>{
+     const result=await assist('discardOrganize',{...arg,mark});discarded=true;
+     if(result.revision){await refresh();await go({...pos})}
+     else stop.replaceWith(start);
+     message('已放弃本次整理，原稿保留。');
+    });
+    start.replaceWith(stop);
     message('正在整理，仍可手写。');
     await send('ui/message',{role:'user',content:[{type:'text',text,annotations:{audience:['assistant']}}]});
     let n=0;
     async function poll(){
-     if(current!==v)return;
+     if(discarded||current!==v)return;
      if(++n>60){message('整理结果待核，可稍后重开。');return}
      if(!busy&&!modal.open){
       await refresh();
@@ -1376,12 +1438,14 @@ function knowledge(r,v){
      setTimeout(()=>poll().catch(fail),1500);
     }
     await poll();
-   }));
+    });
+    actions.append(start);
+   }
   }
  }
  if(version!==v.current)actions.append(button('查看当前 V'+v.current,()=>go({...pos,version:v.current})));
  else if(live)actions.append(link('管理',()=>sheet('管理使用','<p>归档只改变列表呈现。停用会阻止新增使用。</p>',
-  [button('返回',close),button(r.archived?'移出归档':'归档',()=>manage(r.archived?'unarchive':'archive')),...(v.experience?[]:[button('不再使用',stop)])])));
+  [button('返回',close),button(r.archived?'移出归档':'归档',()=>manage(r.archived?'unarchive':'archive')),...(v.experience?(v.declinedFormal?[]:[button('不转正式知识',()=>manage('declineFormal'))]):[button('不再使用',stop)])])));
  else if(r.retired)actions.append(button('恢复使用',()=>askFor('核对有效性','<p>请先核实正文、条件及原件。恢复不增加外发权限。</p>',()=>manage('restore'),'已核对，恢复')));
 }
 async function load(){

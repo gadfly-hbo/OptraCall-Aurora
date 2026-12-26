@@ -1,3 +1,4 @@
+import {consequences} from './memory-impact.ts';
 import { mkdirSync,lstatSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import { checkWorkspaceLocation, inspectWorkBuddySpace } from './workbuddy-workspace.ts';
@@ -139,6 +140,36 @@ function mount(root: string, lease: DatabaseSync, initialize: boolean) {
     }
     return Object.freeze({
       workspace: Object.freeze(workspace),
+      caseEvidence(id:string){
+        return active().caseRecords.view(workspace.id,id).records.filter(r=>r.actor.id===actor.id&&
+         r.state==='active'&&!r.materials?.length&&!r.detail.includes('依据 · '));
+      },
+      consequences(id:string,version:number,advice?:string){
+        return readBasis(db=>{
+          const facts=consequences(db,workspace.id,actor.id,id,version);
+          // A prior text match rules out automatic credit. Never infer impact
+          // (or even acceptance of a particular phrase) from a handoff.
+          const prior=advice&&version>1&&db.prepare(
+            'SELECT 1 FROM brief_documents d JOIN brief_versions b ON b.workspace_id=d.workspace_id AND b.document_id=d.id '+
+            'WHERE d.workspace_id=? AND d.task_id=? AND b.actor_id=? AND b.version=? AND instr(b.body,?)>0'
+          ).get(workspace.id,id,actor.id,version-1,advice);
+          return {...facts,effect:prior?'existingText':'unknown'};
+        });
+      },
+      lessonUses(){return active().memory.lessonUses(workspace.id)},
+      lessons(){return active().memory.lessonHistory(workspace.id)},
+      changeReceipt(operation:string,digest:string){return active().memory.changeReceipt(workspace.id,operation,digest)},
+      deletionEpoch(){return active().memory.deletionEpoch(workspace.id)},
+      deleteLesson(operation:string,id:string,version:number,relearn:'prevent'|'allow'|'case',verifiedBodies:string[]){
+        active().memory.control(workspace.id,operation,{action:'delete',id,expected:version,lessonOnly:true,...(relearn==='prevent'?{}:{relearn})},verifiedBodies);
+      },
+      saveLesson(operation:string,lesson:import('./legacy-experience.ts').Lesson,expected:number,changeDigest?:string){
+        if(lesson.agreementYear!==undefined)return active().memory.save(workspace.id,operation,{
+          id:lesson.id,expected,personal:true,author:'owner',kind:'method',text:lesson.name,lesson,at:lesson.at,...(changeDigest?{changeDigest}:{})});
+        const {caseId,taskId}=lesson.sources[0]!;
+        return active().memory.save(workspace.id,operation,{id:lesson.id,expected,...(caseId!==undefined?{caseId}:{taskId}),
+          kind:'situation',text:lesson.name,lesson,at:lesson.at,...(changeDigest?{changeDigest}:{})});
+      },
       work(input:Record<string,unknown>,log:WorkLog,save:()=>void){
         const pending=caseWork(active(),store.contentsForActor(actor),workspace.id,actor,input,log,save,access);
         writes.add(pending);

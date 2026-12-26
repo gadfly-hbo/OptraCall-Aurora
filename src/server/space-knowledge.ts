@@ -274,10 +274,11 @@ export async function knowledgeWork(c:CoreCommands,contents:ContentCommands,w:st
  }
  if(op==='kTask'){
   const m=a as unknown as MaterialSelection;
-  check(m.reference.kind==='knowledge'&&!a.external,'FORBIDDEN');
-  selectable(c,w,m.reference,a.personal===true);
+  const methodOnly=a.personal===true&&a.reference===undefined&&!!(a.selection as {background?:unknown})?.background;
+  check(!a.external&&(methodOnly||m.reference?.kind==='knowledge'),'FORBIDDEN');
+  if(!methodOnly)selectable(c,w,m.reference,a.personal===true);
   const task=await c.createTaskWithMaterials({...step(),caseId:null,name:text(a.name),owner:actor,
-   initialBrief:{body:a.personal?text(a.body??'',200000):'',draftOnly:true,providedBy:'',references:[],materials:[{reference:m.reference,range:m.range}]}});
+   initialBrief:{body:a.personal?text(a.body??'',200000):'',draftOnly:true,providedBy:'',references:[],materials:methodOnly?[]:[{reference:m.reference,range:m.range}]}});
   return done({id:task.id});
  }
  const draft=async()=>notes.read(text(a.draftId),number(a.revision));
@@ -316,7 +317,14 @@ export async function knowledgeWork(c:CoreCommands,contents:ContentCommands,w:st
    s.originals.push(r.content.id);
   }
   if(from.kind==='file')check(s.originals.length,'MATERIAL_UNAVAILABLE');
-  s.name=text(a.name);s.body=text(a.body??'',200000);
+  if(a.undoOrganize!==undefined){
+   // Only the exact automatic write may be undone. Read both revisions
+   // under the same lease and append a new one, never rewind history.
+   check(existing&&existing.revision>1&&existing.request===a.undoOrganize&&!a.fork,'REVISION_CONFLICT');
+   s.body=(await notes.historical(existing.draftId,existing.revision-1)).input.snapshot.body;
+  }else{
+   s.name=text(a.name);s.body=text(a.body??'',200000);
+  }
   if(a.summary!==undefined)s.summary=text(a.summary,20000);
   if(a.category!==undefined)s.category=a.category as typeof s.category;
   if(a.scope!==undefined)s.scope=text(a.scope,20000);

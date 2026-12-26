@@ -88,7 +88,7 @@ function EntryActions({w,name,origin:o,actor,note,delivery,onOpen}:Entry&{actor:
    enter('/knowledge?draft='+id);
   }catch{say('请核对成果正文、原件和本地存储。原成果保持。');}finally{set(false);}
  }
- const offer=known===null&&!!policy?.tips&&!saved?.ignored;
+ const offer=known===null&&!!policy?.tips&&!saved?.ignored&&!saved?.declinedFormal;
  // The latest task already has the exact detail. History only has a summary.
  const [check,preview]=useState<{reason:string;text:string}>();
  useEffect(()=>{
@@ -109,11 +109,26 @@ function EntryActions({w,name,origin:o,actor,note,delivery,onOpen}:Entry&{actor:
   {known&&<a className="text-link" href={'/knowledge?asset='+known.id+'&version='+known.version}>{uiText("查看已提炼的方法 v")}{known.version}</a>}
   {hint&&<span>{uiText("成果提到「")}{clue}{uiText("」，可整理可复用的步骤。")}</span>}
   {!reason&&(!compact||!known)&&<button type="button" className="text-link" disabled={!policy&&!error} aria-disabled={busy} onClick={()=>{if(!busy)void start()}}>{uiText("提炼知识")}</button>}
+  {hint&&<button type="button" className="text-link" onClick={()=>void save({type:'declineFormal',origin:o})}>{uiText("不转正式知识")}</button>}
   {hint&&<button type="button" className="text-link" onClick={()=>void save({type:'experience',origin:o,text:saved?.text??'',ignored:true})}>{uiText("忽略提示")}</button>}
   {(message||error)&&<p role="alert">{uiLabel(message)||uiLabel(error)}</p>}
  </div>;
 }
 type Editor={bodyRef:{current:HTMLTextAreaElement|null};state:KnowledgeDraftState;locked:boolean;draftKey:string;edit(patch:Partial<KnowledgeDraftState>):void;close():void;baseline:KnowledgeDetail|null};
+// Compare explicit exclusive clauses locally. No neighbouring text or owner
+// metadata goes to the provider. Differences are advisory, never a rewrite.
+function scopeDifference(s:Editor['state']['snapshot']){
+ const clause=(value:string)=>{
+  const matches=[...value.matchAll(/(?<![不非])(?:仅适用于|仅限于?|仅供|只适用于|只限于?|只供)\s*([^，,。；;！!？?\n]{1,200})/gu)];
+  return matches.length===1?matches[0]![1]!.trim().normalize('NFKC'):'';
+ };
+ const body=clause(s.body);
+ if(!body)return;
+ for(const [field,value] of [['摘要',s.summary],['适用范围',s.scope],['条件',s.conditions],['标题',s.name]] as const){
+  const other=clause(value);
+  if(other&&other!==body)return uiText(field)+uiText('与正文的适用范围可能冲突。原')+uiText(field)+uiText('保留了「')+other+uiText('」的限制。');
+ }
+}
 export function MethodDraft(props:Editor){
  const actor=useHub()?.data?.actor.id;
  if(!actor||props.state.method?.actor!==actor)return null;
@@ -203,6 +218,7 @@ function MethodActions({bodyRef,state,edit,locked,close,draftKey,baseline,actor}
    }});
  }
  const compact=!!useContext(WritingContext),[assist,show]=useState(false);
+ const difference=scopeDifference(s);
  return <section className="kw-work">
   <div className="kw-line"><strong>{state.expectedVersion?uiText('修订 ')+s.name+' · v'+state.baseVersion+' → v'+(state.expectedVersion+1):uiText('新知识 · v1')}</strong>
   <a className="text-link" target="_blank" rel="noreferrer" href={'/tasks/'+o.taskId+(o.kind==='delivery'?'?tab=delivery&delivery='+o.record+'&version='+o.version:'?completion='+o.record)}>{uiText("核对原成果")}</a>
@@ -227,6 +243,7 @@ function MethodActions({bodyRef,state,edit,locked,close,draftKey,baseline,actor}
     const after={...proposed.after,body:s.body.slice(0,proposed.start)+proposed.text+s.body.slice(proposed.end)};
     undo({before:s,after});edit({snapshot:after});offerDraft(undefined)
    }}>{uiText("填回本人稿")}</button></>}
+  {difference&&<p className="callout warning" role="status">{difference}</p>}
   {previous&&previous.after===s&&<button type="button" className="text-link" disabled={disabled} onClick={()=>{edit({snapshot:previous.before});undo(undefined);}}>{uiText("撤销调整")}</button>}
   <div className="kw-line">{message&&<span role="status">{uiLabel(message)}</span>}
   <button type="button" className="text-link" disabled={disabled} onClick={()=>set(!confirm)}>{uiText("放弃本稿")}</button>

@@ -2,7 +2,7 @@ import { lstatSync, readFileSync, realpathSync } from 'node:fs';
 import { userInfo } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { originalWorkspaceId } from './core-storage.ts';
+import { originalWorkspaceId,validateDatabase } from './core-storage.ts';
 import { pendingDeviceJob } from './device-eligibility.ts';
 import { SCHEMA_VERSION } from './root-schema.ts';
 import { generation, regular } from './workspace-generation.ts';
@@ -48,7 +48,8 @@ function check(root: string, uid: number) {
   const file = join(dir,'aurora.sqlite');
   const db = new DatabaseSync(file,{readOnly:true});
   try {
-    if (db.prepare('PRAGMA user_version').get()?.user_version !== SCHEMA_VERSION) throw unsafe();
+    const schema=db.prepare('PRAGMA user_version').get()?.user_version;
+    if (schema!==SCHEMA_VERSION && !(schema===35 && validateDatabase(db).workspace.id===id)) throw unsafe();
   } finally { db.close(); }
   // Reject a replaced file even if it is a copy with the same logical workspace ID.
   const {dev,ino} = regular(file);

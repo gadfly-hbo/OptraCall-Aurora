@@ -32,9 +32,19 @@ export function switchLanguage(){
  for(const update of listeners)update();
 }
 
+// The first field is the insight kind. The remaining text belongs to the user.
+export function insightTitle(title:string,stopped=false){
+ const prefix=stopped?'已停用 · ':'';
+ if(!title.startsWith(prefix))return title;
+ const end=title.indexOf(' · ',prefix.length);
+ if(end<0)return title;
+ return (stopped?uiText('已停用')+' · ':'')+uiText(title.slice(prefix.length,end))+title.slice(end);
+}
+
 // Only host-defined keys have system titles. A Case, file or task may itself be named "设置".
 export function sourceTitle(source:{key:string;title:string}){
  const {key,title}=source;
+ if(key.startsWith('memory:insight:'))return insightTitle(title);
  if(key==='summary'||key.startsWith('progress:'))return uiText(title);
  if(key.startsWith('guide:')){
   const at=title.lastIndexOf(' · ');

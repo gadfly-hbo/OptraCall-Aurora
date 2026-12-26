@@ -1,3 +1,4 @@
+import {businessMemory,type MemoryReceipt} from './business-memory.ts';
 import type {PacketRecord,ImportOrigin} from '../shared/dispatch.ts';
 import {channelEligibility} from './channel-eligibility.ts';
 import {createKnowledgeReception} from './knowledge-reception.ts';
@@ -75,7 +76,7 @@ import type {
   EditRootInput, LifecycleInput, CloseRootInput, CaseStatusInput, RootClosure,
 } from '../shared/root-contracts.ts';
 
-export type RootStoredResult = PacketRecord | Enqueued | CloudReceipt | TurnReceipt | SavedModel | CheckReceipt | SettingsReceipt | WorkspaceRenameReceipt | CaseMaterialReceipt | GoalManagementReceipt | KnowledgeReceptionReceipt | KnowledgeReceptionItemReceipt | PackageMaterialReceipt | KnowledgeManagementReceipt | KnowledgeReceipt | AcceptanceReceipt | GapCommunicationReceipt | DeliveryReceipt | SelfCompletionReceipt | StrategyReceipt | TaskStrategyReceipt | CaseReferenceReceipt | GoalReceipt | GoalLinkReceipt | CasePlanningReceipt | ManagementRoot | CaseRecordReceipt | ProjectRecordReceipt | BriefReceipt | ContentReceipt | CollaborationReceipt;
+export type RootStoredResult = MemoryReceipt | PacketRecord | Enqueued | CloudReceipt | TurnReceipt | SavedModel | CheckReceipt | SettingsReceipt | WorkspaceRenameReceipt | CaseMaterialReceipt | GoalManagementReceipt | KnowledgeReceptionReceipt | KnowledgeReceptionItemReceipt | PackageMaterialReceipt | KnowledgeManagementReceipt | KnowledgeReceipt | AcceptanceReceipt | GapCommunicationReceipt | DeliveryReceipt | SelfCompletionReceipt | StrategyReceipt | TaskStrategyReceipt | CaseReferenceReceipt | GoalReceipt | GoalLinkReceipt | CasePlanningReceipt | ManagementRoot | CaseRecordReceipt | ProjectRecordReceipt | BriefReceipt | ContentReceipt | CollaborationReceipt;
 export type RootErrorCode = 'PROJECT_RETIRED' | 'INVALID_INPUT' | 'FORBIDDEN' | 'NOT_FOUND' | 'PARENT_CLOSED'
   | 'REVISION_CONFLICT' | 'OPERATION_CONFLICT' | 'STORAGE_UNKNOWN' | 'INVALID_STATE';
 export class RootCommandError extends Error {
@@ -179,6 +180,7 @@ function repository<K extends RootKind>(db: DatabaseSync, workspaceId: string, k
 }
 
 export interface RootCommands {
+  readonly memory:Omit<ReturnType<typeof businessMemory>,'commitUse'|'boundRequest'>;
   mailbox(workspaceId:string):MailDirectory;
   workspaceHub(workspaceId:string):WorkspaceHub;
   workspaceSearch(workspaceId:string,query:Partial<WorkspaceSearchQuery>):WorkspaceSearchResult;
@@ -249,8 +251,18 @@ function assembleBusiness(db:DatabaseSync,workspaceId:string,suppliedActor:Local
   const {market,guardDispatch,assignedByMail}=channelEligibility(db,workspaceId);
   const repos = { case: repository(db, workspaceId, 'case'), project: repository(db, workspaceId, 'project'), task: repository(db, workspaceId, 'task') };
   function rootKind(value: RootKind): void { if (!Object.hasOwn(tables, value)) fail('INVALID_INPUT'); }
+  const {commitUse,boundRequest,...memory}=businessMemory(db,workspaceId,actor,scope,fail);
   function operation<T extends RootStoredResult>(operationId: string, request: object, action: () => T): T {
-    return runOperation(db,workspaceId,actor,operationId,request,action,fail);
+    return runOperation(db,workspaceId,actor,operationId,boundRequest(operationId,request),()=>{
+      const result=action();
+      commitUse(operationId,()=>{
+        const id='kind' in result&&result.kind==='task'?result.id:
+          'contract' in result&&(result.contract==='aurora.brief-mutation/1'||result.contract==='aurora.brief-draft-mutation/1')?result.taskId:fail('INVALID_INPUT');
+        const view=briefCommands.view(workspaceId,id);
+        return {id,draft:view.draft?.revision??0,version:view.current?.version??0};
+      });
+      return result;
+    },fail);
   }
   function appendEvent(root: ManagementRoot, operationId: string, before: string | null,strategy?:CaseStrategy|null): void {
     db.prepare('INSERT INTO root_events VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(
@@ -414,6 +426,7 @@ function assembleBusiness(db:DatabaseSync,workspaceId:string,suppliedActor:Local
     catch(error){if(error instanceof RootCommandError&&error.code==='FORBIDDEN')return false;throw error;}
   }),knowledge:()=>knowledge,workspaceId,scope,uuid,text,fail,goals:()=>goals,cases:()=>repos.case.list(),tasks:()=>repos.task.list(),strategies:()=>strategies,records:()=>caseRecords,planning:()=>casePlanning,briefs:()=>briefCommands});
   const business:BusinessCommands={
+    memory,
     workspaceHub(space){scope(space);return readWorkspaceHub(db,workspaceId,actor,{cases:()=>repos.case.list(),tasks:()=>repos.task.list(),collaboration,deliveries,acceptance,fail});},
     mailbox(space){scope(space);return readMailbox({briefs:briefCommands,acceptance,list:(_kind,space)=>{scope(space);return repos.task.list();},fail,tasks:taskManagement,deliveries,collaboration,workspaceHub:space=>{scope(space);return readWorkspaceHub(db,workspaceId,actor,{cases:()=>repos.case.list(),tasks:()=>repos.task.list(),collaboration,deliveries,acceptance,fail});}},createWorkspaceSettings(db,{workspaceId,scope,uuid,text,fail,operation}).read(space).workspace,actor,db);},
     workspaceSearch(space,query){scope(space);return readWorkspaceSearch(db,workspaceId,query,fail);},
