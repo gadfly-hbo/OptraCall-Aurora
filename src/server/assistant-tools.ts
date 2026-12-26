@@ -122,7 +122,7 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
        ...('more'in directory&&directory.more?{nextOffset:start+8}:{}),
        items:found.map(x=>{
         const data=JSON.parse(x.text);
-        const preview=[data.ownerCorrection,data.quote??data.observation,data.condition??data.context].filter(Boolean).join(' · ');
+        const preview=[data.ownerCorrection,data.inference?.method??data.quote??data.observation,data.inference?.boundary??data.condition??data.context].filter(Boolean).join(' · ');
         return {key:x.key,title:x.title,preview:[...preview].slice(0,96).join(''),truncated:[...preview].length>96};
        })}
      :{total:directory?.total??matches.length,start,items:found.map(x=>({key:x.key,title:x.title,level:x.level}))};
@@ -271,7 +271,7 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
  const canLearn=(key:string)=>/^(record:|memory:outcome:|memory:[0-9a-f-]{36}:)/u.test(key)&&!key.includes('@');
  const learning:ManagementTool[]=!selection&&batch&&(scope.eligible.some(s=>canLearn(s.key)||s.key.startsWith('memory:insight:'))||writing||store.policy.read().grant?.memory)?[{
   name:'aurora_case_insight',description:'获准业务中按价值保留独立个案认识。先取得读取回执，再选已读原件的准确片段，不能与首次读取并发。可和已有依据的起草一并提交，保留条件。有新增实绩时按证据关联已有问题，部分证据不证明全局。本人明确更正或停用指定经验时引用本轮完整指令，只调整该条。可按上轮唯一依据理解本人指代。明确更正观察、方法、问题、假设、反例、支持时 condition 填更正后的完整原话，不得省略否定或例外。普通咨询、无新增或禁留时跳过。无需准备稿、请人确认或另建任务。不改变正式依据。',
-  fields:{key:'已读决定、反馈或成果 key，明确年度约定用 @owner',kind:'restore 恢复、delete 本人已明确确认删除并保留原件和阻止同源重学，或明确允许重新提炼、拒绝标记且知悉可能重学、禁止从本案再次提炼。删除前须说明范围和副本、无标记可能重学，仅用 @owner 和本人完整指令，未确认不得操作。agreement 本人明确要求记住的今年约定，quote 取要求之后完整原话。observation 观察、method 方法、alternative 当时未选方案（须有原文原因，不代表失败）、question 待核问题、hypothesis 假设、counter 反例、support 支持、correct 更正、stop 停用、archive 暂缓',quote:'原件连续文字，控制时为本人原话',condition:'适用条件原文或空串。个案记录支持和反例可填 JSON，population、measure、window、baseline 各为已读原件连续文字，缺项勿推断',target:'反例或支持所对应的已读问题或假设 key，其他填空串'},
+  fields:{key:'已读决定、反馈或成果 key，明确年度约定用 @owner',kind:'restore 恢复、delete 本人已明确确认删除并保留原件和阻止同源重学，或明确允许重新提炼、拒绝标记且知悉可能重学、禁止从本案再次提炼。删除前须说明范围和副本、无标记可能重学，仅用 @owner 和本人完整指令，未确认不得操作。agreement 本人明确要求记住的今年约定，quote 取要求之后完整原话。observation 观察、method 原文方法、derive 自主归纳方法（须有长期许可，quote 为原件原话，condition 为 JSON，method 归纳、boundary 边界，counter 反例与 revisit 改判证据可选，target 可列其他已读观察或原文方法 key 以逗号分隔；不写敏感细节，不推定偏好）、alternative 当时未选方案（须有原文原因，不代表失败）、question 待核问题、hypothesis 假设、counter 反例、support 支持、correct 更正、stop 停用、archive 暂缓',quote:'原件连续文字，控制时为本人原话',condition:'适用条件原文或空串。个案记录支持和反例可填 JSON，population、measure、window、baseline 各为已读原件连续文字，缺项勿推断',target:'反例或支持所对应的已读问题或假设 key，其他填空串'},
   async run({key,kind,quote,condition,target},signal){
    verify(await collectSources(api,w,thread),signal);
    const read=(k:string)=>scope.passages.some(raw=>{
@@ -352,6 +352,25 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
     return '已核对本人原话，本轮成功结束后生效，不改原件和正式版本。';
    }
    if(!canLearn(key))invalid();
+   if(kind==='derive'){
+    if(!store.policy.read().grant?.memory||!condition||condition.length>3000)invalid();
+    let draft;
+    try{draft=JSON.parse(condition)}catch{invalid()}
+    if(!draft||!draft.method||!draft.boundary||Object.entries(draft).some(([k,v])=>
+     !['method','boundary','counter','revisit'].includes(k)||typeof v!=='string'||!v.trim()||v.length>600))invalid();
+    const bases=[...new Set(target?target.split(',').map(k=>k.trim()):[])].sort();
+    const source=sourceKey(key,t.kind==='case'?t.object:'');
+    for(const id of bases){
+     const p=previous(id);
+     if(p.inference||!['observation','method','alternative'].includes(p.kind)||p.source===source)invalid();
+    }
+    const anchor=store.policy.select(source,'method',quote,'',thread.scope.exclude,body);
+    if(!anchor)invalid();
+    const item={...anchor,inference:{method:draft.method,boundary:draft.boundary,counter:draft.counter,revisit:draft.revisit,bases}};
+    batch.items.set(digest(item),{...item,turn:op});
+    store.stage(c,op,batch);
+    return '本人原话与 Agent 归纳分开，随本轮成功后保留为方法线索。';
+   }
    if(kind==='counter'||kind==='support'){
     if(!target)invalid();
     const parent=previous(target);

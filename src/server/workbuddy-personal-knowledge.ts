@@ -423,7 +423,10 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
   }
   check(a.op==='learn'&&(ref.kind==='report'&&ref.taskId||['decision','feedback'].includes(ref.kind)&&ref.caseId));
   check(!invalid.has(ref.id),'REVISION_CONFLICT');
-  const name=text(a.name,200);
+  const prev=a.experience?t.seen?.[String(a.experience)]:undefined;
+  if(a.experience)check(prev?.kind==='experience'&&!t.exclude.includes(prev.id)&&(!t.use.length||t.use.includes(prev.id)));
+  const base=prev?groups.get(prev.id)?.[prev.version-1]:undefined;
+  const name=text(a.name??base?.name,200);
   const source:Evidence={...(ref.caseId?{caseId:ref.caseId}:{taskId:ref.taskId!}),id:ref.id,version:ref.version,title:''};
   const r=await report(source);
   check(r.text.trim(),'NOT_BOUND');
@@ -431,7 +434,7 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
   while(end<r.text.length&&t.sent?.includes(receipt(r.text,end)))end+=8000;
   check(end>0,'NOT_BOUND');
   check(['observation','unknown','hypothesis','advice','counter'].some(k=>a[k]!==undefined));
-  const content=Object.fromEntries(fields.map(f=>[f,a[f]===undefined?'':text(a[f],f==='name'?200:500)])) as Record<typeof fields[number],string>;
+  const content=Object.fromEntries(fields.map(f=>[f,a[f]===undefined?base?.[f]??'':text(a[f],f==='name'?200:500)])) as Record<typeof fields[number],string>;
   const duplicate=history.find(x=>x.name===name&&fields.every(f=>x[f]===content[f])&&
    x.sources.some(s=>same(s,source))&&(!a.experience||x.id===a.experience));
   if(duplicate){
@@ -440,9 +443,8 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
   }
   check(!latest.some(x=>x.retired&&x.sources.some(s=>same(s,source))),'REVISION_CONFLICT');
   Object.assign(source,{title:r.title,bodyDigest:bodyDigest(source,r.text),start:0,end:Math.min(end,r.text.length),incomplete:end<r.text.length});
-  const prev=a.experience?t.seen?.[String(a.experience)]:undefined;
-  if(a.experience)check(prev?.kind==='experience'&&!t.exclude.includes(prev.id)&&(!t.use.length||t.use.includes(prev.id)));
   if(prev)await effective(prev);
+  if(base&&groups.get(base.id)?.some(x=>x.change==='correct'))check(content.conditions===base.conditions,'REVISION_CONFLICT');
   const old=latest.find(l=>l.id===prev?.id);
   const lesson:Lesson={...content,id:old?.id??randomUUID(),version:(old?.version??0)+1,
    archived:old?.archived??false,retired:false,change:old?'补充或反例':'提炼',at:new Date().toISOString(),sources:old?.sources.some(s=>same(s,source))?old.sources:[...(old?.sources??[]),source]};

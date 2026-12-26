@@ -133,7 +133,8 @@ export function createAssistantIndex(db:DatabaseSync,p:Port){
  function stage(id:string,op:string,b:Learning){
   const th=read(id);
   const pointer=(s:string)=>({start:th.input.indexOf(s),length:s.length});
-  const items=[...b.items].map(([key,{agreement,delivery,...item}])=>[key,{...item,
+  // An inference is not a source offset. Never journal its prose in the thread.
+  const items=[...b.items].filter(([,x])=>!x.inference).map(([key,{agreement,delivery,...item}])=>[key,{...item,
    ...(agreement?{owner:pointer(agreement.quote),year:agreement.year}:{}),...(delivery?{hash:delivery.hash}:{})}]);
   const changes=[...b.changes].map(([key,{qualification,...change}])=>[key,{...change,span:pointer(qualification)}]);
   db.prepare("UPDATE assistant_turns SET model=json_set(model,'$.pending',json(?)) WHERE conversation=? AND operation_id=? AND revision=? AND state='unknown'")

@@ -46,7 +46,8 @@ function progress(db:DatabaseSync,w:string,actor:string,p:Policy,parent:string,e
 const names={alternative:'当时未选方案与原因',agreement:'本人年度约定',observation:'个案观察',method:'方法线索',question:'待核问题',hypothesis:'待验证假设',counter:'待核反例',support:'待核支持'};
 export type Kind=keyof typeof names;
 type Span={field:'content'|'detail';start:number;length:number};
-export type Insight={comparison?:Comparison;agreement?:{quote:string;year:number};delivery?:{quote:string;condition:string;hash:string};source:string;kind:Kind;excerpt:Span;condition?:Span;turn:string;target?:string;qualification?:string;changedBy?:string};
+type Inference={method:string;boundary:string;counter?:string;revisit?:string;bases:string[]};
+export type Insight={inference?:Inference;comparison?:Comparison;agreement?:{quote:string;year:number};delivery?:{quote:string;condition:string;hash:string};source:string;kind:Kind;excerpt:Span;condition?:Span;turn:string;target?:string;qualification?:string;changedBy?:string};
 export type Change={relearn?:"allow"|"case";key:string;action:'stop'|'correct'|'archive'|'restore'|'delete';qualification:string};
 export type Learning={epoch:number;items:Map<string,Insight>;changes:Map<string,Change>};
 type Row={content:string;detail:string;name:string;case_id:string};
@@ -70,7 +71,7 @@ function span(row:Row,text:string){
  }
 }
 // Only the typed pointer to an independently retained, actor-owned original
-// survives the turn. Never persist the model's free text or its tool payload.
+// survives the turn. Inferences are labelled separately by the authorized tool.
 export function selectInsight(db:DatabaseSync,w:string,actor:string,p:Policy,source:string,kind:string,
  quote:string,condition:string,exclude:readonly string[],body?:string){
  if(!Object.hasOwn(names,kind)||kind==='agreement'||kind==='alternative'&&!condition.trim())return;
@@ -116,6 +117,7 @@ export function readInsights(db:DatabaseSync,w:string,actor:string,p:Policy,quer
   const data=JSON.parse(String(row.data)),note:Insight=data.insight;
   if(exact&&exact!==key||!exact&&data.archived||exclude.includes(key)||p.limits[key]||p.grant?.excluded?.includes(key))continue;
   if(parentOnly&&data.archived)continue;
+  if(note.inference&&(!p.grant?.memory||note.inference.bases.some(k=>!currentCaseMemory(db,w,actor,p,k,exclude))))continue;
   const parent=note.target&&!parentOnly?readInsights(db,w,actor,p,'','',exclude,note.target,true)[0]:undefined;
   if(note.target&&!parent&&!parentOnly)continue;
   const o=outcomeRight(db,w,actor,p,note.source,exclude);
@@ -131,12 +133,12 @@ export function readInsights(db:DatabaseSync,w:string,actor:string,p:Policy,quer
    if(found.length===2)break;
    continue;
   }
-  const hay=(source.name+' '+quote+' '+condition+' '+(note.qualification??'')+' '+(parent?.title??'')).toLowerCase();
+  const hay=((note.inference?.method??'')+' '+(note.inference?.boundary??'')+' '+source.name+' '+quote+' '+condition+' '+(note.qualification??'')+' '+(parent?.title??'')).toLowerCase();
   const priority=!!note.qualification||note.kind==='counter';
   const score=[...terms].filter(t=>hay.includes(t)).length;
   if(!exact&&!score)continue;
   found.push({key,priority,title:names[note.kind]+' · '+source.name,text:JSON.stringify({comparison:parentOnly?note.comparison:note.comparison&&{...note.comparison,observation:undefined},progress:!parentOnly&&['question','hypothesis'].includes(note.kind)?progress(db,w,actor,p,key,exclude):undefined,year:owner?.year,kind:note.kind,quote,condition,
-   source:note.source,detail:source.detail,ownerCorrection:note.qualification,target:note.target}),link:owner?'/':o?'/tasks/'+o.origin.taskId:'/cases/'+source.case_id,score});
+   inference:note.inference,source:note.source,detail:source.detail,ownerCorrection:note.qualification,target:note.target}),link:owner?'/':o?'/tasks/'+o.origin.taskId:'/cases/'+source.case_id,score});
  }
  // Active corrections and counterexamples retain a place regardless
  // of age. Other matches stay in Core, accessible by a narrower query.
@@ -152,6 +154,7 @@ export function restorable(db:DatabaseSync,w:string,actor:string,p:Policy,key:st
  if(!row||String(row.version)!==v)return false;
  const data=JSON.parse(String(row.data)),note:Insight|undefined=data.insight;
  if(!note||data.blocked!=='stop'&&!data.archived||data.blocked&&data.blocked!=='stop')return false;
+ if(note.inference&&(!p.grant?.memory||note.inference.bases.some(k=>!currentCaseMemory(db,w,actor,p,k,exclude))))return false;
  if(note.target&&!currentCaseMemory(db,w,actor,p,note.target,exclude))return false;
  return note.agreement?!!p.grant?.memory&&note.agreement.year===new Date().getFullYear():
   currentCaseMemory(db,w,actor,p,note.source,exclude);

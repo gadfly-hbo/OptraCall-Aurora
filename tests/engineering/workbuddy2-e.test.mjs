@@ -893,3 +893,16 @@ test('续补复核 X14 older report duplicate',async t=>{
  await agent({op:'inspect',id:copy.reportId});
  await assert.rejects(agent({op:'learn',id:copy.reportId,...note}));
 });
+
+test('深化 1 · 仅补反例保留本人条件、历史假设和问题，不要求重填',async t=>{
+ const {exp,agent,run,from,view,discover}=await journey(t);
+ const v=await run({action:'experience',key:key(),id:exp.id,version:1,change:'correct',conditions:'仅加盟店'});
+ await discover('next','地铁口');
+ await agent('inspect',{id:from.reportId},'next');
+ const args={id:from.reportId,experience:v.id,counter:'活动日并非换乘客流'};
+ const out=await agent('learn',args,'next');
+ const updated=await view(out);
+ for(const k of ['name','conditions','sample','observation','hypothesis','unknown','advice'])assert.equal(updated[k],v[k]);
+ assert.equal(updated.counter,args.counter);assert.equal((await view(v)).counter,note.counter);
+ assert.equal((await agent('learn',args,'next')).version,out.version);
+});

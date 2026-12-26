@@ -1006,3 +1006,23 @@ test('续补 B5-02 · 无词无关联，按需探索获准线索、核对原文�
  const next=await f.begin('这次不要使用历史经验');
  assert.doesNotMatch(await next.tool('aurora_search_sources').run({query:'@experience',offset:'0'}),/分批引入/);
 });
+
+test('深化 1 · 多案归纳与原话分开，独立保存、排除和撤回',async t=>{
+ const f=fixture(t);authorizeLearning(f);
+ const other=await remember(f,'observation');
+ const a=f.api.createCase({...f.op(),name:'西区招商'});
+ const row=f.api.caseRecords.write({...f.op(),caseId:a.id,expectedRevision:a.revision,action:'create',kind:'feedback',content:'节前窗口只有两周',detail:'成本由渠道分担',factAt:'2026-12-23T00:00:00Z'}).records[0]!;
+ const src='memory:'+a.id+':'+row.id+':1';
+ const step=await f.begin(),read=(query:string)=>step.tool('aurora_search_sources').run({query,offset:'0'});
+ const learn=()=>step.tool('aurora_case_insight').run({kind:'derive',key:src,quote:'节前窗口只有两周',
+  condition:JSON.stringify({method:'比较窗口与成本承担',boundary:'新城试营',counter:'不同渠道未必可比',revisit:'出现独立门店数据'}),target:other.key});
+ await read(src);await assert.rejects(learn());await read('经销商');await read(other.key);await learn();step.finish('done');
+ const p=f.policy;
+ const hit=p.insights('成本承担','',[])[0]!;
+ assert.ok(hit);
+ const fact=JSON.parse(hit.text);
+ assert.equal(fact.quote,'节前窗口只有两周');assert.equal(fact.inference.method,'比较窗口与成本承担');
+ assert.deepEqual(fact.inference.bases,[other.key]);assert.equal(p.assets(0).items.length,0);
+ assert.ok(!p.insight(hit.key,[other.key]));
+ f.withdraw();assert.ok(!p.insight(hit.key,[]));
+});

@@ -378,6 +378,8 @@ export function commitInsights(db:DatabaseSync,w:string,actor:LocalActor,turn:st
   if(insight.agreement){
    if(!policy.grant?.memory||!policy.discovery||policy.state!=='active'||insight.agreement.year!==new Date().getFullYear())continue;
   }else if(!currentCaseMemory(db,...owner,policy,insight.source,exclude))continue;
+  const bases=insight.inference?.bases??[];
+  if(insight.inference&&(!policy.grant?.memory||bases.some(k=>!currentCaseMemory(db,...owner,policy,k,exclude))))continue;
   const stamp=marker(...owner,insight.source);
   // Re-selecting the same passage with a different condition must not undo
   // owner control. Keep a different question or independent evidence separate.
@@ -395,6 +397,10 @@ export function commitInsights(db:DatabaseSync,w:string,actor:LocalActor,turn:st
     AND EXISTS(SELECT 1 FROM json_each(data,'$.markers') WHERE value IN (?,?))))`).get(...owner,identity,stamp,checksum(...owner,'case',insight.source.split(':')[1])))continue;
   const operation=randomUUID();
   const links:Link[]=[];
+  for(const k of bases){
+   const [,,id,n]=k.split(':');
+   links.push({id:id!,version:Number(n),relation:'evidence',part:'method'});
+  }
   if(insight.target){
    if(!currentCaseMemory(db,...owner,policy,insight.target,exclude))continue;
    const [,,id,n]=insight.target.split(':');
