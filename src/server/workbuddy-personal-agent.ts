@@ -1,12 +1,12 @@
 import {userInfo} from 'node:os';
 import {canonical} from './reliable-operations.ts';
 import {createHash,randomUUID as key} from 'node:crypto';
-import {appendFileSync,lstatSync,renameSync,writeFileSync} from 'node:fs';
+import {lstatSync,renameSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {uuid} from '../shared/cloud-knowledge.ts';
 import type {openWorkBuddy} from './workbuddy-runtime.ts';
 import type {WorkLog} from './workbuddy-cases.ts';
-import {identity,privateText,check,readTurns,turnLimit} from './workbuddy-personal-root.ts';
+import {identity,privateText,check,turnIndex} from './workbuddy-personal-root.ts';
 import {library,type Library} from './workbuddy-personal-knowledge.ts';
 import {download} from './workbuddy-personal-board.ts';
 import {syncPath} from './workspace-generation.ts';
@@ -33,7 +33,8 @@ type Thread=Library&{increments?:Record<string,string>;learned?:string;notes?:{s
 type Row={started?:boolean;name:string;body:string;task:string;draft:string;id?:string;proof?:Proof;done?:boolean};
 type Plan={name:string;rows:Row[];group:string;id?:string};
 type Fence=Record<string,{id?:string;hash?:string}>;
-type State={turnLog?:true;limits?:Record<string,{memory?:'read'|'off';task?:string;control?:string;agreement?:string;deletion?:string;omit?:string[]}>;prior?:Fence;seen?:Record<string,true|'learn'>;owner:string;threads:Record<string,Thread>;plans:Record<string,Plan>;records:Record<string,{key:string;hash:string;id?:string}>};
+type Limits={memory?:'read'|'off';task?:string;control?:string;agreement?:string;deletion?:string;omit?:string[]};
+type State={turnIndex?:string;limits?:Record<string,Limits>;prior?:Fence;seen?:Record<string,true|'learn'>;owner:string;threads:Record<string,Thread>;plans:Record<string,Plan>;records:Record<string,{key:string;hash:string;id?:string}>};
 const hash=(x:unknown)=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 function requireValue(ok:unknown,reason='INVALID_INPUT'):asserts ok {if(!ok)throw Error(reason)}
 function text(v:unknown,max=200){
@@ -58,19 +59,15 @@ function cooperation(dir:string,workspace:string){
  let previous=lstatSync(path,{throwIfNoEntry:false})?privateText(path,limit):undefined;
  const db:State=previous!==undefined?JSON.parse(previous):{owner,threads:{},plans:{},records:{}};
  check(db.owner===owner);
- const {rows,bytes}=readTurns(dir,workspace,!!db.turnLog);
- check(!bytes||db.turnLog===true);
- function pin(fingerprint:string,epoch:unknown){
-  if(db.seen?.[fingerprint]||rows.has(fingerprint))return;
-  const file=join(dir,'turns.log');
-  const row=(bytes?'':owner+'\n')+fingerprint+(typeof epoch==='string'?':'+epoch:'')+'\n';
-  requireValue(bytes+Buffer.byteLength(row)<=turnLimit,'NO_SPACE');
-  appendFileSync(file,row,{mode:0o600,flag:bytes?'a':'ax',flush:true});
-  rows.set(fingerprint,typeof epoch==='string'?epoch:undefined);
-  if(!db.turnLog){
-   syncPath(dir);
-   db.turnLog=true;store();
+ check(!('turnLog' in db)&&!!db.turnIndex===!!lstatSync(join(dir,'turns.sqlite'),{throwIfNoEntry:false}));
+ function index<T>(fn:(ledger:import('node:sqlite').DatabaseSync)=>T){
+  if(!db.turnIndex){
+   const token=key();
+   requireValue(Buffer.byteLength(JSON.stringify({...db,turnIndex:token}))<=limit,'NO_SPACE');
+   turnIndex(dir,workspace,token,true,()=>{});
+   syncPath(dir);db.turnIndex=token;store();
   }
+  return turnIndex(dir,workspace,db.turnIndex,false,fn);
  }
  function store(){
   const tmp=path+'-'+key(),body=JSON.stringify(db);
@@ -79,14 +76,16 @@ function cooperation(dir:string,workspace:string){
   writeFileSync(tmp,body,{mode:0o600,flag:'wx',flush:true});
   renameSync(tmp,path);syncPath(dir);previous=body;
  }
- return {db,store,pin,rows};
+ return {db,store,index};
 }
 
 // Only irreversible turn fingerprints and completed task IDs cross generations.
 export function recoveryTurns(dir:string,w:string){
- const {db,store,rows}=cooperation(dir,w);
+ const {db,store,index}=cooperation(dir,w);
  const fence:Fence={...db.prior};
- for(const k of rows.keys())fence[k]??={};
+ if(db.turnIndex)index(ledger=>{
+  for(const row of ledger.prepare('SELECT id FROM turns').iterate())fence[String(row.id)]??={};
+ });
  for(const k of Object.keys(db.seen??{}))fence[k]??={};
  const unresolved:string[]=[];
  const changes:(()=>void)[]=[];
@@ -169,7 +168,7 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
   }
  }
  if(model&&op==='learn'&&a.experience&&!a.id&&!host.control)throw Error('NOT_BOUND');
- const {db,store,pin,rows}=cooperation(dir,space.workspace.id);
+ const {db,store,index}=cooperation(dir,space.workspace.id);
  const fingerprint=turn&&hash([conversation,turn]);
  const old=fingerprint&&db.prior?.[fingerprint];
  const bound=model||op==='plan'||op==='offer';
@@ -180,12 +179,31 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
  // Even a read-only business query can precede a delayed write in this turn.
  // Pin before any effect. Legacy seen/limits and learned turns remain
  // authoritative. A later turn must not refresh an earlier deletion epoch.
- if(fingerprint&&bound&&!db.seen?.[fingerprint]&&!rows.has(fingerprint))pin(fingerprint,space.deletionEpoch());
+ let limits:Limits|undefined,learned=db.seen?.[fingerprint]==='learn';
+ if(fingerprint&&bound)index(ledger=>{
+  const row=ledger.prepare('SELECT scope,EXISTS(SELECT 1 FROM increments WHERE turn=turns.id) learned FROM turns WHERE id=?').get(fingerprint);
+  if(row){
+   limits=JSON.parse(String(row.scope));
+   learned=learned||!!row.learned;
+   return;
+  }
+  const initial={...db.limits?.[fingerprint]};
+  if(!db.seen?.[fingerprint]){
+   const epoch=space.deletionEpoch();
+   if(typeof epoch==='string')initial.deletion=epoch;
+  }
+  ledger.prepare('INSERT INTO turns VALUES(?,?)').run(fingerprint,JSON.stringify(initial));
+  limits=initial;
+ });
+ function saveLimits(next:Limits){
+  index(ledger=>check(ledger.prepare('UPDATE turns SET scope=? WHERE id=?').run(JSON.stringify(next),fingerprint).changes===1));
+  limits=next;
+ }
  if(!model&&op==='offer'&&a.mode==='open')return {};
  // Once a trusted host narrows this turn, a retry cannot silently fall
  // back to the unbound path. Store only opaque binding hashes and scope.
- if(model&&fingerprint&&(host.resolveDelegation||db.limits?.[fingerprint])){
-  const prior=db.limits?.[fingerprint];
+ if(model&&fingerprint&&(host.resolveDelegation||limits)){
+  const prior=limits;
   const next={...prior};
   if(restrictions&&next.memory!=='off')next.memory=restrictions;
   for(const key of ['task','control'] as const){
@@ -202,8 +220,7 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
   }
   requireValue(!next.agreement||!next.control&&!next.task,'NOT_BOUND');
   if(Object.keys(next).length&&canonical(next)!==canonical(prior??{})){
-   (db.limits??={})[fingerprint]=next;
-   store();
+   saveLimits(next);
   }
   restrictions=next.memory;
   if(next.memory&&(op==='learn'||op==='reuse'||next.memory==='off'&&['decision','discover','inspect'].includes(String(op))))
@@ -225,7 +242,7 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
  }
  const desk=space.desk();
  const work=(op:string,input:Input)=>space.work({op,key:key(),...input},log,save);
- const omit=model&&fingerprint?db.limits?.[fingerprint]?.omit:undefined;
+ const omit=model&&fingerprint?limits?.omit:undefined;
  const excluded=omit?[...thread.exclude,...omit]:thread.exclude;
  const kb=library(space,log,save,excluded);
  if(!model&&op==='useDraft'){
@@ -376,8 +393,7 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
   requireValue(uuid(id)&&(desk.overview().assets.some(x=>x.id===id&&!x.retired)||
    op==='exclude'&&(kb.list().some(x=>x.id===id)||['report','feedback','decision'].includes(thread.seen?.[id]?.kind??''))));
   if(model&&op==='exclude'&&a.scope==='turn'){
-   const limits=(db.limits??={})[fingerprint]??={};
-   if(!limits.omit?.includes(id)){(limits.omit??=[]).push(id);store()}
+   if(!limits?.omit?.includes(id))saveLimits({...limits,omit:[...limits?.omit??[],id]});
    return {id,op,scope:'turn'};
   }
   requireValue(a.scope===undefined);
@@ -410,7 +426,7 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
     const receipt=hash([conversation,turn]);
     // A plain task mandate never authorizes a different operation with
     // attached formal materials. Preserve exact pre-existing retries.
-    if(!db.records[receipt]&&(host.task||host.control||thread.learned===turn||db.seen?.[receipt]==='learn'))
+    if(!db.records[receipt]&&(host.task||host.control||thread.learned===turn||learned))
      return {saved:false,next:'未授权另建引用任务，保留已办结果。'};
     const firstAttempt=!db.records[receipt];
     const r=db.records[receipt]??={key:key(),hash:hash(a)};
@@ -424,17 +440,17 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
    }
    let operation:string=key();
    if(op==='learn'){
-    if(!host.control)requireValue((rows.has(fingerprint)?rows.get(fingerprint):db.limits?.[fingerprint]?.deletion)===space.deletionEpoch(),'STALE_VIEW');
-    const increments=thread.increments??={};
-    const identity=hash([turn,a]);
-    // Mark the turn before Core writes. Learning in another turn must
-    // never re-enable delayed task creation or depend on a final ACK.
-    if(!increments[identity]||db.seen?.[fingerprint]!=='learn'){
-     (db.seen??={})[fingerprint]='learn';
-     increments[identity]??=operation;
-     store();
-    }
-    operation=increments[identity]!;
+    if(!host.control)requireValue(limits?.deletion===space.deletionEpoch(),'STALE_VIEW');
+    const part=hash([turn,a]);
+    // Durable per-increment operation identity precedes Core. On retry
+    // recover only this operation, never recreate the rest of the thread.
+    operation=index(ledger=>{
+     const prior=ledger.prepare('SELECT operation FROM increments WHERE turn=? AND part=?').get(fingerprint,part);
+     if(prior)return String(prior.operation);
+     const id=thread.increments?.[part]??operation;
+     ledger.prepare('INSERT INTO increments VALUES(?,?,?)').run(fingerprint,part,id);
+     return id;
+    });
    }
    if(op==='learn'&&agreement){
     const {operation:id,year,quote}=agreement;
@@ -503,7 +519,7 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
    const boundTask=host.task;
    const delegated=boundTask&&boundTask.conversation===conversation&&boundTask.turn===turn&&
     boundTask.name===name&&(boundTask.date??null)===date;
-   if(!db.records[receipt]&&!delegated&&(boundTask||thread.learned===turn||db.seen?.[receipt]==='learn'))
+   if(!db.records[receipt]&&!delegated&&(boundTask||thread.learned===turn||learned))
     return {saved:false,next:'缺少与本轮待办一致的办理依据，未追加任务。学习结果以原回执为准。'};
    requireValue(date===null||typeof date==='string'&&/^\d{4}-\d\d-\d\d$/.test(date)&&new Date(date).toISOString().startsWith(date));
    const firstAttempt=!db.records[receipt];

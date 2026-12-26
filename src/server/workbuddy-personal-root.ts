@@ -1,4 +1,4 @@
-import {lstatSync,readFileSync,readdirSync} from 'node:fs';
+import {writeFileSync,lstatSync,readFileSync,readdirSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
 import {digest} from './backup-snapshot.ts';
 import {join} from 'node:path';
@@ -24,28 +24,40 @@ export function identity(dir:string,id:string){
  return JSON.stringify({product,id,dev,ino});
 }
 
-// Generation-private read receipts. No conversation IDs, quotations or model
-// output. A missing bound journal or a torn last entry cannot be treated as
-// an empty history, including at backup, restore or clearance.
-export const turnLimit=16*1024*1024;
-export function readTurns(dir:string,id:string,required:boolean){
- const path=join(dir,'turns.log'),owner=identity(dir,id);
- const rows=new Map<string,string|undefined>();
- if(!exists(path)){
-  check(!required);
-  return {bytes:0,rows};
+// Only protocol identifiers and scope receipts live in this private index.
+// The workspace lease serializes operations. Never adopt an unbound file,
+// or silently replace a missing index after a deletion or a restoration.
+export function turnIndex<T>(dir:string,id:string,token:string,create:boolean,run:(db:DatabaseSync)=>T):T{
+ const path=join(dir,'turns.sqlite'),owner=identity(dir,id);
+ check(uuid(token)&&!exists(path+'-wal')&&!exists(path+'-shm'));
+ if(create){
+  check(!exists(path+'-journal'));
+  writeFileSync(path,'',{flag:'wx',mode:0o600});
  }
- const raw=privateText(path,turnLimit);
- check(raw.endsWith('\n'));
- const [header,...lines]=raw.slice(0,-1).split('\n');
- check(header===owner);
- for(const line of lines){
-  const fingerprint=line.slice(0,64),epoch=line.slice(65);
-  check(/^[a-f0-9]{64}$/.test(fingerprint)&&!rows.has(fingerprint)&&
-   (line.length===64||line[64]===':'&&uuid(epoch)));
-  rows.set(fingerprint,epoch||undefined);
+ const file=regular(path);
+ check(file.uid===userInfo().uid&&!(file.mode&0o077)&&(create||file.size>=4096&&file.size%4096===0)&&file.size<=16*1024*1024);
+ if(exists(path+'-journal')){
+  const j=regular(path+'-journal');check(j.uid===file.uid&&!(j.mode&0o077));
  }
- return {bytes:Buffer.byteLength(raw),rows};
+ const db=new DatabaseSync(path);
+ try{
+  db.exec('PRAGMA trusted_schema=OFF; PRAGMA max_page_count=4096; PRAGMA synchronous=FULL');
+  if(create){
+   db.exec(`BEGIN;
+    CREATE TABLE binding(owner TEXT NOT NULL,token TEXT PRIMARY KEY) WITHOUT ROWID;
+    CREATE TABLE turns(id TEXT PRIMARY KEY,scope TEXT NOT NULL) WITHOUT ROWID;
+    CREATE TABLE increments(turn TEXT,part TEXT,operation TEXT NOT NULL,PRIMARY KEY(turn,part)) WITHOUT ROWID;`);
+   db.prepare('INSERT INTO binding VALUES(?,?)').run(owner,token);
+   db.exec('COMMIT');
+  }
+  check(db.prepare('SELECT owner FROM binding WHERE token=?').get(token)?.owner===owner);
+  check(db.prepare('PRAGMA page_size').get()?.page_size===4096);
+  check(Number(db.prepare('PRAGMA page_count').get()?.page_count)*4096===regular(path).size);
+  return run(db);
+ }catch(error){
+  if((error as {errcode?:number}).errcode===13)throw Error('NO_SPACE');
+  throw error;
+ }finally{db.close()}
 }
 
 // The binding lives outside the workspace so a missing database (or a missing
@@ -97,10 +109,10 @@ export function checkClearTree(root:string,id:string){
      }else if(name==='cooperation.json'){
      const snapshot=JSON.parse(privateText(path,16*1024*1024));
      check(snapshot.owner===identity(dir,id));
-     if(snapshot.turnLog)check(exists(join(dir,'turns.log')));
-    }else if(name==='turns.log'){
-     check(JSON.parse(privateText(join(dir,'cooperation.json'),16*1024*1024)).turnLog===true);
-     readTurns(dir,id,true);
+     if(snapshot.turnIndex)check(exists(join(dir,'turns.sqlite')));
+    }else if(name==='turns.sqlite'){
+     const snapshot=JSON.parse(privateText(join(dir,'cooperation.json'),16*1024*1024));
+     turnIndex(dir,id,snapshot.turnIndex,false,db=>check(db.prepare('PRAGMA quick_check').get()?.quick_check==='ok'));
     }else if(name==='board.json'){
      readBoard(dir,id);
     }else if(name==='contents'){

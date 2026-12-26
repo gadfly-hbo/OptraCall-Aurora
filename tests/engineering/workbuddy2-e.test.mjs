@@ -1103,21 +1103,27 @@ test('深化 6 · 长会话新增读轮只追加指纹，重复零写，完整�
  const {base}=fixture(t),conversation=key();
  const {statSync,appendFileSync,writeFileSync}=await import('node:fs');
  const {recoveryTurns}=await import('../../src/server/workbuddy-personal-agent.ts');
- const dir=join(base,'space'),snapshot=join(dir,'cooperation.json'),journal=join(dir,'turns.log');
+ const dir=join(base,'space'),snapshot=join(dir,'cooperation.json'),journal=join(dir,'turns.sqlite');
  const read=turn=>personalSession(base,{conversation,turn,model:true})({op:'search',name:'指定店铺'});
  const first=key();await read(first);
  const stat=()=>statSync(snapshot,{bigint:true}),original=stat();
  const bytes=()=>statSync(journal).size;
  const start=bytes();
  for(let i=0;i<32;i++)await read(key());
+ const stamp=statSync(journal,{bigint:true}).mtimeNs;
  await read(first);
+ assert.equal(statSync(journal,{bigint:true}).mtimeNs,stamp);
  assert.equal(stat().ino,original.ino);
  assert.equal(stat().mtimeNs,original.mtimeNs);
- assert.equal(bytes()-start,32*65);
+ const {DatabaseSync}=await import('node:sqlite');
+ const ledger=new DatabaseSync(journal,{readOnly:true});
+ try{
+  assert.equal(ledger.prepare('SELECT sum(length(id)) n FROM turns').get().n,33*64);
+ }finally{ledger.close()}
  assert.ok(!readFileSync(journal,'utf8').includes(conversation));
  const id=readFileSync(join(dir,'workbuddy-workspace'),'utf8');
  assert.equal(Object.keys(recoveryTurns(dir,id).fence).length,33);
- console.log(JSON.stringify({turns:32,appendBytes:bytes()-start,snapshotRewrites:0}));
+ console.log(JSON.stringify({turns:32,fingerprintBytes:32*64,fileGrowth:bytes()-start,snapshotRewrites:0}));
  const body=readFileSync(snapshot);
  writeFileSync(snapshot,'');
  await assert.rejects(read(first));
@@ -1140,4 +1146,46 @@ test('深化 6 · 状态容量不足保留原件和恢复信息，不登记半�
  assert.equal((await run({action:'list'})).tasks.length,0);
  assert.ok(readFileSync(path,'utf8')===original);
  assert.deepEqual((await agent()({op:'search',name:'只读'})).items,[]);
+});
+
+test('深化 6 · 删后允许重学，整条或整页截断时旧轮不能借新读取复活',async t=>{
+ const {base,run,exp,agent,from}=await journey(t),turn=key();
+ const path=join(base,'space','turns.sqlite');
+ const {truncateSync,writeFileSync}=await import('node:fs');
+ await agent('discover',{name:'地铁口'},'before',turn);
+ await agent('inspect',{id:from.reportId},'before',turn);
+ await run({action:'experience',key:key(),id:exp.id,version:1,change:'delete',relearn:'allow'});
+ const full=readFileSync(path);
+ for(const lost of [65,4096]){
+  truncateSync(path,full.length-lost);
+  await assert.rejects(agent('inspect',{id:from.reportId},'before',key()));
+  await assert.rejects(agent('learn',{id:from.reportId,...note},'before',turn));
+  writeFileSync(path,full);
+ }
+ await agent('inspect',{id:from.reportId},'before',key());
+ await assert.rejects(agent('learn',{id:from.reportId,...note},'before',turn),/STALE_VIEW/);
+});
+test('深化 6 · 连续学习按轮次和增量记办理号，原协作快照不随历史重写',async t=>{
+ const {base}=fixture(t),conversation=key(),dir=join(base,'space');
+ const {statSync}=await import('node:fs'),{DatabaseSync}=await import('node:sqlite');
+ const stat=()=>statSync(join(dir,'cooperation.json'),{bigint:true});
+ let initial;
+ for(let i=1;i<=32;i++){
+  const agreement={year:new Date().getFullYear(),operation:key(),quote:'今年第'+i+'家分店试营看覆盖'};
+  const submit=personalSession(base,{conversation,turn:key(),model:true,resolveDelegation:b=>({...b,agreement})});
+  const receipt=await submit({op:'learn'});
+  assert.equal(receipt.version,1);
+  initial??=stat();
+  if(![8,16,32].includes(i))continue;
+  assert.equal((await submit({op:'learn'})).id,receipt.id);
+  assert.equal(stat().ino,initial.ino);assert.equal(stat().mtimeNs,initial.mtimeNs);
+  const file=join(dir,'turns.sqlite'),db=new DatabaseSync(file,{readOnly:true});
+  try{
+   const scope=db.prepare('SELECT count(*) n,sum(length(id)+length(scope)) bytes FROM turns').get();
+   const ops=db.prepare('SELECT count(*) n,sum(length(turn)+length(part)+length(operation)) bytes FROM increments').get();
+   assert.equal(scope.n,i);assert.equal(ops.n,i);
+   assert.equal((scope.bytes+ops.bytes),i*(64+JSON.stringify({agreement:'0'.repeat(64)}).length+64+64+36));
+   console.log(JSON.stringify({learned:i,indexPayloadBytes:scope.bytes+ops.bytes,indexFile:statSync(file).size,snapshot:Number(initial.size),rewrites:0}));
+  }finally{db.close()}
+ }
 });
