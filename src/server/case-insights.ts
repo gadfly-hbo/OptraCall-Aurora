@@ -5,10 +5,48 @@ import {createHash} from 'node:crypto';
 import {outcomeMarker,checksum} from './memory-schema.ts';
 import {currentCaseMemory,mayRecall} from './case-memory.ts';
 
-const names={agreement:'本人年度约定',observation:'个案观察',method:'方法线索',question:'待核问题',hypothesis:'待验证假设',counter:'待核反例',support:'待核支持'};
+type Scope={population:string;measure:string;baseline:string;window:string};
+type Comparison=Scope&{observation:string;position:'support'|'counter'|'unknown'};
+export function summarizeEvidence(scope:Scope,evidence:Comparison[]){
+  const groups=new Map<string,Set<string>>();
+  const unmatched=new Set<string>();
+  for(const e of evidence){
+   if(e.population!==scope.population||e.measure!==scope.measure||e.window!==scope.window||e.baseline!==scope.baseline){
+    unmatched.add(e.observation);continue;
+   }
+   const group=groups.get(e.observation)??new Set<string>();
+   group.add(e.position);
+   groups.set(e.observation,group);
+  }
+  let supports=0,counters=0,conflict=false;
+  for(const positions of groups.values()){
+   if(positions.size>1)conflict=true;
+   else if(positions.has('support'))supports++;
+   else if(positions.has('counter'))counters++;
+  }
+  return {supports,counters,unmatched:unmatched.size,state:conflict||supports&&counters?'contested':supports||counters?'partial':'waiting'};
+ }
+
+function progress(db:DatabaseSync,w:string,actor:string,p:Policy,parent:string,exclude:readonly string[]){
+ const [,,id,revision]=parent.split(':');
+ const scopes=new Map<string,Scope>(),items:Comparison[]=[];
+ const rows=db.prepare("SELECT id,version FROM memory_links WHERE workspace_id=? AND actor_id=? AND target=? AND revision=? AND relation='answer'").all(w,actor,id!,revision!);
+ for(const row of rows){
+  const hit=readInsights(db,w,actor,p,'','',exclude,'memory:insight:'+row.id+':'+row.version,true)[0];
+  if(!hit)continue;
+  const e=JSON.parse(hit.text).comparison as Comparison|undefined;
+  if(!e)continue;
+  const {population,measure,baseline,window}=e;
+  const scope={population,measure,baseline,window};
+  scopes.set(JSON.stringify(scope),scope);
+  items.push(e);
+ }
+ return [...scopes.values()].map(scope=>({...scope,...summarizeEvidence(scope,items)}));
+}
+const names={alternative:'当时未选方案与原因',agreement:'本人年度约定',observation:'个案观察',method:'方法线索',question:'待核问题',hypothesis:'待验证假设',counter:'待核反例',support:'待核支持'};
 export type Kind=keyof typeof names;
 type Span={field:'content'|'detail';start:number;length:number};
-export type Insight={agreement?:{quote:string;year:number};delivery?:{quote:string;condition:string;hash:string};source:string;kind:Kind;excerpt:Span;condition?:Span;turn:string;target?:string;qualification?:string;changedBy?:string};
+export type Insight={comparison?:Comparison;agreement?:{quote:string;year:number};delivery?:{quote:string;condition:string;hash:string};source:string;kind:Kind;excerpt:Span;condition?:Span;turn:string;target?:string;qualification?:string;changedBy?:string};
 export type Change={relearn?:"allow"|"case";key:string;action:'stop'|'correct'|'archive'|'restore'|'delete';qualification:string};
 export type Learning={epoch:number;items:Map<string,Insight>;changes:Map<string,Change>};
 type Row={content:string;detail:string;name:string;case_id:string};
@@ -35,7 +73,7 @@ function span(row:Row,text:string){
 // survives the turn. Never persist the model's free text or its tool payload.
 export function selectInsight(db:DatabaseSync,w:string,actor:string,p:Policy,source:string,kind:string,
  quote:string,condition:string,exclude:readonly string[],body?:string){
- if(!Object.hasOwn(names,kind)||kind==='agreement')return;
+ if(!Object.hasOwn(names,kind)||kind==='agreement'||kind==='alternative'&&!condition.trim())return;
  if(source.startsWith('memory:outcome:')){
   const o=outcomeRight(db,w,actor,p,source,exclude);
   if(!o||!body||(o.hash?createHash('sha256').update(body).digest('hex')!==o.hash:o.text!==body))return;
@@ -47,7 +85,17 @@ export function selectInsight(db:DatabaseSync,w:string,actor:string,p:Policy,sou
  }
  const row=original(db,w,actor,p,source,exclude);
  if(!row||row.detail.includes('依据 · '))return;
- const excerpt=span(row,quote),limit=span(row,condition);
+ const excerpt=span(row,quote);
+ if(excerpt&&(kind==='support'||kind==='counter')&&condition.trim().startsWith('{')){
+  try{
+   const {population,measure,baseline,window}=JSON.parse(condition);
+   if(![population,measure,baseline,window].every(s=>typeof s==='string'&&s.trim()===s&&s.length<=100&&span(row,s)))return;
+   const observation=checksum(w,actor,'observation',row.content.normalize('NFKC').replace(/\s+/gu,''));
+   const comparison:Comparison={population,measure,baseline,window,observation,position:kind};
+   return {source,kind,excerpt,comparison} as Omit<Insight,'turn'>;
+  }catch{return}
+ }
+ const limit=span(row,condition);
  if(!excerpt||condition&&!limit)return;
  return {source,kind:kind as Kind,excerpt,...(limit?{condition:limit}:{})};
 }
@@ -67,9 +115,9 @@ export function readInsights(db:DatabaseSync,w:string,actor:string,p:Policy,quer
   const key='memory:insight:'+row.id+':'+row.version;
   const data=JSON.parse(String(row.data)),note:Insight=data.insight;
   if(exact&&exact!==key||!exact&&data.archived||exclude.includes(key)||p.limits[key]||p.grant?.excluded?.includes(key))continue;
-  if(parentOnly&&note.target)continue;
-  const parent=note.target?readInsights(db,w,actor,p,'','',exclude,note.target,true)[0]:undefined;
-  if(note.target&&!parent)continue;
+  if(parentOnly&&data.archived)continue;
+  const parent=note.target&&!parentOnly?readInsights(db,w,actor,p,'','',exclude,note.target,true)[0]:undefined;
+  if(note.target&&!parent&&!parentOnly)continue;
   const o=outcomeRight(db,w,actor,p,note.source,exclude);
   const owner=note.agreement;
   if(owner&&(!p.grant?.memory||owner.year!==new Date().getFullYear()))continue;
@@ -87,7 +135,7 @@ export function readInsights(db:DatabaseSync,w:string,actor:string,p:Policy,quer
   const priority=!!note.qualification||note.kind==='counter';
   const score=[...terms].filter(t=>hay.includes(t)).length;
   if(!exact&&!score)continue;
-  found.push({key,priority,title:names[note.kind]+' · '+source.name,text:JSON.stringify({year:owner?.year,kind:note.kind,quote,condition,
+  found.push({key,priority,title:names[note.kind]+' · '+source.name,text:JSON.stringify({comparison:parentOnly?note.comparison:note.comparison&&{...note.comparison,observation:undefined},progress:!parentOnly&&['question','hypothesis'].includes(note.kind)?progress(db,w,actor,p,key,exclude):undefined,year:owner?.year,kind:note.kind,quote,condition,
    source:note.source,detail:source.detail,ownerCorrection:note.qualification,target:note.target}),link:owner?'/':o?'/tasks/'+o.origin.taskId:'/cases/'+source.case_id,score});
  }
  // Active corrections and counterexamples retain a place regardless

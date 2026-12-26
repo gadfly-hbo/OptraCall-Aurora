@@ -1,5 +1,5 @@
 import {originOf} from './memory-outcomes.ts';
-import {restorable,marker,type Insight,type Learning} from './case-insights.ts';
+import {summarizeEvidence,restorable,marker,type Insight,type Learning} from './case-insights.ts';
 import {currentCaseMemory,currentEvidence} from './case-memory.ts';
 import {readPolicy} from './assistant-policy.ts';
 import {outcomeKey} from '../shared/knowledge-impact.ts';
@@ -223,28 +223,14 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
  function evaluate(space:string,ref:MemoryRef,scope:Comparison,access:Access={}){
   const question=read(space,ref,access);
   if(!question||!['question','hypothesis'].includes(question.kind))return;
-  const groups=new Map<string,Set<string>>();
-  const unmatched=new Set<string>();
+  const evidence:Evidence[]=[];
   const rows=db.prepare(`SELECT DISTINCT id,version FROM memory_links WHERE workspace_id=? AND actor_id=?
    AND target=? AND revision=? AND relation='answer'`).all(...owner,ref.id,ref.version);
   for(const row of rows){
    const current=read(space,{id:String(row.id),version:Number(row.version)},access);
-   const e=current?.evidence;
-   if(!e)continue;
-   if(e.population!==scope.population||e.measure!==scope.measure||e.window!==scope.window||e.baseline!==scope.baseline){
-    unmatched.add(e.observation);continue;
-   }
-   const group=groups.get(e.observation)??new Set<string>();
-   group.add(e.position);
-   groups.set(e.observation,group);
+   if(current?.evidence)evidence.push(current.evidence);
   }
-  let supports=0,counters=0,conflict=false;
-  for(const positions of groups.values()){
-   if(positions.size>1)conflict=true;
-   else if(positions.has('support'))supports++;
-   else if(positions.has('counter'))counters++;
-  }
-  return {supports,counters,unmatched:unmatched.size,state:conflict||supports&&counters?'contested':supports||counters?'partial':'waiting'};
+  return summarizeEvidence(scope,evidence);
  }
  const bindings=new Map<string,{selection:LessonUse['selection'];published:boolean}>();
  async function withBackground<T>(space:string,op:string,selection:LessonUse['selection'],published:boolean,work:()=>Promise<T>){
@@ -398,7 +384,7 @@ export function commitInsights(db:DatabaseSync,w:string,actor:LocalActor,turn:st
    links.push({id,version:Number(n),relation:'answer',part:insight.kind});
   }
   const origin=originOf(insight.source);
-  const data:Data={...(insight.agreement?{personal:true as const}:origin?{taskId:origin.taskId,origin}:{caseId:insight.source.split(':')[1]!}),kind:insight.target?'outcome':insight.kind as Data['kind'],
+  const data:Data={...(insight.agreement?{personal:true as const}:origin?{taskId:origin.taskId,origin}:{caseId:insight.source.split(':')[1]!}),...(insight.comparison?{evidence:insight.comparison}:{}),kind:insight.target?'outcome':insight.kind==='alternative'?'observation':insight.kind as Data['kind'],
     text:'原件片段',author:insight.agreement?'owner':'agent',links,
     insight,markers:[stamp],changeDigest:identity,...(insight.kind==='question'?{status:'waiting'}:{})};
   runOperationInTransaction(db,w,actor,operation,{learning:identity},()=>appendMemory(db,owner,operation,operation,1,data),fail);

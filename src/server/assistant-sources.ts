@@ -101,7 +101,13 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
   if(checkRevision!==undefined&&api.get('task',w,id).revision!==checkRevision)throw new RootCommandError('REVISION_CONFLICT');
   if(canonical(api.assistant.read(thread.conversation).scope)!==canonical(scope))throw new RootCommandError('REVISION_CONFLICT');
   if(api.assistant.policy.read().epoch!==policy.epoch||api.processor?.()!==processor)throw new RootCommandError('REVISION_CONFLICT');
-  for(const key of memories)if(!api.assistant.policy.currentMemory(key,scope.exclude))throw new RootCommandError('REVISION_CONFLICT');
+  for(const key of memories){
+   // A question can keep its identity while an answer is withdrawn.
+   if(key.startsWith('memory:insight:')){
+    const fresh=api.assistant.policy.insight(key,scope.exclude);
+    if(!fresh||!eligible.some(s=>s.key===key&&s.text===fresh.text))throw new RootCommandError('REVISION_CONFLICT');
+   }else if(!api.assistant.policy.currentMemory(key,scope.exclude))throw new RootCommandError('REVISION_CONFLICT');
+  }
   for(const o of origins.values())if(!api.assistant.policy.fact(o))throw new RootCommandError('REVISION_CONFLICT');
   for(const [object,revision] of provided){
    const {item,state}=api.knowledge.management.view(w,object);

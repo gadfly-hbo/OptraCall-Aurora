@@ -805,3 +805,48 @@ for(const option of ['允许重新提炼','拒绝标记，已知可能重学','�
  const next=await remember(f,'method','分批引入');
  assert.equal(!!next,!option.startsWith('禁止'));
 });
+
+test('七组 4 · 旧假设按口径补证，同源不加票，冲突与撤回后重开',async t=>{
+ const f=fixture(t),parent=await remember(f);
+ const state=(exclude:string[]=[])=>JSON.parse(f.policy.insight(parent.key,exclude)!.text).progress;
+ assert.deepEqual(state(),[]);
+ async function add(position:string,quote:string,window='首月'){
+  const {api,op}=f,a=api.createCase({...op(),name:'招商回访'});
+  const detail='直营店 首月 次月 上季 退货量';
+  const record=api.caseRecords.write({...op(),caseId:a.id,expectedRevision:a.revision,action:'create',kind:'feedback',content:quote,detail,factAt:'2026-12-01T00:00:00Z'}).records[0]!;
+  const key='memory:'+a.id+':'+record.id+':1';
+  const next=await f.begin('复核试验表现');
+  for(const query of ['招商',parent.key,key])await next.tool('aurora_search_sources').run({query,offset:'0'});
+  const write=(baseline:string)=>next.tool('aurora_case_insight').run({key,quote,kind:position,
+   condition:JSON.stringify({population:'直营店',measure:'退货量',window,baseline}),target:parent.key});
+  await assert.rejects(write('虚构'));
+  await write('上季');next.finish('done');
+  return {key,drop:()=>api.caseRecords.write({...op(),caseId:a.id,expectedRevision:api.get('case',f.w,a.id).revision,action:'inactivate',recordId:record.id,expectedVersion:1,reason:'撤回'})};
+ }
+ const x=await add('support','东店下降');
+ const y=await add('support','东店下降');
+ assert.equal(state()[0].supports,1);
+ const z=await add('counter','西店上升');
+ assert.equal(state()[0].state,'contested');
+ assert.equal(state([z.key])[0].state,'partial');
+ const u=await add('counter','西店上升','次月');
+ assert.equal(state().length,2);
+ const watch=await f.begin('查看之前的证据');
+ await watch.tool('aurora_search_sources').run({query:'招商',offset:'0'});
+ watch.ctx.verifyAccess();
+ z.drop();
+ assert.throws(watch.ctx.verifyAccess);
+ watch.finish('cancelled');
+ u.drop();x.drop();y.drop();
+ assert.deepEqual(state(),[]);
+});
+test('七组 4 · 未选方案保留原因而不视为失败',async t=>{
+ const f=fixture(t),a=await f.begin('比较未选路径');
+ await a.tool('aurora_search_sources').run({query:f.source,offset:'0'});
+ const save=(condition:string)=>a.tool('aurora_case_insight').run({key:f.source,kind:'alternative',quote:'分批引入经销商',condition,target:''});
+ await assert.rejects(save(''));
+ await save('仅限可退货');a.finish('done');
+ const item=f.policy.insights('招商','',[])[0]!;
+ assert.match(item.title,/未选/);
+ assert.equal(JSON.parse(item.text).condition,'仅限可退货');
+});
