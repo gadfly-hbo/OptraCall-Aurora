@@ -8,7 +8,7 @@ import {chromium} from 'playwright';
 import {personalWire} from '../../src/server/workbuddy-personal-wire.ts';
 import {personalSession} from '../../src/server/workbuddy-personal-space.ts';
 
-test('WB2-E · 经验修订与引用 · 真实面板与 Core，宿主模拟及手工对照',{timeout:90000},async t=>{
+async function panel(t){
  const root=realpathSync(mkdtempSync(join(tmpdir(),'wb-e-panel-')));
  const base=join(root,'.aurora-workbuddy-personal');
  mkdirSync(join(root,'Downloads'));
@@ -65,6 +65,10 @@ test('WB2-E · 经验修订与引用 · 真实面板与 Core，宿主模拟及�
  const fill=(id,text)=>f.locator('#'+id).fill(text);
  const seen=text=>f.getByText(text,{exact:true}).first().waitFor();
  const button=name=>f.getByRole('button',{name,exact:true});
+ return {base,agent,run,p,f,open,click,edit,seen,shot,fill,button,errors,messages};
+}
+test('WB2-E · 经验修订与引用 · 真实面板与 Core，宿主模拟及手工对照',{timeout:90000},async t=>{
+ const {agent,run,p,f,open,click,edit,seen,shot,fill,button,errors,messages}=await panel(t);
  await open({target:{kind:'knowledge'}},'start');
  await f.locator('#new').click();
  await fill('name','门店选址评估标准');await fill('note','周边人口');
@@ -121,4 +125,38 @@ test('WB2-E · 经验修订与引用 · 真实面板与 Core，宿主模拟及�
  await assert.rejects(run({action:'kView',id:x.id,version:1}));
  assert.equal(await f.locator('body').evaluate(e=>e.scrollWidth>e.clientWidth),false);
  assert.deepEqual(errors,[]);assert.deepEqual(messages,[]);
+});
+
+for(const learn of [false,true])test('深化 7 · 插件本人约定与无学习对照，跨会话简答不借助面板 '+learn,async t=>{
+ const {base,p,run,open,seen,button,shot,messages,errors}=await panel(t);
+ const quote='今年新城试营看覆盖，续约看净收入',agreement={quote,year:new Date().getFullYear(),operation:key()};
+ const acts=[];
+ p.on('dialog',d=>{throw Error(d.type())});
+ await p.exposeFunction('userAction',kind=>acts.push(kind));
+ await p.addInitScript(()=>{for(const kind of ['click','input','submit'])addEventListener(kind,()=>window.userAction(kind),true)});
+ const before=await run({action:'list'});
+ const agent=personalSession(base,{conversation:key(),turn:key(),model:true,
+  resolveDelegation:b=>({...b,agreement,...(learn?{}:{memory:'read'})})});
+ const start=performance.now();
+ const receipt=await agent({op:'learn'});
+ if(!learn)assert.equal(receipt.saved,false);
+ const fresh=()=>personalSession(base,{conversation:key(),turn:key(),model:true});
+ const evidence=[];
+ for(const name of ['新城试营','续约']){
+  const result=await fresh()({op:'decision',name});
+  evidence.push(result);
+  assert.equal(result.items.some(i=>i.advice===quote),learn);
+ }
+ const ms=performance.now()-start;
+ assert.deepEqual(await run({action:'list'}),before);
+ assert.equal(p.url(),'about:blank');
+ assert.deepEqual(acts,[]);assert.deepEqual(messages,[]);
+ console.log(JSON.stringify({learn,acts,ms,wire:Buffer.byteLength(JSON.stringify(evidence)),personalHits:evidence.map(x=>x.items.length)}));
+ // Audit after both first results. Never require opening this view to obtain help.
+ if(learn){
+  await open({target:{kind:'knowledge',id:receipt.id}},'audit');await seen('纠正');
+  await seen(quote);await shot('agreement');
+  assert.equal(await button('整理成正式稿').count(),0);
+ }
+ assert.deepEqual(errors,[]);
 });
