@@ -100,6 +100,9 @@ test('WB2-E · 经验修订与引用 · 真实面板与 Core，宿主模拟及�
  await p.setViewportSize({width:390,height:695});
  await open({target:{kind:'knowledge',id:x.id}},'small');await seen('纠正');await shot('narrow');
  await click('不再使用');await click('确认停用');await shot('stopped');
+ await click('删除经验');await shot('delete-scope');
+ await click('确认删除');await seen('经验已删除');
+ await assert.rejects(run({action:'kView',id:x.id,version:1}));
  assert.equal(await f.locator('body').evaluate(e=>e.scrollWidth>e.clientWidth),false);
  assert.deepEqual(errors,[]);assert.deepEqual(messages,[]);
 });

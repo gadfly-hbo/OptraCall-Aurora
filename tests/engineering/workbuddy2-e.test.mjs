@@ -697,3 +697,53 @@ test('续补 X11-W.04 · 更正后从新版本回查旧版交接，重入不重�
  assert.deepEqual((await run({action:'briefVersion',id,version:before.current.version})).background,{id:exp.id,version:1});
  await assert.rejects(cmd('preflight',id,prep));
 });
+
+test('续补 X14-W.02 · 删除与重试、同源复刻、旧档恢复和独立依据',async t=>{
+ const {run,agent,exp,learn,k,view,id,from,ref,create,cmd}=await journey(t);
+ const backup=await run({action:'backup'});
+ const erase={action:'experience',key:key(),id:exp.id,version:1,change:'delete',relearn:'prevent'};
+ await assert.rejects(agent('learn',{experience:exp.id,change:'delete'}));
+ await assert.rejects(run({...erase,relearn:undefined}));
+ assert.equal((await run(erase)).deleted,true);
+ assert.equal((await run(erase)).deleted,true);
+ await assert.rejects(run({...erase,relearn:'allow'}));
+ await assert.rejects(view(exp));
+ await assert.rejects(learn());
+ await assert.rejects(run({action:'preview',backup:backup.backup}));
+ assert.equal((await view(k)).version,3);
+ assert.equal((await run({action:'reportView',id,reportId:from.reportId,version:1})).text,'晚高峰两个时段观察进店少');
+ for(const copy of [true,false]){
+  const id=await create('task','地铁口复盘');
+  await cmd('publish',id,{body:'独立复查'});
+  const {draft,...task}=await ref(id);
+  const r=await run({action:'report',...task,key:key(),title:'地铁口复盘',text:copy?'晚高峰两个时段观察进店少':'周末独立采样进店少',reportVersion:0});
+  await agent('discover',{name:'地铁口复盘'},id);
+  await agent('inspect',{id:r.reportId},id);
+  const again=agent('learn',{id:r.reportId,...note,name:'地铁口另一个名称'},id);
+  if(copy)await assert.rejects(again);
+  else assert.ok((await again).id);
+ }
+});
+test('续补 X14-W.02 · 本人允许重学不暗存限制，恢复当前档仍无旧文',async t=>{
+ const {base,exp,run,learn}=await journey(t);
+ await run({action:'experience',key:key(),id:exp.id,version:1,change:'delete',relearn:'allow'});
+ assert.notEqual((await learn()).id,exp.id);
+ const now=await run({action:'backup'});
+ const ready=await run({action:'preview',backup:now.backup});
+ assert.ok((await run({action:'restore',confirm:ready.confirm})).restored);
+ await assert.rejects(personalSession(base)({action:'kView',id:exp.id,version:1}));
+});
+
+test('续补 X14-W.02 · 可信本人决定一次办理，模型不能签发或扩大删除',async t=>{
+ const {base,exp,view}=await journey(t);
+ const conversation=key(),turn=key(),host={conversation,turn,model:true};
+ const control={conversation,turn,operation:key(),id:exp.id,version:1,change:'delete',relearn:'prevent'};
+ const request={op:'learn',experience:exp.id};
+ await assert.rejects(personalSession(base,host)({...request,control}));
+ const agent=personalSession(base,{...host,control});
+ await assert.rejects(agent({...request,relearn:'allow'}));
+ assert.ok((await view(exp)).experience);
+ assert.equal((await agent(request)).deleted,true);
+ assert.equal((await agent(request)).deleted,true);
+ await assert.rejects(view(exp));
+});

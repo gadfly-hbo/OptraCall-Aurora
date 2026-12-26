@@ -150,6 +150,9 @@ function mount(root: string, lease: DatabaseSync, initialize: boolean) {
       lessonUses(){return active().memory.lessonUses(workspace.id)},
       lessons(){return active().memory.lessonHistory(workspace.id)},
       changeReceipt(operation:string,digest:string){return active().memory.changeReceipt(workspace.id,operation,digest)},
+      deleteLesson(operation:string,id:string,version:number,allow:boolean){
+        active().memory.control(workspace.id,operation,{action:'delete',id,expected:version,lessonOnly:true,...(allow?{relearn:'allow' as const}:{})});
+      },
       saveLesson(operation:string,lesson:import('./legacy-experience.ts').Lesson,expected:number,changeDigest?:string){
         const {caseId,taskId}=lesson.sources[0]!;
         return active().memory.save(workspace.id,operation,{id:lesson.id,expected,...(caseId!==undefined?{caseId}:{taskId}),

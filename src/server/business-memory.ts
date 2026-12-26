@@ -32,7 +32,7 @@ type Association={source:string;role:'background'|'conflict';titleDigest:string;
 type Data=Omit<MemoryInput,'id'|'expected'|'links'>&{insight?:Insight;association?:Association;links:Link[];blocked?:'stop'|'delete'|'noLearn';archived?:boolean;organizationOnly?:boolean;markers?:string[]};
 type Item=Data&MemoryRef&{recorded:string};
 type Access={history?:boolean;exclude?:readonly string[];allowed?:(item:Item)=>boolean};
-type Control={relearn?:"allow"|"case";id:string;expected:number;action:'stop'|'restore'|'delete'|'noLearn'|'archive'|'unarchive'};
+type Control={lessonOnly?:true;relearn?:"allow"|"case";id:string;expected:number;action:'stop'|'restore'|'delete'|'noLearn'|'archive'|'unarchive'};
 type Fail=(code:'INVALID_INPUT'|'FORBIDDEN'|'OPERATION_CONFLICT'|'REVISION_CONFLICT'|'STORAGE_UNKNOWN')=>never;
 const clean=(s:unknown)=>typeof s==='string'&&!!s.trim()&&s.length<=16000;
 const key=(x:MemoryRef)=>x.id+':'+x.version;
@@ -93,7 +93,10 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
   const ids:string[]=[];
   if(input.origin)ids.push(outcomeMarker(w,actor.id,input.origin));
   if(input.evidence)ids.push(checksum(...owner,'observation',input.evidence.observation));
-  for(const s of input.lesson?.sources??[])ids.push(checksum(...owner,s.caseId?'record':'report',s.caseId??s.taskId,s.id,s.version));
+  for(const s of input.lesson?.sources??[]){
+   ids.push(checksum(...owner,s.caseId?'record':'report',s.caseId??s.taskId,s.id,s.version));
+   if(s.bodyDigest)ids.push(checksum(...owner,'report-body',s.bodyDigest));
+  }
   return ids;
  }
  function save(space:string,operationId:string,input:MemoryInput,access:Access={}){
@@ -146,6 +149,7 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
    const {action,id,expected}=input;
    const prev=get(id);
    if(!prev||prev.version!==expected)return fail('REVISION_CONFLICT');
+   if(input.lessonOnly&&(!prev.lesson||prev.lesson.version!==expected||action!=='delete'))fail('FORBIDDEN');
    const {recorded,version,id:prior,...data}=prev;
    if(data.blocked==='delete')fail('FORBIDDEN');
    delete data.organizationOnly;
@@ -179,7 +183,9 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
       }
       const retained=input.relearn==='allow'?[]:[...new Set([...(old.markers??[]),...markers(old)])];
       if(row.id===id)for(const token of retained)protectedIds.add(token);
-      const json=JSON.stringify({kind,links,blocked:'delete',text:'',markers:retained});
+      // Adopted version pointers contain no lesson text. Dropping them would
+      // let a stale brief pass outbound checks after losing the connector log.
+      const json=JSON.stringify({kind,links,blocked:'delete',text:'',markers:retained,...(old.use?{use:old.use}:{})});
       scrub.run(json,checksum(...owner,row.id,row.version,row.operation_id,row.recorded,json),row.operation_id!);
      }
      return append(operationId,id,expected+1,{kind:data.kind,links:[],blocked:'delete',text:'',markers:[...protectedIds]});
@@ -254,6 +260,7 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
   for(const ref of refs){
    const head=get(ref.id);
    // A pre-36 receipt has no Core revision. Never invent a relationship.
+   if(head?.blocked)fail('REVISION_CONFLICT');
    if(!head?.lesson)continue;
    if(head.lesson.retired||head.lesson.version<ref.version)fail('REVISION_CONFLICT');
    const row=db.prepare(`SELECT version FROM memory_versions WHERE workspace_id=? AND actor_id=? AND id=?

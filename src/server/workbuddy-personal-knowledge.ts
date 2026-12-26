@@ -97,6 +97,14 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
  }
  async function manage(a:Input){
   check(uuid(a.key));
+  if(a.change==='delete'){
+   check(uuid(a.id)&&Number.isSafeInteger(a.version)&&Number(a.version)>0);
+   check(a.relearn==='prevent'||a.relearn==='allow','INVALID_INPUT');
+   // An old connector-only copy must not be mistaken for erased Core data.
+   check(!lessons.some(x=>x.id===a.id),'REVISION_CONFLICT');
+   space.deleteLesson(a.key,a.id,Number(a.version),a.relearn==='allow');
+   return {id:a.id,version:Number(a.version)+1,deleted:true};
+  }
   const digest=hash(canonical(a));
   const receipt=space.changeReceipt(a.key,digest);
   if(receipt)return receipt;
@@ -370,7 +378,7 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
    return {id:current.id,version:current.version,retired:current.retired,unchanged:true};
   }
   check(!latest.some(x=>x.retired&&x.sources.some(s=>same(s,source))),'REVISION_CONFLICT');
-  Object.assign(source,{title:r.title,start:0,end:Math.min(end,r.text.length),incomplete:end<r.text.length});
+  Object.assign(source,{title:r.title,...(ref.taskId?{bodyDigest:hash(r.text)}:{}),start:0,end:Math.min(end,r.text.length),incomplete:end<r.text.length});
   const prev=a.experience?t.seen?.[String(a.experience)]:undefined;
   if(a.experience)check(prev?.kind==='experience'&&!t.exclude.includes(prev.id)&&(!t.use.length||t.use.includes(prev.id)));
   if(prev)await effective(prev);

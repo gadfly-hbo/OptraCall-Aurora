@@ -185,7 +185,7 @@ export async function board(a:Input,base:string,dir:string,space:ReturnType<type
  }
  valid(uuid(id));
  if(action==='experience'){
-  allow('id version key change name conditions sample observation hypothesis counter advice unknown');
+  allow(a.change==='delete'?'id version key change relearn':'id version key change name conditions sample observation hypothesis counter advice unknown');
   valid(uuid(key));return knowledge.manage(a);
  }
  if(action==='kOriginal'){
