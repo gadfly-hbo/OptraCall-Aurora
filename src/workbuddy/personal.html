@@ -432,8 +432,16 @@ let readSequence=0;
 async function syncAgent(){
  if(!cooperate)return;
  const n=++readSequence,serial=loading;
- const s=await assist('state',{id:tab===0?pos.id:undefined,known:knownJob?.key});
+ const draft=current?.draftId&&!current.confirmed?{draftId:current.draftId,revision:current.revision}:{};
+ const s=await assist('state',{id:tab===0?pos.id:undefined,known:knownJob?.key,...draft});
  if(serial!==loading||n!==readSequence)return;
+ if(s.undo&&!actions.querySelector('[data-undo-organize]')){
+  const undo=link('撤销本次整理',async()=>{
+   await assist('discardOrganize',s.undo);await refresh();await go({...pos});
+   message('已撤销本次整理，原稿已恢复。');
+  });
+  undo.dataset.undoOrganize='';actions.append(undo);
+ }
  if(s.job&&knownJob?.key===s.job.key)Object.assign(s.job,{body:knownJob.body,result:knownJob.result});
  if(s.job?.result)knownJob=s.job;
  const bar=$('#association');
@@ -1375,8 +1383,10 @@ function knowledge(r,v){
     const text='帮我整理知识。用 aurora_work outline(mark='+mark+') 阅读本人选定的草稿，再用 organize(mark 相同,body 整理后的完整正文) 回填。保留条件与未知，不扩写事实。';
     let discarded=false;
     const stop=link('放弃本次整理',async()=>{
-     await assist('discardOrganize',{...arg,mark});discarded=true;
-     stop.replaceWith(start);message('已放弃本次整理，原稿保留。');
+     const result=await assist('discardOrganize',{...arg,mark});discarded=true;
+     if(result.revision){await refresh();await go({...pos})}
+     else stop.replaceWith(start);
+     message('已放弃本次整理，原稿保留。');
     });
     start.replaceWith(stop);
     message('正在整理，仍可手写。');

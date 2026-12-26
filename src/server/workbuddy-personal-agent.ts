@@ -28,7 +28,7 @@ export type Host={conversation:string;turn:string;model:boolean;resolveDelegatio
 type Proof={id:string;rev:number;collab:number;version:number;draft:number;stamp:string};
 type Job={sent?:string[];range?:{start:number;end:number};kept?:string;ignored?:boolean;link?:string;previous?:string;key:string;id:string;mark:string;start:number;turn?:string;proof:Proof;sources:string;body:string;
  result?:string;state:'queued'|'working'|'stopped'|'unknown'|'saved'|'failed';late?:string};
-type Thread=Library&{increments?:Record<string,string>;learned?:string;notes?:{start?:number;mark:string;id:string;revision:number;turn?:string;done?:boolean;discarded?:boolean}[];link?:string;main?:string;use:string[];exclude:string[];jobs:Job[]};
+type Thread=Library&{increments?:Record<string,string>;learned?:string;notes?:{start?:number;mark:string;id:string;revision:number;turn?:string;done?:boolean;discarded?:boolean;applied?:number;restored?:number}[];link?:string;main?:string;use:string[];exclude:string[];jobs:Job[]};
 type Row={started?:boolean;name:string;body:string;task:string;draft:string;id?:string;proof?:Proof;done?:boolean};
 type Plan={name:string;rows:Row[];group:string;id?:string};
 type Fence=Record<string,{id?:string;hash?:string}>;
@@ -223,15 +223,20 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
  }
  if(!model&&op==='discardOrganize'){
   const note=thread.notes?.find(n=>n.mark===a.mark&&n.id===id&&n.revision===a.revision);
-  requireValue(note&&(!note.done||note.discarded),'REVISION_CONFLICT');
+  requireValue(note&&(!note.done||note.discarded||note.applied),'REVISION_CONFLICT');
+  if(!note.discarded&&note.applied){
+   const restored=await work('kSave',{draftId:id,revision:note.applied,undoOrganize:note.mark}) as {revision:number};
+   note.restored=restored.revision;
+  }
   note.done=true;note.discarded=true;store();
-  return {discarded:true};
+  return {discarded:true,...(note.restored?{revision:note.restored}:{})};
  }
  if(!model&&op==='organize'){
   requireValue(uuid(id)&&Number.isInteger(a.revision));
   await work('kDraft',{draftId:id,revision:a.revision});
   const mark=key();
-  thread.notes=[...(thread.notes??[]).filter(n=>!n.done),{start:Date.now(),mark,id,revision:Number(a.revision)}];
+  thread.notes=[...(thread.notes??[]).filter(n=>!n.done||n.applied&&!n.discarded&&
+   (n.id!==id||n.applied===a.revision)),{start:Date.now(),mark,id,revision:Number(a.revision)}];
   store();return {mark};
  }
  if(model&&(op==='outline'||op==='organize')){
@@ -245,7 +250,8 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
    n.turn=turn;store();return {name:v.snapshot.name,body:v.snapshot.body,conditions:v.snapshot.conditions};
   }
   requireValue(n.turn===turn);
-  await work('kSave',{...d,name:v.snapshot.name,body:text(a.body,200000)});
+  const saved=await work('kSave',{...d,key:n.mark,name:v.snapshot.name,body:text(a.body,200000)}) as {revision:number};
+  n.applied=saved.revision;
   n.done=true;store();return {draft:true};
  }
  const proof=(id:string)=>work('briefProof',{id}) as Promise<Proof>;
@@ -573,7 +579,9 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
   const job=j&&!j.ignored?{id:j.id,key:j.key,previous:j.previous,state:j.state,late:!!j.late,
    ...(j.result&&j.key!==a.known?{body:j.body,result:j.result}:{}),
    stale:!!j.result&&!await matches(j),version:j.proof.version}:undefined;
-  return {main:thread.main&&label(thread.main),use:thread.use,exclude:thread.exclude,job,
+  const undo=!model&&uuid(a.draftId)&&thread.notes?.find(n=>n.id===a.draftId&&n.applied===a.revision&&!n.discarded);
+  return {...(undo?{undo:{id:undo.id,mark:undo.mark,revision:undo.revision}}:{}),
+   main:thread.main&&label(thread.main),use:thread.use,exclude:thread.exclude,job,
    pending:thread.jobs.filter(pending).map(j=>j.id)};
  }
  if(op==='preview'||op==='export'){

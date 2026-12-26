@@ -103,6 +103,12 @@ test('WB2-E · 经验修订与引用 · 真实面板与 Core，宿主模拟及�
  await click('放弃本次修改');
  await click('智能整理');await shot('organizing');await click('放弃本次整理');await seen('已放弃本次整理，原稿保留。');
  assert.equal(messages.length,1);assert.match(messages.pop().text,/整理知识/);
+ await click('智能整理');
+ const mark=messages.pop().text.match(/outline\(mark=([^)]+)\)/)[1];
+ assert.equal((await agent('organize','outline',{mark})).body,original);
+ await agent('organize','organize',{mark,body:'自动写回的新稿'});
+ await seen('自动写回的新稿');await shot('returned');
+ await click('撤销本次整理');await seen('已撤销本次整理，原稿已恢复。');
  await click('编辑草稿');assert.equal(await f.locator('#note').inputValue(),original);
  await click('放弃本次修改');await click('核对并确认');await shot('confirm');await click('确认正式版');
  await click('版本与记录');await shot('versions');await click('门店选址评估标准 · V3');await click('使用情况');

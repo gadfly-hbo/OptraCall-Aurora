@@ -1591,6 +1591,9 @@ test('续补 X51-D · 选段与旧摘要冲突，未授权字段留在本地',as
  await btn('撤销调整').click();assert.equal(await body.inputValue(),original);
  assert.equal(await warning.count(),0);
  await body.fill('仅供直营门店。');assert.equal(await warning.count(),0);
+ await summary.fill('仅限直营店、加盟店，旧摘要独有');
+ await body.fill('仅限直营店、经销商。');assert.equal(await warning.count(),1);
+ await body.fill('仅限直营店、加盟店。');assert.equal(await warning.count(),0);
  await body.fill('仅适用于乙区。');assert.equal(await warning.count(),1);
  await summary.fill('仅限乙区');assert.equal(await warning.count(),0);
  await p.getByLabel('方法适用范围').fill('乙区');

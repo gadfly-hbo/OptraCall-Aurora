@@ -118,7 +118,7 @@ type Editor={bodyRef:{current:HTMLTextAreaElement|null};state:KnowledgeDraftStat
 // metadata goes to the provider. Differences are advisory, never a rewrite.
 function scopeDifference(s:Editor['state']['snapshot']){
  const clause=(value:string)=>{
-  const matches=[...value.matchAll(/(?<![不非])(?:仅适用于|仅限于?|仅供|只适用于|只限于?|只供)\s*([^，,。；;！!？?\n、]{1,80})/gu)];
+  const matches=[...value.matchAll(/(?<![不非])(?:仅适用于|仅限于?|仅供|只适用于|只限于?|只供)\s*([^，,。；;！!？?\n]{1,200})/gu)];
   return matches.length===1?matches[0]![1]!.trim().normalize('NFKC'):'';
  };
  const body=clause(s.body);

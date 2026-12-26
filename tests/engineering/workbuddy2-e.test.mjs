@@ -725,8 +725,10 @@ test('续补 X14-W.02 · 删除与重试、同源复刻、旧档恢复和独立�
  }
 });
 test('续补 X14-W.02 · 本人允许重学不暗存限制，恢复当前档仍无旧文',async t=>{
- const {base,exp,run,learn}=await journey(t);
+ const {base,exp,run,learn,agent,from}=await journey(t);
  await run({action:'experience',key:key(),id:exp.id,version:1,change:'delete',relearn:'allow'});
+ await assert.rejects(learn());
+ await agent('inspect',{id:from.reportId});
  assert.notEqual((await learn()).id,exp.id);
  const now=await run({action:'backup'});
  const ready=await run({action:'preview',backup:now.backup});
@@ -806,4 +808,83 @@ test('续补 B5-02 · 插件无关联异词时由 Agent 自选经验目录，不
  await assert.rejects(agent('inspect',{id:exp.id}));
  await run({action:'experience',key:key(),id:exp.id,version:1,change:'retire'});
  assert.equal((await search('@experience','fresh')).items.length,0);
+});
+
+test('续补复核 X14 copied case feedback',async t=>{
+ const {run,create,group,base}=fixture(t);
+ async function again(n){
+  const id=await create('case','加盟退款试点'+n);
+  await group('feedback',id,{text:'一家店退款到账，其他门店未核',detail:'合成现场记录'});
+  const {records}=await run({action:'caseView',id});
+  const record=records[0], agent=personalSession(base,{model:true,conversation:key(),turn:key()});
+  await agent({op:'discover',name:'退款'});
+  await agent({op:'inspect',id:record.id});
+  return agent({op:'learn',id:record.id,name:'退款进展'+n,observation:'一家店到账',unknown:'其他门店是否到账'});
+ }
+ const exp=await again('甲');
+ await run({action:'experience',key:key(),id:exp.id,version:1,change:'delete',relearn:'prevent'});
+ await assert.rejects(again('乙'));
+});
+test('续补复核 X14 pre-delete inspection revived via late learn when relearn allowed',async t=>{
+ const {run,exp,agent,from}=await journey(t);
+ const c='before',turn=key();
+ await agent('discover',{name:'地铁口'},c,turn);
+ await agent('inspect',{id:from.reportId},c,turn);
+ await run({action:'experience',key:key(),id:exp.id,version:1,change:'delete',relearn:'allow'});
+ await assert.rejects(agent('learn',{id:from.reportId,...note},c,turn));
+});
+test('续补复核 X38-W archive/unarchive does not erase refusal',async t=>{
+ const {exp,run,view,agent}=await journey(t);
+ for(const [change,version] of [['declineFormal',1],['archive',1],['unarchive',2]])
+  await run({action:'experience',id:exp.id,version,key:key(),change});
+ assert.match((await agent('discover',{name:'@experience'})).items.find(x=>x.id===exp.id).formal,/不再建议/);
+ assert.equal((await view({...exp,version:3})).declinedFormal,true);
+});
+test('续补复核 X39-W after incoming organized text',async t=>{
+ const {agent,k,exp,from,run,base}=await journey(t);
+ const d=await run({action:'kSave',key:key(),name:'标准',body:'本人原稿',from,experience:exp,target:k});
+ const ref={id:d.draftId,revision:d.revision};
+ const panel=(op,data)=>personalSession(base,{conversation:'one',turn:'panel',model:false})({action:'assist',op,...data});
+ const a=await panel('organize',ref);await agent('outline',a,'one','early');
+ await agent('organize',{...a,body:'整理回填'},'one','early');
+ const active={id:ref.id,revision:ref.revision+1};
+ assert.equal((await run({action:'kDraft',...active})).snapshot.body,'整理回填');
+ const undo=()=>panel('discardOrganize',{...a,...ref});
+ const result=await undo();
+ assert.deepEqual(await undo(),result);
+ assert.equal(result.revision,active.revision+1);
+ const restored={id:ref.id,revision:result.revision};
+ assert.equal((await run({action:'kDraft',...restored})).snapshot.body,'本人原稿');
+ const b=await panel('organize',restored);await agent('outline',b,'one','later');
+ await agent('organize',{...b,body:'第二次整理'},'one','later');
+ const edit=await run({action:'kSave',key:key(),draftId:ref.id,revision:result.revision+1,name:'标准',body:'本人另写'});
+ await assert.rejects(panel('discardOrganize',{...b,...restored}));
+ assert.equal((await run({action:'kDraft',id:ref.id,revision:edit.revision})).snapshot.body,'本人另写');
+});
+test('续补复核 X14 older report duplicate',async t=>{
+ const {run,base,create,cmd,ref}=fixture(t);
+ async function add(name){
+  const id=await create('task',name);
+  await cmd('publish',id,{body:'独立复查'});
+  const {draft,...task}=await ref(id);
+  const r=await run({action:'report',...task,key:key(),title:name,text:'晚高峰两个时段观察进店少',reportVersion:0});
+  return {id,reportId:r.reportId};
+ }
+ const old=await add('地铁口复盘原文');
+ const {openCoreStore}=await import('../../src/server/core-storage.ts');
+ const {userInfo}=await import('node:os');
+ const s=openCoreStore(join(base,'space')),id=key();
+ try{
+  const c=s.forActor({kind:'local',id:'local:'+userInfo().uid,name:userInfo().username});
+  const at=new Date().toISOString();
+  const lesson={...note,id,version:1,archived:false,retired:false,change:'提炼',at,sources:[{taskId:old.id,id:old.reportId,version:1,title:'地铁口复盘原文',start:0,end:12,incomplete:false}]};
+  c.memory.save(s.workspace.id,key(),{id,expected:0,taskId:old.id,kind:'situation',text:lesson.name,lesson,at});
+ }finally{s.close()}
+ assert.equal((await run({action:'kView',id,version:1})).name,note.name);
+ assert.equal((await run({action:'experience',key:key(),id,version:1,change:'delete',relearn:'prevent'})).deleted,true);
+ const copy=await add('改名地铁口复盘');
+ const agent=personalSession(base,{conversation:key(),turn:key(),model:true});
+ await agent({op:'discover',name:'地铁口'});
+ await agent({op:'inspect',id:copy.reportId});
+ await assert.rejects(agent({op:'learn',id:copy.reportId,...note}));
 });

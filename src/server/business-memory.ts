@@ -143,7 +143,7 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
    return append(operationId,id,expected+1,data);
   },fail);
  }
- function control(space:string,operationId:string,input:Control){
+ function control(space:string,operationId:string,input:Control,verifiedBodies:string[]=[]){
   scope(space);
   return (db.isTransaction?runOperationInTransaction:runOperation)(db,w,actor,operationId,{memoryControl:input},()=>{
    const {action,id,expected}=input;
@@ -166,6 +166,9 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
        SELECT ? UNION SELECT l.id FROM memory_links l JOIN affected a ON l.target=a.id WHERE workspace_id=? AND actor_id=?)
        SELECT * FROM memory_versions WHERE workspace_id=? AND actor_id=? AND id IN affected`).all(id,...owner,...owner);
      const protectedIds=new Set<string>();
+     if(input.lessonOnly&&input.relearn!=='allow'){
+      for(const digest of verifiedBodies)protectedIds.add(checksum(...owner,'report-body',digest));
+     }
      if(input.relearn==='case'){
       if(!data.caseId||!data.insight)fail('INVALID_INPUT');
       protectedIds.add(checksum(...owner,'case',data.caseId));
@@ -215,6 +218,13 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
  }
  // Only the owner-side library consumes these records. It reopens every source
  // before model use. A host receipt is not a second copy of the lesson.
+ // Invalidate only Agent source-read receipts. No source identity is kept
+ // for a deletion that explicitly permits future learning.
+ function deletionEpoch(space:string){
+  scope(space);
+  return db.prepare(`SELECT operation_id FROM memory_versions WHERE workspace_id=? AND actor_id=?
+   AND json_extract(data,'$.blocked')='delete' ORDER BY rowid DESC LIMIT 1`).get(...owner)?.operation_id;
+ }
  function lessonHistory(space:string){
   scope(space);
   return db.prepare(`SELECT json_extract(data,'$.lesson') lesson FROM memory_versions
@@ -298,7 +308,7 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
   if(!row.version||row.digest!==changeDigest)fail('OPERATION_CONFLICT');
   return {id:String(row.id),version:Number(row.version),unchanged:true};
  }
- return {read,search,impact,save,control,lessonHistory,evaluate,withBackground,commitUse,boundRequest,lessonUses,changeReceipt};
+ return {read,search,impact,save,control,deletionEpoch,lessonHistory,evaluate,withBackground,commitUse,boundRequest,lessonUses,changeReceipt};
 }
 
 function appendMemory(db:DatabaseSync,owner:readonly [string,string],operationId:string,id:string,version:number,data:Data):MemoryReceipt{

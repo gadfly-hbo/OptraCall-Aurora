@@ -59,6 +59,11 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
  }
  const stored=space.lessons();
  const {groups,latest,history}=indexLessons([...lessons,...stored]);
+ function refused(x:Ref){
+  const versions=groups.get(x.id);
+  return declined.some(r=>r.id===x.id&&r.version<=x.version&&versions?.slice(r.version,x.version)
+   .every(v=>v.change==='archive'||v.change==='unarchive'));
+ }
  const invalid=new Set(lessons.filter(x=>!groups.has(x.id)).flatMap(x=>x.sources.map(s=>s.id)));
  function persist(operation:string,x:Lesson,changeDigest?:string){
   const expected=stored.filter(s=>s.id===x.id).length;
@@ -94,7 +99,7 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
     id:u.id,version:u.version,lessonVersion:ref.version,handoff:h.id,facts:h.facts
    }));
   });
-  return {...x,current:versions.length,experience:true,...usage(x),priorHandoffs,declinedFormal:declined.some(r=>same(r,x)),
+  return {...x,current:versions.length,experience:true,...usage(x),priorHandoffs,declinedFormal:refused(x),
    history:{versions:versions.map(({version,name,at,change})=>({version,name,at,change})).reverse()}};
  }
  async function manage(a:Input){
@@ -104,7 +109,15 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
    check(a.relearn==='prevent'||a.relearn==='allow','INVALID_INPUT');
    // An old connector-only copy must not be mistaken for erased Core data.
    check(!lessons.some(x=>x.id===a.id),'REVISION_CONFLICT');
-   space.deleteLesson(a.key,a.id,Number(a.version),a.relearn==='allow');
+   const verifiedBodies:string[]=[];
+   if(a.relearn==='prevent'){
+    // Older receipts lack a body digest. Verify each distinct original
+    // before committing, without retaining its text in the deletion record.
+    const missing=new Map(stored.filter(x=>x.id===a.id).flatMap(x=>x.sources)
+     .filter(s=>!s.bodyDigest).map(s=>[s.id+':'+s.version,s]));
+    for(const s of missing.values())verifiedBodies.push(bodyDigest(s,(await report(s)).text));
+   }
+   space.deleteLesson(a.key,a.id,Number(a.version),a.relearn==='allow',verifiedBodies);
    return {id:a.id,version:Number(a.version)+1,deleted:true};
   }
   if(a.change==='declineFormal'){
@@ -113,7 +126,7 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
    const result={declinedFormal:{id:prior.id,version:prior.version}};
    const digest=hash(result);
    if(log[a.key])check(log[a.key]!.digest===digest,'OPERATION_CONFLICT');
-   else if(!declined.some(r=>same(r,prior))){log[a.key]={digest,steps:[],result};save()}
+   else if(!refused(prior)){log[a.key]={digest,steps:[],result};save()}
    return result.declinedFormal;
   }
   const digest=hash(canonical(a));
@@ -132,6 +145,13 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
   }else if(change==='retire')next.retired=true;
   else next.archived=change==='archive';
   persist(a.key,next,digest);return next;
+ }
+ function bodyDigest(source:Evidence,body:string){
+  if(!source.caseId)return hash(body);
+  // Case exports carry a system timestamp. Keep kind and detail, not the
+  // incidental time at which an otherwise identical copy was recorded.
+  const {kind,content,detail}=JSON.parse(body);
+  return hash([kind,content,detail]);
  }
  async function report(x:Evidence,outbound=false){
   check(!exclude.includes(x.id)&&!exclude.includes(x.caseId??x.taskId));
@@ -301,7 +321,7 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
     if(x.kind==='knowledge')await asset(x);
     if(x.kind==='report'&&!x.taskId)continue;
     seen[x.id]={kind:x.kind,id:x.id,version:x.version,...(x.taskId?{taskId:x.taskId}:{}),...(x.caseId?{caseId:x.caseId}:{}),...(x.rev?{rev:x.rev}:{})};
-    const ref={id:x.id,version:x.version,...(extra&&declined.some(r=>same(x,r))?
+    const ref={id:x.id,version:x.version,...(extra&&refused(x)?
      {formal:'本人已拒绝将此版转为正式知识，不再建议正式化。'}:{})};
     if(['knowledge','experience'].includes(x.kind))viewed(ref);
     const data=extra?{...item,...ref,...extra,snippet:undefined,caution:'背景个案，非因果或正式依据'}:item;
@@ -348,7 +368,7 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
      viewed(ref);seen[x.id]=ref;
      const clip=(value:string)=>[...value].slice(0,80).join('');
      items.push({...ref,name:clip(x.name),conditions:clip(x.conditions),counter:clip(x.counter),advice:clip(x.advice),
-      preview:true,...(declined.some(r=>same(r,x))?{formal:'本人已拒绝此版正式化，不再建议'}:{})});
+      preview:true,...(refused(x)?{formal:'本人已拒绝此版正式化，不再建议'}:{})});
     }catch{incomplete=true}
    }
    return {items,incomplete,...(more?{nextOffset:offset+4}:{}),next:'仅为获准个案线索，未按相关性匹配。按需 inspect 核对完整条件和反例，不当正式依据。'};
@@ -372,11 +392,13 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
    const {id}=await create({...ref,key,name:a.name,body:text(a.body,20000),background,backgrounds:extra,range:{kind:'full'},purpose:'正式依据'});
    return {id,draft:true,next:'已存编辑稿。用同一连接器 aurora_panel kind=task 打开此 id。追问修改用 continue，正式采用由本人保存。'};
   }
+  const epoch=['report','feedback','decision'].includes(ref.kind)?space.deletionEpoch():undefined;
+  const receipt=(body:string,n:number)=>hash([ref.id,ref.version,n,body.slice(n,n+8000),...(epoch?[epoch]:[])]);
   if(a.op==='inspect'){
    let body:string;
    if(ref.kind==='experience'){
     const current=await effective(ref);
-    body=JSON.stringify({...words(current),...(declined.some(r=>same(r,ref))?{formal:'本人拒绝此版正式化，不再建议'}:{})});
+    body=JSON.stringify({...words(current),...(refused(ref)?{formal:'本人拒绝此版正式化，不再建议'}:{})});
    }else if(ref.kind==='knowledge'){
     const v=await asset(ref);check(v.rev===ref.rev);body=v.snapshot.body;
    }else{
@@ -388,7 +410,7 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
    }
    const start=a.offset===undefined?0:Number(a.offset);
    check(Number.isSafeInteger(start)&&start>=0&&start%8000===0&&(!start||start<body.length));
-   const tokenFor=(n:number)=>hash([ref.id,ref.version,n,body.slice(n,n+8000)]);
+   const tokenFor=(n:number)=>receipt(body,n);
    if(start)check(t.sent?.includes(tokenFor(start-8000)),'NOT_BOUND');
    const token=tokenFor(start);
    if(t.sent?.includes(token)){
@@ -406,7 +428,7 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
   const r=await report(source);
   check(r.text.trim(),'NOT_BOUND');
   let end=0;
-  while(end<r.text.length&&t.sent?.includes(hash([ref.id,ref.version,end,r.text.slice(end,end+8000)])))end+=8000;
+  while(end<r.text.length&&t.sent?.includes(receipt(r.text,end)))end+=8000;
   check(end>0,'NOT_BOUND');
   check(['observation','unknown','hypothesis','advice','counter'].some(k=>a[k]!==undefined));
   const content=Object.fromEntries(fields.map(f=>[f,a[f]===undefined?'':text(a[f],f==='name'?200:500)])) as Record<typeof fields[number],string>;
@@ -417,7 +439,7 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
    return {id:current.id,version:current.version,retired:current.retired,unchanged:true};
   }
   check(!latest.some(x=>x.retired&&x.sources.some(s=>same(s,source))),'REVISION_CONFLICT');
-  Object.assign(source,{title:r.title,...(ref.taskId?{bodyDigest:hash(r.text)}:{}),start:0,end:Math.min(end,r.text.length),incomplete:end<r.text.length});
+  Object.assign(source,{title:r.title,bodyDigest:bodyDigest(source,r.text),start:0,end:Math.min(end,r.text.length),incomplete:end<r.text.length});
   const prev=a.experience?t.seen?.[String(a.experience)]:undefined;
   if(a.experience)check(prev?.kind==='experience'&&!t.exclude.includes(prev.id)&&(!t.use.length||t.use.includes(prev.id)));
   if(prev)await effective(prev);
