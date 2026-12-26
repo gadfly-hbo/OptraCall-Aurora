@@ -744,7 +744,11 @@ function casePage(v,r){
    if(last)detail.append(node('h3','最近决定'),node('p',last.content));
    for(const c of v.closures)detail.append(node('small','第 '+c.round+' 轮 · '+c.reason+(c.reopen?' · 重开原因 · '+c.reopen.reason:'')));
   }else for(const x of v.records){
-   detail.append(node('h3',(x.kind==='decision'?'决定':'反馈')+' · '+date(x.factAt)),node('p',x.content,'paper'),node('small',x.detail));
+   const heading=node('h3',(x.kind==='decision'?'决定':'反馈')+' · '+date(x.factAt));
+   if(pos.record===x.id&&pos.edition===x.version){
+    heading.id='sourceRecord';heading.textContent+=' · '+x.code+' V'+x.version;
+   }
+   detail.append(heading,node('p',x.content,'paper'),node('small',x.detail));
    for(const m of x.materials||[]){
     const b=m.reference;
     const row=refs.find(y=>b.kind==='delivery'&&y.taskId===b.taskId&&y.id===b.deliveryId&&y.version===b.version);
@@ -1173,7 +1177,12 @@ async function go(route){
    await paint(r,v);
    if(cooperate)await syncAgent().catch(fail);
    if(serial!==loading)return;
-   if(!pos.report)detail.scrollTop=pos.offset||0;
+   if(tab===1&&pos.tab===2&&pos.record){
+    const source=detail.querySelector('#sourceRecord');
+    if(source)source.scrollIntoView({block:'start'});
+    else{detail.prepend(node('p','原记录版本不可用，以下为当前记录。','note warn'));detail.scrollTop=0}
+    delete pos.record;delete pos.edition;
+   }else if(!pos.report)detail.scrollTop=pos.offset||0;
    remember(0);return;
   }catch(e){
    if(serial!==loading)return;
@@ -1320,10 +1329,15 @@ function knowledge(r,v){
   return;
  }
  if(v.experience){
-  detail.append(node('span',v.agreementYear?'本人年度约定 · '+v.agreementYear:'个案观察 · 尚不能证明因果','tag'),node('p',[v.hypothesis,v.advice].filter(Boolean).join('。')),
-   node('div','适用条件　'+v.conditions+'\n反例　'+v.counter+'\n待核　'+v.unknown,'note paper'),node('h3','来源'));
-  for(const x of v.sources)detail.append(link(x.title+' V'+x.version,()=>go(x.caseId?{kind:'case',id:x.caseId}:{kind:'task',id:x.taskId,tab:1,report:x.id})));
-  detail.append(node('h3','证据摘要'),node('p',v.sample+' · '+v.observation));
+  detail.append(node('span',v.agreementYear?'本人年度约定 · '+v.agreementYear:'个案观察 · 尚不能证明因果','tag'));
+  const advice=[v.hypothesis,v.advice].filter(Boolean).join('。');
+  if(advice)detail.append(node('p',advice));
+  const notes=['conditions','counter','unknown'].filter(k=>v[k]).map(k=>lessonFields[k]+'　'+v[k]);
+  if(notes.length)detail.append(node('div',notes.join('\n'),'note paper'));
+  if(v.sources.length)detail.append(node('h3','来源'));
+  for(const x of v.sources)detail.append(link(x.title+' V'+x.version,()=>go(x.caseId?{kind:'case',id:x.caseId,tab:2,record:x.id,edition:x.version}:{kind:'task',id:x.taskId,tab:1,report:x.id})));
+  const facts=[v.sample,v.observation].filter(Boolean).join(' · ');
+  if(!v.agreementYear&&facts)detail.append(node('h3','证据摘要'),node('p',facts));
   if(v.declinedFormal)detail.append(node('small','本版仅作经验，不再建议正式化。'));
   if(version===v.current)detail.append(link('删除经验',()=>askFor('删除这条经验',
    '<p>删除本地经验及历次内容，无法撤销。原报告、本人稿、正式版本和历史交接保留。外部副本不受影响。</p><label for="relearn">后续学习</label><select id="relearn"><option value="prevent">阻止原件及同文重学，保留标识</option><option value="allow">允许重新学习，不留限制标识</option></select>',
@@ -1339,8 +1353,12 @@ function knowledge(r,v){
     knowledgeForm(null,{...original,from,conditions:v.conditions,experience:{id,version}},v.advice);
    },true));
    actions.append(button('纠正',()=>{
-    askFor('纠正经验',Object.entries(lessonFields).map(([f,l])=>field(f,l)).join(''),()=>manage('correct',Object.fromEntries(Object.keys(lessonFields).map(f=>[f,val(f)]))),'保存纠正');
-    for(const f of Object.keys(lessonFields)){$('#'+f).maxLength=f==='name'?200:500;$('#'+f).value=v[f]}
+    const editable=v.agreementYear?{advice:'本人年度约定',conditions:'适用条件'}:lessonFields;
+    askFor('纠正经验',Object.entries(editable).map(([f,l])=>field(f,l)).join(''),()=>{
+     const changes=Object.keys(editable).filter(f=>val(f)!==v[f]);
+     return changes.length?manage('correct',Object.fromEntries(changes.map(f=>[f,val(f)]))):close();
+    },'保存纠正');
+    for(const f of Object.keys(editable)){$('#'+f).maxLength=f==='name'?200:500;$('#'+f).value=v[f]}
    }),link('不再使用',stop));
   }
  }else{

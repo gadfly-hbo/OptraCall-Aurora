@@ -160,3 +160,38 @@ for(const learn of [false,true])test('深化 7 · 插件本人约定与无学习
  }
  assert.deepEqual(errors,[]);
 });
+
+for(const annual of [true,false])test('深化复核 · 部分字段本人纠正无需补齐其他内容 '+(annual?'年度约定':'Case 经验'),async t=>{
+ const {base,agent,p,f,run,open,seen,button,click,fill,shot,errors,messages}=await panel(t);
+ let x,original;
+ if(annual){
+  const agreement={quote:'今年新城试营看覆盖，续约看净收入',year:new Date().getFullYear(),operation:key()};
+  x=await personalSession(base,{conversation:key(),turn:key(),model:true,resolveDelegation:b=>({...b,agreement})})({op:'learn'});
+ }else{
+  const id=(await run({action:'case',key:key(),name:'推广试验'})).id;
+  await run({action:'decision',id,key:key(),rev:(await run({action:'caseView',id})).item.revision,text:'同步推广',detail:'原计划'});
+  const [r]=(await run({action:'caseView',id})).records;
+  original=r;
+  await agent('learn','discover',{name:'推广'});await agent('learn','inspect',{id:r.id});
+  x=await agent('learn','learn',{id:r.id,name:'推广进度',observation:'同步推广',unknown:'渠道待核'});
+  await run({action:'decision',id,key:key(),rev:(await run({action:'caseView',id})).item.revision,text:'改为先试点',detail:'新安排'});
+ }
+ await p.setViewportSize({width:390,height:695});
+ await open({target:{kind:'knowledge',id:x.id}},'review');
+ await seen('纠正');
+ assert.equal(await button('整理成正式稿').count(),0);
+ if(original){
+  await click(original.code+' V1');await seen(original.content);await seen(original.detail);
+  assert.match(await f.locator('#sourceRecord').innerText(),new RegExp(original.code+' V1'));
+  await shot('case-original');await open({target:{kind:'knowledge',id:x.id}},'audit');await seen('纠正');
+ }
+ const field=annual?'advice':'observation',value=annual?'今年续约仅看净收入':'同步推广是当时的暂定计划';
+ await click('纠正');await fill(field,value);await click('保存纠正');
+ await seen(value);await shot('corrected-'+field);
+ const v=await run({action:'kView',id:x.id,version:2});
+ assert.equal(v[field],value);
+ assert.equal(v.unknown,annual?'':'渠道待核');
+ assert.equal(v.counter,'');
+ assert.doesNotMatch(await f.locator('body').innerText(),/反例|本人原话 ·/);
+ assert.deepEqual(errors,[]);assert.deepEqual(messages,[]);
+});
