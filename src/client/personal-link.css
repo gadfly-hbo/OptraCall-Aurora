@@ -1,0 +1,15 @@
+.link-box {font-size:14px;line-height:1.65;color:var(--ink);overflow-wrap:anywhere}
+.link-box p {margin:10px 0;white-space:pre-wrap}
+.link-box small {display:block;font-size:13px;color:var(--dim)}
+.link-box fieldset {border:0;padding:0;margin:16px 0}
+.link-box fieldset label {display:block}
+.link-box input {width:16px;height:16px;accent-color:#205be0;flex:none;margin:0 8px 0 0}
+.link-box textarea,.link-box select {display:block;width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:inherit;font:inherit;min-width:0}
+.link-box .link-option {display:flex;align-items:center;border-radius:8px;border:1px solid var(--line);padding:12px;margin:8px 0;cursor:pointer}
+.link-box .link-option:has(:checked), .link-tip {background:color-mix(in srgb,#205be0 8%,var(--paper));border-color:#80a9ff}
+.link-tip {padding:12px;border-radius:8px}
+.link-box .sx-end,.link-row {display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0;flex-wrap:wrap}
+.link-box section {border-top:1px solid var(--line);padding:8px 0 14px}
+.link-task {margin:24px 0}
+.link-task summary {cursor:pointer;color:var(--accent)}
+.link-task details .text-link {display:block;margin-block:8px}

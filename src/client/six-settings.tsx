@@ -1,3 +1,4 @@
+import {LinkManager} from "./personal-link.tsx";
 import {uiText,uiLabel,inEnglish} from './language.ts';
 import {WorkspaceRenameDialog} from './workspace-rename.tsx';
 import {MailBook} from './six-mail.tsx';
@@ -19,10 +20,10 @@ export const sorts=['默认顺序','最近变化','截止日期','名称'];
 export const defaults={view:'信箱',sort:'默认顺序',cases:'列表'};
 export type Display=typeof defaults;
 const themes={system:'跟随系统',light:'浅色',dark:'深色'};
-const titles={profile:'空间资料',space:'空间菜单',settings:'设置',appearance:'外观与显示',view:'显示方式',sort:'排序',cases:'Case 显示方式',model:'模型与权限',provider:'处理方',grants:'使用范围',limits:'例外',checks:'新交付自动核对',usage:'用量与记录',mail:'邮箱与联系人',cloud:'知识云连接',backup:'本地数据与备份',help:'使用帮助',intro:'简短指引',issue:'整理问题描述'};
+const titles={agents:"本机 Agent",profile:'空间资料',space:'空间菜单',settings:'设置',appearance:'外观与显示',view:'显示方式',sort:'排序',cases:'Case 显示方式',model:'模型与权限',provider:'处理方',grants:'使用范围',limits:'例外',checks:'新交付自动核对',usage:'用量与记录',mail:'邮箱与联系人',cloud:'知识云连接',backup:'本地数据与备份',help:'使用帮助',intro:'简短指引',issue:'整理问题描述'};
 export type Panel=keyof typeof titles;
-type Props={directory:ManagementDirectory;panel:Panel;open(p:Panel):void;close():void;theme:Theme;apply(t:Theme):void;change(p:Partial<Display>):void;prefs:Display;changed():void;history():void;context:string};
-const parents:Partial<Record<Panel,Panel>>={profile:'space',settings:'space',appearance:'settings',view:'appearance',sort:'appearance',cases:'appearance',model:'settings',provider:'model',grants:'model',limits:'model',checks:'model',usage:'model',mail:'settings',cloud:'settings',backup:'settings',help:'space',issue:'help',intro:'help'};
+type Props={caseId:string;task:string;directory:ManagementDirectory;panel:Panel;open(p:Panel):void;close():void;theme:Theme;apply(t:Theme):void;change(p:Partial<Display>):void;prefs:Display;changed():void;history():void;context:string};
+const parents:Partial<Record<Panel,Panel>>={agents:"settings",profile:'space',settings:'space',appearance:'settings',view:'appearance',sort:'appearance',cases:'appearance',model:'settings',provider:'model',grants:'model',limits:'model',checks:'model',usage:'model',mail:'settings',cloud:'settings',backup:'settings',help:'space',issue:'help',intro:'help'};
 const tips={
  快记:'一句话按回车记录。粘贴多行时，先确认任务名称，正文保留为本人稿。',
  任务:'打开一项查看工作要求。编辑后保存新版才会改变正式要求。',
@@ -41,9 +42,9 @@ function Problem({w,a}:{w:string;a:string}){
  <button className="sx-main" disabled={!text.trim()} onClick={async()=>{try{await navigator.clipboard.writeText(text);tell('已复制')}catch{tell('请选中文字后手动复制')}}}>{uiText("复制描述")}</button></div>
  <span role="status">{uiLabel(message)}</span></div>
 }
-export function SixSettings({directory,panel,open,close,theme,apply,prefs,change,changed,history,context}:Props){
+export function SixSettings({caseId,task,directory,panel,open,close,theme,apply,prefs,change,changed,history,context}:Props){
  const w=directory.workspace.id,a=directory.actor.id;
- const state=usePolicy(w,a,!['space','profile','backup','help','intro','appearance','sort','view','cases'].includes(panel));
+ const state=usePolicy(w,a,!['agents','space','profile','backup','help','intro','appearance','sort','view','cases'].includes(panel));
  const {policy:p,api}=state;
  const [rows,display]=useState<Usage[]>(),[failed,fail]=useState(false),[confirm,ask]=useState(false);
  useEffect(()=>{
@@ -75,7 +76,8 @@ export function SixSettings({directory,panel,open,close,theme,apply,prefs,change
  if(panel==='limits'&&p)return <Limits state={state} close={()=>open('model')}/>;
  return <Sheet key={panel} title={uiLabel(titles[panel])} style={panel==='space'?'workspace':'side'} close={close} back={parent?()=>{ask(false);open(parent)}:undefined}>
  {panel==='space'&&<><Option name={directory.workspace.name} value={uiText("空间资料")} click={()=>open('profile')}/>{option('settings')}{option('help')}</>}
- {panel==='settings'&&<>{option('appearance',themes[theme])}{option('model',status)}{option('mail',mail)}{option('cloud',cloud)}{option('backup')}</>}
+ {panel==='settings'&&<>{option('appearance',themes[theme])}{option('model',status)}{option('agents')}{option('mail',mail)}{option('cloud',cloud)}{option('backup')}</>}
+ {panel==='agents'&&<LinkManager caseId={caseId} task={task} close={close}/>}
  {panel==='appearance'&&<><h3>{uiText("本机外观")}</h3>{(Object.keys(themes) as Theme[]).map(t=><Option key={t} name={uiLabel(themes[t])} selected={theme===t} click={()=>apply(t)}/>)}
  <h3>{uiText("任务")}</h3>{option('view',prefs.view)}{option('sort',prefs.sort)}<h3>Case</h3>{option('cases',prefs.cases)}
  <button className="text-link" onClick={()=>{change(defaults);apply('light')}}>{uiText("恢复默认显示")}</button></>}

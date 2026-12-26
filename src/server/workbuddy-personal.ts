@@ -1,3 +1,4 @@
+import {buddyLink} from './workbuddy-link.ts';
 import type {Readable,Writable} from 'node:stream';
 import type {ResolveDelegation} from './workbuddy-personal-agent.ts';
 import {personalSession} from './workbuddy-personal-space.ts';
@@ -37,7 +38,8 @@ const tools=[
 // Only the embedding host may supply a resolver. Never deserialize a
 // delegation from client capabilities, tool parameters or MCP metadata.
 export async function personalConnector(base:string,input:Readable,output:Writable,
- signal?:ReturnType<typeof running>['signal'],resolveDelegation?:ResolveDelegation){
+ signal?:ReturnType<typeof running>['signal'],resolveDelegation?:ResolveDelegation,installation?:string){
+ const bridge=installation?buddyLink(base,installation):undefined;
  const views=new Map<string,ReturnType<typeof personalWire>>();
  const status={content:[{type:'text',text:'Aurora 本机插件已连接。'}]};
  await transport(input,output,{
@@ -50,6 +52,7 @@ export async function personalConnector(base:string,input:Readable,output:Writab
    const host={conversation:binding('conversationId'),turn:binding('requestId'),model:name==='aurora_work'||name==='aurora_decision'};
    try{
    if(host.model){
+    if(bridge?.linked())throw Error('NOT_BOUND');
     if(name==='aurora_decision'){
      if(Object.keys(args).length!==2||typeof args.topic!=='string'||!args.topic.trim()||args.topic.length>100)return error(-32602);
      if(args.scope==='general')return reply({content:[{type:'text',text:JSON.stringify({skipped:true,items:[],next:'仅给通用建议，不查阅或引用个人资料。'})}]});
@@ -59,15 +62,26 @@ export async function personalConnector(base:string,input:Readable,output:Writab
     return reply({content:[{type:'text',text:JSON.stringify(result)}]});
    }
    if(name==='aurora_panel'){
-    const route=args.mode==='plan'||args.mode==='choose'?
+    const linked=bridge?.linked();
+    const route=linked?launch({}):args.mode==='plan'||args.mode==='choose'?
      await personalSession(base,host)({...args,action:'assist',op:'offer'}):launch(args);
     if(!route)return error(-32602);
-    if(host.conversation&&host.turn&&args.mode===undefined)
+    if(!linked&&host.conversation&&host.turn&&args.mode===undefined)
      await personalSession(base,host)({action:'assist',op:'offer',mode:'open'});
     if(views.size>=256)views.delete(views.keys().next().value!);
     const view=randomUUID();
-    views.set(view,personalWire(base,host));
-    return reply({content:[{type:'text',text:'请在右侧面板继续。仅简短回执，不复述正文、内部 ID 或工具参数。'}],_meta:{view,cooperate:!!host.conversation,...route}});
+    const panel=bridge?.panel();
+    let personal:ReturnType<typeof personalWire>|undefined;
+    views.set(view,async input=>{
+     panel?.check();
+     if(panel&&input.action==='link')return panel.link(input);
+     if(bridge?.linked())throw Error('NOT_BOUND');
+     personal??=personalWire(base,host);
+     const out=await personal(input);
+     // A successful personal restore invalidates the card itself. Only recheck the space selector here.
+     panel?.checkMode();return out;
+    });
+    return reply({content:[{type:'text',text:'请在右侧面板继续。仅简短回执，不复述正文、内部 ID 或工具参数。'}],_meta:{view,...(bridge?{linkVersion:1}:{}),cooperate:!!host.conversation,...route}});
    }
    const {view,...input}=args;
    const run=typeof view==='string'&&views.get(view);
@@ -132,7 +146,7 @@ if(import.meta.main){
    execFile('/usr/bin/open',[page.url],error=>{if(error)page.close()});
   }else if(mode==='--installed'&&id){
    const guard=running(base,id,file,true);
-   try{await personalConnector(base,process.stdin,process.stdout,guard.signal,process.send?parentGrant:undefined)}finally{guard.close()}
+   try{await personalConnector(base,process.stdin,process.stdout,guard.signal,process.send?parentGrant:undefined,id)}finally{guard.close()}
   }else process.exitCode=1;
  }catch{process.exitCode=1}
 }

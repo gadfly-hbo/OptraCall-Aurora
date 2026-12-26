@@ -1,4 +1,5 @@
 import {uiText,uiLabel} from './language.ts';
+import {MethodUsage} from './personal-link.tsx';
 import {CaseTools} from './six-cases.tsx';
 import {useContext} from 'react';
 import {KnowledgeActions,UseKnowledge} from './six-knowledge.tsx';
@@ -71,6 +72,7 @@ export function KnowledgeReader({workspaceId,id,version,onClose,onVersion,onPrep
     {managementFailed&&<p className="callout warning" role="alert">{uiText("当前管理状态暂不可核对，准确正文仍可读。")}<button type="button" className="text-link" onClick={()=>setManagementTick(x=>x+1)}>{uiText("重试知识管理状态")}</button></p>}
     {notice&&<p role="status" className="callout warning">{uiLabel(notice)}</p>}
     <KnowledgeText data={data}/>
+ {tools&&data.version.snapshot.category==='方法知识'&&<MethodUsage key={id+version} id={id} version={version} go={p=>tools.go(p)}/>}
 
  {rights.result?.[0]?.restricted&&!managementView?.state.outboundBlocked&&<p>{uiText("来源受限 · 仅限本地使用")}</p>}
  <button className="sk-source" onClick={()=>open('来源与原件')}>{uiText("来源　")}{data.version.snapshot.source||uiText('查看原件与依据')}　›</button>
