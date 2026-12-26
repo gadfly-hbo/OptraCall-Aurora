@@ -1098,3 +1098,46 @@ test('深化 5 · X08 X16 X20 X50 WorkBuddy 跨会话咨询一次取材，通用
  assert.ok((await run({action:'kCompare',id,revision})).stamp);
  assert.equal((await run({action:'list'})).tasks.length,0);
 });
+
+test('深化 6 · 长会话新增读轮只追加指纹，重复零写，完整恢复栅栏，截断不放行',async t=>{
+ const {base}=fixture(t),conversation=key();
+ const {statSync,appendFileSync,writeFileSync}=await import('node:fs');
+ const {recoveryTurns}=await import('../../src/server/workbuddy-personal-agent.ts');
+ const dir=join(base,'space'),snapshot=join(dir,'cooperation.json'),journal=join(dir,'turns.log');
+ const read=turn=>personalSession(base,{conversation,turn,model:true})({op:'search',name:'指定店铺'});
+ const first=key();await read(first);
+ const stat=()=>statSync(snapshot,{bigint:true}),original=stat();
+ const bytes=()=>statSync(journal).size;
+ const start=bytes();
+ for(let i=0;i<32;i++)await read(key());
+ await read(first);
+ assert.equal(stat().ino,original.ino);
+ assert.equal(stat().mtimeNs,original.mtimeNs);
+ assert.equal(bytes()-start,32*65);
+ assert.ok(!readFileSync(journal,'utf8').includes(conversation));
+ const id=readFileSync(join(dir,'workbuddy-workspace'),'utf8');
+ assert.equal(Object.keys(recoveryTurns(dir,id).fence).length,33);
+ console.log(JSON.stringify({turns:32,appendBytes:bytes()-start,snapshotRewrites:0}));
+ const body=readFileSync(snapshot);
+ writeFileSync(snapshot,'');
+ await assert.rejects(read(first));
+ writeFileSync(snapshot,body);
+ appendFileSync(journal,'dead');
+ await assert.rejects(read(first),/SPACE_CHANGED/);
+ assert.throws(()=>recoveryTurns(dir,id),/SPACE_CHANGED/);
+});
+test('深化 6 · 状态容量不足保留原件和恢复信息，不登记半条任务',async t=>{
+ const {run,base}=fixture(t),conversation=key();
+ const {writeFileSync}=await import('node:fs');
+ const path=join(base,'space','cooperation.json'),agent=()=>personalSession(base,{conversation,turn:key(),model:true});
+ await agent()({op:'search',name:'只读'});
+ const db=JSON.parse(readFileSync(path,'utf8'));
+ db.threads[conversation]={use:[],exclude:[],jobs:[],sent:[]};
+ const thread=db.threads[conversation],full=16*1024*1024;
+ thread.sent.push('f'.repeat(full-Buffer.byteLength(JSON.stringify(db))-4));
+ const original=JSON.stringify(db);writeFileSync(path,original);
+ await assert.rejects(agent()({op:'record',name:'未登记任务'}),/NO_SPACE/);
+ assert.equal((await run({action:'list'})).tasks.length,0);
+ assert.ok(readFileSync(path,'utf8')===original);
+ assert.deepEqual((await agent()({op:'search',name:'只读'})).items,[]);
+});

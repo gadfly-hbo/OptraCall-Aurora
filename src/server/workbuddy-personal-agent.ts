@@ -1,12 +1,12 @@
 import {userInfo} from 'node:os';
 import {canonical} from './reliable-operations.ts';
 import {createHash,randomUUID as key} from 'node:crypto';
-import {lstatSync,renameSync,writeFileSync} from 'node:fs';
+import {appendFileSync,lstatSync,renameSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {uuid} from '../shared/cloud-knowledge.ts';
 import type {openWorkBuddy} from './workbuddy-runtime.ts';
 import type {WorkLog} from './workbuddy-cases.ts';
-import {identity,privateText,check} from './workbuddy-personal-root.ts';
+import {identity,privateText,check,readTurns,turnLimit} from './workbuddy-personal-root.ts';
 import {library,type Library} from './workbuddy-personal-knowledge.ts';
 import {download} from './workbuddy-personal-board.ts';
 import {syncPath} from './workspace-generation.ts';
@@ -33,7 +33,7 @@ type Thread=Library&{increments?:Record<string,string>;learned?:string;notes?:{s
 type Row={started?:boolean;name:string;body:string;task:string;draft:string;id?:string;proof?:Proof;done?:boolean};
 type Plan={name:string;rows:Row[];group:string;id?:string};
 type Fence=Record<string,{id?:string;hash?:string}>;
-type State={limits?:Record<string,{memory?:'read'|'off';task?:string;control?:string;agreement?:string;deletion?:string;omit?:string[]}>;prior?:Fence;seen?:Record<string,true|'learn'>;owner:string;threads:Record<string,Thread>;plans:Record<string,Plan>;records:Record<string,{key:string;hash:string;id?:string}>};
+type State={turnLog?:true;limits?:Record<string,{memory?:'read'|'off';task?:string;control?:string;agreement?:string;deletion?:string;omit?:string[]}>;prior?:Fence;seen?:Record<string,true|'learn'>;owner:string;threads:Record<string,Thread>;plans:Record<string,Plan>;records:Record<string,{key:string;hash:string;id?:string}>};
 const hash=(x:unknown)=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 function requireValue(ok:unknown,reason='INVALID_INPUT'):asserts ok {if(!ok)throw Error(reason)}
 function text(v:unknown,max=200){
@@ -55,22 +55,38 @@ export function checkAssociation(dir:string,workspace:string,id:unknown){
 const limit=16*1024*1024;
 function cooperation(dir:string,workspace:string){
  const path=join(dir,'cooperation.json'),owner=identity(dir,workspace);
- const db:State=lstatSync(path,{throwIfNoEntry:false})?JSON.parse(privateText(path,limit)):
-  {owner,threads:{},plans:{},records:{}};
+ let previous=lstatSync(path,{throwIfNoEntry:false})?privateText(path,limit):undefined;
+ const db:State=previous!==undefined?JSON.parse(previous):{owner,threads:{},plans:{},records:{}};
  check(db.owner===owner);
+ const {rows,bytes}=readTurns(dir,workspace,!!db.turnLog);
+ check(!bytes||db.turnLog===true);
+ function pin(fingerprint:string,epoch:unknown){
+  if(db.seen?.[fingerprint]||rows.has(fingerprint))return;
+  const file=join(dir,'turns.log');
+  const row=(bytes?'':owner+'\n')+fingerprint+(typeof epoch==='string'?':'+epoch:'')+'\n';
+  requireValue(bytes+Buffer.byteLength(row)<=turnLimit,'NO_SPACE');
+  appendFileSync(file,row,{mode:0o600,flag:bytes?'a':'ax',flush:true});
+  rows.set(fingerprint,typeof epoch==='string'?epoch:undefined);
+  if(!db.turnLog){
+   syncPath(dir);
+   db.turnLog=true;store();
+  }
+ }
  function store(){
   const tmp=path+'-'+key(),body=JSON.stringify(db);
+  if(previous===body)return;
   requireValue(Buffer.byteLength(body)<=limit,'NO_SPACE');
   writeFileSync(tmp,body,{mode:0o600,flag:'wx',flush:true});
-  renameSync(tmp,path);syncPath(dir);
+  renameSync(tmp,path);syncPath(dir);previous=body;
  }
- return {db,store};
+ return {db,store,pin,rows};
 }
 
 // Only irreversible turn fingerprints and completed task IDs cross generations.
 export function recoveryTurns(dir:string,w:string){
- const {db,store}=cooperation(dir,w);
+ const {db,store,rows}=cooperation(dir,w);
  const fence:Fence={...db.prior};
+ for(const k of rows.keys())fence[k]??={};
  for(const k of Object.keys(db.seen??{}))fence[k]??={};
  const unresolved:string[]=[];
  const changes:(()=>void)[]=[];
@@ -153,7 +169,7 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
   }
  }
  if(model&&op==='learn'&&a.experience&&!a.id&&!host.control)throw Error('NOT_BOUND');
- const {db,store}=cooperation(dir,space.workspace.id);
+ const {db,store,pin,rows}=cooperation(dir,space.workspace.id);
  const fingerprint=turn&&hash([conversation,turn]);
  const old=fingerprint&&db.prior?.[fingerprint];
  const bound=model||op==='plan'||op==='offer';
@@ -162,14 +178,9 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
   return {...label(old.id,space.desk().overview(true)),saved:true,next:'已恢复原登记。仅简答，不重复办理。'};
  }
  // Even a read-only business query can precede a delayed write in this turn.
- if(fingerprint&&bound&&!db.seen?.[fingerprint]){
-  (db.seen??={})[fingerprint]=true;
-  // The thread can be read again by a newer turn. Pin the original turn
-  // separately so a delayed write cannot borrow that fresh inspection.
-  const deletion=space.deletionEpoch();
-  if(typeof deletion==='string')((db.limits??={})[fingerprint]??={}).deletion=deletion;
-  store();
- }
+ // Pin before any effect. Legacy seen/limits and learned turns remain
+ // authoritative. A later turn must not refresh an earlier deletion epoch.
+ if(fingerprint&&bound&&!db.seen?.[fingerprint]&&!rows.has(fingerprint))pin(fingerprint,space.deletionEpoch());
  if(!model&&op==='offer'&&a.mode==='open')return {};
  // Once a trusted host narrows this turn, a retry cannot silently fall
  // back to the unbound path. Store only opaque binding hashes and scope.
@@ -413,7 +424,7 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
    }
    let operation:string=key();
    if(op==='learn'){
-    if(!host.control)requireValue(db.limits?.[fingerprint]?.deletion===space.deletionEpoch(),'STALE_VIEW');
+    if(!host.control)requireValue((rows.has(fingerprint)?rows.get(fingerprint):db.limits?.[fingerprint]?.deletion)===space.deletionEpoch(),'STALE_VIEW');
     const increments=thread.increments??={};
     const identity=hash([turn,a]);
     // Mark the turn before Core writes. Learning in another turn must

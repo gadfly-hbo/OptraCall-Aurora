@@ -24,6 +24,30 @@ export function identity(dir:string,id:string){
  return JSON.stringify({product,id,dev,ino});
 }
 
+// Generation-private read receipts. No conversation IDs, quotations or model
+// output. A missing bound journal or a torn last entry cannot be treated as
+// an empty history, including at backup, restore or clearance.
+export const turnLimit=16*1024*1024;
+export function readTurns(dir:string,id:string,required:boolean){
+ const path=join(dir,'turns.log'),owner=identity(dir,id);
+ const rows=new Map<string,string|undefined>();
+ if(!exists(path)){
+  check(!required);
+  return {bytes:0,rows};
+ }
+ const raw=privateText(path,turnLimit);
+ check(raw.endsWith('\n'));
+ const [header,...lines]=raw.slice(0,-1).split('\n');
+ check(header===owner);
+ for(const line of lines){
+  const fingerprint=line.slice(0,64),epoch=line.slice(65);
+  check(/^[a-f0-9]{64}$/.test(fingerprint)&&!rows.has(fingerprint)&&
+   (line.length===64||line[64]===':'&&uuid(epoch)));
+  rows.set(fingerprint,epoch||undefined);
+ }
+ return {bytes:Buffer.byteLength(raw),rows};
+}
+
 // The binding lives outside the workspace so a missing database (or a missing
 // whole space) cannot be mistaken for a first launch. Never adopt a found root.
 export function checkPersonalRoot(base:string){
@@ -71,7 +95,12 @@ export function checkClearTree(root:string,id:string){
     if(original&&name.startsWith('restored-')&&uuid(name.slice(9))){
      directory(path);visit(path);
      }else if(name==='cooperation.json'){
-     check(JSON.parse(privateText(path,16*1024*1024)).owner===identity(dir,id));
+     const snapshot=JSON.parse(privateText(path,16*1024*1024));
+     check(snapshot.owner===identity(dir,id));
+     if(snapshot.turnLog)check(exists(join(dir,'turns.log')));
+    }else if(name==='turns.log'){
+     check(JSON.parse(privateText(join(dir,'cooperation.json'),16*1024*1024)).turnLog===true);
+     readTurns(dir,id,true);
     }else if(name==='board.json'){
      readBoard(dir,id);
     }else if(name==='contents'){
