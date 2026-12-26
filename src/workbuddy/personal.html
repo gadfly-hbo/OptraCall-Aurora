@@ -1225,7 +1225,7 @@ function knowledgeForm(v,report,advice=''){
  sheet(draftId?'编辑草稿':v?'修订知识':report?'整理成正式稿':'新建知识',
   '<small id="basis"></small><div id="prior" class="paper"></div>'+field('name','名称')+field('note','正文','area')+
   field('conditions','适用条件','area')+(!report&&!v?'<label for="raw">原件（可选）</label><input type="file" id="raw"><small>文件只保留原件，不自动解析。对话只粘贴本人选段。</small>':''),
-  [button('取消',close),...(v?.base?[button('另存草稿',()=>save(true))]:[]),button(revise?'保留修订稿':'保存为草稿',()=>save(false),true)]);
+  [button(draftId?'放弃本次修改':'取消',close),...(v?.base?[button('另存草稿',()=>save(true))]:[]),button(revise?'保留修订稿':'保存为草稿',()=>save(false),true)]);
  $('#note').maxLength=200000;$('#conditions').maxLength=20000;
  if(!v&&!report)options('origin','来源',['直接写入 · 来源未知','本人选定对话片段']);
  if($('#origin'))for(const [i,k] of ['manual','dialog'].entries())$('#origin').options[i].value=k;
@@ -1369,14 +1369,21 @@ function knowledge(r,v){
    if(cooperate&&s.body.trim())detail.append(link('对话中使用草稿',async()=>{
     await assist('useDraft',arg);message('仅供本次会话讨论，请在对话中说“参考我选中的草稿”。');
    }));
-   if(cooperate&&s.body.trim())actions.append(link('智能整理',async()=>{
+   if(cooperate&&s.body.trim()){
+    const start=link('智能整理',async()=>{
     const {mark}=await assist('organize',arg);
     const text='帮我整理知识。用 aurora_work outline(mark='+mark+') 阅读本人选定的草稿，再用 organize(mark 相同,body 整理后的完整正文) 回填。保留条件与未知，不扩写事实。';
+    let discarded=false;
+    const stop=link('放弃本次整理',async()=>{
+     await assist('discardOrganize',{...arg,mark});discarded=true;
+     stop.replaceWith(start);message('已放弃本次整理，原稿保留。');
+    });
+    start.replaceWith(stop);
     message('正在整理，仍可手写。');
     await send('ui/message',{role:'user',content:[{type:'text',text,annotations:{audience:['assistant']}}]});
     let n=0;
     async function poll(){
-     if(current!==v)return;
+     if(discarded||current!==v)return;
      if(++n>60){message('整理结果待核，可稍后重开。');return}
      if(!busy&&!modal.open){
       await refresh();
@@ -1385,7 +1392,9 @@ function knowledge(r,v){
      setTimeout(()=>poll().catch(fail),1500);
     }
     await poll();
-   }));
+    });
+    actions.append(start);
+   }
   }
  }
  if(version!==v.current)actions.append(button('查看当前 V'+v.current,()=>go({...pos,version:v.current})));

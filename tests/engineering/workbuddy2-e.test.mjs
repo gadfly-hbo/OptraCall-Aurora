@@ -766,3 +766,25 @@ test('续补 X38-W · 拒绝正式化后同轮和另会话不劝说，原经验�
  assert.ok(!(await discover()).items.some(x=>x.id===exp.id));
  assert.deepEqual((await view(k)).snapshot,before.snapshot);
 });
+
+test('续补 X39-W · 本人放弃本次整理，重开恢复原稿，迟到不能覆盖，另一次仍可继续',async t=>{
+ const {base,agent,k,exp,from,run,view}=await journey(t);
+ const panel=(op,data,c='one')=>personalSession(base,{conversation:c,turn:'panel',model:false})({action:'assist',op,...data});
+ const d=await run({action:'kSave',key:key(),name:'标准',body:'本人原稿',from,experience:exp,target:k});
+ const ref={id:d.draftId,revision:d.revision};
+ const a=await panel('organize',ref);
+ const read=await agent('outline',a,'one','early');
+ assert.equal(read.body,'本人原稿');
+ await assert.rejects(agent('discardOrganize',{...a,...ref}));
+ await assert.rejects(panel('discardOrganize',{...a,...ref},'other'));
+ await assert.rejects(panel('discardOrganize',{...a,...ref,revision:ref.revision+1}));
+ for(let i=0;i<2;i++)assert.equal((await panel('discardOrganize',{...a,...ref})).discarded,true);
+ await assert.rejects(agent('organize',{...a,body:'迟到替换'},'one','early'));
+ const opened=await personalSession(base)({action:'kDraft',...ref});
+ assert.equal(opened.snapshot.body,'本人原稿');assert.ok(!opened.confirmed);
+ assert.equal((await view(k)).current,3);
+ const b=await panel('organize',ref);
+ assert.equal((await agent('outline',b,'one','later')).body,'本人原稿');
+ assert.ok((await agent('organize',{...b,body:'新的整理稿'},'one','later')).draft);
+ assert.equal((await view(k)).current,3);
+});

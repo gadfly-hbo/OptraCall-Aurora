@@ -28,7 +28,7 @@ export type Host={conversation:string;turn:string;model:boolean;resolveDelegatio
 type Proof={id:string;rev:number;collab:number;version:number;draft:number;stamp:string};
 type Job={sent?:string[];range?:{start:number;end:number};kept?:string;ignored?:boolean;link?:string;previous?:string;key:string;id:string;mark:string;start:number;turn?:string;proof:Proof;sources:string;body:string;
  result?:string;state:'queued'|'working'|'stopped'|'unknown'|'saved'|'failed';late?:string};
-type Thread=Library&{increments?:Record<string,string>;learned?:string;notes?:{start?:number;mark:string;id:string;revision:number;turn?:string;done?:boolean}[];link?:string;main?:string;use:string[];exclude:string[];jobs:Job[]};
+type Thread=Library&{increments?:Record<string,string>;learned?:string;notes?:{start?:number;mark:string;id:string;revision:number;turn?:string;done?:boolean;discarded?:boolean}[];link?:string;main?:string;use:string[];exclude:string[];jobs:Job[]};
 type Row={started?:boolean;name:string;body:string;task:string;draft:string;id?:string;proof?:Proof;done?:boolean};
 type Plan={name:string;rows:Row[];group:string;id?:string};
 type Fence=Record<string,{id?:string;hash?:string}>;
@@ -220,6 +220,12 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
   if(thread.sent?.includes(token)&&!a.reason)return {unchanged:true};
   thread.sent=[...(thread.sent??[]).slice(-95),token];store();
   return {name:d.snapshot.name,body:d.snapshot.body.slice(0,8000),draftOnly:true,next:'仅本次明确选定的未确认草稿，不可作为依据。'};
+ }
+ if(!model&&op==='discardOrganize'){
+  const note=thread.notes?.find(n=>n.mark===a.mark&&n.id===id&&n.revision===a.revision);
+  requireValue(note&&(!note.done||note.discarded),'REVISION_CONFLICT');
+  note.done=true;note.discarded=true;store();
+  return {discarded:true};
  }
  if(!model&&op==='organize'){
   requireValue(uuid(id)&&Number.isInteger(a.revision));
