@@ -662,10 +662,14 @@ for(const restricted of [false,true])test(restricted?'七组 6 · 受信缩权�
 test('七组复核 · 缩权后不从续办稿返回经验',async t=>{
  const {base,agent,k,discover,exp}=await journey(t);
  const conversation='新续接';await discover(conversation);
- await agent('reuse',{id:k.id,experience:exp.id,name:'测试新任务',body:'分时核验'},conversation,key());
+ const {id}=await agent('reuse',{id:k.id,experience:exp.id,name:'测试新任务',body:'分时核验'+note.observation},conversation,key());
  const run=personalSession(base,{conversation,turn:key(),model:true,resolveDelegation:b=>({...b,memory:'off'})});
- const result=await run({op:'continue'});
- const exposed=JSON.stringify(result).includes(note.observation);
- assert.equal(result.saved,false);
- assert.equal(exposed,false);
+ for(const op of ['read','resume','continue']){
+  const result=await run({op,id});
+  assert.equal(result.saved,false);
+  assert.equal(JSON.stringify(result).includes(note.observation),false);
+ }
+ assert.ok(!(await run({op:'search',name:note.observation})).items.some(x=>x.id===id));
+ const next=await agent('continue',{},conversation,key());
+ assert.ok(JSON.stringify(next).includes(note.observation));
 });

@@ -205,7 +205,9 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
  }
  async function modelDraft(draftId:string,revision:number){
   requireValue(!thread.exclude.includes(draftId)&&!thread.use.length,'NOT_BOUND');
-  for(const ref of kb.lineage(draftId))await kb.effective(ref);
+  const lineage=kb.lineage(draftId);
+  requireValue(restrictions!=='off'||!lineage.length,'NOT_BOUND');
+  for(const ref of lineage)await kb.effective(ref);
   return await work('kDraft',{draftId,revision,personal:true,exclude:thread.exclude}) as
    {confirmed:boolean;snapshot:{name:string;body:string;conditions:string}};
  }
@@ -246,7 +248,18 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
   requireValue(t);
   return {id,name:t.name,code:t.code,parent:cases.find(c=>c.id===t.caseId)?.name,status:t.status,date:t.dueDate};
  }
+ // Check before returning text, switching the active task or taking a job.
+ // The same decision also applies to indirect retrieval by a search match.
+ const limited=(id:string)=>restrictions==='off'&&kb.hasBackground(id);
+ const withheld={saved:false,next:'本轮不取用带个人经验的稿件，保留原稿。'};
+ if(model&&restrictions==='off'){
+  const target=op==='resume'?id:op==='read'?id??thread.main:
+   op==='claim'?claimed?.id??thread.jobs.find(j=>j.mark===a.mark)?.id:
+   op==='continue'||op==='submit'?claimed?.id??thread.main:undefined;
+  if(typeof target==='string'&&limited(target))return withheld;
+ }
  function task(id:string){
+  requireValue(!limited(id),'NOT_BOUND');
   const t=desk.detail({kind:'task',id});
   requireValue('body' in t);
   return {...label(id),body:t.body};
@@ -396,7 +409,7 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
    const q=text(a.name,100),view=desk.overview(true),{tasks,assets,cases}=view;
    const hits=new Set(desk.search(q).map(h=>h.id));
    const related=(x:{id:string;name:string})=>hits.has(x.id)||x.name.includes(q);
-   return {items:[...tasks.filter(related).slice(0,12).map(t=>({kind:'task',...label(t.id,view)})),
+   return {items:[...tasks.filter(t=>!limited(t.id)&&related(t)).slice(0,12).map(t=>({kind:'task',...label(t.id,view)})),
     ...cases.filter(related).map(({id,name,status})=>({kind:'case',id,name,status})),
     ...assets.filter(x=>related(x)&&(!thread.use.length||thread.use.includes(x.id))&&!x.retired&&!thread.exclude.includes(x.id))
      .map(({id,name,version})=>({kind:'knowledge',id,name,version}))].slice(0,20)};
@@ -405,7 +418,6 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
    const target=id??thread.main;
    requireValue(uuid(target),'NOT_BOUND');
    const view=desk.overview(true),{tasks,cases}=view;
-   if(op==='read'&&restrictions==='off'&&kb.hasBackground(target))return {saved:false,next:'本轮不取用带个人经验的稿件。'};
    if(tasks.some(t=>t.id===target))return {...(op==='status'?label(target,view):task(target)),state:thread.jobs.findLast(j=>j.id===target)?.state};
    const c=cases.find(x=>x.id===target);
    if(c)return {name:c.name,status:c.status,tasks:tasks.filter(t=>t.caseId===target).map(t=>label(t.id,view))};
@@ -436,11 +448,6 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
    const taskId=r.id??space.createTask({workspaceId:space.workspace.id,operationId:r.key,name,dueDate:date}).id;
    created(r,taskId,firstAttempt);
    return {...label(taskId),saved:true,next:'单条待办仅简答名称及日期，不再调用工具。若同轮另有已明确的报告工作，按原范围继续，不重复登记。'};
-  }
-  if(restrictions==='off'&&['claim','continue','submit'].includes(String(op))){
-   const affected=claimed?.id??(op==='claim'?thread.jobs.find(j=>j.mark===a.mark)?.id:thread.main);
-   if(affected&&kb.hasBackground(affected))
-    return {saved:false,next:'本轮不取用带个人经验的稿件，保留原稿。'};
   }
   if(op==='submit'){
    requireValue(claimed,'NOT_BOUND');
