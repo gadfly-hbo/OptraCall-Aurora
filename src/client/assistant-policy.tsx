@@ -75,9 +75,10 @@ export function Consent({view,policy:p,onClose,confirm,busy,textOnly=false}:{tex
  {materials.map(x=><label key={x.key}><input type="checkbox" checked={!omitted(x.key)} onChange={()=>exclude(omitted(x.key)?excluded.filter(k=>sourceId(k)!==sourceId(x.key)):[...excluded,x.key])}/>{x.title}</label>)}
  <small>排除节选同时排除原件及其他版本。只决定本次确认的上限，不能恢复上级禁止的内容。含受限依据的正文需要先核对。</small></details>}
  {mode!=='once'&&mode!=='case'&&<label><input type="checkbox" checked={future} onChange={()=>set(!future)}/>{filtered?'授权全空间现有及后续符合条件的资料':'包含后续新增的符合条件资料'}</label>}
+  {mode==='workspace'&&future&&<small>允许跨工作发现时，助手可在本机为你长期保留获准业务经验，供本人跨案使用。可在使用范围中关闭发现或撤销授权。</small>}
   {filtered&&mode==='workspace'&&<small>{future?'允许使用工作空间内全部符合条件的现有及新增资料。':'仅授权当前目录中勾选的工作。'}本次只梳理所选范围。</small>}
   {textOnly?<small>{coversComposition(p)?'只处理本次输入，原授权保持。':p.grant&&p.grant.mode!=='once'?'当前授权范围不含这次输入。确认后会将原授权改为仅本次。':'本次结束后不自动续用。'}</small>:<small>未包含新增资料时，只使用本次目录里的来源。当前编辑稿随本人修改更新。可随时暂停或撤销，已提供的内容无法收回。</small>}</div>
-  <footer className="dialog-footer"><button type="button" className="btn secondary" disabled={busy} onClick={onClose}>暂不开启</button><button type="button" className="btn primary" disabled={busy||!p.model||mode==='case'&&(!excerpt||omitted(excerpt))} onClick={()=>confirm({mode,future,source,excluded,...(mode==='case'?{excerpt,caseId:caseId as string}:{}),knowledge:mode!=='custom'||knowledge,business:mode!=='custom'||business})}>确认范围</button></footer>
+  <footer className="dialog-footer"><button type="button" className="btn secondary" disabled={busy} onClick={onClose}>暂不开启</button><button type="button" className="btn primary" disabled={busy||!p.model||mode==='case'&&(!excerpt||omitted(excerpt))} onClick={()=>confirm({mode,future,source,excluded,...(mode==='workspace'&&future?{memory:true}:{}),...(mode==='case'?{excerpt,caseId:caseId as string}:{}),knowledge:mode!=='custom'||knowledge,business:mode!=='custom'||business})}>确认范围</button></footer>
  </Dialog>;
 }
 export function Limits({state,initial='',close}:{state:State;initial?:string;close():void}){

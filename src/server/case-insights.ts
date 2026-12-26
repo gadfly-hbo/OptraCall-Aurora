@@ -1,12 +1,14 @@
 import type {DatabaseSync} from 'node:sqlite';
 import type {Policy} from '../shared/assistant.ts';
-import {checksum} from './memory-schema.ts';
+import {outcomeRight,originOf} from './memory-outcomes.ts';
+import {createHash} from 'node:crypto';
+import {outcomeMarker,checksum} from './memory-schema.ts';
 import {currentCaseMemory,mayRecall} from './case-memory.ts';
 
-const names={observation:'个案观察',method:'方法线索',question:'待核问题',hypothesis:'待验证假设',counter:'待核反例',support:'待核支持'};
+const names={agreement:'本人年度约定',observation:'个案观察',method:'方法线索',question:'待核问题',hypothesis:'待验证假设',counter:'待核反例',support:'待核支持'};
 export type Kind=keyof typeof names;
 type Span={field:'content'|'detail';start:number;length:number};
-export type Insight={source:string;kind:Kind;excerpt:Span;condition?:Span;turn:string;target?:string;qualification?:string;changedBy?:string};
+export type Insight={agreement?:{quote:string;year:number};delivery?:{quote:string;condition:string;hash:string};source:string;kind:Kind;excerpt:Span;condition?:Span;turn:string;target?:string;qualification?:string;changedBy?:string};
 export type Change={key:string;action:'stop'|'correct'|'archive';qualification:string};
 export type Learning={epoch:number;items:Map<string,Insight>;changes:Map<string,Change>};
 type Row={content:string;detail:string;name:string;case_id:string};
@@ -32,8 +34,17 @@ function span(row:Row,text:string){
 // Only the typed pointer to an independently retained, actor-owned original
 // survives the turn. Never persist the model's free text or its tool payload.
 export function selectInsight(db:DatabaseSync,w:string,actor:string,p:Policy,source:string,kind:string,
- quote:string,condition:string,exclude:readonly string[]){
- if(!Object.hasOwn(names,kind))return;
+ quote:string,condition:string,exclude:readonly string[],body?:string){
+ if(!Object.hasOwn(names,kind)||kind==='agreement')return;
+ if(source.startsWith('memory:outcome:')){
+  const o=outcomeRight(db,w,actor,p,source,exclude);
+  if(!o||!body||(o.hash?createHash('sha256').update(body).digest('hex')!==o.hash:o.text!==body))return;
+  const row={name:o.name,content:body,detail:'',case_id:''};
+  const excerpt=span(row,quote),limit=span(row,condition);
+  if(!excerpt||condition&&!limit)return;
+  return {source,kind:kind as Kind,excerpt,...(limit?{condition:limit}:{}),
+   ...(o.hash?{delivery:{quote,condition,hash:o.hash}}:{})};
+ }
  const row=original(db,w,actor,p,source,exclude);
  if(!row||row.detail.includes('依据 · '))return;
  const excerpt=span(row,quote),limit=span(row,condition);
@@ -59,10 +70,14 @@ export function readInsights(db:DatabaseSync,w:string,actor:string,p:Policy,quer
   if(parentOnly&&note.target)continue;
   const parent=note.target?readInsights(db,w,actor,p,'','',exclude,note.target,true)[0]:undefined;
   if(note.target&&!parent)continue;
-  const source=original(db,w,actor,p,note.source,exclude);
+  const o=outcomeRight(db,w,actor,p,note.source,exclude);
+  const owner=note.agreement;
+  if(owner&&(!p.grant?.memory||owner.year!==new Date().getFullYear()))continue;
+  const source=owner?{name:'本人约定',content:owner.quote,detail:'',case_id:''}:o?{name:o.name,content:o.text,detail:'',case_id:''}:original(db,w,actor,p,note.source,exclude);
+  if(o?.hash!==note.delivery?.hash)continue;
   if(!source)continue;
   const take=(s:Span)=>source[s.field].slice(s.start,s.start+s.length);
-  const quote=take(note.excerpt),condition=note.condition?take(note.condition):'';
+  const quote=note.delivery?.quote??take(note.excerpt),condition=note.delivery?.condition??(note.condition?take(note.condition):'');
   if(subject){
    if(note.kind===subject.kind&&quote===subject.quote)found.push({key,title:'',text:'',link:'',score:0,priority:false});
    if(found.length===2)break;
@@ -72,14 +87,16 @@ export function readInsights(db:DatabaseSync,w:string,actor:string,p:Policy,quer
   const priority=!!note.qualification||note.kind==='counter';
   const score=[...terms].filter(t=>hay.includes(t)).length;
   if(!exact&&!score)continue;
-  found.push({key,priority,title:names[note.kind]+' · '+source.name,text:JSON.stringify({kind:note.kind,quote,condition,
-   source:note.source,detail:source.detail,ownerCorrection:note.qualification,target:note.target}),link:'/cases/'+source.case_id,score});
+  found.push({key,priority,title:names[note.kind]+' · '+source.name,text:JSON.stringify({year:owner?.year,kind:note.kind,quote,condition,
+   source:note.source,detail:source.detail,ownerCorrection:note.qualification,target:note.target}),link:owner?'/':o?'/tasks/'+o.origin.taskId:'/cases/'+source.case_id,score});
  }
  // Active corrections and counterexamples retain a place regardless
  // of age. Other matches stay in Core, accessible by a narrower query.
  return found.sort((a,b)=>Number(b.priority)-Number(a.priority)||b.score-a.score).slice(0,6);
 }
 export function marker(w:string,actor:string,source:string){
+ const origin=originOf(source);
+ if(origin)return outcomeMarker(w,actor,origin);
  const [,id,record,version]=source.split(':');
  return checksum(w,actor,'record',id,record,Number(version));
 }

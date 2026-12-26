@@ -261,16 +261,31 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
   },
  }];
  const batch=noLearning?undefined:scope.learning;
- const canLearn=(key:string)=>/^(record:|memory:[0-9a-f-]{36}:)/u.test(key)&&!key.includes('@');
- const learning:ManagementTool[]=!selection&&batch&&(scope.eligible.some(s=>canLearn(s.key)||s.key.startsWith('memory:insight:'))||writing)?[{
+ const canLearn=(key:string)=>/^(record:|memory:outcome:|memory:[0-9a-f-]{36}:)/u.test(key)&&!key.includes('@');
+ const learning:ManagementTool[]=!selection&&batch&&(scope.eligible.some(s=>canLearn(s.key)||s.key.startsWith('memory:insight:'))||writing||t.kind==='workspace'&&store.policy.read().grant?.memory)?[{
   name:'aurora_case_insight',description:'获准业务中按价值保留独立个案认识。仅选已读原件的准确片段，保留条件。有新增实绩时按证据关联已有问题，部分证据不证明全局。本人明确更正或停用指定经验时引用本轮完整指令，只调整该条。可按上轮唯一依据理解本人指代。明确更正观察、方法、问题、假设、反例、支持时 condition 填更正后的完整原话，不得省略否定或例外。普通咨询、无新增或禁留时跳过。无需准备稿、请人确认或另建任务。不改变正式依据。',
-  fields:{key:'已读决定或反馈 key',kind:'observation 观察、method 方法、question 待核问题、hypothesis 假设、counter 反例、support 支持、correct 更正、stop 停用、archive 暂缓',quote:'原件连续文字，控制时为本人原话',condition:'适用条件原文或空串',target:'反例或支持所对应的已读问题或假设 key，其他填空串'},
+  fields:{key:'已读决定、反馈或成果 key，明确年度约定用 @owner',kind:'agreement 本人明确要求记住的今年约定，quote 取要求之后完整原话。observation 观察、method 方法、question 待核问题、hypothesis 假设、counter 反例、support 支持、correct 更正、stop 停用、archive 暂缓',quote:'原件连续文字，控制时为本人原话',condition:'适用条件原文或空串',target:'反例或支持所对应的已读问题或假设 key，其他填空串'},
   async run({key,kind,quote,condition,target},signal){
    verify(await collectSources(api,w,thread),signal);
    const read=(k:string)=>scope.passages.some(raw=>{
     const r=JSON.parse(raw);return r.key===k&&r.text&&r.start===0&&r.total===r.text.length;
    });
-   if(!key||!kind||!quote||typeof condition!=='string'||!read(key))invalid();
+   const body=scope.eligible.find(s=>s.key===key)?.text;
+   if(!key||!kind||!quote||typeof condition!=='string')invalid();
+   if(kind==='agreement'){
+    const raw=thread.input.trim();
+    if(!store.policy.read().grant?.memory||key!=='@owner'||condition||target||quote.length>800||
+       !/^(?:请)?(?:帮我)?记住[：:，, ]?今年/u.test(raw)||raw.replace(/^(?:请)?(?:帮我)?记住[：:，, ]?/u,'')!==quote||
+       /[?？\n]|是否|假如|如果|本次|这次|暂时/u.test(raw))invalid();
+    const year=new Date().getFullYear();
+    const source='owner:'+year+':'+digest(quote);
+    batch.items.set(digest([source,quote]),{source,kind,turn:op,agreement:{year,quote},excerpt:{field:'content',start:0,length:quote.length}});
+    return '按本人完整原话保留至今年结束，不创建 Case。';
+   }
+   if(key.startsWith('memory:outcome:')){
+    const spans=scope.passages.map(raw=>JSON.parse(raw)).filter(r=>r.key===key&&typeof r.text==='string');
+    if(!body||![quote,condition].every(x=>!x||spans.some(s=>s.text.includes(x)&&body.slice(s.start,s.start+s.text.length)===s.text)))invalid();
+   }else if(!read(key))invalid();
    const previous=(id:string)=>{
     if(!id.startsWith('memory:insight:')||!read(id))invalid();
     const text=scope.eligible.find(x=>x.key===id)?.text;
@@ -320,7 +335,7 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
     if(!['question','hypothesis'].includes(parent.kind)||parent.source===sourceKey(key,t.kind==='case'?t.object:''))invalid();
    }else if(target)invalid();
    const source=sourceKey(key,t.kind==='case'?t.object:'');
-   const note=store.policy.select(source,kind,quote,condition,thread.scope.exclude);
+   const note=store.policy.select(source,kind,quote,condition,thread.scope.exclude,body);
    if(!note)invalid();
    const item={...note,...(target?{target}:{})};
    batch.items.set(digest(item),{...item,turn:op});

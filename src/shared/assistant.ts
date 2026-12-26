@@ -53,7 +53,7 @@ export interface AssistantView {
  active:string|null;historyUnavailable:boolean;manualOnly?:boolean;
 }
 export type Limit={mode:'inherit'|'current'|'local';outbound:boolean};
-export type Grant={excluded?:string[];source?:'attached'|'space';caseId?:string;excerpt?:string;mode:'case'|'workspace'|'work'|'custom'|'once';future:boolean;knowledge:boolean;business:boolean};
+export type Grant={memory?:boolean;excluded?:string[];source?:'attached'|'space';caseId?:string;excerpt?:string;mode:'case'|'workspace'|'work'|'custom'|'once';future:boolean;knowledge:boolean;business:boolean};
 export interface CheckOptions {first:boolean;follow:boolean;draft:boolean;requests:number}
 export interface Policy {
  experiences?:Record<string,{text:string;ignored:boolean}>;

@@ -1,3 +1,4 @@
+import {outcomeRight,outcomeKeys} from './memory-outcomes.ts';
 import {readInsights,selectInsight} from './case-insights.ts';
 import {memoryImpact,memoryChanges,independentText} from './memory-impact.ts';
 import {restrictedOutcome} from './memory-schema.ts';
@@ -71,7 +72,7 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
        typeof x.operation!=='string'||!/^[-a-f0-9]{36}$/u.test(x.operation)||!object)invalid();
      if(g.source!==undefined&&!['attached','space'].includes(g.source)||g.excluded!==undefined&&
       (!Array.isArray(g.excluded)||g.excluded.length>256||g.excluded.some(k=>typeof k!=='string'||k.length>2000)))invalid();
-     p.grant={mode:g.mode,source:g.source??'attached',excluded:g.excluded??[],
+     p.grant={...(g.memory===true&&g.mode==='workspace'&&g.future&&g.business?{memory:true}:{}),mode:g.mode,source:g.source??'attached',excluded:g.excluded??[],
       ...(g.mode==='case'?{caseId:g.caseId!,excerpt:g.excerpt!}:{}),future:!['once','case'].includes(g.mode)&&g.future,knowledge:g.knowledge,business:g.business,
       object,processor,at,operation:x.operation,keys:g.future&&!['once','case'].includes(g.mode)?[]:keys};
      p.state='active';break;
@@ -128,8 +129,8 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
  function insights(query:string,conversation:string,exclude:readonly string[]){
   return readInsights(db,w,actor,read(),query,conversation,exclude);
  }
- function select(source:string,kind:string,quote:string,condition:string,exclude:readonly string[]){
-  return selectInsight(db,w,actor,read(),source,kind,quote,condition,exclude);
+ function select(source:string,kind:string,quote:string,condition:string,exclude:readonly string[],body?:string){
+  return selectInsight(db,w,actor,read(),source,kind,quote,condition,exclude,body);
  }
  function insight(key:string,exclude:readonly string[]){
   return readInsights(db,w,actor,read(),'','',exclude,key)[0];
@@ -151,6 +152,9 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
   return !!db.prepare("SELECT 1 FROM memory_versions WHERE workspace_id=? AND actor_id=? AND json_extract(data,'$.insight.changedBy')=?").get(w,actor,turn);
  }
  function recalled(key:string,exclude:readonly string[]){return recalledRecord(db,w,actor,read(),key,exclude)}
- return {changes:(exclude:readonly string[]=[],task?:string)=>memoryChanges(db,w,actor,read(),exclude,task),insight,insights,select,recall,recalled,focus,uniqueSubject,controlReceipt,currentMemory,storedExperience,memoryImpact:(source:string,exclude:string[]=[])=>memoryImpact(db,w,actor,read(),source,exclude),confirmed(o:Outcome){scope(w);return confirmedMethod(db,w,actor,o);},outcomes(){scope(w);return availableOutcomes(db,w,actor);},fact(o:Outcome){scope(w);return outcomeFact(db,w,actor,o);},
+ return {
+  outcomeKeys:(q:string,exclude:readonly string[])=>outcomeKeys(db,w,actor,read(),q,exclude),
+  outcomeRight:(key:string,exclude:readonly string[])=>outcomeRight(db,w,actor,read(),key,exclude),
+  changes:(exclude:readonly string[]=[],task?:string)=>memoryChanges(db,w,actor,read(),exclude,task),insight,insights,select,recall,recalled,focus,uniqueSubject,controlReceipt,currentMemory,storedExperience,memoryImpact:(source:string,exclude:string[]=[])=>memoryImpact(db,w,actor,read(),source,exclude),confirmed(o:Outcome){scope(w);return confirmedMethod(db,w,actor,o);},outcomes(){scope(w);return availableOutcomes(db,w,actor);},fact(o:Outcome){scope(w);return outcomeFact(db,w,actor,o);},
   impact(ids:string[]){return methodImpact(db,w,actor,ids,read().limits);},read,save,record,history,assets,dependencies,consume};
 }

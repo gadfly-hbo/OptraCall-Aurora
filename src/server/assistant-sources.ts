@@ -516,7 +516,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
  if(!(await Promise.all(checks)).every(Boolean))throw new RootCommandError('REVISION_CONFLICT');
  let learning:Learning|undefined;
  if(!locked&&processor&&!parentExcluded&&!scope.temporary&&!scope.include.length&&!policy.limits[owner]&&!policy.limits[parentKey]&&
-    !scope.exclude.includes(parentKey)&&(t.kind==='case'||t.kind==='task')&&(!t.part||writing||t.part==='plan')){
+    !scope.exclude.includes(parentKey)&&(t.kind==='case'||t.kind==='task'||t.kind==='workspace'&&grant?.memory===true&&!t.part)&&(!t.part||writing||t.part==='plan')){
   if(policy.state==='active'&&policy.discovery&&grant?.mode==='workspace'&&grant.business&&grant.future&&
      !scope.exclude.includes(owner)&&!grant.excluded?.includes(owner)){
    learning={epoch:policy.epoch,items:new Map(),changes:new Map()};
@@ -550,6 +550,20 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
   memories.push(key);seen.add(key);
   eligible.push({key,title,link,text,level:'full',digest:digest(['full',text])});
  }
+ async function attachOutcome(key:string){
+  if(seen.has(key)||!learning||!permitted(key))return;
+  const row=api.assistant.policy.outcomeRight(key,scope.exclude);
+  if(!row)return;
+  let text=row.text;
+  const {taskId,record,version,kind}=row.origin;
+  if(kind==='delivery'){
+   const result=await api.deliveries.evidence?.(w,taskId,record,version);
+   if(!result||result.basisState!=='ready'||!result.detail.completeOriginal||result.detail.supersededBy)return;
+   text=result.detail.text??'';
+   if(createHash('sha256').update(text).digest('hex')!==row.hash)return;
+  }
+  if(text.trim())attach({key,title:row.name+' · '+(kind==='self'?'自办成果':'已验收正文')+' v'+version,link:'/tasks/'+taskId,text});
+ }
  let staleHistory=false;
  if(learning){
   attach(focus);
@@ -557,6 +571,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
    if(turn.range!==range)continue;
    for(const source of turn.sources){
     if(!source.key.startsWith('memory:'))continue;
+    if(source.key.startsWith('memory:outcome:'))await attachOutcome(source.key);
     if(!seen.has(source.key))attach(source.key.startsWith('memory:insight:')?
      api.assistant.policy.insight(source.key,scope.exclude):api.assistant.policy.recalled(source.key,scope.exclude));
     if(!eligible.some(x=>x.key===source.key&&x.digest===source.digest))staleHistory=true;
@@ -582,6 +597,11 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
   verifyAccess();
   const related=api.assistant.policy.recall(query,t.kind==='case'?id:parentKey.slice(5),scope.exclude,t.kind==='task'?id:undefined);
   const aliases=new Set<string>();
+  for(const key of api.assistant.policy.outcomeKeys(query,scope.exclude)){
+   signal?.throwIfAborted();
+   await attachOutcome(key);
+   aliases.add(key);
+  }
   for(const item of related){
    // Treat goal and past-use relationships as discovery only. Their
    // locators are rechecked independently of the underlying evidence.

@@ -661,3 +661,77 @@ test('四项 · A06 业务原话一次限定并保留例外，回看同案、关
  assert.equal(next.briefs.view(w,current.id).draft!.body,quote);
  assert.deepEqual(next.collaboration.handoff(w,id,handoff.id).handoff.snapshot,handoff.snapshot);
 });
+
+function authorizeLearning(f:ReturnType<typeof fixture>){
+ f.policy.save(f.policy.read().revision,{type:'grant',operation:key(),range:'',modelRevision:1,
+  grant:{business:true,knowledge:true,future:true,mode:'workspace',memory:true}},digest('isolated'),'task:'+f.task.id);
+}
+test('七组 1 · 自办长报告可按已读片段学习，旧许可不扩权，不读不记，无须采用',async t=>{
+ const f=fixture(t),{api,op,begin,policy}=f;
+ const task=api.createTask({...op(),name:'纸袋抽检'}),note='甲'.repeat(6110)+'抽检10只纸袋，1只开胶，原因未知';
+ const {record}=api.selfCompletions.write({...op(),taskId:task.id,expectedRevision:1,action:'complete',note});
+ const src='memory:outcome:self:'+task.id+':'+record.id+':'+record.taskRevision;
+ const find=async()=>{
+  const step=await begin('核对纸袋抽检情况');
+  const read=async(query:string,offset='0')=>JSON.parse(await step.tool('aurora_search_sources').run({query,offset}));
+  const hits=await read('纸袋抽检');
+  return {...step,read,hits};
+ };
+ const old=await find();assert.equal(old.hits.total,0);old.finish('done');
+ authorizeLearning(f);
+ const step=await find();
+ assert.equal(step.hits.items[0]?.key,src);
+ const learn=(kind:string,quote:string)=>step.tool('aurora_case_insight').run({key:src,kind,quote,condition:'',target:''});
+ await step.read(src);
+ await assert.rejects(learn('observation','1只开胶'));
+ await step.read(src,'6000');
+ await learn('observation','抽检10只纸袋，1只开胶');await learn('question','原因未知');
+ step.finish('done');
+ assert.equal(policy.insights('纸袋','',[]).length,2);
+ assert.equal(policy.insights('纸袋','',['task:'+task.id]).length,0);
+ assert.equal(policy.assets(0).items.length,0);
+ assert.equal(f.reopen().assistant.policy.insights('原因未知','',[]).length,1);
+});
+
+test('七组 1 · C01 本人明确年度约定，无 Case 不建案，不把临时例外写成新约定',async t=>{
+ const f=fixture(t);authorizeLearning(f);
+ const quote='今年新城试营看覆盖，续约看净收入';
+ const command={kind:'agreement',key:'@owner',quote,condition:'',target:''};
+ for(const s of ['请记住'+quote,'我在想'+quote,'只限本次，记住'+quote]){
+  const turn=await f.begin(s),tool=turn.tool('aurora_case_insight');
+  if(s.startsWith('请')){
+   await assert.rejects(tool.run({...command,quote:'试营看覆盖'}));
+   await tool.run(command);
+  }else if(tool)await assert.rejects(tool.run(command));
+  turn.finish('done');
+ }
+ const p=f.reopen().assistant.policy;
+ const hit=p.insights('新城试营','',[])[0]!;
+ assert.equal(JSON.parse(hit.text).quote,quote);
+ assert.equal(JSON.parse(hit.text).year,new Date().getFullYear());
+ assert.equal(p.insights('续约','',[])[0]?.key,hit.key);
+ assert.equal(p.insights('续约','',[hit.key]).length,0);
+});
+
+test('七组 1 · 已验收交付通过实际正文取材，不从摘要学习',async t=>{
+ const f=fixture(t),{api,op,task,contents,begin}=f;
+ authorizeLearning(f);
+ const bytes=Buffer.from('合成验收材料');
+ const c=(await contents.save({...op(),name:'正文.md',mediaType:'text/markdown',representation:{kind:'text',coverage:'full'},
+  sizeBytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')},bytes)).content;
+ const received=await api.deliveries.receive({...op(),taskId:task.id,expectedRevision:1,expectedCollaborationRevision:0,
+  title:'试营方案',kind:'final',summary:'试营',done:'原要求',notDone:'',evidence:'',limits:'',source:{author:null,occurredAt:null},
+  basis:{kind:'local-assessment',briefVersion:1},materials:[{kind:'body',contentId:c.id,required:true}],replaces:null});
+ await api.acceptance.write({...op(),taskId:task.id,deliveryId:received.delivery.id,version:1,expectedRevision:received.item.revision,
+  expectedCollaborationRevision:0,decision:'accepted',note:'',completeTask:true,previousReviewId:null,correctionReason:null,
+  stateEffect:'keep',supplementAndSend:false,opinions:[]});
+ const a=await begin('核对交付');
+ const search=async(query:string)=>JSON.parse(await a.tool('aurora_search_sources').run({query,offset:'0'}));
+ const hit=(await search('试营方案')).items[0];
+ assert.ok(hit?.key.startsWith('memory:outcome:delivery:'));
+ assert.equal((await search(hit.key)).text,'合成验收材料');
+ const learn=(quote:string)=>a.tool('aurora_case_insight').run({key:hit.key,quote,kind:'observation',target:'',condition:''});
+ await assert.rejects(learn('试营'));await learn('合成验收材料');
+ a.finish('done');
+ assert.equal(f.reopen().assistant.policy.insights('验收材料','',[]).length,1);
+});

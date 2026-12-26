@@ -1,3 +1,4 @@
+import {originOf} from './memory-outcomes.ts';
 import {marker,type Insight,type Learning} from './case-insights.ts';
 import {currentCaseMemory,currentEvidence} from './case-memory.ts';
 import {readPolicy} from './assistant-policy.ts';
@@ -359,7 +360,10 @@ export function commitInsights(db:DatabaseSync,w:string,actor:LocalActor,turn:st
   runOperationInTransaction(db,w,actor,operation,{turn,change},()=>appendMemory(db,owner,operation,id,Number(n)+1,data),fail);
  }
  for(const [identity,insight] of batch.items){
-  if(insight.turn!==turn||!currentCaseMemory(db,...owner,policy,insight.source,exclude))continue;
+  if(insight.turn!==turn)continue;
+  if(insight.agreement){
+   if(!policy.grant?.memory||!policy.discovery||policy.state!=='active'||insight.agreement.year!==new Date().getFullYear())continue;
+  }else if(!currentCaseMemory(db,...owner,policy,insight.source,exclude))continue;
   const stamp=marker(...owner,insight.source);
   // Re-selecting the same passage with a different condition must not undo
   // owner control. Keep a different question or independent evidence separate.
@@ -383,8 +387,9 @@ export function commitInsights(db:DatabaseSync,w:string,actor:LocalActor,turn:st
    if(!id||!n)continue;
    links.push({id,version:Number(n),relation:'answer',part:insight.kind});
   }
-  const data:Data={caseId:insight.source.split(':')[1]!,kind:insight.target?'outcome':insight.kind as Data['kind'],
-    text:'原件片段',author:'agent',links,
+  const origin=originOf(insight.source);
+  const data:Data={...(insight.agreement?{personal:true as const}:origin?{taskId:origin.taskId,origin}:{caseId:insight.source.split(':')[1]!}),kind:insight.target?'outcome':insight.kind as Data['kind'],
+    text:'原件片段',author:insight.agreement?'owner':'agent',links,
     insight,markers:[stamp],changeDigest:identity,...(insight.kind==='question'?{status:'waiting'}:{})};
   runOperationInTransaction(db,w,actor,operation,{learning:identity},()=>appendMemory(db,owner,operation,operation,1,data),fail);
  }
