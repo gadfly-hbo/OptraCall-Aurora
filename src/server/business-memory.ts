@@ -32,7 +32,7 @@ type Association={source:string;role:'background'|'conflict';titleDigest:string;
 type Data=Omit<MemoryInput,'id'|'expected'|'links'>&{insight?:Insight;association?:Association;links:Link[];blocked?:'stop'|'delete'|'noLearn';archived?:boolean;organizationOnly?:boolean;markers?:string[]};
 type Item=Data&MemoryRef&{recorded:string};
 type Access={history?:boolean;exclude?:readonly string[];allowed?:(item:Item)=>boolean};
-type Control={id:string;expected:number;action:'stop'|'restore'|'delete'|'noLearn'|'archive'|'unarchive'};
+type Control={relearn?:"allow"|"case";id:string;expected:number;action:'stop'|'restore'|'delete'|'noLearn'|'archive'|'unarchive'};
 type Fail=(code:'INVALID_INPUT'|'FORBIDDEN'|'OPERATION_CONFLICT'|'REVISION_CONFLICT'|'STORAGE_UNKNOWN')=>never;
 const clean=(s:unknown)=>typeof s==='string'&&!!s.trim()&&s.length<=16000;
 const key=(x:MemoryRef)=>x.id+':'+x.version;
@@ -161,6 +161,10 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
        SELECT ? UNION SELECT l.id FROM memory_links l JOIN affected a ON l.target=a.id WHERE workspace_id=? AND actor_id=?)
        SELECT * FROM memory_versions WHERE workspace_id=? AND actor_id=? AND id IN affected`).all(id,...owner,...owner);
      const protectedIds=new Set<string>();
+     if(input.relearn==='case'){
+      if(!data.caseId||!data.insight)fail('INVALID_INPUT');
+      protectedIds.add(checksum(...owner,'case',data.caseId));
+     }
      const scrub=db.prepare('UPDATE memory_versions SET data=?,checksum=? WHERE operation_id=?');
      for(const row of affected){
       const old=JSON.parse(String(row.data));
@@ -172,7 +176,7 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
         '$.revision',json_extract(settings,'$.revision')+1,'$.epoch',json_extract(settings,'$.epoch')+1)
         WHERE workspace_id=? AND actor_id=? AND json_type(settings,?) IS NOT NULL`).run(path,...owner,path);
       }
-      const retained=[...new Set([...(old.markers??[]),...markers(old)])];
+      const retained=input.relearn==='allow'?[]:[...new Set([...(old.markers??[]),...markers(old)])];
       if(row.id===id)for(const token of retained)protectedIds.add(token);
       const json=JSON.stringify({kind,links,blocked:'delete',text:'',markers:retained});
       scrub.run(json,checksum(...owner,row.id,row.version,row.operation_id,row.recorded,json),row.operation_id!);
@@ -350,7 +354,7 @@ export function commitInsights(db:DatabaseSync,w:string,actor:LocalActor,turn:st
   const data=JSON.parse(String(row.data)) as Data;
   if(!data.insight)continue;
   if(change.action==='delete'){
-   businessMemory(db,w,actor,space=>{if(space!==w)fail('FORBIDDEN')},fail).control(w,randomUUID(),{id,expected:Number(n),action:'delete'});
+   businessMemory(db,w,actor,space=>{if(space!==w)fail('FORBIDDEN')},fail).control(w,randomUUID(),{id,expected:Number(n),action:'delete',...(change.relearn?{relearn:change.relearn}:{})});
    continue;
   }
   if(change.action==='restore'){delete data.blocked;delete data.archived;delete data.organizationOnly;}
@@ -384,7 +388,7 @@ export function commitInsights(db:DatabaseSync,w:string,actor:LocalActor,turn:st
       insight.target??null,field,start,length))continue;
   if(db.prepare(`SELECT 1 FROM memory_versions v WHERE v.workspace_id=? AND v.actor_id=? AND
    (json_extract(data,'$.changeDigest')=? OR (json_extract(data,'$.blocked') IN ('noLearn','delete')
-    AND EXISTS(SELECT 1 FROM json_each(data,'$.markers') WHERE value=?)))`).get(...owner,identity,stamp))continue;
+    AND EXISTS(SELECT 1 FROM json_each(data,'$.markers') WHERE value IN (?,?))))`).get(...owner,identity,stamp,checksum(...owner,'case',insight.source.split(':')[1])))continue;
   const operation=randomUUID();
   const links:Link[]=[];
   if(insight.target){

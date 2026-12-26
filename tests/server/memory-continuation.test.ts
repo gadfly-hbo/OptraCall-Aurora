@@ -794,3 +794,14 @@ test('七组 2 · 明确删除只接受本人指定范围，同源不得重学�
  assert.equal(again,undefined);
  assert.deepEqual(f.reopen().assistant.policy.insights('招商','',[]),[]);
 });
+
+for(const option of ['允许重新提炼','拒绝标记，已知可能重学','禁止从本案再次提炼'])test('七组 2 · 删除时'+option,async t=>{
+ const f=fixture(t),first=await remember(f);
+ const quote='确认删除这条记忆，保留原件，'+option;
+ const a=await f.begin(quote);
+ await a.tool('aurora_case_insight').run({kind:'delete',key:'@owner',quote,condition:'',target:''});
+ a.finish('done');
+ assert.equal(f.policy.currentMemory(first.key),false);
+ const next=await remember(f,'method','分批引入');
+ assert.equal(!!next,!option.startsWith('禁止'));
+});

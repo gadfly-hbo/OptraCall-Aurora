@@ -260,11 +260,11 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
    return '已列入本轮建议，未修改任务和今日安排。';
   },
  }];
- const batch=noLearning?undefined:scope.learning;
+ const batch=noLearning&&!/^确认删除这条记忆/u.test(ownerText)?undefined:scope.learning;
  const canLearn=(key:string)=>/^(record:|memory:outcome:|memory:[0-9a-f-]{36}:)/u.test(key)&&!key.includes('@');
  const learning:ManagementTool[]=!selection&&batch&&(scope.eligible.some(s=>canLearn(s.key)||s.key.startsWith('memory:insight:'))||writing||store.policy.read().grant?.memory)?[{
   name:'aurora_case_insight',description:'获准业务中按价值保留独立个案认识。仅选已读原件的准确片段，保留条件。有新增实绩时按证据关联已有问题，部分证据不证明全局。本人明确更正或停用指定经验时引用本轮完整指令，只调整该条。可按上轮唯一依据理解本人指代。明确更正观察、方法、问题、假设、反例、支持时 condition 填更正后的完整原话，不得省略否定或例外。普通咨询、无新增或禁留时跳过。无需准备稿、请人确认或另建任务。不改变正式依据。',
-  fields:{key:'已读决定、反馈或成果 key，明确年度约定用 @owner',kind:'restore 恢复、delete 本人已明确确认删除并保留原件和阻止同源重学，仅用 @owner 和本人完整指令，未确认不得操作。agreement 本人明确要求记住的今年约定，quote 取要求之后完整原话。observation 观察、method 方法、question 待核问题、hypothesis 假设、counter 反例、support 支持、correct 更正、stop 停用、archive 暂缓',quote:'原件连续文字，控制时为本人原话',condition:'适用条件原文或空串',target:'反例或支持所对应的已读问题或假设 key，其他填空串'},
+  fields:{key:'已读决定、反馈或成果 key，明确年度约定用 @owner',kind:'restore 恢复、delete 本人已明确确认删除并保留原件和阻止同源重学，或明确允许重新提炼、拒绝标记且知悉可能重学、禁止从本案再次提炼。删除前须说明范围和副本、无标记可能重学，仅用 @owner 和本人完整指令，未确认不得操作。agreement 本人明确要求记住的今年约定，quote 取要求之后完整原话。observation 观察、method 方法、question 待核问题、hypothesis 假设、counter 反例、support 支持、correct 更正、stop 停用、archive 暂缓',quote:'原件连续文字，控制时为本人原话',condition:'适用条件原文或空串',target:'反例或支持所对应的已读问题或假设 key，其他填空串'},
   async run({key,kind,quote,condition,target},signal){
    verify(await collectSources(api,w,thread),signal);
    const read=(k:string)=>scope.passages.some(raw=>{
@@ -276,11 +276,15 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
     const restore=kind==='restore';
     const selected=restore?scope.restore:scope.focus;
     if(!selected||key!=='@owner'||target||condition||quote!==ownerText||batch.items.size||batch.changes.size||
-       !(restore?/^恢复使用这条(?:经验|记忆)[。！!]?$/u:/^确认删除这条记忆[，,]保留原件[，,]阻止同源重学[。！!]?$/u).test(quote))invalid();
-    batch.changes.set(selected,{key:selected,action:kind,qualification:''});
+       !(restore?/^恢复使用这条(?:经验|记忆)[。！!]?$/u:/^确认删除这条记忆[，,]保留原件[，,](?:阻止同源重学|允许重新提炼|拒绝标记[，,]已知可能重学|禁止从本案再次提炼)[。！!]?$/u).test(quote))invalid();
+    const fromCase=quote.includes('禁止从本案');
+    if(fromCase&&!JSON.parse(scope.eligible.find(x=>x.key===selected)?.text??'{}').source?.match(/^memory:[a-f0-9-]{36}:/u))invalid();
+    batch.changes.set(selected,{key:selected,action:kind,qualification:'',
+     ...(fromCase?{relearn:'case'}:/允许重新提炼|拒绝标记/u.test(quote)?{relearn:'allow'}:{})});
     store.stage(c,op,batch);
     return '只办理本人明确指定的一条，原件和正式知识不变。';
    }
+   if(noLearning)invalid();
    if(kind==='agreement'){
     const raw=thread.input.trim();
     if(!store.policy.read().grant?.memory||key!=='@owner'||condition||target||quote.length>800||

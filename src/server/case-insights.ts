@@ -9,7 +9,7 @@ const names={agreement:'本人年度约定',observation:'个案观察',method:'�
 export type Kind=keyof typeof names;
 type Span={field:'content'|'detail';start:number;length:number};
 export type Insight={agreement?:{quote:string;year:number};delivery?:{quote:string;condition:string;hash:string};source:string;kind:Kind;excerpt:Span;condition?:Span;turn:string;target?:string;qualification?:string;changedBy?:string};
-export type Change={key:string;action:'stop'|'correct'|'archive'|'restore'|'delete';qualification:string};
+export type Change={relearn?:"allow"|"case";key:string;action:'stop'|'correct'|'archive'|'restore'|'delete';qualification:string};
 export type Learning={epoch:number;items:Map<string,Insight>;changes:Map<string,Change>};
 type Row={content:string;detail:string;name:string;case_id:string};
 export function sourceKey(key:string,caseId:string){
