@@ -571,7 +571,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
  let staleHistory=temporaryExclusion;
  if(learning){
   attach(focus);
-  for(const turn of api.assistant.turns(thread.conversation)){
+  for(const turn of api.assistant.contextTurns(thread.conversation)){
    if(turn.range!==range)continue;
    for(const source of turn.sources){
     if(!source.key.startsWith('memory:'))continue;

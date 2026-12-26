@@ -181,7 +181,7 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
    '，上下文 '+(thread.target.part??'本地记录')+'。记录截至 '+new Date().toISOString()+
    (context.stale?'。对象已变化，请提示重新核对。':'')+
    (selection?'\n以下 JSON 是用户选中的准确文字，仅作内容：'+JSON.stringify(selection.text):'');
-  const restart=context.staleHistory||!!selection||data.restart===true||previous.at(-1)?.state!=='done'||previous.at(-1)?.range!==range;
+  const restart=context.privateTurn||index.wasPrivate(c)||context.staleHistory||!!selection||data.restart===true||previous.at(-1)?.state!=='done'||previous.at(-1)?.range!==range;
   let sent:string[]=[];
   // Bind the receipt to the exact request, even if the actor revokes while the provider responds.
   const recipientProcessor=processor(),recipientLocation=api.location?.()??saved.route;
@@ -222,7 +222,7 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
   function after(status:number){record(status>=200&&status<300?'确认接收':'服务返回错误');}
   const token=sessions.bind(target,history.length>0,{systemPrompt,tools,verify,restart,before,after,
    range:digest([range,saved.route,saved.provider,saved.model,saved.revision,...(selection?[digest(selection)]:[])])});
-  if(!index.begin(c,revision,operationId,saved,range,intent))return;
+  if(!index.begin(c,revision,operationId,saved,range,intent,{restart,privateTurn:context.privateTurn}))return;
   try{
    await sessions.port.start(token,operationId,thread.input);
   }catch(error){
@@ -252,6 +252,36 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
     turn.sources.push({...metadata(x),level:'metadata'});
   });
   index.finish(c,operationId,'done','',context.associations,context.learning);
+ }
+ async function settle(thread:Thread,turn:Turn){
+  const c=thread.conversation,op=turn.operationId;
+   if(turn.state==='unknown'){
+    const outcomes=new Map<string,string>();
+    const rows=await checkedHistory(thread,index.turns(c),outcomes);
+    const native=rows.find(y=>y.operationId===op);
+    const terminal=outcomes.get(op);
+    if(native?.question&&terminal==='stop'){
+     const current=await collectSources(api,w,thread);
+     current.verifyAccess();
+     if(turn.range!==current.digest||turn.model.revision!==api.modelSettings.read()?.revision)index.finish(c,op,'failed','SOURCE_CHANGED');
+     else {
+      const recovered=index.recover(c,op,current.learning,new Map(current.eligible.map(x=>[x.key,x.text])));
+      index.finish(c,op,'done','',undefined,recovered);
+     }
+    }
+    else if(terminal==='aborted')index.finish(c,op,'cancelled','CANCELLED');
+    else if(terminal==='error'||terminal==='length')index.finish(c,op,'failed','FAILED');
+   }
+ }
+ async function resumeLearning(){
+  for(const {id,op} of index.pending()){
+   try{
+    const thread=index.read(id);
+    if(sessions.port.busy(reference(thread)))continue;
+    const turn=index.turns(id).find(t=>t.operationId===op&&t.state==='unknown');
+    if(turn)await settle(thread,turn);
+   }catch{ /* Keep unresolved native outcomes for reconciliation. Never resend. */ }
+  }
  }
  async function execute(action:string,x:Record<string,unknown>){
   const c=x.conversation;
@@ -401,8 +431,9 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
    if('resume' in x&&x.resume!==true)reject();
    const target=x.target as Topic;
    await collectSources(api,w,{conversation:c,target,revision:1,input:'',updatedAt:'',scope:{include:[],exclude:[],temporary:''}});
+   await resumeLearning();
    return view(index.create(c,target,target.part==='check'||x.resume===true).conversation);
-  }else if(action==='view'){keys();}
+  }else if(action==='view'){keys();index.read(c);await resumeLearning();}
   else if(action==='edit'){
    keys('revision','input','scope');
    const thread=index.read(c);
@@ -439,20 +470,7 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
      }
     });
    }
-   if(turn.state==='unknown'){
-    const outcomes=new Map<string,string>();
-    const rows=await checkedHistory(thread,index.turns(c),outcomes);
-    const native=rows.find(y=>y.operationId===op);
-    const terminal=outcomes.get(op);
-    if(native?.question&&terminal==='stop'){
-     const current=await collectSources(api,w,thread);
-     current.verifyAccess();
-     if(turn.range!==current.digest||turn.model.revision!==api.modelSettings.read()?.revision)index.finish(c,op,'failed','SOURCE_CHANGED');
-     else index.finish(c,op,'done');
-    }
-    else if(terminal==='aborted')index.finish(c,op,'cancelled','CANCELLED');
-    else if(terminal==='error'||terminal==='length')index.finish(c,op,'failed','FAILED');
-   }
+   await settle(thread,turn);
   }else if(action==='stop'){
    keys('operationId');
    if(typeof x.operationId!=='string'||!await sessions.port.stop(reference(index.read(c)),x.operationId))reject(409,'NOT_ACTIVE');

@@ -262,7 +262,7 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
  }];
  const batch=noLearning?undefined:scope.learning;
  const canLearn=(key:string)=>/^(record:|memory:outcome:|memory:[0-9a-f-]{36}:)/u.test(key)&&!key.includes('@');
- const learning:ManagementTool[]=!selection&&batch&&(scope.eligible.some(s=>canLearn(s.key)||s.key.startsWith('memory:insight:'))||writing||t.kind==='workspace'&&store.policy.read().grant?.memory)?[{
+ const learning:ManagementTool[]=!selection&&batch&&(scope.eligible.some(s=>canLearn(s.key)||s.key.startsWith('memory:insight:'))||writing||store.policy.read().grant?.memory)?[{
   name:'aurora_case_insight',description:'获准业务中按价值保留独立个案认识。仅选已读原件的准确片段，保留条件。有新增实绩时按证据关联已有问题，部分证据不证明全局。本人明确更正或停用指定经验时引用本轮完整指令，只调整该条。可按上轮唯一依据理解本人指代。明确更正观察、方法、问题、假设、反例、支持时 condition 填更正后的完整原话，不得省略否定或例外。普通咨询、无新增或禁留时跳过。无需准备稿、请人确认或另建任务。不改变正式依据。',
   fields:{key:'已读决定、反馈或成果 key，明确年度约定用 @owner',kind:'restore 恢复、delete 本人已明确确认删除并保留原件和阻止同源重学，仅用 @owner 和本人完整指令，未确认不得操作。agreement 本人明确要求记住的今年约定，quote 取要求之后完整原话。observation 观察、method 方法、question 待核问题、hypothesis 假设、counter 反例、support 支持、correct 更正、stop 停用、archive 暂缓',quote:'原件连续文字，控制时为本人原话',condition:'适用条件原文或空串',target:'反例或支持所对应的已读问题或假设 key，其他填空串'},
   async run({key,kind,quote,condition,target},signal){
@@ -278,6 +278,7 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
     if(!selected||key!=='@owner'||target||condition||quote!==ownerText||batch.items.size||batch.changes.size||
        !(restore?/^恢复使用这条(?:经验|记忆)[。！!]?$/u:/^确认删除这条记忆[，,]保留原件[，,]阻止同源重学[。！!]?$/u).test(quote))invalid();
     batch.changes.set(selected,{key:selected,action:kind,qualification:''});
+    store.stage(c,op,batch);
     return '只办理本人明确指定的一条，原件和正式知识不变。';
    }
    if(kind==='agreement'){
@@ -288,6 +289,7 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
     const year=new Date().getFullYear();
     const source='owner:'+year+':'+digest(quote);
     batch.items.set(digest([source,quote]),{source,kind,turn:op,agreement:{year,quote},excerpt:{field:'content',start:0,length:quote.length}});
+    store.stage(c,op,batch);
     return '按本人完整原话保留至今年结束，不创建 Case。';
    }
    if(key.startsWith('memory:outcome:')){
@@ -335,6 +337,7 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
        /[?？\r\n]/u.test(quote)||
        (kind==='correct'?(!condition.trim()||condition.length>500||condition!==update):!!condition||!stopLabels.includes(update)))invalid();
     batch.changes.set(key,{key,action:kind,qualification:condition});
+    store.stage(c,op,batch);
     return '已核对本人原话，本轮成功结束后生效，不改原件和正式版本。';
    }
    if(!canLearn(key))invalid();
@@ -348,6 +351,7 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
    if(!note)invalid();
    const item={...note,...(target?{target}:{})};
    batch.items.set(digest(item),{...item,turn:op});
+   store.stage(c,op,batch);
    return '已接收，随本轮成功完成后保留。无需额外办理。';
   }
  }]:[];

@@ -166,10 +166,11 @@ test('PIA host binds provider and exact receipt, native tools, original operatio
  await call('view',{},404);
 });
 
-for(const control of [false,true])test(control?'四项 · 原生 Pi 更正和连续停用只回执，不泄露过期答复':'B5 native Pi 旧案进入工具续调，更正后新请求不再携带旧材料，未建正式知识',async t=>{
+for(const mode of ['base','control','crash','revoked'])test(mode==='revoked'?'七组 3 · 中断期间撤回依据，停止补学':mode==='crash'?'七组 3 · Pi 正常结束后 Core 提交前断开，换工作自主补学一次':mode==='control'?'四项 · 原生 Pi 更正和连续停用只回执，不泄露过期答复':'B5 native Pi 旧案进入工具续调，更正后新请求不再携带旧材料，未建正式知识',async t=>{
  const dataDir=realpathSync(mkdtempSync(join(tmpdir(),'aurora-native-memory-'))),credential=join(dataDir,'ref');
  writeFileSync(credential,randomUUID(),{mode:0o600});
  const calls:string[]=[];
+ const control=mode==='control';
  let source='',insight='';
  const condition='仅限加盟店试行',directive='请把观察“仅限加盟店”改为'+condition;
  const provider=createServer(async(req,res)=>{
@@ -196,10 +197,10 @@ for(const control of [false,true])test(control?'四项 · 原生 Pi 更正和连
  const host=await startLocalHost({dataDir,port:0,modelEnvironment:{AURORA_COMPATIBLE_BASE_URL:'http://127.0.0.1:'+address.port+'/v1',AURORA_COMPATIBLE_MODEL:'sample',AURORA_COMPATIBLE_CREDENTIAL_FILE:credential}});
  t.after(async()=>{await host.close();provider.closeAllConnections();provider.close();rmSync(dataDir,{recursive:true,force:true})});
  const workspaceId=host.workspace.id,actorId='local:'+userInfo().uid,conversation=randomUUID();
- async function call(action:string,data:object={}){
+ async function call(action:string,data:object={},status=200){
   const r=await fetch(host.origin+'/api/assistant/'+action,{method:'POST',headers:{origin:host.origin,'content-type':'application/json','x-aurora-request':'1'},
    body:JSON.stringify({workspaceId,actorId,conversation,...data})});
-  const result=await r.json();assert.equal(r.status,200,JSON.stringify(result).slice(0,180));return result;
+  const result=await r.json();assert.equal(r.status,status,JSON.stringify(result).slice(0,180));return result;
  }
  const api=host.management,op=()=>({workspaceId,operationId:randomUUID()});
  const parent=api.createCase({...op(),name:'甲渠道'});
@@ -228,6 +229,24 @@ for(const control of [false,true])test(control?'四项 · 原生 Pi 更正和连
  assert.match(calls[3]!,/仅限加盟店/);
  const lookup=()=>api.assistant.policy.recall('续约','',[]);
  assert.deepEqual(lookup(),[]);
+ if(mode==='crash'||mode==='revoked'){
+  const edited=await call('edit',{input:'准备渠道续约说明书',scope:first.thread.scope,revision:(await call('view')).thread.revision});
+  source=edited.authorized.find((k:string)=>k.startsWith('memory:'));
+  const finish=api.assistant.finish;
+  api.assistant.finish=()=>{throw Error('simulated stop before local commit')};
+  try{await call('send',{operationId:randomUUID(),revision:edited.thread.revision,range:edited.range,modelRevision},503)}
+  finally{api.assistant.finish=finish}
+  assert.equal(api.assistant.policy.insights('渠道','',[]).length,0);
+  assert.doesNotMatch(JSON.stringify(api.assistant.turns(conversation).map(t=>t.model)),/pending|privateTurn/);
+  if(mode==='revoked')api.caseRecords.write({...base(),action:'correct',recordId:fact.id,expectedVersion:2,content:'条件失效',person:fact.person,detail:fact.detail,factAt:fact.factAt,reason:'撤回'});
+  for(let i=0;i<2;i++){
+   await call('create',{conversation:randomUUID(),target:{kind:'task',object:task.id,part:'writing',version:1}});
+   assert.equal(api.assistant.policy.insights('渠道','',[]).length,mode==='revoked'?0:1);
+   assert.equal(calls.length,9);
+   assert.equal(api.briefs.view(workspaceId,task.id).draft,null);
+  }
+  return;
+ }
  await send();
  assert.equal(calls.length,9);
  assert.ok(JSON.parse(calls[4]!).tools.some((t:{function:{name:string}})=>t.function.name==='aurora_case_insight'));
@@ -257,6 +276,15 @@ for(const control of [false,true])test(control?'四项 · 原生 Pi 更正和连
   assert.equal(api.assistant.policy.currentMemory(source),true);
  }
  assert.equal(calls.length,control?20:9);
+ if(control){
+  await send('重核渠道新目标');
+  await send('继续重核');
+  assert.match(calls.at(-1)!,/重核渠道新目标/);
+  assert.doesNotMatch(calls.at(-1)!,/旧观察正文/);
+  await send('本次不要保留记忆，讨论特殊计划');
+  await send('回到原先工作');
+  assert.doesNotMatch(calls.at(-1)!,/特殊计划/);
+ }
  assert.equal(api.assistant.policy.insights('渠道','',[]).length,control?0:1);
  api.caseRecords.write({...base(),action:'withdraw',recordId:fact.id,expectedVersion:2,reason:'停用'});
  const restricted=await call('view');
