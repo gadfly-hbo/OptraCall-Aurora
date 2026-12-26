@@ -95,6 +95,7 @@ test('P1.2 views, query scope, retry and narrow mode',async t=>{
 });
 test('P1.3 appearance, help and manual work without model',async t=>{
  const {p,btn,row,input,writes}=await setup(t);
+ assert.equal(await btn('空间菜单').innerText(),'Aurora');
  await input.fill('暂记草稿');await btn('空间菜单').click();await btn('设置').click();
  await row('外观与显示').click();await row('深色').click();await p.keyboard.press('Escape');
  assert.equal(await p.locator('html').getAttribute('data-theme'),'dark');
@@ -816,6 +817,15 @@ test('P3 exact goal version, dated observations, withdrawal and independent mate
   await node.click();await btn('本人判断').waitFor();
  };
  await read();
+ await btn('讨论目标').click();
+ const discussion=p.getByRole('dialog',{name:'讨论目标',exact:true});
+ await discussion.getByLabel('本项要求').waitFor();
+ assert.match(await discussion.innerText(),/门店覆盖率/);
+ assert.doesNotMatch(await discussion.innerText(),/仍讨论原对象/);
+ const source=await p.locator('dialog.six-layer.side[open]').filter({hasText:'本人判断'}).last().boundingBox();
+ assert(source&&source.x>=0&&source.x+source.width<=(await discussion.boundingBox()).x+1);
+ await p.keyboard.press('Escape');await discussion.waitFor({state:'hidden'});
+ assert(await btn('讨论目标').evaluate(el=>el===document.activeElement));
  const details=p.locator('dialog[open]').last();
  assert.match(await details.innerText(),/2026-12-20/);
  assert.equal(await details.getByText(/签到表已送达/).count(),1);

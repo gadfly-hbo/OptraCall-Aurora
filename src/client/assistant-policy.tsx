@@ -1,3 +1,4 @@
+import {sourceTitle,uiText,uiLabel} from './language.ts';
 import {useEffect,useMemo,useState} from 'react';
 import {useHub} from './workspace-hub-state.ts';
 import type {AssistantView,Grant,Limit,PolicyChange,PolicyView,Usage} from '../shared/assistant.ts';
@@ -64,20 +65,20 @@ export function Consent({view,policy:p,onClose,confirm,busy,textOnly=false}:{tex
  }
  function omitted(key:string){return excluded.some(k=>sourceId(k)===sourceId(key));}
  const excerpts=materials.filter(x=>x.level==='excerpt'&&x.key.startsWith('material:'));
- return <Dialog title="开启智能辅助" onClose={onClose} busy={busy} description="仅为本人办理管理工作，模型调用可能产生费用。">
-  <div className="dialog-body aw-form"><strong>{p.workspace} · {p.model||'请先在 AI 辅助设置中确认模型和处理位置'}</strong>
-  <p>{textOnly?'仅提供本次选中的文字，未选中时提供当前输入。':view.thread.target.part==='check'?'仅核对本轮要求、交付正文及对应上次缺口和正文。编辑意见时提供当前意见。':view.thread.target.part==='compose'?'本次只提供任务名称及工作要求。':view.thread.target.part==='plan'?'本次提供拆解要求、待调整的候选值和按需读取的获准资料。':'资料在本机筛选，问题、所选文字及按需读取的资料交给上述模型服务处理。'}默认排除本人备注、未获准来源和附件。不会授权交接或执行。</p>
-  {(Object.keys(labels) as Grant['mode'][]).filter(k=>textOnly?k==='once':(k!=='case'||caseId)&&(!['daily','portfolio'].includes(view.thread.target.part??'')||!['work','custom'].includes(k))).map(k=><label key={k}><input type="radio" name="grant" checked={mode===k} onChange={()=>select(k)}/>{labels[k]}{k==='workspace'?'（推荐）':''}</label>)}
-  {mode==='case'&&<><small>只提供当前正文、任务及所选准确节选。请先在参考资料内选取节选，不延伸到新版或其他 Case。</small>
- <select aria-label="指定准确节选" value={excerpt} onChange={e=>pick(e.target.value)}><option value="">选择已选入稿件的节选</option>{excerpts.map(x=><option key={x.key} value={x.key}>{x.title}</option>)}</select></>}
- {mode==='custom'&&<><select aria-label="允许来源" value={source} onChange={e=>origin(e.target.value as 'attached'|'space')}><option value="attached">仅当前工作已关联来源</option><option value="space">工作空间内获准来源</option></select><label><input type="checkbox" checked={business} onChange={()=>work(!business)}/>任务背景与业务记录</label><label><input type="checkbox" checked={knowledge} onChange={()=>know(!knowledge)}/>知识资产</label><small>只在已勾选的类别及来源内使用。逐项恢复不会开启已关闭的类别。</small></>}
-  {!textOnly&&(mode!=='case'||!!excluded.length)&&<details><summary>逐项排除或恢复 · 已排除 {excluded.length} 项</summary>
- {materials.map(x=><label key={x.key}><input type="checkbox" checked={!omitted(x.key)} onChange={()=>exclude(omitted(x.key)?excluded.filter(k=>sourceId(k)!==sourceId(x.key)):[...excluded,x.key])}/>{x.title}</label>)}
- <small>排除节选同时排除原件及其他版本。只决定本次确认的上限，不能恢复上级禁止的内容。含受限依据的正文需要先核对。</small></details>}
- {mode!=='once'&&mode!=='case'&&<label><input type="checkbox" checked={future} onChange={()=>set(!future)}/>{filtered?'授权全空间现有及后续符合条件的资料':'包含后续新增的符合条件资料'}</label>}
-  {filtered&&mode==='workspace'&&<small>{future?'允许使用工作空间内全部符合条件的现有及新增资料。':'仅授权当前目录中勾选的工作。'}本次只梳理所选范围。</small>}
-  {textOnly?<small>{coversComposition(p)?'只处理本次输入，原授权保持。':p.grant&&p.grant.mode!=='once'?'当前授权范围不含这次输入。确认后会将原授权改为仅本次。':'本次结束后不自动续用。'}</small>:<small>未包含新增资料时，只使用本次目录里的来源。当前编辑稿随本人修改更新。可随时暂停或撤销，已提供的内容无法收回。</small>}</div>
-  <footer className="dialog-footer"><button type="button" className="btn secondary" disabled={busy} onClick={onClose}>暂不开启</button><button type="button" className="btn primary" disabled={busy||!p.model||mode==='case'&&(!excerpt||omitted(excerpt))} onClick={()=>confirm({mode,future,source,excluded,...(mode==='case'?{excerpt,caseId:caseId as string}:{}),knowledge:mode!=='custom'||knowledge,business:mode!=='custom'||business})}>确认范围</button></footer>
+ return <Dialog title={uiText("开启智能辅助")} onClose={onClose} busy={busy} description={uiText("仅为本人办理管理工作，模型调用可能产生费用。")}>
+  <div className="dialog-body aw-form"><strong>{p.workspace} · {p.model||uiText('请先在 AI 辅助设置中确认模型和处理位置')}</strong>
+  <p>{textOnly?uiText('仅提供本次选中的文字，未选中时提供当前输入。'):view.thread.target.part==='check'?uiText('仅核对本轮要求、交付正文及对应上次缺口和正文。编辑意见时提供当前意见。'):view.thread.target.part==='compose'?uiText('本次只提供任务名称及工作要求。'):view.thread.target.part==='plan'?uiText('本次提供拆解要求、待调整的候选值和按需读取的获准资料。'):uiText('资料在本机筛选，问题、所选文字及按需读取的资料交给上述模型服务处理。')}{uiText("默认排除本人备注、未获准来源和附件。不会授权交接或执行。")}</p>
+  {(Object.keys(labels) as Grant['mode'][]).filter(k=>textOnly?k==='once':(k!=='case'||caseId)&&(!['daily','portfolio'].includes(view.thread.target.part??'')||!['work','custom'].includes(k))).map(k=><label key={k}><input type="radio" name="grant" checked={mode===k} onChange={()=>select(k)}/>{uiLabel(labels[k])}{k==='workspace'?uiText('（推荐）'):''}</label>)}
+  {mode==='case'&&<><small>{uiText("只提供当前正文、任务及所选准确节选。请先在参考资料内选取节选，不延伸到新版或其他 Case。")}</small>
+ <select aria-label={uiText("指定准确节选")} value={excerpt} onChange={e=>pick(e.target.value)}><option value="">{uiText("选择已选入稿件的节选")}</option>{excerpts.map(x=><option key={x.key} value={x.key}>{sourceTitle(x)}</option>)}</select></>}
+ {mode==='custom'&&<><select aria-label={uiText("允许来源")} value={source} onChange={e=>origin(e.target.value as 'attached'|'space')}><option value="attached">{uiText("仅当前工作已关联来源")}</option><option value="space">{uiText("工作空间内获准来源")}</option></select><label><input type="checkbox" checked={business} onChange={()=>work(!business)}/>{uiText("任务背景与业务记录")}</label><label><input type="checkbox" checked={knowledge} onChange={()=>know(!knowledge)}/>{uiText("知识资产")}</label><small>{uiText("只在已勾选的类别及来源内使用。逐项恢复不会开启已关闭的类别。")}</small></>}
+  {!textOnly&&(mode!=='case'||!!excluded.length)&&<details><summary>{uiText("逐项排除或恢复 · 已排除 ")}{excluded.length}{uiText(" 项")}</summary>
+ {materials.map(x=><label key={x.key}><input type="checkbox" checked={!omitted(x.key)} onChange={()=>exclude(omitted(x.key)?excluded.filter(k=>sourceId(k)!==sourceId(x.key)):[...excluded,x.key])}/>{sourceTitle(x)}</label>)}
+ <small>{uiText("排除节选同时排除原件及其他版本。只决定本次确认的上限，不能恢复上级禁止的内容。含受限依据的正文需要先核对。")}</small></details>}
+ {mode!=='once'&&mode!=='case'&&<label><input type="checkbox" checked={future} onChange={()=>set(!future)}/>{filtered?uiText('授权全空间现有及后续符合条件的资料'):uiText('包含后续新增的符合条件资料')}</label>}
+  {filtered&&mode==='workspace'&&<small>{future?uiText('允许使用工作空间内全部符合条件的现有及新增资料。'):uiText('仅授权当前目录中勾选的工作。')}{uiText("本次只梳理所选范围。")}</small>}
+  {textOnly?<small>{coversComposition(p)?uiText('只处理本次输入，原授权保持。'):p.grant&&p.grant.mode!=='once'?uiText('当前授权范围不含这次输入。确认后会将原授权改为仅本次。'):uiText('本次结束后不自动续用。')}</small>:<small>{uiText("未包含新增资料时，只使用本次目录里的来源。当前编辑稿随本人修改更新。可随时暂停或撤销，已提供的内容无法收回。")}</small>}</div>
+  <footer className="dialog-footer"><button type="button" className="btn secondary" disabled={busy} onClick={onClose}>{uiText("暂不开启")}</button><button type="button" className="btn primary" disabled={busy||!p.model||mode==='case'&&(!excerpt||omitted(excerpt))} onClick={()=>confirm({mode,future,source,excluded,...(mode==='case'?{excerpt,caseId:caseId as string}:{}),knowledge:mode!=='custom'||knowledge,business:mode!=='custom'||business})}>{uiText("确认范围")}</button></footer>
  </Dialog>;
 }
 export function Limits({state,initial='',close}:{state:State;initial?:string;close():void}){
@@ -89,18 +90,18 @@ export function Limits({state,initial='',close}:{state:State;initial?:string;clo
  if(!p)return null;
  const parent=object?.parent&&p.limits[object.parent];
  const mode={local:'仅限本机',current:'仅当前工作使用',inherit:'遵循空间'};
- return <Dialog title="管理例外" description="原件查看权限不变。上级和来源限制优先，子项只能进一步收紧。" onClose={close}>
-  <div className="dialog-body aw-form"><input aria-label="查找资料" placeholder="按名称或编号查找" value={q} onChange={e=>query(e.target.value)}/>
-   <label><input type="checkbox" checked={only} onChange={()=>filter(!only)}/>只看已有例外</label>
-   <select aria-label="调整对象" value={key} onChange={e=>select(e.target.value)}><option value="">选择 Case、任务或知识</option>
+ return <Dialog title={uiText("管理例外")} description={uiText("原件查看权限不变。上级和来源限制优先，子项只能进一步收紧。")} onClose={close}>
+  <div className="dialog-body aw-form"><input aria-label={uiText("查找资料")} placeholder={uiText("按名称或编号查找")} value={q} onChange={e=>query(e.target.value)}/>
+   <label><input type="checkbox" checked={only} onChange={()=>filter(!only)}/>{uiText("只看已有例外")}</label>
+   <select aria-label={uiText("调整对象")} value={key} onChange={e=>select(e.target.value)}><option value="">{uiText("选择 Case、任务或知识")}</option>
    {p.objects.filter(o=>o.key===key||(!only||p.limits[o.key])&&o.name.includes(q)).map(o=><option key={o.key} value={o.key}>{o.name}</option>)}</select>
    {object&&<><strong>{object.name}</strong>
-   {parent&&<p>上级 Case · {mode[parent.mode]} {parent.outbound&&'· 禁止外发'}</p>}
-   {(Object.keys(mode) as Limit['mode'][]).map(m=><label key={m}><input type="radio" name="limit" checked={rule.mode===m} onChange={()=>set({...rule,mode:m})}/>{mode[m]}</label>)}
-   <label><input type="checkbox" checked={rule.outbound} onChange={()=>set({...rule,outbound:!rule.outbound})}/>另行禁止交接外发</label>
-   <small>仅限本机可继续手工查看和编辑，不交给模型。仅当前工作限制跨工作发现。实际提供还需核对原件及接收方。</small></>}
-   {state.error&&<p role="alert">{state.error}</p>}</div>
-  <footer className="dialog-footer"><button className="btn secondary" onClick={close}>取消</button><button className="btn primary" disabled={!object} onClick={()=>void save({type:'limit',key,limit:rule}).then(v=>{if(v)close();})}>保存例外</button></footer>
+   {parent&&<p>{uiText("上级 Case · ")}{uiLabel(mode[parent.mode])} {parent.outbound&&uiText('· 禁止外发')}</p>}
+   {(Object.keys(mode) as Limit['mode'][]).map(m=><label key={m}><input type="radio" name="limit" checked={rule.mode===m} onChange={()=>set({...rule,mode:m})}/>{uiLabel(mode[m])}</label>)}
+   <label><input type="checkbox" checked={rule.outbound} onChange={()=>set({...rule,outbound:!rule.outbound})}/>{uiText("另行禁止交接外发")}</label>
+   <small>{uiText("仅限本机可继续手工查看和编辑，不交给模型。仅当前工作限制跨工作发现。实际提供还需核对原件及接收方。")}</small></>}
+   {state.error&&<p role="alert">{uiLabel(state.error)}</p>}</div>
+  <footer className="dialog-footer"><button className="btn secondary" onClick={close}>{uiText("取消")}</button><button className="btn primary" disabled={!object} onClick={()=>void save({type:'limit',key,limit:rule}).then(v=>{if(v)close();})}>{uiText("保存例外")}</button></footer>
  </Dialog>;
 }
 export function AssistanceSettings({w,a}:{w:string;a:string}){
@@ -113,36 +114,36 @@ export function AssistanceSettings({w,a}:{w:string;a:string}){
   return ()=>{live=false;};
  },[api,p,panel]);
  const close=()=>open('');
- if(!p)return <p role="status">{state.error||'读取资料使用设置…'}</p>;
+ if(!p)return <p role="status">{uiLabel(state.error)||uiText('读取资料使用设置…')}</p>;
  const status=p.grant?.mode==='once'?'仅单次授权，下次重新确认':p.grant&&!p.valid?'处理方已变化，需重新确认':({active:'已授权',paused:'已暂停',revoked:'已撤销',off:'尚未开启'})[p.state];
- return <><section className="card aw-settings"><h2>资料使用</h2><p>{status} · {p.grant?labels[p.grant.mode]:'首次使用时确认范围'} · {p.grant?.future?'包含新增':'不含新增'}</p>
- <div className="brief-actions"><button className="btn secondary small" onClick={()=>open('manage')}>管理授权</button><button className="btn secondary small" onClick={()=>open('limits')}>管理例外</button><button className="btn secondary small" onClick={()=>open('usage')}>使用记录</button></div>
- {p.grant&&<small>本机筛选 · {p.model} · {p.discovery?'允许发现':'已暂停发现'}</small>}
- {state.error&&<p role="alert">{state.error}</p>}</section>
+ return <><section className="card aw-settings"><h2>{uiText("资料使用")}</h2><p>{uiText(status)} · {p.grant?uiLabel(labels[p.grant.mode]):uiText('首次使用时确认范围')} · {p.grant?.future?uiText('包含新增'):uiText('不含新增')}</p>
+ <div className="brief-actions"><button className="btn secondary small" onClick={()=>open('manage')}>{uiText("管理授权")}</button><button className="btn secondary small" onClick={()=>open('limits')}>{uiText("管理例外")}</button><button className="btn secondary small" onClick={()=>open('usage')}>{uiText("使用记录")}</button></div>
+ {p.grant&&<small>{uiText("本机筛选 · ")}{p.model} · {p.discovery?uiText('允许发现'):uiText('已暂停发现')}</small>}
+ {state.error&&<p role="alert">{uiLabel(state.error)}</p>}</section>
  <CheckPreferences state={state} compact={false}/>
  {panel==='limits'&&<Limits state={state} close={close}/>}
- {panel==='manage'&&<Dialog title="管理授权" onClose={close} description="撤销或暂停会停止后续提供，已经发送的内容无法收回。">
- <div className="dialog-body aw-form"><strong>{p.workspace} · {p.model||'未配置模型'}</strong><p>{status} · {p.grant?labels[p.grant.mode]:'在需要智能辅助的工作里选择资料。'}</p>
- <label><input type="checkbox" checked={p.discovery} onChange={()=>void save({type:'discovery',value:!p.discovery})}/>允许跨工作发现</label>
- {p.grant&&<><button className="btn secondary" disabled={!p.valid&&p.state==='paused'} onClick={()=>void save({type:p.state==='paused'?'resume':'pause'})}>{p.state==='paused'?'恢复智能辅助':'暂停智能辅助'}</button>
- <button className="btn secondary" onClick={()=>void save({type:'revoke'})}>撤销授权</button></>}</div></Dialog>}
- {panel==='usage'&&<Dialog wide title="使用记录" onClose={close} description="最近 100 条。本机检索不等于模型接收。服务返回成功仅说明该次请求被接收。">
- <div className="dialog-body aw-form"><input placeholder="工作、资料、时间、用途或接收方" aria-label="筛选记录" value={q} onChange={e=>filter(e.target.value)}/>
- {error||!rows.length&&'暂无记录'}{rows.map((r,i)=>{
+ {panel==='manage'&&<Dialog title={uiText("管理授权")} onClose={close} description={uiText("撤销或暂停会停止后续提供，已经发送的内容无法收回。")}>
+ <div className="dialog-body aw-form"><strong>{p.workspace} · {p.model||uiText('未配置模型')}</strong><p>{uiText(status)} · {p.grant?uiLabel(labels[p.grant.mode]):uiText('在需要智能辅助的工作里选择资料。')}</p>
+ <label><input type="checkbox" checked={p.discovery} onChange={()=>void save({type:'discovery',value:!p.discovery})}/>{uiText("允许跨工作发现")}</label>
+ {p.grant&&<><button className="btn secondary" disabled={!p.valid&&p.state==='paused'} onClick={()=>void save({type:p.state==='paused'?'resume':'pause'})}>{p.state==='paused'?uiText('恢复智能辅助'):uiText('暂停智能辅助')}</button>
+ <button className="btn secondary" onClick={()=>void save({type:'revoke'})}>{uiText("撤销授权")}</button></>}</div></Dialog>}
+ {panel==='usage'&&<Dialog wide title={uiText("使用记录")} onClose={close} description={uiText("最近 100 条。本机检索不等于模型接收。服务返回成功仅说明该次请求被接收。")}>
+ <div className="dialog-body aw-form"><input placeholder={uiText("工作、资料、时间、用途或接收方")} aria-label={uiText("筛选记录")} value={q} onChange={e=>filter(e.target.value)}/>
+ {uiLabel(error)||!rows.length&&uiText('暂无记录')}{rows.map((r,i)=>{
  const title=p.objects.find(o=>o.key===r.object)?.name??'本工作空间';
  return (title+JSON.stringify(r)).includes(q)&&<details key={i}><summary>{r.state} · {title} · {r.purpose} · {r.recipient} · {new Date(r.at).toLocaleString()}</summary>
- <pre>{r.passages.join('\n')||'不展示原文'}</pre></details>;
+ <pre>{r.passages.join('\n')||uiText('不展示原文')}</pre></details>;
  })}</div></Dialog>}</>;
 }
 export function ObjectLimit({target}:{target:string}){
  const hub=useHub(),[open,set]=useState(false);
  if(!hub?.data)return null;
- return <><button className="text-link" onClick={()=>set(true)}>资料限制</button>
+ return <><button className="text-link" onClick={()=>set(true)}>{uiText("资料限制")}</button>
  {open&&<ScopedLimit w={hub.data.workspaceId} a={hub.data.actor.id} initial={target} close={()=>set(false)}/>}</>;
 }
 function ScopedLimit({w,a,initial,close}:{w:string;a:string;initial:string;close():void}){
  const state=usePolicy(w,a);
- return state.error?<span role="alert">{state.error}</span>:<Limits state={state} initial={initial} close={close}/>;
+ return state.error?<span role="alert">{uiLabel(state.error)}</span>:<Limits state={state} initial={initial} close={close}/>;
 }
 
 export function DeliveryPreferences({w,a}:{w:string;a:string}){
@@ -161,37 +162,37 @@ export function CheckPreferences({state,compact,inline=false}:{state:State;compa
  }
  const close=()=>set(false);
  if(inline)return <div className="sx-form">
- <small>处理方　{p.model||'尚未配置模型'}</small>
- <p>只核对开启后收到的合资格正文，不读附件，也不会自动验收。一次核对可能使用多次请求。</p>
- {p.auto&&<p>剩余 {p.checks?.requests??0} 次 <button className="text-link" onClick={()=>void save({type:'auto',value:false})}>关闭自动核对</button></p>}
- <label>模型请求上限<input type="number" min={2} max={1000} value={values.requests||''} onChange={e=>edit({...values,requests:Number(e.target.value)})}/></label>
- <small>总次数，替换原额度。剩余不足 2 次不启动。</small>
- <details><summary>核对范围</summary>
+ <small>{uiText("处理方　")}{p.model||uiText('尚未配置模型')}</small>
+ <p>{uiText("只核对开启后收到的合资格正文，不读附件，也不会自动验收。一次核对可能使用多次请求。")}</p>
+ {p.auto&&<p>{uiText("剩余 ")}{p.checks?.requests??0}{uiText(" 次 ")}<button className="text-link" onClick={()=>void save({type:'auto',value:false})}>{uiText("关闭自动核对")}</button></p>}
+ <label>{uiText("模型请求上限")}<input type="number" min={2} max={1000} value={values.requests||''} onChange={e=>edit({...values,requests:Number(e.target.value)})}/></label>
+ <small>{uiText("总次数，替换原额度。剩余不足 2 次不启动。")}</small>
+ <details><summary>{uiText("核对范围")}</summary>
  {([['first','首交核对'],['follow','补交复核'],['draft','准备补充意见']] as const).map(([key,label])=>
-  <label key={key}><input type="checkbox" checked={values[key]} onChange={()=>edit({...values,[key]:!values[key]})}/>{label}</label>)}</details>
- {(!p.valid||!p.grant?.future||!p.grant.business||p.state!=='active')&&<p>需要包含新增业务资料的有效授权。可继续手工验收。</p>}
- {state.error&&<p role="alert">{state.error}</p>}
+  <label key={key}><input type="checkbox" checked={values[key]} onChange={()=>edit({...values,[key]:!values[key]})}/>{uiLabel(label)}</label>)}</details>
+ {(!p.valid||!p.grant?.future||!p.grant.business||p.state!=='active')&&<p>{uiText("需要包含新增业务资料的有效授权。可继续手工验收。")}</p>}
+ {state.error&&<p role="alert">{uiLabel(state.error)}</p>}
  <div className="sx-end"><button className="sx-main" disabled={!p.valid||!p.grant?.future||!p.grant.business||p.state!=='active'||!p.model||!Number.isSafeInteger(values.requests)||values.requests<2||values.requests>1000||!values.first&&!values.follow}
- onClick={()=>void save({type:'checks',...values}).then(ok=>{if(ok)edit({...values,requests:0})})}>{p.auto?'替换限额':'同意并开启'}</button></div>
+ onClick={()=>void save({type:'checks',...values}).then(ok=>{if(ok)edit({...values,requests:0})})}>{p.auto?uiText('替换限额'):uiText('同意并开启')}</button></div>
  </div>;
- const summary=p.auto&&p.checks?'剩余 '+p.checks.requests+' 次自动请求':'自动核对未启用';
- return <>{compact?<button type="button" className="text-link small" onClick={()=>show(!!p.auto)}>办理偏好</button>:
- <section className="card aw-settings aw-form"><h2>自动辅助</h2>
- <label><input type="checkbox" checked={p.tips} onChange={()=>void save({type:'tips',value:!p.tips})}/>知识本地提示</label>
- <label><input type="checkbox" checked={p.auto} onChange={()=>p.auto?void save({type:'auto',value:false}):show(true)}/>收到交付后自动核对</label>
- <small>{summary} · 不授予执行、接收或验收权限</small>
- <button className="text-link" onClick={()=>show(p.auto)}>办理偏好</button></section>}
- {open&&<Dialog title="办理偏好" onClose={close}><div className="dialog-body aw-form">
- <strong>交付核对 · 可能消耗额度</strong>
- <label><input type="checkbox" checked={enabled} onChange={e=>toggle(e.target.checked)}/>自动核对新交付和补交成果</label>
- <small>{p.model||'尚未配置模型'} · 仅处理明确采用且已授权的新接收正文，关闭不补跑。附件请另核。</small>
+ const summary=p.auto&&p.checks?uiText('剩余 ')+p.checks.requests+uiText(' 次自动请求'):uiText('自动核对未启用');
+ return <>{compact?<button type="button" className="text-link small" onClick={()=>show(!!p.auto)}>{uiText("办理偏好")}</button>:
+ <section className="card aw-settings aw-form"><h2>{uiText("自动辅助")}</h2>
+ <label><input type="checkbox" checked={p.tips} onChange={()=>void save({type:'tips',value:!p.tips})}/>{uiText("知识本地提示")}</label>
+ <label><input type="checkbox" checked={p.auto} onChange={()=>p.auto?void save({type:'auto',value:false}):show(true)}/>{uiText("收到交付后自动核对")}</label>
+ <small>{summary}{uiText(" · 不授予执行、接收或验收权限")}</small>
+ <button className="text-link" onClick={()=>show(p.auto)}>{uiText("办理偏好")}</button></section>}
+ {open&&<Dialog title={uiText("办理偏好")} onClose={close}><div className="dialog-body aw-form">
+ <strong>{uiText("交付核对 · 可能消耗额度")}</strong>
+ <label><input type="checkbox" checked={enabled} onChange={e=>toggle(e.target.checked)}/>{uiText("自动核对新交付和补交成果")}</label>
+ <small>{p.model||uiText('尚未配置模型')}{uiText(" · 仅处理明确采用且已授权的新接收正文，关闭不补跑。附件请另核。")}</small>
  {enabled&&<><div>{([['first','首交核对'],['draft','准备补充意见'],['follow','补交复核']] as const).map(([key,label])=>
- <label key={key}><input type="checkbox" checked={values[key]} onChange={()=>edit({...values,[key]:!values[key]})}/>{label}</label>)}</div>
- <label className="field">自动模型请求上限<input type="number" min="2" max="1000" aria-label="自动模型请求上限" value={values.requests||''} onChange={e=>edit({...values,requests:Number(e.target.value)})}/></label>
- <small>填写本次可用总次数，替换剩余额度。剩余不足 2 次不启动。读取资料后的继续请求也计入，一次核对可能多次请求。实际费用由服务方计算。用完后可手动核对。</small>
- {(!p.valid||!p.grant?.future||!p.grant.business||p.state!=='active')&&<p>需有包含新增业务资料的有效授权才能自动执行。</p>}</>}
- {state.error&&<p role="alert">{state.error}</p>}</div>
- <footer className="dialog-footer"><button className="btn secondary" onClick={close}>取消</button>
+ <label key={key}><input type="checkbox" checked={values[key]} onChange={()=>edit({...values,[key]:!values[key]})}/>{uiLabel(label)}</label>)}</div>
+ <label className="field">{uiText("自动模型请求上限")}<input type="number" min="2" max="1000" aria-label={uiText("自动模型请求上限")} value={values.requests||''} onChange={e=>edit({...values,requests:Number(e.target.value)})}/></label>
+ <small>{uiText("填写本次可用总次数，替换剩余额度。剩余不足 2 次不启动。读取资料后的继续请求也计入，一次核对可能多次请求。实际费用由服务方计算。用完后可手动核对。")}</small>
+ {(!p.valid||!p.grant?.future||!p.grant.business||p.state!=='active')&&<p>{uiText("需有包含新增业务资料的有效授权才能自动执行。")}</p>}</>}
+ {state.error&&<p role="alert">{uiLabel(state.error)}</p>}</div>
+ <footer className="dialog-footer"><button className="btn secondary" onClick={close}>{uiText("取消")}</button>
  <button className="btn primary" disabled={enabled&&(!p.model||!Number.isSafeInteger(values.requests)||values.requests<2||values.requests>1000||!values.first&&!values.follow)}
- onClick={()=>void save(enabled?{type:'checks',...values}:{type:'auto',value:false}).then(v=>{if(v)close();})}>保存偏好</button></footer></Dialog>}</>;
+ onClick={()=>void save(enabled?{type:'checks',...values}:{type:'auto',value:false}).then(v=>{if(v)close();})}>{uiText("保存偏好")}</button></footer></Dialog>}</>;
 }

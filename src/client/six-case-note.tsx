@@ -1,3 +1,4 @@
+import {uiText,uiLabel} from './language.ts';
 import {useRef,useState} from 'react';
 import type {CaseStrategyView} from '../shared/case-strategy-contracts.ts';
 import type {ManagementDirectory} from '../shared/management-contracts.ts';
@@ -69,16 +70,16 @@ export function CaseNote({directory,view,saved,open,goal}:{goal?:{id:string;vers
   }finally{lock(false)}
  }
  return <div className="sc-note">
- <div><span aria-hidden="true">＋</span><textarea data-focus={goal?true:undefined} ref={field} rows={1} placeholder={item?'在本案记一件事':'新建 Case，输入名称'} readOnly={busy||pending}
+ <div><span aria-hidden="true">＋</span><textarea data-focus={goal?true:undefined} ref={field} rows={1} placeholder={item?uiText('在本案记一件事'):uiText('新建 Case，输入名称')} readOnly={busy||pending}
  value={name} onChange={e=>change({...draft,name:e.target.value})} onKeyDown={e=>{
   if(e.key==='Enter'&&!e.nativeEvent.isComposing&&e.keyCode!==229){e.preventDefault();if(!pending)void send()}
  }}/>
  {item&&!pending&&<SuggestText field={field} w={w} a={a} label="提炼这一件事" value={name} apply={text=>change({...draft,name:text})}/>}
- {goal&&!pending&&<button className="sx-main" disabled={busy||!name.trim()} onClick={()=>void send()}>确认创建</button>}{pending&&<button disabled={busy} onClick={()=>void send()}>核对原结果</button>}</div>
- {view&&name.trim()&&<small>归入 {view.item.name}　<select disabled={pending||busy} aria-label="任务策略" value={strategy} onChange={e=>change({...draft,strategy:e.target.value})}>
- <option value="">不分策略</option>{view.strategies.filter(x=>x.state==='active').map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></small>}
- {error&&<p role="alert">{error}</p>}
- {duplicate&&<Sheet style="panel" title="已有同名 Case" close={()=>confirm('')}>
- <Option name="查看原案" click={()=>{confirm('');open(duplicate)}}/><Option name="另建同名 Case" click={()=>{confirm('');void send(true)}}/></Sheet>}
+ {goal&&!pending&&<button className="sx-main" disabled={busy||!name.trim()} onClick={()=>void send()}>{uiText("确认创建")}</button>}{pending&&<button disabled={busy} onClick={()=>void send()}>{uiText("核对原结果")}</button>}</div>
+ {view&&name.trim()&&<small>{uiText("归入 ")}{view.item.name}　<select disabled={pending||busy} aria-label={uiText("任务策略")} value={strategy} onChange={e=>change({...draft,strategy:e.target.value})}>
+ <option value="">{uiText("不分策略")}</option>{view.strategies.filter(x=>x.state==='active').map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></small>}
+ {error&&<p role="alert">{uiLabel(error)}</p>}
+ {duplicate&&<Sheet style="panel" title={uiText("已有同名 Case")} close={()=>confirm('')}>
+ <Option name={uiText("查看原案")} click={()=>{confirm('');open(duplicate)}}/><Option name={uiText("另建同名 Case")} click={()=>{confirm('');void send(true)}}/></Sheet>}
  </div>
 }

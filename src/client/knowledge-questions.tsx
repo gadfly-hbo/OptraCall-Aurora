@@ -1,3 +1,4 @@
+import {uiText,locale} from './language.ts';
 import {useContext} from 'react';
 import {CaseTools} from './six-cases.tsx';
 import {Sheet,Spark} from './six-layer.tsx';
@@ -33,10 +34,10 @@ export function RecentKnowledge({w,open}:{w:string;open(id:string,v:number):void
  },[actor,w]);
  if(tools&&items?.length)return <div>{items.filter((d,i)=>items.findIndex(v=>v.item.id===d.item.id)===i).map(({version:v})=>
  <button className="sk-row" key={v.id} onClick={()=>open(v.id,v.version)}><strong>{v.snapshot.name}</strong>
- <time>{new Date(v.recordedAt).toLocaleDateString('zh-CN',{month:'short',day:'numeric'})}</time><span>v{v.version} · {v.snapshot.summary||v.snapshot.body.slice(0,120)}</span></button>)}
- {error&&<p>部分记录暂不可读。</p>}</div>;
+ <time>{new Date(v.recordedAt).toLocaleDateString(locale(),{month:'short',day:'numeric'})}</time><span>v{v.version} · {v.snapshot.summary||v.snapshot.body.slice(0,120)}</span></button>)}
+ {error&&<p>{uiText("部分记录暂不可读。")}</p>}</div>;
  return <div className="kw-work">{items?.map(({version:v})=><button className="text-link" key={v.fingerprint} onClick={()=>open(v.id,v.version)}>{v.snapshot.name} · v{v.version}</button>)}
- {error?'部分记录暂不可读。':!items?'正在核对最近使用…':!items.length?'还没有打开过确认版。':''}</div>;
+ {error?uiText('部分记录暂不可读。'):!items?uiText('正在核对最近使用…'):!items.length?uiText('还没有打开过确认版。'):''}</div>;
 }
 export function useImpact(w:string,ids:string[],refresh=0){
  const actor=useHub()?.data?.actor.id,group=ids.join(',');
@@ -61,11 +62,10 @@ export function summary(row?:KnowledgeImpact){
 type Response={text:string;resume:string;epoch:number;sources:Source[];keys:string[]};
 function Answer({result}:{result:Response}){
  const tools=useContext(CaseTools);
- return <div className="kw-work"><div className="body-copy">{result.text}</div><div className="kw-line">实际读取
-  {result.sources.map(x=><a className="text-link" href={x.link} key={x.key} onClick={event=>{
+ return <div className="kw-work"><div className="body-copy">{result.text}</div><div className="kw-line">{uiText("实际读取")}{result.sources.map(x=><a className="text-link" href={x.link} key={x.key} onClick={event=>{
    if(tools&&x.link.startsWith('/knowledge?')&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey){event.preventDefault();tools.go(x.link)}
-  }}>{x.title}{x.level==='excerpt'?' · 节选':''}</a>)}</div>
-  {result.keys.length>result.sources.length&&<small>其余命中未读取，不作为回答依据。</small>}</div>;
+  }}>{x.title}{x.level==='excerpt'?uiText(' · 节选'):''}</a>)}</div>
+  {result.keys.length>result.sources.length&&<small>{uiText("其余命中未读取，不作为回答依据。")}</small>}</div>;
 }
 export function useLibrary(w:string,text:string,query:KnowledgeQuery|undefined,hits:Hit[]|null,data:KnowledgeDirectory|null){
  const actor=useHub()?.data?.actor.id??'',ai=usePreparation(w,actor);
@@ -109,24 +109,24 @@ export function useLibrary(w:string,text:string,query:KnowledgeQuery|undefined,h
      sources:turn.sources.filter(x=>selected.includes(x.key)&&['full','excerpt'].includes(x.level)),keys:selected,resume:view.thread.conversation})});
   }catch{say('本地查找暂不可用，请重试。');}
  }
- const selection=!hits&&list.length>0?<details><summary>限定回答依据{choices.length?' · '+choices.length:''}</summary>
+ const selection=!hits&&list.length>0?<details><summary>{uiText("限定回答依据")}{choices.length?' · '+choices.length:''}</summary>
  {list.map(({title,k,version})=><label key={k}><input type="checkbox" disabled={ai.loading||choices.length>=12&&!choices.includes(k)}
  checked={choices.includes(k)} onChange={()=>pick(old=>old.includes(k)?old.filter(x=>x!==k):[...old,k])}/>{title} · v{version}</label>)}
- {!!choices.length&&<button type="button" className="text-link" onClick={()=>pick([])}>取消限定</button>}</details>:null;
+ {!!choices.length&&<button type="button" className="text-link" onClick={()=>pick([])}>{uiText("取消限定")}</button>}</details>:null;
  return {actor,ask,selection,count:choices.length,reset:(term:string)=>{pick([]);requested.current=term;set(undefined);say('');},loading:ai.loading,view:<>{ai.control}{note&&<p role="status">{note}</p>}
-  {active&&<><Answer result={active}/><button className="text-link" onClick={()=>set(undefined)}>结束追问，重新查找</button></>}</>};
+  {active&&<><Answer result={active}/><button className="text-link" onClick={()=>set(undefined)}>{uiText("结束追问，重新查找")}</button></>}</>};
 }
 export function MethodUpdates({w,items,closed}:{w:string;items:{id:string;version:number}[];closed:boolean}){
  const {result}=useImpact(w,[...new Set(items.map(i=>i.id))]);
  const [pair,compare]=useState<{id:string;left:number;right:number}>();
  const changes=result?.filter(x=>items.some(i=>i.id===x.id&&(!closed&&x.current>i.version||x.alerts.some(a=>a.kind!=='重大纠错'||a.version>i.version))));
  if(!changes?.length)return null;
- return <details className="kw-work"><summary>知识依据有变化 · {changes.length} 项，原约定保持</summary>
+ return <details className="kw-work"><summary>{uiText("知识依据有变化 · ")}{changes.length}{uiText(" 项，原约定保持")}</summary>
  {changes.map(x=><div key={x.id} className="kw-line">
- {x.alerts.filter(a=>a.kind!=='重大纠错'||items.some(i=>i.id===x.id&&a.version>i.version)).map(a=><strong key={a.kind+a.version}>{a.kind} · v{a.version}，请复核</strong>)}
+ {x.alerts.filter(a=>a.kind!=='重大纠错'||items.some(i=>i.id===x.id&&a.version>i.version)).map(a=><strong key={a.kind+a.version}>{uiText(a.kind)} · v{a.version}{uiText("，请复核")}</strong>)}
  {[...new Set(items.filter(i=>i.id===x.id).map(i=>i.version))].map(v=><span key={v}>
- <a className="text-link" href={'/knowledge?asset='+x.id+'&version='+v}>原依据 v{v}</a>
- {x.current>v&&<button type="button" className="text-link" onClick={()=>compare({id:x.id,left:v,right:x.current})}>对照新版 v{x.current}</button>}
+ <a className="text-link" href={'/knowledge?asset='+x.id+'&version='+v}>{uiText("原依据 v")}{v}</a>
+ {x.current>v&&<button type="button" className="text-link" onClick={()=>compare({id:x.id,left:v,right:x.current})}>{uiText("对照新版 v")}{x.current}</button>}
  </span>)}</div>)}
  {pair&&<KnowledgeComparisonReader workspaceId={w} {...pair} onClose={()=>compare(undefined)}
   onHistory={()=>location.assign('/knowledge?asset='+pair.id+'&version='+pair.right+'&history=1')}
@@ -152,32 +152,32 @@ function Version({detail,canAnalyze,actor,mode,close}:{canAnalyze:boolean;detail
  }
  const qa=<>
   <section className="kw-work">
-   <div className="kw-line"><input aria-label="就此版本提问" placeholder="只依据本版确认正文提问" value={question} onChange={e=>ask(e.target.value)}/>
-   <button className="btn secondary small" disabled={ai.loading} onClick={interpret}>{active?'继续追问':'解读此版本'}</button></div>
+   <div className="kw-line"><input aria-label={uiText("就此版本提问")} placeholder={uiText("只依据本版确认正文提问")} value={question} onChange={e=>ask(e.target.value)}/>
+   <button className="btn secondary small" disabled={ai.loading} onClick={interpret}>{active?uiText('继续追问'):uiText('解读此版本')}</button></div>
    {ai.control}{active&&<Answer result={active}/>}
-   {snapshot.outcomes?.map(o=><a className="text-link" key={o.record} href={'/tasks/'+o.taskId+(o.kind==='delivery'?'?tab=delivery&delivery='+o.record+'&version='+o.version:'?completion='+o.record)}>{o.kind==='self'?'自办完成':'验收交付'} · v{o.version}</a>)}
+   {snapshot.outcomes?.map(o=><a className="text-link" key={o.record} href={'/tasks/'+o.taskId+(o.kind==='delivery'?'?tab=delivery&delivery='+o.record+'&version='+o.version:'?completion='+o.record)}>{o.kind==='self'?uiText('自办完成'):uiText('验收交付')} · v{o.version}</a>)}
   </section>
 </>;
  const impact=<>  {row&&<>
-   <p>当前确认 v{row.current}。新版本不替换原任务依据或既有交接。</p>
-   {row.alerts.map(a=><p key={a.kind+a.version}>{a.kind} · v{a.version} · 关联 {new Set(row.references.filter(x=>a.kind!=='重大纠错'||x.version<a.version).map(x=>x.task)).size} 项任务</p>)}
-   {[true,false].map(now=><div key={String(now)}><strong>{now?'当前引用':'历史快照'}</strong>
+   <p>{uiText("当前确认 v")}{row.current}{uiText("。新版本不替换原任务依据或既有交接。")}</p>
+   {row.alerts.map(a=><p key={a.kind+a.version}>{uiText(a.kind)} · v{a.version}{uiText(" · 关联 ")}{new Set(row.references.filter(x=>a.kind!=='重大纠错'||x.version<a.version).map(x=>x.task)).size}{uiText(" 项任务")}</p>)}
+   {[true,false].map(now=><div key={String(now)}><strong>{now?uiText('当前引用'):uiText('历史快照')}</strong>
     {row.references.filter(x=>x.current===now&&(!close||x.version===version)).map(x=><p key={x.task+':'+x.version}>
      <a className="text-link" href={'/tasks/'+x.task} onClick={e=>{
       if(tools&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){e.preventDefault();tools.go('/tasks/'+x.task)}
-     }}>{x.name}</a> · 说明书 v{x.brief} · 知识 v{x.version} · {x.range==='full'?'全文':'节选'}{now&&x.version!==row.current?' · 可对照新版':''}</p>)}</div>)}
-   {close&&<div><strong>本人稿</strong>{row.drafts?.filter(x=>x.version===version).map(x=><p key={x.task}>
-    <button className="text-link" onClick={()=>tools?.go('/tasks/'+x.task)}>{x.name}</button> · 未保存为新版 · {x.range==='full'?'全文':'节选'}</p>)}</div>}
-   {row.handoffs.filter(x=>!close||x.version===version).map(x=><p key={x.task+':'+x.sequence+':'+x.version}>{x.name} · 第 {x.sequence} 轮 · v{x.version} · {x.sent?x.provided?'已登记提供':'已传达，未附此版':'交接快照，未核实发送'}</p>)}
-   {(['本机检索','辅助使用'] as const).map(kind=><p key={kind}>{kind} · v{version} 共 {row.usage.filter(x=>x.version===version&&x.kind===kind).length} 次</p>)}
-   {close&&<p>外部实际访问 · 尚无读取凭证，无法核实</p>}
-   {!!row.usage.length&&<details><summary>各工作使用记录</summary>{row.usage.filter(x=>!close||x.version===version).map((u,i)=><p key={i}>{u.work} · v{u.version} · {u.kind} · {u.purpose} · {new Date(u.at).toLocaleString()}</p>)}</details>}
+     }}>{x.name}</a>{uiText(" · 说明书 v")}{x.brief}{uiText(" · 知识 v")}{x.version} · {x.range==='full'?uiText('全文'):uiText('节选')}{now&&x.version!==row.current?uiText(' · 可对照新版'):''}</p>)}</div>)}
+   {close&&<div><strong>{uiText("本人稿")}</strong>{row.drafts?.filter(x=>x.version===version).map(x=><p key={x.task}>
+    <button className="text-link" onClick={()=>tools?.go('/tasks/'+x.task)}>{x.name}</button>{uiText(" · 未保存为新版 · ")}{x.range==='full'?uiText('全文'):uiText('节选')}</p>)}</div>}
+   {row.handoffs.filter(x=>!close||x.version===version).map(x=><p key={x.task+':'+x.sequence+':'+x.version}>{x.name}{uiText(" · 第 ")}{x.sequence}{uiText(" 轮 · v")}{x.version} · {x.sent?x.provided?uiText('已登记提供'):uiText('已传达，未附此版'):uiText('交接快照，未核实发送')}</p>)}
+   {(['本机检索','辅助使用'] as const).map(kind=><p key={kind}>{uiText(kind)} · v{version}{uiText(" 共 ")}{row.usage.filter(x=>x.version===version&&x.kind===kind).length}{uiText(" 次")}</p>)}
+   {close&&<p>{uiText("外部实际访问 · 尚无读取凭证，无法核实")}</p>}
+   {!!row.usage.length&&<details><summary>{uiText("各工作使用记录")}</summary>{row.usage.filter(x=>!close||x.version===version).map((u,i)=><p key={i}>{u.work} · v{u.version} · {uiText(u.kind)} · {u.purpose} · {new Date(u.at).toLocaleString()}</p>)}</details>}
   </>}</>;
- if(close)return mode==='解读本版'||mode==='引用与影响'?<Sheet title={mode} style="panel" close={close}>
+ if(close)return mode==='解读本版'||mode==='引用与影响'?<Sheet title={uiText(mode)} style="panel" close={close}>
  {mode==='引用与影响'&&canAnalyze&&row&&<Analysis w={w} ids={[{id,version}]} prompt={'从本版说明使用风险和应核对的变更，不替换引用。当前版被引用的任务数为'+new Set(row.references.filter(x=>x.current&&x.version===version).map(x=>x.task)).size}/>}
- {mode==='解读本版'?qa:error?<p>暂时无法核对影响。</p>:row?impact:<p>正在核对…</p>}</Sheet>:null;
+ {mode==='解读本版'?qa:error?<p>{uiText("暂时无法核对影响。")}</p>:row?impact:<p>{uiText("正在核对…")}</p>}</Sheet>:null;
  return <>{qa}
-  <details className="knowledge-detail-section"><summary>查看影响 · {error?'暂不可核对':summary(row)}</summary>
+  <details className="knowledge-detail-section"><summary>{uiText("查看影响 · ")}{error?uiText('暂不可核对'):summary(row)}</summary>
 {impact}</details>
  </>;
 }
@@ -190,6 +190,6 @@ export function Analysis({w,ids,prompt}:{w:string;ids:Hit[];prompt:string}){
   void ai.start({topic:{kind:'workspace',part:'library',object:w,version:1},include:keys,question:prompt,
    current:()=>true,complete:({turn,answer,view,epoch})=>set({text:answer,epoch,keys,resume:view.thread.conversation,sources:turn.sources.filter(x=>keys.includes(x.key))})})
  }
- return <><Spark name="解读所看版本" click={ask} disabled={!actor||ai.loading}/>{ai.control}
+ return <><Spark name={uiText("解读所看版本")} click={ask} disabled={!actor||ai.loading}/>{ai.control}
  {answer&&answer.epoch===ai.policy?.epoch&&<Answer result={answer}/>}</>
 }

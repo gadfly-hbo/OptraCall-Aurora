@@ -1,10 +1,11 @@
+import {uiText,uiLabel,inEnglish,calendarDate} from './language.ts';
 import {useEffect,useMemo,useRef,useState,type DragEvent} from 'react';
 import type {ManagementDirectory} from '../shared/management-contracts.ts';
 import type {MailThread,MailDirectory} from '../shared/mail-contracts.ts';
-import {actionName,type DailyItem,type DayPlan} from '../shared/daily.ts';
+import {type DailyItem,type DayPlan} from '../shared/daily.ts';
 import {inverse,localDate,monday,monthShift,move,realDate,shift,type CalendarChange} from '../shared/calendar.ts';
 import {useHub} from './workspace-hub-state.ts';
-import {useDay} from './daily.tsx';
+import {dailyAction,useDay} from './daily.tsx';
 import {QuickNote} from './quick-note.tsx';
 import {Icon} from './ui.tsx';
 import {Option,Sheet} from './six-layer.tsx';
@@ -14,8 +15,8 @@ const lenses=['日','周','月','年'] as const;
 type Lens=typeof lenses[number];
 const span=(n:number)=>Array.from({length:n},(_,i)=>i);
 const first=(s:string)=>s.slice(0,7)+'-01';
-const short=(s:string)=>Number(s.slice(5,7))+'月'+Number(s.slice(8))+'日';
-const weekday=(s:string)=>'日一二三四五六'[localDate(s).getDay()];
+const short=(s:string)=>inEnglish()?calendarDate(s):Number(s.slice(5,7))+'月'+Number(s.slice(8))+'日';
+const weekday=(s:string)=>inEnglish()?calendarDate(s,'weekday'):'日一二三四五六'[localDate(s).getDay()];
 const available=(t:MailThread)=>!['terminated','done'].includes(t.task.item.status);
 const id=(t:MailThread)=>t.task.item.id;
 type EventRow={thread:MailThread;actions:DailyItem[]};
@@ -54,8 +55,8 @@ export function TaskCalendar({directory,mail,failed,retry,menu,go,changed,path,f
  const rows=(d:string)=>[...(dates.get(d)?.values()??[])];
  const at=rows(s),planned=at.filter(x=>x.actions.length),due=at.filter(x=>!x.actions.length);
  const late=s!==today?[]:[...live.values()].filter(t=>t.task.item.dueDate&&t.task.item.dueDate<s&&!dates.get(s)?.has(id(t))).map(thread=>({thread,actions:[]}));
- const title=z==='日'?short(s):z==='周'?short(m)+' – '+short(shift(m,6)):s.slice(0,4)+' 年'+(z==='月'?' '+Number(s.slice(5,7))+' 月':'');
- const year=(z==='日'||z==='周')&&s.slice(0,4)!==today.slice(0,4)?s.slice(0,4)+'年':'';
+ const title=z==='日'?short(s):z==='周'?short(m)+' – '+short(shift(m,6)):inEnglish()?(z==='月'?calendarDate(s,'month')+' ':'')+s.slice(0,4):s.slice(0,4)+' 年'+(z==='月'?' '+Number(s.slice(5,7))+' 月':'');
+ const year=(z==='日'||z==='周')&&s.slice(0,4)!==today.slice(0,4)?s.slice(0,4)+(inEnglish()?' · ':'年'):'';
  function close(){add('');select(undefined);find('');warn('')}
  useEffect(()=>{close();const el=panel.current;if(el){el.scrollTop=positions.get(path)??0;el.querySelector<HTMLElement>('[data-task="'+focus.current+'"]')?.focus({preventScroll:true})}},[path]);
  function jump(d:string,lens:Lens=z){
@@ -94,80 +95,80 @@ export function TaskCalendar({directory,mail,failed,retry,menu,go,changed,path,f
   return {'data-date':d,onDragOver:(e:DragEvent)=>{if(drag.current&&d>=today)e.preventDefault()},onDrop:(e:DragEvent)=>{e.preventDefault();e.stopPropagation();const x=drag.current;drag.current=null;if(x&&d>=today)place(x,d)}}
  }
  function plus(d:string){
-  return d<today?null:<button className="sx-icon" aria-label={z==='日'?'安排任务':'在'+short(d)+'安排任务'} onClick={()=>add(d)}><Icon name="plus" size={z==='日'?20:15}/></button>
+  return d<today?null:<button className="sx-icon" aria-label={z==='日'?uiText('安排任务'):inEnglish()?'Schedule a task for '+short(d):'在'+short(d)+'安排任务'} onClick={()=>add(d)}><Icon name="plus" size={z==='日'?20:15}/></button>
  }
  function small(d:string,annual=false){
-  const start=first(d),begin=monday(start),name=Number(start.slice(5,7))+' 月';
+  const start=first(d),begin=monday(start),name=inEnglish()?calendarDate(start,'month'):Number(start.slice(5,7))+' 月';
   return <div key={start} className="vsmall"><div className="vmhead">{annual?<button className="vmname" onClick={()=>jump(start,'月')}>{name}</button>:<>
-   <strong>{d.slice(0,4)} 年 {name}</strong><div className="grow"/>{[-1,1].map(n=><button key={n} className="sx-icon" aria-label={n<0?'上个月':'下个月'} onClick={()=>jump(monthShift(d,n))}>{n<0?'‹':'›'}</button>)}</>}</div>
-   <div className="vsmgrid">{Array.from('一二三四五六日',k=><small key={k}>{k}</small>)}{span(42).map(i=>{
+   <strong>{inEnglish()?name+' '+d.slice(0,4):d.slice(0,4)+' 年 '+name}</strong><div className="grow"/>{[-1,1].map(n=><button key={n} className="sx-icon" aria-label={n<0?uiText('上个月'):uiText('下个月')} onClick={()=>jump(monthShift(d,n))}>{n<0?'‹':'›'}</button>)}</>}</div>
+   <div className="vsmgrid">{Array.from(inEnglish()?['Mo','Tu','We','Th','Fr','Sa','Su']:'一二三四五六日',k=><small key={k}>{k}</small>)}{span(42).map(i=>{
     const day=shift(begin,i),out=first(day)!==start,list=rows(day),deadline=list.some(x=>x.thread.task.item.dueDate===day);
     if(annual&&out)return <i key={day}/>;
-    const label=short(day)+' · '+list.length+' 件'+(deadline?'，含截止':'');
+    const label=short(day)+' · '+list.length+uiText(' 件')+(deadline?uiText('，含截止'):'');
     return <button {...target(day)} key={day} title={label} aria-label={label} className={'vcell '+(day===today?'vtoday ':'')+(day===s?'vsel ':'')+(out?'vother':'')} onClick={()=>jump(day,'日')}>
      <span>{Number(day.slice(8))}</span>{!!list.length&&<i className={deadline?day<today?'red':'amber':''}/>}</button>
    })}</div></div>
  }
  function line({thread:t,actions}:EventRow){
   const task=t.task.item,x=selected(t,s,actions),[tag,color]=urgency(t,s,today);
-  const sub=[directory.cases.find(c=>c.id===task.caseId)?.name,task.dueDate&&task.dueDate!==s?short(task.dueDate)+'截止':'',actions.length>1?actions.length+' 项办理':''].filter(Boolean).join(' · ');
+  const sub=[directory.cases.find(c=>c.id===task.caseId)?.name,task.dueDate&&task.dueDate!==s?(inEnglish()?'Due '+short(task.dueDate):short(task.dueDate)+'截止'):'',actions.length>1?actions.length+uiText(' 项办理'):''].filter(Boolean).join(' · ');
   return <div className="vline" key={id(t)} {...draggable(x)}>
-   <button className="vread" data-task={s+':'+id(t)} onClick={()=>read(t)}><span className="vtxt"><strong>{task.name}</strong>{sub&&<small>{sub}</small>}</span>{tag&&<span className={'vtag '+color}>{tag}</span>}</button>
-   <button className="sx-icon" aria-label={'调整安排 · '+task.name} onClick={()=>open(x)}>···</button></div>
+   <button className="vread" data-task={s+':'+id(t)} onClick={()=>read(t)}><span className="vtxt"><strong>{task.name}</strong>{sub&&<small>{sub}</small>}</span>{tag&&<span className={'vtag '+color}>{uiText(tag)}</span>}</button>
+   <button className="sx-icon" aria-label={uiText('调整安排 · ')+task.name} onClick={()=>open(x)}>···</button></div>
  }
  function board(week:boolean){
   const start=week?m:monday(first(s)),last=shift(monthShift(first(s),1),-1);
   const length=week?7:Math.ceil(((localDate(first(s)).getDay()+6)%7+localDate(last).getDate())/7)*7;
-  return <div className={week?'vweek':'vmonth'}>{!week&&Array.from('一二三四五六日',k=><div className="vweekday" key={k}>周{k}</div>)}
+  return <div className={week?'vweek':'vmonth'}>{!week&&Array.from(inEnglish()?['Mon','Tue','Wed','Thu','Fri','Sat','Sun']:'一二三四五六日',k=><div className="vweekday" key={k}>{!inEnglish()&&'周'}{k}</div>)}
   {span(length).map(i=>{
    const day=shift(start,i),list=rows(day),deadline=list.some(e=>e.thread.task.item.dueDate===day);
    return <div key={day} {...target(day)} className={'vslot '+(day===today?'vtoday ':'')+(day===s?'vsel ':'')+(!week&&first(s)!==first(day)?'vother':'')} onClick={e=>{if(!(e.target as Element).closest('button')&&day>=today)add(day)}}>
-   <div className="vslothead"><button className="vnum" aria-label={'查看'+short(day)} onClick={()=>jump(day,'日')}>{week&&<small>周{weekday(day)}</small>}<span>{Number(day.slice(8))}</span></button>{plus(day)}</div>
+   <div className="vslothead"><button className="vnum" aria-label={(inEnglish()?'View ':'查看')+short(day)} onClick={()=>jump(day,'日')}>{week&&<small>{!inEnglish()&&'周'}{weekday(day)}</small>}<span>{Number(day.slice(8))}</span></button>{plus(day)}</div>
    {list.slice(0,week?undefined:2).map(({thread:t,actions})=>{
     const x=selected(t,day,actions),[tag,color]=urgency(t,day,today),name=t.task.item.name;
     return <button key={id(t)} {...draggable(x)} className={'vchip '+color} data-task={day+':'+id(t)} title={name} onClick={()=>open(x)}>
-    {tag&&<small>{week&&actions.length>0&&t.task.item.dueDate===day?'已排 · ':''}{tag}</small>}<span>{name}</span></button>
+    {tag&&<small>{week&&actions.length>0&&t.task.item.dueDate===day?uiText('已排 · '):''}{uiText(tag)}</small>}<span>{name}</span></button>
    })}
-   {!week&&list.length>2&&<button className="vrest" onClick={()=>jump(day,'日')}>另 {list.length-2} 件</button>}
-   {!week&&<button className={'vbrief '+(deadline?day<today?'red':'amber':'')} aria-label={short(day)+'共'+list.length+'件'} onClick={()=>list.length||day<today?jump(day,'日'):add(day)}>{list.length?(deadline?'· ':'')+list.length+' 件':''}</button>}
+   {!week&&list.length>2&&<button className="vrest" onClick={()=>jump(day,'日')}>{uiText("另 ")}{list.length-2}{uiText(" 件")}</button>}
+   {!week&&<button className={'vbrief '+(deadline?day<today?'red':'amber':'')} aria-label={inEnglish()?short(day)+', '+list.length+(list.length===1?' task':' tasks'):short(day)+'共'+list.length+'件'} onClick={()=>list.length||day<today?jump(day,'日'):add(day)}>{list.length?(deadline?'· ':'')+list.length+uiText(' 件'):''}</button>}
    </div>
   })}</div>
  }
  const picked=choice&&live.get(id(choice.thread)),options=picked?.daily?.choices??[];
  const source=choice?.origin&&picked?choice.days.find(d=>d.date===choice.origin)?.items.filter(x=>x.task===id(picked))??[]:[];
  return <div id="vx" ref={panel}><section className={'vpanel '+(z==='日'?'vdaily':'')}>
- <div className="vtools"><button className="sx-icon sx-mobile" aria-label="打开导航" onClick={menu}><Icon name="menu"/></button><h1>{year}{title}{z==='日'&&<small>星期{weekday(s)}</small>}</h1>
- <div className="vstep"><button className="sx-icon" aria-label={'上一'+z} onClick={()=>step(-1)}>‹</button><button className="vnow" onClick={()=>jump(today)}>今天</button><button className="sx-icon" aria-label={'下一'+z} onClick={()=>step(1)}>›</button></div>
- <div className="grow"/><div className="vseg">{lenses.map(l=><button key={l} aria-pressed={l===z} onClick={()=>jump(s,l)}>{l}</button>)}</div></div>
- {!current?<p role="status">{failed||hub?.personalError?<button onClick={()=>{retry();hub?.retry()}}>读取未完成，重试</button>:'读取中…'}</p>:
+ <div className="vtools"><button className="sx-icon sx-mobile" aria-label={uiText("打开导航")} onClick={menu}><Icon name="menu"/></button><h1>{year}{title}{z==='日'&&<small>{!inEnglish()&&'星期'}{weekday(s)}</small>}</h1>
+ <div className="vstep"><button className="sx-icon" aria-label={uiText('上一')+uiText(z)} onClick={()=>step(-1)}>‹</button><button className="vnow" onClick={()=>jump(today)}>{uiText("今天")}</button><button className="sx-icon" aria-label={uiText('下一')+uiText(z)} onClick={()=>step(1)}>›</button></div>
+ <div className="grow"/><div className="vseg">{lenses.map(l=><button key={l} aria-pressed={l===z} onClick={()=>jump(s,l)}>{uiText(l)}</button>)}</div></div>
+ {!current?<p role="status">{failed||hub?.personalError?<button onClick={()=>{retry();hub?.retry()}}>{uiText("读取未完成，重试")}</button>:uiText('读取中…')}</p>:
  z==='日'?<div className="vday"><div className="vagenda">
- <div className="vsubhead">{s===today?<button onClick={()=>go('/?view=today')}>今日安排<Icon name="chevron" size={15}/></button>:<strong>当日安排</strong>}<small>{planned.length} 件</small><div className="grow"/>{plus(s)}</div>
- {planned.length?planned.map(line):s>=today?<button className="vempty" onClick={()=>add(s)}>＋ 安排任务</button>:<p>当日无未办安排</p>}
- {!!due.length&&<section className="vsection"><h3>当日截止</h3>{due.map(line)}</section>}
- {!!late.length&&<section className="vsection"><h3>已逾期</h3>{late.map(line)}</section>}
- </div><aside className="vcalaside">{small(s)}<div className="vlegend"><span>已安排</span><span>有截止</span><span>已逾期</span></div></aside></div>:
+ <div className="vsubhead">{s===today?<button onClick={()=>go('/?view=today')}>{uiText("今日安排")}<Icon name="chevron" size={15}/></button>:<strong>{uiText("当日安排")}</strong>}<small>{planned.length}{inEnglish()&&planned.length===1?' item':uiText(' 件')}</small><div className="grow"/>{plus(s)}</div>
+ {planned.length?planned.map(line):s>=today?<button className="vempty" onClick={()=>add(s)}>{uiText("＋ 安排任务")}</button>:<p>{uiText("当日无未办安排")}</p>}
+ {!!due.length&&<section className="vsection"><h3>{uiText("当日截止")}</h3>{due.map(line)}</section>}
+ {!!late.length&&<section className="vsection"><h3>{uiText("已逾期")}</h3>{late.map(line)}</section>}
+ </div><aside className="vcalaside">{small(s)}<div className="vlegend"><span>{uiText("已安排")}</span><span>{uiText("有截止")}</span><span>{uiText("已逾期")}</span></div></aside></div>:
  z==='年'?<div className="vyear">{span(12).map(i=>small(s.slice(0,4)+'-'+String(i+1).padStart(2,'0')+'-01',true))}</div>:board(z==='周')}
- {stale&&<small>部分办理条件已变化，请在任务中复核。</small>}
- {notice&&<div className="vmsg" role="status">{notice} {undo&&<button className="text-link" disabled={busy} onClick={()=>void commit(undo,true)}>撤销</button>}</div>}
+ {stale&&<small>{uiText("部分办理条件已变化，请在任务中复核。")}</small>}
+ {notice&&<div className="vmsg" role="status">{uiLabel(notice)} {undo&&<button className="text-link" disabled={busy} onClick={()=>void commit(undo,true)}>{uiText("撤销")}</button>}</div>}
  </section>
- {adding&&current&&<Sheet title={'安排到'+(adding===today?'今天':short(adding))} close={close}><div className="sc-pad">
+ {adding&&current&&<Sheet title={(inEnglish()?'Schedule for ':'安排到')+(adding===today?uiText('今天'):short(adding))} close={close}><div className="sc-pad">
  <QuickNote calendar={{filter:find,created:()=>{close();remember(undefined);say('任务已建并安排')}}} plan={adding} empty={false} directory={directory} navigate={go} changed={changed}/>
- <small>或选择已有任务</small>
+ <small>{uiText("或选择已有任务")}</small>
  {[...live.values()].filter(t=>t.task.item.name.includes(query.trim())&&t.daily?.choices.some(a=>!dates.get(adding)?.get(id(t))?.actions.some(x=>x.action===a))).map(t=>{
   return <Option key={id(t)} name={t.task.item.name} click={()=>{
    const x=selected(t,adding,[]);if(x.action)place(x,adding);else{add('');open(x)}
   }}/>
- })}{warning&&<p role="alert">{warning}</p>}</div></Sheet>}
- {choice&&<Sheet title={picked?.task.item.name??'任务已变化'} close={close}><div className="sc-pad five-edit">
- {picked&&<><small>{picked.task.item.dueDate?'截止 '+picked.task.item.dueDate:'无截止日期'} · 优先级{picked.task.item.priority==='high'?'高':picked.task.item.priority==='low'?'低':'普通'}</small>
- <Option name="打开任务" click={()=>read(picked,choice.date)}/>
- {options.length>1&&<label>办理动作<select value={choice.action} onChange={e=>select({...choice,action:e.target.value,from:source.some(x=>x.action===e.target.value)?choice.origin:null})}>
- <option value="">请选择</option>{options.map(a=><option key={a} value={a}>{actionName(a,picked.daily)}{source.some(x=>x.action===a)?' · 已安排':''}</option>)}</select></label>}
- {!options.length?<p>没有可安排的办理动作</p>:choice.from&&choice.from<today?<p>历史安排只读</p>:<>
- <label>个人安排日期<input type="date" min={today} value={when} onChange={e=>setDate(e.target.value)}/></label><small>调整安排不改变任务截止日期。</small>
- <div className="sc-actions">{choice.from!==today&&<button disabled={busy||!choice.action} onClick={()=>place(choice,today)}>加入今日</button>}
- {choice.from&&<button disabled={busy||!choice.action} onClick={()=>place(choice,null)}>移出安排</button>}</div>
- <button className="sx-main" disabled={busy||!choice.action||!when} onClick={()=>place(choice,when)}>保存安排</button></>}
- </>}{warning&&<p role="alert">{warning}</p>}</div></Sheet>}
+ })}{warning&&<p role="alert">{uiLabel(warning)}</p>}</div></Sheet>}
+ {choice&&<Sheet title={picked?.task.item.name??uiText('任务已变化')} close={close}><div className="sc-pad five-edit">
+ {picked&&<><small>{picked.task.item.dueDate?uiText('截止 ')+picked.task.item.dueDate:uiText('无截止日期')}{inEnglish()?' · Priority ':' · 优先级'}{picked.task.item.priority==='high'?uiText('高'):picked.task.item.priority==='low'?uiText('低'):uiText('普通')}</small>
+ <Option name={uiText("打开任务")} click={()=>read(picked,choice.date)}/>
+ {options.length>1&&<label>{uiText("办理动作")}<select value={choice.action} onChange={e=>select({...choice,action:e.target.value,from:source.some(x=>x.action===e.target.value)?choice.origin:null})}>
+ <option value="">{uiText("请选择")}</option>{options.map(a=><option key={a} value={a}>{dailyAction(a,picked.daily)}{source.some(x=>x.action===a)?uiText(' · 已安排'):''}</option>)}</select></label>}
+ {!options.length?<p>{uiText("没有可安排的办理动作")}</p>:choice.from&&choice.from<today?<p>{uiText("历史安排只读")}</p>:<>
+ <label>{uiText("个人安排日期")}<input type="date" min={today} value={when} onChange={e=>setDate(e.target.value)}/></label><small>{uiText("调整安排不改变任务截止日期。")}</small>
+ <div className="sc-actions">{choice.from!==today&&<button disabled={busy||!choice.action} onClick={()=>place(choice,today)}>{uiText("加入今日")}</button>}
+ {choice.from&&<button disabled={busy||!choice.action} onClick={()=>place(choice,null)}>{uiText("移出安排")}</button>}</div>
+ <button className="sx-main" disabled={busy||!choice.action||!when} onClick={()=>place(choice,when)}>{uiText("保存安排")}</button></>}
+ </>}{warning&&<p role="alert">{uiLabel(warning)}</p>}</div></Sheet>}
  </div>
 }

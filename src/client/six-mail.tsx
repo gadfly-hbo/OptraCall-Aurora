@@ -1,12 +1,13 @@
+import {uiText} from './language.ts';
 import {Sheet} from './six-layer.tsx';
 import {MailAccounts} from './dispatch-accounts.tsx';
 import {Contacts} from './dispatch-contacts.tsx';
 import './six-mail.css';
 
 export function MailBook({w,close,back}:{w:string;close():void;back?:()=>void}){
- return <Sheet title="邮箱与联系人" style="panel" back={back} close={close}>
+ return <Sheet title={uiText("邮箱与联系人")} style="panel" back={back} close={close}>
   <div className="sx-mailbook"><MailAccounts workspace={w}/>
-  <details><summary>联系人</summary><Contacts workspace={w}/></details></div>
+  <details><summary>{uiText("联系人")}</summary><Contacts workspace={w}/></details></div>
  </Sheet>
 }
 
@@ -36,15 +37,15 @@ export function LatestDelivery({slot,task,collaboration,blocked,saved,refresh,hi
  },[w,id,revision,adopted,collaboration?.revision]);
  const d=item?.delivery;
  return <section className="sx-latest">
- {failed&&<p role="alert">交付暂不可读，请在全部往来核对。</p>}
- {item&&d&&<><small>{d.source.author} · {d.kind==='stage'?'阶段成果':'交付'} V{d.version}</small>
+ {failed&&<p role="alert">{uiText("交付暂不可读，请在全部往来核对。")}</p>}
+ {item&&d&&<><small>{d.source.author} · {d.kind==='stage'?uiText('阶段成果'):uiText('交付')} V{d.version}</small>
  <p className="td-text">{item.body?.text||d.summary||d.title}</p>
- {item.integrity!=='complete'&&item.acceptanceBasis!=='external'&&<p role="alert">请核实缺少的交付原件。</p>}
- <button className="text-link" onClick={()=>read(true)}>查看交付与原件</button>
+ {item.integrity!=='complete'&&item.acceptanceBasis!=='external'&&<p role="alert">{uiText("请核实缺少的交付原件。")}</p>}
+ <button className="text-link" onClick={()=>read(true)}>{uiText("查看交付与原件")}</button>
  {reading&&<DeliveryReader task={task} id={d.id} version={d.version} onClose={()=>read(false)}/>}
  <AcceptanceFacts detail={item} slot={slot} key={d.id+':'+d.version} actor={collaboration?.actor.id??''} current={!item.supersededBy} task={task}
   source={{taskId:id,deliveryId:d.id,version:d.version}} collaborationRevision={collaboration?.revision??null}
   blocked={blocked} saved={saved} refresh={refresh}/>
  </>}
- <button className="text-link" onClick={history}>全部往来　›</button></section>
+ <button className="text-link" onClick={history}>{uiText("全部往来　›")}</button></section>
 }

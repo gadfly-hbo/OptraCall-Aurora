@@ -1,3 +1,4 @@
+import {uiText,uiLabel} from './language.ts';
 import {createContext,useContext,useEffect,useState} from 'react';
 import type {MaterialSelection} from '../shared/material-contracts.ts';
 import type {KnowledgeDetail} from '../shared/knowledge-contracts.ts';
@@ -48,18 +49,18 @@ export function UseKnowledge({data,close}:{data:KnowledgeDetail;close():void}){
    }).catch(()=>{if(!c.signal.aborted)fail('暂时无法核对本版或可用任务。请返回原文重试。')});
   return ()=>c.abort()
  },[workspaceId,id,version,fingerprint,q]);
- return <Sheet title="用于任务" close={close} style="panel">
- <p className="sx-muted">{snapshot.name} · v{version}　仅加入本人稿</p>
- <button className="text-link" onClick={()=>{toggle(!excerpt);select(undefined)}}>{excerpt?'改用全文':'仅引用选段'}</button>
- {excerpt&&<textarea className="sk-filter" rows={5} aria-label="选择连续原文" readOnly value={snapshot.body} onSelect={e=>{
+ return <Sheet title={uiText("用于任务")} close={close} style="panel">
+ <p className="sx-muted">{snapshot.name} · v{version}{uiText("　仅加入本人稿")}</p>
+ <button className="text-link" onClick={()=>{toggle(!excerpt);select(undefined)}}>{excerpt?uiText('改用全文'):uiText('仅引用选段')}</button>
+ {excerpt&&<textarea className="sk-filter" rows={5} aria-label={uiText("选择连续原文")} readOnly value={snapshot.body} onSelect={e=>{
   const {value,selectionStart:a,selectionEnd:b}=e.currentTarget;
   select(value.slice(a,b).trim()?{start:Array.from(value.slice(0,a)).length,end:Array.from(value.slice(0,b)).length}:undefined)
  }}/>}
- {error?<p role="alert">{error}</p>:excerpt&&!selection?<p>请在原文中选择连续的一段。</p>:<>
- {tasks&&<Option name="新建任务" click={()=>{close();tools.form({...materialTaskPreparation(source.reference,snapshot.name),materials:[source]})}}/>}
- <input className="sk-filter" type="search" placeholder="选择已有任务" value={q} onChange={e=>{set(undefined);search(e.target.value)}}/>
- {!tasks?<p>正在核对…</p>:!tasks.length?<p>没有匹配的可编辑任务</p>:null}
- {!!tasks&&tasks.length>=30&&<p>先列出匹配项，请输入名称缩小范围。</p>}
+ {error?<p role="alert">{uiLabel(error)}</p>:excerpt&&!selection?<p>{uiText("请在原文中选择连续的一段。")}</p>:<>
+ {tasks&&<Option name={uiText("新建任务")} click={()=>{close();tools.form({...materialTaskPreparation(source.reference,snapshot.name),materials:[source]})}}/>}
+ <input className="sk-filter" type="search" placeholder={uiText("选择已有任务")} value={q} onChange={e=>{set(undefined);search(e.target.value)}}/>
+ {!tasks?<p>{uiText("正在核对…")}</p>:!tasks.length?<p>{uiText("没有匹配的可编辑任务")}</p>:null}
+ {!!tasks&&tasks.length>=30&&<p>{uiText("先列出匹配项，请输入名称缩小范围。")}</p>}
  {tasks?.filter(t=>t.item.name.includes(q.trim())).map(({item})=><Option key={item.id} name={item.name}
  click={()=>{actions.pick({task:item.id,source});tools.go('/tasks/'+item.id)}}/>)}
  </>}

@@ -83,3 +83,5 @@
 .kw-method .kw-work .body-copy{border-left:3px solid currentColor;padding:6px 12px}
 .kw-method textarea[name=knowledgeBody]{min-height:145px;line-height:1.75}
 .kw-work a,.kw-work button,.kw-entry button{overflow-wrap:anywhere;white-space:normal}
+@media(max-width:650px){html:lang(en) .knowledge-directory td:nth-child(4):before{content:'Owner: '}}
+html:lang(en) .knowledge-heading-actions {min-width:0;max-width:100%;flex-wrap:wrap}

@@ -1,3 +1,4 @@
+import {uiText,uiLabel} from './language.ts';
 import {useEffect,useState} from 'react';
 import type {TaskRoot} from '../shared/root-contracts.ts';
 import {createManagementClient,managementValidation as v} from './management-api.ts';
@@ -69,45 +70,45 @@ export function SavedReports({task,blocked}:{task:TaskRoot;blocked:boolean}){
  }
  if(!list?.items.length&&!failed)return null;
  const disabled=busy||blocked||failed;
- return <Panel title="阶段报告" className="dw-delivery">
+ return <Panel title={uiText("阶段报告")} className="dw-delivery">
   <div className="card-body stack">
-   {message&&<p role="status" className="callout">{message}</p>}
-   {failed&&<p role="alert" className="callout warning">报告或草稿暂不可核实。 <button className="text-link" onClick={()=>{setMessage('');refresh(n=>n+1);}}>重新核对</button></p>}
+   {message&&<p role="status" className="callout">{uiLabel(message)}</p>}
+   {failed&&<p role="alert" className="callout warning">{uiText("报告或草稿暂不可核实。 ")}<button className="text-link" onClick={()=>{setMessage('');refresh(n=>n+1);}}>{uiText("重新核对")}</button></p>}
    {list?.items.map(r=><article key={r.reportId} className="delivery-card">
-    <header><strong>{r.title}</strong><small>报告 V{r.version} · 说明书 V{r.briefVersion}</small></header>
-    <button className="text-link" disabled={disabled} onClick={()=>void show(r)}>查看报告</button>
+    <header><strong>{r.title}</strong><small>{uiText("报告 V")}{r.version}{uiText(" · 说明书 V")}{r.briefVersion}</small></header>
+    <button className="text-link" disabled={disabled} onClick={()=>void show(r)}>{uiText("查看报告")}</button>
     {list.drafts.filter(d=>d.reportId===r.reportId).map(d=><header key={d.draftId}>
-     <span>{d.name} · 个人草稿 · 修订 {d.revision}</span>
-     <button className="btn secondary small" disabled={disabled} onClick={()=>void show(r,d)}>继续空间草稿</button>
+     <span>{d.name}{uiText(" · 个人草稿 · 修订 ")}{d.revision}</span>
+     <button className="btn secondary small" disabled={disabled} onClick={()=>void show(r,d)}>{uiText("继续空间草稿")}</button>
     </header>)}
    </article>)}
   </div>
   {open&&('original' in open?<Dialog title={open.report.title} description={open.original.source} onClose={()=>setOpen(undefined)}>
    <div className="dialog-body stack"><div className="record-copy">{open.original.text}</div>
-    {open.original.files.map(f=><a key={f.id} className="text-link" href={'/api/contents/'+f.id+'/bytes'} download={f.name}>下载原件 · {f.name}</a>)}
+    {open.original.files.map(f=><a key={f.id} className="text-link" href={'/api/contents/'+f.id+'/bytes'} download={f.name}>{uiText("下载原件 · ")}{f.name}</a>)}
    </div>
-  </Dialog>:<Dialog title={open.review.base?'确认修订 V'+(open.review.base+1):'确认新知识'} description={open.draft.name+' · '+open.report.title+' V'+open.report.version}
+  </Dialog>:<Dialog title={open.review.base?uiText('确认修订 V')+(open.review.base+1):uiText('确认新知识')} description={open.draft.name+' · '+open.report.title+' V'+open.report.version}
     onClose={()=>setOpen(undefined)} busy={busy}>
    <div className="dialog-body stack">
-    {open.review.base>0&&<><strong>现行 V{open.review.base}</strong><div className="record-copy">{open.review.previous}</div></>}
-    <strong>修订后全文</strong><div className="record-copy">{open.review.body}</div>
+    {open.review.base>0&&<><strong>{uiText("现行 V")}{open.review.base}</strong><div className="record-copy">{open.review.previous}</div></>}
+    <strong>{uiText("修订后全文")}</strong><div className="record-copy">{open.review.body}</div>
     {open.review.fields.map(f=><div className="record-copy" key={f.label}>
-     <b>{f.label}</b>　{open.review.base>0&&f.before!==f.after&&<>{f.before||'未填写'} → </>}{f.after||'未填写'}
+     <b>{f.label}</b>　{open.review.base>0&&f.before!==f.after&&<>{f.before||uiText('未填写')} → </>}{f.after||uiText('未填写')}
     </div>)}
-    {open.review.originals.length>0&&<div><strong>随附原件</strong>
-     {open.review.originals.map((f,i)=><div key={i} className="record-copy">{f.added?'新增':'沿用'} · {f.name} · {f.sizeBytes} 字节</div>)}
+    {open.review.originals.length>0&&<div><strong>{uiText("随附原件")}</strong>
+     {open.review.originals.map((f,i)=><div key={i} className="record-copy">{f.added?uiText('新增'):uiText('沿用')} · {f.name} · {f.sizeBytes}{uiText(" 字节")}</div>)}
     </div>}
-    {open.review.base>0&&<div><strong>沿用 V{open.review.base} 的引用对象 · {open.review.references.length}</strong>
+    {open.review.base>0&&<div><strong>{uiText("沿用 V")}{open.review.base}{uiText(" 的引用对象 · ")}{open.review.references.length}</strong>
      {open.review.references.map((r,i)=><div className="record-copy" key={i}>{r.title}　{r.uses.join('、')}</div>)}
     </div>}
-    {open.review.matches>0&&<p className="callout warning">另有 {open.review.matches} 份同名知识，本次仅确认当前草稿。</p>}
-    {open.review.limited&&<p className="callout warning">来源有限制，确认后限制仍然生效。</p>}
-    <p className="callout">历史交接和决定继续引用旧版。主动发现范围不扩大，内容相同不新增版本。</p>
+    {open.review.matches>0&&<p className="callout warning">{uiText("另有 ")}{open.review.matches}{uiText(" 份同名知识，本次仅确认当前草稿。")}</p>}
+    {open.review.limited&&<p className="callout warning">{uiText("来源有限制，确认后限制仍然生效。")}</p>}
+    <p className="callout">{uiText("历史交接和决定继续引用旧版。主动发现范围不扩大，内容相同不新增版本。")}</p>
    </div>
    <footer className="dialog-footer">
-    <button className="btn secondary" disabled={busy} onClick={()=>setOpen(undefined)}>保留草稿</button>
+    <button className="btn secondary" disabled={busy} onClick={()=>setOpen(undefined)}>{uiText("保留草稿")}</button>
     <button className="btn primary" disabled={disabled||task.revision!==open.review.taskRevision}
-     onClick={()=>void show(open.report,open.draft,open.review)}>确认新版本</button>
+     onClick={()=>void show(open.report,open.draft,open.review)}>{uiText("确认新版本")}</button>
    </footer>
   </Dialog>)}
  </Panel>;
