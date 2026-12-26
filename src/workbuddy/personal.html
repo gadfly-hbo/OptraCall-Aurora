@@ -1305,6 +1305,7 @@ function useKnowledge(v){
  $('.inner').insertAdjacentHTML('beforeend',field('part','节选填唯一原文，摘要填说明')+field('newTask','新建任务名称'));
  $('#newTask').value=s.name+' · 核验';
 }
+const unresolvedConfirmations=new Set();
 function knowledge(r,v){
  const {id,version}=v,live=!!version&&version===v.current&&!r.retired;
  const route={kind:'knowledge',id};
@@ -1382,10 +1383,25 @@ function knowledge(r,v){
   }
   if(v.draftId&&!v.confirmed){
    const arg={id:r.id,revision:r.revision};
-   if(s.body.trim())actions.append(button('核对并确认',async()=>{
+   const identity=arg.id+':'+arg.revision;
+   const pendingText='正式确认结果待核，已保留草稿，未重复提交。';
+   if(unresolvedConfirmations.has(identity))detail.append(node('small',pendingText));
+   else if(s.body.trim())actions.append(button('核对并确认',async()=>{
     const check=await call('kCompare',arg);
+    if(check.version)return updated('已核实原办理。',{kind:'knowledge',id:check.id,version:check.version});
     sheet('确认正式知识','<h3></h3><div class="paper"></div><small></small>',[button('取消',close),button('确认正式版',async()=>{
-     const saved=await call('kConfirm',{...arg,key:uid(),stamp:check.stamp});
+     let saved;
+     try{saved=await call('kConfirm',{...arg,key:uid(),stamp:check.stamp})}
+     catch(e){
+      if(!['TIMEOUT','UNKNOWN','STORAGE_UNKNOWN'].includes(e.message))throw e;
+      // kCompare consults the exact draft operation receipt before returning a preview.
+      saved=await call('kCompare',arg).catch(()=>null);
+      if(!saved?.version){
+       unresolvedConfirmations.add(identity);
+       close();actions.replaceChildren();message(pendingText);
+       return;
+      }
+     }
      await updated(saved.changed?'正式版已保存。':'与现行内容相同，沿用原版。',{kind:'knowledge',id:saved.id,version:saved.version});
     },true)]);
     $('.inner h3').textContent=r.name;

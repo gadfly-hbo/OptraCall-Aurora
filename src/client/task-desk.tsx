@@ -1,3 +1,4 @@
+import {uiText,uiLabel} from './language.ts';
 import {KnowledgeActions} from './six-knowledge.tsx';
 import {RequestMail} from './dispatch-gap.tsx';
 import {useMailStatus,MailStatus} from './dispatch-mail.tsx';
@@ -15,7 +16,7 @@ import type {ManagementDirectory} from '../shared/management-contracts.ts';
 import {TaskForm,type TaskFormRequest} from './task-forms.tsx';
 import {BriefDocument,BriefSidebar,BriefVersionReader,ImportDialog} from './brief.tsx';
 import {BriefPicker,ExactReferenceReader,useReferenceStates,referenceKey,referenceLabel} from './brief-sources.tsx';
-import {MaterialReader,MaterialNotice,materialRangeLabel,materialKinds} from './material-sources.tsx';
+import {MaterialReader,MaterialNotice,materialRangeLabel,materialKindLabel,materialTitle,materialVersion} from './material-sources.tsx';
 import {createTaskClient} from './task-api.ts';
 import {createBriefClient} from './brief-api.ts';
 import {TaskProcess} from './tasks.tsx';
@@ -33,17 +34,17 @@ import {Option,Sheet,Spark} from './six-layer.tsx';
 import {Icon,formatTime,errorText} from './ui.tsx';
 import './task-desk.css';
 
-type Props={checkingTask:boolean;verifyingSave:boolean;registered(revisions:{from:number;to:number}):void;desk:{returnToMore():void;directory:ManagementDirectory;read(id:string):void;children:TaskRoot[]};detail:TaskDetail;b:BriefController;c:CollaborationController;readonly:boolean;incoming:boolean;canNew:boolean;
+type Props={checkingTask:boolean;verifyingSave:boolean;registered(revisions:{from:number;to:number}):void;desk:{fromCalendar?:boolean;returnToMore():void;directory:ManagementDirectory;read(id:string):void;children:TaskRoot[]};detail:TaskDetail;b:BriefController;c:CollaborationController;readonly:boolean;incoming:boolean;canNew:boolean;
  navigate(url:string):void;form(request:TaskFormRequest):void;back():void;saved(t:TaskRoot):void;retry():void};
 function PrivateNote({w,actor,id,close}:{w:string;actor:string;id:string;close():void}){
  const state=usePolicy(w,actor),p=state.policy;
  const [base,start]=useState<typeof p>(),[value,change]=useState('');
  useEffect(()=>{if(p&&!base){start(p);change(p.notes[id]??'')}},[p,base]);
- return <Sheet title="本人备注" close={close}><div className="td-stack">
- <textarea data-focus aria-label="本人备注" rows={8} maxLength={5000} value={value} disabled={!base} onChange={e=>change(e.target.value)}/>
- <small>仅本人可见，不用于讨论或交接。</small>
- {state.error&&<p role="alert">{state.error}</p>}
- <button className="sx-main" disabled={!base} onClick={()=>void state.save({type:'note',task:id,text:value},'',base).then(ok=>{if(ok)close()})}>保存备注</button></div></Sheet>
+ return <Sheet title={uiText("本人备注")} close={close}><div className="td-stack">
+ <textarea data-focus aria-label={uiText("本人备注")} rows={8} maxLength={5000} value={value} disabled={!base} onChange={e=>change(e.target.value)}/>
+ <small>{uiText("仅本人可见，不用于讨论或交接。")}</small>
+ {state.error&&<p role="alert">{uiLabel(state.error)}</p>}
+ <button className="sx-main" disabled={!base} onClick={()=>void state.save({type:'note',task:id,text:value},'',base).then(ok=>{if(ok)close()})}>{uiText("保存备注")}</button></div></Sheet>
 }
 function CompareDraft({b,close}:{b:BriefController;close():void}){
  const v=b.view!,e=b.editor!,n=e.baseVersion;
@@ -56,17 +57,17 @@ function CompareDraft({b,close}:{b:BriefController;close():void}){
  },[n,v.current?.version,count]);
  const awaiting=!!n&&n!==v.current?.version&&!original;
  function copy(title:string,x:typeof e|typeof v.draft|typeof v.current){
-  return x&&<section><small>{title}</small><p className="td-text">{x.body||'空白正文'}</p>
+  return x&&<section><small>{title}</small><p className="td-text">{x.body||uiText('空白正文')}</p>
   {x.references.map(r=><div key={referenceKey(r)}>{referenceLabel(r)} {'version' in r?'V'+r.version:''}</div>)}
-  {x.materials?.map((m,i)=><div key={i}>{'title' in m?String(m.title):m.reference.kind} · {materialRangeLabel(m)}</div>)}</section>
+  {x.materials?.map((m,i)=><div key={i}>{'title' in m?materialTitle(m):materialKindLabel(m.reference.kind)} · {materialRangeLabel(m)}</div>)}</section>
  }
- return <Sheet title={b.conflict?'保留两份内容':'和保存版比较'} style="panel" close={close}><div className="td-stack td-compare">
- {awaiting&&<p>{failed?'暂时无法读取原版':'正在读取原版'} {failed&&<button onClick={()=>retry(x=>x+1)}>重试</button>}</p>}
- {n!==v.current?.version&&copy('原来依据的 V'+n,original)}
- {copy('当前保存的 V'+v.current?.version,v.current)}
- {v.draft&&v.draft.revision!==e.draftRevision&&copy('另一处保留的本人稿',v.draft)}
- {copy('我的本人稿',e)}
- {b.conflict&&<button className="sx-main" disabled={!b.canWrite||awaiting} onClick={()=>void b.rebase().then(()=>{b.setEditing(true);close()})}>核对过了，继续改我的稿</button>}
+ return <Sheet title={b.conflict?uiText('保留两份内容'):uiText('和保存版比较')} style="panel" close={close}><div className="td-stack td-compare">
+ {awaiting&&<p>{failed?uiText('暂时无法读取原版'):uiText('正在读取原版')} {failed&&<button onClick={()=>retry(x=>x+1)}>{uiText("重试")}</button>}</p>}
+ {n!==v.current?.version&&copy(uiText('原来依据的 V')+n,original)}
+ {copy(uiText('当前保存的 V')+v.current?.version,v.current)}
+ {v.draft&&v.draft.revision!==e.draftRevision&&copy(uiText('另一处保留的本人稿'),v.draft)}
+ {copy(uiText('我的本人稿'),e)}
+ {b.conflict&&<button className="sx-main" disabled={!b.canWrite||awaiting} onClick={()=>void b.rebase().then(()=>{b.setEditing(true);close()})}>{uiText("核对过了，继续改我的稿")}</button>}
  </div></Sheet>
 }
 
@@ -127,7 +128,7 @@ export function TaskDesk({registered,checkingTask,verifyingSave,desk,detail,b,c,
  const [version,showVersion]=useState<number>();
  const sent=c.view&&lastSent(c.view);
  const adopted=c.view?.handoffs.find(h=>h.id===c.view?.adoptedHandoffId);
- const meta=[detail.parent.item?.name,t.dueDate,t.owner&&(t.owner.kind!=='local'||t.owner.id!==actor)?t.owner.name:'',t.priority==='normal'?'':t.priority==='high'?'高优先级':'低优先级',t.purpose].filter(Boolean);
+ const meta=[detail.parent.item?.name,t.dueDate,t.owner&&(t.owner.kind!=='local'||t.owner.id!==actor)?t.owner.name:'',t.priority==='normal'?'':uiText(t.priority==='high'?'高优先级':'低优先级'),t.purpose].filter(Boolean);
  const materials=editing?e.materials:s?.materials;
  const refs=editing?e.references:s?.references;
  const [epoch,updateNotices]=useState(0);
@@ -177,37 +178,37 @@ export function TaskDesk({registered,checkingTask,verifyingSave,desk,detail,b,c,
   document.addEventListener('keydown',key,true);return()=>document.removeEventListener('keydown',key,true)
  });
  if(panel==='letters')return <div ref={shell} className="td-reader td-letters">
-  <header className="td-bar"><button onClick={close}><Icon name="back"/> 返回任务</button></header>
+  <header className="td-bar"><button onClick={close}><Icon name="back"/>{uiText(" 返回任务")}</button></header>
   <h2>{title}</h2>
-  <section id="mail-correspondence" className="mail-correspondence" aria-label="在途回执与协作往来">
+  <section id="mail-correspondence" className="mail-correspondence" aria-label={uiText("在途回执与协作往来")}>
    <CollaborationPanel compact c={c} b={b} canNew={canNew} onReadBrief={showVersion} onEditBrief={edit}/>
   </section>
   <DeliveryPanel mail round="" onPrepare={d=>form({mode:'create',name:d.name,initialBody:d.body,reviewOf:{...d.source,expectedRevision:d.sourceRevision},...(t.caseId?{caseId:t.caseId}:{})})}
    task={t} collaboration={c.view} blocked={readonly||c.failed} saved={saved} refresh={retry}/>
   {version!==undefined&&<BriefVersionReader workspaceId={w} id={id} number={version} onClose={()=>showVersion(undefined)}/>}
  </div>;
- const history=<Option name="版本与记录" click={()=>open('history')}/>;
- const more=<button className="sx-icon" aria-label={editing?'编辑选项':'更多操作'} onClick={()=>open('menu')}>···</button>;
+ const history=<Option name={uiText("版本与记录")} click={()=>open('history')}/>;
+ const more=<button data-task-more={!editing||undefined} className="sx-icon" aria-label={editing?uiText('编辑选项'):uiText('更多操作')} onClick={()=>open('menu')}>···</button>;
  return <div ref={shell} className="td-reader">
  <header className="td-bar">
- <button onClick={mode||editing?read:back}><Icon name="back"/> {mode?'返回':editing?'保留稿并返回':'返回列表'}</button>
+ <button onClick={mode||editing?read:back}><Icon name="back"/> {mode?uiText('返回'):editing?uiText('保留稿并返回'):desk.fromCalendar?uiText('返回日历'):uiText('返回列表')}</button>
  {!mode&&<>
- {!panel&&!discuss&&!readonly&&!b.pending&&(editing||!round)&&<Spark name={editing?'辅助编写工作要求':'梳理任务进展'} disabled={!canSave} click={()=>{edit();talk(true)}}/>}
- {editing?<button className="sx-main" disabled={!canSave} onClick={()=>ended&&!e.reason.trim()?open('metadata'):void b.save()}>保存新版</button>:
+ {!panel&&!discuss&&!readonly&&!b.pending&&(editing||!round)&&<Spark name={editing?uiText('辅助编写工作要求'):uiText('梳理任务进展')} disabled={!canSave} click={()=>{edit();talk(true)}}/>}
+ {editing?<button className="sx-main" disabled={!canSave} onClick={()=>ended&&!e.reason.trim()?open('metadata'):void b.save()}>{uiText("保存新版")}</button>:
  mail.held?null:
- mail.latest?.state==='rejected'&&canNew&&!round&&s&&mail.ready?<button className="sx-main" onClick={()=>open(sent?'letters':'send')}>修改重试</button>:
- round&&sent&&s&&sent.briefVersion!==s.version&&canNew&&unlocked&&mail.ready&&!pending?<button className="sx-main" onClick={()=>open('send')}>交接新版</button>:
- round&&question&&unlocked?<button className="sx-main" disabled={!c.canWrite} onClick={()=>open('reply')}>答复</button>:
- active?<button className="sx-main" onClick={()=>act('complete')}>完成</button>:
- done&&parentOk&&!readonly?<button className="sx-main" onClick={()=>open('create')}>建后续</button>:
- t.status==='terminated'&&eligible&&parentOk?<button className="sx-main" onClick={()=>open('restore')}>恢复</button>:
- !round&&(incoming||detail.externalHistory==='recorded')?<button className="sx-main" onClick={()=>open('letters')}>查看往来</button>:null}
+ mail.latest?.state==='rejected'&&canNew&&!round&&s&&mail.ready?<button className="sx-main" onClick={()=>open(sent?'letters':'send')}>{uiText("修改重试")}</button>:
+ round&&sent&&s&&sent.briefVersion!==s.version&&canNew&&unlocked&&mail.ready&&!pending?<button className="sx-main" onClick={()=>open('send')}>{uiText("交接新版")}</button>:
+ round&&question&&unlocked?<button className="sx-main" disabled={!c.canWrite} onClick={()=>open('reply')}>{uiText("答复")}</button>:
+ active?<button className="sx-main" onClick={()=>act('complete')}>{uiText("完成")}</button>:
+ done&&parentOk&&!readonly?<button className="sx-main" onClick={()=>open('create')}>{uiText("建后续")}</button>:
+ t.status==='terminated'&&eligible&&parentOk?<button className="sx-main" onClick={()=>open('restore')}>{uiText("恢复")}</button>:
+ !round&&(incoming||detail.externalHistory==='recorded')?<button className="sx-main" onClick={()=>open('letters')}>{uiText("查看往来")}</button>:null}
  {!editing&&(t.status==='review'||t.status==='changes')&&<span ref={mountSlot}/>}
  {more}</>}
  </header>
  {panel==='rename'?taskForm('rename'):<h2>{editing||mode?title:<button disabled={readonly} onClick={()=>open(ended||!parentOk?'edit':'rename')}>{title}</button>}</h2>}
- {panel==='send'&&(!mail.ready||mail.held||!c.view||!s)&&<Sheet title="核对外发记录" style="panel" close={close}>
- <p>请先核对原交接和已保存要求。</p><Option name="查看往来" click={()=>open('letters')}/></Sheet>}
+ {panel==='send'&&(!mail.ready||mail.held||!c.view||!s)&&<Sheet title={uiText("核对外发记录")} style="panel" close={close}>
+ <p>{uiText("请先核对原交接和已保存要求。")}</p><Option name={uiText("查看往来")} click={()=>open('letters')}/></Sheet>}
  {panel==='send'&&c.view&&s&&mail.ready&&!mail.held&&<>
  <DispatchDialog key={id+':'+s.version+':'+c.view.revision} onClose={close} onEditBrief={edit} onSubmit={ok=>{if(ok)registered({from:t.revision,to:t.revision+1});changed()}} {...(round&&mail.delivered?.operationId===round.id?{original:mail.delivered}:{})} c={c} b={b} history={packets} kind={round?'update':'initial'} predecessor={round??null}/>
  </>}
@@ -221,105 +222,104 @@ export function TaskDesk({registered,checkingTask,verifyingSave,desk,detail,b,c,
   <TaskForm key={panel} directory={desk.directory} request={{mode:panel,task:detail}} onClose={close}
    refreshDirectory={retry} onSaved={next=>{close();saved(next)}}/>}
  {!!meta.length&&<button className="td-meta" onClick={()=>open('detail')}>{meta.join('　')}</button>}
- {readonly&&<p role="status">正在核对任务信息 <button onClick={retry}>重新读取</button></p>}
- {self.failed&&<p role="alert">自办资格暂不可读 <button onClick={self.reload}>重试</button></p>}
- {b.readFailure&&<p role="alert">工作要求暂不可读 <button onClick={b.refresh}>重试</button></p>}
- {b.storageFailure&&<p role="alert">本设备无法保全原稿，请先复制文字并恢复存储。</p>}
- {b.pending&&!b.busy?<p role="alert">保存结果待核对 <button disabled={!b.canRecover} onClick={()=>void b.save(true)}>核对说明书原结果</button></p>:
- b.failure&&!b.conflict&&<p role="alert">{errorText[b.failure]??'原稿保留，尚未保存。'} <button onClick={b.refresh}>核对最新基准</button></p>}
- {message&&<p role="status">{message}</p>}
+ {readonly&&<p role="status">{uiText("正在核对任务信息 ")}<button onClick={retry}>{uiText("重新读取")}</button></p>}
+ {self.failed&&<p role="alert">{uiText("自办资格暂不可读 ")}<button onClick={self.reload}>{uiText("重试")}</button></p>}
+ {b.readFailure&&<p role="alert">{uiText("工作要求暂不可读 ")}<button onClick={b.refresh}>{uiText("重试")}</button></p>}
+ {b.storageFailure&&<p role="alert">{uiText("本设备无法保全原稿，请先复制文字并恢复存储。")}</p>}
+ {b.pending&&!b.busy?<p role="alert">{uiText("保存结果待核对 ")}<button disabled={!b.canRecover} onClick={()=>void b.save(true)}>{uiText("核对说明书原结果")}</button></p>:
+ b.failure&&!b.conflict&&<p role="alert">{uiLabel(errorText[b.failure])??uiText('原稿保留，尚未保存。')} <button onClick={b.refresh}>{uiText("核对最新基准")}</button></p>}
+ {message&&<p role="status">{uiLabel(message)}</p>}
  {mode&&facts&&actor&&<SelfForm key={mode} view={facts} actor={actor} action={mode} inline={mode==='complete'} saved={saved} close={read} refresh={self.reload} blocked={!local}/>}
- {!mode&&!editing&&current&&<section className="td-result"><small>已完成</small><p className="td-text">{current.note}</p>
- {eligible&&facts.canCorrect&&<button className="text-link" onClick={()=>act('correct')}>更正并恢复</button>}</section>}
- {t.status==='terminated'&&<p>已终止{termination?' · '+termination:''}　<button className="text-link" onClick={()=>open('process')}>查看终止记录</button></p>}
+ {!mode&&!editing&&current&&<section className="td-result"><small>{uiText("已完成")}</small><p className="td-text">{current.note}</p>
+ {eligible&&facts.canCorrect&&<button className="text-link" onClick={()=>act('correct')}>{uiText("更正并恢复")}</button>}</section>}
+ {t.status==='terminated'&&<p>{uiText("已终止")}{termination?' · '+termination:''}　<button className="text-link" onClick={()=>open('process')}>{uiText("查看终止记录")}</button></p>}
  {!editing&&!mode&&<>
  {(mail.error||mail.held||mail.latest?.state==='rejected')&&<MailStatus state={mail} id={id} workspaceId={w} current={false} returned={false} refresh={changed}/>}
- {panel!=='send'&&!!packets.items.length&&<p>已准备 V{packets.items[0]!.version}，尚未转交。 <button className="text-link" disabled={!c.canWrite||mail.held} onClick={()=>open('register')}>登记交接</button></p>}
- {packets.source&&<small>导入自 {packets.source.source} · 本人稿</small>}
+ {panel!=='send'&&!!packets.items.length&&<p>{uiText("已准备 V")}{packets.items[0]!.version}{uiText("，尚未转交。 ")}<button className="text-link" disabled={!c.canWrite||mail.held} onClick={()=>open('register')}>{uiText("登记交接")}</button></p>}
+ {packets.source&&<small>{uiText("导入自 ")}{packets.source.source}{uiText(" · 本人稿")}</small>}
  {round&&<section className="sx-exchange">
-  <small>{round.recipient}　<button className="text-link" onClick={()=>see(round.id)}>交接 V{round.briefVersion}</button></small>
-  {feedback?feedback.source==='email'?<small>　已收回信</small>:<p className="td-text">{feedback.evidence}</p>:<p>已交接，尚待对方确认。</p>}
-  {request&&<><p className="td-text">待转达 · {request.message}</p>
+  <small>{round.recipient}　<button className="text-link" onClick={()=>see(round.id)}>{uiText("交接 V")}{round.briefVersion}</button></small>
+  {feedback?feedback.source==='email'?<small>{uiText("　已收回信")}</small>:<p className="td-text">{feedback.evidence}</p>:<p>{uiText("已交接，尚待对方确认。")}</p>}
+  {request&&<><p className="td-text">{uiText("待转达 · ")}{request.message}</p>
    <RequestMail request={request} disabled={!c.canWrite} refresh={changed}/></>}
   <div className="sx-correspond">
   {mail.delivered&&<ReplyButton sender={mail.delivered} workspaceId={w} task={id} changed={r=>{if(r)registered(r);changed()}}/>}
-  {unlocked&&<button className="text-link" disabled={!c.canWrite} onClick={()=>open('fact')}>补录反馈</button>}
+  {unlocked&&<button className="text-link" disabled={!c.canWrite} onClick={()=>open('fact')}>{uiText("补录反馈")}</button>}
  </div></section>}
  {(sent||incoming||detail.externalHistory==='recorded'||t.status==='review'||t.status==='changes')&&<LatestDelivery slot={slot} task={t} collaboration={c.view} blocked={readonly||c.failed} saved={saved} refresh={retry} history={()=>open('letters')}/>}
  </>}
- {c.failed?<p role="alert">交接记录暂不可核 <button onClick={retry}>重试</button></p>:
- s&&sent&&(sent.briefVersion!==s.version||adopted?.briefVersion!==s.version)&&<p className="td-versions">
-  本地 V{s.version} · <button className="text-link" onClick={()=>see(sent.id)}>已交接 V{sent.briefVersion}</button>
-  {' · '}{adopted?<button className="text-link" onClick={()=>see(adopted.id)}>已采用 V{adopted.briefVersion}</button>:'采用未登记'}
+ {c.failed?<p role="alert">{uiText("交接记录暂不可核 ")}<button onClick={retry}>{uiText("重试")}</button></p>:
+ s&&sent&&(sent.briefVersion!==s.version||adopted?.briefVersion!==s.version)&&<p className="td-versions">{uiText("本地 V")}{s.version} · <button className="text-link" onClick={()=>see(sent.id)}>{uiText("已交接 V")}{sent.briefVersion}</button>
+  {' · '}{adopted?<button className="text-link" onClick={()=>see(adopted.id)}>{uiText("已采用 V")}{adopted.briefVersion}</button>:uiText('采用未登记')}
  </p>}
- {b.conflict?<p className="td-warning">保存基准已变化，你的稿件仍在。 <button className="text-link" onClick={()=>open('compare')}>核对两份内容</button></p>:
- !editing&&!mode&&!b.pending&&b.dirty&&<p>有一份本人稿，尚未保存为新版。 <button className="text-link td-resume" disabled={!canSave} onClick={edit}>继续写</button></p>}
+ {b.conflict?<p className="td-warning">{uiText("保存基准已变化，你的稿件仍在。 ")}<button className="text-link" onClick={()=>open('compare')}>{uiText("核对两份内容")}</button></p>:
+ !editing&&!mode&&!b.pending&&b.dirty&&<p>{uiText("有一份本人稿，尚未保存为新版。 ")}<button className="text-link td-resume" disabled={!canSave} onClick={edit}>{uiText("继续写")}</button></p>}
  {editing?<section className="td-editor">
- <div><button onClick={()=>open('sources')}>＋ 引用资料</button><small>{b.dirty?'本人稿':e.baseVersion?'从 V'+e.baseVersion+' 编辑':'首稿'}</small></div>
+ <div><button onClick={()=>open('sources')}>{uiText("＋ 引用资料")}</button><small>{b.dirty?uiText('本人稿'):e.baseVersion?uiText('从 V')+e.baseVersion+uiText(' 编辑'):uiText('首稿')}</small></div>
  <Writing b={b} compact={{discuss,close:()=>talk(false)}}>{null}</Writing>
- {warning&&<p>已从本人稿移除，请核对涉及的正文。</p>}
- {undo&&undo.after.generation===b.guard()?.generation&&<button className="text-link" disabled={!canSave} onClick={async()=>{if(await b.replace(undo.before.start,'撤销外部全文',undo.after))keep(undefined)}}>撤销替换</button>}
- </section>:s?.body?<div className="td-doc" onBlur={()=>{deferredEdit.current=null}} role="group" aria-label="工作要求" tabIndex={0} onKeyDown={ev=>{if(ev.key==='Enter'&&!ev.nativeEvent.isComposing&&ev.target===ev.currentTarget){ev.preventDefault();enterDocument(ev.currentTarget)}}} onClick={ev=>{if(!mode&&!(ev.target as Element).closest('a,button,summary')&&!window.getSelection()?.toString())enterDocument(ev.currentTarget)}}><BriefDocument version={s}/></div>:
- !mode&&v&&!b.pending&&!b.dirty&&!b.conflict&&<button className="td-blank" onClick={edit} disabled={!canSave}>写下工作要求</button>}
+ {warning&&<p>{uiText("已从本人稿移除，请核对涉及的正文。")}</p>}
+ {undo&&undo.after.generation===b.guard()?.generation&&<button className="text-link" disabled={!canSave} onClick={async()=>{if(await b.replace(undo.before.start,'撤销外部全文',undo.after))keep(undefined)}}>{uiText("撤销替换")}</button>}
+ </section>:s?.body?<div className="td-doc" onBlur={()=>{deferredEdit.current=null}} role="group" aria-label={uiText("工作要求")} tabIndex={0} onKeyDown={ev=>{if(ev.key==='Enter'&&!ev.nativeEvent.isComposing&&ev.target===ev.currentTarget){ev.preventDefault();enterDocument(ev.currentTarget)}}} onClick={ev=>{if(!mode&&!(ev.target as Element).closest('a,button,summary')&&!window.getSelection()?.toString())enterDocument(ev.currentTarget)}}><BriefDocument version={s}/></div>:
+ !mode&&v&&!b.pending&&!b.dirty&&!b.conflict&&<button className="td-blank" onClick={edit} disabled={!canSave}>{uiText("写下工作要求")}</button>}
  <div className="td-sources">
  {refs?.map((r,i)=>{
   const original=[...s?.references??[],...v?.draft?.references??[]].find(x=>referenceKey(x)===referenceKey(r)&&('version' in x?x.version:0)===('version' in r?r.version:0));
   return <button key={referenceKey(r)} onClick={()=>{preview(i);open('source')}}><Icon name="file"/>{referenceLabel(original??r)} {'version' in r?' V'+r.version:''}
-   {states[referenceKey(r)]!=='准确版本可读'&&<span className="td-alert">{states[referenceKey(r)]}</span>}</button>
+   {states[referenceKey(r)]!=='准确版本可读'&&<span className="td-alert">{uiLabel(states[referenceKey(r)])}</span>}</button>
  })}
  {materials?.map((m,i)=>{
   const match=known.find(x=>canonicalJson(m.reference)===canonicalJson(x.reference)&&canonicalJson(m.range)===canonicalJson(x.range));
-  return <button key={i} onClick={()=>{preview(i);open('material')}}><Icon name="file"/>{match?.title??materialKinds.find(x=>x[0]===m.reference.kind)?.[1]} {match?.versionLabel} · {materialRangeLabel(m)}<MaterialNotice selection={{reference:m.reference,range:m.range}} epoch={epoch}/></button>
+  return <button key={i} onClick={()=>{preview(i);open('material')}}><Icon name="file"/>{match?materialTitle(match):materialKindLabel(m.reference.kind)} {match&&materialVersion(match.versionLabel)} · {materialRangeLabel(m)}<MaterialNotice selection={{reference:m.reference,range:m.range}} epoch={epoch}/></button>
  })}
  </div>
- {detail.followupOf&&<button className="text-link" onClick={()=>desk.read(detail.followupOf!)}>查看原任务</button>}
- {desk.children.map(child=><p key={child.id}><button className="text-link" onClick={()=>desk.read(child.id)}>后续 · {child.name}</button></p>)}
- {panel==='menu'&&<Sheet title={editing?'编辑选项':'更多操作'} style="popup" close={close}>
- {editing?<><Option name="和保存版比较" click={()=>open('compare')}/><Option name="修改说明与提供者" click={()=>open('metadata')}/><Option name="粘贴外部全文" click={()=>open('import')}/>
- {b.dirty&&<Option name="放弃本人稿" click={()=>open('discard')}/>}</>:<>
- {canNew&&<Option name="外发与往来" click={()=>open(!c.view||c.view.handoffs.length||c.view.priorHistoryUnknown||!s||!mail.ready||mail.held||pending||!parentOk||c.failed||!c.canWrite?'letters':'send')}/>}
- {question&&unlocked&&<Option name="答复" click={()=>open('reply')}/>}
- {unlocked&&round&&c.canWrite&&<Option name="请求停止" click={()=>open('stop')}/>}
- <Option name="任务详情" click={()=>open('detail')}/><Option name="编辑要求" click={edit}/></>}
+ {detail.followupOf&&<button className="text-link" onClick={()=>desk.read(detail.followupOf!)}>{uiText("查看原任务")}</button>}
+ {desk.children.map(child=><p key={child.id}><button className="text-link" onClick={()=>desk.read(child.id)}>{uiText("后续 · ")}{child.name}</button></p>)}
+ {panel==='menu'&&<Sheet title={editing?uiText('编辑选项'):uiText('更多操作')} style="popup" close={close}>
+ {editing?<><Option name={uiText("和保存版比较")} click={()=>open('compare')}/><Option name={uiText("修改说明与提供者")} click={()=>open('metadata')}/><Option name={uiText("粘贴外部全文")} click={()=>open('import')}/>
+ {b.dirty&&<Option name={uiText("放弃本人稿")} click={()=>open('discard')}/>}</>:<>
+ {canNew&&<Option name={uiText("外发与往来")} click={()=>open(!c.view||c.view.handoffs.length||c.view.priorHistoryUnknown||!s||!mail.ready||mail.held||pending||!parentOk||c.failed||!c.canWrite?'letters':'send')}/>}
+ {question&&unlocked&&<Option name={uiText("答复")} click={()=>open('reply')}/>}
+ {unlocked&&round&&c.canWrite&&<Option name={uiText("请求停止")} click={()=>open('stop')}/>}
+ <Option name={uiText("任务详情")} click={()=>open('detail')}/><Option name={uiText("编辑要求")} click={edit}/></>}
  {history}
  {current&&<OutcomeEntry w={w} name={title} onOpen={()=>{desk.returnToMore();close()}} note={current.note??''} origin={{kind:'self',taskId:id,record:current.id,version:current.taskRevision}}/>}
- {!editing&&<>{actor&&<Option name="本人备注" click={()=>open('note')}/>}<AddToday compact id={id}/>
- {active&&<Option name="终止任务…" click={()=>open('terminate')}/>}</>}
+ {!editing&&<>{actor&&<Option name={uiText("本人备注")} click={()=>open('note')}/>}<AddToday compact id={id}/>
+ {active&&<Option name={uiText("终止任务…")} click={()=>open('terminate')}/>}</>}
  </Sheet>}
- {panel==='detail'&&<Sheet title="任务详情" close={close}><div className="td-stack">
- <small>{t.code} · {taskStatusLabels[t.status]} · {t.creator.name} 创建于 {formatTime(t.createdAt)}</small>
+ {panel==='detail'&&<Sheet title={uiText("任务详情")} close={close}><div className="td-stack">
+ <small>{t.code} · {uiLabel(taskStatusLabels[t.status])} · {t.creator.name}{uiText(" 创建于 ")}{formatTime(t.createdAt)}</small>
  <strong>{title}</strong>{t.summary&&<p className="td-text">{t.summary}</p>}
- <div>负责人　{t.owner?.name??'待指定'}</div><div>期望日期　{t.dueDate??'未设置'}</div>
- <div>优先级　{{high:'高',normal:'普通',low:'低'}[t.priority]}</div><div>用途　{t.purpose||'未设置'}</div>
- <Option name="编辑任务信息" click={()=>open('edit')}/>
- {t.caseId?<><p>主 Case　{detail.parent.item?.name??'暂不可读'}</p><TaskStrategyPanel task={t} navigate={navigate} changed={retry} blocked={readonly}/></>:detail.canAssociate&&<Option name="关联 Case" click={()=>open('associate')}/>}
+ <div>{uiText("负责人　")}{t.owner?.name??uiText('待指定')}</div><div>{uiText("期望日期　")}{t.dueDate??uiText('未设置')}</div>
+ <div>{uiText("优先级　")}{uiLabel({high:'高',normal:'普通',low:'低'}[t.priority])}</div><div>{uiText("用途　")}{t.purpose||uiText('未设置')}</div>
+ <Option name={uiText("编辑任务信息")} click={()=>open('edit')}/>
+ {t.caseId?<><p>{uiText("主 Case　")}{detail.parent.item?.name??uiText('暂不可读')}</p><TaskStrategyPanel task={t} navigate={navigate} changed={retry} blocked={readonly}/></>:detail.canAssociate&&<Option name={uiText("关联 Case")} click={()=>open('associate')}/>}
  {history}</div></Sheet>}
  {panel==='note'&&actor&&<PrivateNote w={w} actor={actor} id={id} close={close}/>}
  {panel==='compare'&&v&&e&&<CompareDraft b={b} close={close}/>}
- {panel==='sources'&&v&&e&&<Sheet title="引用资料" close={close}><div className="td-stack">
+ {panel==='sources'&&v&&e&&<Sheet title={uiText("引用资料")} close={close}><div className="td-stack">
  <BriefPicker unified={close} workspaceId={w} caseId={t.caseId} projectId={t.projectId} references={e.references} materials={e.materials??[]} knownMaterials={known}
  disabled={!canSave} onChange={references=>{warn(references.length<e.references.length);b.change({references})}} onMaterialsChange={materials=>{warn(materials.length<(e.materials?.length??0));b.change({materials})}}/>
  </div></Sheet>}
  {panel==='material'&&materials?.[refIndex]&&<MaterialReader selection={materials[refIndex]} onClose={close}/>}
  {panel==='source'&&source&&<ExactReferenceReader reference={source} onClose={close}/>}
- {panel==='metadata'&&e&&<Sheet title="修改说明与提供者" close={close}><div className="td-stack">
- <label>修改说明{ended?' · 结束后纠错必填':''}<textarea data-focus value={e.reason} maxLength={5000} onChange={ev=>b.change({reason:ev.target.value})}/></label>
- <label>原文提供者<input value={e.providedBy} maxLength={200} onChange={ev=>b.change({providedBy:ev.target.value})}/></label>
- <button className="sx-main" onClick={close}>返回编辑</button></div></Sheet>}
+ {panel==='metadata'&&e&&<Sheet title={uiText("修改说明与提供者")} close={close}><div className="td-stack">
+ <label>{uiText("修改说明")}{ended?uiText(' · 结束后纠错必填'):''}<textarea data-focus value={e.reason} maxLength={5000} onChange={ev=>b.change({reason:ev.target.value})}/></label>
+ <label>{uiText("原文提供者")}<input value={e.providedBy} maxLength={200} onChange={ev=>b.change({providedBy:ev.target.value})}/></label>
+ <button className="sx-main" onClick={close}>{uiText("返回编辑")}</button></div></Sheet>}
  {panel==='import'&&<ImportDialog b={b} imported={before=>{const after=b.guard();if(after)keep({before,after})}} onClose={close}/>}
- {panel==='discard'&&v&&<Sheet title="放弃本人稿" style="panel" close={close}><div className="td-stack">{s?'将恢复当前正式版，原稿保留副本。':'尚无正式版。放弃后将清空本人稿，原稿保留副本。'}
- <button className="sx-main" disabled={!canSave} onClick={async()=>{if(await b.replace({...s??{body:'',providedBy:'',references:[]},resetReason:true},'放弃前的本人稿',b.guard()))read();else say('基准已变化，请核对。')}}>{s?'恢复正式版内容':'确认放弃'}</button></div></Sheet>}
- {panel==='history'&&<Sheet title="版本与记录" close={close}><div className="td-stack">
- {b.backups.length>0&&<details><summary>保留的本人稿副本</summary>
+ {panel==='discard'&&v&&<Sheet title={uiText("放弃本人稿")} style="panel" close={close}><div className="td-stack">{s?uiText('将恢复当前正式版，原稿保留副本。'):uiText('尚无正式版。放弃后将清空本人稿，原稿保留副本。')}
+ <button className="sx-main" disabled={!canSave} onClick={async()=>{if(await b.replace({...s??{body:'',providedBy:'',references:[]},resetReason:true},'放弃前的本人稿',b.guard()))read();else say('基准已变化，请核对。')}}>{s?uiText('恢复正式版内容'):uiText('确认放弃')}</button></div></Sheet>}
+ {panel==='history'&&<Sheet title={uiText("版本与记录")} close={close}><div className="td-stack">
+ {b.backups.length>0&&<details><summary>{uiText("保留的本人稿副本")}</summary>
  {b.backups.map((x,i)=><section key={i}>
- <small>{x.label} · {formatTime(x.at)} · {x.editor.baseVersion?'V'+x.editor.baseVersion:'首稿'}</small>
- <p className="td-text">{x.editor.body||'空白正文'}</p>
+ <small>{uiText(x.label)} · {formatTime(x.at)} · {x.editor.baseVersion?'V'+x.editor.baseVersion:uiText('首稿')}</small>
+ <p className="td-text">{x.editor.body||uiText('空白正文')}</p>
  {x.editor.references.map(r=><p key={referenceKey(r)}>{referenceLabel(r)} {'version'in r?'V'+r.version:''}</p>)}
- {x.editor.materials?.map((m,j)=><p key={j}>{m.reference.kind} {'version'in m.reference?'V'+m.reference.version:''} · {materialRangeLabel(m)}</p>)}
- <button className="text-link" disabled={!canSave} onClick={async()=>{if(await b.replace({...x.editor,restoreReason:x.editor.reason},'恢复副本前的本人稿',b.guard()))close();else say('当前稿未改动，请核对基准。')}}>恢复到本人稿，保留现稿副本</button>
+ {x.editor.materials?.map((m,j)=><p key={j}>{materialKindLabel(m.reference.kind)} {'version'in m.reference?'V'+m.reference.version:''} · {materialRangeLabel(m)}</p>)}
+ <button className="text-link" disabled={!canSave} onClick={async()=>{if(await b.replace({...x.editor,restoreReason:x.editor.reason},'恢复副本前的本人稿',b.guard()))close();else say('当前稿未改动，请核对基准。')}}>{uiText("恢复到本人稿，保留现稿副本")}</button>
  </section>)}</details>}
- <Option name="全部记录"  click={()=>open('process')}/>
- {facts?.history.map(r=><div key={r.id}><small>{r.action==='complete'?'完成':'更正'} · {r.actor.name} · {formatTime(r.recordedAt)}</small><p className="td-text">{r.note??r.reason}</p></div>)}
+ <Option name={uiText("全部记录")}  click={()=>open('process')}/>
+ {facts?.history.map(r=><div key={r.id}><small>{r.action==='complete'?uiText('完成'):uiText('更正')} · {r.actor.name} · {formatTime(r.recordedAt)}</small><p className="td-text">{r.note??r.reason}</p></div>)}
  <BriefSidebar b={b} collaboration={c.view} collaborationFailed={c.failed} onReadHandoff={see}/>
  </div></Sheet>}
  {panel==='process'&&<TaskProcess detail={detail} c={c} navigate={navigate} onClose={close}/>}

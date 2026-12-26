@@ -19,7 +19,7 @@ const relations=['scope','evidence','answer','correction','use','result','formal
 type Link=MemoryRef&{relation:typeof relations[number];part:string};
 const kinds=['situation','observation','question','method','hypothesis','progress','usage','outcome'] as const;
 export type LessonUse={id:string;draft:number;version:number;published:boolean;
- selection:{items:(MemoryRef&{purpose:string})[];background?:MemoryRef;backgrounds?:MemoryRef[]}};
+ selection:{items:(MemoryRef&{purpose:string})[];background?:MemoryRef;backgrounds?:MemoryRef[];parts?:(MemoryRef&{start:number;end:number})[]}};
 type Comparison={population:string;measure:string;baseline:string;window:string};
 type Evidence=Comparison&{observation:string;position:'support'|'counter'|'unknown'};
 export type MemoryInput={
@@ -137,7 +137,9 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
       canonical({origin:old.origin??null})!==canonical({origin:data.origin??null})))fail('FORBIDDEN');
    if(old&&old.lesson?.agreementYear!==data.lesson?.agreementYear)fail('FORBIDDEN');
    if(old?.links.some(prior=>!links.some(link=>canonical(link)===canonical(prior))))fail('FORBIDDEN');
-   if(old?.lesson?.sources.some(s=>!data.lesson?.sources.some(x=>canonical(x)===canonical(s))))fail('FORBIDDEN');
+   if(old?.lesson?.sources.some(s=>!data.lesson?.sources.some(x=>canonical(x)===canonical(s)||
+    s.incomplete===true&&!!s.bodyDigest&&Number.isSafeInteger(x.end)&&x.end!>s.end!&&typeof x.incomplete==='boolean'&&
+    canonical({...x,end:s.end,incomplete:true})===canonical(s))))fail('FORBIDDEN');
    if(old?.archived)data.archived=true;
    if(data.origin&&(data.taskId!==data.origin.taskId||!outcomeFact(db,w,actor.id,data.origin)))fail('FORBIDDEN');
    for(const link of links){
@@ -295,7 +297,8 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
    }
    const exact={id:ref.id,version:Number(row.version)};
    if(!read(w,exact))fail('REVISION_CONFLICT');
-   links.push({...exact,relation:'use',part:use.published?'保存版 '+use.version:'编辑稿 '+use.draft});
+   const area=use.selection.parts?.find(p=>p.id===ref.id&&p.version===ref.version);
+   links.push({...exact,relation:'use',part:(use.published?'保存版 '+use.version:'编辑稿 '+use.draft)+(area?' ['+area.start+','+area.end+')':'')});
   }
   const prior=db.prepare(`SELECT json_extract(data,'$.use') u FROM memory_versions
    WHERE workspace_id=? AND actor_id=? AND json_extract(data,'$.use.id')=?
@@ -356,9 +359,14 @@ export function recordAssociations(db:DatabaseSync,w:string,actor:LocalActor,tas
 }
 
 export function commitInsights(db:DatabaseSync,w:string,actor:LocalActor,turn:string,batch:Learning,
- exclude:readonly string[],fail:Fail){
+ exclude:readonly string[],fail:Fail,ownerEdit=false){
  const owner=[w,actor.id] as const;
  const policy=readPolicy(db,...owner);
+ if(ownerEdit){
+  if(!policy.grant||batch.items.size||batch.changes.size!==1||![...batch.changes.values()].every(x=>['correct','stop','restore'].includes(x.action)))fail('FORBIDDEN');
+  // Only check the selected owner's original locally. Never persist this view.
+  policy.state='active';policy.discovery=true;
+ }
  if(batch.epoch!==policy.epoch)return;
  for(const change of batch.changes.values()){
   if(change.action==='restore'?!restorable(db,...owner,policy,change.key,exclude):
@@ -420,7 +428,7 @@ export function commitInsights(db:DatabaseSync,w:string,actor:LocalActor,turn:st
    links.push({id,version:Number(n),relation:'answer',part:insight.kind});
   }
   const origin=originOf(insight.source);
-  const data:Data={...(insight.agreement?{personal:true as const}:origin?{taskId:origin.taskId,origin}:{caseId:insight.source.split(':')[1]!}),...(insight.comparison?{evidence:insight.comparison}:{}),kind:insight.target?'outcome':['alternative','choice'].includes(insight.kind)?'observation':insight.kind as Data['kind'],
+  const data:Data={...(insight.agreement?{personal:true as const}:origin?{taskId:origin.taskId,origin}:{caseId:insight.source.split(':')[1]!}),...(insight.comparison?{evidence:insight.comparison}:{}),kind:insight.target&&insight.kind!=='hypothesis'?'outcome':['alternative','choice'].includes(insight.kind)?'observation':insight.kind as Data['kind'],
     text:'原件片段',author:insight.agreement?'owner':'agent',links,
     insight,markers:[stamp],changeDigest:identity,...(insight.kind==='question'?{status:'waiting'}:{})};
   runOperationInTransaction(db,w,actor,operation,{learning:identity},()=>appendMemory(db,owner,operation,operation,1,data),fail);

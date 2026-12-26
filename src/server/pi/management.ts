@@ -33,7 +33,7 @@ export function createManagementSessions(dataDir:string,workspaceId:string,actor
   if(!stat.isFile()||stat.nlink!==1||!stat.size||stat.uid!==process.getuid?.()||stat.size>128*1024*1024)throw Error('HISTORY');
   return {dir,file};
  }
- async function history(identity:Identity,outcomes?:Map<string,string>){
+ async function history(identity:Identity,outcomes?:Map<string,string>,pending?:{op:string;inferences:string[]}){
   const found=locate(keyOf(identity),identity.conversation);
   const exchanges:Exchange[]=[];
   if(!found)return exchanges;
@@ -52,6 +52,11 @@ export function createManagementSessions(dataDir:string,workspaceId:string,actor
    if(m.role==='assistant'){
     current.answer+=m.content.flatMap(x=>x.type==='text'?[x.text]:[]).join('');
     outcomes?.set(current.operationId,m.stopReason);
+    if(pending?.op===current.operationId)for(const part of m.content){
+     if(part.type!=='toolCall'||part.name!=='aurora_case_insight')continue;
+     const {kind,condition}=part.arguments;
+     if(kind==='derive'&&typeof condition==='string'&&condition.length<=3000)pending.inferences.push(condition);
+    }
    }
   }
   return exchanges;

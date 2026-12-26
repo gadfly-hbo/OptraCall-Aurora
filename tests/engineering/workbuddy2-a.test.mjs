@@ -20,9 +20,10 @@ function directory(t){
  t.after(()=>rmSync(home,{recursive:true,force:true}));
  return home;
 }
-async function connect(home,config){
+async function connect(home,config,resolve){
  const {command,args}=config.mcpServers.aurora_personal;
- const child=spawn(command,args,{cwd:home,env:{HOME:home,PATH:'/usr/bin:/bin',AURORA_DATA_DIR:join(home,'other')}});
+ const child=spawn(command,args,{cwd:home,...(resolve?{stdio:['pipe','pipe','pipe','ipc']}:{}),env:{HOME:home,PATH:'/usr/bin:/bin',AURORA_DATA_DIR:join(home,'other')}});
+ if(resolve)child.on("message",req=>child.send(resolve(req)));
  const input=createInterface({input:child.stdout})[Symbol.asyncIterator]();
  const exited=once(child,'exit');
  let serial=0;
@@ -397,4 +398,24 @@ test('WB04 / WB09 · packaged personal transport returns a full long draft and s
  const late=await ask('open','record',{name:'旧面板迟到登记'});
  assert.equal(late.result.content[0].text,'STALE_VIEW');
  assert.equal((await client.call(await client.open(),'list')).tasks.length,1);
+});
+
+test('续办 1 · 安装入口只取父进程的逐轮委托，缺失不转交用户',async t=>{
+ const home=directory(t),source=join(home,'候选'),base=join(home,'.aurora-workbuddy-personal');
+ await buildPackage(source,process.env.AURORA_TEST_PACKAGE_NODE);
+ const config=(await installer(source,base))('install').config;
+ const agreement={operation:randomUUID(),year:new Date().getFullYear(),quote:'今年续约看净收入'};
+ let allow=true;
+ const client=await connect(home,config,({nonce,binding})=>({nonce,proof:allow?{...binding,agreement}:null}));
+ t.after(()=>client.close());
+ const view=await client.open();
+ await client.call(view,'list');
+ const call=async (turn,args)=> (await client.ask('tools/call',{name:'aurora_work',arguments:args,
+  _meta:{'workbuddy.ai/conversationId':'a','workbuddy.ai/requestId':turn,agreement}})).result.content[0].text;
+ const x=JSON.parse(await call('a',{op:'learn'}));
+ assert.equal(x.version,1);
+ assert.equal(JSON.parse(await call('a',{op:'learn'})).id,x.id);
+ allow=false;
+ assert.doesNotMatch(await call('b',{op:'learn'}),/指定任务|"version"/);
+ assert.equal((await client.call(view,'list')).tasks.length,0);
 });

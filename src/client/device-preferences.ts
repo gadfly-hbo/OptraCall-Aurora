@@ -9,7 +9,7 @@ export function devicePreferences():{theme:Theme;collapsed:boolean} {
  }catch{return {theme:'light',collapsed:false};}
 }
 /** Re-read on every update so independent controls/windows do not erase each other. */
-export function saveDevicePreferences(patch:{theme?:Theme;collapsed?:boolean}):boolean {
+export function saveDevicePreferences(patch:{theme?:Theme;collapsed?:boolean;language?:Language}):boolean {
  try {
   const raw=localStorage.getItem(key),stored=raw===null?{}:JSON.parse(raw);
   if(!stored||typeof stored!=='object'||Array.isArray(stored))return false;
@@ -20,4 +20,10 @@ export function validProductLocation(path:string):boolean {
  if(path.length>2500)return false;
  const base=path.split('?')[0];
  return ['/mail','/cases','/tasks','/goals','/starmap','/knowledge','/help','/settings'].includes(base!)||/^\/(cases|tasks|projects)\/[0-9a-f-]{36}$/u.test(base!);
+}
+
+export type Language='zh'|'en';
+export function deviceLanguage():Language {
+ try{return JSON.parse(localStorage.getItem(key)??'null')?.language==='en'?'en':'zh'}
+ catch{return 'zh'}
 }

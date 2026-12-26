@@ -633,7 +633,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
   if(hits.length>1&&process.env.AURORA_SEMANTICA_PYTHON){
    const subset=hits.slice(0,32).map(x=>{
     const data=JSON.parse(x.text);
-    return {id:x.key,version:Number(x.key.split(':')[3]),terms:[data.quote,data.condition,data.ownerCorrection].filter(Boolean)};
+    return {id:x.key,version:Number(x.key.split(':')[3]),terms:[data.ownerCorrection,data.inference?.method,data.inference?.boundary,data.inference?.counter,data.inference?.revisit,data.quote,data.condition].filter(Boolean)};
    });
    const ranked=await rankMemory(subset,query,r=>api.assistant.policy.currentMemory(r.id,scope.exclude),undefined,signal);
    if(ranked.state==='stale')throw new RootCommandError('REVISION_CONFLICT');

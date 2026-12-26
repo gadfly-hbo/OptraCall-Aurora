@@ -1,3 +1,4 @@
+import {uiText} from './language.ts';
 import {createContext,useContext,useEffect,useRef,useState} from 'react';
 import {compositionBoundary} from '../shared/assistant.ts';
 import {usePreparation} from './preparation.tsx';
@@ -11,8 +12,8 @@ export function Writing(props:Props){
  const field=undo&&props.fields.find(([name,current])=>undo.label===name&&undo.after===current);
  const auth=useContext(WritingContext),[visible,show]=useState(false);
  if(!auth||props.disabled)return null;
- return <><Spark name={'推敲'+props.fields.map(x=>x[0]).join('与')} click={()=>show(true)}/>
- {field&&undo&&<button type="button" className="text-link" onClick={()=>{field[2](undo.before);keep(undefined)}}>撤销采用</button>}
+ return <><Spark name={uiText('推敲')+props.fields.map(x=>uiText(x[0])).join(uiText('与'))} click={()=>show(true)}/>
+ {field&&undo&&<button type="button" className="text-link" onClick={()=>{field[2](undo.before);keep(undefined)}}>{uiText("撤销采用")}</button>}
  {visible&&<Composer {...props} fields={props.fields.map(([label,before,apply])=>[label,before,after=>{keep({label,before,after});apply(after)}])} {...auth} close={()=>show(false)}/>}</>
 }
 function Composer({fields,w,a,close}:Props&{w:string;a:string;close():void}){
@@ -47,15 +48,15 @@ function Composer({fields,w,a,close}:Props&{w:string;a:string;close():void}){
    current:()=>current.current===stamp&&JSON.stringify(latest.current())===JSON.stringify(chosen),complete:r=>set({epoch:r.epoch,answer:r.answer})});
  }
  const valid=answer&&ai.policy?.valid&&answer.epoch===ai.policy.epoch;
- return <Sheet title={'推敲'+label} style="panel" close={close}>
+ return <Sheet title={uiText('推敲')+uiText(label)} style="panel" close={close}>
  {fields.length>1&&<div className="sc-chips">{fields.map(([name,body],i)=><button type="button" key={name} disabled={ai.loading} aria-pressed={index===i}
- onClick={()=>{pick(i);select(undefined);edit(body);set(undefined);ask('')}}>{name}</button>)}</div>}
- <div className="sx-form"><label>本人稿<textarea key={index} ref={draft} rows={5} value={text} onChange={e=>{select(undefined);edit(e.target.value);set(undefined)}}/></label>
- <label>想一起想什么？<input value={question} onChange={e=>{ask(e.target.value);set(undefined)}}/></label>
- <button type="button" className="btn secondary" disabled={ai.loading||!(question.trim()||text.trim())} onClick={run}>讨论</button>
- {selection&&<button type="button" className="text-link" onClick={()=>{draft.current?.setSelectionRange(0,0);select(undefined);set(undefined)}}>仅讨论选段 · 改用全文</button>}
+ onClick={()=>{pick(i);select(undefined);edit(body);set(undefined);ask('')}}>{uiText(name)}</button>)}</div>}
+ <div className="sx-form"><label>{uiText("本人稿")}<textarea key={index} ref={draft} rows={5} value={text} onChange={e=>{select(undefined);edit(e.target.value);set(undefined)}}/></label>
+ <label>{uiText("想一起想什么？")}<input value={question} onChange={e=>{ask(e.target.value);set(undefined)}}/></label>
+ <button type="button" className="btn secondary" disabled={ai.loading||!(question.trim()||text.trim())} onClick={run}>{uiText("讨论")}</button>
+ {selection&&<button type="button" className="text-link" onClick={()=>{draft.current?.setSelectionRange(0,0);select(undefined);set(undefined)}}>{uiText("仅讨论选段 · 改用全文")}</button>}
  {ai.control}
- {valid&&<><textarea aria-label="建议稿" rows={6} value={answer.answer} onChange={e=>set({...answer,answer:e.target.value})}/>
+ {valid&&<><textarea aria-label={uiText("建议稿")} rows={6} value={answer.answer} onChange={e=>set({...answer,answer:e.target.value})}/>
  <button type="button" className="btn primary" disabled={basis[index]!==value||!answer.answer.trim()||answer.answer.length>20000}
- onClick={()=>{apply(selection?text.slice(0,selection[0])+answer.answer+text.slice(selection[1]):answer.answer);close()}}>填回{label}</button></>}</div></Sheet>
+ onClick={()=>{apply(selection?text.slice(0,selection[0])+answer.answer+text.slice(selection[1]):answer.answer);close()}}>{uiText("填回")}{uiText(label)}</button></>}</div></Sheet>
 }

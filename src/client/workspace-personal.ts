@@ -1,9 +1,11 @@
+import {readMail} from './mail-api.ts';
+import {applyMove,type CalendarChange} from '../shared/calendar.ts';
 import {backupBase,generation} from './workspace-generation.ts';
 import {managementValidation as v} from './management-api.ts';
 import {reminder,validPersonal as valid,type WorkspacePersonal,type ReminderPreference} from '../shared/backup.ts';
 export type {WorkspacePersonal,ReminderPreference} from '../shared/backup.ts';
 import {changeDay,type DayChange} from '../shared/daily.ts';
-export type PersonalAction=DayChange|{kind:'pin';id:string;pinned:boolean}|{kind:'move_pin';id:string;direction:-1|1}|{kind:'reminder';id:string;patch:Partial<ReminderPreference>}|{kind:'read_many';ids:string[];at:string}|{kind:'recommendation';patch:Partial<Pick<WorkspacePersonal['recommendation'],'collapsed'|'hiddenUntil'>>}|{kind:'recommendation_hide';id:string;until:string}|{kind:'recommendation_restore'}|{kind:'intro';value:WorkspacePersonal['intro']};
+export type PersonalAction=DayChange|CalendarChange|{kind:'pin';id:string;pinned:boolean}|{kind:'move_pin';id:string;direction:-1|1}|{kind:'reminder';id:string;patch:Partial<ReminderPreference>}|{kind:'read_many';ids:string[];at:string}|{kind:'recommendation';patch:Partial<Pick<WorkspacePersonal['recommendation'],'collapsed'|'hiddenUntil'>>}|{kind:'recommendation_hide';id:string;until:string}|{kind:'recommendation_restore'}|{kind:'intro';value:WorkspacePersonal['intro']};
 export type PersonalLock=<T>(name:string,action:()=>T|Promise<T>)=>Promise<T>;
 export const personalKey=(w:string,a:string)=>`aurora.wh.personal:${w}:${encodeURIComponent(a)}`+(generation?':'+generation:'');
 const ownerKey=(w:string)=>'aurora.wh.legacy-pin-owner:'+w;
@@ -22,6 +24,7 @@ export async function loadWorkspacePersonal(w:string,a:string,storage:Storage=lo
  return lock('aurora.wh.legacy-pins:'+w,()=>{const latest=read(w,a,storage);if(latest)return latest;const state=empty(w,a),rawOwner=storage.getItem(ownerKey(w));let owner:string|null=null;if(rawOwner!==null){const o:unknown=JSON.parse(rawOwner);if(!v.record(o)||Object.keys(o).length!==1||!v.str(o.actorId)||!o.actorId)throw Error('Legacy owner scope unreadable and preserved');owner=o.actorId;}if(owner!==null&&owner!==a)return state;const old=storage.getItem('aurora.pins.'+w);if(old===null)return state;const pins:unknown=JSON.parse(old);if(!Array.isArray(pins)||!pins.every(v.id)||new Set(pins).size!==pins.length)throw Error('Original legacy pins unreadable and preserved');if(owner===null)storage.setItem(ownerKey(w),JSON.stringify({actorId:a}));return {...state,pins:[...pins]};});
 }
 function apply(state:WorkspacePersonal,action:PersonalAction):WorkspacePersonal {
+ if(action.kind==='calendar')return {...state,days:applyMove(state.days??[],action)};
  if(action.kind==='daily')return {...state,days:changeDay(state.days??[],action)};
  if(action.kind==='pin'){if(!v.id(action.id)||typeof action.pinned!=='boolean')throw Error('Invalid pin');const exists=state.pins.includes(action.id);return exists===action.pinned?state:{...state,pins:action.pinned?[...state.pins,action.id]:state.pins.filter(id=>id!==action.id)};}
  if(action.kind==='move_pin'){if(!v.id(action.id)||![-1,1].includes(action.direction))throw Error('Invalid pin move');const index=state.pins.indexOf(action.id),next=index+action.direction;if(index<0||next<0||next>=state.pins.length)return state;const pins=[...state.pins];[pins[index],pins[next]]=[pins[next]!,pins[index]!];return {...state,pins};}
@@ -33,4 +36,14 @@ function apply(state:WorkspacePersonal,action:PersonalAction):WorkspacePersonal 
  if(action.kind==='intro'){if(!['new','skipped','seen'].includes(action.value))throw Error('Invalid intro state');return {...state,intro:action.value};}throw Error('Unknown preference action');
 }
 /** Native per-key browser lock + latest-field intent merge; no business writes or second reminder ledger. */
-export async function editWorkspacePersonal(w:string,a:string,action:PersonalAction,storage:Storage=localStorage,lock:PersonalLock=nativeLock):Promise<WorkspacePersonal>{scope(w,a);return lock(personalKey(w,a),async()=>{const state=await loadWorkspacePersonal(w,a,storage,lock),next=apply(state,action);if(next===state)return state;if(state.revision===Number.MAX_SAFE_INTEGER)throw Error('Preference revision exhausted');const saved={...next,revision:state.revision+1};if(!valid(saved,w,a))throw Error('Invalid personal result');storage.setItem(personalKey(w,a),JSON.stringify(saved));if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('aurora:personal-change',{detail:{workspaceId:w,actorId:a}}));return saved;});}
+async function verifyAction(w:string,a:string,change:CalendarChange){
+ const box=await readMail(new AbortController().signal);
+ const row=box.threads.find(t=>t.task.item.id===change.item.task);
+ if(box.workspace.id!==w||box.actor.id!==a||!row||['done','terminated'].includes(row.task.item.status)||
+    !row.daily?.choices.includes(change.item.action))throw Error('Action has changed');
+}
+export async function editWorkspacePersonal(w:string,a:string,action:PersonalAction,storage:Storage=localStorage,lock:PersonalLock=nativeLock,verify=verifyAction):Promise<WorkspacePersonal>{
+ scope(w,a);
+ return lock(personalKey(w,a),async()=>{
+ if(action.kind==='calendar')await verify(w,a,action);
+ const state=await loadWorkspacePersonal(w,a,storage,lock),next=apply(state,action);if(next===state)return state;if(state.revision===Number.MAX_SAFE_INTEGER)throw Error('Preference revision exhausted');const saved={...next,revision:state.revision+1};if(!valid(saved,w,a))throw Error('Invalid personal result');storage.setItem(personalKey(w,a),JSON.stringify(saved));if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('aurora:personal-change',{detail:{workspaceId:w,actorId:a}}));return saved;});}

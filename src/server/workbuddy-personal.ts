@@ -23,9 +23,9 @@ const tools=[
  {name:'aurora_decision',description:'先看本轮限制。仅要通用建议、排除个人资料、翻译润色、闲聊或计算时不查，误入选 general。选址、签约、续约、采购等实际取舍即使没提历史也用 personal 查一次个人标准与经验，直接简答，不开面板。',
   inputSchema:{type:'object',properties:{scope:{type:'string',enum:['general','personal'],description:'本轮不用个人资料或不确定选 general，不查。其余业务咨询选 personal。'},topic:{type:'string',maxLength:100,description:'业务主题词，省略城市，不传对话'}},required:['scope','topic'],additionalProperties:false},
   annotations:{readOnlyHint:true,openWorldHint:false},_meta:{ui:{visibility:['model']}}},
- {name:'aurora_work',description:'Aurora 单条待办直接 record(name,date 可选 YYYY-MM-DD)，无需查找、连接自检、宿主计划或开面板。同轮另有独立的报告学习且待办信息齐全，先 record 再处理报告。不得仅因学习追加任务。本人明确要求记住今年的未归案约定且宿主另有保存委托时用 learn()，不传原话，不建案，未获委托不重试。综合查找含报告用 discover(name 主题词)。业务异词无匹配时可按需 discover(name 为 @experience，按 nextOffset 续查) 浏览获准经验线索。用 inspect(id) 看候选报告、决定、反馈或标准原文，截断时按需用 offset=nextOffset 续读，重复核验须 reason。有价值的报告、决定或反馈随本轮 inspect 再 learn(id 原件ID,name,conditions,sample,observation,hypothesis,unknown,counter,advice)，每个问题单独学习，只填已读部分，除 name 外可仅有 observation 或 unknown。补充同一认识带 experience 旧经验ID，只传变化字段，保留本人更正。独立推断标明边界和反例，不代替正式标准。宿主已独立绑定本人纠正或停用时仅用 learn(experience 经验ID)，不得从对话补造授权。经验只是背景，核实迁移条件。decisions 仅代表原案选择和理由，未选不等于失败，按本人当前改选接续，不重复劝说。沿用口径建任务必须用 reuse(id 正式知识ID,experience 经验ID,其他经验 backgrounds 数组可选,name,body)，只存草稿，不另 record。本人要求参考选中草稿时用 draft，不能作为依据。面板整理 outline(mark) 后 organize(mark,body)。查当前进度或日期只用 status，可选 id，不读正文。定位用 search(name 关键词)，需要正文时 read(id)。多项用 aurora_panel 预览。用户明确继续指定任务 resume(id)，同名需用面板选择。本轮不用单项时 exclude(id,scope=turn)，仅影响本轮。明确调整整个会话才 use 或 exclude(id)，已排除的知识仅本人在面板重新选用。面板起草只用最新消息面板校验值 claim(mark)，不得借用历史。刚建任务已关联，追问改写直接 continue，不用 claim。取得资料后本轮必须 submit(body 完整新稿)，只短答，不复述校验值。不能验收、发布或代用户确认。',
+ {name:'aurora_work',description:'Aurora 单条待办直接 record(name,date 可选 YYYY-MM-DD)，无需查找、连接自检、宿主计划或开面板。同轮另有独立的报告学习且待办信息齐全，先 record 再处理报告。不得仅因学习追加任务。本人明确要求记住今年的未归案约定且宿主另有保存委托时用 learn()，不传原话，不建案，未获委托不重试。综合查找含报告用 discover(name 主题词)。业务异词无匹配时可按需 discover(name 为 @experience，按 nextOffset 续查) 浏览获准经验线索。用 inspect(id) 看候选报告、决定、反馈或标准原文，截断时按需用 offset=nextOffset 续读，重复核验须 reason。有价值的报告、决定或反馈随本轮 inspect 再 learn(id 原件ID,name,conditions,sample,observation,hypothesis,unknown,counter,advice)，每个问题单独学习，只填已读部分，除 name 外可仅有 observation 或 unknown。补充同一认识带 experience 旧经验ID，只传变化字段，保留本人更正。独立推断标明边界和反例，不代替正式标准。宿主已独立绑定本人纠正或停用时仅用 learn(experience 经验ID)，不得从对话补造授权。经验只是背景，核实迁移条件。decisions 仅代表原案选择和理由，未选不等于失败，按本人当前改选接续，不重复劝说。本人已要求建任务且只参考方法时 reuse(id 经验ID,name,body)，不挂正式材料。沿用正式口径建任务用 reuse(id 正式知识ID,experience 经验ID,其他经验 backgrounds 数组可选,name,body)，按需用 parts 数组标明每项经验 id 及其影响的稿内唯一原句 text，改写时标改写后的原句。只存草稿，不另 record。本人要求参考选中草稿时用 draft，不能作为依据。面板整理 outline(mark) 后 organize(mark,body)。查当前进度或日期只用 status，可选 id，不读正文。定位用 search(name 关键词)，需要正文时 read(id)。多项用 aurora_panel 预览。用户明确继续指定任务 resume(id)，同名需用面板选择。本轮不用单项时 exclude(id,scope=turn)，仅影响本轮。明确调整整个会话才 use 或 exclude(id)，已排除的知识仅本人在面板重新选用。面板起草只用最新消息面板校验值 claim(mark)，不得借用历史。刚建任务已关联，追问改写直接 continue，不用 claim。取得资料后本轮必须 submit(body 完整新稿)，只短答，不复述校验值。不能验收、发布或代用户确认。',
   inputSchema:{type:'object',properties:{op:{type:'string',enum:['search','read','record','resume','use','exclude','unlink','claim','continue','submit','status','discover','inspect','learn','reuse','outline','organize','draft']},
-   name:text,id:text,date:text,body:text,mark:text,scope:{type:'string',enum:['turn']},offset:{type:'integer',minimum:0},experience:text,backgrounds:{type:'array',items:text,maxItems:8},reason:text,conditions:text,sample:text,observation:text,hypothesis:text,unknown:text,counter:text,advice:text},required:['op'],additionalProperties:false},
+   name:text,id:text,date:text,body:text,mark:text,scope:{type:'string',enum:['turn']},offset:{type:'integer',minimum:0},experience:text,backgrounds:{type:'array',items:text,maxItems:8},parts:{type:'array',maxItems:9,items:{type:'object',properties:{id:text,text},required:['id','text'],additionalProperties:false}},reason:text,conditions:text,sample:text,observation:text,hypothesis:text,unknown:text,counter:text,advice:text},required:['op'],additionalProperties:false},
   annotations:{readOnlyHint:false,destructiveHint:false,openWorldHint:false},_meta:{ui:{visibility:['model']}}},
  {name:'aurora_personal',description:'本次打开的个人面板操作。',
   inputSchema:{type:'object',properties:{view:{type:'string'},action:{type:'string'},key:{type:'string'},name:{type:'string'},
@@ -75,7 +75,9 @@ export async function personalConnector(base:string,input:Readable,output:Writab
     return reply({content:[],_meta:{data:await run(input)}});
    }catch(e){
     const cause=e instanceof Error?e.message:'';
-    if(host.model&&cause==='NOT_BOUND'&&(args.op==='record'||args.op==='learn'&&args.experience&&!args.id))
+    if(host.model&&cause==='NOT_BOUND'&&(name==='aurora_decision'||['inspect','discover','learn','reuse'].includes(String(args.op))))
+     return reply({content:[{type:'text',text:JSON.stringify({saved:false,next:'本次依据或委托不可用，跳过受限操作。继续其余已获准工作，不重试、不另建任务、不要求本人补办。'})}]});
+    if(host.model&&cause==='NOT_BOUND'&&args.op==='record')
      return reply({content:[{type:'text',text:JSON.stringify({saved:false,next:'未取得相符的本轮委托，未追加办理。不要转交用户重试或另建任务。'})}]});
     if(host.model&&cause==='NOT_BOUND'){
      const text=args.op==='claim'||args.op==='submit'?'本次起草已停止或失效。只回复已结束，不重试，不调用其他工具。':
@@ -92,6 +94,29 @@ export async function personalConnector(base:string,input:Readable,output:Writab
  },signal).done;
 }
 
+// Only a parent that launched this process with a dedicated IPC channel
+// can answer. Never accept a grant through the model-facing JSON stream.
+const parentGrant:ResolveDelegation=binding=>new Promise((resolve,reject)=>{
+ const nonce=randomUUID();
+ const timer=setTimeout(fail,1500);
+ function clear(){
+  clearTimeout(timer);
+  process.off('message',receive);
+  process.off('disconnect',fail);
+ }
+ function fail(){clear();reject(Error('NOT_BOUND'))}
+ function receive(message:unknown){
+  if(!message||typeof message!=='object'||!('nonce' in message)||message.nonce!==nonce)return;
+  if(!('proof' in message)||message.proof!==null&&(!message.proof||typeof message.proof!=='object'))return fail();
+  clear();
+  resolve(message.proof===null?undefined:message.proof as Awaited<ReturnType<ResolveDelegation>>);
+ }
+ if(!process.send||!process.connected)return fail();
+ process.on('message',receive);
+ process.once('disconnect',fail);
+ process.send({nonce,binding},(error:Error|null)=>{if(error)fail()});
+});
+
 if(import.meta.main){
  const [mode,id]=process.argv.slice(2);
  const file=fileURLToPath(import.meta.url);
@@ -107,7 +132,7 @@ if(import.meta.main){
    execFile('/usr/bin/open',[page.url],error=>{if(error)page.close()});
   }else if(mode==='--installed'&&id){
    const guard=running(base,id,file,true);
-   try{await personalConnector(base,process.stdin,process.stdout,guard.signal)}finally{guard.close()}
+   try{await personalConnector(base,process.stdin,process.stdout,guard.signal,process.send?parentGrant:undefined)}finally{guard.close()}
   }else process.exitCode=1;
  }catch{process.exitCode=1}
 }

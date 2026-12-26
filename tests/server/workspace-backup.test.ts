@@ -689,3 +689,36 @@ test('B4 独立端预览之后删除，拒旧档并成功还原保护后的档�
  assert.equal(f.host.management.memory.search(f.w,'撤回金额').length,0);
  assert.deepEqual(f.host.management.operationResult(f.w,op),{contract:'aurora.memory/1',operationId:op});
 });
+
+test('续办 6 · 35 存量切换、重开和回退，旧办理拒写，限制不倒退',async t=>{
+ const f=await fixture(t),caseId=f.add('转换前').id;
+ const archive=await f.download();
+ const old=mailArchive(archive,join(f.dataDir,'old-35.sqlite'),'DROP TABLE memory_links;DROP TABLE memory_versions;PRAGMA user_version=35;',35);
+ const previous=f.host.management;
+ const preview=await f.preview(old);
+ assert.equal(preview.schema,35);
+ assert.ok((await f.confirm(old,preview.token)).ok);
+ await f.reopen();
+ const w=f.w;
+ assert.throws(()=>previous.createCase({workspaceId:w,operationId:randomUUID(),name:'过期'}));
+ assert.equal(f.host.management.get('case',w,caseId).name,'转换前');
+ const restore=async(file:Buffer,token:string)=>{
+  const h={'X-Aurora-Generation':token};
+  const a=await f.post('preview',file,h);
+  assert.equal(a.status,200);
+  const next=await a.json();
+  assert.equal((await f.post('restore',file,{...h,'X-Aurora-Preview':next.token,'X-Aurora-Confirm':'replace'})).status,200);
+  await f.reopen();return next.token;
+ };
+ const token=await restore(archive,preview.token);
+ const m=f.host.management.memory,id=randomUUID();
+ m.save(w,randomUUID(),{id,caseId,kind:'observation',expected:0,text:'受限样本'});
+ m.control(w,randomUUID(),{id,action:'stop',expected:1});
+ const h={'X-Aurora-Generation':token};
+ assert.equal((await f.post('preview',old,h)).ok,false);
+ const current=await f.post('export',undefined,h);
+ assert.equal(current.status,200);
+ await restore(Buffer.from(await current.arrayBuffer()),token);
+ assert.equal(f.host.management.memory.search(w,'受限样本').length,0);
+ assert.equal(f.host.management.get('case',w,caseId).name,'转换前');
+});

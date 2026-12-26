@@ -16,7 +16,7 @@ export async function rankMemory(candidates:Candidate[],q:string,current:(r:Memo
  const rows=input.map(({id,version,terms})=>{
   const key=createHash('sha256').update(JSON.stringify([id,version])).digest('hex');
   ids.set(key,{id,version});
-  return {key,fields:{memory:terms.slice(0,4).map(s=>s.slice(0,160))},sources:[]};
+  return {key,fields:{memory:terms.slice(0,7).map(s=>s.slice(0,160))},sources:[]};
  });
  if(!rows.length)return {state:'stale',matches:[],related:[]};
  try{

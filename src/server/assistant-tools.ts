@@ -271,7 +271,7 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
  const canLearn=(key:string)=>/^(record:|memory:outcome:|memory:[0-9a-f-]{36}:)/u.test(key)&&!key.includes('@');
  const learning:ManagementTool[]=!selection&&batch&&(scope.eligible.some(s=>canLearn(s.key)||s.key.startsWith('memory:insight:'))||writing||store.policy.read().grant?.memory)?[{
   name:'aurora_case_insight',description:'获准业务中按价值保留独立个案认识。先取得读取回执，再选已读原件的准确片段，不能与首次读取并发。可和已有依据的起草一并提交，保留条件。有新增实绩时按证据关联已有问题，部分证据不证明全局。本人明确更正或停用指定经验时引用本轮完整指令，只调整该条。可按上轮唯一依据理解本人指代。明确更正观察、方法、问题、假设、反例、支持时 condition 填更正后的完整原话，不得省略否定或例外。普通咨询、无新增或禁留时跳过。无需准备稿、请人确认或另建任务。不改变正式依据。',
-  fields:{key:'已读决定、反馈或成果 key，明确年度约定用 @owner',kind:'restore 恢复、delete 本人已明确确认删除并保留原件和阻止同源重学，或明确允许重新提炼、拒绝标记且知悉可能重学、禁止从本案再次提炼。删除前须说明范围和副本、无标记可能重学，仅用 @owner 和本人完整指令，未确认不得操作。agreement 本人明确要求记住的今年约定，quote 取要求之后完整原话。observation 观察、method 原文方法、derive 自主归纳方法（须有长期许可，quote 为原件原话，condition 为 JSON，method 归纳、boundary 边界，counter 反例与 revisit 改判证据可选，target 可列其他已读观察或原文方法 key 以逗号分隔；不写敏感细节，不推定偏好）、choice 本案决定（完整原文和完整说明，不视为长期偏好；按本次改选继续，不重复劝说）、finding 局部实绩（仅反馈，condition 原文覆盖范围，target 指向已读问题或假设，不外推）、alternative 当时未选方案（须有原文原因，不代表失败）、question 待核问题、hypothesis 假设、counter 反例、support 支持、correct 更正、stop 停用、archive 暂缓',quote:'原件连续文字，控制时为本人原话',condition:'适用条件原文或空串。个案记录支持和反例可填 JSON，population、measure、window、baseline 各为已读原件连续文字，缺项勿推断',target:'counter、support、finding 指向已读问题或假设 key；derive 可填其他已读观察或原文方法 key，逗号分隔；其余填空串'},
+  fields:{key:'已读决定、反馈或成果 key，明确年度约定用 @owner',kind:'restore 恢复、delete 本人已明确确认删除并保留原件和阻止同源重学，或明确允许重新提炼、拒绝标记且知悉可能重学、禁止从本案再次提炼。删除前须说明范围和副本、无标记可能重学，仅用 @owner 和本人完整指令，未确认不得操作。agreement 本人明确要求记住的今年约定，quote 取要求之后完整原话。observation 观察、method 原文方法、derive 自主归纳方法（须有长期许可，quote 为原件原话，condition 为 JSON，method 归纳、boundary 边界，counter 反例与 revisit 改判证据可选，target 可列其他已读观察或原文方法 key 以逗号分隔；不写敏感细节，不推定偏好）、choice 本案决定（完整原文和完整说明，不视为长期偏好；按本次改选继续，不重复劝说）、finding 局部实绩（仅反馈，condition 原文覆盖范围，target 指向已读问题或假设，不外推）、alternative 当时未选方案（须有原文原因，不代表失败）、question 待核问题、hypothesis 假设、counter 反例、support 支持、correct 更正、stop 停用、archive 暂缓',quote:'原件连续文字，控制时为本人原话',condition:'适用条件原文或空串。个案记录支持和反例可填 JSON，population、measure、window、baseline 各为已读原件连续文字，缺项勿推断',target:'hypothesis 可指向已读问题 key，独立解释分条保留。counter、support、finding 指向已读问题或假设 key；derive 可填其他已读观察或原文方法 key，逗号分隔；其余填空串'},
   async run({key,kind,quote,condition,target},signal){
    verify(await collectSources(api,w,thread),signal);
    const read=(k:string)=>scope.passages.some(raw=>{
@@ -371,7 +371,9 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
     store.stage(c,op,batch);
     return '本人原话与 Agent 归纳分开，随本轮成功后保留为方法线索。';
    }
-   if(kind==='counter'||kind==='support'||kind==='finding'){
+   if(kind==='hypothesis'&&target){
+    if(previous(target).kind!=='question')invalid();
+   }else if(kind==='counter'||kind==='support'||kind==='finding'){
     if(!target)invalid();
     const parent=previous(target);
     if(!['question','hypothesis'].includes(parent.kind)||parent.source===sourceKey(key,t.kind==='case'?t.object:''))invalid();
@@ -409,6 +411,18 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
  return t.part==='personal'?tools.filter(tool=>tool.name==='aurora_search_sources'):tools;
 }
 
+// Trace intact, unique new lines. No prose is copied to the usage log.
+function retainedLines(before:string,proposal:string,body:string){
+ const old=new Set(before.split('\n')),suggested=new Set(proposal.split('\n'));
+ const spans=new Map<string,{start:number;end:number}|null>();
+ let start=0;
+ for(const line of body.split('\n')){
+  const end=start+line.length;
+  if(line.trim()&&!old.has(line)&&suggested.has(line))spans.set(line,spans.has(line)?null:{start,end});
+  start=end+1;
+ }
+ return [...spans.values()].filter(x=>x!==null);
+}
 export async function applyBrief(api:AssistantAccess,w:string,c:string,op:string,id:string,text:string){
  const store=api.assistant,thread=store.read(c),target=thread.target;
  if(target.kind!=='task'||typeof text!=='string'||!text.trim()||text.length>200000)invalid();
@@ -467,7 +481,7 @@ export async function applyBrief(api:AssistantAccess,w:string,c:string,op:string
     verify();
     if(target.part==='writing'||turn.sources.some(x=>x.key.startsWith('memory:')&&x.level!=='metadata'))store.policy.record({at:now(),operation:operationId,object:'task:'+target.object,
      recipient:'本人稿',purpose:'采用建议',
-     ...(s.background?.length?{background:s.background,
+     ...(s.background?.length?{background:s.background,...(s.background.length===1?{retained:retainedLines(before,s.text,body)}:{}),
       // SQLite substr counts code points. Only isolate a whole, appended
       // passage on unchanged adoption, never guess a paraphrase or edit.
       ...(before.trim()&&s.text===body&&body.startsWith(before+'\n')&&body.slice(before.length).trim()?

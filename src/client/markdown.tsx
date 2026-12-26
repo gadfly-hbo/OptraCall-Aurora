@@ -1,3 +1,4 @@
+import {uiText} from './language.ts';
 import {bodyHasResult} from '../shared/delivery-verification.ts';
 import { Marked } from 'marked';
 import type { MarkedToken, Token, Tokens } from 'marked';
@@ -17,7 +18,7 @@ function renderTokens(tokens: Token[], prefix?:string): ReactNode {
 }
 
 function renderTable(table: Tokens.Table) {
-  return <div className="brief-table-scroll" role="region" aria-label="说明书表格" tabIndex={0}>
+  return <div className="brief-table-scroll" role="region" aria-label={uiText("说明书表格")} tabIndex={0}>
     <table className="brief-table">
       <thead><tr>{table.header.map((cell, index) => <th key={index} scope="col" style={cell.align ? { textAlign: cell.align } : undefined}>{renderTokens(cell.tokens)}</th>)}</tr></thead>
       <tbody>{table.rows.map((row, index) => <tr key={index}>

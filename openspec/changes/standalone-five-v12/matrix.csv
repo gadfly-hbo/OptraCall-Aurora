@@ -1,0 +1,45 @@
+﻿编号,阶段,规格,对象,执行入口,证据索引,作者,独立复核
+B01,N0,S0,冻结层及继承完整,工程核验、隔离服务及样本,B01.log,通过,通过
+B02,N0,S0,真实基准与现状映射,工程核验、隔离服务及样本,reading.json + F-* / B-*,通过,通过
+B03,N0,S0,开工与回退条件,工程核验、隔离服务及样本,create.log verify7 ci.log,通过,通过
+G01,N1,S3,目标草稿,CaseDirectory / GoalDialog / GoalDefinitionEditor / CaseNote · /cases、goals、精确版本与星图,logs/real12 + logs/edge12 + logs/star12 + logs/browser13 · 03-goal.png 31-same.png,通过,通过
+G02,N1,S3,正式目标,CaseDirectory / GoalDialog / GoalDefinitionEditor / CaseNote · /cases、goals、精确版本与星图,logs/real12 + logs/edge12 + logs/star12 + logs/browser13 · 03-goal.png 04-goal-read.png,通过,通过
+G03,N1,S3,目标下开展工作,CaseDirectory / GoalDialog / GoalDefinitionEditor / CaseNote · /cases、goals、精确版本与星图,logs/real12 + logs/edge12 + logs/star12 + logs/browser13 · 04-goal-read.png 34-create.png,通过,通过
+G04,N1,S3,目标下建案,CaseDirectory / GoalDialog / GoalDefinitionEditor / CaseNote · /cases、goals、精确版本与星图,logs/real12 + logs/edge12 + logs/star12 + logs/browser13 · 34-create.png 05-case.png,通过,通过
+G05,N1,S3,关联已有案,CaseDirectory / GoalDialog / GoalDefinitionEditor / CaseNote · /cases、goals、精确版本与星图,logs/real12 + logs/edge12 + logs/star12 + logs/browser13 · 06-shared.png,通过,通过
+G06,N1,S3,从案回看目标,CaseDirectory / GoalDialog / GoalDefinitionEditor / CaseNote · /cases、goals、精确版本与星图,logs/real12 + logs/edge12 + logs/star12 + logs/browser13 · 05-case.png 06-shared.png,通过,通过
+G07,N1,S3,按目标查看,CaseDirectory / GoalDialog / GoalDefinitionEditor / CaseNote · /cases、goals、精确版本与星图,logs/real12 + logs/edge12 + logs/star12 + logs/browser13 · 07-group.png,通过,通过
+G08,N1,S3,未关联的案,CaseDirectory / GoalDialog / GoalDefinitionEditor / CaseNote · /cases、goals、精确版本与星图,logs/real12 + logs/edge12 + logs/star12 + logs/browser13 · 07-group.png,通过,通过
+G09,N1,S3,换绑与历史,CaseDirectory / GoalDialog / GoalDefinitionEditor / CaseNote · /cases、goals、精确版本与星图,logs/real12 + logs/edge12 + logs/star12 + logs/browser13 · 06-shared.png 07-group.png,通过,通过
+G10,N1,S3,星图与策略,CaseDirectory / GoalDialog / GoalDefinitionEditor / CaseNote · /cases、goals、精确版本与星图,logs/real12 + logs/edge12 + logs/star12 + logs/browser13 · 33-star.png 35-localstar.png,通过,通过
+G11,N1,S3,直接建案,CaseDirectory / GoalDialog / GoalDefinitionEditor / CaseNote · /cases、goals、精确版本与星图,logs/real12 + logs/edge12 + logs/star12 + logs/browser13 · 05-case.png,通过,通过
+H02,N2,S1,默认进入,SixWorkspace / Landing / QuickNote · /、任务及 Case，decision-map、tasks,logs/real12 + logs/edge12 + logs/star12 + logs/browser13 · 01-home.png 05-case.png,通过,通过
+H03,N2,S2,首页空白态,SixWorkspace / Landing / QuickNote · /、任务及 Case，decision-map、tasks,logs/real12 + logs/edge12 + logs/star12 + logs/browser13 · 01-home.png 14-mobile-home.png,通过,通过
+H04,N2,S2,统一查找,SixWorkspace / Landing / QuickNote · /、任务及 Case，decision-map、tasks,logs/real12 + logs/edge12 + logs/star12 + logs/browser13 · 02-find.png 31-same.png,通过,通过
+H05,N2,S2,首页建任务,SixWorkspace / Landing / QuickNote · /、任务及 Case，decision-map、tasks,logs/real12 + logs/edge12 + logs/star12 + logs/browser13 · 02-find.png 23-after.png,通过,通过
+H06,N2,S2,键盘与输入法,SixWorkspace / Landing / QuickNote · /、任务及 Case，decision-map、tasks,logs/real12 + logs/edge12 + logs/star12 + logs/browser13 · 02-find.png 31-same.png,通过,通过
+H07,N2,S2,首页建目标,SixWorkspace / Landing / QuickNote · /、任务及 Case，decision-map、tasks,logs/real12 + logs/edge12 + logs/star12 + logs/browser13 · 03-goal.png 04-goal-read.png,通过,通过
+H08,N2,S2,搜索范围,SixWorkspace / Landing / QuickNote · /、任务及 Case，decision-map、tasks,logs/real12 + logs/edge12 + logs/star12 + logs/browser13 · 31-same.png 32-partial.png,通过,通过
+B04,N3,S4,工作日保护,工程核验、隔离服务及样本,check12 edge12,通过,通过
+B05,N3,S4,并发与隔离,工程核验、隔离服务及样本,check12 browser12,通过,通过
+B06,N3,S4,恢复兼容性,工程核验、隔离服务及样本,restore12 back12 check12,通过,通过
+D03,N3,S4,任务加减今日,TaskCalendar / TaskHome / WorkspacePersonal · /?view=calendar、/?view=today、mail 与本人 days,logs/real12 + logs/edge12 + logs/star12 + logs/browser13 · 09-today.png 19-due.png,通过,通过
+D04,N3,S4,今日快记,TaskCalendar / TaskHome / WorkspacePersonal · /?view=calendar、/?view=today、mail 与本人 days,logs/real12 + logs/edge12 + logs/star12 + logs/browser13 · 09-today.png 19-due.png 22-order.png,通过,通过
+D12,N3,S4,跨日与完成,TaskCalendar / TaskHome / WorkspacePersonal · /?view=calendar、/?view=today、mail 与本人 days,logs/real12 + logs/edge12 + logs/star12 + logs/browser13 · 20-shift.png 23-after.png,通过,通过
+D13,N3,S4,写入异常,TaskCalendar / TaskHome / WorkspacePersonal · /?view=calendar、/?view=today、mail 与本人 days,logs/real12 + logs/edge12 + logs/star12 + logs/browser13 · 19-due.png,通过,通过
+D01,N4,S5,日历入口,TaskCalendar / TaskHome / WorkspacePersonal · /?view=calendar、/?view=today、mail 与本人 days,logs/real12 + logs/edge12 + logs/star12 + logs/browser13 · 08-day.png 10-week.png 11-month.png 12-year.png,通过,通过
+D02,N4,S4,今日联动,TaskCalendar / TaskHome / WorkspacePersonal · /?view=calendar、/?view=today、mail 与本人 days,logs/real12 + logs/edge12 + logs/star12 + logs/browser13 · 08-day.png 09-today.png 22-order.png,通过,通过
+D05,N4,S4,指定日安排,TaskCalendar / TaskHome / WorkspacePersonal · /?view=calendar、/?view=today、mail 与本人 days,logs/real12 + logs/edge12 + logs/star12 + logs/browser13 · 13-edit.png 26-mobile-edit.png,通过,通过
+D06,N4,S4,个人改期,TaskCalendar / TaskHome / WorkspacePersonal · /?view=calendar、/?view=today、mail 与本人 days,logs/real12 + logs/edge12 + logs/star12 + logs/browser13 · 13-edit.png 19-due.png 20-shift.png 22-order.png,通过,通过
+D07,N4,S5,截止与紧急性,TaskCalendar / TaskHome / WorkspacePersonal · /?view=calendar、/?view=today、mail 与本人 days,logs/real12 + logs/edge12 + logs/star12 + logs/browser13 · 08-day.png 17-dark.png 19-due.png 23-after.png,通过,通过
+D08,N4,S5,打开原任务,TaskCalendar / TaskHome / WorkspacePersonal · /?view=calendar、/?view=today、mail 与本人 days,logs/real12 + logs/edge12 + logs/star12 + logs/browser13 · 10-week.png 11-month.png,通过,通过
+D09,N4,S5,周视图,TaskCalendar / TaskHome / WorkspacePersonal · /?view=calendar、/?view=today、mail 与本人 days,logs/real12 + logs/edge12 + logs/star12 + logs/browser13 · 10-week.png 16-mobile-week.png,通过,通过
+D10,N4,S5,月视图,TaskCalendar / TaskHome / WorkspacePersonal · /?view=calendar、/?view=today、mail 与本人 days,logs/real12 + logs/edge12 + logs/star12 + logs/browser13 · 11-month.png 24-mobile-month.png,通过,通过
+D11,N4,S5,年视图,TaskCalendar / TaskHome / WorkspacePersonal · /?view=calendar、/?view=today、mail 与本人 days,logs/real12 + logs/edge12 + logs/star12 + logs/browser13 · 12-year.png 25-mobile-year.png,通过,通过
+H01,N4,S1,一级导航,SixWorkspace / Landing / QuickNote · /、任务及 Case，decision-map、tasks,logs/real12 + logs/edge12 + logs/star12 + logs/browser13 · 01-home.png 08-day.png 14-mobile-home.png 21-middle.png,通过,通过
+X01,N4,S1,窄屏与明暗,五入口与原 ✧ / Chrome / 设置、主题与键盘,logs/real12 + logs/edge12 + logs/star12 + logs/browser13 · 14-mobile-home.png 15-mobile-day.png 16-mobile-week.png 17-dark.png 21-middle.png 24-mobile-month.png 25-mobile-year.png 26-mobile-edit.png 27-dark-find.png 28-dark-mobile.png 29-dark-goal.png 30-dark-day.png,通过,通过
+X02,N4,S6,辅助入口,五入口与原 ✧ / Chrome / 设置、主题与键盘,logs/real12 + logs/edge12 + logs/star12 + logs/browser13 · 01-home.png 03-goal.png 08-day.png 09-today.png,通过,通过
+B07,N5,S6,全链复验,工程核验、隔离服务及样本,check12 browser12 knowledge12 browser13 + 404-合并复核.csv,通过,通过
+B08,N5,S6,非作者独立复核,工程核验、隔离服务及样本,independent/报告.md,通过,通过
+B09,N5,S6,PR 前确认,工程核验、隔离服务及样本,审核.html · 用户认可 9d27bdbe5b7d,通过,通过
+B10,N5,S6,授权交付与收尾,工程核验、隔离服务及样本,已授权 · 最终回执见 Issue 226,待验证,待验证

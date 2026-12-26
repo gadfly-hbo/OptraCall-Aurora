@@ -8,6 +8,7 @@ export function assistantClient(workspaceId:string,actorId:string){
   return result;
  }
  return {
+  memories():Promise<import('../shared/assistant.ts').OwnerMemory[]>{return post('','owner-memories');},
   policy():Promise<PolicyView>{return post('','policy');},
   confirmed(origin:import('../shared/knowledge-contracts.ts').Outcome):Promise<{item:{id:string;version:number}|null}>{return post('','confirmed-method',{origin});},
   outcomes():Promise<{name:string;at:string;origin:import('../shared/knowledge-contracts.ts').Outcome}[]>{return post('','outcomes');},

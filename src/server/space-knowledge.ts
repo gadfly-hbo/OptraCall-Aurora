@@ -274,10 +274,11 @@ export async function knowledgeWork(c:CoreCommands,contents:ContentCommands,w:st
  }
  if(op==='kTask'){
   const m=a as unknown as MaterialSelection;
-  check(m.reference.kind==='knowledge'&&!a.external,'FORBIDDEN');
-  selectable(c,w,m.reference,a.personal===true);
+  const methodOnly=a.personal===true&&a.reference===undefined&&!!(a.selection as {background?:unknown})?.background;
+  check(!a.external&&(methodOnly||m.reference?.kind==='knowledge'),'FORBIDDEN');
+  if(!methodOnly)selectable(c,w,m.reference,a.personal===true);
   const task=await c.createTaskWithMaterials({...step(),caseId:null,name:text(a.name),owner:actor,
-   initialBrief:{body:a.personal?text(a.body??'',200000):'',draftOnly:true,providedBy:'',references:[],materials:[{reference:m.reference,range:m.range}]}});
+   initialBrief:{body:a.personal?text(a.body??'',200000):'',draftOnly:true,providedBy:'',references:[],materials:methodOnly?[]:[{reference:m.reference,range:m.range}]}});
   return done({id:task.id});
  }
  const draft=async()=>notes.read(text(a.draftId),number(a.revision));

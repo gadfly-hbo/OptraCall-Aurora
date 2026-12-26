@@ -21,7 +21,7 @@ type Delegation=Binding&{
  task?:Omit<NonNullable<Host['task']>,'conversation'|'turn'>;
  control?:Omit<NonNullable<Host['control']>,'conversation'|'turn'>;
 };
-export type ResolveDelegation=(context:Binding)=>Delegation|undefined;
+export type ResolveDelegation=(context:Binding)=>Delegation|undefined|Promise<Delegation|undefined>;
 export type Host={conversation:string;turn:string;model:boolean;resolveDelegation?:ResolveDelegation;
  control?:Readonly<{conversation:string;turn:string;operation:string;id:string;version:number;
   change:'correct'|'retire'|'archive'|'delete';conditions?:string;relearn?:'prevent'|'allow'|'case'}>;
@@ -147,7 +147,7 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
   const workspace=space.workspace.id;
   const binding=Object.freeze({actor:'local:'+userInfo().uid,workspace,
    generation:hash(identity(dir,workspace)),conversation,turn});
-  const proof=host.resolveDelegation(binding);
+  const proof=await host.resolveDelegation(binding);
   if(proof!==undefined){
    requireValue(proof&&proof.actor===binding.actor&&proof.workspace===workspace&&
     proof.generation===binding.generation&&proof.turn===turn&&proof.conversation===conversation,'NOT_BOUND');
@@ -174,7 +174,6 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
   if(op==='record'||op==='reuse')return {saved:false,next:'本轮无匹配的独立委托，不另建任务。'};
   throw Error('NOT_BOUND');
  }
- if(model&&op==='learn'&&a.experience&&!a.id&&!host.control)throw Error('NOT_BOUND');
  const {db,store,index}=cooperation(dir,space.workspace.id);
  const fingerprint=turn&&hash([conversation,turn]);
  const old=fingerprint&&db.prior?.[fingerprint];
@@ -212,7 +211,13 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
  if(model&&fingerprint&&(host.resolveDelegation||limits)){
   const prior=limits;
   const next={...prior};
-  if(restrictions&&next.memory!=='off')next.memory=restrictions;
+  // Persist the narrower grant even if the operation arriving with it
+  // fails validation. Otherwise a later turn could reuse the old read.
+  if(restrictions&&next.memory!=='off'&&next.memory!==restrictions){
+   next.memory=restrictions;
+   saveLimits({...next});
+  }
+  if(op==='learn'&&!a.id&&!agreement&&!host.control)throw Error('NOT_BOUND');
   for(const key of ['task','control'] as const){
    const delegation=host[key];
    if(!delegation)continue;
@@ -497,7 +502,19 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
     const changed=await kb.manage(command);
     return {id:changed.id,version:changed.version};
    }
-   const result=await kb.agent(a,thread,operation);
+   // A read grant can shrink after inspect. Re-check the originating
+   // turn, including a delayed restriction, before reusing a page.
+   const allowed=new Map<string,boolean>();
+   const result=await kb.agent(a,thread,operation,{turn:fingerprint,mayUse(origin,id){
+    if(origin===fingerprint)return true;
+    if(!allowed.has(origin))allowed.set(origin,index(ledger=>{
+     const row=ledger.prepare('SELECT scope FROM turns WHERE id=?').get(origin);
+     if(!row)return false;
+     const scope:Limits=JSON.parse(String(row.scope));
+     return !scope.memory&&!scope.omit?.includes(id);
+    }));
+    return allowed.get(origin)!;
+   }});
    store();return result;
   }
   if(op==='search'){

@@ -17,7 +17,7 @@ type Picked=Use['selection']['items'][number];
 const backgrounds=(u?:Use)=>u?.selection.backgrounds??(u?.selection.background?[u.selection.background]:[]);
 export type Library={drafts?:Record<string,number>;seen?:Record<string,Ref&{kind:string;taskId?:string;caseId?:string;rev?:number}>;sent?:string[];use:string[];exclude:string[]};
 type Material=MaterialSelection&{purpose?:string};
-type Brief={revision:number;version:number;materials?:Material[]};
+type Brief={body?:string;revision:number;version:number;materials?:Material[]};
 const hash=(x:unknown)=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 function check(x:unknown,msg='INVALID_REFERENCE'):asserts x {if(!x)throw Error(msg)}
 function text(x:unknown,max=500){
@@ -83,7 +83,8 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
    const purpose=u.selection.items.find(x=>same(x,ref))?.purpose??
     (backgrounds(u).some(x=>same(x,ref))?'背景经验':null);
    if(!purpose)return [];
-   return [{id:u.id,version:u.version,draft:u.published?0:u.draft,purpose,...(u.published?space.consequences(u.id,u.version,groups.get(ref.id)?.[ref.version-1]?.advice):{effect:'draftOnly'})}];
+   const area=u.selection.parts?.find(p=>same(p,ref));
+   return [{...(area?{part:{start:area.start,end:area.end}}:{}),id:u.id,version:u.version,draft:u.published?0:u.draft,purpose,...(u.published?space.consequences(u.id,u.version,groups.get(ref.id)?.[ref.version-1]?.advice):{effect:'draftOnly'})}];
   })};
  }
  function list(){return latest.map(({id,name,version,retired,archived,sources})=>({id,name,version,retired,archived,reports:sources.filter(s=>s.taskId).map(s=>s.id),experience:true}))}
@@ -210,7 +211,33 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
    return choice?{...m,purpose:choice.purpose}:m;
   })};
  }
- async function select(materials:Material[],background?:Ref,additional:Ref[]=[]){
+ // Bind Agent-specified wording in the actual draft, never in the source
+ // report. Store offsets only. Edits with no unique anchor stay unknown.
+ function locate(body:string,refs:Ref[],proposed:unknown){
+  if(proposed===undefined)return {};
+  check(Array.isArray(proposed)&&proposed.length<=9,'INVALID_INPUT');
+  const parts:NonNullable<Use['selection']['parts']>=[];
+  for(const item of proposed){
+   const ref=refs.find(x=>x.id===item?.id);
+   check(ref&&!parts.some(p=>p.id===ref.id),'INVALID_INPUT');
+   const phrase=text(item.text,2000),start=body.indexOf(phrase);
+   check(start>=0&&body.lastIndexOf(phrase)===start,'INVALID_INPUT');
+   parts.push({id:ref.id,version:ref.version,start,end:start+phrase.length});
+  }
+  return parts.length?{parts}:{};
+ }
+ function carry(id:string,before:Brief|undefined,draft:boolean,version:number,body:unknown,refs:Ref[]){
+  if(!before||typeof body!=='string'||typeof before.body!=='string')return {};
+  const use=uses.findLast(x=>x.id===id&&x.version===(draft?version:before.version)&&(draft?x.draft===before.revision:x.published));
+  const parts=[];
+  for(const part of use?.selection.parts??[]){
+   if(!refs.some(r=>same(r,part)))continue;
+   const phrase=before.body.slice(part.start,part.end),start=body.indexOf(phrase);
+   if(phrase&&start>=0&&body.lastIndexOf(phrase)===start)parts.push({...part,start,end:start+phrase.length});
+  }
+  return parts.length?{parts}:{};
+ }
+ async function select(materials:Material[],background?:Ref,additional:Ref[]=[],proposal?:{body:string;parts:unknown}):Promise<Use['selection']>{
   check(Array.isArray(materials));
   const items:Picked[]=[];
   for(const {reference:r,range,purpose='背景参考'} of materials){
@@ -233,7 +260,8 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
    const {id,version}=await effective(ref);
    refs.push({id,version});
   }
-  return refs.length?{items,background:refs[0]!,backgrounds:refs}:{items};
+  const positions=proposal?locate(proposal.body,refs,proposal.parts):{};
+  return refs.length?{items,background:refs[0]!,backgrounds:refs,...positions}:{items};
  }
  async function create(a:Input){
   const {id,version}=a;
@@ -242,7 +270,7 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
   const v=await asset(ref);
   check(v.rev===a.rev,'REVISION_CONFLICT');
   const m={reference:v.reference,range:a.range,purpose:a.purpose} as Material;
-  const selection=await select([m],a.background as Ref,a.backgrounds as Ref[]|undefined);
+  const selection=await select([m],a.background as Ref,a.backgrounds as Ref[]|undefined,typeof a.body==='string'?{body:a.body,parts:a.parts}:undefined);
   return work('kTask',{key:a.key,name:text(a.name,200),body:a.body??'',reference:v.reference,range:m.range,selection}) as Promise<{id:string}>;
  }
 
@@ -308,7 +336,7 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
    for(const candidate of candidates.filter(x=>x.kind==='experience').slice(0,16)){
     try{
      const x=await effective(candidate);
-     subset.push({id:x.id,version:x.version,terms:[x.name,x.conditions,x.counter,x.unknown]});
+     subset.push({id:x.id,version:x.version,terms:[x.name,x.conditions,x.counter,x.unknown,x.advice,x.hypothesis]});
     }catch{incomplete=true}
    }
    if(subset.length>1){
@@ -361,7 +389,7 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
   return {items,candidates:candidates.length,semantic:found.semantic,incomplete,reportReads,verifiedFiles,ms:Date.now()-start,
    next:items.length?'按需 inspect 核对原文。报告、决定、反馈有实质增量时随本轮 learn，反例带 experience。只迁移适用条件，不照搬异地数值。要沿用依据建任务时用 reuse。':'本次未命中。不要虚构依据。'};
  }
- async function agent(a:Input,t:Library,key:string){
+ async function agent(a:Input,t:Library,key:string,scope?:{turn:string;mayUse(turn:string,id:string):boolean}){
   if(a.op==='discover'&&a.name==='@experience'){
    const offset=a.offset??0;
    check(typeof offset==='number'&&Number.isSafeInteger(offset)&&offset>=0,'INVALID_INPUT');
@@ -391,7 +419,8 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
   const ref=t.seen?.[a.id];
   check(ref&&!exclude.includes(ref.id)&&(!t.use.length||t.use.includes(ref.id)));
   if(a.op==='reuse'){
-   check(ref.kind==='knowledge');
+   const method=ref.kind==='experience';
+   check(method?!a.experience:ref.kind==='knowledge');
    const background=a.experience?t.seen?.[String(a.experience)]:undefined;
    if(a.experience)check(background?.kind==='experience'&&!exclude.includes(background.id)&&(!t.use.length||t.use.includes(background.id)));
    const ids=a.backgrounds??[];
@@ -402,10 +431,14 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
     check(b?.kind==='experience'&&!exclude.includes(id)&&(!t.use.length||t.use.includes(id)));
     return b;
    });
-   const {id}=await create({...ref,key,name:a.name,body:text(a.body,20000),background,backgrounds:extra,range:{kind:'full'},purpose:'正式依据'});
+   const body=text(a.body,20000);
+   const {id}=method?await work('kTask',{key,name:text(a.name,200),body,selection:await select([],ref,extra,{body,parts:a.parts})}) as {id:string}:
+    await create({...ref,key,name:a.name,body,parts:a.parts,background,backgrounds:extra,range:{kind:'full'},purpose:'正式依据'});
    return {id,draft:true,next:'已存编辑稿。用同一连接器 aurora_panel kind=task 打开此 id。追问修改用 continue，正式采用由本人保存。'};
   }
-  const epoch=['report','feedback','decision'].includes(ref.kind)?space.deletionEpoch():undefined;
+  const original=['report','feedback','decision'].includes(ref.kind);
+  const epoch=original?space.deletionEpoch():undefined;
+  const received=(token:string)=>original?t.sent?.some(item=>item.length===129&&item.endsWith(':'+token)&&scope?.mayUse(item.slice(0,64),ref.id)):t.sent?.includes(token);
   const receipt=(body:string,n:number)=>hash([ref.id,ref.version,n,body.slice(n,n+8000),...(epoch?[epoch]:[])]);
   if(a.op==='inspect'){
    let body:string;
@@ -424,13 +457,13 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
    const start=a.offset===undefined?0:Number(a.offset);
    check(Number.isSafeInteger(start)&&start>=0&&start%8000===0&&(!start||start<body.length));
    const tokenFor=(n:number)=>receipt(body,n);
-   if(start)check(t.sent?.includes(tokenFor(start-8000)),'NOT_BOUND');
+   if(start)check(received(tokenFor(start-8000)),'NOT_BOUND');
    const token=tokenFor(start);
-   if(t.sent?.includes(token)){
+   if(received(token)){
     if(!a.reason)return {id:a.id,unchanged:true};
     text(a.reason,200);
    }
-   t.sent=[...(t.sent??[]).slice(-95),token];
+   t.sent=[...(t.sent??[]).slice(-95),original?scope!.turn+':'+token:token];
    const end=Math.min(start+8000,body.length);
    return {id:a.id,body:body.slice(start,end),start,incomplete:body.length>end,...(body.length>end?{nextOffset:end}:{})};
   }
@@ -445,7 +478,7 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
   const r=await report(source);
   check(r.text.trim(),'NOT_BOUND');
   let end=0;
-  while(end<r.text.length&&t.sent?.includes(receipt(r.text,end)))end+=8000;
+  while(end<r.text.length&&received(receipt(r.text,end)))end+=8000;
   check(end>0,'NOT_BOUND');
   check(['observation','unknown','hypothesis','advice','counter'].some(k=>a[k]!==undefined));
   const content=Object.fromEntries(fields.map(f=>[f,a[f]===undefined?base?.[f]??'':text(a[f],f==='name'?200:500)])) as Record<typeof fields[number],string>;
@@ -455,15 +488,24 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
    const current=latest.find(x=>x.id===duplicate.id)!;
    return {id:current.id,version:current.version,retired:current.retired,unchanged:true};
   }
-  check(!latest.some(x=>x.retired&&x.sources.some(s=>same(s,source))),'REVISION_CONFLICT');
+  // Retirement belongs to the question. Source-wide bans remain in Core.
+  if(!base)check(!latest.some(x=>x.retired&&x.sources.some(s=>same(s,source))&&
+   groups.get(x.id)?.some(v=>v.name===name||fields.every(f=>f==='name'||v[f]===content[f]))),'REVISION_CONFLICT');
   Object.assign(source,{title:r.title,bodyDigest:bodyDigest(source,r.text),start:0,end:Math.min(end,r.text.length),incomplete:end<r.text.length});
   if(prev)await effective(prev);
-  if(base&&groups.get(base.id)?.some(x=>x.change==='correct'))check(content.conditions===base.conditions,'REVISION_CONFLICT');
+  if(base){
+   const versions=groups.get(base.id)!;
+   for(const [i,row] of versions.entries()){
+    if(row.change!=='correct')continue;
+    const prior=versions[i-1];
+    for(const f of fields)if(!prior||row[f]!==prior[f])check(content[f]===base[f],'REVISION_CONFLICT');
+   }
+  }
   const old=latest.find(l=>l.id===prev?.id);
   const lesson:Lesson={...content,id:old?.id??randomUUID(),version:(old?.version??0)+1,
-   archived:old?.archived??false,retired:false,change:old?'补充或反例':'提炼',at:new Date().toISOString(),sources:old?.sources.some(s=>same(s,source))?old.sources:[...(old?.sources??[]),source]};
+   archived:old?.archived??false,retired:false,change:old?'补充或反例':'提炼',at:new Date().toISOString(),sources:old?.sources.some(s=>same(s,source))?old.sources.map(s=>same(s,source)&&s.incomplete===true&&s.end!<source.end!?source:s):[...(old?.sources??[]),source]};
   persist(key,lesson);
   return {id:lesson.id,version:lesson.version,backgroundOnly:true,next:'经验已自动保存，无需提交或另建待办。请直接答复问题。'};
  }
- return {list,view,lineage,viewed,outbound,hasBackground:(id:string)=>uses.some(x=>x.id===id&&backgrounds(x).length>0),backgroundFor,usage,history,manage,select,decorate,create,agent,effective,asset};
+ return {list,view,lineage,viewed,outbound,hasBackground:(id:string)=>uses.some(x=>x.id===id&&backgrounds(x).length>0),backgroundFor,usage,history,manage,select,carry,decorate,create,agent,effective,asset};
 }

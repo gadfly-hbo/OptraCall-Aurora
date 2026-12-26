@@ -1,3 +1,4 @@
+import {commitInsights} from './business-memory.ts';
 import {outcomeRight,outcomeKeys} from './memory-outcomes.ts';
 import {restorable,readInsights,selectInsight} from './case-insights.ts';
 import {memoryImpact,memoryChanges,independentText} from './memory-impact.ts';
@@ -37,7 +38,7 @@ export function internalDraft(db:DatabaseSync,w:string,actor:string,id:string){
  return !!db.prepare("SELECT 1 FROM assistant_usage WHERE workspace_id=? AND actor_id=? AND json_extract(payload,'$.object')=? AND json_extract(payload,'$.exception')=1 LIMIT 1").get(w,actor,'task:'+id);
 }
 function invalid():never{throw new RootCommandError('INVALID_INPUT');}
-export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:string)=>void){
+export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:string)=>void,owner:import('../shared/root-contracts.ts').LocalActor){
  function read(){scope(w);return readPolicy(db,w,actor);}
  function record(entry:Usage){
   scope(w);
@@ -47,11 +48,32 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
   scope(w);
   return db.prepare('SELECT payload FROM assistant_usage WHERE workspace_id=? AND actor_id=? ORDER BY rowid DESC LIMIT 100').all(w,actor).map(x=>JSON.parse(String(x.payload)));
  }
+ // Private settings only. No changed grant is stored or passed to tools.
+ function ownerMemories(includeStopped=false):import('../shared/assistant.ts').OwnerMemory[]{
+  const p=read();
+  if(!p.grant)return [];
+  return readInsights(db,w,actor,{...p,state:'active',discovery:true},'','',[],undefined,false,undefined,Infinity,includeStopped?'all':'active').map(hit=>{
+   const item=JSON.parse(hit.text);
+   return {key:hit.key,...(hit.stopped?{stopped:true}:{}),name:(hit.stopped?'已停用 · ':'')+hit.title+' · '+(item.inference?.method??item.quote),qualification:item.ownerCorrection??''};
+  });
+ }
  function save(revision:number,x:PolicyChange,processor:string,object='',keys:string[]=[]){
   return runTransaction(db,()=>{
    const p=read(),at=new Date().toISOString();
    if(revision!==p.revision)throw new RootCommandError('REVISION_CONFLICT');
    switch(x.type){
+    case 'memory':{
+     const {action,key,qualification}=x;
+     if(!['correct','stop','restore'].includes(action)||typeof qualification!=='string'||qualification.length>800||
+        (action!=='correct'?qualification!=='':!qualification.trim()))invalid();
+     const old=ownerMemories(true).find(item=>item.key===key);
+     if(!old||!!old.stopped!==(action==='restore')||action==='correct'&&qualification.trim()===old.qualification)throw new RootCommandError('REVISION_CONFLICT');
+     const id=randomUUID();
+     commitInsights(db,w,owner,id,{epoch:p.epoch,items:new Map(),changes:new Map([[key,{key,action,qualification:qualification.trim()}]])},
+      [],code=>{throw new RootCommandError(code)},true);
+     if(!controlReceipt(id))throw new RootCommandError('REVISION_CONFLICT');
+     break;
+    }
     case 'declineFormal':{
      if(!x.origin||!outcomeFact(db,w,actor,x.origin)||restrictedOutcome(db,w,actor,x.origin))invalid();
      const key=outcomeKey(x.origin),entries=p.experiences??={};
@@ -102,7 +124,7 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
    if(!['experience','declineFormal','note','tips','auto','checks'].includes(x.type)){
     p.epoch++;
     record({at,object:x.type==='limit'?x.key:object,operation:x.type==='grant'?x.operation:'',recipient:'本机',purpose:x.type,
-     state:'权限变更',passages:[JSON.stringify(x)]});
+     state:'权限变更',passages:x.type==='memory'?[x.key,x.action]:[JSON.stringify(x)]});
    }
    p.revision++;
    db.prepare('INSERT INTO assistant_preferences VALUES(?,?,?) ON CONFLICT(workspace_id,actor_id) DO UPDATE SET settings=excluded.settings').run(w,actor,JSON.stringify(p));
@@ -170,6 +192,6 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
   outcomeKeys:(q:string,exclude:readonly string[])=>outcomeKeys(db,w,actor,read(),q,exclude),
   outcomeRight:(key:string,exclude:readonly string[])=>outcomeRight(db,w,actor,read(),key,exclude),
   explore:(exclude:readonly string[],start:number)=>exploreMemory(db,w,actor,read(),exclude,start),
-  changes:(exclude:readonly string[]=[],task?:string)=>memoryChanges(db,w,actor,read(),exclude,task),insight,insights,select,recall,recalled,focus,restoreKey,uniqueSubject,controlReceipt,currentMemory,storedExperience,memoryImpact:(source:string,exclude:string[]=[])=>memoryImpact(db,w,actor,read(),source,exclude),confirmed(o:Outcome){scope(w);return confirmedMethod(db,w,actor,o);},outcomes(){scope(w);return availableOutcomes(db,w,actor);},fact(o:Outcome){scope(w);return outcomeFact(db,w,actor,o);},
+  ownerMemories,changes:(exclude:readonly string[]=[],task?:string)=>memoryChanges(db,w,actor,read(),exclude,task),insight,insights,select,recall,recalled,focus,restoreKey,uniqueSubject,controlReceipt,currentMemory,storedExperience,memoryImpact:(source:string,exclude:string[]=[])=>memoryImpact(db,w,actor,read(),source,exclude),confirmed(o:Outcome){scope(w);return confirmedMethod(db,w,actor,o);},outcomes(){scope(w);return availableOutcomes(db,w,actor);},fact(o:Outcome){scope(w);return outcomeFact(db,w,actor,o);},
   impact(ids:string[]){return methodImpact(db,w,actor,ids,read().limits);},read,save,record,history,assets,dependencies,consume};
 }

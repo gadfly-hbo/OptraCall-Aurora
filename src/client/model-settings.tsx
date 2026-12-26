@@ -1,3 +1,4 @@
+import {uiText,uiLabel,locale} from './language.ts';
 import {useEffect,useRef,useState} from 'react';
 import {createManagementClient,ManagementClientError,managementValidation as v} from './management-api.ts';
 import type {CheckState,ModelAttempt,ModelOperation,ModelView,SavedModel,SaveModel} from '../shared/model-settings.ts';
@@ -6,7 +7,7 @@ const path='/api/workspace/model';
 const {request}=createManagementClient();
 const labels:Record<CheckState,string>={balance:'账户额度不足',organization:'提供方要求组织验证',summary:'推理摘要不可用',parameter:'请求参数不兼容',verified:'校验可用',auth:'鉴权失败',credential:'凭据不可用',quota:'请求频率或用量受限',
  network:'网络或服务异常',model:'模型不可用',cancelled:'已停止',unknown:'结果待核对',failed:'校验未通过'};
-const date=(s:string)=>new Intl.DateTimeFormat('zh-CN',{dateStyle:'long',timeStyle:'long'}).format(new Date(s));
+const date=(s:string)=>new Intl.DateTimeFormat(locale(),{dateStyle:'long',timeStyle:'long'}).format(new Date(s));
 function attempt(x:unknown):x is ModelAttempt{
  return v.record(x)&&v.id(x.operationId)&&v.integer(x.revision)&&v.instant(x.startedAt)&&v.str(x.state)&&
   Object.hasOwn(labels,x.state)&&(x.state==='unknown'?x.finishedAt===null:v.instant(x.finishedAt));
@@ -107,43 +108,43 @@ export function ModelSettings({w,a}:Props){
   last?.state==='verified'&&!savedRoute?.available?'凭据不可用':last?labels[last.state]:current?'已保存，尚未校验':data?'未配置':'正在读取模型配置…';
  return <>
   <div className="ol-grid">
-   <label className="field"><span>模型提供方</span><select aria-label="模型提供方" value={route} disabled={disabled}
+   <label className="field"><span>{uiText("模型提供方")}</span><select aria-label={uiText("模型提供方")} value={route} disabled={disabled}
     onChange={e=>edit({route:e.target.value,model:'',revision:draft?.revision??revision})}>
-    <option value="">请选择提供方</option>
-    {route&&!selected&&<option value={route}>原服务不可用</option>}
+    <option value="">{uiText("请选择提供方")}</option>
+    {route&&!selected&&<option value={route}>{uiText("原服务不可用")}</option>}
     {data?.routes.map(r=><option key={r.route} value={r.route}>{r.label}</option>)}</select></label>
-   <label className="field"><span>模型标识</span><select aria-label="模型标识" value={model} disabled={disabled||!selected}
+   <label className="field"><span>{uiText("模型标识")}</span><select aria-label={uiText("模型标识")} value={model} disabled={disabled||!selected}
     onChange={e=>edit({route,model:e.target.value,revision:draft?.revision??revision})}>
-    <option value="">请选择模型</option>
-    {model&&!selected?.models.some(m=>m.id===model)&&<option value={model}>{model}（不可用）</option>}
+    <option value="">{uiText("请选择模型")}</option>
+    {model&&!selected?.models.some(m=>m.id===model)&&<option value={model}>{model}{uiText("（不可用）")}</option>}
     {selected?.models.map(m=><option value={m.id} key={m.id}>{m.id}</option>)}</select>
-    <small>由 Pi 目录或本机已配置的兼容服务提供。</small></label>
-   <label className="field"><span>凭据状态</span><input readOnly value={selected?.available?'本机专用凭据已配置':'未配置'}/>
-    <small>凭据由本机服务读取，无需在此输入密钥。</small></label>
+    <small>{uiText("由 Pi 目录或本机已配置的兼容服务提供。")}</small></label>
+   <label className="field"><span>{uiText("凭据状态")}</span><input readOnly value={selected?.available?'本机专用凭据已配置':'未配置'}/>
+    <small>{uiText("凭据由本机服务读取，无需在此输入密钥。")}</small></label>
   </div>
-  <details><summary>高级连接选项</summary><div className="ol-grid">
-   <label className="field"><span>服务地址</span><input readOnly value={selected?.baseUrl??''} placeholder="选择提供方后显示"/><small>自定义兼容地址与专用凭据由本机服务绑定。</small></label>
-   <label className="field"><span>处理位置</span><input readOnly value={!selected?'未选择':selected.baseUrl.startsWith('http://127.0.0.1:')?'本机服务':'远端服务'}/><small>校验仅发送简短测试指令，不含业务资料。</small></label>
+  <details><summary>{uiText("高级连接选项")}</summary><div className="ol-grid">
+   <label className="field"><span>{uiText("服务地址")}</span><input readOnly value={selected?.baseUrl??''} placeholder={uiText("选择提供方后显示")}/><small>{uiText("自定义兼容地址与专用凭据由本机服务绑定。")}</small></label>
+   <label className="field"><span>{uiText("处理位置")}</span><input readOnly value={!selected?'未选择':selected.baseUrl.startsWith('http://127.0.0.1:')?'本机服务':'远端服务'}/><small>{uiText("校验仅发送简短测试指令，不含业务资料。")}</small></label>
   </div></details>
-  {conflict&&<div role="alert" className="callout warning ol-recovery"><p>另一窗口已保存 {current?.provider} / {current?.model}。请核对当前选择。</p>
-   <button className="text-link" type="button" onClick={()=>edit({...draft,revision})}>保留选择并按最新版本编辑</button>
-   <button className="text-link" type="button" onClick={()=>edit(undefined)}>采用最新配置</button></div>}
-  {notice&&<p role="status">{notice}</p>}
-  {error&&<div role="alert" className="callout warning ol-recovery">{error} <button className="text-link" type="button" onClick={()=>void reload()}>刷新状态</button></div>}
+  {conflict&&<div role="alert" className="callout warning ol-recovery"><p>{uiText("另一窗口已保存 ")}{current?.provider} / {current?.model}{uiText("。请核对当前选择。")}</p>
+   <button className="text-link" type="button" onClick={()=>edit({...draft,revision})}>{uiText("保留选择并按最新版本编辑")}</button>
+   <button className="text-link" type="button" onClick={()=>edit(undefined)}>{uiText("采用最新配置")}</button></div>}
+  {notice&&<p role="status">{uiLabel(notice)}</p>}
+  {error&&<div role="alert" className="callout warning ol-recovery">{uiLabel(error)} <button className="text-link" type="button" onClick={()=>void reload()}>{uiText("刷新状态")}</button></div>}
   <div className="ol-actions">
    <button type="button" className="btn primary" disabled={saving||!!conflict||!dirty||!selected?.models.some(m=>m.id===model)} onClick={()=>void save()}>
-    {saving?'正在保存…':pending?'核对并重试原保存':'保存模型配置'}</button>
-   {active?<button type="button" className="btn" disabled={stopping} onClick={()=>void run(true)}>{stopping?'停止中…':'停止校验'}</button>:
-    <button type="button" className="btn" disabled={!current||disabled||dirty||!!conflict||!selected?.available||!selected.models.some(m=>m.id===model)} onClick={()=>void run(false)}>校验已保存配置</button>}
-   <span>仅发送简短测试指令，可能产生少量费用。</span>
+    {saving?uiText('正在保存…'):pending?uiText('核对并重试原保存'):uiText('保存模型配置')}</button>
+   {active?<button type="button" className="btn" disabled={stopping} onClick={()=>void run(true)}>{stopping?uiText('停止中…'):uiText('停止校验')}</button>:
+    <button type="button" className="btn" disabled={!current||disabled||dirty||!!conflict||!selected?.available||!selected.models.some(m=>m.id===model)} onClick={()=>void run(false)}>{uiText("校验已保存配置")}</button>}
+   <span>{uiText("仅发送简短测试指令，可能产生少量费用。")}</span>
   </div>
   <div className="ol-model-state" role="status">
-   <span className="badge subtle">{status}</span>
-   <div>{dirty&&<p>当前模型选择未保存。</p>}
-    {current&&<p>本地已保存 {current.provider} / {current.model} · {date(current.savedAt)}</p>}
-    {active&&active.expectedRevision!==revision&&<p>正在校验旧版本，结果仅归原配置。</p>}
-    {last?.finishedAt&&<p>最近校验 · {date(last.finishedAt)}</p>}
-    {last?.state==='unknown'&&!active&&<p>上次校验未取得最终回执，未自动重发。</p>}
+   <span className="badge subtle">{uiLabel(status)}</span>
+   <div>{dirty&&<p>{uiText("当前模型选择未保存。")}</p>}
+    {current&&<p>{uiText("本地已保存 ")}{current.provider} / {current.model} · {date(current.savedAt)}</p>}
+    {active&&active.expectedRevision!==revision&&<p>{uiText("正在校验旧版本，结果仅归原配置。")}</p>}
+    {last?.finishedAt&&<p>{uiText("最近校验 · ")}{date(last.finishedAt)}</p>}
+    {last?.state==='unknown'&&!active&&<p>{uiText("上次校验未取得最终回执，未自动重发。")}</p>}
    </div>
   </div>
  </>;

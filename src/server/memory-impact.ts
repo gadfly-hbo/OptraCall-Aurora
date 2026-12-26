@@ -8,7 +8,7 @@ import {currentCaseMemory,changedEvidence,mayRecall} from './case-memory.ts';
 const adopted=`SELECT t.id,t.case_id,json_extract(r.result_json,'$.draft.id') draftId,
  json_extract(r.result_json,'$.draft.revision') draft,json_extract(r.result_json,'$.draft.body') body,
  substr(json_extract(r.result_json,'$.draft.body'),1+coalesce(json_extract(a.payload,'$.priorCharacters'),0)) affected,
- json_extract(a.payload,'$.adoption') adoption,json_extract(a.payload,'$.background') background
+ json_extract(a.payload,'$.retained') retained,json_extract(a.payload,'$.adoption') adoption,json_extract(a.payload,'$.background') background
  FROM assistant_usage a JOIN root_operations r ON r.workspace_id=a.workspace_id
  AND r.actor_id=a.actor_id AND r.id=json_extract(a.payload,'$.operation')
  JOIN tasks t ON t.workspace_id=a.workspace_id AND t.id=json_extract(r.result_json,'$.taskId')
@@ -78,7 +78,8 @@ export function memoryImpact(db:DatabaseSync,w:string,actor:string,p:Policy,sour
   // A successful publication replaces the editing draft with its next mirror.
   const receipt=saved.get(w,actor,id,r.draftId!,draft+1,r.body!,draft+1,r.body!);
   const version=receipt?Number(receipt.version):null;
-  return [{id,draft,version,adoption:String(r.adoption),...consequences(db,w,actor,id,version)}];
+  const retained:{start:number;end:number}[]=r.retained&&JSON.parse(String(r.background)).length===1?JSON.parse(String(r.retained)):[];
+  return [{id,draft,version,...(retained.length?{retained}:{}),adoption:String(r.adoption),...consequences(db,w,actor,id,version)}];
  });
 }
 

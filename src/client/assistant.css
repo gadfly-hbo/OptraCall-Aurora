@@ -84,3 +84,40 @@
 .wh-old-row:hover{border-color:var(--accent);background:var(--accent-soft)}
 .wh-old small{color:var(--muted)}
 .wh-old-text{white-space:pre-wrap;line-height:1.7;user-select:text}
+
+/* The shared assistant is mounted beside the workspace. Inherit its theme for the sheet. */
+body:has(.aa-compact){--discussion-width:clamp(410px,36vw,550px)}
+.six.aa-compact{display:contents}
+@media(min-width:1000px){
+ body:has(.aa-compact) .six-layer.side[open]:has(>header>.sx-spark){margin-right:var(--discussion-width)}
+}
+.aa-compact .six-layer.side[open]{display:flex;flex-direction:column;overflow:hidden;width:var(--discussion-width);padding:24px 26px 18px}
+.aa-compact .six-layer>header{margin-bottom:8px}
+.aa-compact .aa-scope,.aa-compact .aa-reply{max-height:36dvh;overflow:auto;flex:none;overflow-wrap:anywhere}
+.aa-compact .aa-scope{font-size:13px;color:var(--muted)}
+.aa-compact .aa-scope summary{display:flex;align-items:center;gap:8px;padding-bottom:3px;list-style:none}
+.aa-compact .aa-scope summary::-webkit-details-marker{display:none}
+.aa-compact .aa-scope summary::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1px 1px 0;transform:translateY(-2px) rotate(45deg)}
+.aa-compact .aa-scope details[open] summary::after{transform:rotate(225deg)}
+.aa-compact .aa-scope small{display:block;padding-top:10px}
+.aa-compact .aa-scope>div{margin:16px 0}
+.aa-compact .aa-scope .sx-option{color:var(--ink)}
+.aa-compact .aa-scroll-region{padding:0 3px 12px;scrollbar-gutter:auto}
+.aa-compact .aa-start h3{font-size:19px;font-weight:600;margin:16px 0 10px;color:inherit}
+.six.aa-compact .sx-option{min-height:49px;padding-inline:0}
+.aa-compact .aa-history button{display:flex;align-items:center;gap:8px}
+.aa-compact .aa-history small{display:block;color:var(--muted)}
+.aa-compact .aa-caption,.aa-compact .aa-turn details,.aa-compact .aa-reply small{font-size:12px;color:var(--muted)}
+.aa-compact .aa-turn .brief-markdown{padding:0;font:inherit}
+.aa-compact .aa-reply textarea::placeholder{color:var(--muted)}
+.aa-compact .aa-reply{padding:3px;font-size:13px;color:var(--muted)}
+.aa-compact .aa-reply label{display:block;margin-bottom:8px}
+.aa-compact .td-question{display:flex;align-items:flex-end;padding:9px;border:1px solid var(--edge);border-radius:12px}
+.aa-compact .td-question:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px var(--tint)}
+.aa-compact .td-question textarea{flex:1;min-width:0;resize:none;field-sizing:content;min-height:36px;max-height:120px;border:none;background:transparent;outline:none;box-shadow:none;color:var(--ink);padding:6px 8px;font-family:inherit;font-size:15px;line-height:24px}
+.aa-compact .td-question button{position:static;flex:none;width:36px;height:36px;background:#205dcf;color:white;border-radius:8px}
+.aa-compact .aa-warning{max-height:22dvh;overflow:auto;flex:none}
+@media(max-width:620px){
+ .aa-compact .six-layer.side[open]{width:100vw;padding:14px 18px max(14px,env(safe-area-inset-bottom))}
+ .aa-compact .td-question textarea{font-size:16px}
+}

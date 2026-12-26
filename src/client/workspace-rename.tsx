@@ -1,3 +1,4 @@
+import {uiText,uiLabel} from './language.ts';
 import {personalKey} from './workspace-personal.ts';
 import {Sheet,Option} from './six-layer.tsx';
 import {WritingContext} from './six-writing.tsx';
@@ -6,7 +7,7 @@ import {useEffect,useRef,useState} from 'react';import type {LocalActor} from '.
 import {createWorkspaceHubClient} from './workspace-hub-api.ts';import {knowledgeWindow} from './knowledge-storage.ts';import {ManagementClientError} from './management-api.ts';import {Dialog,errorText} from './ui.tsx';import type {WorkspaceRenameDraft,WorkspaceRenamePending} from './workspace-rename-storage.ts';
 import {workspaceRenameKey,readWorkspaceRenameDraft,saveWorkspaceRenameDraft,readWorkspaceRenamePending,holdWorkspaceRename,settleWorkspaceRename} from './workspace-rename-storage.ts';
 const api=createWorkspaceHubClient();
-export function WorkspaceRenameRecovery({w,actor,onRecover}:{w:string;actor:LocalActor;onRecover(entry:WorkspaceRenamePending):void}){const [,redraw]=useState(0);useEffect(()=>{const changed=()=>redraw(n=>n+1);window.addEventListener('storage',changed);window.addEventListener('aurora:workspace-rename',changed);return()=>{window.removeEventListener('storage',changed);window.removeEventListener('aurora:workspace-rename',changed);};},[w,actor.id]);const state=readWorkspaceRenamePending(w,actor.id);return <>{state.unavailable&&<p role="alert" className="callout warning">本机空间改名的原请求暂不可读，原数据保留，没有自动重放。</p>}{state.items.length>0&&<section className="callout warning" aria-label="空间名称待核结果"><p>有空间名称保存结果尚待核对。空间身份和业务记录不变。</p>{state.items.map(p=><button className="text-link" key={p.input.operationId} onClick={()=>onRecover(p)}>核对原空间名称结果 · {p.input.name}</button>)}</section>}</>;}
+export function WorkspaceRenameRecovery({w,actor,onRecover}:{w:string;actor:LocalActor;onRecover(entry:WorkspaceRenamePending):void}){const [,redraw]=useState(0);useEffect(()=>{const changed=()=>redraw(n=>n+1);window.addEventListener('storage',changed);window.addEventListener('aurora:workspace-rename',changed);return()=>{window.removeEventListener('storage',changed);window.removeEventListener('aurora:workspace-rename',changed);};},[w,actor.id]);const state=readWorkspaceRenamePending(w,actor.id);return <>{state.unavailable&&<p role="alert" className="callout warning">{uiText("本机空间改名的原请求暂不可读，原数据保留，没有自动重放。")}</p>}{state.items.length>0&&<section className="callout warning" aria-label={uiText("空间名称待核结果")}><p>{uiText("有空间名称保存结果尚待核对。空间身份和业务记录不变。")}</p>{state.items.map(p=><button className="text-link" key={p.input.operationId} onClick={()=>onRecover(p)}>{uiText("核对原空间名称结果 · ")}{p.input.name}</button>)}</section>}</>;}
 export function WorkspaceRenameDialog({w,actor,recover,onClose,onSaved,back,onRefresh}:{onRefresh?():void;back?():void;w:string;actor:LocalActor;recover?:WorkspaceRenamePending;onClose():void;onSaved(r:WorkspaceRenameReceipt):void}){
  const started=useRef(false),compact=!!useContext(WritingContext);
  const [editing,edit]=useState(false),[absent,markAbsent]=useState(false);
@@ -38,30 +39,30 @@ export function WorkspaceRenameDialog({w,actor,recover,onClose,onSaved,back,onRe
    try{saveWorkspaceRenameDraft(key,next);setDraft(next);setConflict(false);setFailure('');if(!keep){edit(false);onRefresh?.()}}
    catch{setBad(true)}
   };
-  return <Sheet key={summary?"summary":conflict?"conflict":"edit"} title={summary?'空间资料':conflict?'名称已更新':'更改空间名称'} close={close}
+  return <Sheet key={summary?"summary":conflict?"conflict":"edit"} title={summary?uiText('空间资料'):conflict?uiText('名称已更新'):uiText('更改空间名称')} close={close}
    back={busy?undefined:summary?back:()=>edit(false)}>
    <div className="sx-local">
-   {summary?<><dl><div><dt>当前空间</dt><dd>{current?.workspace.name??'待核对'}</dd></div>
-    <div><dt>本地操作者</dt><dd>{actor.name}</dd></div></dl>
-    {pending?<>{!failure&&<p role="status">更名结果待核对，暂不重复提交。</p>}
-      <button disabled={busy} className="sx-option" onClick={()=>void save(true)}>核对原操作</button>
+   {summary?<><dl><div><dt>{uiText("当前空间")}</dt><dd>{current?.workspace.name??uiText('待核对')}</dd></div>
+    <div><dt>{uiText("本地操作者")}</dt><dd>{actor.name}</dd></div></dl>
+    {pending?<>{!failure&&<p role="status">{uiText("更名结果待核对，暂不重复提交。")}</p>}
+      <button disabled={busy} className="sx-option" onClick={()=>void save(true)}>{uiText("核对原操作")}</button>
       <p>{pending.input.name}</p>
-      {absent&&<button className="sx-option" onClick={()=>void save(true,true)}>按原操作号重试</button>}</>:recoveries.items.length?<>{recoveries.items.map(entry=><button className="sx-option" key={entry.input.operationId} onClick={()=>setPending(entry)}>核对更名 · {entry.input.name}</button>)}</>:
-      current&&!bad&&!recoveries.unavailable&&<Option name="更改空间名称" click={()=>edit(true)}/>}</>:
-    conflict?<><dl><div><dt>本人输入</dt><dd>{draft?.name}</dd></div><div><dt>另一窗口已保存</dt><dd>{current?.workspace.name??'正在读取…'}</dd></div></dl>
-    <p>保留输入后，可按新版本继续编辑。</p>
-    <button className="sx-option" disabled={!current||busy} onClick={()=>rebase(true)}>保留本人输入</button>
-    <button className="sx-option" disabled={!current||busy} onClick={()=>rebase(false)}>采用已保存名称</button></>:
+      {absent&&<button className="sx-option" onClick={()=>void save(true,true)}>{uiText("按原操作号重试")}</button>}</>:recoveries.items.length?<>{recoveries.items.map(entry=><button className="sx-option" key={entry.input.operationId} onClick={()=>setPending(entry)}>{uiText("核对更名 · ")}{entry.input.name}</button>)}</>:
+      current&&!bad&&!recoveries.unavailable&&<Option name={uiText("更改空间名称")} click={()=>edit(true)}/>}</>:
+    conflict?<><dl><div><dt>{uiText("本人输入")}</dt><dd>{draft?.name}</dd></div><div><dt>{uiText("另一窗口已保存")}</dt><dd>{current?.workspace.name??uiText('正在读取…')}</dd></div></dl>
+    <p>{uiText("保留输入后，可按新版本继续编辑。")}</p>
+    <button className="sx-option" disabled={!current||busy} onClick={()=>rebase(true)}>{uiText("保留本人输入")}</button>
+    <button className="sx-option" disabled={!current||busy} onClick={()=>rebase(false)}>{uiText("采用已保存名称")}</button></>:
     <form onSubmit={e=>{e.preventDefault();if(current&&draft?.name.trim()&&draft.name.trim()!==current.workspace.name)void save()}}>
-     <label className="field">空间名称<input name="workspaceName" data-focus maxLength={200} value={draft?.name??''} disabled={!draft||busy||bad} onChange={e=>changeName(e.target.value)}/></label>
-     <p>只改当前空间的名称。资料位置、操作者和任务责任不变。</p>
-     <footer><button type="button" disabled={busy} onClick={()=>edit(false)}>取消</button>
-      <button type="submit" className="sx-main" disabled={busy||bad||!current||!draft?.name.trim()||draft.name.trim()===current.workspace.name}>保存名称</button></footer>
+     <label className="field">{uiText("空间名称")}<input name="workspaceName" data-focus maxLength={200} value={draft?.name??''} disabled={!draft||busy||bad} onChange={e=>changeName(e.target.value)}/></label>
+     <p>{uiText("只改当前空间的名称。资料位置、操作者和任务责任不变。")}</p>
+     <footer><button type="button" disabled={busy} onClick={()=>edit(false)}>{uiText("取消")}</button>
+      <button type="submit" className="sx-main" disabled={busy||bad||!current||!draft?.name.trim()||draft.name.trim()===current.workspace.name}>{uiText("保存名称")}</button></footer>
     </form>}
-   {(bad||recoveries.unavailable)&&<p role="alert">本地名称稿或原操作暂不可读，未覆盖原记录。</p>}
-   {failure&&(!conflict||!current)&&<p role="alert">{failure}</p>}
-   {failure&&!current&&<button className="text-link" onClick={()=>setTick(n=>n+1)}>重试空间资料</button>}
+   {(bad||recoveries.unavailable)&&<p role="alert">{uiText("本地名称稿或原操作暂不可读，未覆盖原记录。")}</p>}
+   {failure&&(!conflict||!current)&&<p role="alert">{uiLabel(failure)}</p>}
+   {failure&&!current&&<button className="text-link" onClick={()=>setTick(n=>n+1)}>{uiText("重试空间资料")}</button>}
    </div></Sheet>
  }
- return <Dialog className="wh-rename-dialog" title="本地工作空间" description="首期一个本地空间；更正名称不切换数据，也不改写已有责任与记录。" busy={busy} onClose={onClose}><form onSubmit={e=>{e.preventDefault();void save();}}><div className="dialog-body"><label className="field"><span>空间名称</span><input aria-label="空间名称" name="workspaceName" aria-invalid={!!draft&&!draft.name.trim()} value={draft?.name??''} maxLength={200} disabled={!draft||busy||!!pending||bad} onChange={e=>changeName(e.target.value)}/>{draft&&!draft.name.trim()&&<small role="status">空间名称不能为空。</small>}</label><label className="field"><span>本地操作者</span><input value={actor.name} readOnly/><small>操作者沿当前本地用户记录。负责人和外部执行者在各对象中分别记录。</small></label><p className="callout">本地管理无需登录。</p>{bad&&<p role="alert" className="callout warning">原名称稿或本机存储暂不可读，没有覆盖旧数据或发送新的改名。</p>}{failure&&<p role="alert" className="callout warning">{failure}</p>}{!current&&<button type="button" className="text-link" onClick={()=>setTick(n=>n+1)}>重试空间资料</button>}{pending&&<button type="button" className="btn secondary" disabled={busy} onClick={()=>void save(true)}>核对原空间名称结果</button>}{pending&&absent&&<button type="button" className="btn secondary" disabled={busy} onClick={()=>void save(true,true)}>按原操作号重试</button>}{conflict&&!pending&&<section className="callout"><p>当前名称：{current?.workspace.name??'待核对'}；本次原稿：{draft?.name}。</p><button type="button" className="text-link" onClick={()=>{setTick(n=>n+1);}}>读取当前名称与基准</button><button type="button" className="text-link" disabled={!current||busy||current.revision===draft?.expectedRevision} onClick={()=>{if(!draft||!current)return;const next={...draft,expectedRevision:current.revision};try{saveWorkspaceRenameDraft(key,next);setDraft(next);setConflict(false);setFailure('已按已读基准保留本次名称稿，请再保存。');}catch{setBad(true);}}}>按已读基准保留本次稿</button></section>}</div><footer className="dialog-footer"><button type="button" className="btn secondary" disabled={busy} onClick={onClose}>取消并保留名称稿</button><button type="submit" className="btn primary" disabled={busy||bad||!!pending||conflict||!current||!draft?.name.trim()}>保存空间名称</button></footer></form></Dialog>;
+ return <Dialog className="wh-rename-dialog" title={uiText("本地工作空间")} description={uiText("首期一个本地空间；更正名称不切换数据，也不改写已有责任与记录。")} busy={busy} onClose={onClose}><form onSubmit={e=>{e.preventDefault();void save();}}><div className="dialog-body"><label className="field"><span>{uiText("空间名称")}</span><input aria-label={uiText("空间名称")} name="workspaceName" aria-invalid={!!draft&&!draft.name.trim()} value={draft?.name??''} maxLength={200} disabled={!draft||busy||!!pending||bad} onChange={e=>changeName(e.target.value)}/>{draft&&!draft.name.trim()&&<small role="status">{uiText("空间名称不能为空。")}</small>}</label><label className="field"><span>{uiText("本地操作者")}</span><input value={actor.name} readOnly/><small>{uiText("操作者沿当前本地用户记录。负责人和外部执行者在各对象中分别记录。")}</small></label><p className="callout">{uiText("本地管理无需登录。")}</p>{bad&&<p role="alert" className="callout warning">{uiText("原名称稿或本机存储暂不可读，没有覆盖旧数据或发送新的改名。")}</p>}{failure&&<p role="alert" className="callout warning">{uiLabel(failure)}</p>}{!current&&<button type="button" className="text-link" onClick={()=>setTick(n=>n+1)}>{uiText("重试空间资料")}</button>}{pending&&<button type="button" className="btn secondary" disabled={busy} onClick={()=>void save(true)}>{uiText("核对原空间名称结果")}</button>}{pending&&absent&&<button type="button" className="btn secondary" disabled={busy} onClick={()=>void save(true,true)}>{uiText("按原操作号重试")}</button>}{conflict&&!pending&&<section className="callout"><p>{uiText("当前名称：")}{current?.workspace.name??uiText('待核对')}{uiText("；本次原稿：")}{draft?.name}。</p><button type="button" className="text-link" onClick={()=>{setTick(n=>n+1);}}>{uiText("读取当前名称与基准")}</button><button type="button" className="text-link" disabled={!current||busy||current.revision===draft?.expectedRevision} onClick={()=>{if(!draft||!current)return;const next={...draft,expectedRevision:current.revision};try{saveWorkspaceRenameDraft(key,next);setDraft(next);setConflict(false);setFailure('已按已读基准保留本次名称稿，请再保存。');}catch{setBad(true);}}}>{uiText("按已读基准保留本次稿")}</button></section>}</div><footer className="dialog-footer"><button type="button" className="btn secondary" disabled={busy} onClick={onClose}>{uiText("取消并保留名称稿")}</button><button type="submit" className="btn primary" disabled={busy||bad||!!pending||conflict||!current||!draft?.name.trim()}>{uiText("保存空间名称")}</button></footer></form></Dialog>;
 }

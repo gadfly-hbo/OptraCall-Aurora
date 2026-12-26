@@ -1,3 +1,4 @@
+import {uiText,locale} from './language.ts';
 import { useEffect, useRef, useId } from 'react';
 import type { ReactNode } from 'react';
 import type { CaseRoot, ProjectRoot } from '../shared/root-contracts.ts';
@@ -14,6 +15,7 @@ const paths: Record<string, ReactNode> = {
   file: <><path d="M14 2H5v20h14V7zM14 2v5h5M8 12h8M8 16h8"/></>,
   screen: <path d="M3 4h18v13H3zM12 17v3M8 20h8"/>,
   folder: <path d="M3 8V5h6l2 3h10v12H3z"/>,
+  calendar:<><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 10h18M7 14h2m3 0h2M7 17h2"/></>,
   home: <><path d="m3 10 9-7 9 7v11h-6v-7H9v7H3z"/></>,
   task: <><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 9 2 2 4-4m-6 9h8"/></>,
   send: <path d="m21 3-7 18-4-7-7-4L21 3Zm0 0L10 14"/>,
@@ -42,12 +44,12 @@ export function Icon({ name, size = 16 }: { name: string; size?: number }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name] ?? paths.case}</svg>;
 }
 export function formatTime(value: string): string {
-  return new Intl.DateTimeFormat('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(value));
+  return new Intl.DateTimeFormat(locale(), { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(value));
 }
 export function Status({ item }: { item: CaseRoot | ProjectRoot }) {
-  return <span className={`badge status-${item.status}`}><i/>{item.status === 'closed' ? '已结束' : item.status === 'observing' ? '待观察' : '推进中'}</span>;
+  return <span className={`badge status-${item.status}`}><i/>{item.status === 'closed' ? uiText('已结束') : item.status === 'observing' ? uiText('待观察') : uiText('推进中')}</span>;
 }
-export function Person({ name }: { name: string | undefined }) { return <span className="person">{name && <span className="avatar">{name.slice(0, 1)}</span>}<span className="person-name">{name || '待指定'}</span></span>; }
+export function Person({ name }: { name: string | undefined }) { return <span className="person">{name && <span className="avatar">{name.slice(0, 1)}</span>}<span className="person-name">{name || uiText('待指定')}</span></span>; }
 export function Panel({ title, action, children, className = '' }: { title: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {
   return <section className={`card ${className}`}><header className="card-header"><h2>{title}</h2>{action}</header>{children}</section>;
 }
@@ -69,7 +71,7 @@ export function Dialog({ extra,title, description, children, onClose, busy = fal
   return <dialog ref={dialog} data-writing={!!extra||undefined} className={`dialog ${wide ? 'dialog-wide' : ''} ${drawer ? 'detail-drawer' : ''} ${className}`} aria-labelledby={titleId}
     onKeyDown={event=>{if(event.key!=='Tab'||event.target instanceof Element&&event.target.closest('dialog')!==event.currentTarget)return;const root=dialog.current;if(!root)return;const controls=Array.from(root.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])')).filter(e=>e.tabIndex>=0&&!e.matches(':disabled')&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden');const first=controls[0],last=controls.at(-1);if(!first){event.preventDefault();root.focus();return;}if(event.shiftKey&&(document.activeElement===first||!controls.includes(document.activeElement as HTMLElement))){event.preventDefault();last!.focus();}else if(!event.shiftKey&&(document.activeElement===last||!controls.includes(document.activeElement as HTMLElement))){event.preventDefault();first.focus();}}}
     onCancel={event => { if(event.target!==event.currentTarget)return;event.preventDefault(); if(isolateCancel)event.stopPropagation(); if (!busy) onClose(); }}>
-    <header className="dialog-header"><div><h2 id={titleId}>{title}</h2>{description && <p>{description}</p>}</div>{extra}<button className="icon-btn" aria-label={drawer ? '关闭详情' : '关闭弹窗'} disabled={busy} onClick={onClose}><Icon name="close"/></button></header>{children}
+    <header className="dialog-header"><div><h2 id={titleId}>{title}</h2>{description && <p>{description}</p>}</div>{extra}<button className="icon-btn" aria-label={drawer ? uiText('关闭详情') : uiText('关闭弹窗')} disabled={busy} onClick={onClose}><Icon name="close"/></button></header>{children}
   </dialog>;
 }
 export function readPreference<T>(key: string, fallback: T, validate: (value: unknown) => value is T): T {

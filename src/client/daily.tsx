@@ -1,13 +1,32 @@
+import {uiText,uiLabel,locale,inEnglish} from './language.ts';
 import {createContext,useContext,useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import type {MailDirectory} from '../shared/mail-contracts.ts';
 import type {AssistantView} from '../shared/assistant.ts';
-import {roundKey,actionName,sameAction,workDay,type DailyItem} from '../shared/daily.ts';
+import {roundKey,actionName,type DailyFacts,sameAction,workDay,type DailyItem} from '../shared/daily.ts';
 import {useHub} from './workspace-hub-state.ts';
 import {usePreparation} from './preparation.tsx';
 import {Icon} from './ui.tsx';
 import {generation} from './workspace-generation.ts';
 import './daily.css';
+
+// Retain the original round title, including a disambiguating ID when present.
+export function dailyAction(key:string,facts?:DailyFacts){
+ const original=actionName(key,facts);
+ if(!inEnglish())return original;
+ const [action,ref,version]=key.split(':');
+ const prefix=original.slice(0,-actionName(key).length);
+ switch(action){
+  case 'adopt':return 'Save brief using knowledge v'+version;
+  case 'brief':return 'Save brief V'+ref;
+  case 'send':return 'Hand off brief V'+ref;
+  case 'feedback':return prefix+'Send feedback · deliverable v'+version;
+  case 'accept':return prefix+'Approve deliverable v'+version;
+  case 'answer':return 'Reply to original question';
+  case 'follow':return 'Send follow-up';
+  default:return uiText(original);
+ }
+}
 
 export const DailyMailbox=createContext<MailDirectory|null>(null);
 type Props={compact?:boolean;plan?:boolean;ids:string[];filter:string;path:string;navigate(path:string):void;
@@ -20,7 +39,7 @@ function pointer(key:string):Pointer|undefined{
     /^\/(mail|tasks)(\?|$)/u.test(p.path)&&p.date===workDay())return p;
  }catch{/* No reliable return position. */}
 }
-function useDay(){
+export function useDay(){
  const [date,set]=useState(workDay);
  useEffect(()=>{
   const tick=()=>set(workDay());
@@ -29,7 +48,7 @@ function useDay(){
  },[]);
  return date;
 }
-function status(box:MailDirectory,row:DailyItem){
+export function status(box:MailDirectory,row:DailyItem){
  const facts=box.threads.find(t=>t.task.item.id===row.task)?.daily;
  return facts?.completed.includes(row.action)?'已办理':facts?.choices.includes(row.action)?'待办理':'待复核';
 }
@@ -43,8 +62,8 @@ export function NextToday({id,navigate}:{id:string;navigate(path:string):void}){
  const personal=h?.personal,items=personal?.days?.find(d=>d.date===date)?.items;
  if(!box||!h?.personalReady||personal?.actorId!==box.actor.id||personal?.workspaceId!==box.workspace.id||!items?.some(i=>i.task===id))return null;
  const pending=items.find(i=>i.task!==id&&status(box,i)==='待办理');
- return <div className="dw-bar">今日安排 {items.filter(i=>status(box,i)==='已办理').length}/{items.length}
-  {pending&&<button className="text-link" onClick={()=>navigate(dailyTaskPath(pending.task,pending.action))}>继续下一项</button>}
+ return <div className="dw-bar">{uiText("今日安排 ")}{items.filter(i=>status(box,i)==='已办理').length}/{items.length}
+  {pending&&<button className="text-link" onClick={()=>navigate(dailyTaskPath(pending.task,pending.action))}>{uiText("继续下一项")}</button>}
  </div>;
 }
 export function AddToday({id,compact}:{id:string;compact?:boolean}){
@@ -54,14 +73,14 @@ export function AddToday({id,compact}:{id:string;compact?:boolean}){
  const date=workDay(),items=h.personal?.days?.find(x=>x.date===date)?.items??[];
  if(compact){
   const added=items.filter(x=>x.task===id);
-  if(added.length)return <div>{added.map(item=><button className="sx-option" key={item.action} disabled={h.personalBusy} onClick={()=>void h.edit({kind:'daily',date,item,move:'remove'})}>移出今日{added.length>1?' · '+actionName(item.action,facts):''}</button>)}</div>;
-  if(choices.length===1)return <button className="sx-option" disabled={h.personalBusy} onClick={()=>void h.edit({kind:'daily',date,add:[{task:id,action:choices[0]!}]})}>加入今日</button>;
+  if(added.length)return <div>{added.map(item=><button className="sx-option" key={item.action} disabled={h.personalBusy} onClick={()=>void h.edit({kind:'daily',date,item,move:'remove'})}>{uiText("移出今日")}{added.length>1?' · '+dailyAction(item.action,facts):''}</button>)}</div>;
+  if(choices.length===1)return <button className="sx-option" disabled={h.personalBusy} onClick={()=>void h.edit({kind:'daily',date,add:[{task:id,action:choices[0]!}]})}>{uiText("加入今日")}</button>;
  }
- return <div className="dw-add"><button className="text-link small" aria-expanded={choosing} onClick={()=>choose(!choosing)}>加入今日</button>
+ return <div className="dw-add"><button className="text-link small" aria-expanded={choosing} onClick={()=>choose(!choosing)}>{uiText("加入今日")}</button>
  {choosing&&choices.map(action=>{
   const item={task:id,action},added=items.some(x=>sameAction(x,item));
   return <button className="btn secondary small" key={action} disabled={added||h.personalBusy}
-   onClick={async()=>{if(await h.edit({kind:'daily',date,add:[item]}))choose(false);}}>{actionName(action,facts)}{added?' · 已加入':''}</button>;
+   onClick={async()=>{if(await h.edit({kind:'daily',date,add:[item]}))choose(false);}}>{dailyAction(action,facts)}{added?uiText(' · 已加入'):''}</button>;
  })}</div>;
 }
 export function DailyBar(props:Props){
@@ -146,55 +165,55 @@ function Work({compact,plan,box,ids,filter,path,navigate,read,reader,narrow}:Pro
   }
   say('');open('plan');
  }
- const button=compact?<>{plan&&!!(items.length||carry.length)&&<button className="text-link sx-adjust" aria-label={carry.length?'昨日未办 '+carry.length:'调整安排'} onClick={()=>open('plan')}><Icon name="list" size={18}/><span>{carry.length?'昨日未办 '+carry.length:'调整安排'}</span></button>}{ids.length>=2&&<button className="sx-icon sx-spark" title="梳理工作" aria-label="梳理工作" disabled={!ids.length||ai.loading} onClick={()=>{open('ask');set('')}}>✧</button>}</>:<div className="dw-bar">
-  <button aria-label="梳理工作" className="dw-trigger" disabled={!ids.length||ai.loading} onClick={()=>run('')}>✧ 梳理工作</button>
-  <button aria-label="先说梳理条件" className="text-link" disabled={!ids.length||ai.loading} onClick={()=>{open('ask');set('');}}>⌄</button>
-  {last&&<button className="text-link small" onClick={()=>open('report')}>{restore?'返回梳理':'上次梳理'}</button>}
-  {!!(items.length||carry.length)&&<button className="text-link small" onClick={()=>open('plan')}>{items.length?'今日安排 '+done+'/'+items.length:'昨日未办 '+carry.length}</button>}
+ const button=compact?<>{plan&&!!(items.length||carry.length)&&<button className="text-link sx-adjust" aria-label={carry.length?uiText('昨日未办 ')+carry.length:uiText('调整安排')} onClick={()=>open('plan')}><Icon name="list" size={18}/><span>{carry.length?uiText('昨日未办 ')+carry.length:uiText('调整安排')}</span></button>}{ids.length>=2&&<button className="sx-icon sx-spark" title={uiText("梳理工作")} aria-label={uiText("梳理工作")} disabled={!ids.length||ai.loading} onClick={()=>{open('ask');set('')}}>✧</button>}</>:<div className="dw-bar">
+  <button aria-label={uiText("梳理工作")} className="dw-trigger" disabled={!ids.length||ai.loading} onClick={()=>run('')}>{uiText("✧ 梳理工作")}</button>
+  <button aria-label={uiText("先说梳理条件")} className="text-link" disabled={!ids.length||ai.loading} onClick={()=>{open('ask');set('');}}>⌄</button>
+  {last&&<button className="text-link small" onClick={()=>open('report')}>{restore?uiText('返回梳理'):uiText('上次梳理')}</button>}
+  {!!(items.length||carry.length)&&<button className="text-link small" onClick={()=>open('plan')}>{items.length?uiText('今日安排 ')+done+'/'+items.length:uiText('昨日未办 ')+carry.length}</button>}
  </div>;
  const ask=<form className="dw-input" onSubmit={e=>{e.preventDefault();if(question.trim())run(question.trim(),mode==='report');}}>
-  <input aria-label="梳理要求" placeholder="上午只有一小时，先办两件" value={question} onChange={e=>set(e.target.value)}/>
-  <button className="btn primary small" disabled={ai.loading||!question.trim()}>{mode==='ask'?'开始梳理':'追问'}</button>
+  <input aria-label={uiText("梳理要求")} placeholder={uiText("上午只有一小时，先办两件")} value={question} onChange={e=>set(e.target.value)}/>
+  <button className="btn primary small" disabled={ai.loading||!question.trim()}>{mode==='ask'?uiText('开始梳理'):uiText('追问')}</button>
  </form>;
  function card(item:DailyItem,i:number,reason?:string){
   const t=row(item.task)?.task,state=status(box,item);
   return <article key={item.task+item.action} className="dw-row">
-   {compact&&mode==='report'?<input type="checkbox" aria-label={'安排 '+t?.item.name} checked={chosen.some(x=>sameAction(x,item))}
+   {compact&&mode==='report'?<input type="checkbox" aria-label={uiText('安排 ')+t?.item.name} checked={chosen.some(x=>sameAction(x,item))}
     onChange={e=>{const key=item.task+':'+item.action;exclude(e.target.checked?skip.filter(k=>k!==key):[...skip,key])}}/>:
     <span>{String(i+1).padStart(2,'0')}</span>}<div>
-    <strong>{t?.item.name??'原任务不可读'} · {actionName(item.action,row(item.task)?.daily)}</strong>
-    <small>{t?.parent.state==='ready'?t.parent.item.name+' · ':''}{t?.item.code} · {state}</small>
+    <strong>{t?.item.name??uiText('原任务不可读')} · {dailyAction(item.action,row(item.task)?.daily)}</strong>
+    <small>{t?.parent.state==='ready'?t.parent.item.name+' · ':''}{t?.item.code} · {uiLabel(state)}</small>
     {reason&&<p>{reason}</p>}
     <div className="dw-bar">{mode==='plan'?<>
-     {i>0&&<button className="text-link" disabled={h.personalBusy} onClick={()=>void h.edit({kind:'daily',date,item,move:'up'})}>提前</button>}
-     <button className="text-link" disabled={h.personalBusy} onClick={()=>void h.edit({kind:'daily',date,item,move:'remove'})}>移出今日</button>
-    </>:<button className="text-link" disabled={h.personalBusy||state!=='待办理'} onClick={()=>void adopt([item])}>加入今日</button>}
-    {t&&<button className="text-link" onClick={()=>handle(item.task,item.action)}>查看原任务 ›</button>}</div>
+     {i>0&&<button className="text-link" disabled={h.personalBusy} onClick={()=>void h.edit({kind:'daily',date,item,move:'up'})}>{uiText("提前")}</button>}
+     <button className="text-link" disabled={h.personalBusy} onClick={()=>void h.edit({kind:'daily',date,item,move:'remove'})}>{uiText("移出今日")}</button>
+    </>:<button className="text-link" disabled={h.personalBusy||state!=='待办理'} onClick={()=>void adopt([item])}>{uiText("加入今日")}</button>}
+    {t&&<button className="text-link" onClick={()=>handle(item.task,item.action)}>{uiText("查看原任务 ›")}</button>}</div>
    </div></article>;
  }
- const panel=mode==='closed'?null:<section className="dw-panel" aria-label="每日工作">
-  <button className="text-link" disabled={ai.loading} onClick={()=>{open('closed');set('');say('');if(restore){navigate(restore);back('');}}} aria-label="返回阅读">← 返回阅读</button>
+ const panel=mode==='closed'?null:<section className="dw-panel" aria-label={uiText("每日工作")}>
+  <button className="text-link" disabled={ai.loading} onClick={()=>{open('closed');set('');say('');if(restore){navigate(restore);back('');}}} aria-label={uiText("返回阅读")}>{uiText("← 返回阅读")}</button>
   {mode==='plan'?<div className="card card-body">
-   <h2>今日安排　{items.length?done+'/'+items.length+' 已办理':'今天还未安排'}</h2>
-   <p className="muted">只记录本人选定的动作，不改变任务优先级或期限。</p>
+   <h2>{uiText("今日安排　")}{items.length?done+'/'+items.length+uiText(' 已办理'):uiText('今天还未安排')}</h2>
+   <p className="muted">{uiText("只记录本人选定的动作，不改变任务优先级或期限。")}</p>
    {items.map((x,i)=>card(x,i))}
-   {pending[0]&&<button className="btn primary" onClick={()=>handle(pending[0]!.task,pending[0]!.action)}>{done?'继续下一项':'继续办理'}</button>}
-   {carry.map(x=><p key={x.task+x.action}>昨日未办 · {row(x.task)?.task.item.name} · {actionName(x.action,row(x.task)?.daily)}　<button className="text-link" disabled={h.personalBusy} onClick={()=>void add([x])}>带入今天</button></p>)}
-  </div>:mode==='ask'?<><h2>先说说今天的条件</h2>{ask}<button className="text-link" onClick={()=>open('closed')}>取消</button></>:<>
-  {changed&&!ai.loading?<p className="callout">范围已变化，原建议已收起。{last.date===date&&<button className="text-link" onClick={()=>{back(path);navigate(last.path);}}>回看原范围</button>}</p>:
-   valid&&view?<><h2>{suggestions.length?'建议先处理 '+suggestions.length+' 件事':'当前工作'}</h2>
-    <details><summary>依据与范围 · {ids.length} 项任务 · 本地记录截至 {new Date(turn.startedAt).toLocaleString('zh-CN')}</summary>
-    {ids.map(id=><p key={id}>{row(id)?.task.item.code} · {turn.sources.some(s=>s.key==='task:'+id&&s.level==='summary')?'已读取':view.authorized.includes('task:'+id)?'未读详情':'未覆盖'}</p>)}</details>
+   {pending[0]&&<button className="btn primary" onClick={()=>handle(pending[0]!.task,pending[0]!.action)}>{done?uiText('继续下一项'):uiText('继续办理')}</button>}
+   {carry.map(x=><p key={x.task+x.action}>{uiText("昨日未办 · ")}{row(x.task)?.task.item.name} · {dailyAction(x.action,row(x.task)?.daily)}　<button className="text-link" disabled={h.personalBusy} onClick={()=>void add([x])}>{uiText("带入今天")}</button></p>)}
+  </div>:mode==='ask'?<><h2>{uiText("先说说今天的条件")}</h2>{ask}<button className="text-link" onClick={()=>open('closed')}>{uiText("取消")}</button></>:<>
+  {changed&&!ai.loading?<p className="callout">{uiText("范围已变化，原建议已收起。")}{last.date===date&&<button className="text-link" onClick={()=>{back(path);navigate(last.path);}}>{uiText("回看原范围")}</button>}</p>:
+   valid&&view?<><h2>{suggestions.length?uiText('建议先处理 ')+suggestions.length+uiText(' 件事'):uiText('当前工作')}</h2>
+    <details><summary>{uiText("依据与范围 · ")}{ids.length}{uiText(" 项任务 · 本地记录截至 ")}{new Date(turn.startedAt).toLocaleString(locale())}</summary>
+    {ids.map(id=><p key={id}>{row(id)?.task.item.code} · {turn.sources.some(s=>s.key==='task:'+id&&s.level==='summary')?uiText('已读取'):view.authorized.includes('task:'+id)?uiText('未读详情'):uiText('未覆盖')}</p>)}</details>
     <p className="wp-answer">{advice}</p>
     <div className="card card-body">{suggestions.map((x,i)=>card(x,i,x.reason))}
-     <details><summary>其余工作</summary>{ids.filter(id=>!suggestions.some(x=>x.task===id)).map(id=><p key={id}><button className="text-link" onClick={()=>handle(id)}>{row(id)?.task.item.name} · {row(id)?.task.item.code}</button></p>)}</details>
+     <details><summary>{uiText("其余工作")}</summary>{ids.filter(id=>!suggestions.some(x=>x.task===id)).map(id=><p key={id}><button className="text-link" onClick={()=>handle(id)}>{row(id)?.task.item.name} · {row(id)?.task.item.code}</button></p>)}</details>
     </div>
-    {ask}{!!suggestions.length&&<button className="btn primary" disabled={h.personalBusy||ai.loading||!chosen.length} onClick={()=>void adopt(chosen)}>按这个安排</button>}
-   </>:last&&!ai.loading&&<p>正在核对或原建议已失效，请核对来源与授权。</p>}
-   {ids.length>200&&<p>本轮只覆盖前 200 项，请缩小筛选。</p>}
-   {!valid&&!ai.loading&&<button className="text-link" disabled={!ids.length} onClick={()=>run('')}>按当前筛选重新梳理</button>}
+    {ask}{!!suggestions.length&&<button className="btn primary" disabled={h.personalBusy||ai.loading||!chosen.length} onClick={()=>void adopt(chosen)}>{uiText("按这个安排")}</button>}
+   </>:last&&!ai.loading&&<p>{uiText("正在核对或原建议已失效，请核对来源与授权。")}</p>}
+   {ids.length>200&&<p>{uiText("本轮只覆盖前 200 项，请缩小筛选。")}</p>}
+   {!valid&&!ai.loading&&<button className="text-link" disabled={!ids.length} onClick={()=>run('')}>{uiText("按当前筛选重新梳理")}</button>}
   </>}
-  {notice&&<p role="status">{notice}</p>}{ai.control}
+  {notice&&<p role="status">{uiLabel(notice)}</p>}{ai.control}
  </section>;
  return <>{button}{reader?createPortal(panel,reader):panel}</>;
 }

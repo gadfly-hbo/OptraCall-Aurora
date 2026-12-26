@@ -1,3 +1,4 @@
+import {uiText,uiLabel} from './language.ts';
 import {useEffect,useRef,useState} from 'react';
 import type {AssistantView,Grant,Topic,PolicyView,Turn} from '../shared/assistant.ts';
 import type {CaseRoot} from '../shared/root-contracts.ts';
@@ -40,8 +41,22 @@ export function usePreparation(w:string,actor:string,observe=true){
    check(work);
    if(ready.range!==view.range)throw Error('REVISION_CONFLICT');
    request.current=work;say('正在整理…');
-   const done=await api.request(c,'send',{revision:ready.thread.revision,modelRevision:work.view.model!.revision,
-    operationId:op,range:ready.range,restart:!work.resume||!!grant});
+   let done:AssistantView;
+   try{
+    done=await api.request(c,'send',{revision:ready.thread.revision,modelRevision:work.view.model!.revision,
+     operationId:op,range:ready.range,restart:!work.resume||!!grant});
+   }catch(e){
+    if(!['reflection','extract'].includes(work.topic.part??'')||
+      !(e instanceof TypeError||e instanceof SyntaxError||e instanceof Error&&['UNKNOWN','STORAGE_UNKNOWN'].includes(e.message)))throw e;
+    check(work);
+    if(request.current!==work)return;
+    const original=await api.request(c,'reconcile',{operationId:op}).catch(()=>null);
+    if(!original||!original.turns.some(t=>t.operationId===op&&t.state!=='unknown')){
+     check(work);
+     say('提炼结果待核，已保留本人稿，未重复提交。');return;
+    }
+    done=original;
+   }
    if(request.current!==work)return;
    check(work);
    const turn=done.turns.find(t=>t.operationId===op);
@@ -94,8 +109,8 @@ export function usePreparation(w:string,actor:string,observe=true){
   try{await api.request(work.view.thread.conversation,'stop',{operationId:work.op});}
   catch{say('停止状态待核对，迟到结果不会应用。');}
  }
- const control=<>{(state.error||message)&&<p className="form-hint" role="status">{state.error||message}</p>}
- {loading&&<button type="button" className="btn secondary small" onClick={()=>void stop()}>停止</button>}
+ const control=<>{(state.error||message)&&<p className="form-hint" role="status">{uiLabel(state.error)||uiLabel(message)}</p>}
+ {loading&&<button type="button" className="btn secondary small" onClick={()=>void stop()}>{uiText("停止")}</button>}
  {consent&&<Consent textOnly={!!consent.textOnly} view={consent.view} policy={consent.policy} onClose={()=>{finish();say('尚未提供。可继续手工办理。');}} busy={loading} confirm={g=>void run(consent,g)}/>}</>;
  return {start,loading,control,api,policy:state.policy,savePolicy:state.save};
 }
@@ -107,14 +122,14 @@ export function PersonalDraft({w,actor,id,name,body,adopt,discard,compact}:{comp
  return <div className="wp-personal">
  {!compact&&<button type="button" className="text-link" disabled={ai.loading||!(name+body).trim()} onClick={()=>void ai.start({
   topic:{kind:'workspace',object:w,version:1,part:'compose',record:id},question:'梳理以下任务要求，保留原意，只回复建议正文。'+basis,
-  current:()=>current.current===basis,complete:r=>set({text:r.answer,before:basis,epoch:r.epoch})})}>✦ 梳理要求</button>}
- <button type="button" className="text-link" onClick={()=>ask(true)}>放弃个人稿</button>
- {confirm&&<span>将清除当前未提交稿。<button type="button" className="text-link" onClick={discard}>确认放弃</button><button type="button" className="text-link" onClick={()=>ask(false)}>返回</button></span>}
+  current:()=>current.current===basis,complete:r=>set({text:r.answer,before:basis,epoch:r.epoch})})}>{uiText("✦ 梳理要求")}</button>}
+ <button type="button" className="text-link" onClick={()=>ask(true)}>{uiText("放弃个人稿")}</button>
+ {confirm&&<span>{uiText("将清除当前未提交稿。")}<button type="button" className="text-link" onClick={discard}>{uiText("确认放弃")}</button><button type="button" className="text-link" onClick={()=>ask(false)}>{uiText("返回")}</button></span>}
  {ai.control}
- {result&&ai.policy?.epoch===result.epoch&&<section className="callout"><strong>建议 · 仅根据本次输入</strong>
+ {result&&ai.policy?.epoch===result.epoch&&<section className="callout"><strong>{uiText("建议 · 仅根据本次输入")}</strong>
  <p className="wp-answer">{result.text}</p>
- {result.before===basis?<button type="button" className="text-link" onClick={()=>{adopt(result.text);set(undefined);}}>带入个人稿</button>:<span>个人稿已经修改，请重新梳理。</span>}
- <button type="button" className="text-link" onClick={()=>set(undefined)}>放弃建议</button></section>}
+ {result.before===basis?<button type="button" className="text-link" onClick={()=>{adopt(result.text);set(undefined);}}>{uiText("带入个人稿")}</button>:<span>{uiText("个人稿已经修改，请重新梳理。")}</span>}
+ <button type="button" className="text-link" onClick={()=>set(undefined)}>{uiText("放弃建议")}</button></section>}
  </div>;
 }
 
@@ -123,7 +138,7 @@ type SelectionProps={progress?:boolean;navigate?(path:string):void;items:CaseRoo
 export function Portfolio(props:SelectionProps){
  const [opened,open]=useState(false);
  return <details className="wp-portfolio" onToggle={event=>{if(event.currentTarget.open)open(true);}}>
-  <summary>{props.progress?'分析推进情况':'总结 Case'} · 当前筛选 {props.items.length} 项</summary>
+  <summary>{props.progress?uiText('分析推进情况'):uiText('总结 Case')}{uiText(" · 当前筛选 ")}{props.items.length}{uiText(" 项")}</summary>
   {opened&&<Selection {...props}/>}</details>;
 }
 export function Selection({items,w,actor,filter,progress,navigate}:SelectionProps){
@@ -179,14 +194,14 @@ export function Selection({items,w,actor,filter,progress,navigate}:SelectionProp
    navigate('/knowledge?draft='+id);
   }catch{notice(true);}
  }
- return <><small>{chosen.length?'已选 '+chosen.length+' 项':'使用当前筛选结果'}</small>
+ return <><small>{chosen.length?uiText('已选 ')+chosen.length+uiText(' 项'):uiText('使用当前筛选结果')}</small>
  <div className="wp-options">{items.map(x=><label key={x.id}><input type="checkbox" disabled={ai.loading} checked={ids.includes(x.id)} onChange={()=>pick(old=>old.includes(x.id)?old.filter(y=>y!==x.id):[...old,x.id])}/>{x.name} · {x.code}</label>)}</div>
- <button className="btn secondary small" disabled={ai.loading||!list.length} onClick={()=>summarize()}>{progress?'分析推进情况':reports.length?'按当前范围刷新':chosen.length?'总结所选':'总结全部'}</button>
- {progress&&<><div className="dw-input"><input aria-label="追问推进情况" placeholder="优先推进哪个？" value={question} onChange={e=>ask(e.target.value)}/>
- <button className="btn primary small" disabled={!question.trim()||!list.length||ai.loading} onClick={()=>summarize(true)}>追问</button></div>
+ <button className="btn secondary small" disabled={ai.loading||!list.length} onClick={()=>summarize()}>{progress?uiText('分析推进情况'):reports.length?uiText('按当前范围刷新'):chosen.length?uiText('总结所选'):uiText('总结全部')}</button>
+ {progress&&<><div className="dw-input"><input aria-label={uiText("追问推进情况")} placeholder={uiText("优先推进哪个？")} value={question} onChange={e=>ask(e.target.value)}/>
+ <button className="btn primary small" disabled={!question.trim()||!list.length||ai.loading} onClick={()=>summarize(true)}>{uiText("追问")}</button></div>
  {list.map(x=><div key={x.id} className="dw-bar"><button className="text-link" onClick={()=>navigate?.('/cases/'+x.id)}>{x.name} · {x.code}</button>
- <button className="text-link" onClick={()=>navigate?.('/tasks?status=all&caseId='+x.id)}>关联任务</button></div>)}
+ <button className="text-link" onClick={()=>navigate?.('/tasks?status=all&caseId='+x.id)}>{uiText("关联任务")}</button></div>)}
  </>}
- {failed&&<p role="alert">本机记录不可读或另一窗口已更新，未覆盖原记录。</p>}
- {ai.control}{reports.map((r,i)=><div key={i} className="callout">{r.scope!==scopeKey&&<p>此前范围 · 仅供回看</p>}<strong>{ai.policy?.valid&&r.epoch===ai.policy.epoch?r.name:'历史范围待核对'}</strong><p className="wp-answer">{ai.policy?.valid&&r.epoch===ai.policy.epoch?r.answer:'授权已变化，请重新核对。'}</p>{progress&&r.scope===scopeKey&&ai.policy?.valid&&r.epoch===ai.policy.epoch&&<button className="text-link" onClick={()=>void draft(r)}>整理为知识稿</button>}</div>)}</>;
+ {failed&&<p role="alert">{uiText("本机记录不可读或另一窗口已更新，未覆盖原记录。")}</p>}
+ {ai.control}{reports.map((r,i)=><div key={i} className="callout">{r.scope!==scopeKey&&<p>{uiText("此前范围 · 仅供回看")}</p>}<strong>{ai.policy?.valid&&r.epoch===ai.policy.epoch?r.name:uiText('历史范围待核对')}</strong><p className="wp-answer">{ai.policy?.valid&&r.epoch===ai.policy.epoch?r.answer:uiText('授权已变化，请重新核对。')}</p>{progress&&r.scope===scopeKey&&ai.policy?.valid&&r.epoch===ai.policy.epoch&&<button className="text-link" onClick={()=>void draft(r)}>{uiText("整理为知识稿")}</button>}</div>)}</>;
 }

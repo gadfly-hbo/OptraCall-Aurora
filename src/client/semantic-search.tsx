@@ -1,3 +1,4 @@
+import {uiText,uiLabel} from './language.ts';
 import {formatWorkspaceTime} from './workspace-time.ts';
 import {useEffect,useRef,useState} from 'react';
 import type {KnowledgeQuery} from '../shared/knowledge-contracts.ts';
@@ -50,48 +51,48 @@ export function SemanticSearch({hits,workspaceId,query,history,open,fallback}: {
  }
  useEffect(()=>{void request('search');return()=>{active.current?.abort();active.current=null;};},[]);
  const state=result?.state??status;
- return <section ref={panel} tabIndex={-1} className="knowledge-directory-shell card semantic-results" aria-label="本地语义查询">
-  <header className="knowledge-list-heading"><div><h2>已确认的知识</h2>
-   {result?.state==='ready'&&<p>当前空间可读 {result.totalReadable} 份 · 此次命中 {result.total} 个版本 · 本页 {result.items.length} 项</p>}
-   <p>本地语义查询 · “{query.q}” · {history?'含准确历史版':'当前确认版'} · 不含停用知识</p></div>
-   <button className="text-link" onClick={fallback}>改用关键词查找</button></header>
+ return <section ref={panel} tabIndex={-1} className="knowledge-directory-shell card semantic-results" aria-label={uiText("本地语义查询")}>
+  <header className="knowledge-list-heading"><div><h2>{uiText("已确认的知识")}</h2>
+   {result?.state==='ready'&&<p>{uiText("当前空间可读 ")}{result.totalReadable}{uiText(" 份 · 此次命中 ")}{result.total}{uiText(" 个版本 · 本页 ")}{result.items.length}{uiText(" 项")}</p>}
+   <p>{uiText("本地语义查询 · “")}{query.q}” · {history?uiText('含准确历史版'):uiText('当前确认版')}{uiText(" · 不含停用知识")}</p></div>
+   <button className="text-link" onClick={fallback}>{uiText("改用关键词查找")}</button></header>
   <div className="semantic-state">
-   <p role="status">{state==='running'?'正在核对可读版本和索引…':state==='cancelled'?'已取消本次查询。':state==='ready'?
-    `按术语和引用关系查找。请核对各版条件，口径可能不同。`:state==='done'?'':messages[state]}</p>
-   {state==='running'?<button className="btn secondary small" onClick={cancel}>取消查询</button>:<>
-    {['cancelled','failed','busy','ready','forbidden'].includes(state)&&<button className="text-link" onClick={()=>void request('search')}>重新查询</button>}
-    {['missing','stale','failed','ready'].includes(state)&&<button className="btn secondary small" onClick={()=>void request('rebuild')}>重建语义索引</button>}
+   <p role="status">{state==='running'?uiText('正在核对可读版本和索引…'):state==='cancelled'?uiText('已取消本次查询。'):state==='ready'?
+    `${uiText("按术语和引用关系查找。请核对各版条件，口径可能不同。")}`:state==='done'?'':uiLabel(messages[state])}</p>
+   {state==='running'?<button className="btn secondary small" onClick={cancel}>{uiText("取消查询")}</button>:<>
+    {['cancelled','failed','busy','ready','forbidden'].includes(state)&&<button className="text-link" onClick={()=>void request('search')}>{uiText("重新查询")}</button>}
+    {['missing','stale','failed','ready'].includes(state)&&<button className="btn secondary small" onClick={()=>void request('rebuild')}>{uiText("重建语义索引")}</button>}
    </>}
   </div>
-  {result?.incomplete&&<p role="status">部分声明未能纳入索引。请打开对应版本核对原件与依赖。</p>}
+  {result?.incomplete&&<p role="status">{uiText("部分声明未能纳入索引。请打开对应版本核对原件与依赖。")}</p>}
   {result?.state==='ready'&&<>
-   {!result.total&&<p>没有匹配的可读版本。可以换个词或调整筛选。</p>}
+   {!result.total&&<p>{uiText("没有匹配的可读版本。可以换个词或调整筛选。")}</p>}
    {!!result.items.length&&<div className="knowledge-directory card"><table>
-    <caption className="sr-only">本地语义命中目录</caption>
-    <thead><tr><th>知识与适用背景</th><th>本地确认</th><th>云端提供</th><th>负责人</th><th>操作</th></tr></thead>
+    <caption className="sr-only">{uiText("本地语义命中目录")}</caption>
+    <thead><tr><th>{uiText("知识与适用背景")}</th><th>{uiText("本地确认")}</th><th>{uiText("云端提供")}</th><th>{uiText("负责人")}</th><th>{uiText("操作")}</th></tr></thead>
     <tbody>{result.items.map(item=><tr key={item.fingerprint+item.id+item.version}>
      <td><button className="knowledge-name" onClick={()=>open(item.id,item.version)}>{item.name}</button>
-      {item.summary&&<p>{item.summary}</p>}<span className="badge">{item.category}</span>{item.archived&&<span className="badge">已归档</span>}
+      {item.summary&&<p>{item.summary}</p>}<span className="badge">{uiText(item.category)}</span>{item.archived&&<span className="badge">{uiText("已归档")}</span>}
       <div className="semantic-match">
-       <header><strong>命中准确 v{item.version}</strong><button className="text-link" onClick={()=>open(item.id,item.version)}>查看命中版</button></header>
-       {item.from?<p>由 <button className="text-link" onClick={()=>open(item.from!.id,item.from!.version)}>{item.from.name} v{item.from.version}</button> 引用</p>:<p>{semanticBases[item.basis]}命中「{item.term}」</p>}
-       <p>正文开头{item.truncated?'（已截短）':''} · 原句与页段定位未知</p>
+       <header><strong>{uiText("命中准确 v")}{item.version}</strong><button className="text-link" onClick={()=>open(item.id,item.version)}>{uiText("查看命中版")}</button></header>
+       {item.from?<p>{uiText("由 ")}<button className="text-link" onClick={()=>open(item.from!.id,item.from!.version)}>{item.from.name} v{item.from.version}</button>{uiText(" 引用")}</p>:<p>{semanticBases[item.basis]}{uiText("命中「")}{item.term}」</p>}
+       <p>{uiText("正文开头")}{item.truncated?uiText('（已截短）'):''}{uiText(" · 原句与页段定位未知")}</p>
        <p>{item.excerpt}{item.truncated?'…':''}</p>
-       <p>范围 {item.scope||'未注明'} · 条件 {item.conditions||'未注明'}</p>
-       <p>来源 {item.source||'未注明'} · 确认于 {formatWorkspaceTime(item.recordedAt)}</p>
-       <p>有效期 {item.validFrom||'未注明'} 至 {item.validUntil||'未注明'}</p>
+       <p>{uiText("范围 ")}{item.scope||uiText('未注明')}{uiText(" · 条件 ")}{item.conditions||uiText('未注明')}</p>
+       <p>{uiText("来源 ")}{item.source||uiText('未注明')}{uiText(" · 确认于 ")}{formatWorkspaceTime(item.recordedAt)}</p>
+       <p>{uiText("有效期 ")}{item.validFrom||uiText('未注明')}{uiText(" 至 ")}{item.validUntil||uiText('未注明')}</p>
       </div>
      </td>
-     <td><button className="knowledge-version" onClick={()=>open(item.id,item.currentVersion)}>v{item.currentVersion}</button><small>当前已确认</small></td>
-     <td><span className="badge">仅本地</span><small>尚未对外提供</small></td>
-     <td>{item.owner??'待指定'}</td>
-     <td><button className="text-link" onClick={()=>open(item.id,item.version)}>查看</button></td>
+     <td><button className="knowledge-version" onClick={()=>open(item.id,item.currentVersion)}>v{item.currentVersion}</button><small>{uiText("当前已确认")}</small></td>
+     <td><span className="badge">{uiText("仅本地")}</span><small>{uiText("尚未对外提供")}</small></td>
+     <td>{item.owner??uiText('待指定')}</td>
+     <td><button className="text-link" onClick={()=>open(item.id,item.version)}>{uiText("查看")}</button></td>
     </tr>)}</tbody>
    </table></div>}
-   {(offset>0||result.nextOffset!==null)&&<nav className="knowledge-pagination" aria-label="语义查询分页">
-    <button className="btn secondary small" disabled={!offset} onClick={()=>void request('search',offset-10,result.watermark!)}>上一页</button>
-    <span>第 {offset/10+1} 页</span>
-    <button className="btn secondary small" disabled={result.nextOffset===null} onClick={()=>void request('search',result.nextOffset!,result.watermark!)}>下一页</button>
+   {(offset>0||result.nextOffset!==null)&&<nav className="knowledge-pagination" aria-label={uiText("语义查询分页")}>
+    <button className="btn secondary small" disabled={!offset} onClick={()=>void request('search',offset-10,result.watermark!)}>{uiText("上一页")}</button>
+    <span>{uiText("第 ")}{offset/10+1}{uiText(" 页")}</span>
+    <button className="btn secondary small" disabled={result.nextOffset===null} onClick={()=>void request('search',result.nextOffset!,result.watermark!)}>{uiText("下一页")}</button>
    </nav>}
   </>}
  </section>;
@@ -113,9 +114,9 @@ export function SemanticStatus({workspaceId}:{workspaceId:string}){
    if(!r.ok||x.contract!=='aurora.semantic/1'||x.workspaceId!==workspaceId)throw Error('unverified');
    if(ctrl.signal.aborted)return;
    if(x.state==='ready'&&x.version==='0.7.0'&&typeof x.builtAt==='string'&&typeof x.builtBy==='string')
-    setInfo(`已核对本空间可读、未停用的确认版（含历史和归档）。重建于 ${formatWorkspaceTime(x.builtAt)} · ${x.builtBy} · Semantica ${x.version}${x.incomplete?' · 部分声明不可用':''}`);
+    setInfo(uiText('已核对本空间可读、未停用的确认版（含历史和归档）。重建于 ')+`${formatWorkspaceTime(x.builtAt)} · ${x.builtBy} · Semantica ${x.version}${x.incomplete?uiText(' · 部分声明不可用'):''}`);
    else setInfo(x.state!=='ready'&&Object.hasOwn(messages,x.state)?messages[x.state]:messages.failed);
   }catch{if(!ctrl.signal.aborted)setInfo(messages.failed);}
  }
- return <div className="knowledge-local-note"><p role="status">{info}</p><button className="text-link" onClick={()=>void check()}>核对本地索引状态</button></div>;
+ return <div className="knowledge-local-note"><p role="status">{info}</p><button className="text-link" onClick={()=>void check()}>{uiText("核对本地索引状态")}</button></div>;
 }

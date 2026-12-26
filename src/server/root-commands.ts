@@ -292,7 +292,7 @@ function assembleBusiness(db:DatabaseSync,workspaceId:string,suppliedActor:Local
         : ['caseId', 'projectId', 'summary', 'purpose', 'dueDate', 'priority', 'references', 'followupOf', 'initialBrief','strategyId','expectedCaseRevision','expectedStrategyRevision','reviewOf'];
     keys(input, [...commonKeys, ...extra]);
     const data = input as unknown as Record<string, unknown>;
-    const mainGoal=kind==='case'?data.mainGoal:undefined;if(mainGoal!==undefined&&mainGoal!==null){keys(mainGoal,['goalId','version']);uuid(mainGoal.goalId);if(!Number.isSafeInteger(mainGoal.version)||Number(mainGoal.version)<1)fail('INVALID_INPUT');}
+    const mainGoal=kind==='case'?data.mainGoal:undefined;if(mainGoal!==undefined&&mainGoal!==null){keys(mainGoal,['goalId','version','requireCurrent']);if(mainGoal.requireCurrent!==undefined&&mainGoal.requireCurrent!==true)fail('INVALID_INPUT');uuid(mainGoal.goalId);if(!Number.isSafeInteger(mainGoal.version)||Number(mainGoal.version)<1)fail('INVALID_INPUT');}
     const name = text(data.name).trim();
     const selectedOwner = data.owner === undefined ? undefined : owner(data.owner);
     const caseId = kind === 'case' || kind === 'task' && (data.caseId === undefined || data.caseId === null) ? null : uuid(data.caseId);
@@ -307,7 +307,7 @@ function assembleBusiness(db:DatabaseSync,workspaceId:string,suppliedActor:Local
     return operation(input.operationId, { action: 'create', kind, name, owner: selectedOwner ?? null, inheritOwner: selectedOwner === undefined, ...details, ...context, ...(dispatchSource?{dispatchSource}:{}) }, () => {
       prepared?.verify();if(kind==='task'&&(input as CreateTaskInput).initialBrief?.materials?.length&&!prepared)fail('INVALID_INPUT');
       if(kind==='project'||projectId)fail('PROJECT_RETIRED');
-      if(kind==='case'&&object(mainGoal))goals.version(workspaceId,String(mainGoal.goalId),Number(mainGoal.version));
+      if(kind==='case'&&object(mainGoal))goals.version(workspaceId,String(mainGoal.goalId),Number(mainGoal.version),mainGoal.requireCurrent===true);
       const inherited = caseId ? parents(caseId, null) : actor;
       const resolvedOwner = selectedOwner === undefined ? inherited : selectedOwner;
       const next = db.prepare(`INSERT INTO root_counters VALUES (?,?,1)

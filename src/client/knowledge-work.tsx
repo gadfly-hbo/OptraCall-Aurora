@@ -1,3 +1,4 @@
+import {uiText,uiLabel} from './language.ts';
 import {createSelfCompletionClient} from './self-completion-api.ts';
 import {WritingContext} from './six-writing.tsx';
 import {Spark} from './six-layer.tsx';
@@ -33,9 +34,9 @@ export function FindOutcomes({w}:{w:string}){
   void assistantClient(w,actor).outcomes().then(x=>{if(live)set(x);}).catch(()=>{if(live)fail(true);});
   return ()=>{live=false;};
  },[actor,w,open]);
- return <><button type="button" className="text-link" aria-expanded={open} onClick={()=>show(!open)}>从成果提炼</button>
- {open&&<div className="kw-work kw-outcomes">{failure?'暂时无法核对成果。':!rows?'正在读取…':!rows.length?'暂无可提炼的已验收正文或自办成果。':rows.map(({name,at,origin})=>
- <div key={outcomeKey(origin)} className="kw-line">{name} · {origin.kind==='delivery'?'验收交付':'自办完成'} v{origin.version} · {new Date(at).toLocaleString()}<OutcomeEntry w={w} name={name} origin={origin}/></div>)}</div>}</>;
+ return <><button type="button" className="text-link" aria-expanded={open} onClick={()=>show(!open)}>{uiText("从成果提炼")}</button>
+ {open&&<div className="kw-work kw-outcomes">{failure?uiText('暂时无法核对成果。'):!rows?uiText('正在读取…'):!rows.length?uiText('暂无可提炼的已验收正文或自办成果。'):rows.map(({name,at,origin})=>
+ <div key={outcomeKey(origin)} className="kw-line">{name} · {origin.kind==='delivery'?uiText('验收交付'):uiText('自办完成')} v{origin.version} · {new Date(at).toLocaleString()}<OutcomeEntry w={w} name={name} origin={origin}/></div>)}</div>}</>;
 }
 export function OutcomeEntry(props:Entry){
  const actor=useHub()?.data?.actor.id;
@@ -104,13 +105,13 @@ function EntryActions({w,name,origin:o,actor,note,delivery,onOpen}:Entry&{actor:
  const clue=offer&&[note,report].join(' ').match(/抽样|步骤|经验|改进|避免|去重|核对|流程|方法|复用/u)?.[0];
  const hint=!!clue&&!reason;
  return <div className="kw-entry">
-  {saved?.text&&<div className="body-copy"><strong>本次经验</strong><p>{saved.text}</p></div>}
-  {known&&<a className="text-link" href={'/knowledge?asset='+known.id+'&version='+known.version}>查看已提炼的方法 v{known.version}</a>}
-  {hint&&<span>成果提到「{clue}」，可整理可复用的步骤。</span>}
-  {!reason&&(!compact||!known)&&<button type="button" className="text-link" disabled={!policy&&!error} aria-disabled={busy} onClick={()=>{if(!busy)void start()}}>提炼知识</button>}
-  {hint&&<button type="button" className="text-link" onClick={()=>void save({type:'declineFormal',origin:o})}>不转正式知识</button>}
-  {hint&&<button type="button" className="text-link" onClick={()=>void save({type:'experience',origin:o,text:saved?.text??'',ignored:true})}>忽略提示</button>}
-  {(message||error)&&<p role="alert">{message||error}</p>}
+  {saved?.text&&<div className="body-copy"><strong>{uiText("本次经验")}</strong><p>{saved.text}</p></div>}
+  {known&&<a className="text-link" href={'/knowledge?asset='+known.id+'&version='+known.version}>{uiText("查看已提炼的方法 v")}{known.version}</a>}
+  {hint&&<span>{uiText("成果提到「")}{clue}{uiText("」，可整理可复用的步骤。")}</span>}
+  {!reason&&(!compact||!known)&&<button type="button" className="text-link" disabled={!policy&&!error} aria-disabled={busy} onClick={()=>{if(!busy)void start()}}>{uiText("提炼知识")}</button>}
+  {hint&&<button type="button" className="text-link" onClick={()=>void save({type:'declineFormal',origin:o})}>{uiText("不转正式知识")}</button>}
+  {hint&&<button type="button" className="text-link" onClick={()=>void save({type:'experience',origin:o,text:saved?.text??'',ignored:true})}>{uiText("忽略提示")}</button>}
+  {(message||error)&&<p role="alert">{uiLabel(message)||uiLabel(error)}</p>}
  </div>;
 }
 type Editor={bodyRef:{current:HTMLTextAreaElement|null};state:KnowledgeDraftState;locked:boolean;draftKey:string;edit(patch:Partial<KnowledgeDraftState>):void;close():void;baseline:KnowledgeDetail|null};
@@ -125,7 +126,7 @@ function scopeDifference(s:Editor['state']['snapshot']){
  if(!body)return;
  for(const [field,value] of [['摘要',s.summary],['适用范围',s.scope],['条件',s.conditions],['标题',s.name]] as const){
   const other=clause(value);
-  if(other&&other!==body)return field+'与正文的适用范围可能冲突。原'+field+'保留了「'+other+'」的限制。';
+  if(other&&other!==body)return uiText(field)+uiText('与正文的适用范围可能冲突。原')+uiText(field)+uiText('保留了「')+other+uiText('」的限制。');
  }
 }
 export function MethodDraft(props:Editor){
@@ -219,33 +220,33 @@ function MethodActions({bodyRef,state,edit,locked,close,draftKey,baseline,actor}
  const compact=!!useContext(WritingContext),[assist,show]=useState(false);
  const difference=scopeDifference(s);
  return <section className="kw-work">
-  <div className="kw-line"><strong>{state.expectedVersion?'修订 '+s.name+' · v'+state.baseVersion+' → v'+(state.expectedVersion+1):'新知识 · v1'}</strong>
-  <a className="text-link" target="_blank" rel="noreferrer" href={'/tasks/'+o.taskId+(o.kind==='delivery'?'?tab=delivery&delivery='+o.record+'&version='+o.version:'?completion='+o.record)}>核对原成果</a>
+  <div className="kw-line"><strong>{state.expectedVersion?uiText('修订 ')+s.name+' · v'+state.baseVersion+' → v'+(state.expectedVersion+1):uiText('新知识 · v1')}</strong>
+  <a className="text-link" target="_blank" rel="noreferrer" href={'/tasks/'+o.taskId+(o.kind==='delivery'?'?tab=delivery&delivery='+o.record+'&version='+o.version:'?completion='+o.record)}>{uiText("核对原成果")}</a>
   {state.expectedVersion?<button type="button" className="text-link" disabled={disabled} onClick={()=>edit({id:m.id,expectedVersion:0,expectedRevision:0,baseVersion:0,
-   snapshot:{...s,owner:null,validFrom:null,validUntil:null}})}>另存为新知识</button>:
-   similar?<button type="button" className="text-link" disabled={disabled} onClick={()=>void revise(similar)}>建议修订《{similar.name}》v{similar.currentVersion}</button>:null}
-  <button type="button" className="text-link" disabled={disabled||!ai.policy||!s.body.trim()||mixed||!!linked.length} onClick={()=>void experience()}>保留为本次经验</button>
+   snapshot:{...s,owner:null,validFrom:null,validUntil:null}})}>{uiText("另存为新知识")}</button>:
+   similar?<button type="button" className="text-link" disabled={disabled} onClick={()=>void revise(similar)}>{uiText("建议修订《")}{similar.name}》v{similar.currentVersion}</button>:null}
+  <button type="button" className="text-link" disabled={disabled||!ai.policy||!s.body.trim()||mixed||!!linked.length} onClick={()=>void experience()}>{uiText("保留为本次经验")}</button>
   </div>
-  {!state.expectedVersion&&items.length>0&&<details><summary>选择要修订的方法</summary><select aria-label="修订目标" disabled={disabled} value="" onChange={e=>{const item=items.find(x=>x.id===e.target.value);if(item)void revise(item);}}><option value="">选择当前确认版</option>{items.map(i=><option key={i.id} value={i.id}>{i.name} · v{i.currentVersion}</option>)}</select></details>}
-  {!!state.expectedVersion&&baseline&&<details><summary>对照原版 v{baseline.version.version} · {baseline.version.snapshot.scope||'范围未记载'}</summary><div className="body-copy">{baseline.version.snapshot.body}</div></details>}
-  {!!same&&<p>正文已覆盖，可直接复用原版，无需重复保存。</p>}
-  <label className="kw-line">适用范围<input aria-label="方法适用范围" value={s.scope} disabled={locked||busy} placeholder="哪些场景可以使用这套方法？" onChange={e=>edit({snapshot:{...s,scope:e.target.value}})}/></label>
-  {!mixed?<>{compact&&<Spark name="推敲提炼稿" click={()=>show(!assist)}/>}{(!compact||assist)&&<div className="kw-line"><input aria-label="提问或调整知识稿" placeholder="问为什么，或说明要调整的内容" value={question} onChange={e=>ask(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')e.preventDefault();}}/>
-  <button type="button" className="btn secondary small" disabled={disabled} onClick={()=>run('提炼方法')}>智能提炼</button>
-  <button type="button" className="text-link" disabled={disabled||!question.trim()} onClick={()=>run('只问问题')}>只问问题</button>
-  <button type="button" className="text-link" disabled={disabled||!question.trim()} onClick={()=>run('修改知识稿')}>调整正文</button>
-  </div>}{ai.control}</>:<p>合并来源后需逐项核对，当前仅手工编辑。</p>}
+  {!state.expectedVersion&&items.length>0&&<details><summary>{uiText("选择要修订的方法")}</summary><select aria-label={uiText("修订目标")} disabled={disabled} value="" onChange={e=>{const item=items.find(x=>x.id===e.target.value);if(item)void revise(item);}}><option value="">{uiText("选择当前确认版")}</option>{items.map(i=><option key={i.id} value={i.id}>{i.name} · v{i.currentVersion}</option>)}</select></details>}
+  {!!state.expectedVersion&&baseline&&<details><summary>{uiText("对照原版 v")}{baseline.version.version} · {baseline.version.snapshot.scope||uiText('范围未记载')}</summary><div className="body-copy">{baseline.version.snapshot.body}</div></details>}
+  {!!same&&<p>{uiText("正文已覆盖，可直接复用原版，无需重复保存。")}</p>}
+  <label className="kw-line">{uiText("适用范围")}<input aria-label={uiText("方法适用范围")} value={s.scope} disabled={locked||busy} placeholder={uiText("哪些场景可以使用这套方法？")} onChange={e=>edit({snapshot:{...s,scope:e.target.value}})}/></label>
+  {!mixed?<>{compact&&<Spark name={uiText("推敲提炼稿")} click={()=>show(!assist)}/>}{(!compact||assist)&&<div className="kw-line"><input aria-label={uiText("提问或调整知识稿")} placeholder={uiText("问为什么，或说明要调整的内容")} value={question} onChange={e=>ask(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')e.preventDefault();}}/>
+  <button type="button" className="btn secondary small" disabled={disabled} onClick={()=>run('提炼方法')}>{uiText("智能提炼")}</button>
+  <button type="button" className="text-link" disabled={disabled||!question.trim()} onClick={()=>run('只问问题')}>{uiText("只问问题")}</button>
+  <button type="button" className="text-link" disabled={disabled||!question.trim()} onClick={()=>run('修改知识稿')}>{uiText("调整正文")}</button>
+  </div>}{ai.control}</>:<p>{uiText("合并来源后需逐项核对，当前仅手工编辑。")}</p>}
   {answer&&answer.epoch===ai.policy?.epoch&&<div className="body-copy">{answer.text}</div>}
   {proposed&&proposed.before===s&&proposed.epoch===ai.policy?.epoch&&<>
-   <textarea aria-label="编辑提炼建议" rows={4} value={proposed.text} onChange={e=>offerDraft({...proposed,text:e.target.value})}/>
+   <textarea aria-label={uiText("编辑提炼建议")} rows={4} value={proposed.text} onChange={e=>offerDraft({...proposed,text:e.target.value})}/>
    <button type="button" disabled={disabled||!proposed.text.trim()} className="text-link" onClick={()=>{
     const after={...proposed.after,body:s.body.slice(0,proposed.start)+proposed.text+s.body.slice(proposed.end)};
     undo({before:s,after});edit({snapshot:after});offerDraft(undefined)
-   }}>填回本人稿</button></>}
+   }}>{uiText("填回本人稿")}</button></>}
   {difference&&<p className="callout warning" role="status">{difference}</p>}
-  {previous&&previous.after===s&&<button type="button" className="text-link" disabled={disabled} onClick={()=>{edit({snapshot:previous.before});undo(undefined);}}>撤销调整</button>}
-  <div className="kw-line">{message&&<span role="status">{message}</span>}
-  <button type="button" className="text-link" disabled={disabled} onClick={()=>set(!confirm)}>放弃本稿</button>
-  {confirm&&<button type="button" className="text-link" disabled={disabled} onClick={()=>{discardKnowledgeDraft(draftKey,w);close();}}>确认放弃并保留原成果</button>}</div>
+  {previous&&previous.after===s&&<button type="button" className="text-link" disabled={disabled} onClick={()=>{edit({snapshot:previous.before});undo(undefined);}}>{uiText("撤销调整")}</button>}
+  <div className="kw-line">{message&&<span role="status">{uiLabel(message)}</span>}
+  <button type="button" className="text-link" disabled={disabled} onClick={()=>set(!confirm)}>{uiText("放弃本稿")}</button>
+  {confirm&&<button type="button" className="text-link" disabled={disabled} onClick={()=>{discardKnowledgeDraft(draftKey,w);close();}}>{uiText("确认放弃并保留原成果")}</button>}</div>
  </section>;
 }

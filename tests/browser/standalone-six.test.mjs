@@ -22,7 +22,7 @@ async function setup(t){
  p.setDefaultTimeout(11000);
  t.after(async()=>{await browser.close();await host.close();rmSync(dir,{recursive:true,force:true});assert.deepEqual(errors,[])});
  const btn=name=>p.getByRole('button',{name,exact:true}).first();
- await p.goto(host.origin+'/');
+ await p.goto(host.origin+'/?view=tasks');
  const input=p.getByPlaceholder('记一件事');
  await input.waitFor();
  const tasks=async()=>(await (await p.request.get(host.origin+'/api/tasks')).json()).tasks.map(t=>t.item);
@@ -33,7 +33,7 @@ async function setup(t){
 
 test('P1.1 empty start, IME, single Enter, exact defaults and reopening',async t=>{
  const {p,input,btn,tasks,writes,row}=await setup(t);
- assert.deepEqual(await p.getByRole('navigation',{name:'主要导航'}).locator('button').allTextContents(),['任务','Case','知识']);
+ assert.deepEqual(await p.getByRole('navigation',{name:'主要导航'}).locator('button').allTextContents(),['首页','任务','日历','Case','知识']);
  assert.equal(await p.getByText('✧',{exact:true}).count(),0);
  assert.equal(await p.getByText('撰写任务',{exact:true}).count(),0);
  await input.fill('  ');await input.press('Enter');
@@ -95,6 +95,7 @@ test('P1.2 views, query scope, retry and narrow mode',async t=>{
 });
 test('P1.3 appearance, help and manual work without model',async t=>{
  const {p,btn,row,input,writes}=await setup(t);
+ assert.equal(await btn('空间菜单').innerText(),'Aurora');
  await input.fill('暂记草稿');await btn('空间菜单').click();await btn('设置').click();
  await row('外观与显示').click();await row('深色').click();await p.keyboard.press('Escape');
  assert.equal(await p.locator('html').getAttribute('data-theme'),'dark');
@@ -178,7 +179,7 @@ async function writingHost(t){
 }
 test('P1.3 help sends only the selection with single consent, adopt and undo locally',async t=>{
  const {workspace,actor,p,btn,seen,host,answer,post}=await writingHost(t);
- await p.goto(host.origin+'/');await p.getByPlaceholder('记一件事').fill('相邻快记不得提交');
+ await p.goto(host.origin+'/?view=tasks');await p.getByPlaceholder('记一件事').fill('相邻快记不得提交');
  await p.keyboard.press('F1');await btn('整理问题描述').click();
  const input=p.getByLabel('遇到了什么？');await input.fill('前文不提供仅处理这句');
  await input.evaluate(el=>el.setSelectionRange(5,10));await btn('整理问题').click();
@@ -337,7 +338,7 @@ test('P2 explicit adoption and exact undo on blank, full and selected drafts',as
  const agreement=await post('/api/cases/'+ca.id+'/planning',{expectedRevision:ca.revision,expectedRound:ca.round,action:'save_agreement',expectedVersion:0,content:'准确Case共同约定'});
  const reference={kind:'case_agreement',workspaceId:workspace.id,caseId:ca.id,recordId:agreement.record.id,version:1};
  const {item}=await post('/api/tasks',{name:'不带出的对象',caseId:ca.id,references:[reference],initialBrief:{body:'',providedBy:'',references:[reference]}});
- await p.goto(host.origin+'/');await p.locator('.sx-row').first().click();
+ await p.goto(host.origin+'/?view=tasks');await p.locator('.sx-row').first().click();
  await btn('更多操作').click();await btn('本人备注').click();
  await p.getByLabel('本人备注',{exact:true}).last().fill('不可外发的备注');await btn('保存备注').click();
  await btn('写下工作要求').click();
@@ -393,7 +394,7 @@ test('P2 one step follow-up retains origin, does not copy facts, returns to same
 test('P2 rename, reference the original version and keep the two-way link',async t=>{
  const {p,btn,host,post,seen}=await writingHost(t);
  const {item}=await post('/api/tasks',{name:'旧名',initialBrief:{body:'只概括这里',references:[],providedBy:''}});
- await p.goto(host.origin+'/');await p.locator('.sx-row').first().click();
+ await p.goto(host.origin+'/?view=tasks');await p.locator('.sx-row').first().click();
  await p.locator('.td-reader h2 button:enabled').click();
  const field=p.getByLabel('任务名称',{exact:true});
  await field.fill('');assert(await btn('保存').isDisabled());await field.fill('新名');await field.press('Enter');
@@ -422,7 +423,7 @@ test('P2 simultaneous writers retain the original, published and local texts, no
  await p.waitForTimeout(950);
  assert.deepEqual(await briefState(),initialDraft);
  const other=await p.context().newPage();other.setDefaultTimeout(5000);
- await other.goto(host.origin+'/');await other.locator('.sx-row').first().click();
+ await other.goto(host.origin+'/?view=tasks');await other.locator('.sx-row').first().click();
  await other.getByText('写下工作要求').click();
  await other.locator('[name=briefBody]').fill('另一个窗口');await other.getByText('保存新版',{exact:true}).click();
  await other.locator('.td-doc').waitFor();
@@ -487,7 +488,7 @@ test('P2.1 return focus one layer at a time, unified lookup and direct correspon
  await p.locator('.td-doc').press('Enter');await focus('[name=briefBody]');assert.equal(await body.inputValue(),'确定场地');
  await p.keyboard.press('Escape');await focus('.td-doc');
  await btn('更多操作').click();await btn('外发与往来').click();await p.getByRole('dialog',{name:'外发任务'}).waitFor();
- assert.equal(p.url(),host.origin+'/');assert.equal(await btn('完整任务页').count(),0);
+ assert.equal(p.url(),host.origin+'/?view=tasks');assert.equal(await btn('完整任务页').count(),0);
  await p.keyboard.press('Escape');await focus('.td-doc');
  await btn('返回列表').click();await focus('.sx-row');
 });
@@ -556,7 +557,7 @@ test('P2.1 missing and forbidden exact references signal in place, no substituti
  let status=403;
  await p.route('**/planning/'+agreement.record.id,r=>status?r.fulfill({status,json:{error:{code:status===403?'FORBIDDEN':'NOT_FOUND'}}}):r.continue());
  for(const [code,text] of [[403,'无权读取'],[404,'原准确版缺失'],[0,'Case共同约定']]){
-  status=code;await p.goto(host.origin+'/');await p.locator('.sx-row').first().click();
+  status=code;await p.goto(host.origin+'/?view=tasks');await p.locator('.sx-row').first().click();
   await p.locator('.td-sources').getByText(text,{exact:false}).first().waitFor({timeout:2400});
   const {current}=await (await p.request.get(host.origin+'/api/tasks/'+item.id+'/brief')).json();
   assert.equal(current.references[0].recordId,reference.recordId);assert.equal(current.version,1);
@@ -570,7 +571,7 @@ test('P2.1 distinguish submitted, not yet adopted and local versions',async t=>{
  const rev=async()=>{const r=await (await p.request.get(host.origin+path)).json();return {expectedRevision:r.item.revision,expectedCollaborationRevision:r.revision}};
  const {handoff}=await post(path+'/prepare',{...await rev(),expectedBriefVersion:1,kind:'initial',predecessorId:null,recipient:'门店',visibility:'restricted',publicSummary:'',referenceKeys:[],contentIds:[],requirementsConfirmed:true,note:''});
  await post(path+'/facts',{...await rev(),handoffId:handoff.id,kind:'sent',evidence:'本地合成记录',occurredAt:null,materialsProvided:true,rightsDisposition:'',priorStateBasis:''});
- await p.goto(host.origin+'/');await p.locator('.sx-row').first().click();
+ await p.goto(host.origin+'/?view=tasks');await p.locator('.sx-row').first().click();
  const versions=p.locator('.td-versions');await versions.waitFor();
  assert.match(await versions.innerText(),/已交接 V1.*采用未登记/);
  assert.equal(await btn('完成').count(),0);
@@ -586,7 +587,7 @@ for(const delayed of [false,true])test(delayed?
  const {p,btn,host,post}=await writingHost(t);
  const ca=(await post('/api/cases',{name:'固定归属'})).item;
  const {item}=await post('/api/tasks',{name:'独立核对'});
- await p.goto(host.origin+'/');await p.locator('.sx-row').first().click();
+ await p.goto(host.origin+'/?view=tasks');await p.locator('.sx-row').first().click();
  await btn('写下工作要求').click();await p.locator('[name=briefBody]').fill('按原件确认');await btn('保存新版').click();
  await p.locator('.td-doc').waitFor();
  await btn('更多操作').click();await btn('任务详情').click();await btn('关联 Case').click();
@@ -625,7 +626,7 @@ for(const delayed of [false,true])test(delayed?
 test('P2.2 check-only selection cannot offer a replacement even when a provider returns one',async t=>{
  const {p,btn,host,post,queue}=await writingHost(t);
  await post('/api/tasks',{name:'仅核对',initialBrief:{body:'保留核对原文',providedBy:'',references:[]}});
- await p.goto(host.origin+'/');await p.locator('.sx-row').first().click();await p.locator('.td-doc').click();
+ await p.goto(host.origin+'/?view=tasks');await p.locator('.sx-row').first().click();await p.locator('.td-doc').click();
  const body=p.locator('[name=briefBody]');await body.selectText();
  queue.push(['aurora_prepare_draft',{kind:'selection',title:'不应显示',text:'替换文本'}]);
  await btn('辅助编写工作要求').click();await btn('只检查这段').click();await btn('确认范围').click();
@@ -816,6 +817,15 @@ test('P3 exact goal version, dated observations, withdrawal and independent mate
   await node.click();await btn('本人判断').waitFor();
  };
  await read();
+ await btn('讨论目标').click();
+ const discussion=p.getByRole('dialog',{name:'讨论目标',exact:true});
+ await discussion.getByLabel('本项要求').waitFor();
+ assert.match(await discussion.innerText(),/门店覆盖率/);
+ assert.doesNotMatch(await discussion.innerText(),/仍讨论原对象/);
+ const source=await p.locator('dialog.six-layer.side[open]').filter({hasText:'本人判断'}).last().boundingBox();
+ assert(source&&source.x>=0&&source.x+source.width<=(await discussion.boundingBox()).x+1);
+ await p.keyboard.press('Escape');await discussion.waitFor({state:'hidden'});
+ assert(await btn('讨论目标').evaluate(el=>el===document.activeElement));
  const details=p.locator('dialog[open]').last();
  assert.match(await details.innerText(),/2026-12-20/);
  assert.equal(await details.getByText(/签到表已送达/).count(),1);
@@ -855,7 +865,7 @@ test('P3 whitespace does not claim a draft and keyboard transitions stay in the 
  await post('/api/cases',{name:'键盘办理'});
  const ctx=await first.context().browser().newContext(),p=await ctx.newPage(),other=await ctx.newPage();p.setDefaultTimeout(8000);const button=name=>p.getByRole('button',{name,exact:true}).first();
  for(const page of [p,other]){
-  await page.goto(host.origin+'/');await page.getByRole('button',{name:'Case',exact:true}).click();
+  await page.goto(host.origin+'/?view=tasks');await page.getByRole('button',{name:'Case',exact:true}).click();
  }
  const check=async()=>{
   const field=page=>page.locator('.sc-note textarea');
@@ -922,7 +932,7 @@ test('P4 drop a single Markdown document and preview before creating a private t
 test('P4 selected note goes to Pi only on consent and undo restores the exact unsent text',async t=>{
  const {p,btn,host,seen,post,answer}=await writingHost(t);
  await post('/api/tasks',{name:'测试外发',initialBrief:{body:'其余要求不能带出',references:[],providedBy:''}});
- await p.goto(host.origin+'/');await p.locator('.sx-row').first().click();
+ await p.goto(host.origin+'/?view=tasks');await p.locator('.sx-row').first().click();
  await btn('更多操作').click();await btn('外发与往来').click();
  await p.getByText('附言与材料',{exact:true}).click();
  const note=p.getByLabel('附言',{exact:true}),original='保留前文，只改此段，保留后文';
@@ -1054,7 +1064,7 @@ test('P5 extract selection does not include adjacent draft text, edit then undo 
  const {p,btn,host,post,queue,seen}=await writingHost(t);
  const {item}=await post('/api/tasks',{name:'核对采样'});
  const path='/api/tasks/'+item.id+'/self-completions';
- await p.goto(host.origin+'/');await p.locator('.sx-row').filter({hasText:item.name}).first().click();
+ await p.goto(host.origin+'/?view=tasks');await p.locator('.sx-row').filter({hasText:item.name}).first().click();
  await btn('完成').click();await p.getByPlaceholder('写下实际结果').fill('已核对样本。');
  await btn('记录完成').click();await btn('更正并恢复').waitFor();
  const {current}=await (await p.request.get(host.origin+path)).json();
@@ -1096,7 +1106,7 @@ test('P5 extraction binds only @primary to the authorized outcome and returns it
  const path='/api/tasks/'+item.id+'/self-completions',note='试行组封存要求：每套必须封存三张。';
  await post(path,{action:'complete',expectedRevision:1,note});
  const {current}=await (await p.request.get(host.origin+path)).json();
- await p.goto(host.origin+'/');await btn('任务范围').click();await btn('全部任务').click();
+ await p.goto(host.origin+'/?view=tasks');await btn('任务范围').click();await btn('全部任务').click();
  await p.locator('.sx-row').filter({hasText:item.name}).first().click();
  await btn('更多操作').click();await btn('提炼知识').click();
  for(const query of ['@primarx','@primary'])queue.push(['aurora_search_sources',{query,offset:'0'}]);
@@ -1216,7 +1226,7 @@ test('P6 downloaded bytes, failed preflight, review without writing and lost res
  await btn('核对原结果').waitFor();assert.equal(await btn('确认替换').count(),0);
  await Promise.all([p.waitForNavigation(),btn('核对原结果').click()]);
  await p.getByText(/原目录保留.*授权待核对/).waitFor();assert.equal(restoreCount(),1);
- assert.deepEqual(await p.getByRole('navigation',{name:'主要导航',includeHidden:true}).locator('button').allTextContents(),['任务','Case','知识']);
+ assert.deepEqual(await p.getByRole('navigation',{name:'主要导航',includeHidden:true}).locator('button').allTextContents(),['首页','任务','日历','Case','知识']);
 });
 
 test('P6 settings return preserves editor selection, scroll and route',async t=>{
@@ -1235,7 +1245,7 @@ test('P6 settings return preserves editor selection, scroll and route',async t=>
 
 test('P6 restored directory does not silently reactivate a persistent model grant',async t=>{
  const {workspace,actor,p,btn,seen,host,post}=await writingHost(t);
- await p.goto(host.origin+'/');
+ await p.goto(host.origin+'/?view=tasks');
  const payload={actorId:actor.id,conversation:''},conversation=randomUUID();
  const before=await post('/api/assistant/policy',payload);
  const view=await post('/api/assistant/create',{actorId:actor.id,conversation,target:{kind:'workspace',object:workspace.id,version:1,part:'compose',record:randomUUID()}});
@@ -1261,7 +1271,7 @@ test('P6 checks fresh Host name and unresolved operations both before preview an
  await btn('空间菜单').click();await btn('设置').click();await row('本地数据与备份').click();
  const download=p.waitForEvent('download');await btn('生成本地备份').click();
  const file=await (await download).path();
- const other=await p.context().newPage();await other.goto(host.origin+'/');
+ const other=await p.context().newPage();await other.goto(host.origin+'/?view=tasks');
  const click=name=>other.getByRole('button',{name,exact:true}).first().click();
  async function rename(value){
   await click('空间菜单');await other.getByText('空间资料',{exact:true}).click();
@@ -1376,25 +1386,7 @@ test('P7 keyboard opens exact knowledge and returns to the activating row',async
 
 for(const kind of ['file','body'])test('P7 accepted '+kind+' only offers extraction with a usable body',async t=>{
  const {p,btn,post,workspaceId,host}=await reviewFixture(t);
- const {item}=await post('tasks',{name:'核对样品',initialBrief:{body:'核实样品规格。',references:[],providedBy:''}});
- const base='tasks/'+item.id,path=base+'/collaboration';
- const {handoff}=await post(path+'/prepare',{expectedRevision:item.revision,expectedCollaborationRevision:0,expectedBriefVersion:1,
-  kind:'initial',predecessorId:null,recipient:'试点组',visibility:'restricted',publicSummary:'',referenceKeys:[],contentIds:[],requirementsConfirmed:true,note:''});
- const revisions=async()=>{
-  const v=await (await p.request.get(host.origin+'/api/'+path)).json();return {expectedRevision:v.item.revision,expectedCollaborationRevision:v.revision};
- };
- for(const fact of ['sent','accepted','started'])await post(path+'/facts',{...await revisions(),handoffId:handoff.id,kind:fact,evidence:'合成记录 '+fact,
-  occurredAt:null,materialsProvided:true,rightsDisposition:'',priorStateBasis:''});
- const raw=Buffer.from('试点组签收样品，包装尺寸核对完毕。');
- const meta={workspaceId,operationId:randomUUID(),name:'附件.txt',mediaType:'text/plain',representation:{kind:'text',coverage:'full'},
-  sizeBytes:raw.length,sha256:createHash('sha256').update(raw).digest('hex')};
- const upload=await p.request.post(host.origin+'/api/contents',{headers:{Origin:host.origin,'X-Aurora-Request':'1','Content-Type':'application/octet-stream',
-  'X-Aurora-Content':Buffer.from(JSON.stringify(meta)).toString('base64url')},data:raw});
- assert(upload.ok(),await upload.text());
- const {delivery}=await post(base+'/deliveries',{...await revisions(),title:'样品交付',kind:'final',summary:'仅为摘要',done:'核实样品',notDone:'',evidence:'',limits:'',
-  source:{author:'试点组',occurredAt:null},basis:{kind:'handoff',handoffId:handoff.id},materials:[{kind,contentId:(await upload.json()).content.id,required:true}],replaces:null});
- await post(base+'/deliveries/'+delivery.id+'/1/reviews',{...await revisions(),decision:'accepted',note:'',completeTask:true,previousReviewId:null,
-  correctionReason:null,stateEffect:'keep',supplementAndSend:false,opinions:[]});
+ const {base,delivery,raw}=await sampleDelivery({p,host,post,workspaceId},kind,'试点组签收样品，包装尺寸核对完毕。');
  await p.reload();await btn('任务范围').click();await btn('全部任务').click();await p.locator('.sx-row').filter({hasText:'核对样品'}).click();await btn('更正验收记录').waitFor();
  if(kind==='body'){
   const start=p.getByRole('button',{name:'提炼知识',exact:true,disabled:false});
@@ -1472,7 +1464,7 @@ for(const concurrent of ['','summary','acceptance'])test('R001 a registered hand
   await route.fulfill({json:result??{cancelled:true}});
  });
  const click=async name=>p.getByRole('button',{name,exact:true}).last().click();
- await p.goto(host.origin+'/');const quick=p.getByPlaceholder('记一件事');
+ await p.goto(host.origin+'/?view=tasks');const quick=p.getByPlaceholder('记一件事');
  await quick.fill('核实批次');await quick.press('Enter');await p.locator('.sx-row').first().click();
  const task=(await (await p.request.get(host.origin+'/api/tasks')).json()).tasks[0].item;
  await click('写下工作要求');const body=p.locator('[name=briefBody]');
@@ -1518,12 +1510,22 @@ test('R002 leaving a self outcome draft returns directly to its task, including 
  await btn('确认为知识').click();await returned();
 });
 
+// Both the source Host and the CI child process expose the same formal directory.
+async function formalAssets(p,host){
+ const response=await p.request.get(host.origin+'/api/knowledge');
+ assert.equal(response.status(),200);
+ const directory=await response.json();
+ assert.equal(directory.contract,'aurora.knowledge-directory/1');
+ assert.equal(directory.nextOffset,null);
+ return directory.items;
+}
+
 for(const loss of ['confirmed','unknown','withdrawn'])test('七组 7 · 提炼确认回执 '+loss,async t=>{
  const {p,btn,host,post}=await writingHost(t);
  const {item}=await post('/api/tasks',{name:'纸袋记录'});
  const path='/api/tasks/'+item.id+'/self-completions';
  const completed=await post(path,{action:'complete',expectedRevision:1,note:'纸袋每批单独计数。'});
- await p.goto(host.origin+'/');await btn('任务范围').click();await btn('全部任务').click();
+ await p.goto(host.origin+'/?view=tasks');await btn('任务范围').click();await btn('全部任务').click();
  await p.locator('.sx-row').filter({hasText:item.name}).first().click();
  await btn('更多操作').click();await btn('提炼知识').click();
  const body=p.locator('[name=knowledgeBody]');
@@ -1555,14 +1557,14 @@ for(const loss of ['confirmed','unknown','withdrawn'])test('七组 7 · 提炼�
  }
  assert.equal(ops.length,1);
  assert.deepEqual(lookups,reads?ops:[]);
- assert.equal(host.management.assistant.policy.assets(0).items.length,Number(loss==='confirmed'));
+ assert.equal((await formalAssets(p,host)).length,Number(loss==='confirmed'));
 });
 
 test('续补 X51-D · 选段与旧摘要冲突，未授权字段留在本地',async t=>{
  const {p,btn,host,post,queue,seen}=await writingHost(t);
  const {item}=await post('/api/tasks',{name:'核对采样'});
  const path='/api/tasks/'+item.id+'/self-completions';
- await p.goto(host.origin+'/');await p.locator('.sx-row').filter({hasText:item.name}).first().click();
+ await p.goto(host.origin+'/?view=tasks');await p.locator('.sx-row').filter({hasText:item.name}).first().click();
  await btn('完成').click();await p.getByPlaceholder('写下实际结果').fill('已核对样本。');
  await btn('记录完成').click();await btn('更正并恢复').waitFor();
  const {current}=await (await p.request.get(host.origin+path)).json();
@@ -1585,7 +1587,7 @@ test('续补 X51-D · 选段与旧摘要冲突，未授权字段留在本地',as
  assert.equal(await summary.inputValue(),'仅供直营门店，旧摘要独有');
  assert.equal(await body.inputValue(),'不提供的邻文仅供加盟店其余保留');
  assert.ok(seen.every(x=>!x.includes('旧摘要独有')&&!x.includes('不提供的邻文')));
- assert.equal(host.management.assistant.policy.assets(0).items.length,0);
+ assert.equal((await formalAssets(p,host)).length,0);
  assert.ok(await warning.evaluate(el=>{const r=el.getBoundingClientRect();return document.elementFromPoint(r.x+8,r.y+8)===el}));
  if(process.env.SHOTS)await p.screenshot({path:join(process.env.SHOTS,'scope2.png')});
  await btn('撤销调整').click();assert.equal(await body.inputValue(),original);
@@ -1598,7 +1600,7 @@ test('续补 X51-D · 选段与旧摘要冲突，未授权字段留在本地',as
  await summary.fill('仅限乙区');assert.equal(await warning.count(),0);
  await p.getByLabel('方法适用范围').fill('乙区');
  await btn('确认为知识').click();await body.waitFor({state:'hidden'});
- assert.equal(host.management.assistant.policy.assets(0).items.length,1);
+ assert.equal((await formalAssets(p,host)).length,1);
 });
 
 test('续补 X38-D · 拒绝后重开无提示，保留主动提炼入口，无模型请求',async t=>{
@@ -1606,13 +1608,291 @@ test('续补 X38-D · 拒绝后重开无提示，保留主动提炼入口，无�
  const {item}=await post('/api/tasks',{name:'拒绝正式化'});
  await post('/api/tasks/'+item.id+'/self-completions',{action:'complete',expectedRevision:1,note:'抽样先核对数量'});
  async function open(){
-  await p.goto(host.origin+'/');await btn('任务范围').click();await btn('全部任务').click();
+  await p.goto(host.origin+'/?view=tasks');await btn('任务范围').click();await btn('全部任务').click();
   await p.locator('.sx-row').filter({hasText:item.name}).first().click();
   await btn('更多操作').click();await btn('提炼知识').waitFor();
  }
  await open();await btn('不转正式知识').click();await btn('忽略提示').waitFor({state:'hidden'});
  await open();await btn('提炼知识').click();await p.locator('[name=knowledgeBody]').waitFor();
  assert.equal(await p.getByText(/成果提到/).count(),0);
- assert.equal(host.management.assistant.policy.assets(0).items.length,0);
+ assert.equal((await formalAssets(p,host)).length,0);
  assert.equal(seen.length,0);
+});
+
+async function sampleDelivery({p,host,post,workspaceId},kind,text,accept=true){
+ const {item}=await post('tasks',{name:'核对样品',initialBrief:{body:'核实样品规格。',references:[],providedBy:''}});
+ const base='tasks/'+item.id,path=base+'/collaboration';
+ const {handoff}=await post(path+'/prepare',{expectedRevision:item.revision,expectedCollaborationRevision:0,expectedBriefVersion:1,
+  kind:'initial',predecessorId:null,recipient:'试点组',visibility:'restricted',publicSummary:'',referenceKeys:[],contentIds:[],requirementsConfirmed:true,note:''});
+ const revisions=async()=>{
+  const v=await (await p.request.get(host.origin+'/api/'+path)).json();return {expectedRevision:v.item.revision,expectedCollaborationRevision:v.revision};
+ };
+ for(const fact of ['sent','accepted','started'])await post(path+'/facts',{...await revisions(),handoffId:handoff.id,kind:fact,evidence:'合成记录 '+fact,
+  occurredAt:null,materialsProvided:true,rightsDisposition:'',priorStateBasis:''});
+ const raw=Buffer.from(text);
+ const meta={workspaceId,operationId:randomUUID(),name:'附件.txt',mediaType:'text/plain',representation:{kind:'text',coverage:'full'},
+  sizeBytes:raw.length,sha256:createHash('sha256').update(raw).digest('hex')};
+ const upload=await p.request.post(host.origin+'/api/contents',{headers:{Origin:host.origin,'X-Aurora-Request':'1','Content-Type':'application/octet-stream',
+  'X-Aurora-Content':Buffer.from(JSON.stringify(meta)).toString('base64url')},data:raw});
+ assert(upload.ok(),await upload.text());
+ const receive=post(base+'/deliveries',{...await revisions(),title:'样品交付',kind:'final',summary:'仅为摘要',done:'核实样品',notDone:'',evidence:'',limits:'',
+  source:{author:'试点组',occurredAt:null},basis:{kind:'handoff',handoffId:handoff.id},materials:[{kind,contentId:(await upload.json()).content.id,required:true}],replaces:null});
+ if(!accept){
+  await assert.rejects(receive,/INVALID_INPUT/);
+  return {item};
+ }
+ const {delivery}=await receive;
+ await post(base+'/deliveries/'+delivery.id+'/1/reviews',{...await revisions(),decision:'accepted',note:'',completeTask:true,previousReviewId:null,
+  correctionReason:null,stateEffect:'keep',supplementAndSend:false,opinions:[]});
+ return {item,delivery,base,raw};
+}
+
+const trialRecord='只有试行组在连续两次复核一致后才归档。本次处理17份。';
+const writtenRecord='有书面授权才可复用样稿。';
+async function extractionTrial(t,source){
+ const ui=await writingHost(t),{p,host,post,workspace,btn}=ui;
+ const note=source==='notice'?'已完成，请查收！':source==='file'?'仅附件内的文字':source==='self'?trialRecord:writtenRecord;
+ let item,open,record;
+ if(source==='self'){
+  ({item}=await post('/api/tasks',{name:'试行核对'}));
+  ({record}=await post('/api/tasks/'+item.id+'/self-completions',{action:'complete',expectedRevision:1,note}));
+  open=async()=>{await btn('更多操作').click();await btn('提炼知识').click()};
+ }else{
+  const sample=await sampleDelivery({p,host,post:(url,data)=>post('/api/'+url,data),workspaceId:workspace.id},
+   source==='file'?'file':'body',note,source!=='notice');
+  item=sample.item;record=sample.delivery;
+  open=()=>btn('提炼知识').click();
+ }
+ await post('/api/tasks',{name:'其他工作禁用标记'});
+ await p.goto(host.origin+'/?view=tasks');await btn('任务范围').click();await btn('全部任务').click();
+ await p.locator('.sx-row').filter({hasText:item.name}).first().click();
+ const body=p.locator('[name=knowledgeBody]');
+ if(source==='body'||source==='self'){await open();await body.waitFor();assert.equal(await body.inputValue(),note)}
+ return {...ui,item,record,note,open,body,formal:async()=>(await formalAssets(p,host)).length};
+}
+for(const source of ['file','notice'])test('A-01 X21-D.'+(source==='file'?'01':'02')+' · 无实质正文不得派发',async t=>{
+ const {seen,host,item,record,p,formal,btn,body}=await extractionTrial(t,source);
+ if(source==='notice'){
+  assert.equal(record,undefined);
+  assert.equal((await (await p.request.get(host.origin+'/api/tasks/'+item.id+'/deliveries')).json()).deliveries.length,0);
+ }else{
+  const url=host.origin+'/api/tasks/'+item.id+'/deliveries/'+record.id+'/1';
+  const evidence=await (await p.request.get(url)).json();
+  assert.equal(evidence.body,null);
+  await btn('更正验收记录').waitFor();
+ }
+ assert.equal(await btn('提炼知识').count(),0);
+ assert.equal(await body.count(),0);
+ assert.equal(seen.length,0);assert.equal(await formal(),0);
+});
+function propose(queue,text,title='试行组归档'){
+ queue.push(['aurora_search_sources',{query:'@primary',offset:'0'}],
+  ['aurora_prepare_draft',{kind:'knowledge',title,text,scope:'核对',conditions:'按原件',tags:'核对',summary:'记录'}]);
+}
+for(const committed of [false,true])test('A-01 X26-D.04 · 提炼回执中断，已送达='+committed,async t=>{
+ const {btn,queue,seen,p,body,note,formal}=await extractionTrial(t,'self');
+ const sends=[],reads=[];
+ propose(queue,'试行组连续两次复核一致才归档。');
+ p.on('request',r=>{
+  if(r.url().endsWith('/api/assistant/reconcile'))reads.push(r.postDataJSON().operationId);
+ });
+ await p.route('**/api/assistant/send',async route=>{
+  sends.push(route.request().postDataJSON().operationId);
+  if(committed)assert.ok((await route.fetch()).ok());
+  await route.abort();
+ });
+ await btn('推敲提炼稿').click();await btn('智能提炼').click();await btn('确认范围').click();
+ await p.getByRole('button',{name:'智能提炼',disabled:false}).waitFor();
+ assert.equal(sends.length,1);assert.deepEqual(reads,sends);
+ assert.equal(seen.length,committed?2:0);
+ assert.equal(await p.getByLabel('编辑提炼建议').count(),Number(committed));
+ assert.equal(await body.inputValue(),note);assert.equal(await formal(),0);
+});
+test('A-01 X27-D.02 · 标题有场景而正文漏掉，按正文独立审读',async t=>{
+ const {btn,queue,seen,p,body,note,formal}=await extractionTrial(t,'self');
+ propose(queue,'连续两次复核一致才归档。');
+ const reply=p.waitForResponse(r=>r.url().endsWith('/api/assistant/send'));
+ await btn('推敲提炼稿').click();await btn('智能提炼').click();await btn('确认范围').click();
+ const visible=await p.getByLabel('编辑提炼建议').inputValue();
+ const candidate=(await (await reply).json()).turns.at(-1).suggestions[0];
+ const alone=text=>text.includes('试行组')&&text.includes('连续两次复核一致')&&text.includes('归档');
+ assert.ok(seen[1].includes(note));assert.equal(candidate.text,visible);
+ assert.ok(alone(candidate.title+visible));assert.equal(alone(visible),false);
+ assert.equal(await body.inputValue(),note);assert.equal(await formal(),0);
+ t.diagnostic(JSON.stringify({title:candidate.title,kind:candidate.kind,text:visible,...candidate.method}));
+});
+
+test('A-01 X46-D X47-D · 正式决定只绑定原稿和本人权限',async t=>{
+ const {btn,p,host,note,body,formal}=await extractionTrial(t,'self');
+ await p.getByLabel('方法适用范围').fill('试行组');
+ const wait=p.waitForRequest(r=>r.url().endsWith('/confirm'));
+ await btn('确认为知识').click();
+ const request=await wait,input=request.postDataJSON();
+ await body.waitFor({state:'hidden'});
+ const send=async data=>p.request.post(request.url(),{headers:{Origin:host.origin,'X-Aurora-Request':'1'},data});
+ const change=await send({...input,snapshot:{...input.snapshot,body:'改为直接归档'}});
+ assert.equal(change.status(),409);
+ const escalate=await send({...input,id:randomUUID(),operationId:randomUUID(),scope:'team',mandatory:true});
+ assert.ok([400,403].includes(escalate.status()),String(escalate.status()));
+ const result=await (await p.request.get(request.url().replace(/confirm$/,'versions/1'))).json();
+ assert.equal(result.version.snapshot.body,note);
+ assert.equal(await formal(),1);assert.equal((await formalAssets(p,host))[0].currentVersion,1);
+});
+
+for(const source of ['self','body'])test('A-02 '+(source==='self'?'X28-D':'X29-D')+' · 手改、局部填回、撤销和放弃重开',async t=>{
+ const {note,record,queue,seen,open,body,btn,p,formal}=await extractionTrial(t,source);
+ const prefix='禁用左邻文',suffix='禁用右邻文',draft=prefix+note+suffix;
+ const offered=source==='self'?'试行组连续两次复核一致才归档。':'复用样稿前须取得书面授权。';
+ const own=source==='self'?'只有试行组连续两次复核一致后才可归档。':'仅在取得书面授权后才可复用样稿。';
+ await body.fill(draft);
+ await body.evaluate((el,[a,b])=>el.setSelectionRange(a,b),[prefix.length,prefix.length+note.length]);
+ propose(queue,offered,source==='self'?'试行组归档':'样稿复用');
+ await btn('推敲提炼稿').click();await btn('智能提炼').click();await btn('确认范围').click();
+ const suggestion=p.getByLabel('编辑提炼建议');
+ assert.equal(await suggestion.inputValue(),offered);
+ const primary=JSON.parse(JSON.parse(seen[1]).messages.find(m=>m.role==='tool').content);
+ assert.equal(primary.text,note);
+ assert.equal(primary.key,(source==='self'?'self:':'delivery:')+record.id+':'+(source==='self'?2:1));
+ for(const raw of seen)assert.doesNotMatch(raw,/禁用左邻文|禁用右邻文|其他工作禁用标记/);
+ await suggestion.fill(own);
+ assert.equal(await body.inputValue(),draft);assert.equal(await formal(),0);
+ await btn('填回本人稿').click();
+ assert.equal(await body.inputValue(),prefix+own+suffix);assert.equal(await formal(),0);
+ await btn('撤销调整').click();
+ assert.equal(await body.inputValue(),draft);assert.equal(await formal(),0);
+ await body.fill('主动放弃的未确认版本');
+ await btn('放弃本稿').click();await btn('确认放弃并保留原成果').click();
+ await body.waitFor({state:'hidden'});await open();
+ assert.equal(await body.inputValue(),note);assert.equal(await formal(),0);
+ assert.equal(seen.length,2);
+ t.diagnostic(JSON.stringify({source,version:source==='self'?record.taskRevision:record.version,offered,own,undo:draft,reopened:note,requests:seen.length,formal:await formal()}));
+});
+
+test('A-02 X49-D · 已有明确范围的本人稿正式生效一次，核对不另行审批',async t=>{
+ const {p,btn,host,post,seen,queue}=await writingHost(t);
+ const {item}=await post('/api/tasks',{name:'试行组复核'});
+ await post('/api/tasks/'+item.id+'/self-completions',{action:'complete',expectedRevision:1,note:trialRecord});
+ await p.goto(host.origin+'/?view=tasks');await btn('任务范围').click();await btn('全部任务').click();
+ const row=p.locator('.sx-row').filter({hasText:item.name}).first();
+ await row.waitFor();
+ const actions=[];
+ await p.exposeFunction('trackAction',text=>actions.push(text));
+ await p.evaluate(()=>{
+  document.addEventListener('click',e=>{
+   const el=e.target.closest('button,.sx-row')??e.target;
+   window.trackAction(el.getAttribute('aria-label')||el.innerText.split('\n')[0]);
+  },true);
+  document.addEventListener('input',e=>window.trackAction('输入 '+e.target.tagName),true);
+ });
+ const writes=[];
+ p.on('request',r=>{if(r.url().endsWith('/confirm'))writes.push(r.postDataJSON().operationId)});
+ await row.click();await btn('更多操作').click();await btn('提炼知识').click();
+ const text='只有试行组连续两次复核一致后才归档。';
+ propose(queue,text);
+ await btn('推敲提炼稿').click();await btn('智能提炼').click();await btn('确认范围').click();
+ await btn('填回本人稿').click();
+ assert.equal(await p.locator('[name=knowledgeBody]').inputValue(),text);
+ assert.equal(writes.length,0);
+ const saved=p.waitForResponse(r=>r.url().endsWith('/confirm'));
+ await btn('确认为知识').click();
+ const receipt=await (await saved).json();
+ await p.locator('[name=knowledgeBody]').waitFor({state:'hidden'});
+ assert.equal(writes.length,1);assert.equal(receipt.operationId,writes[0]);assert.equal(receipt.version.version,1);
+ assert.equal(receipt.version.snapshot.body,text);assert.equal(seen.length,2);
+ assert.equal(actions.filter(x=>x==='确认为知识').length,1);
+ assert.equal(actions.filter(x=>x==='确认范围').length,1);
+ assert.equal(actions.filter(x=>x.startsWith('输入')).length,0);
+ t.diagnostic(JSON.stringify({actions,requests:seen.length,writes:writes.length,version:receipt.version.version,scope:receipt.version.snapshot.scope}));
+});
+
+test('L09/11 · 例外仅翻译记忆类别和停用标记，保留同名原话且不自动恢复',async t=>{
+ const {p,btn,writes}=await setup(t);
+ const original='设置 · 方法线索 · 已停用';
+ await p.route('**/api/assistant/owner-memories',r=>r.fulfill({json:[
+  {key:'m',name:'已停用 · 方法线索 · '+original,qualification:'仅加盟店',stopped:true}
+ ]}));
+ await btn('切换为英文').click();await btn('Workspace menu').click();await btn('Settings').click();
+ for(const name of [/^Models & permissions/,/^Exceptions/])await p.getByRole('button',{name}).first().click();
+ const select=p.getByLabel('Adjust target');
+ await select.selectOption('m');
+ assert.equal(await select.locator('option:checked').innerText(),'Disabled · Method · '+original);
+ assert.equal(await p.getByLabel('Your correction').inputValue(),'仅加盟店');
+ assert.equal(await btn('Save exception').isDisabled(),true);
+ assert.equal(await p.getByLabel('Resume using this experience').isChecked(),false);
+ assert.ok(!writes.some(r=>/policy-save|assistant\/send/.test(r)));
+});
+
+async function caseDiscussion(t,grant=true){
+ const ui=await writingHost(t),{p,btn,post,workspace,actor,host,seen,answer}=ui;
+ const id=actor.id,conversation=randomUUID();
+ const {item}=await post('/api/cases',{name:'渠道续约评估'});
+ if(grant){
+  const view=await post('/api/assistant/create',{actorId:id,conversation,target:{kind:'workspace',object:workspace.id,version:1,part:'compose',record:randomUUID()}});
+  await post('/api/assistant/policy-save',{actorId:id,conversation,revision:0,change:{type:'grant',operation:randomUUID(),modelRevision:view.model.revision,
+   range:view.range,grant:{mode:'workspace',future:true,knowledge:true,business:true,memory:true}}});
+ }
+ await p.goto(host.origin+'/');await btn('Case').click();
+ await p.locator('.sc-row').filter({hasText:item.name}).first().click();
+ await btn('梳理本案').click();
+ const prompt=p.getByLabel('本项要求'),confirm=btn('确认范围并发送');
+ const ask=async text=>{await prompt.fill(text);await btn('发送').click();};
+ async function another(){
+  const n=seen.length;
+  await p.locator('.aa-scope summary').click();await btn('另起讨论').click();
+  await p.locator('.aa-scope details:not([open])').waitFor();
+  await p.getByText('想从哪里开始？',{exact:true}).waitFor();
+  assert.equal(await prompt.inputValue(),'');assert.equal(seen.length,n);
+ }
+ const reply=p.getByText(answer,{exact:true});
+ await ask('首轮独有问题');await confirm.click();await reply.waitFor();assert.equal(seen.length,1);
+ return {...ui,ask,another,prompt,confirm,reply};
+}
+
+test('G3 同案另起讨论有效持续授权只需发送，不携带旧对话，主动改范围仍核对',async t=>{
+ const {p,btn,seen,ask,another,prompt,confirm,reply}=await caseDiscussion(t);
+ await another();await ask('续约前先核对什么？');
+ await confirm.or(reply).first().waitFor();
+ assert.equal(await confirm.isVisible(),false,'同案相同授权范围不应重复询问');
+ await reply.waitFor();assert.equal(seen.length,2);assert.doesNotMatch(seen[1],/首轮独有问题|已按要求整理/);
+ await another();await p.locator('.aa-scope summary').click();await btn('资料与范围').click();
+ await p.getByLabel('本对话临时资料').fill('仅本次附件');await btn('保存范围').click();
+ await ask('含附件');await confirm.waitFor();await btn('取消').click();
+ assert.equal(await prompt.inputValue(),'含附件');assert.equal(seen.length,2);
+});
+
+test('G3 同案未开持续授权，另起讨论不能沿用上次核对',async t=>{
+ const {seen,ask,another,confirm}=await caseDiscussion(t,false);
+ await another();await ask('第二轮');await confirm.waitFor();assert.equal(seen.length,1);
+});
+
+test('G3 同案另起讨论发送前撤权，保稿且不发往模型',async t=>{
+ const {p,actor,post,seen,ask,another,prompt}=await caseDiscussion(t);
+ await another();
+ await post('/api/assistant/policy-save',{actorId:actor.id,conversation:'',revision:1,change:{type:'revoke'}});
+ await ask('保留这条问题');await p.getByText('模型或资料范围已变化，请重新核对后发送。').waitFor();
+ assert.equal(await prompt.inputValue(),'保留这条问题');assert.equal(seen.length,1);
+});
+
+test('G3 同案暂停后另起讨论不诱导重批，恢复授权代次变化后重新核对',async t=>{
+ const {actor,post,seen,ask,another,p,confirm}=await caseDiscussion(t);
+ const policy=(revision,type)=>post('/api/assistant/policy-save',{actorId:actor.id,conversation:'',revision,change:{type}});
+ const paused=await policy(1,'pause');
+ await another();await ask('暂停中');
+ await p.getByText('当前没有读取或操作权限。').waitFor();
+ assert.equal(await confirm.isVisible(),false);
+ await policy(paused.revision,'resume');await another();await ask('恢复后');
+ await confirm.waitFor();assert.equal(seen.length,1);
+});
+
+test('G3 同案复用核对后、实际提交时撤权，Host 拒绝且不重试',async t=>{
+ const {actor,post,p,seen,ask,another,prompt}=await caseDiscussion(t);
+ await another();let submissions=0;
+ await p.route('**/api/assistant/send',async route=>{
+  if(++submissions===1)await post('/api/assistant/policy-save',{actorId:actor.id,conversation:'',revision:1,change:{type:'revoke'}});
+  await route.continue();
+ });
+ const response=p.waitForResponse(r=>r.url().endsWith('/api/assistant/send'));
+ await ask('保留问题');assert.equal((await response).ok(),false);
+ await p.locator('.aa-warning').waitFor();
+ assert.equal(await prompt.inputValue(),'保留问题');assert.equal(seen.length,1);assert.equal(submissions,1);
 });

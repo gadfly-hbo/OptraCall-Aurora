@@ -63,7 +63,9 @@ export interface Policy {
  notes:Record<string,string>;limits:Record<string,Limit>;
  grant?:Grant&{object:string;operation:string;processor:string;at:string;keys:string[]};
 }
+export type OwnerMemory={key:string;name:string;qualification:string;stopped?:boolean};
 export type PolicyChange=
+ |{type:'memory';key:string;action:'correct'|'stop'|'restore';qualification:string}
  |({type:'checks'}&CheckOptions)
  |{type:'declineFormal';origin:import('./knowledge-contracts.ts').Outcome}
  |{type:'experience';origin:import('./knowledge-contracts.ts').Outcome;text:string;ignored:boolean}
@@ -73,7 +75,7 @@ export type PolicyChange=
  |{type:'pause'|'resume'|'revoke'}
  |{type:'grant';grant:Grant;operation:string;range:string;modelRevision:number};
 export interface Usage {
- priorCharacters?:number;background?:string[];adoption?:'unchanged'|'edited'|'preexisting';
+ retained?:{start:number;end:number}[];priorCharacters?:number;background?:string[];adoption?:'unchanged'|'edited'|'preexisting';
  at:string;object:string;operation:string;recipient:string;purpose:string;
  grantId?:string;exception?:boolean;sources?:string[];epoch?:number;processor?:string;state:'正式引用保存'|'交接已登记发送'|'准备交接'|'本人稿采用'|'本机检索'|'提交待核对'|'确认接收'|'服务返回错误'|'权限变更';
  passages:string[];

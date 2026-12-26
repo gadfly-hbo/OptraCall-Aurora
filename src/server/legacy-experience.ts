@@ -16,7 +16,7 @@ export function savedExperience(policy:Policy,origin:Outcome,valid:(o:Outcome)=>
 }
 
 export const lessonFields=['name','conditions','sample','observation','hypothesis','unknown','counter','advice'] as const;
-export type LessonOrigin={id:string;version:number;title:string;bodyDigest?:string}&(
+export type LessonOrigin={id:string;version:number;title:string;bodyDigest?:string;start?:number;end?:number;incomplete?:boolean}&(
  {taskId:string;caseId?:never}|{caseId:string;taskId?:never}
 );
 export type Lesson=Record<typeof lessonFields[number],string>&{

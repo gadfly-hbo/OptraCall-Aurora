@@ -1191,3 +1191,133 @@ test('深化 6 · 连续学习按轮次和增量记办理号，原协作快照�
   }finally{db.close()}
  }
 });
+
+test('续办 1 · 仅方法起草，沿用原版次核验，不挂正式材料',async t=>{
+ const {discover,exp,agent,read,cmd,run}=await journey(t);
+ await discover('新案');
+ const request={id:exp.id,name:'试营简报',body:'分时采样'};
+ const {id}=await agent('reuse',request,'新案','建稿');
+ assert.equal((await agent('reuse',request,'新案','建稿')).id,id);
+ const v=await read(id);
+ assert.equal(v.draft.background.id,exp.id);
+ assert.deepEqual(v.draft.materials??[],[]);
+ await run({action:'experience',id:exp.id,version:1,key:key(),change:'retire'});
+ await assert.rejects(cmd('publish',id,{body:request.body}));
+});
+
+test('续办 2 · 仅供阅读及同轮事后缩权，跨轮不能借凭据学习',async t=>{
+ const {base,from,agent}=await journey(t);
+ for(const after of [false,true]){
+  const conversation=key(),turn=key();
+  let memory=after?undefined:'read';
+  const visit=personalSession(base,{conversation,turn,model:true,resolveDelegation:b=>({...b,memory})});
+  const id=from.reportId;
+  await visit({op:'discover',name:'地铁口'});
+  assert.ok((await visit({op:'inspect',id})).body);
+  memory='read';
+  assert.equal((await visit({op:'learn',id,name:'仅供本次'})).saved,false);
+  const change={id,name:'新问题'+after,unknown:'有无另一客群'};
+  await assert.rejects(agent('learn',change,conversation),/NOT_BOUND/);
+  assert.ok((await agent('inspect',{id},conversation)).body);
+  assert.equal((await agent('learn',change,conversation)).version,1);
+ }
+});
+
+test('续办 2 · 补读原件再修订，覆盖扩展到实际尾页，旧版不变',async t=>{
+ const {agent,id,ref,view,run}=await journey(t);
+ const {draft,...task}=await ref(id);
+ const {reportId}=await run({action:'report',...task,key:key(),title:'采样后段',text:'甲'.repeat(8000)+'尾部反例',reportVersion:1});
+ await agent('discover',{name:'采样后段'});
+ await agent('inspect',{id:reportId});
+ const x=await agent('learn',{id:reportId,name:'采样后段',unknown:'例外'});
+ await agent('discover',{name:'采样后段'});
+ await agent('inspect',{id:reportId,offset:8000});
+ const y=await agent('learn',{id:reportId,experience:x.id,counter:'尾部反例'});
+ const {sources}=await view(y);
+ assert.equal(sources.length,1);
+ assert.equal(sources[0].end,8004);
+ assert.equal(sources[0].incomplete,false);
+ assert.equal((await view(x)).sources[0].end,8000);
+});
+
+test('续办 3 · 纠正观察和建议长期有效，仍可补独立反例',async t=>{
+ const {agent,run,exp,from,view,discover}=await journey(t);
+ const changes={observation:'配送中断',advice:'先核运力'};
+ await run({action:'experience',key:key(),id:exp.id,version:1,change:'correct',...changes});
+ await discover();
+ const input={id:from.reportId,experience:exp.id,counter:'独立客群'};
+ const updated=await agent('learn',input);
+ assert.equal((await view(updated)).advice,changes.advice);
+ await discover();
+ for(const f of Object.keys(changes))await assert.rejects(agent('learn',{...input,[f]:'覆盖本人决定'}),/REVISION_CONFLICT/);
+});
+
+test('续办 3 · 同一报告停用一个问题，另一问题可以独立学习',async t=>{
+ const {agent,run,exp,from,learn,discover}=await journey(t);
+ await run({action:'experience',key:key(),id:exp.id,version:1,change:'retire'});
+ assert.equal((await learn()).retired,true);
+ await assert.rejects(agent('learn',{...note,id:from.reportId,advice:'绕过停用'}));
+ const other=await agent('learn',{id:from.reportId,name:'库存周转',unknown:'临期库存'});
+ await discover('one','库存周转');
+ assert.equal((await agent('learn',{id:from.reportId,experience:other.id,counter:'补货延迟'})).version,2);
+});
+
+test('续办 5 · 经验改写按实际作用段定位，另一段删去不记为采纳',async t=>{
+ const {agent,exp,from,view,cmd,k}=await journey(t);
+ const other=await agent('learn',{id:from.reportId,name:'试点范围',unknown:'试营期'});
+ await agent('discover',{name:'试点范围'});
+ await agent('discover',{name:'地铁口客流'});
+ const fragment='分开统计两类顾客',removed='限两个城市';
+ const body=fragment+'。'+removed+'。';
+ const data={id:k.id,experience:exp.id,backgrounds:[other.id],name:'试点',body};
+ const parts=[{id:exp.id,text:fragment},{id:other.id,text:removed}];
+ await assert.rejects(agent('reuse',{...data,parts:[{id:exp.id,text:'不存在的段落'}]}));
+ const {id}=await agent('reuse',{...data,parts});
+ await cmd('publish',id,{body:'新稿。'+fragment+'。'});
+ const links=async x=>(await view(x)).links.filter(l=>l.id===id);
+ const used=(await links(exp)).find(l=>!l.draft);
+ assert.deepEqual(used.part,{start:3,end:3+fragment.length});
+ assert.equal(used.businessEffect,'unknown');
+ assert.equal((await links(other)).find(l=>!l.draft).part,undefined);
+ assert.equal((await links(other)).find(l=>l.draft).part.start,fragment.length+1);
+});
+test('续办 2 · 缩权与无委托调用同到，下一轮仍需重读',async t=>{
+ const {base,from}=await journey(t);
+ const conversation=key(),turn=key(),id=from.reportId;
+ let memory;
+ const visit=personalSession(base,{conversation,turn,model:true,resolveDelegation:b=>({...b,memory})});
+ await visit({op:'discover',name:'地铁口'});
+ assert.ok((await visit({op:'inspect',id})).body);
+ memory='read';
+ await assert.rejects(visit({op:'learn'}),/NOT_BOUND/);
+ const next=personalSession(base,{conversation,turn:key(),model:true,resolveDelegation:b=>({...b})});
+ const request={op:'learn',id,name:'只读问题',unknown:'有无另一客群'};
+ await assert.rejects(next(request),/NOT_BOUND/);
+ assert.ok((await next({op:'inspect',id})).body);
+ assert.equal((await next(request)).version,1);
+});
+
+test('A-01 X45-W X46-W X47-W · 失权、改稿和越权均不可套用原决定',async t=>{
+ const {run,k,save,exp,from,view}=await journey(t);
+ const proof=async d=>{
+  const arg={id:d.draftId,revision:d.revision};
+  const {stamp}=await run({action:'kCompare',...arg});
+  return {action:'kConfirm',...arg,stamp,key:key()};
+ };
+ const d=await save('个人核验参考',k,from);
+ const initial=await proof(d);
+ await assert.rejects(run({...initial,scope:'team',mandatory:true}),/INVALID_INPUT/);
+ const changed=await run({action:'kSave',...d,key:key(),name:'改为分两批核查',body:'先查直营，再查加盟'});
+ await assert.rejects(run(initial));
+ await assert.rejects(run({...initial,revision:changed.revision,key:key()}));
+ assert.equal((await view(k)).snapshot.body,'地铁口客流分时采样');
+ const dependent=await run({action:'kSave',key:key(),name:'本人参考',body:'核实是否换乘',target:k,from,experience:{id:exp.id,version:1}});
+ const input=await proof(dependent);
+ await run({action:'experience',id:exp.id,version:1,key:key(),change:'retire'});
+ await assert.rejects(run(input),e=>!e.message.includes('换乘'));
+ await assert.rejects(run({action:'kView',id:k.id,version:4}));
+ assert.equal((await view(k)).snapshot.body,'地铁口客流分时采样');
+ const result=await run(await proof(changed));
+ assert.equal(result.version,4);
+ assert.equal((await view(result)).snapshot.body,'先查直营，再查加盟');
+});

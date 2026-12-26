@@ -78,8 +78,8 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
    workspace:api.workspaceSettings.read(w).workspace.name,model:model&&processor()?model.provider+' / '+model.model+' · '+(api.location?.()??model.route):''};
  }
  function reference(thread:Thread){return sessions.bind(identity(thread),true,{systemPrompt:prompt});}
- async function checkedHistory(thread:Thread,turns:Turn[],outcomes=new Map<string,string>()){
-  const rows=await sessions.history(identity(thread),outcomes);
+ async function checkedHistory(thread:Thread,turns:Turn[],outcomes=new Map<string,string>(),pending?:{op:string;inferences:string[]}){
+  const rows=await sessions.history(identity(thread),outcomes,pending);
   if(!verifiedHistory(turns,rows,outcomes))reject(409,'HISTORY');
   return rows;
  }
@@ -257,7 +257,8 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
   const c=thread.conversation,op=turn.operationId;
    if(turn.state==='unknown'){
     const outcomes=new Map<string,string>();
-    const rows=await checkedHistory(thread,index.turns(c),outcomes);
+    const inferences:string[]=[];
+    const rows=await checkedHistory(thread,index.turns(c),outcomes,{op,inferences});
     const native=rows.find(y=>y.operationId===op);
     const terminal=outcomes.get(op);
     if(native?.question&&terminal==='stop'){
@@ -265,7 +266,7 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
      current.verifyAccess();
      if(turn.range!==current.digest||turn.model.revision!==api.modelSettings.read()?.revision)index.finish(c,op,'failed','SOURCE_CHANGED');
      else {
-      const recovered=index.recover(c,op,current.learning,new Map(current.eligible.map(x=>[x.key,x.text])));
+      const recovered=index.recover(c,op,current.learning,new Map(current.eligible.map(x=>[x.key,x.text])),inferences);
       index.finish(c,op,'done','',undefined,recovered);
      }
     }
@@ -291,6 +292,7 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
    if(Object.keys(x).sort().join()!==required)reject();
   }
   if(typeof c!=='string')reject();
+  if(action==='owner-memories'){keys();if(c)reject();return index.policy.ownerMemories(true);}
   if(action==='policy'){keys();return policyView();}
   if(action==='confirmed-method'){
    keys('origin');
@@ -361,6 +363,7 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
    keys('revision','change');
    const change=x.change as import('../../shared/assistant.ts').PolicyChange;
    if(!change||typeof x.revision!=='number')reject();
+   if(change.type==='memory'&&c)reject();
    if(change.type==='note')api.get('task',w,change.task);
    if(change.type==='grant'&&(!change.grant||!['case','workspace','work','custom','once'].includes(change.grant.mode)))reject();
    if(change.type==='limit'&&!policyView().objects.some(o=>o.key===change.key))reject();

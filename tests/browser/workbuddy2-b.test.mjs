@@ -61,20 +61,7 @@ test('WB03 · manual panel, two views, no model, exact versions, files and recov
     return {_meta:{data:await run(input)}};
    }catch(e){return {isError:true,content:[{text:e.message}]}}
   });
-  await p.evaluate(({srcdoc,target})=>{
-   const frame=document.createElement('iframe');
-   document.body.style.margin='0';frame.style.cssText='display:block;border:none;width:100%;height:100vh';
-   addEventListener('message',async e=>{
-    if(e.source!==frame.contentWindow)return;
-    const {id,method,params}=e.data;
-    if(method==='ui/notifications/initialized')e.source.postMessage({jsonrpc:'2.0',method:'ui/notifications/tool-result',params:{_meta:{view:'test',target}}},'*');
-    else if(id)e.source.postMessage({jsonrpc:'2.0',id,result:method==='tools/call'?await window.tool(params):{protocolVersion:params.protocolVersion}},'*');
-   });
-   frame.srcdoc=srcdoc;document.body.append(frame);
-  },{srcdoc:readFileSync('src/workbuddy/personal.html','utf8'),target});
-  const f=p.frameLocator('iframe');
-  const click=name=>f.getByRole('button',{name,exact:true}).first().click();
-  return {p,f,click,edit:f.locator('#brief')};
+  return mountPanel(p,target);
  }
  const dest={kind:'task',id:a.id};
  const {p,f,click,edit}=await panel(dest);
@@ -170,4 +157,67 @@ test('WB03 · manual panel, two views, no model, exact versions, files and recov
  await stale.f.getByText(/无法定位/).first().waitFor();
  assert.equal(await stale.edit.count(),0);
  assert.deepEqual(errors,[]);
+});
+
+async function mountPanel(p,target){
+  await p.evaluate(({srcdoc,target})=>{
+   const frame=document.createElement('iframe');
+   document.body.style.margin='0';frame.style.cssText='display:block;border:none;width:100%;height:100vh';
+   addEventListener('message',async e=>{
+    if(e.source!==frame.contentWindow)return;
+    const {id,method,params}=e.data;
+    if(method==='ui/notifications/initialized')e.source.postMessage({jsonrpc:'2.0',method:'ui/notifications/tool-result',params:{_meta:{view:'test',target}}},'*');
+    else if(id)e.source.postMessage({jsonrpc:'2.0',id,result:method==='tools/call'?await window.tool(params):{protocolVersion:params.protocolVersion}},'*');
+   });
+   frame.srcdoc=srcdoc;document.body.append(frame);
+  },{srcdoc:readFileSync('src/workbuddy/personal.html','utf8'),target});
+  const f=p.frameLocator('iframe');
+  const click=name=>f.getByRole('button',{name,exact:true}).first().click();
+  return {p,f,click,edit:f.locator('#brief')};
+}
+
+for(const committed of [false,true])test('A-01 X44-W · 正式办理丢失回执，只读回查，已落库='+committed,async t=>{
+ const root=realpathSync(mkdtempSync(join(tmpdir(),'wb-confirm-')));
+ const run=personalWire(join(root,'.aurora-workbuddy-personal'));
+ const browser=await chromium.launch({executablePath:process.env.AURORA_BROWSER_EXECUTABLE});
+ t.after(async()=>{await browser.close();rmSync(root,{recursive:true,force:true})});
+ await run({action:'welcome'});
+ const d=await run({action:'knowledge',key:key(),name:'核验范围',body:'仅核对授权门店'});
+ const p=await browser.newPage({viewport:{width:819,height:800}});
+ p.setDefaultTimeout(4500);
+ const trace=[];
+ await p.exposeFunction('tool',async params=>{
+  const {view,...input}=params.arguments;
+  const a=input.action==='request'?JSON.parse(input.body):input;
+  trace.push(a);
+  try{
+   if(a.action==='kConfirm'){
+    if(committed)await run(input);
+    return {isError:true,content:[{text:'TIMEOUT'}]};
+   }
+   return {_meta:{data:await run(input)}};
+  }catch(e){return {isError:true,content:[{text:e.message}]}};
+ });
+ const {f,click}=await mountPanel(p,{kind:'knowledge',id:d.draftId});
+ await click('核对并确认');await click('确认正式版');
+ await f.locator('dialog[aria-busy=true]').waitFor({state:'hidden'});
+ const tail=trace.slice(trace.findIndex(x=>x.action==='kConfirm')+1);
+ assert.equal(trace.filter(x=>x.action==='kConfirm').length,1);
+ assert.ok(tail.some(x=>['kCompare','kDraft'].includes(x.action)&&x.id===d.draftId&&x.revision===d.revision),JSON.stringify(tail.map(x=>x.action)));
+ if(committed)await f.getByText('版本与记录').waitFor();
+ else{
+  await f.getByText(/正式确认结果待核/).waitFor();
+  assert.doesNotMatch(await f.locator('body').innerText(),/重试|再点/);
+  assert.equal(await f.getByRole('button',{name:'确认正式版',disabled:false}).count(),0);
+ }
+ assert.equal((await run({action:'list'})).knowledge.filter(x=>x.version).length,Number(committed));
+ if(process.env.WB2_SHOTS)await p.screenshot({path:join(process.env.WB2_SHOTS,'receipt-'+committed+'.png')});
+ await click('任务信箱');
+ // Exercise the next action through the panel so the inbox read finishes first.
+ await click('新建任务');
+ await f.locator('#name').fill('独立核实');
+ await click('创建');
+ await f.getByText('已创建。',{exact:true}).waitFor();
+ assert.equal(trace.filter(x=>x.action==='task'&&x.name==='独立核实').length,1);
+ assert.equal(trace.filter(x=>x.action==='kConfirm').length,1);
 });

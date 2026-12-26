@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import type {Insight,Change,Learning} from './case-insights.ts';
 import {commitInsights,recordAssociations} from './business-memory.ts';
 import {assistantPolicy} from './assistant-policy.ts';
@@ -134,7 +135,8 @@ export function createAssistantIndex(db:DatabaseSync,p:Port){
   const th=read(id);
   const pointer=(s:string)=>({start:th.input.indexOf(s),length:s.length});
   // An inference is not a source offset. Never journal its prose in the thread.
-  const items=[...b.items].filter(([,x])=>!x.inference).map(([key,{agreement,delivery,...item}])=>[key,{...item,
+  const items=[...b.items].map(([key,{agreement,delivery,inference,...item}])=>[key,{...item,
+   ...(inference?{bases:inference.bases}:{}),
    ...(agreement?{owner:pointer(agreement.quote),year:agreement.year}:{}),...(delivery?{hash:delivery.hash}:{})}]);
   const changes=[...b.changes].map(([key,{qualification,...change}])=>[key,{...change,span:pointer(qualification)}]);
   db.prepare("UPDATE assistant_turns SET model=json_set(model,'$.pending',json(?)) WHERE conversation=? AND operation_id=? AND revision=? AND state='unknown'")
@@ -143,20 +145,36 @@ export function createAssistantIndex(db:DatabaseSync,p:Port){
  function pending(){
   return db.prepare("SELECT t.conversation AS id,t.operation_id AS op FROM assistant_turns t JOIN assistant_threads a USING(conversation) WHERE a.workspace_id=? AND a.actor_id=? AND a.target IS NOT NULL AND t.state='unknown' AND json_type(t.model,'$.pending')='object' ORDER BY t.sequence LIMIT 16").all(...owner) as {id:string;op:string}[];
  }
- function recover(id:string,op:string,current:Learning|undefined,bodies:Map<string,string>){
+ function recover(id:string,op:string,current:Learning|undefined,bodies:Map<string,string>,inferences:readonly string[]=[]){
   const th=read(id);
   const raw=db.prepare("SELECT json_extract(model,'$.pending') AS journal FROM assistant_turns WHERE conversation=? AND operation_id=? AND revision=? AND state='unknown'").get(id,op,th.revision)?.journal;
   if(!raw||!current)return;
   type Offset={start:number;length:number};
-  const journal=JSON.parse(String(raw)) as {epoch:number;items:[string,Insight&{owner?:Offset;year?:number;hash?:string}][];changes:[string,Change&{span:Offset}][]};
+  const journal=JSON.parse(String(raw)) as {epoch:number;items:[string,Insight&{bases?:string[];owner?:Offset;year?:number;hash?:string}][];changes:[string,Change&{span:Offset}][]};
   if(journal.epoch!==current.epoch)return;
   const part=(text:string,s:Offset)=>text.slice(s.start,s.start+s.length);
-  for(const [key,{owner,year,hash,...item}] of journal.items){
+  for(const [key,{owner,year,hash,bases,...item}] of journal.items){
    if(owner&&year)item.agreement={quote:part(th.input,owner),year};
    if(hash){
     const body=bodies.get(item.source);
     if(!body)continue;
     item.delivery={hash,quote:part(body,item.excerpt),condition:item.condition?part(body,item.condition):''};
+   }
+   if(bases){
+    // Only the same successful native operation may fill a staged
+    // digest. No tools are replayed. Never import an unstaged call.
+    const {turn,...anchor}=item;
+    if(turn!==op)continue;
+    for(const raw of inferences){
+     try{
+      const {method,boundary,counter,revisit}=JSON.parse(raw);
+      const inference={method,boundary,counter,revisit,bases};
+      if(createHash('sha256').update(canonical({...anchor,inference})).digest('hex')===key){
+       item.inference=inference;break;
+      }
+     }catch{ /* Ignore invalid model arguments. */ }
+    }
+    if(!item.inference)continue;
    }
    current.items.set(key,item);
   }
@@ -187,5 +205,5 @@ export function createAssistantIndex(db:DatabaseSync,p:Port){
    db.prepare("UPDATE assistant_threads SET target=NULL,input='',scope='{}',revision=revision+1 WHERE conversation=?").run(id);
   },fail);
  }
- return {policy:assistantPolicy(db,workspaceId,actorId,p.scope),create,edit,list,read,turns,contextTurns,stage,pending,recover,wasPrivate,activity,begin,amend,finish,forget};
+ return {policy:assistantPolicy(db,workspaceId,actorId,p.scope,p.actor),create,edit,list,read,turns,contextTurns,stage,pending,recover,wasPrivate,activity,begin,amend,finish,forget};
 }

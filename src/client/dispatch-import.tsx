@@ -1,3 +1,4 @@
+import {uiText,uiLabel} from './language.ts';
 import {useEffect,useRef,useState} from 'react';
 import {packetLimits,type ImportPacket,type ImportPreview} from '../shared/dispatch.ts';
 import {createManagementClient,managementValidation as v,ManagementClientError} from './management-api.ts';
@@ -19,7 +20,7 @@ function encode(bytes:Uint8Array){
 type Props={workspace:string|undefined;navigate(path:string):void};
 export function DispatchImport({workspace,navigate}:Props){
  const [open,show]=useState(false);
- return <><button className="text-link" disabled={!workspace} onClick={()=>show(true)}>导入说明书</button>
+ return <><button className="text-link" disabled={!workspace} onClick={()=>show(true)}>{uiText("导入说明书")}</button>
   {open&&workspace&&<ImportDialog key={workspace} workspace={workspace} navigate={navigate} close={()=>show(false)}/>}</>;
 }
 export function ImportDialog({workspace,navigate,close,initial}:{initial?:File;workspace:string;navigate(path:string):void;close():void}){
@@ -56,32 +57,32 @@ export function ImportDialog({workspace,navigate,close,initial}:{initial?:File;w
   }finally{action.current=null;if(!active.signal.aborted)working(false);}
  }
  const p=review?.preview;
- return <Dialog className="dispatch-sheet packet-import" title="导入说明书" isolateCancel busy={busy&&!!p} onClose={close}>
+ return <Dialog className="dispatch-sheet packet-import" title={uiText("导入说明书")} isolateCancel busy={busy&&!!p} onClose={close}>
   <div className="dialog-body packet-body" onDragOver={e=>e.preventDefault()} onDrop={e=>{
    e.preventDefault();if(p||busy)return;
    if(e.dataTransfer.files.length!==1){select(undefined);fail('请一次拖入一份说明书或交接包。');return}
    select(e.dataTransfer.files[0]);fail('')
   }}>
-   {!p?<><div className="packet-row"><span>粘贴内容，或拖入一个文件</span>
+   {!p?<><div className="packet-row"><span>{uiText("粘贴内容，或拖入一个文件")}</span>
     <input hidden ref={picker} type="file" accept=".md,.markdown,.zip" onChange={e=>{select(e.target.files?.[0]);e.target.value='';fail('');}}/>
-    <button className="text-link" disabled={busy} onClick={()=>picker.current?.click()}>选择 Markdown 或交接包</button></div>
-    {file?<div className="packet-row"><span>{file.name}</span><button className="text-link" disabled={busy} onClick={()=>select(undefined)}>移除</button></div>
-    :<label className="field">任务说明书<textarea rows={4} disabled={busy} placeholder="粘贴对方发来的任务说明书" value={text} onChange={e=>edit(e.target.value)}/></label>}
-    <details className="packet-message"><summary>补录来源、编号和版本（选填）</summary>
-     <label className="field">来源<input value={source} maxLength={100} disabled={busy} placeholder="人工交接" onChange={e=>label(e.target.value)}/></label>
-     <label className="field">协作编号<input value={code} maxLength={64} disabled={busy} onChange={e=>identify(e.target.value)}/></label>
-     <label className="field">版本<input inputMode="numeric" maxLength={9} value={version} disabled={busy} onChange={e=>number(e.target.value)}/></label>
+    <button className="text-link" disabled={busy} onClick={()=>picker.current?.click()}>{uiText("选择 Markdown 或交接包")}</button></div>
+    {file?<div className="packet-row"><span>{file.name}</span><button className="text-link" disabled={busy} onClick={()=>select(undefined)}>{uiText("移除")}</button></div>
+    :<label className="field">{uiText("任务说明书")}<textarea rows={4} disabled={busy} placeholder={uiText("粘贴对方发来的任务说明书")} value={text} onChange={e=>edit(e.target.value)}/></label>}
+    <details className="packet-message"><summary>{uiText("补录来源、编号和版本（选填）")}</summary>
+     <label className="field">{uiText("来源")}<input value={source} maxLength={100} disabled={busy} placeholder={uiText("人工交接")} onChange={e=>label(e.target.value)}/></label>
+     <label className="field">{uiText("协作编号")}<input value={code} maxLength={64} disabled={busy} onChange={e=>identify(e.target.value)}/></label>
+     <label className="field">{uiText("版本")}<input inputMode="numeric" maxLength={9} value={version} disabled={busy} onChange={e=>number(e.target.value)}/></label>
     </details></>:<>
-    <strong>{p.name}</strong><div>{p.source} · {p.code||'未注明编号'} · {p.version?'v'+p.version:'未注明版本'}</div>
-    {p.taskId?<p className="packet-note">相同来源和内容已导入，可直接打开。</p>:p.conflict&&<p className="callout warning">相同编号已有不同内容。继续将另建草稿，保留原记录。</p>}
+    <strong>{p.name}</strong><div>{p.source} · {p.code||uiText('未注明编号')} · {p.version?'v'+p.version:uiText('未注明版本')}</div>
+    {p.taskId?<p className="packet-note">{uiText("相同来源和内容已导入，可直接打开。")}</p>:p.conflict&&<p className="callout warning">{uiText("相同编号已有不同内容。继续将另建草稿，保留原记录。")}</p>}
     <pre className="packet-text">{p.text}</pre>
-    {p.files.map(f=><div className="packet-file" key={f.name}><span>{f.name}</span><small>{f.size} 字节</small></div>)}
-    {!p.files.length&&<small>未附带原件</small>}</>}
-   <div className="packet-note">仅在本地创建草稿，不自动承接、执行或回复。</div>
-   {error&&<p role="alert" className="callout warning">{error}</p>}
+    {p.files.map(f=><div className="packet-file" key={f.name}><span>{f.name}</span><small>{f.size}{uiText(" 字节")}</small></div>)}
+    {!p.files.length&&<small>{uiText("未附带原件")}</small>}</>}
+   <div className="packet-note">{uiText("仅在本地创建草稿，不自动承接、执行或回复。")}</div>
+   {error&&<p role="alert" className="callout warning">{uiLabel(error)}</p>}
   </div>
-  <footer className="dialog-footer"><button className="text-link" disabled={busy} onClick={()=>{if(!p)close();else{show(undefined);fail('');}}}>{p?'返回':'取消'}</button>
-   <button className="btn primary" disabled={busy||(!file&&!text.trim())} onClick={()=>void submit()}>{p?p.taskId?'打开原草稿':'创建本地草稿':'预览导入'}</button>
+  <footer className="dialog-footer"><button className="text-link" disabled={busy} onClick={()=>{if(!p)close();else{show(undefined);fail('');}}}>{p?uiText('返回'):uiText('取消')}</button>
+   <button className="btn primary" disabled={busy||(!file&&!text.trim())} onClick={()=>void submit()}>{p?p.taskId?uiText('打开原草稿'):uiText('创建本地草稿'):uiText('预览导入')}</button>
   </footer>
  </Dialog>;
 }

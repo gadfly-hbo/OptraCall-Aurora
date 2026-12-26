@@ -1,3 +1,4 @@
+import {uiText,uiLabel} from './language.ts';
 import {useContext} from 'react';
 import {createPortal} from 'react-dom';
 import {Sheet} from './six-layer.tsx';
@@ -53,39 +54,39 @@ export function GapMail({gap,active,disabled,onResult,slot}:{slot?:HTMLElement|n
   try{set(await communicate(gap,target,state?.operationId??null,message));open('');onResult();}
   catch{warn(true);}finally{wait(false);}
  }
- if(failed)return <p role="alert">请先核对原结果，勿重复传达。<button className="text-link" onClick={()=>refresh(n=>n+1)}>核对传达结果</button></p>;
+ if(failed)return <p role="alert">{uiText("请先核对原结果，勿重复传达。")}<button className="text-link" onClick={()=>refresh(n=>n+1)}>{uiText("核对传达结果")}</button></p>;
  if(state===undefined)return null;
  if(compact&&active&&(!state||state.state==='rejected')){
-  const action=<button className="sx-main" disabled={disabled} onClick={()=>{open('edit');say('')}}>转达要求</button>;
+  const action=<button className="sx-main" disabled={disabled} onClick={()=>{open('edit');say('')}}>{uiText("转达要求")}</button>;
   return <>{slot?createPortal(action,slot):action}
-   {state&&<small>{labels[state.state]}</small>}
-   {mode&&<Sheet title={mode==='edit'?'转达要求':'邮件预览'} style="panel" close={()=>{if(!busy)open('')}}
+   {state&&<small>{uiLabel(labels[state.state])}</small>}
+   {mode&&<Sheet title={mode==='edit'?uiText('转达要求'):uiText('邮件预览')} style="panel" close={()=>{if(!busy)open('')}}
     extra={mode==='edit'&&<Writing disabled={disabled} fields={[[ '补充通知',message,edit ]]}/>}>
     <div className="sx-form">
      {mode==='edit'?<>
-      <details><summary>原补充意见 · V{gap.version}</summary><p className="td-text">{gap.note}</p></details>
-      <label>回复内容<textarea aria-label="回复内容" rows={6} value={message} onChange={e=>{edit(e.target.value);say('')}}/></label>
-      <small>{target?'原邮箱 · '+target.from:'请人工转达，之后登记实际情况。'} 修改本次通知不改变验收记录。</small>
+      <details><summary>{uiText("原补充意见 · V")}{gap.version}</summary><p className="td-text">{gap.note}</p></details>
+      <label>{uiText("回复内容")}<textarea aria-label={uiText("回复内容")} rows={6} value={message} onChange={e=>{edit(e.target.value);say('')}}/></label>
+      <small>{target?uiText('原邮箱 · ')+target.from:uiText('请人工转达，之后登记实际情况。')}{uiText(" 修改本次通知不改变验收记录。")}</small>
       <div className="sx-end"><button disabled={!message.trim()} onClick={async()=>{
        try{await navigator.clipboard.writeText(message);say('已复制，实际转达后请登记。')}catch{say('复制失败，请选择上方文字手动复制。')}
-      }}>复制全文</button>
-      {target&&<button className="sx-main" disabled={disabled||!message.trim()||message.length>4000||gap.note.length>4000} onClick={()=>open('preview')}>预览邮件</button>}</div>
-      {target&&(message.length>4000||gap.note.length>4000)&&<small>原意见或通知超过邮件上限，请人工转达。</small>}
-      {notice&&<p role="status">{notice}</p>}
+      }}>{uiText("复制全文")}</button>
+      {target&&<button className="sx-main" disabled={disabled||!message.trim()||message.length>4000||gap.note.length>4000} onClick={()=>open('preview')}>{uiText("预览邮件")}</button>}</div>
+      {target&&(message.length>4000||gap.note.length>4000)&&<small>{uiText("原意见或通知超过邮件上限，请人工转达。")}</small>}
+      {notice&&<p role="status">{uiLabel(notice)}</p>}
      </>:target&&<><small>{target.from} → {target.to}</small><strong>{target.subject}</strong>
-      <p className="td-text">{message}</p><div className="sx-end"><button disabled={busy} onClick={()=>open('edit')}>返回修改</button>
-      <button className="sx-main" disabled={busy||disabled} onClick={()=>void send()}>确认并回复</button></div></>}
+      <p className="td-text">{message}</p><div className="sx-end"><button disabled={busy} onClick={()=>open('edit')}>{uiText("返回修改")}</button>
+      <button className="sx-main" disabled={busy||disabled} onClick={()=>void send()}>{uiText("确认并回复")}</button></div></>}
     </div>
    </Sheet>}
   </>
  }
  return <>
-  {state?<p role="status">{active?labels[state.state]:state.state==='accepted'?'补充邮件已提交':labels[state.state]} · {time(state.at)} · {state.to}</p>:
-   active&&<strong>待传达 · 复制不会发送</strong>}
+  {state?<p role="status">{active?uiLabel(labels[state.state]):state.state==='accepted'?uiText('补充邮件已提交'):uiLabel(labels[state.state])} · {time(state.at)} · {state.to}</p>:
+   active&&<strong>{uiText("待传达 · 复制不会发送")}</strong>}
   {active&&target&&(!state||state.state==='rejected')&&gap.note.length<=4000&&
-   <details><summary>邮件传达</summary>
-    <p>{target.from} → {target.to}<br/>{target.subject}</p>{target.reply&&<small>回复 {time(target.reply.at)} 的来信</small>}<p className="body-copy">{gap.note}</p>
-    <button className="btn primary small" disabled={busy||disabled} onClick={()=>void send()}>确认并回复</button>
+   <details><summary>{uiText("邮件传达")}</summary>
+    <p>{target.from} → {target.to}<br/>{target.subject}</p>{target.reply&&<small>{uiText("回复 ")}{time(target.reply.at)}{uiText(" 的来信")}</small>}<p className="body-copy">{gap.note}</p>
+    <button className="btn primary small" disabled={busy||disabled} onClick={()=>void send()}>{uiText("确认并回复")}</button>
    </details>}
  </>;
 }
@@ -115,13 +116,13 @@ export function RequestMail({request:r,disabled,refresh}:{
    set(null);
   }catch{warn(true);}finally{wait(false);refresh();}
  }
- if(failed&&(!receipt||receipt.state==='rejected'))return <p role="alert">结果待核，请先核对原邮箱，勿重发。<button className="text-link" onClick={refresh}>核对传达结果</button></p>;
+ if(failed&&(!receipt||receipt.state==='rejected'))return <p role="alert">{uiText("结果待核，请先核对原邮箱，勿重发。")}<button className="text-link" onClick={refresh}>{uiText("核对传达结果")}</button></p>;
  return <>
-  {receipt&&<p role="status">{receipt.state==='accepted'?'邮件已提交':receipt.state==='unknown'?'提交结果待核，请核对原邮箱，勿重发':'邮件未提交'} · {time(receipt.at)} · {receipt.to}</p>}
-  {target&&r.state==='prepared'&&(!receipt||receipt.state==='rejected')&&<details><summary>回复原邮件</summary>
-   <p>{target.from} → {target.to}<br/>{target.subject}</p>{target.reply&&<small>回复 {time(target.reply.at)} 的来信</small>}
+  {receipt&&<p role="status">{receipt.state==='accepted'?uiText('邮件已提交'):receipt.state==='unknown'?uiText('提交结果待核，请核对原邮箱，勿重发'):uiText('邮件未提交')} · {time(receipt.at)} · {receipt.to}</p>}
+  {target&&r.state==='prepared'&&(!receipt||receipt.state==='rejected')&&<details><summary>{uiText("回复原邮件")}</summary>
+   <p>{target.from} → {target.to}<br/>{target.subject}</p>{target.reply&&<small>{uiText("回复 ")}{time(target.reply.at)}{uiText(" 的来信")}</small>}
    <p className="body-copy">{r.message}</p>
-   <button className="btn primary small" disabled={busy||disabled||failed} onClick={()=>void send()}>确认并回复</button>
+   <button className="btn primary small" disabled={busy||disabled||failed} onClick={()=>void send()}>{uiText("确认并回复")}</button>
   </details>}
  </>;
 }

@@ -1021,6 +1021,8 @@ test('深化 1 · 多案归纳与原话分开，独立保存、排除和撤回',
  const hit=p.insights('成本承担','',[])[0]!;
  assert.ok(hit);
  const fact=JSON.parse(hit.text);
+ assert.equal(p.insights('独立门店','',[])[0]?.key,hit.key);
+ assert.equal(p.insights('渠道未必可比','',[])[0]?.priority,true);
  assert.equal(fact.quote,'节前窗口只有两周');assert.equal(fact.inference.method,'比较窗口与成本承担');
  assert.deepEqual(fact.inference.bases,[other.key]);assert.equal(p.assets(0).items.length,0);
  assert.ok(!p.insight(hit.key,[other.key]));
@@ -1134,4 +1136,85 @@ test('深化 5 · X08 X16 X50 X55 本案边界及一次地点保留，无权把�
  const x=JSON.parse(p.insights('低于阈值','',[])[0]!.text);
  assert.equal(x.quote,r.content);assert.equal(x.condition,r.detail);assert.equal(x.caseOnly,c.id);
  assert.equal(p.assets(0).items.length,0);
+});
+
+test('续办 3 · 暂停模型后本人可查改、停用，过期版本拒绝且不重开模型',async t=>{
+ const f=fixture(t),old=await remember(f,'method'),p=f.policy;
+ p.save(p.read().revision,{type:'pause'},'');
+ assert.equal(p.insights('招商','',[]).length,0);
+ const find=()=>p.ownerMemories().find(x=>x.key.split(':')[2]===old.key.split(':')[2]);
+ assert.equal(find()?.key,old.key);
+ const correct=(key:string)=>p.save(p.read().revision,{type:'memory',key,action:'correct',qualification:'仅试点门店'},'');
+ correct(old.key);
+ assert.throws(()=>correct(old.key));
+ const current=find()!;
+ assert.equal(current.qualification,'仅试点门店');
+ assert.ok(!JSON.stringify(p.history()).includes('仅试点门店'));
+ p.save(p.read().revision,{type:'memory',key:current.key,action:'stop',qualification:''},'');
+ assert.equal(find(),undefined);
+ assert.equal(p.read().state,'paused');
+ p.save(p.read().revision,{type:'resume'},digest('isolated'));
+ assert.equal(p.insights('招商','',[]).length,0);
+});
+
+test('续办 4 · 一份反馈两个局部结果，问题下两个解释独立，撤回后重新待核',async t=>{
+ const f=fixture(t),q=await remember(f,'question');
+ const c=f.api.createCase({...f.op(),name:'招商回款'});
+ const r=f.api.caseRecords.write({...f.op(),caseId:c.id,expectedRevision:c.revision,action:'create',kind:'feedback',content:'已到账，仍欠款',detail:'北京一店、北京二店，节日错期，配送延迟',factAt:'2026-12-03T00:00:00Z'}).records[0]!;
+ const src='memory:'+c.id+':'+r.id+':1',a=await f.begin();
+ for(const query of ['招商',q.key,src])await a.tool('aurora_search_sources').run({query,offset:'0'});
+ for(const [kind,quote,condition] of [['finding','已到账','北京一店'],['finding','仍欠款','北京二店'],['hypothesis','配送延迟',''],['hypothesis','节日错期','']] as const)
+  await a.tool('aurora_case_insight').run({key:src,kind,quote,condition,target:q.key});
+ a.finish('done');
+ const status=()=>JSON.parse(f.policy.insight(q.key,[])!.text).progress;
+ assert.deepEqual(status().filter((x:any)=>x.state==='partial').map((x:any)=>x.coverage).sort(),['北京一店','北京二店']);
+ assert.deepEqual(status().filter((x:any)=>x.state==='hypothesis').map((x:any)=>x.finding).sort(),['节日错期','配送延迟']);
+ f.api.caseRecords.write({...f.op(),caseId:c.id,expectedRevision:f.api.get('case',f.w,c.id).revision,action:'inactivate',recordId:r.id,expectedVersion:1,reason:'反馈撤回'});
+ assert.deepEqual(status(),[]);
+});
+
+test('续办 5 · 本人局部采用时只定位新保留的独立段落，不推断结果',async t=>{
+ const part='分两次试营并检查回款';
+ const f=await prepared(t,'原要求\n'+part+'\n未选要求');
+ const turn=f.api.assistant.turns(f.c).at(-1)!;
+ await applyBrief(f.host,f.w,f.c,turn.operationId,turn.suggestions[0]!.id,'原要求\n'+part+'\n另加约定');
+ const trace=f.trace()[0]!;
+ assert.deepEqual(trace.retained,[{start:4,end:4+part.length}]);
+ assert.equal(trace.adoption,'edited');
+ assert.equal(trace.businessEffect,'unknown');
+});
+
+test('续办 3 · 例外中主动恢复受停用和原件双重约束',async t=>{
+ const f=fixture(t),old=await remember(f,'method'),p=f.policy;
+ const change=(key:string,action:'stop'|'restore')=>p.save(p.read().revision,{type:'memory',key,action,qualification:''},'');
+ change(old.key,'stop');
+ const stopped=p.ownerMemories(true)[0]!;
+ assert.equal(stopped.stopped,true);
+ assert.equal(p.insights('招商','',[]).length,0);
+ change(stopped.key,'restore');
+ const restored=p.insights('招商','',[])[0]!;
+ change(restored.key,'stop');
+ const stale=p.ownerMemories(true)[0]!;
+ f.withdraw();
+ assert.equal(p.ownerMemories(true).length,0);
+ assert.throws(()=>change(stale.key,'restore'));
+});
+test('续办 5 · 仅采纳第一项，第二项不应回传第一项的位置',async t=>{
+ const f=fixture(t);
+ const {api,w,source,begin,policy}=f;
+ const other=api.createCase({...f.op(),name:'招商应收款'});
+ const fact=api.caseRecords.write({...f.op(),caseId:other.id,expectedRevision:other.revision,action:'create',kind:'decision',content:'另核季度应收款',detail:'还款期限',person:'本人',factAt:'2026-12-01T00:00:00Z'}).records[0]!;
+ const second='memory:'+other.id+':'+fact.id+':1';
+ const {tool,id,finish}=await begin();
+ for (const query of [source,second]){
+ await tool('aurora_search_sources').run({query,offset:'0'});
+ await tool('aurora_cite_source').run({key:query});
+ }
+ const body='原要求\n分批引入经销商';
+ await tool('aurora_prepare_draft').run({kind:'brief',title:'试营',text:body+'\n另核季度应收款'});
+ finish('done');
+ const s=api.assistant.turns(f.c).at(-1)!.suggestions[0]!;
+ await applyBrief(f.host,w,f.c,id,s.id,body);
+ const omitted=policy.memoryImpact(second);
+ assert.equal(omitted[0]?.retained?.length??0,0);
 });

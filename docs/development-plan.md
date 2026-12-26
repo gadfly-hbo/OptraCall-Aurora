@@ -1,5 +1,7 @@
 # 前端＋后端整套开发计划
 
+**独立端五入口 V1.2**　[冻结基准与覆盖范围](../openspec/changes/standalone-five-v12/spec.md) · [执行清单](../openspec/changes/standalone-five-v12/tasks.md)。首页、任务、日历、Case、知识；星图仍在 Case 内。下方历史批准版未覆盖部分继续有效。运行采用另核。
+
 **独立端六单元 V1.1**　[冻结输入与覆盖关系](../openspec/changes/standalone-six-p3/spec.md) · [阶段验收](../openspec/changes/standalone-six-p3/tasks.md)。任务、Case、知识三入口，Case 下设目录与星图。P2 已合入，P3 获准，后续阶段保持原计划并按三入口回归。下方旧版记录按当时状态保留。
 
 **0.1.0 工程候选（2026-12-14）。** KC6 经 [PR #101](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/101) 合入 a075982。见[版本说明](release-0.1.0.md)、[组合核验](../openspec/changes/release-candidate/source-matrix.md)和[工单 102](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/102)。台账展示拟合入的工程结果，实际状态以完整 SHA 和 main CI 回执为准。设备采用、用户产品验收、商业发布另计。以下日期进展与早期阶段状态按当时记录保留。
