@@ -735,3 +735,62 @@ test('七组 1 · 已验收交付通过实际正文取材，不从摘要学习',
  a.finish('done');
  assert.equal(f.reopen().assistant.policy.insights('验收材料','',[]).length,1);
 });
+
+async function remember(f:ReturnType<typeof fixture>,kind='hypothesis',quote='分批引入经销商'){
+ const turn=await f.begin();
+ await turn.tool('aurora_search_sources').run({query:f.source,offset:'0'});
+ await turn.tool('aurora_case_insight').run({key:f.source,kind,quote,condition:'',target:''});
+ turn.finish('done');
+ return f.policy.insights('招商','',[]).find(x=>JSON.parse(x.text).kind===kind)!;
+}
+test('七组 2 · 本人直接否定上轮唯一推断，真实决定仍保留，停用和恢复不需管理',async t=>{
+ const f=fixture(t),first=await remember(f);
+ const quote='我没说利润不重要，当时只是想先把市场做起来';
+ const a=await f.begin(quote);
+ await a.tool('aurora_search_sources').run({query:first.key,offset:'0'});
+ const change=(condition:string)=>a.tool('aurora_case_insight').run({key:first.key,quote,condition,kind:'correct',target:''});
+ await assert.rejects(change('利润不重要'));
+ await change(quote);
+ a.finish('done');
+ const updated=f.policy.insights('招商','',[])[0]!;
+ assert.equal(JSON.parse(updated.text).ownerCorrection,quote);
+ const stop=await f.begin('停用这条');
+ await stop.tool('aurora_search_sources').run({query:updated.key,offset:'0'});
+ await stop.tool('aurora_case_insight').run({key:updated.key,quote:'停用这条',condition:'',kind:'stop',target:''});
+ stop.finish('done');
+ assert.equal(f.policy.insights('招商','',[]).length,0);
+ const resume=await f.begin('恢复使用这条经验');
+ await resume.tool('aurora_case_insight').run({key:'@owner',quote:'恢复使用这条经验',condition:'',kind:'restore',target:''});
+ resume.finish('done');
+ assert.equal(JSON.parse(f.policy.insights('招商','',[])[0]!.text).ownerCorrection,quote);
+ assert.ok(f.policy.currentMemory(f.source));
+});
+test('七组 2 · 仅本次排除不从历史取回，下一独立工作重核，禁止长期保留不扩大读取',async t=>{
+ const f=fixture(t);await remember(f);
+ const step=await f.begin('这次别用这份报告，帮我起草');
+ assert.equal(step.tool('aurora_case_insight'),undefined);
+ assert.equal((await step.tool('aurora_search_sources').run({query:'招商',offset:'0'})).includes('memory:'),false);
+ assert.ok(step.ctx.staleHistory);
+ step.finish('done');
+ const later=await f.begin('另拟一版招商安排');
+ assert.ok(later.tool('aurora_case_insight'));
+ assert.ok((await later.tool('aurora_search_sources').run({query:'招商',offset:'0'})).includes('memory:'));
+ later.finish('done');
+ const pause=await f.begin('这次别形成长期记忆');
+ assert.equal(pause.tool('aurora_case_insight'),undefined);pause.finish('done');
+});
+
+test('七组 2 · 明确删除只接受本人指定范围，同源不得重学，原件保留',async t=>{
+ const f=fixture(t);
+ const first=await remember(f);
+ const confirm='确认删除这条记忆，保留原件，阻止同源重学';
+ const a=await f.begin(confirm);
+ const remove=(quote:string)=>a.tool('aurora_case_insight').run({kind:'delete',key:'@owner',quote,condition:'',target:''});
+ await assert.rejects(remove('删除'));await remove(confirm);
+ a.finish('done');
+ assert.equal(f.policy.currentMemory(first.key),false);
+ assert.equal(f.policy.currentMemory(f.source),true);
+ const again=await remember(f);
+ assert.equal(again,undefined);
+ assert.deepEqual(f.reopen().assistant.policy.insights('招商','',[]),[]);
+});

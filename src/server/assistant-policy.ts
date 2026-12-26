@@ -1,5 +1,5 @@
 import {outcomeRight,outcomeKeys} from './memory-outcomes.ts';
-import {readInsights,selectInsight} from './case-insights.ts';
+import {restorable,readInsights,selectInsight} from './case-insights.ts';
 import {memoryImpact,memoryChanges,independentText} from './memory-impact.ts';
 import {restrictedOutcome} from './memory-schema.ts';
 import {currentCaseMemory,relatedDecisions,recalledRecord} from './case-memory.ts';
@@ -139,14 +139,22 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
   const matches=readInsights(db,w,actor,read(),'', '',exclude,undefined,false,{kind,quote});
   return matches.length===1&&matches[0]?.key===key;
  }
- function focus(turn:import('../shared/assistant.ts').Turn|undefined,exclude:readonly string[]){
+ function focusKey(turn:import('../shared/assistant.ts').Turn|undefined,exclude:readonly string[]){
   if(turn?.state!=='done')return;
   const keys=new Map<string,string>();
   for(const x of turn.sources)if(x.level==='full'&&x.key.startsWith('memory:insight:'))keys.set(x.key.split(':')[2]!,x.key);
   for(const entry of db.prepare(`SELECT id,version FROM memory_versions WHERE workspace_id=? AND actor_id=?
    AND (json_extract(data,'$.insight.turn')=? AND version=1 OR json_extract(data,'$.insight.changedBy')=?) LIMIT 2`)
    .all(w,actor,turn.operationId,turn.operationId))keys.set(String(entry.id),'memory:insight:'+entry.id+':'+entry.version);
-  if(keys.size===1)return insight([...keys.values()][0]!,exclude);
+  if(keys.size===1)return [...keys.values()][0];
+ }
+ function focus(turn:import('../shared/assistant.ts').Turn|undefined,exclude:readonly string[]){
+  const key=focusKey(turn,exclude);
+  return key?insight(key,exclude):undefined;
+ }
+ function restoreKey(turn:import('../shared/assistant.ts').Turn|undefined,exclude:readonly string[]){
+  const key=focusKey(turn,exclude);
+  if(key&&restorable(db,w,actor,read(),key,exclude))return key;
  }
  function controlReceipt(turn:string){
   return !!db.prepare("SELECT 1 FROM memory_versions WHERE workspace_id=? AND actor_id=? AND json_extract(data,'$.insight.changedBy')=?").get(w,actor,turn);
@@ -155,6 +163,6 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
  return {
   outcomeKeys:(q:string,exclude:readonly string[])=>outcomeKeys(db,w,actor,read(),q,exclude),
   outcomeRight:(key:string,exclude:readonly string[])=>outcomeRight(db,w,actor,read(),key,exclude),
-  changes:(exclude:readonly string[]=[],task?:string)=>memoryChanges(db,w,actor,read(),exclude,task),insight,insights,select,recall,recalled,focus,uniqueSubject,controlReceipt,currentMemory,storedExperience,memoryImpact:(source:string,exclude:string[]=[])=>memoryImpact(db,w,actor,read(),source,exclude),confirmed(o:Outcome){scope(w);return confirmedMethod(db,w,actor,o);},outcomes(){scope(w);return availableOutcomes(db,w,actor);},fact(o:Outcome){scope(w);return outcomeFact(db,w,actor,o);},
+  changes:(exclude:readonly string[]=[],task?:string)=>memoryChanges(db,w,actor,read(),exclude,task),insight,insights,select,recall,recalled,focus,restoreKey,uniqueSubject,controlReceipt,currentMemory,storedExperience,memoryImpact:(source:string,exclude:string[]=[])=>memoryImpact(db,w,actor,read(),source,exclude),confirmed(o:Outcome){scope(w);return confirmedMethod(db,w,actor,o);},outcomes(){scope(w);return availableOutcomes(db,w,actor);},fact(o:Outcome){scope(w);return outcomeFact(db,w,actor,o);},
   impact(ids:string[]){return methodImpact(db,w,actor,ids,read().limits);},read,save,record,history,assets,dependencies,consume};
 }

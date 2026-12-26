@@ -88,7 +88,7 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
  const ownerText=thread.input.trim();
  const readOnly=/(?:只|仅)(?:是|想|需|需要|要)?(?:问|读|解释|咨询|了解|回答)/u.test(ownerText);
  const deferred=/(?:先别|暂不|先不执行|不执行|不要执行|别执行|不生效|不要生效|未决定|没决定|不确定|保持不变|不变更|仅限本次|只限本次|只限这次|仅本次|仅这次|只在本次|只在这次|暂时不要|先不改|不要改|不用改|不要调整|不修改)/u.test(ownerText);
- const noLearning=readOnly||deferred||/(?:不要|不许|禁止|不得|别|不必|不用|无需|不再)[^。！？；\n]*(?:记|保存|保留|学习|留存|沉淀|提炼)|不(?:留|记|保存|学习|保留)/u.test(ownerText);
+ const noLearning=scope.privateTurn||readOnly||deferred;
  const changes=writing?null:explicitAttribute(t,thread.input),options:Suggestion['kind'][]=writing&&selection?['selection']:writing?kinds(t,selection).filter(x=>x!=='task'):kinds(t,selection);
  const selected=scope.eligible.find(x=>x.key.startsWith('brief:'));
  if(selection&&(t.kind!=='task'||t.part==='delivery'||t.part==='handoff'))conflict();
@@ -131,7 +131,7 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
      turn.activity.push({label:exact?'读取 '+exact.title:'查找获准资料',state:exact?exact.level:'目录 '+found.length,at:now()});
     });
     const passage=JSON.stringify(result);
-    store.policy.record({at:now(),operation:op,recipient:'本机',object:t.kind+':'+t.object,purpose:'资料查找',state:'本机检索',passages:[passage],epoch:store.policy.read().epoch,grantId:store.policy.read().grant?.operation??'',processor:digest(api.processor?.()??''),
+    store.policy.record({at:now(),operation:op,recipient:'本机',object:t.kind+':'+t.object,purpose:'资料查找',state:'本机检索',passages:scope.privateTurn?[]:[passage],epoch:store.policy.read().epoch,grantId:store.policy.read().grant?.operation??'',processor:digest(api.processor?.()??''),
      sources:[...scope.dependencyKeys,...found.filter(s=>s.key.startsWith('knowledge:')||s.key.startsWith('task:')||s.key.startsWith('focus:')||s.key.startsWith('memory:')).map(s=>s.key)]});
     scope.passages.push(passage);
     return passage;
@@ -264,7 +264,7 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
  const canLearn=(key:string)=>/^(record:|memory:outcome:|memory:[0-9a-f-]{36}:)/u.test(key)&&!key.includes('@');
  const learning:ManagementTool[]=!selection&&batch&&(scope.eligible.some(s=>canLearn(s.key)||s.key.startsWith('memory:insight:'))||writing||t.kind==='workspace'&&store.policy.read().grant?.memory)?[{
   name:'aurora_case_insight',description:'获准业务中按价值保留独立个案认识。仅选已读原件的准确片段，保留条件。有新增实绩时按证据关联已有问题，部分证据不证明全局。本人明确更正或停用指定经验时引用本轮完整指令，只调整该条。可按上轮唯一依据理解本人指代。明确更正观察、方法、问题、假设、反例、支持时 condition 填更正后的完整原话，不得省略否定或例外。普通咨询、无新增或禁留时跳过。无需准备稿、请人确认或另建任务。不改变正式依据。',
-  fields:{key:'已读决定、反馈或成果 key，明确年度约定用 @owner',kind:'agreement 本人明确要求记住的今年约定，quote 取要求之后完整原话。observation 观察、method 方法、question 待核问题、hypothesis 假设、counter 反例、support 支持、correct 更正、stop 停用、archive 暂缓',quote:'原件连续文字，控制时为本人原话',condition:'适用条件原文或空串',target:'反例或支持所对应的已读问题或假设 key，其他填空串'},
+  fields:{key:'已读决定、反馈或成果 key，明确年度约定用 @owner',kind:'restore 恢复、delete 本人已明确确认删除并保留原件和阻止同源重学，仅用 @owner 和本人完整指令，未确认不得操作。agreement 本人明确要求记住的今年约定，quote 取要求之后完整原话。observation 观察、method 方法、question 待核问题、hypothesis 假设、counter 反例、support 支持、correct 更正、stop 停用、archive 暂缓',quote:'原件连续文字，控制时为本人原话',condition:'适用条件原文或空串',target:'反例或支持所对应的已读问题或假设 key，其他填空串'},
   async run({key,kind,quote,condition,target},signal){
    verify(await collectSources(api,w,thread),signal);
    const read=(k:string)=>scope.passages.some(raw=>{
@@ -272,6 +272,14 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
    });
    const body=scope.eligible.find(s=>s.key===key)?.text;
    if(!key||!kind||!quote||typeof condition!=='string')invalid();
+   if(kind==='restore'||kind==='delete'){
+    const restore=kind==='restore';
+    const selected=restore?scope.restore:scope.focus;
+    if(!selected||key!=='@owner'||target||condition||quote!==ownerText||batch.items.size||batch.changes.size||
+       !(restore?/^恢复使用这条(?:经验|记忆)[。！!]?$/u:/^确认删除这条记忆[，,]保留原件[，,]阻止同源重学[。！!]?$/u).test(quote))invalid();
+    batch.changes.set(selected,{key:selected,action:kind,qualification:''});
+    return '只办理本人明确指定的一条，原件和正式知识不变。';
+   }
    if(kind==='agreement'){
     const raw=thread.input.trim();
     if(!store.policy.read().grant?.memory||key!=='@owner'||condition||target||quote.length>800||
@@ -298,7 +306,8 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
     // evidence, a paraphrase or an assistant response grants no authority.
     const directive=kind==='correct'?/^(?:请)?(?:更正|纠正|修正)/u:kind==='stop'?/^(?:请)?(?:停用|以后不要再使用)/u:/^(?:请)?(?:归档|暂缓)/u;
     const named=/^(?:请)?(?:把|将)?(?:更正|修正|纠正)?(方法|观察|问题|假设|反例|支持)(?:[：:]?[“「"])(.+?)[”」"](?:更正为|改成|改为|应为|是)(.+)$/u.exec(quote);
-    const relative=scope.focus===key&&(
+    const denial=scope.focus===key&&kind==='correct'&&prior.kind==='hypothesis'&&/^我(?:没|没有|并没有)说.{2,}/u.test(quote);
+    const relative=denial||scope.focus===key&&(
      kind==='correct'&&/^(?:只适用|仅适用|仅限|不适用)/u.test(quote)||
      kind==='stop'&&/^(?:以后)?停用这条[。！!]?$/u.test(quote)||
      kind==='archive'&&/^先不看[。！!]?$/u.test(quote));
@@ -309,7 +318,7 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
     // Only an unambiguous change of scope can amend the selected item.
     // References to another subject or discussion of a possible change
     // are not a decision to change it.
-    if(kind==='correct'&&(!named&&!/^(?:仅|只限|只在|只适用|限于|适用|不适用|不再适用|不含|排除|除外|须|必须|改为|应为|范围为|条件为)/u.test(update)||
+    if(kind==='correct'&&(!named&&!denial&&!/^(?:仅|只限|只在|只适用|限于|适用|不适用|不再适用|不含|排除|除外|须|必须|改为|应为|范围为|条件为)/u.test(update)||
        /(?:是否|能否|什么|如何|吗|只解释|不要更正|不要真的|不改|不动|假如|如果更正|[；;。])/u.test(update)))invalid();
     // An unqualified change of applicable scope describes a method. Do
     // not let a second call attach the same decision to another item.

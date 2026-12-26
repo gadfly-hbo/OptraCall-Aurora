@@ -9,7 +9,7 @@ const names={agreement:'本人年度约定',observation:'个案观察',method:'�
 export type Kind=keyof typeof names;
 type Span={field:'content'|'detail';start:number;length:number};
 export type Insight={agreement?:{quote:string;year:number};delivery?:{quote:string;condition:string;hash:string};source:string;kind:Kind;excerpt:Span;condition?:Span;turn:string;target?:string;qualification?:string;changedBy?:string};
-export type Change={key:string;action:'stop'|'correct'|'archive';qualification:string};
+export type Change={key:string;action:'stop'|'correct'|'archive'|'restore'|'delete';qualification:string};
 export type Learning={epoch:number;items:Map<string,Insight>;changes:Map<string,Change>};
 type Row={content:string;detail:string;name:string;case_id:string};
 export function sourceKey(key:string,caseId:string){
@@ -94,9 +94,25 @@ export function readInsights(db:DatabaseSync,w:string,actor:string,p:Policy,quer
  // of age. Other matches stay in Core, accessible by a narrower query.
  return found.sort((a,b)=>Number(b.priority)-Number(a.priority)||b.score-a.score).slice(0,6);
 }
+// An explicit owner instruction can restore a stopped item, but never
+// supplies authority to retrieve its old text or revive withdrawn evidence.
+export function restorable(db:DatabaseSync,w:string,actor:string,p:Policy,key:string,exclude:readonly string[]){
+ if(!mayRecall(p)||exclude.includes(key)||p.limits[key]||p.grant?.excluded?.includes(key))return false;
+ const [,,id,v]=key.split(':');
+ if(!id||!v)return false;
+ const row=db.prepare('SELECT data,version FROM memory_versions WHERE workspace_id=? AND actor_id=? AND id=? ORDER BY version DESC LIMIT 1').get(w,actor,id);
+ if(!row||String(row.version)!==v)return false;
+ const data=JSON.parse(String(row.data)),note:Insight|undefined=data.insight;
+ if(!note||data.blocked!=='stop'&&!data.archived||data.blocked&&data.blocked!=='stop')return false;
+ if(note.target&&!currentCaseMemory(db,w,actor,p,note.target,exclude))return false;
+ return note.agreement?!!p.grant?.memory&&note.agreement.year===new Date().getFullYear():
+  currentCaseMemory(db,w,actor,p,note.source,exclude);
+}
+
 export function marker(w:string,actor:string,source:string){
  const origin=originOf(source);
  if(origin)return outcomeMarker(w,actor,origin);
  const [,id,record,version]=source.split(':');
+ if(source.startsWith('owner:'))return checksum(w,actor,source);
  return checksum(w,actor,'record',id,record,Number(version));
 }

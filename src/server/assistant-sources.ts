@@ -37,6 +37,8 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
  const {object:id,version:v}=t;
  const {workspace}=api.workspaceSettings.read(w);
  const policy=api.assistant.policy.read(),grant=policy.grant;
+ const temporaryExclusion=/^(?:请)?(?:这次|本次|本轮)(?:先)?(?:别用|不用|不要用|排除|不参考|不要参考)/u.test(thread.input.trim());
+ const privateTurn=temporaryExclusion||/(?:不要|不许|禁止|不得|别|不必|不用|无需|不再)[^。！？；\n]*(?:记|保存|保留|学习|留存|沉淀|提炼)|不(?:留|记|保存|学习|保留)/u.test(thread.input);
  const writing=t.part==='writing',owner=t.kind+':'+id;
  const extracting=t.part==='extract'||t.part==='reflection',library=t.part==='library';
  if(t.part==='interpret'&&(scope.include.length||scope.temporary)||
@@ -481,6 +483,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
  const locked=t.kind==='case'&&(grant?.excluded?.includes('focus:'+id)||grant?.excluded?.includes('case:'+id))||grant?.mode==='case'&&parentKey!=='case:'+grant.caseId||local(owner)||local(parentKey)||['paused','revoked'].includes(policy.state)||
   (!!grant&&(grant.processor!==digest(processor??'')||(attachedOnly||['work','once'].includes(grant.mode))&&grant.object!==owner));
  function permitted(key:string){
+  if(temporaryExclusion&&/^(?:record|memory|material|self|delivery|knowledge):/.test(key))return false;
   if(locked||grant?.excluded?.includes(key))return false;
   if(extracting&&!key.startsWith('knowledge:')&&(!key.startsWith('delivery:')&&!key.startsWith('self:')||[owner,parentKey].some(k=>scope.exclude.includes(k)||grant?.excluded?.includes(k))))return false;
   if((library||t.part==='interpret')&&!key.startsWith('knowledge:'))return false;
@@ -515,7 +518,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
  }
  if(!(await Promise.all(checks)).every(Boolean))throw new RootCommandError('REVISION_CONFLICT');
  let learning:Learning|undefined;
- if(!locked&&processor&&!parentExcluded&&!scope.temporary&&!scope.include.length&&!policy.limits[owner]&&!policy.limits[parentKey]&&
+ if(!temporaryExclusion&&!locked&&processor&&!parentExcluded&&!scope.temporary&&!scope.include.length&&!policy.limits[owner]&&!policy.limits[parentKey]&&
     !scope.exclude.includes(parentKey)&&(t.kind==='case'||t.kind==='task'||t.kind==='workspace'&&grant?.memory===true&&!t.part)&&(!t.part||writing||t.part==='plan')){
   if(policy.state==='active'&&policy.discovery&&grant?.mode==='workspace'&&grant.business&&grant.future&&
      !scope.exclude.includes(owner)&&!grant.excluded?.includes(owner)){
@@ -538,8 +541,9 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
  // changing the user's selected references. Keep these suggestions read-only.
  const manualOnly=extracting||library||t.part==='interpret'?true:writing?scope.include.length>0||!!scope.temporary:provided.size>0;
  const dependencyKeys=[...provided.keys()].map(x=>'knowledge:'+x);
- const referBack=learning&&/^(?:只适用|仅适用|仅限|不适用|以后停用这条|停用这条|先不看)/u.test(thread.input.trim());
+ const referBack=learning&&/^(?:恢复使用这条|确认删除这条|我没说|我没有说|我并没有说|只适用|仅适用|仅限|不适用|以后停用这条|停用这条|先不看)/u.test(thread.input.trim());
  const last=referBack?api.assistant.turns(thread.conversation).filter(x=>x.state!=='unknown').at(-1):undefined;
+ const restore=last&&/^恢复使用这条/.test(thread.input.trim())?api.assistant.policy.restoreKey(last,scope.exclude):undefined;
  const focus=last?api.assistant.policy.focus(last,scope.exclude):undefined;
  const range=digest([t,scope,processor,policy.epoch,...(t.part==='check'?[baseline]:[]),[...provided],eligible.map(x=>[x.key,x.digest,x.title])]);
  // On-demand reads keep the original authorization boundary. Rehydrate
@@ -564,7 +568,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
   }
   if(text.trim())attach({key,title:row.name+' · '+(kind==='self'?'自办成果':'已验收正文')+' v'+version,link:'/tasks/'+taskId,text});
  }
- let staleHistory=false;
+ let staleHistory=temporaryExclusion;
  if(learning){
   attach(focus);
   for(const turn of api.assistant.turns(thread.conversation)){
@@ -614,5 +618,5 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
   }
   return aliases;
  }
- return {focus:focus?.key,expand,staleHistory,learning,associations:new Map<string,'background'|'conflict'>(),carried:new Set<string>(),dependencyKeys,passages:[] as string[],locked,title,stale,catalog,allowed,eligible,manualOnly,verifyAccess,reviewedBaseline,mirrorsSaved,baseline:digest([t,baseline]),digest:range};
+ return {privateTurn,restore,focus:focus?.key,expand,staleHistory,learning,associations:new Map<string,'background'|'conflict'>(),carried:new Set<string>(),dependencyKeys,passages:[] as string[],locked,title,stale,catalog,allowed,eligible,manualOnly,verifyAccess,reviewedBaseline,mirrorsSaved,baseline:digest([t,baseline]),digest:range};
 }

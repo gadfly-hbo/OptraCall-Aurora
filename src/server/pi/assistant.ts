@@ -216,7 +216,7 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
     }
    }
    if(selection)passages.add(selection.text);
-   sent=[...passages];
+   sent=context.privateTurn?[]:[...passages];
    record('提交待核对');
   }
   function after(status:number){record(status>=200&&status<300?'确认接收':'服务返回错误');}

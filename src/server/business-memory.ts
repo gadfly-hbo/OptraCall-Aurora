@@ -1,5 +1,5 @@
 import {originOf} from './memory-outcomes.ts';
-import {marker,type Insight,type Learning} from './case-insights.ts';
+import {restorable,marker,type Insight,type Learning} from './case-insights.ts';
 import {currentCaseMemory,currentEvidence} from './case-memory.ts';
 import {readPolicy} from './assistant-policy.ts';
 import {outcomeKey} from '../shared/knowledge-impact.ts';
@@ -141,7 +141,7 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
  }
  function control(space:string,operationId:string,input:Control){
   scope(space);
-  return runOperation(db,w,actor,operationId,{memoryControl:input},()=>{
+  return (db.isTransaction?runOperationInTransaction:runOperation)(db,w,actor,operationId,{memoryControl:input},()=>{
    const {action,id,expected}=input;
    const prev=get(id);
    if(!prev||prev.version!==expected)return fail('REVISION_CONFLICT');
@@ -341,13 +341,19 @@ export function commitInsights(db:DatabaseSync,w:string,actor:LocalActor,turn:st
  const policy=readPolicy(db,...owner);
  if(batch.epoch!==policy.epoch)return;
  for(const change of batch.changes.values()){
-  if(!currentCaseMemory(db,...owner,policy,change.key,exclude))continue;
+  if(change.action==='restore'?!restorable(db,...owner,policy,change.key,exclude):
+     !currentCaseMemory(db,...owner,policy,change.key,exclude))continue;
   const [,,id,n]=change.key.split(':');
   if(!id||!n||!change.key.startsWith('memory:insight:'))continue;
   const row=db.prepare('SELECT data FROM memory_versions WHERE workspace_id=? AND actor_id=? AND id=? AND version=?').get(...owner,id,n);
   if(!row)continue;
   const data=JSON.parse(String(row.data)) as Data;
   if(!data.insight)continue;
+  if(change.action==='delete'){
+   businessMemory(db,w,actor,space=>{if(space!==w)fail('FORBIDDEN')},fail).control(w,randomUUID(),{id,expected:Number(n),action:'delete'});
+   continue;
+  }
+  if(change.action==='restore'){delete data.blocked;delete data.archived;delete data.organizationOnly;}
   if(change.action==='stop')data.blocked='stop';
   if(change.action==='archive'){data.archived=true;data.organizationOnly=true}
   if(change.action==='correct'){
