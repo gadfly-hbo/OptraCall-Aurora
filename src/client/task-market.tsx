@@ -1,3 +1,4 @@
+import {uiText,uiLabel} from './language.ts';
 import {useDispatchReceipt} from './dispatch-receipt.ts';
 import {useEffect,useRef,useState} from 'react';
 import type {CollaborationController} from './collaboration-state.ts';
@@ -52,13 +53,13 @@ export function useMarket(c:CollaborationController){
 export type MarketController=ReturnType<typeof useMarket>;
 export function MarketProgress({market:m}:{market:MarketController}){
  const v=m.value;
- if(m.error)return <p role="alert" className="callout warning">{m.error}</p>;
+ if(m.error)return <p role="alert" className="callout warning">{uiLabel(m.error)}</p>;
  if(!v||!v.ops.length&&!v.events.length&&!v.intent)return null;
  return <details className="market-block">
-  <summary>历史市场记录 · {v.route?.repo??'原仓库待核'} · {v.events.length} 条回执</summary>
-  {v.intent&&<p className="callout warning">原提交结果待核，核实前请勿改派。</p>}
-  {v.current?.active&&<p>请联系原承接方核对执行情况。停用旧渠道不会停止已在执行的任务。</p>}
-  {v.ops.map(o=><div key={o.operation}>{labels[o.kind]??o.kind} · {o.state} · {o.checked_at?time(o.checked_at):'待核'}<p>{o.message}</p><code>{o.operation}</code></div>)}
-  {v.events.map(e=><div key={e.sha}>{labels[e.event.kind]} · {e.login} · {time(e.at)}<p>{e.event.message}</p><code>{e.sha}</code></div>)}
+  <summary>{uiText("历史市场记录 · ")}{v.route?.repo??uiText('原仓库待核')} · {v.events.length}{uiText(" 条回执")}</summary>
+  {v.intent&&<p className="callout warning">{uiText("原提交结果待核，核实前请勿改派。")}</p>}
+  {v.current?.active&&<p>{uiText("请联系原承接方核对执行情况。停用旧渠道不会停止已在执行的任务。")}</p>}
+  {v.ops.map(o=><div key={o.operation}>{uiLabel(labels[o.kind])??o.kind} · {o.state} · {o.checked_at?time(o.checked_at):uiText('待核')}<p>{o.message}</p><code>{o.operation}</code></div>)}
+  {v.events.map(e=><div key={e.sha}>{uiLabel(labels[e.event.kind])} · {e.login} · {time(e.at)}<p>{e.event.message}</p><code>{e.sha}</code></div>)}
  </details>;
 }

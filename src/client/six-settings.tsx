@@ -1,3 +1,4 @@
+import {uiText,uiLabel,inEnglish} from './language.ts';
 import {WorkspaceRenameDialog} from './workspace-rename.tsx';
 import {MailBook} from './six-mail.tsx';
 import {useEffect,useRef,useState} from 'react';
@@ -33,12 +34,12 @@ const tips={
 };
 function Problem({w,a}:{w:string;a:string}){
  const [text,set]=useState(''),field=useRef<HTMLTextAreaElement>(null),[message,tell]=useState('');
- return <div className="sx-form"><label>遇到了什么？<textarea data-focus ref={field} value={text} rows={7} placeholder="写下在哪一步、发生了什么、希望怎样处理" onChange={e=>{set(e.target.value);tell('')}}/></label>
+ return <div className="sx-form"><label>{uiText("遇到了什么？")}<textarea data-focus ref={field} value={text} rows={7} placeholder={uiText("写下在哪一步、发生了什么、希望怎样处理")} onChange={e=>{set(e.target.value);tell('')}}/></label>
  <SuggestText w={w} a={a} label="整理问题" value={text} apply={set} field={field}/>
- <p className="sx-muted">只使用你填写的描述，不附原文、日志或账号资料。请勿填写密钥。</p>
- <div className="sx-end"><button onClick={()=>{set('');tell('')}}>清空</button>
- <button className="sx-main" disabled={!text.trim()} onClick={async()=>{try{await navigator.clipboard.writeText(text);tell('已复制')}catch{tell('请选中文字后手动复制')}}}>复制描述</button></div>
- <span role="status">{message}</span></div>
+ <p className="sx-muted">{uiText("只使用你填写的描述，不附原文、日志或账号资料。请勿填写密钥。")}</p>
+ <div className="sx-end"><button onClick={()=>{set('');tell('')}}>{uiText("清空")}</button>
+ <button className="sx-main" disabled={!text.trim()} onClick={async()=>{try{await navigator.clipboard.writeText(text);tell('已复制')}catch{tell('请选中文字后手动复制')}}}>{uiText("复制描述")}</button></div>
+ <span role="status">{uiLabel(message)}</span></div>
 }
 export function SixSettings({directory,panel,open,close,theme,apply,prefs,change,changed,history,context}:Props){
  const w=directory.workspace.id,a=directory.actor.id;
@@ -64,7 +65,7 @@ export function SixSettings({directory,panel,open,close,theme,apply,prefs,change
   return()=>{live=false}
  },[panel,w,a]);
  const status=!p?'读取中':p.state==='paused'?'已暂停':p.state==='revoked'?'已撤销':p.grant?.mode==='once'?'仅本次':p.grant&&!p.valid?'需重新确认':({off:'尚未开启',active:'已授权',paused:'已暂停',revoked:'已撤销'})[p.state];
- const parent=parents[panel],option=(k:Panel,value?:string)=><Option name={titles[k]} value={value} click={()=>open(k)}/>;
+ const parent=parents[panel],option=(k:Panel,value?:string)=><Option name={uiLabel(titles[k])} value={k==='provider'?value:k==='mail'&&value?.endsWith(' 个邮箱')?value.split(' ')[0]+uiText(' 个邮箱'):uiLabel(value)} click={()=>open(k)}/>;
  const current=tips[context as keyof typeof tips]??tips.快记;
  const section=panel==='mail'?1:panel==='cloud'?2:0;
  if(panel==='profile')return <WorkspaceRenameDialog onRefresh={changed} w={w} actor={directory.actor} back={()=>open('space')} onClose={close} onSaved={()=>{close();changed()}}/>;
@@ -72,32 +73,32 @@ export function SixSettings({directory,panel,open,close,theme,apply,prefs,change
   theme={theme} appearance={()=>open('appearance')} sheet={{back:()=>open('settings'),close}}/>;
  if(panel==='mail')return <MailBook w={w} back={()=>open('settings')} close={close}/>;
  if(panel==='limits'&&p)return <Limits state={state} close={()=>open('model')}/>;
- return <Sheet key={panel} title={titles[panel]} style={panel==='space'?'workspace':'side'} close={close} back={parent?()=>{ask(false);open(parent)}:undefined}>
- {panel==='space'&&<><Option name={directory.workspace.name} value="空间资料" click={()=>open('profile')}/>{option('settings')}{option('help')}</>}
+ return <Sheet key={panel} title={uiLabel(titles[panel])} style={panel==='space'?'workspace':'side'} close={close} back={parent?()=>{ask(false);open(parent)}:undefined}>
+ {panel==='space'&&<><Option name={directory.workspace.name} value={uiText("空间资料")} click={()=>open('profile')}/>{option('settings')}{option('help')}</>}
  {panel==='settings'&&<>{option('appearance',themes[theme])}{option('model',status)}{option('mail',mail)}{option('cloud',cloud)}{option('backup')}</>}
- {panel==='appearance'&&<><h3>本机外观</h3>{(Object.keys(themes) as Theme[]).map(t=><Option key={t} name={themes[t]} selected={theme===t} click={()=>apply(t)}/>)}
- <h3>任务</h3>{option('view',prefs.view)}{option('sort',prefs.sort)}<h3>Case</h3>{option('cases',prefs.cases)}
- <button className="text-link" onClick={()=>{change(defaults);apply('light')}}>恢复默认显示</button></>}
- {(['view','sort','cases'] as const).map(k=>k===panel&&(k==='view'?views:k==='sort'?sorts:['列表','卡片']).map(v=><Option key={v} name={v} selected={prefs[k]===v} click={()=>{change({[k]:v});open('appearance')}}/>))}
- {panel==='model'&&<><p className="sx-muted">当前状态　{status}</p>{option('provider',p?.model||'未配置')}{option('grants',status)}{option('limits',p?String(Object.keys(p.limits).length):'')}{option('checks',p?.auto?'开启':'关闭')}{option('usage')}
- {p&&<Option name="成果提炼提示" value={p.tips?'开启':'关闭'} click={()=>void state.save({type:'tips',value:!p.tips})}/>}
- <p className="sx-muted">提炼提示只在本地显示，不提交内容。没有模型也能手工办理。</p></>}
+ {panel==='appearance'&&<><h3>{uiText("本机外观")}</h3>{(Object.keys(themes) as Theme[]).map(t=><Option key={t} name={uiLabel(themes[t])} selected={theme===t} click={()=>apply(t)}/>)}
+ <h3>{uiText("任务")}</h3>{option('view',prefs.view)}{option('sort',prefs.sort)}<h3>Case</h3>{option('cases',prefs.cases)}
+ <button className="text-link" onClick={()=>{change(defaults);apply('light')}}>{uiText("恢复默认显示")}</button></>}
+ {(['view','sort','cases'] as const).map(k=>k===panel&&(k==='view'?views:k==='sort'?sorts:['列表','卡片']).map(v=><Option key={v} name={uiText(v)} selected={prefs[k]===v} click={()=>{change({[k]:v});open('appearance')}}/>))}
+ {panel==='model'&&<><p className="sx-muted">{uiText("当前状态　")}{uiText(status)}</p>{option('provider',p?.model||uiText('未配置'))}{option('grants',status)}{option('limits',p?String(Object.keys(p.limits).length):'')}{option('checks',p?.auto?'开启':inEnglish()?'Off':'关闭')}{option('usage')}
+ {p&&<Option name={uiText("成果提炼提示")} value={p.tips?uiText('开启'):inEnglish()?'Off':'关闭'} click={()=>void state.save({type:'tips',value:!p.tips})}/>}
+ <p className="sx-muted">{uiText("提炼提示只在本地显示，不提交内容。没有模型也能手工办理。")}</p></>}
  {panel==='provider'&&<ModelSettings w={w} a={a}/>}
- {panel==='grants'&&p&&<><h3>{p.model||'未配置模型'}</h3><p>{status}　{p.grant?({case:'指定 Case',work:'当前工作及关联资料',custom:'自定义资料',workspace:'工作空间',once:'仅本次'})[p.grant.mode]:'使用时确认范围'}</p>
- {p.grant&&<p>{p.grant.processor} · {p.grant.future?'包含新增':'不含新增'} · {p.grant.business?'业务资料':'无业务资料'} · {p.grant.knowledge?'知识':'无知识'}</p>}
- <p className="sx-muted">扩大范围须在对应工作中重新授权。暂停或撤销不能收回已经提供的资料。</p>
- {p.grant&&<><button className="sx-option" disabled={p.state==='paused'&&!p.valid} onClick={()=>void state.save({type:p.state==='paused'?'resume':'pause'})}>{p.state==='paused'?'恢复原授权':'暂停后续请求'}</button>
- <Option name="撤销授权…" click={()=>ask(true)}/></>}
- {confirm&&<div className="sx-end"><button onClick={()=>ask(false)}>取消</button><button className="sx-main" onClick={async()=>{if(await state.save({type:'revoke'}))ask(false)}}>确认撤销</button></div>}
- <label><input type="checkbox" checked={p.discovery} onChange={()=>void state.save({type:'discovery',value:!p.discovery})}/> 允许跨工作发现</label></>}
+ {panel==='grants'&&p&&<><h3>{p.model||uiText('未配置模型')}</h3><p>{uiText(status)}　{p.grant?uiLabel(({case:'指定 Case',work:'当前工作及关联资料',custom:'自定义资料',workspace:'工作空间',once:'仅本次'})[p.grant.mode]):uiText('使用时确认范围')}</p>
+ {p.grant&&<p>{p.grant.processor} · {p.grant.future?uiText('包含新增'):uiText('不含新增')} · {p.grant.business?uiText('业务资料'):uiText('无业务资料')} · {p.grant.knowledge?uiText('知识'):uiText('无知识')}</p>}
+ <p className="sx-muted">{uiText("扩大范围须在对应工作中重新授权。暂停或撤销不能收回已经提供的资料。")}</p>
+ {p.grant&&<><button className="sx-option" disabled={p.state==='paused'&&!p.valid} onClick={()=>void state.save({type:p.state==='paused'?'resume':'pause'})}>{p.state==='paused'?uiText('恢复原授权'):uiText('暂停后续请求')}</button>
+ <Option name={uiText("撤销授权…")} click={()=>ask(true)}/></>}
+ {confirm&&<div className="sx-end"><button onClick={()=>ask(false)}>{uiText("取消")}</button><button className="sx-main" onClick={async()=>{if(await state.save({type:'revoke'}))ask(false)}}>{uiText("确认撤销")}</button></div>}
+ <label><input type="checkbox" checked={p.discovery} onChange={()=>void state.save({type:'discovery',value:!p.discovery})}/>{uiText(" 允许跨工作发现")}</label></>}
  {panel==='checks'&&p&&<CheckPreferences inline state={state} compact={false}/>}
- {panel==='usage'&&<><p>{failed?'使用记录读取失败':rows?'最近 '+rows.length+' 条记录':'正在读取…'}</p>
- <Option name="旧讨论记录" click={history}/>{rows?.map((r,i)=><details key={i}><summary>{r.purpose} · {r.state}</summary>{r.at}　{r.processor||r.recipient}<p>{r.object}</p>{r.passages.join(' · ')}</details>)}</>}
+ {panel==='usage'&&<><p>{failed?uiText('使用记录读取失败'):rows?uiText('最近 ')+rows.length+uiText(' 条记录'):uiText('正在读取…')}</p>
+ <Option name={uiText("旧讨论记录")} click={history}/>{rows?.map((r,i)=><details key={i}><summary>{r.purpose} · {r.state}</summary>{r.at}　{r.processor||r.recipient}<p>{r.object}</p>{r.passages.join(' · ')}</details>)}</>}
  {section>0&&<SettingsPage initialSection={section} workspace={directory.workspace} actor={directory.actor} theme={theme} appearance={()=>open('appearance')}/>}
- {panel==='help'&&<><h3>当前 · {context}</h3><p>{current}</p>{Object.entries(tips).map(([k,v])=>k!==context&&<details key={k}><summary>{k}</summary><p>{v}</p></details>)}
- <Option name="重看简短指引" click={()=>open('intro')}/>{option('issue')}</>}
- {panel==='intro'&&<><h3>从一件事开始</h3><p>{tips.快记}</p><p>{tips.Case}</p><p>{tips.知识}</p><button className="text-link" onClick={close}>跳过指引</button></>}
+ {panel==='help'&&<><h3>{uiText("当前 · ")}{uiText(context)}</h3><p>{uiText(current)}</p>{Object.entries(tips).map(([k,v])=>k!==context&&<details key={k}><summary>{uiText(k)}</summary><p>{uiText(v)}</p></details>)}
+ <Option name={uiText("重看简短指引")} click={()=>open('intro')}/>{option('issue')}</>}
+ {panel==='intro'&&<><h3>{uiText("从一件事开始")}</h3><p>{uiText(tips.快记)}</p><p>{uiText(tips.Case)}</p><p>{uiText(tips.知识)}</p><button className="text-link" onClick={close}>{uiText("跳过指引")}</button></>}
  {panel==='issue'&&<Problem w={w} a={a}/>}
- {state.error&&<p role="alert">{state.error}</p>}
+ {state.error&&<p role="alert">{uiLabel(state.error)}</p>}
  </Sheet>
 }

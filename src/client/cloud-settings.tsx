@@ -1,3 +1,4 @@
+import {uiText,uiLabel,locale} from './language.ts';
 import {useContext} from 'react';
 import {WritingContext} from './six-writing.tsx';
 import {useEffect,useRef,useState} from 'react';
@@ -10,7 +11,7 @@ const path='/api/workspace/cloud';
 const labels:Record<CloudState,string>={saved:'已保存，尚未校验',verified:'身份已核实',denied:'认证未通过',
  credential:'本机凭据不可用',mismatch:'账号或空间不匹配',unavailable:'服务暂不可用',disconnected:'本机已断开'};
 const key=(x:unknown):x is string=>typeof x==='string'&&/^[a-f0-9]{64}$/u.test(x);
-const date=(s:string)=>new Intl.DateTimeFormat('zh-CN',{dateStyle:'long',timeStyle:'long'}).format(new Date(s));
+const date=(s:string)=>new Intl.DateTimeFormat(locale(),{dateStyle:'long',timeStyle:'long'}).format(new Date(s));
 function route(x:unknown):x is CloudRoute{
  return v.record(x)&&key(x.key)&&v.str(x.address)&&isIdentity(x);
 }
@@ -129,53 +130,53 @@ export function CloudSettings({w,a}:{w:string;a:string}){
  }
  const compact=!!useContext(WritingContext);
  return <>
-  <Card title="知识云连接" intro="连接当前工作空间。保存配置不会上传知识，也不会自动重发操作。" status={!uncertain&&draft&&draft.target!==current?.route.key?'目标待保存':status}>
+  <Card title={uiText("知识云连接")} intro={uiText("连接当前工作空间。保存配置不会上传知识，也不会自动重发操作。")} status={!uncertain&&draft&&draft.target!==current?.route.key?'目标待保存':status}>
    <div className="ol-grid">
-    <label className="field"><span>连接名称</span><input value={name} maxLength={80} disabled={disabled} onChange={e=>setDraft({name:e.target.value,target,revision:draft?.revision??revision})}/></label>
-    <label className="field"><span>连接目标</span><select aria-label="连接目标" value={target} disabled={disabled||!view?.routes.length} onChange={e=>setDraft({target:e.target.value,name,revision:draft?.revision??revision})}>
-     {!selected&&<option value={target} disabled>{target?'原连接暂不可用':'尚无核准服务'}</option>}
+    <label className="field"><span>{uiText("连接名称")}</span><input value={name} maxLength={80} disabled={disabled} onChange={e=>setDraft({name:e.target.value,target,revision:draft?.revision??revision})}/></label>
+    <label className="field"><span>{uiText("连接目标")}</span><select aria-label={uiText("连接目标")} value={target} disabled={disabled||!view?.routes.length} onChange={e=>setDraft({target:e.target.value,name,revision:draft?.revision??revision})}>
+     {!selected&&<option value={target} disabled>{target?uiText('原连接暂不可用'):uiText('尚无核准服务')}</option>}
      {view?.routes.map(r=><option key={r.key} value={r.key}>{r.account} / {r.space} · {r.grant}</option>)}
     </select></label>
    </div>
-   <details><summary>服务地址与连接身份</summary>
-    <div className="ol-grid"><div><strong>知识服务地址</strong><p>{selected?.address??'尚无可用地址'}</p></div>
-    <div><strong>云端账号与空间</strong><p>{selected?selected.account+' / '+selected.space:'未配置'}</p></div></div>
-    <p>本机服务管理地址和专用凭据。自定义地址需先在本机配置中添加。</p>
+   <details><summary>{uiText("服务地址与连接身份")}</summary>
+    <div className="ol-grid"><div><strong>{uiText("知识服务地址")}</strong><p>{selected?.address??uiText('尚无可用地址')}</p></div>
+    <div><strong>{uiText("云端账号与空间")}</strong><p>{selected?selected.account+' / '+selected.space:uiText('未配置')}</p></div></div>
+    <p>{uiText("本机服务管理地址和专用凭据。自定义地址需先在本机配置中添加。")}</p>
    </details>
-   {bound&&<div className="ol-model-state"><strong>已保存目标</strong><div>{bound.route.account} / {bound.route.space} · {bound.route.address}</div></div>}
-   {!view?.routes.length&&view&&<p className="callout">本机尚未配置可用连接。请配置知识云地址、账号、空间和专用凭据引用后重新打开应用。本地管理仍可使用。</p>}
+   {bound&&<div className="ol-model-state"><strong>{uiText("已保存目标")}</strong><div>{bound.route.account} / {bound.route.space} · {bound.route.address}</div></div>}
+   {!view?.routes.length&&view&&<p className="callout">{uiText("本机尚未配置可用连接。请配置知识云地址、账号、空间和专用凭据引用后重新打开应用。本地管理仍可使用。")}</p>}
    {confirmation&&<div className="callout warning" role="alert">
-    <strong>{confirmation.action==='save'?'切换至 '+selected?.address+' · '+selected?.account+' / '+selected?.space:'停止本机使用当前连接'}</strong>
-    <p>原操作仍须回到原账号和空间核对，不会迁移或自动重发。断开本机不会撤回云端已生效的授权。</p>
-    <div className="ol-actions"><button className="btn secondary" disabled={busy} onClick={()=>confirm(undefined)}>取消</button>
-    <button className="btn primary" disabled={busy} onClick={()=>void execute(confirmation)}>{confirmation.action==='save'?'确认切换':'确认断开'}</button></div>
+    <strong>{confirmation.action==='save'?uiText('切换至 ')+selected?.address+' · '+selected?.account+' / '+selected?.space:uiText('停止本机使用当前连接')}</strong>
+    <p>{uiText("原操作仍须回到原账号和空间核对，不会迁移或自动重发。断开本机不会撤回云端已生效的授权。")}</p>
+    <div className="ol-actions"><button className="btn secondary" disabled={busy} onClick={()=>confirm(undefined)}>{uiText("取消")}</button>
+    <button className="btn primary" disabled={busy} onClick={()=>void execute(confirmation)}>{confirmation.action==='save'?uiText('确认切换'):uiText('确认断开')}</button></div>
    </div>}
-   {pending&&!busy&&!reading&&<div className="callout warning">有一项连接操作结果待核对。<button className="text-link" onClick={()=>void execute(pending,true)}>核对原操作</button>
-    {retry&&<button className="text-link" onClick={()=>void execute(pending)}>重试原操作</button>}</div>}
-   {conflict&&<p className="callout warning">已有其他窗口更新，原输入保留。<button className="text-link" onClick={()=>setDraft(undefined)}>使用当前配置</button></p>}
-   {error&&<p role="alert">{error}<button disabled={busy} className="text-link" onClick={()=>{notify('');void reload();}}>重新读取</button></p>}
+   {pending&&!busy&&!reading&&<div className="callout warning">{uiText("有一项连接操作结果待核对。")}<button className="text-link" onClick={()=>void execute(pending,true)}>{uiText("核对原操作")}</button>
+    {retry&&<button className="text-link" onClick={()=>void execute(pending)}>{uiText("重试原操作")}</button>}</div>}
+   {conflict&&<p className="callout warning">{uiText("已有其他窗口更新，原输入保留。")}<button className="text-link" onClick={()=>setDraft(undefined)}>{uiText("使用当前配置")}</button></p>}
+   {error&&<p role="alert">{uiLabel(error)}<button disabled={busy} className="text-link" onClick={()=>{notify('');void reload();}}>{uiText("重新读取")}</button></p>}
    <div className="ol-actions">
-    <button className="btn primary" disabled={disabled||!!conflict||!dirty||!selected||!name.trim()} onClick={()=>begin('save')}>保存云连接</button>
-    <button className="btn secondary" disabled={disabled||!!conflict||dirty||!bound} onClick={()=>begin('verify')}>校验已保存连接</button>
-    <button className="text-link" disabled={disabled||!!conflict||!bound||dirty} onClick={()=>begin('disconnect')}>断开本机连接</button>
+    <button className="btn primary" disabled={disabled||!!conflict||!dirty||!selected||!name.trim()} onClick={()=>begin('save')}>{uiText("保存云连接")}</button>
+    <button className="btn secondary" disabled={disabled||!!conflict||dirty||!bound} onClick={()=>begin('verify')}>{uiText("校验已保存连接")}</button>
+    <button className="text-link" disabled={disabled||!!conflict||!bound||dirty} onClick={()=>begin('disconnect')}>{uiText("断开本机连接")}</button>
    </div>
-   <p role="status">{busy?'正在核对…':note||'凭据只由本机管理。仅主动校验时才请求云端身份。'}</p>
+   <p role="status">{busy?uiText('正在核对…'):note||uiText('凭据只由本机管理。仅主动校验时才请求云端身份。')}</p>
   </Card>
-  <details open={!compact}><summary>连接详情</summary><Card title="连接校验与外部读取" intro="身份校验只核对服务、账号、空间与授权。知识提供状态按各自回执判断。">
-   <Row name={bound?'身份服务 · '+bound.route.account+' / '+bound.route.space:'身份服务'} text={uncertain?'请核对后查看当前连接。':bound&&bound.state!=='saved'?'最近校验 · '+date(bound.recordedAt):'当前连接尚无校验时间。'} state={status}/>
-   <Row name="正文服务" text="可见目录不保证准确正文可读，请在知识资产按发布实例核对。" state={!uncertain&&probe.page?.state==='ok'?"已核对目录":!uncertain&&known?"已同步记录":"待核对"}/>
-   <Row name="只读 MCP" text={bound?bound.route.address+'/mcp':'校验连接后查看外部读取入口。'} state={probe.page&&!uncertain?'已核对四个只读工具':'待核对'}/>
+  <details open={!compact}><summary>{uiText("连接详情")}</summary><Card title={uiText("连接校验与外部读取")} intro={uiText("身份校验只核对服务、账号、空间与授权。知识提供状态按各自回执判断。")}>
+   <Row name={bound?uiText('身份服务 · ')+bound.route.account+' / '+bound.route.space:uiText('身份服务')} text={uncertain?uiText('请核对后查看当前连接。'):bound&&bound.state!=='saved'?uiText('最近校验 · ')+date(bound.recordedAt):uiText('当前连接尚无校验时间。')} state={status}/>
+   <Row name={uiText("正文服务")} text={uiText("可见目录不保证准确正文可读，请在知识资产按发布实例核对。")} state={!uncertain&&probe.page?.state==='ok'?"已核对目录":!uncertain&&known?"已同步记录":"待核对"}/>
+   <Row name={uiText("只读 MCP")} text={bound?bound.route.address+'/mcp':uiText('校验连接后查看外部读取入口。')} state={probe.page&&!uncertain?'已核对四个只读工具':'待核对'}/>
    <div className="ol-actions">
-    <button className="btn secondary small" disabled={!known||uncertain||probe.busy} onClick={()=>void probe.ask({query:{action:'search'},subject:null})}>核对读取服务</button>
-    {probe.error&&<span role="alert">{probe.error}</span>}
-    {!uncertain&&probe.page&&<span>核对时间 · {date(probe.page.at)} · 服务声明，外部调用须另验</span>}
+    <button className="btn secondary small" disabled={!known||uncertain||probe.busy} onClick={()=>void probe.ask({query:{action:'search'},subject:null})}>{uiText("核对读取服务")}</button>
+    {probe.error&&<span role="alert">{uiLabel(probe.error)}</span>}
+    {!uncertain&&probe.page&&<span>{uiText("核对时间 · ")}{date(probe.page.at)}{uiText(" · 服务声明，外部调用须另验")}</span>}
    </div>
-   <p className="small muted">外部应用使用上述地址和单独签发的主体凭据，以 Streamable HTTP 连接。请勿分享个人凭据。请在下方记录核对主体、范围和撤回回执。</p>
-   <Row name="索引服务" text="本机语义索引与云端索引分别管理。" state={!uncertain&&known?known.publications.filter(p=>p.index==='ready').length+' 项就绪':"未校验"}/>
-   <details><summary>外部读取与撤回</summary><p>通用知识需单独授权，任务专属资料还须核对准确委托。断开仅解除本机认证关联。远端仍可能按原授权提供内容，撤回须在知识资产中取得云端回执。</p></details>
+   <p className="small muted">{uiText("外部应用使用上述地址和单独签发的主体凭据，以 Streamable HTTP 连接。请勿分享个人凭据。请在下方记录核对主体、范围和撤回回执。")}</p>
+   <Row name={uiText("索引服务")} text={uiText("本机语义索引与云端索引分别管理。")} state={!uncertain&&known?known.publications.filter(p=>p.index==='ready').length+' 项就绪':"未校验"}/>
+   <details><summary>{uiText("外部读取与撤回")}</summary><p>{uiText("通用知识需单独授权，任务专属资料还须核对准确委托。断开仅解除本机认证关联。远端仍可能按原授权提供内容，撤回须在知识资产中取得云端回执。")}</p></details>
   </Card></details>
-  <Card title="提供与同步记录" intro="仅处理知识发布、授权及撤回，连接恢复不会自动提交未发意图。">
-   {!uncertain?<ProvisionBar c={provision}/>:<p>请先核对当前连接。</p>}
+  <Card title={uiText("提供与同步记录")} intro={uiText("仅处理知识发布、授权及撤回，连接恢复不会自动提交未发意图。")}>
+   {!uncertain?<ProvisionBar c={provision}/>:<p>{uiText("请先核对当前连接。")}</p>}
   </Card>
  </>;
 }

@@ -1,3 +1,5 @@
+import {uiText,uiLabel,inEnglish} from './language.ts';
+import {LanguageButton} from './language-button.tsx';
 import {GoalDialog,OpenGoal,type FocusGoal} from './five-goals.tsx';
 import {TaskCalendar} from './task-calendar.tsx';
 import {QuickNote} from './quick-note.tsx';
@@ -117,16 +119,16 @@ export function SixWorkspace({caseForm,refresh,topic,setTopic,caseAction,directo
   }
  },[panel,menu]);
  const rail=<aside className="sx-rail">
- <div className="brand"><span className="brand-mark"><span/><i/></span><div><strong>OptraCall <em>Aurora</em></strong><span>持续做出更好的决策</span></div></div>
- <nav aria-label="主要导航">{([['home','首页','/'],['task','任务','/?view=tasks'],['calendar','日历','/?view=calendar'],['folder','Case','/cases'],['book','知识','/knowledge']] as const).map(([icon,name,url])=>
- <button key={url} aria-current={(map?url==='/cases':url==='/'?landing:icon==='calendar'?calendar:icon==='task'?atHome||context==='协作':path.startsWith(url)||icon==='folder'&&path.startsWith('/goals'))?'page':undefined} onClick={()=>{if(icon==='home'){show(false);navigate('/')}else go(url)}}><Icon name={icon} size={18}/>{name}</button>)}</nav>
- <button className="sx-space" onPointerDown={retainEditor} aria-label="空间菜单" onClick={()=>{show(false);open('space')}}><Icon name="screen"/><span>{directory.workspace.name}</span>﹀</button>
+ <div className="brand"><span className="brand-mark"><span/><i/></span><div><strong>OptraCall <em>Aurora</em></strong><span>{uiText("持续做出更好的决策")}</span></div></div>
+ <nav aria-label={uiText("主要导航")}>{([['home','首页','/'],['task','任务','/?view=tasks'],['calendar','日历','/?view=calendar'],['folder','Case','/cases'],['book','知识','/knowledge']] as const).map(([icon,name,url])=>
+ <button key={url} aria-current={(map?url==='/cases':url==='/'?landing:icon==='calendar'?calendar:icon==='task'?atHome||context==='协作':path.startsWith(url)||icon==='folder'&&path.startsWith('/goals'))?'page':undefined} onClick={()=>{if(icon==='home'){show(false);navigate('/')}else go(url)}}><Icon name={icon} size={18}/>{inEnglish()?({home:'Home',task:'Tasks',calendar:'Calendar',folder:'Cases',book:'Knowledge'})[icon]:name}</button>)}</nav>
+ <div className="sx-footer"><button className="sx-space" onPointerDown={retainEditor} aria-label={uiText("空间菜单")} onClick={()=>{show(false);open('space')}}><Icon name="screen"/><span>{directory.workspace.name}</span></button><LanguageButton/></div>
  </aside>;
  useEffect(()=>{if(pending&&target!==pending.task)pick(undefined)},[target]);
- return <KnowledgeActions.Provider value={{pending,pick,cloud:()=>open('cloud'),menu:()=>show(true)}}><div className="six mail-app" onPointerDownCapture={e=>{if((e.target as Element).closest('button[aria-label="打开导航"]'))retainEditor()}}>
+ return <KnowledgeActions.Provider value={{pending,pick,cloud:()=>open('cloud'),menu:()=>show(true)}}><div className="six mail-app" onPointerDownCapture={e=>{if((e.target as Element).closest('button.sx-mobile'))retainEditor()}}>
  {rail}
  <main id="main-content" tabIndex={-1} className={root||atHome||compactCase||context==='知识'?'sx-main-area':'content sx-destination'+(path.startsWith('/mail')?' mail-content':'')}>
- {issue&&<p role="alert">{issue}</p>}{alerts}
+ {issue&&<p role="alert">{uiLabel(issue)}</p>}{alerts}
  {calendar&&<TaskCalendar directory={directory} path={path} focus={focus} positions={positions.current} mail={box.data} failed={box.failed} retry={box.retry} go={go} menu={()=>show(true)} changed={changed}/>}
  {landing&&<QuickNote empty={false} landing={{menu:()=>show(true),refresh,goal:value=>{go('/cases?by=goal');showGoal(value)}}} directory={directory} navigate={go} changed={changed}/>}
  <div className="sx-slot" hidden={!atHome}>
@@ -136,13 +138,13 @@ export function SixWorkspace({caseForm,refresh,topic,setTopic,caseAction,directo
  {compactCase&&children}
  {goals&&<GoalShelf start={goals} w={directory.workspace.id} caseForm={caseForm} form={form} close={()=>shelf('')} go={go} refresh={refresh} changed={changed}/>}
  {map&&<Star container={container} mode={screen.mode} toggle={screen.toggle} close={leave} initial={map.id} camera={camera.current} directory={directory} caseForm={r=>caseForm({...r,stay:true})} form={r=>form({...r,stay:true})} go={go} refresh={refresh} changed={changed}/>}
- {context==='知识'?children:!root&&!atHome&&!compactCase&&<><div className="sx-return"><button className="sx-icon sx-mobile" aria-label="打开导航" onClick={()=>show(true)}><Icon name="menu"/></button>
- <button onClick={()=>go('/')}><Icon name="back"/> 任务</button>{caseAction}
- {(caseList||path.startsWith('/starmap'))&&<button onClick={()=>go('/goals')}>目标管理</button>}<button className="sx-icon" aria-label="搜索工作空间" onClick={()=>search()}><Icon name="search"/></button></div>{children}</>}
+ {context==='知识'?children:!root&&!atHome&&!compactCase&&<><div className="sx-return"><button className="sx-icon sx-mobile" aria-label={uiText("打开导航")} onClick={()=>show(true)}><Icon name="menu"/></button>
+ <button onClick={()=>go('/')}><Icon name="back"/>{uiText(" 任务")}</button>{caseAction}
+ {(caseList||path.startsWith('/starmap'))&&<button onClick={()=>go('/goals')}>{uiText("目标管理")}</button>}<button className="sx-icon" aria-label={uiText("搜索工作空间")} onClick={()=>search()}><Icon name="search"/></button></div>{children}</>}
  {goal&&<GoalDialog key={'key' in goal?goal.key:goal.id+':'+goal.version} value={goal} close={()=>{showGoal(undefined);changed()}}/>}
  </CaseTools.Provider></OpenGoal.Provider>
  </main>
- {menu&&<Sheet title="导航" style="nav" close={()=>show(false)}>{rail}</Sheet>}
+ {menu&&<Sheet title={uiText("导航")} style="nav" close={()=>show(false)}>{rail}</Sheet>}
  {panel&&<SixSettings panel={panel} directory={directory} open={open} close={()=>open(undefined)} changed={changed} history={history}
  prefs={prefs} change={display} theme={theme} apply={t=>{setTheme(t);warn(saveDevicePreferences({theme:t})?'':'主题偏好未保存')}} context={context}/>}
  </div></KnowledgeActions.Provider>

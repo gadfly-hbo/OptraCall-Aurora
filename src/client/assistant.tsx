@@ -1,3 +1,5 @@
+import {sourceTitle,inEnglish,uiText,uiLabel} from './language.ts';
+import {Option,Sheet} from './six-layer.tsx';
 import {WritingContext} from './six-writing.tsx';
 import {createContext,useContext,useEffect,useRef,useState,useMemo} from 'react';
 import type {ReactNode} from 'react';
@@ -11,15 +13,18 @@ import {MarkdownDocument} from './markdown.tsx';
 import {formatWorkspaceTime as time} from './workspace-time.ts';
 import './assistant.css';
 
-export interface Start {target:Topic;input?:string;selection?:TextSelection;modal?:boolean;beforeDraft?:()=>boolean;afterDraft?:()=>Promise<void>}
+export interface Start {target:Topic;sheetTitle?:string;input?:string;selection?:TextSelection;modal?:boolean;beforeDraft?:()=>boolean;afterDraft?:()=>Promise<void>}
 export const OpenAssistant=createContext<(options:Start)=>void>(()=>{});
 export function AssistantEntry({children,symbol,className='btn secondary',...options}:Start&{children:ReactNode;symbol?:string|undefined;className?:string}){
  const compact=useContext(WritingContext);
  if(compact&&!symbol&&(options.target.kind==='case'||options.target.kind==='goal'||options.target.part==='goalDraft')){
   symbol=typeof children==='string'?children:'讨论';children='✧';className='sx-icon sx-spark'
  }
+ if(compact&&symbol&&(options.target.kind==='case'||options.target.kind==='goal')){
+  options={...options,sheetTitle:options.sheetTitle??symbol};
+ }
  const open=useContext(OpenAssistant);
- return <button type="button" className={className} title={symbol} aria-label={symbol} onClick={e=>open(compact&&e.currentTarget.closest("dialog")?{...options,modal:true}:options)}>{!symbol&&<Icon name="sparkle"/>}{children}</button>;
+ return <button type="button" className={className} title={uiLabel(symbol)} aria-label={uiLabel(symbol)} onClick={e=>open(compact&&e.currentTarget.closest("dialog")?{...options,modal:true}:options)}>{!symbol&&<Icon name="sparkle"/>}{children}</button>;
 }
 interface Props {pins:{id:string;name:string}[];w:string;actor:string;workspace:string;page:Topic;start:Start;close():void;navigate(path:string):void;changed():void;prepare(t:Topic,s:Suggestion,text:string):Promise<void>}
 const hints={
@@ -30,6 +35,7 @@ const stamp=(w:string,actor:string)=>'aurora.assistant.'+w+'.'+actor;
 function read(key:string){try{return sessionStorage.getItem(key);}catch{return null;}}
 function keep(k:string,v:string|null){try{if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v);return true;}catch{return false;}}
 export function Assistant({pins,w,actor,workspace,page,start,close,navigate,changed,prepare}:Props){
+ const {sheetTitle}=start;
  const destinations=useContext(AssistantDestinations);
  const client=useMemo(()=>assistantClient(w,actor),[w,actor]);
  const [view,display]=useState<AssistantView|null>(null);
@@ -114,13 +120,19 @@ export function Assistant({pins,w,actor,workspace,page,start,close,navigate,chan
  }
  useEffect(()=>{
   void open(start.target,'auto');
-  const element=panel.current!,previous=document.activeElement;
-  return ()=>{generation.current++;element.close();if(previous instanceof HTMLElement&&previous.isConnected)previous.focus({preventScroll:true});};
+  const element=panel.current,previous=document.activeElement;
+  return ()=>{
+   generation.current++;
+   // Sheet restores its own trigger. Only the legacy floating panel needs manual cleanup.
+   if(!element)return;
+   element.close();
+   if(previous instanceof HTMLElement&&previous.isConnected)previous.focus({preventScroll:true});
+  };
  },[]);
  const nested=!!(range||candidate||forget);
  useEffect(()=>{
   // Reopening the parent as modal would cover the active child dialog.
-  if(nested)return;
+  if(nested||sheetTitle)return;
   const element=panel.current!,media=matchMedia('(max-width:600px)');
   function layout(){
    const modal=media.matches||!!start.modal;
@@ -131,7 +143,7 @@ export function Assistant({pins,w,actor,workspace,page,start,close,navigate,chan
   }
   layout();media.addEventListener('change',layout);
   return ()=>media.removeEventListener('change',layout);
- },[nested,start.modal]);
+ },[nested,start.modal,sheetTitle]);
  const thread=view?.thread,c=thread?.conversation,active=sending??view?.active;
  useEffect(()=>{if(!range&&!history)area.current?.focus({preventScroll:true});},[c,range,history]);
  useEffect(()=>{if(scroll.current&&!history)scroll.current.scrollTop=scroll.current.scrollHeight;},[c,view?.turns.length,view?.active,history]);
@@ -288,13 +300,13 @@ export function Assistant({pins,w,actor,workspace,page,start,close,navigate,chan
  },[history,limit,client]);
  function group(name:string,items:NonNullable<typeof history>,count:number){
   if(count<=0||!items.length)return null;
-  return <div className="aa-history"><h3>{name} · {items.length}</h3>
+  return <div className="aa-history"><h3>{uiText(name)} · {items.length}</h3>
    {items.slice(0,count).map(x=><button key={x.conversation} aria-current={x.conversation===c?'true':undefined} onClick={()=>void open(x.target,'switch',x.conversation)}>
-    <span><strong>{titles[x.conversation]??'读取标题…'}</strong><small>{topics[x.target.kind]} · {x.target.part==='handoff'?'交接 #':'v'}{x.target.version} · {time(x.updatedAt)}</small></span>
-    {x.conversation===c&&<span className="badge">当前</span>}</button>)}
+    <span><strong>{titles[x.conversation]??uiText('读取标题…')}</strong><small>{uiText(topics[x.target.kind])} · {x.target.part==='handoff'?uiText('交接 #'):'v'}{x.target.version} · {time(x.updatedAt)}</small></span>
+    {x.conversation===c&&<span className="badge">{uiText("当前")}</span>}</button>)}
   </div>;
  }
- const label=target?topics[target.kind]+' · '+view?.title:'正在读取对话';
+ const label=target?uiText(topics[target.kind])+' · '+view?.title:uiText('正在读取对话');
  const unresolved=(t:Turn)=>t.state==='unknown'||t.suggestions.some(s=>s.state==='unknown')||t.activity.some(a=>a.state==='unknown');
  const unknown=!active&&view?.turns.some(unresolved);
  async function reconcile(operationId:string){
@@ -307,91 +319,126 @@ export function Assistant({pins,w,actor,workspace,page,start,close,navigate,chan
    notify(next.turns.some(unresolved)?'未找到完整回执，已保留待核对状态。':'已按原操作核对。');
   }catch(e){notify(assistantError(e));}finally{lock(false);}
  }
- const mismatch=target&&target.part!=='personal'&&target.part!=='goalDraft'&&different&&(target.object!==page.object||target.kind!==page.kind||!target.part&&page.version!==target.version);
+ // A nested sheet, e.g. a goal on the star map, owns the topic while the page behind it stays put.
+ const entryPage=useRef(page);
+ const inSourceSheet=sheetTitle&&start.modal&&target&&sameTopic(target,start.target)&&sameTopic(page,entryPage.current);
+ const mismatch=!inSourceSheet&&target&&target.part!=='personal'&&target.part!=='goalDraft'&&different&&(target.object!==page.object||target.kind!==page.kind||!target.part&&page.version!==target.version);
  useEffect(()=>ack(true),[page.kind,page.object,page.version]);
  function renderTurn(t:Turn){
   const x=view?.exchanges.find(y=>y.operationId===t.operationId);
   return <article key={t.operationId} className="aa-turn">
    {x?.question&&<div className="aa-question">{x.question}</div>}
-   <div className="aa-line aa-caption"><Icon name="sparkle"/>辅助记录 · {time(t.startedAt)}
-    {x?.answer&&<button className="text-link" onClick={()=>void navigator.clipboard.writeText(x.answer).catch(()=>notify('复制失败，请手动选择正文。'))}>复制</button>}</div>
+   <div className="aa-line aa-caption"><Icon name="sparkle"/>{uiText("辅助记录 · ")}{time(t.startedAt)}
+    {x?.answer&&<button className="text-link" onClick={()=>void navigator.clipboard.writeText(x.answer).catch(()=>notify('复制失败，请手动选择正文。'))}>{uiText("复制")}</button>}</div>
    {x?.answer&&<MarkdownDocument text={x.answer} prefix={t.operationId}/>}
-   {t.error&&<p role="status" className="aa-warning">{assistantError(t.error)}</p>}
-   {unresolved(t)&&!active&&<p>上次结果待核对，未自动重发。<button className="text-link" disabled={busy} onClick={()=>void reconcile(t.operationId)}>核对原操作</button></p>}
-   {t.state==='failed'&&x?.question&&<button className="text-link" onClick={()=>{if(!input)change(x.question);else notify('已保留当前输入。');}}>取回原问题</button>}
-   <div className="aa-tags">{t.sources.map(s=><button key={s.key} disabled={!s.link} onClick={()=>go(s.link)}><Icon name="book" size={12}/>{s.title} · {levels[s.level]}</button>)}</div>
+   {t.error&&<p role="status" className="aa-warning">{uiLabel(assistantError(t.error))}</p>}
+   {unresolved(t)&&!active&&<p>{uiText("上次结果待核对，未自动重发。")}<button className="text-link" disabled={busy} onClick={()=>void reconcile(t.operationId)}>{uiText("核对原操作")}</button></p>}
+   {t.state==='failed'&&x?.question&&<button className="text-link" onClick={()=>{if(!input)change(x.question);else notify('已保留当前输入。');}}>{uiText("取回原问题")}</button>}
+   <div className="aa-tags">{t.sources.map(s=><button key={s.key} disabled={!s.link} onClick={()=>go(s.link)}><Icon name="book" size={12}/>{sourceTitle(s)} · {uiLabel(levels[s.level])}</button>)}</div>
    {t.suggestions.map(item=><section className="aa-suggestion" key={item.id}>
-    <small>{label} · {item.state==='prepared'?'已带入原表单，请在原处核对保存状态':item.state==='applied'?'已进入原稿':item.state==='discarded'?'已放弃':item.state==='unknown'?'待核对':'待核对采用'}</small>
-    <h3>{item.title}</h3><small>{{brief:'替换说明书编辑稿全文',selection:'替换所选片段',case:'编辑事项',decision:'记录决定',feedback:'记录反馈',agreement:'编辑工作约定',milestone:'新增节点',review:'验收意见',reviewTask:'准备专业审阅任务',strategy:'Case 内策略',goal:'目标定义',task:'新建任务',knowledge:'知识编辑'}[item.kind]} · 尚需原模块确认</small><div className="aa-preview"><MarkdownDocument text={item.text} prefix={item.id}/></div>
-    {view?.manualOnly&&item.text&&item.state==='pending'&&<p className="aa-warning">本轮涉及知识资料。自动带入会丢失来源，请核对后在原业务页手工办理。</p>}
-    {!view?.manualOnly&&item.state==='prepared'&&item.text&&<button className="text-link" onClick={()=>void resume(item,t.operationId)}>继续编辑原稿</button>}
+    <small>{label} · {item.state==='prepared'?uiText('已带入原表单，请在原处核对保存状态'):item.state==='applied'?uiText('已进入原稿'):item.state==='discarded'?uiText('已放弃'):item.state==='unknown'?uiText('待核对'):uiText('待核对采用')}</small>
+    <h3>{item.title}</h3><small>{uiLabel({brief:'替换说明书编辑稿全文',selection:'替换所选片段',case:'编辑事项',decision:'记录决定',feedback:'记录反馈',agreement:'编辑工作约定',milestone:'新增节点',review:'验收意见',reviewTask:'准备专业审阅任务',strategy:'Case 内策略',goal:'目标定义',task:'新建任务',knowledge:'知识编辑'}[item.kind])}{uiText(" · 尚需原模块确认")}</small><div className="aa-preview"><MarkdownDocument text={item.text} prefix={item.id}/></div>
+    {view?.manualOnly&&item.text&&item.state==='pending'&&<p className="aa-warning">{uiText("本轮涉及知识资料。自动带入会丢失来源，请核对后在原业务页手工办理。")}</p>}
+    {!view?.manualOnly&&item.state==='prepared'&&item.text&&<button className="text-link" onClick={()=>void resume(item,t.operationId)}>{uiText("继续编辑原稿")}</button>}
     {item.state==='pending'&&item.text&&<div className="aa-actions">
-     {!view?.manualOnly&&<><button onClick={()=>showCandidate({op:t.operationId,item,edit:false})}>预览拟改内容</button>
-     <button className="btn secondary small" onClick={()=>showCandidate({op:t.operationId,item,edit:true})}>修改后采用</button></>}
-     <button onClick={()=>void discard(t.operationId,item.id)}>放弃此候选</button></div>}
+     {!view?.manualOnly&&<><button onClick={()=>showCandidate({op:t.operationId,item,edit:false})}>{uiText("预览拟改内容")}</button>
+     <button className="btn secondary small" onClick={()=>showCandidate({op:t.operationId,item,edit:true})}>{uiText("修改后采用")}</button></>}
+     <button onClick={()=>void discard(t.operationId,item.id)}>{uiText("放弃此候选")}</button></div>}
    </section>)}
-   {t.activity.length>0&&<details><summary>本轮读取与操作记录 · {t.activity.length}</summary>{t.activity.map((a,i)=><p key={i}>{a.label} · {a.state==='saved'?'已保存':a.state==='unknown'?'待核对':a.state} {a.before} {a.after&&'→ '+a.after} {time(a.at)} {a.operationId}</p>)}</details>}
-   <details><summary>本次回答依据与配置</summary>{actor} · {t.model.provider} · {t.model.model} · r{t.model.revision} · {{done:'已回答',failed:'未完成',cancelled:'已停止',unknown:'待核对'}[t.state]} · {t.operationId}</details>
+   {t.activity.length>0&&<details><summary>{uiText("本轮读取与操作记录 · ")}{t.activity.length}</summary>{t.activity.map((a,i)=><p key={i}>{a.label} · {a.state==='saved'?uiText('已保存'):a.state==='unknown'?uiText('待核对'):a.state} {a.before} {a.after&&'→ '+a.after} {time(a.at)} {a.operationId}</p>)}</details>}
+   <details><summary>{uiText("本次回答依据与配置")}</summary>{actor} · {t.model.provider} · {t.model.model} · r{t.model.revision} · {uiLabel({done:'已回答',failed:'未完成',cancelled:'已停止',unknown:'待核对'}[t.state])} · {t.operationId}</details>
   </article>;
  }
- return <dialog ref={panel} className="aa-panel" aria-label="本项讨论" onCancel={e=>{e.preventDefault();if(e.target===panel.current&&!range&&!candidate&&!forget)exit();}}
-  onKeyDown={e=>{if(e.key==='Escape'&&!range&&!candidate&&!forget){e.stopPropagation();e.preventDefault();exit();}}}>
-  <header className="aa-header"><span><Icon name="sparkle"/></span><div><strong>{start.target.kind==='workspace'?(start.target.part==='goalDraft'?'准备目标草稿':'讨论个人稿'):topics[start.target.kind]+' · 本项讨论'}</strong><small>{history?'本项记录':label}</small></div>
-   <button aria-label="本项记录" onClick={()=>void recent()}><Icon name="list"/></button><button aria-label="关闭本项讨论" onClick={exit}><Icon name="close"/></button></header>
-  {view&&target&&<div className="aa-context">
-   <div className="aa-line"><span>{workspace}</span><span>管理辅助</span></div>
-   <div className="aa-line"><Icon name={target.kind==='workspace'?'home':target.kind==='goal'?'target':target.kind==='knowledge'?'book':target.kind}/>
-    <div><strong>{label}</strong><small>{target.kind==='workspace'?(target.part==='personal'?'未建档 · 不自动读取表单':'本人可见工作'):(target.part?workParts[target.part]:'对象')+(!target.part&&['task','case'].includes(target.kind)?' · r':' · v')+target.version+(target.revision?' / 稿 r'+target.revision:'')}{view.stale?' · 基准已变化':''}</small></div>
-    <button onClick={()=>setRange('edit')} disabled={conflict||busy}><Icon name="book" size={13}/>资料与范围</button></div>
-   {mismatch&&<div className="aa-switch">仍讨论原对象，当前页面为{topics[page.kind]}。
-    <div className="aa-actions"><button onClick={()=>ack(false)}>继续原对象</button><button className="btn secondary small" onClick={exit}>返回当前页面</button></div></div>}
-   <div className="aa-line aa-model"><div>{view.model?.model??'尚未配置模型'}<small>{view.model?view.model.provider+' · 提供方处理':'普通管理可以继续'}</small></div>
-    <button className="text-link" onClick={()=>go('/settings')}>{view.model?'模型与提供范围':'配置模型'}</button></div>
+ const disabled=!input.trim()||!view?.model||busy||conflict||view.stale||unknown||missingTurn||view.historyUnavailable;
+ const prompts=(target?.part==='goalDraft'?['整理目标与衡量标准','检查目标还缺哪些条件']:
+  target?.part==='personal'?['梳理提问中的目标','找出还需补充的条件']:target?hints[target.kind]:[]).map(uiText);
+ function suggest(x:string){change(input?input+'\n'+x:x);area.current?.focus()}
+ const switchNotice=mismatch&&<div className="aa-switch">{uiText("仍讨论原对象，当前页面为")}{uiText(topics[page.kind])}。
+    <div className="aa-actions"><button onClick={()=>ack(false)}>{uiText("继续原对象")}</button><button className="btn secondary small" onClick={exit}>{uiText("返回当前页面")}</button></div></div>;
+ const body=<>
+  {sheetTitle&&view&&target&&!history&&<div className="aa-scope">
+   <details key={c}>
+    <summary>{uiText("本次资料 · ")}{view.authorized.length}{uiText(" 项")}</summary>
+    <small>{workspace} · {target.part?uiText(workParts[target.part]):uiText(topics[target.kind])} · {target.kind==='case'&&!target.part?'r':'V'}{target.version}</small>
+    <Option name={uiText("资料与范围")} click={()=>setRange('edit')} disabled={conflict||busy}/>
+    {view.model&&<Option name={uiText("模型与提供范围")} value={view.model.model} click={()=>go('/settings')}/>}
+    <Option name={uiText("本项记录")} disabled={busy} click={()=>void recent()}/>
+    <Option name={uiText("另起讨论")} disabled={busy} click={()=>void open(start.target,'new')}/>
+   </details>
+   <div>{view.title}</div>
   </div>}
+  {view&&target&&!sheetTitle&&<div className="aa-context">
+   <div className="aa-line"><span>{workspace}</span><span>{uiText("管理辅助")}</span></div>
+   <div className="aa-line"><Icon name={target.kind==='workspace'?'home':target.kind==='goal'?'target':target.kind==='knowledge'?'book':target.kind}/>
+    <div><strong>{label}</strong><small>{target.kind==='workspace'?(target.part==='personal'?uiText('未建档 · 不自动读取表单'):uiText('本人可见工作')):(target.part?uiText(workParts[target.part]):uiText('对象'))+(!target.part&&['task','case'].includes(target.kind)?' · r':' · v')+target.version+(target.revision?uiText(' / 稿 r')+target.revision:'')}{view.stale?uiText(' · 基准已变化'):''}</small></div>
+    <button onClick={()=>setRange('edit')} disabled={conflict||busy}><Icon name="book" size={13}/>{uiText("资料与范围")}</button></div>
+   {switchNotice}
+   <div className="aa-line aa-model"><div>{view.model?.model??uiText('尚未配置模型')}<small>{view.model?view.model.provider+uiText(' · 提供方处理'):uiText('普通管理可以继续')}</small></div>
+    <button className="text-link" onClick={()=>go('/settings')}>{view.model?uiText('模型与提供范围'):uiText('配置模型')}</button></div>
+  </div>}
+  {sheetTitle&&switchNotice}
+  {sheetTitle&&view?.stale&&<div role="alert" className="aa-warning">{uiText("基准已变化，请重新核对。")}</div>}
   {(missingTurn||note||view?.historyUnavailable||unknown)&&<div className="aa-warning" role="status">{missingTurn?
-   <>未找到本轮提交记录，无法确认是否送达。请重读记录，避免重复提交。
-    <button className="text-link" disabled={busy} onClick={()=>{
+   <>{uiText("未找到本轮提交记录，无法确认是否送达。请重读记录，避免重复提交。")}<button className="text-link" disabled={busy} onClick={()=>{
      if(c&&read(pending(c))===pendingId&&keep(pending(c),null)){
       keep(key+'.permit.'+c,null);notify('已保留输入，未重发。再次发送前请核对范围。');
      }
-    }}>保留为未发送稿</button></>:note||(view?.historyUnavailable?'原记录暂不可用。':'原操作结果待核对。')} <button className="text-link" onClick={()=>void reload()}>重新读取</button></div>}
-  {active&&<div role="status" className="aa-progress">{stopping?'正在请求停止':'正在准备回答，可关闭面板继续工作'}
-   {sending&&events.length>0&&<details><summary>本轮活动 · {events.length}</summary>{events.map((a,i)=><p key={i}>{a.label} · {a.state==='saved'?'已保存':a.state==='unknown'?'待核对':a.state} · {time(a.at)}</p>)}</details>}</div>}
+    }}>{uiText("保留为未发送稿")}</button></>:uiLabel(note)||(view?.historyUnavailable?uiText('原记录暂不可用。'):uiText('原操作结果待核对。'))} <button className="text-link" onClick={()=>void reload()}>{uiText("重新读取")}</button></div>}
+  {active&&<div role="status" className="aa-progress">{stopping?uiText('正在请求停止'):uiText('正在准备回答，可关闭面板继续工作')}
+   {sending&&events.length>0&&<details><summary>{uiText("本轮活动 · ")}{events.length}</summary>{events.map((a,i)=><p key={i}>{a.label} · {a.state==='saved'?uiText('已保存'):a.state==='unknown'?uiText('待核对'):a.state} · {time(a.at)}</p>)}</details>}</div>}
   <div className="aa-scroll-region" ref={scroll}>
-   {history?<><div className="aa-line"><div><strong>本项记录</strong><small>按原对象继续，准确来源会重新核对</small></div>
-    <button className="text-link" onClick={()=>setHistory(null)}>返回对话</button></div>
+   {history?<><div className="aa-line"><div><strong>{uiText("本项记录")}</strong><small>{uiText("按原对象继续，准确来源会重新核对")}</small></div>
+    <button className="text-link" onClick={()=>setHistory(null)}>{uiText("返回对话")}</button></div>
     {group('当前对象的对话',history,limit)}
 
-    {history.length>limit&&<button className="text-link" onClick={()=>more(limit+12)}>更多对话</button>}
-    {view&&<button className="text-link" disabled={!!active||unknown||missingTurn||view.historyUnavailable||busy} onClick={()=>askForget(true)}>清理当前对话</button>}</>:
-   view&&target&&!view.turns.length?<div className="aa-empty"><span><Icon name="sparkle" size={24}/></span><h3>本次需要梳理什么？</h3>
-    <p>可以直接提问、解释变化或准备草稿。业务任务交给外部执行，正式动作沿原入口确认。</p>
-    {(target.part==='goalDraft'?['整理目标与衡量标准','检查目标还缺哪些条件']:target.part==='personal'?['梳理提问中的目标','找出还需补充的条件']:hints[target.kind]).map(x=><button key={x} onClick={()=>{change(input?input+'\n'+x:x);area.current?.focus();}}>{x}<Icon name="arrow" size={13}/></button>)}</div>:view?.turns.map(renderTurn)}
+    {history.length>limit&&<button className="text-link" onClick={()=>more(limit+12)}>{uiText("更多对话")}</button>}
+    {view&&<button className="text-link" disabled={!!active||unknown||missingTurn||view.historyUnavailable||busy} onClick={()=>askForget(true)}>{uiText("清理当前对话")}</button>}</>:
+   view&&target&&!view.turns.length?sheetTitle?<div className="aa-start">
+    <h3>{uiText("想从哪里开始？")}</h3>
+    {prompts.map(x=><Option key={x} name={x} click={()=>suggest(x)}/>)}
+   </div>:<div className="aa-empty"><span><Icon name="sparkle" size={24}/></span><h3>{uiText("本次需要梳理什么？")}</h3>
+    <p>{uiText("可以直接提问、解释变化或准备草稿。业务任务交给外部执行，正式动作沿原入口确认。")}</p>
+    {prompts.map(x=><button key={x} onClick={()=>suggest(x)}>{x}<Icon name="arrow" size={13}/></button>)}</div>:view?.turns.map(renderTurn)}
   </div>
-  {view&&<footer className="aa-composer">
-   {conflict&&c&&<div className="aa-warning aa-compare" role="alert">另一窗口已更改输入或资料范围，请核对后选择。
-    <details><summary>已存输入</summary><p>{view.thread.input||'空白'}</p>
-     <strong>已存临时资料</strong><p>{view.thread.scope.temporary||'无'}</p>
-     <strong>已存资料范围</strong><p>{view.catalog.filter(s=>view.authorized.includes(s.key)).map(s=>s.title).join('、')||'无'}</p>
+  {view&&(!sheetTitle||!history)&&<footer className={sheetTitle?'aa-reply':'aa-composer'}>
+   {conflict&&c&&<div className="aa-warning aa-compare" role="alert">{uiText("另一窗口已更改输入或资料范围，请核对后选择。")}<details><summary>{uiText("已存输入")}</summary><p>{view.thread.input||uiText('空白')}</p>
+     <strong>{uiText("已存临时资料")}</strong><p>{view.thread.scope.temporary||uiText('无')}</p>
+     <strong>{uiText("已存资料范围")}</strong><p>{view.catalog.filter(s=>view.authorized.includes(s.key)).map(sourceTitle).join(inEnglish()?', ':'、')||uiText('无')}</p>
     </details>
-    {unsavedRange&&<details><summary>本窗临时资料与选择</summary><p>{unsavedRange.temporary||'无'}</p>
-     <p>新增选择 {unsavedRange.include.length} 项，排除 {unsavedRange.exclude.length} 项。保留后请打开资料核对。</p></details>}
-    <div className="aa-actions"><button className="text-link" onClick={()=>{keep(base(c),String(view.thread.revision));compare(false);}}>保留本窗输入</button>
-    <button className="text-link" onClick={()=>{change(view.thread.input);keep(key+'.input.'+c,null);keep(scopeKey(c),null);compare(false);}}>使用已存输入</button></div>
+    {unsavedRange&&<details><summary>{uiText("本窗临时资料与选择")}</summary><p>{unsavedRange.temporary||uiText('无')}</p>
+     <p>{uiText("新增选择 ")}{unsavedRange.include.length}{uiText(" 项，排除 ")}{unsavedRange.exclude.length}{uiText(" 项。保留后请打开资料核对。")}</p></details>}
+    <div className="aa-actions"><button className="text-link" onClick={()=>{keep(base(c),String(view.thread.revision));compare(false);}}>{uiText("保留本窗输入")}</button>
+    <button className="text-link" onClick={()=>{change(view.thread.input);keep(key+'.input.'+c,null);keep(scopeKey(c),null);compare(false);}}>{uiText("使用已存输入")}</button></div>
    </div>}
-   {!conflict&&unsavedRange&&<p className="aa-warning">本窗资料尚未保存。请先打开资料核对。</p>}
-   {!!view.turns.length&&!active&&<label><input type="checkbox" checked={restart} onChange={e=>redo(e.target.checked)}/>仅按本次重做 <small>不带入历史消息和工具结果</small></label>}
-   <div><textarea ref={area} rows={2} maxLength={30000} placeholder="直接提问，或说说想准备什么草稿…" aria-label="本项要求" disabled={!view||busy} value={input}
-    onChange={e=>change(e.target.value)} onKeyDown={e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();submit();}}}/>
-    <div className="aa-actions"><button onClick={()=>setRange('edit')} disabled={!view||conflict||busy}><Icon name="book" size={13}/>资料</button>
-     <button disabled={busy} onClick={()=>void open(start.target,'new')}><Icon name="plus" size={13}/>另起讨论</button>
-     {active?<button className="btn secondary small" disabled={stopping} onClick={()=>void stop()}>停止本轮</button>:
-      <button className="btn primary small" disabled={!input.trim()||!view?.model||busy||conflict||view.stale||unknown||missingTurn||view.historyUnavailable} onClick={submit}><Icon name="send" size={13}/>发送</button>}</div>
-   </div><small>未发送输入保留在当前对话 · {selection?'已选中说明书片段':'⌘ / Ctrl + Enter 发送'}</small>
+   {!conflict&&unsavedRange&&<p className="aa-warning">{uiText("本窗资料尚未保存。请先打开资料核对。")}</p>}
+   {!!view.turns.length&&!active&&<label><input type="checkbox" checked={restart} onChange={e=>redo(e.target.checked)}/>{uiText("仅按本次重做 ")}<small>{uiText("不带入历史消息和工具结果")}</small></label>}
+   {sheetTitle&&!view.model&&<p>{uiText("尚未配置模型　")}<button className="text-link" onClick={()=>go('/settings')}>{uiText("配置模型")}</button></p>}
+   <div className={sheetTitle?'td-question':undefined}><textarea ref={area} rows={sheetTitle?1:2} maxLength={30000}
+    placeholder={sheetTitle?(view.turns.length?uiText('继续说你的想法…'):uiText('说说你的想法…')):uiText('直接提问，或说说想准备什么草稿…')}
+    aria-label={uiText("本项要求")} disabled={busy} value={input} onChange={e=>change(e.target.value)}
+    onKeyDown={e=>{
+     if(e.key!=='Enter'||e.nativeEvent.isComposing||e.keyCode===229)return;
+     if(sheetTitle ? !e.shiftKey : e.ctrlKey||e.metaKey){e.preventDefault();submit()}
+    }}/>
+    {sheetTitle?active?<button disabled={stopping} aria-label={uiText("停止本轮")} onClick={()=>void stop()}>■</button>:
+     <button disabled={disabled} aria-label={uiText("发送")} onClick={submit}>↑</button>:
+    <div className="aa-actions"><button onClick={()=>setRange('edit')} disabled={!view||conflict||busy}><Icon name="book" size={13}/>{uiText("资料")}</button>
+     <button disabled={busy} onClick={()=>void open(start.target,'new')}><Icon name="plus" size={13}/>{uiText("另起讨论")}</button>
+     {active?<button className="btn secondary small" disabled={stopping} onClick={()=>void stop()}>{uiText("停止本轮")}</button>:
+      <button className="btn primary small" disabled={disabled} onClick={submit}><Icon name="send" size={13}/>{uiText("发送")}</button>}</div>}
+   </div>{!sheetTitle&&<small>{uiText("未发送输入保留在当前对话 · ")}{selection?uiText('已选中说明书片段'):uiText('⌘ / Ctrl + Enter 发送')}</small>}
   </footer>}
   {range&&view&&<RangeDialog initial={windowScope(view.thread.conversation)} pins={pins} w={w} view={view} confirm={range==='send'} onClose={()=>setRange(null)} save={s=>save(s,range==='send')}/>}
   {candidate&&<CandidateDialog item={candidate.item} edit={candidate.edit} close={()=>showCandidate(null)} apply={apply}/>}
-  {forget&&view&&c&&<Dialog title="清理当前对话" onClose={()=>askForget(false)} isolateCancel><div className="aa-form">仅清理这条讨论、输入与候选。正式记录、编辑稿、业务回执和已有备份不变。
-   <button className="btn primary" onClick={()=>void client.forget(view).then(()=>{keep(key,null);keep(key+'.input.'+c,null);keep(key+'.permit.'+c,null);keep(scopeKey(c),null);keep(base(c),null);close();}).catch(e=>{askForget(false);notify(assistantError(e));})}>确认清理</button></div></Dialog>}
+  {forget&&view&&c&&<Dialog title={uiText("清理当前对话")} onClose={()=>askForget(false)} isolateCancel><div className="aa-form">{uiText("仅清理这条讨论、输入与候选。正式记录、编辑稿、业务回执和已有备份不变。")}<button className="btn primary" onClick={()=>void client.forget(view).then(()=>{keep(key,null);keep(key+'.input.'+c,null);keep(key+'.permit.'+c,null);keep(scopeKey(c),null);keep(base(c),null);close();}).catch(e=>{askForget(false);notify(assistantError(e));})}>{uiText("确认清理")}</button></div></Dialog>}
+ </>;
+ if(sheetTitle)return <div className="six aa-compact">
+  <Sheet title={uiText(sheetTitle)} close={exit}>{body}</Sheet>
+ </div>;
+ return <dialog ref={panel} className="aa-panel" aria-label={uiText("本项讨论")} onCancel={e=>{e.preventDefault();if(e.target===panel.current&&!range&&!candidate&&!forget)exit();}}
+  onKeyDown={e=>{if(e.key==='Escape'&&!range&&!candidate&&!forget){e.stopPropagation();e.preventDefault();exit();}}}>
+  <header className="aa-header"><span><Icon name="sparkle"/></span><div><strong>{start.target.kind==='workspace'?(start.target.part==='goalDraft'?uiText('准备目标草稿'):uiText('讨论个人稿')):uiText(topics[start.target.kind])+uiText(' · 本项讨论')}</strong><small>{history?uiText('本项记录'):label}</small></div>
+   <button aria-label={uiText("本项记录")} onClick={()=>void recent()}><Icon name="list"/></button><button aria-label={uiText("关闭本项讨论")} onClick={exit}><Icon name="close"/></button></header>
+  {body}
  </dialog>;
 }

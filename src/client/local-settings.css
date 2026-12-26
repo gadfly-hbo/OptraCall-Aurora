@@ -72,3 +72,4 @@
  .backup-modal .dialog-body,.backup-modal .dialog-footer {padding:15px 18px}
  .backup-meta {grid-template-columns:66px minmax(0,1fr)}
 }
+@media(max-width:760px){html:lang(en) .ol-layout nav {flex-wrap:wrap}}

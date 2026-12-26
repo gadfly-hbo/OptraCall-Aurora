@@ -1,3 +1,4 @@
+import {uiText,uiLabel} from './language.ts';
 import {useEffect,useRef,useState} from 'react';
 import type {CaseRoot,TaskRoot} from '../shared/root-contracts.ts';
 import {createTaskClient} from './task-api.ts';
@@ -146,76 +147,75 @@ export function CasePlan({item,actor,existing,ready,changed,navigate,form,compac
   const id=x.row,open=expanded.includes(id);
   return <div key={id} className="wp-line"><fieldset disabled={locked||!!x.pending||!!invalid||closed}>
    <div className="wp-fields" data-folded={compact&&!open}>
-    <input type="checkbox" aria-label={'选择第 '+(i+1)+' 项'} checked={x.selected} onChange={()=>edit(x,'selected',!x.selected)}/>
-    <div><input aria-label="候选任务名称" value={x.name} placeholder="任务名称" maxLength={200} onChange={e=>edit(x,'name',e.target.value)}/>
-     <small>{x.summary||'展开补充工作要求'}</small></div>
-    <input aria-label="候选负责人" value={x.owner} placeholder="待指定" maxLength={200} onChange={e=>edit(x,'owner',e.target.value)}/>
-    <input aria-label="候选期望日期" type="date" value={x.dueDate} onChange={e=>edit(x,'dueDate',e.target.value)}/>
-    <select aria-label="候选优先级" value={x.priority} onChange={e=>edit(x,'priority',e.target.value)}>
-     <option value="high">高</option><option value="normal">普通</option><option value="low">低</option>
+    <input type="checkbox" aria-label={uiText('选择第 ')+(i+1)+uiText(' 项')} checked={x.selected} onChange={()=>edit(x,'selected',!x.selected)}/>
+    <div><input aria-label={uiText("候选任务名称")} value={x.name} placeholder={uiText("任务名称")} maxLength={200} onChange={e=>edit(x,'name',e.target.value)}/>
+     <small>{x.summary||uiText('展开补充工作要求')}</small></div>
+    <input data-owner aria-label={uiText("候选负责人")} value={x.owner} placeholder={uiText("待指定")} maxLength={200} onChange={e=>edit(x,'owner',e.target.value)}/>
+    <input aria-label={uiText("候选期望日期")} type="date" value={x.dueDate} onChange={e=>edit(x,'dueDate',e.target.value)}/>
+    <select aria-label={uiText("候选优先级")} value={x.priority} onChange={e=>edit(x,'priority',e.target.value)}>
+     <option value="high">{uiText("高")}</option><option value="normal">{uiText("普通")}</option><option value="low">{uiText("低")}</option>
     </select>
-    <button className="text-link" aria-expanded={open} aria-label={'展开第 '+(i+1)+' 项'} onClick={()=>expand(open?expanded.filter(y=>y!==id):[...expanded,id])}>{open?'收起':'展开'}</button>
+    <button className="text-link" aria-expanded={open} aria-label={uiText('展开第 ')+(i+1)+uiText(' 项')} onClick={()=>expand(open?expanded.filter(y=>y!==id):[...expanded,id])}>{open?uiText('收起'):uiText('展开')}</button>
    </div>
-   {x.warning&&<p className="callout warning">{x.warning}</p>}
-   {!open&&x.body&&<small>{x.publish?'确认全文随任务保存':'全文仅留本人稿'}</small>}
+   {x.warning&&<p className="callout warning">{uiLabel(x.warning)}</p>}
+   {!open&&x.body&&<small>{x.publish?uiText('确认全文随任务保存'):uiText('全文仅留本人稿')}</small>}
    {open&&<div className="wp-more">
-    <div className="form-grid">{(['summary','purpose'] as const).map(k=><label key={k} className="field"><span>{k==='summary'?'工作摘要':'预期交付'}</span>
+    <div className="form-grid">{(['summary','purpose'] as const).map(k=><label key={k} className="field"><span>{k==='summary'?uiText('工作摘要'):uiText('预期交付')}</span>
      <textarea value={x[k]} maxLength={20000} onChange={e=>edit(x,k,e.target.value)}/></label>)}</div>
-    {x.notes&&<p className="wp-answer">建议资料与条件 · {x.notes}</p>}
-    <button aria-label={compact?"起草本项说明书":undefined} className="text-link" disabled={!x.name.trim()||!!pending.length} onClick={()=>start('',[id])}>{compact?'✧':'✦ 起草说明书'}</button>
-    <label className="field"><span>说明书候选 · 可直接修改</span><textarea rows={5} maxLength={200000} value={x.body} onChange={e=>edit(x,'body',e.target.value)}/></label>
-    {!!x.body.trim()&&<label><input type="checkbox" checked={x.publish} onChange={()=>replace({...x,publish:!x.publish,warning:''})}/>确认全文随任务保存为 V1</label>}
+    {x.notes&&<p className="wp-answer">{uiText("建议资料与条件 · ")}{x.notes}</p>}
+    <button aria-label={compact?uiText("起草本项说明书"):undefined} className="text-link" disabled={!x.name.trim()||!!pending.length} onClick={()=>start('',[id])}>{compact?'✧':uiText('✦ 起草说明书')}</button>
+    <label className="field"><span>{uiText("说明书候选 · 可直接修改")}</span><textarea rows={5} maxLength={200000} value={x.body} onChange={e=>edit(x,'body',e.target.value)}/></label>
+    {!!x.body.trim()&&<label><input type="checkbox" checked={x.publish} onChange={()=>replace({...x,publish:!x.publish,warning:''})}/>{uiText("确认全文随任务保存为 V1")}</label>}
    </div>}
-  </fieldset>{(x.pending||x.error)&&<p className="callout warning">{x.error||'正在核对创建结果…'}</p>}</div>;
+  </fieldset>{(x.pending||x.error)&&<p className="callout warning">{uiLabel(x.error)||uiText('正在核对创建结果…')}</p>}</div>;
  }
- return <section ref={panel} className="card wp-plan" aria-label="任务清单">
-  <div className="wp-heading" hidden={compact&&!rows.length}><h2>任务</h2><span>{existing.length?'已建 '+existing.length+' 项':'尚未创建任务'}</span>
+ return <section ref={panel} className="card wp-plan" aria-label={uiText("任务清单")}>
+  <div className="wp-heading" hidden={compact&&!rows.length}><h2>{uiText("任务")}</h2><span>{existing.length?uiText('已建 ')+existing.length+uiText(' 项'):uiText('尚未创建任务')}</span>
   {!compact&&!closed&&!rows.length&&<button className="btn primary small" disabled={locked} onClick={()=>start(plan.question.trim()||defaultRequest)}>✦ {stage}</button>}
-  {!!rows.length&&<button className="text-link" disabled={locked} onClick={()=>save({folded:!plan.folded})}>{plan.folded?'继续处理 '+rows.length+' 项':'稍后处理'}</button>}</div>
-  {blocked&&<p role="alert">清单不可读或其他窗口已更新，请刷新，未覆盖原稿。</p>}
-  {closed&&<p>事项已结束。保留原任务、记录与知识沉淀入口。</p>}
+  {!!rows.length&&<button className="text-link" disabled={locked} onClick={()=>save({folded:!plan.folded})}>{plan.folded?uiText('继续处理 ')+rows.length+uiText(' 项'):uiText('稍后处理')}</button>}</div>
+  {blocked&&<p role="alert">{uiText("清单不可读或其他窗口已更新，请刷新，未覆盖原稿。")}</p>}
+  {closed&&<p>{uiText("事项已结束。保留原任务、记录与知识沉淀入口。")}</p>}
   {!plan.folded&&<>
-   {invalid&&<p className="callout warning">原授权已变化，暂停使用原建议。请先核对授权或放弃清单。
-    {!pending.length&&<button className="text-link" disabled={locked} onClick={()=>{
+   {invalid&&<p className="callout warning">{uiText("原授权已变化，暂停使用原建议。请先核对授权或放弃清单。")}{!pending.length&&<button className="text-link" disabled={locked} onClick={()=>{
      if(!discard){warn(true);return;}
      const clean=manualOnly(rows);
      save({rows:clean,answer:'',evidence:undefined,revision:item.revision});warn(false);
      expand(clean.map(x=>x.row));say('已保留可分离手写内容，请核对后勾选。');
-    }}>{discard?'确认仅保留独立手写字段，清除其余候选':'保留手写内容继续'}</button>}</p>}
+    }}>{discard?uiText('确认仅保留独立手写字段，清除其余候选'):uiText('保留手写内容继续')}</button>}</p>}
    {!invalid&&plan.answer&&<p className="wp-answer callout">{plan.answer}</p>}
-   {plan.evidence&&!invalid&&<><button className="text-link small" onClick={()=>show(!history)}>依据 {plan.evidence.read.length} 项 · 辅助记录</button>
-   {history&&<p className="wp-answer">{plan.evidence.read.join('、')||'本次未读取其他资料'}</p>}</>}
-   {stale&&<p role="alert">事项已变化。重新核对后再建任务。</p>}
-   {!invalid&&rows.length>0&&<><div className="wp-head">待创建 · {rows.length} 项　已选 {selected.length} 项</div>
-    <div className="wp-fields wp-columns"><span/><span>任务与工作摘要</span><span>负责人</span><span>期望日期</span><span>优先级</span></div>
+   {plan.evidence&&!invalid&&<><button className="text-link small" onClick={()=>show(!history)}>{uiText("依据 ")}{plan.evidence.read.length}{uiText(" 项 · 辅助记录")}</button>
+   {history&&<p className="wp-answer">{plan.evidence.read.join('、')||uiText('本次未读取其他资料')}</p>}</>}
+   {stale&&<p role="alert">{uiText("事项已变化。重新核对后再建任务。")}</p>}
+   {!invalid&&rows.length>0&&<><div className="wp-head">{uiText("待创建 · ")}{rows.length}{uiText(" 项　已选 ")}{selected.length}{uiText(" 项")}</div>
+    <div className="wp-fields wp-columns"><span/><span>{uiText("任务与工作摘要")}</span><span>{uiText("负责人")}</span><span>{uiText("期望日期")}</span><span>{uiText("优先级")}</span></div>
     {rows.map(line)}</>}
-   {!!pending.length&&<button className="btn secondary" disabled={locked} onClick={()=>void commit(true)}>核对原结果 · {pending.length} 项</button>}
+   {!!pending.length&&<button className="btn secondary" disabled={locked} onClick={()=>void commit(true)}>{uiText("核对原结果 · ")}{pending.length}{uiText(" 项")}</button>}
    {!closed&&!invalid&&<><div className="wp-actions">
-    <button className="text-link" disabled={locked} onClick={add}>＋ 添加一项</button>
-    {!compact&&!!selected.length&&<button className="text-link" disabled={locked||!!pending.length} onClick={()=>start('',selected.map(x=>x.row))}>为所选起草说明书</button>}
+    <button className="text-link" disabled={locked} onClick={add}>{uiText("＋ 添加一项")}</button>
+    {!compact&&!!selected.length&&<button className="text-link" disabled={locked||!!pending.length} onClick={()=>start('',selected.map(x=>x.row))}>{uiText("为所选起草说明书")}</button>}
    </div>
-   {plan.evidence&&<label className="small"><input type="checkbox" checked={restart} onChange={()=>reset(!restart)}/>仅按本次重做，不沿用此前对话</label>}
-   <div className="wp-ask"><textarea aria-label="拆解要求" maxLength={20000} rows={1} placeholder={compact?item.name:'调整分工、增减任务，或询问拆解依据…'} value={plan.question} disabled={locked} onChange={e=>save({question:e.target.value})}/>
-    <button className="btn primary small" aria-label={compact?'讨论拆解':undefined} disabled={locked||!!pending.length||!compact&&!plan.question.trim()} onClick={()=>start(plan.question.trim()||defaultRequest)}>{compact?'✧':'发送要求'}</button></div>
+   {plan.evidence&&<label className="small"><input type="checkbox" checked={restart} onChange={()=>reset(!restart)}/>{uiText("仅按本次重做，不沿用此前对话")}</label>}
+   <div className="wp-ask"><textarea aria-label={uiText("拆解要求")} maxLength={20000} rows={1} placeholder={compact?item.name:uiText('调整分工、增减任务，或询问拆解依据…')} value={plan.question} disabled={locked} onChange={e=>save({question:e.target.value})}/>
+    <button className="btn primary small" aria-label={compact?uiText('讨论拆解'):undefined} disabled={locked||!!pending.length||!compact&&!plan.question.trim()} onClick={()=>start(plan.question.trim()||defaultRequest)}>{compact?'✧':uiText('发送要求')}</button></div>
    </>}
    {ai.control}
    {!!rows.length&&!closed&&<div className="wp-actions">
-    <small>仅建勾选项，不自动委托。未选项保留。</small>
-    {!invalid&&!compact&&<button className="text-link" disabled={locked||!!pending.length} onClick={()=>start(defaultRequest)}>重新核对</button>}
-    {!invalid&&<button className="btn primary small" disabled={locked||!!pending.length||stale||!selected.length||selected.some(x=>!x.name.trim())} onClick={()=>void commit()}>创建 {selected.length} 项任务</button>}
+    <small>{uiText("仅建勾选项，不自动委托。未选项保留。")}</small>
+    {!invalid&&!compact&&<button className="text-link" disabled={locked||!!pending.length} onClick={()=>start(defaultRequest)}>{uiText("重新核对")}</button>}
+    {!invalid&&<button className="btn primary small" disabled={locked||!!pending.length||stale||!selected.length||selected.some(x=>!x.name.trim())} onClick={()=>void commit()}>{uiText("创建 ")}{selected.length}{uiText(" 项任务")}</button>}
    </div>}
    {!invalid&&(!!rows.length||!!plan.evidence)&&!pending.length&&<button className="text-link small" disabled={locked} onClick={()=>{
     if(!discard){warn(true);return;}
     save({rows:[],evidence:undefined,answer:'',question:'',revision:item.revision});warn(false);
-   }}>{discard?'确认放弃未建建议，已建任务不变':'放弃建议'}</button>}
+   }}>{discard?uiText('确认放弃未建建议，已建任务不变'):uiText('放弃建议')}</button>}
   </>}
-  {message&&<p role="status">{message}</p>}
-  {!compact&&!!existing.length&&<section className="wp-built"><strong>已建任务 · {existing.length}</strong>
+  {message&&<p role="status">{uiLabel(message)}</p>}
+  {!compact&&!!existing.length&&<section className="wp-built"><strong>{uiText("已建任务 · ")}{existing.length}</strong>
    {existing.map(t=><div key={t.id} className="wp-existing">
     <button className="text-link" onClick={()=>navigate('/tasks/'+t.id)}>{t.name} · {t.code}</button>
-    <button className="text-link" disabled={closed||locked} onClick={()=>void arrange(t)}>{t.owner?.name??'待指定'}</button>
-    <small>{t.dueDate??'日期待定'} · {{low:'低',normal:'普通',high:'高'}[t.priority]}</small>
-    <button className="btn quiet small" aria-label={'编辑安排 '+t.code} disabled={closed||locked} onClick={()=>void arrange(t)}><Icon name="edit" size={14}/></button>
+    <button className="text-link" disabled={closed||locked} onClick={()=>void arrange(t)}>{t.owner?.name??uiText('待指定')}</button>
+    <small>{t.dueDate??uiText('日期待定')} · {uiLabel({low:'低',normal:'普通',high:'高'}[t.priority])}</small>
+    <button className="btn quiet small" aria-label={uiText('编辑安排 ')+t.code} disabled={closed||locked} onClick={()=>void arrange(t)}><Icon name="edit" size={14}/></button>
    </div>)}</section>}
  </section>;
 }

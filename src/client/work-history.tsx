@@ -1,3 +1,4 @@
+import {uiText,uiLabel} from './language.ts';
 import {originalInput} from '../shared/assistant.ts';
 import {useEffect,useMemo,useState} from 'react';
 import type {AssistantView,Thread,Topic,Turn} from '../shared/assistant.ts';
@@ -85,54 +86,53 @@ export function WorkHistory({w,a,close,navigate,compact=false}:{compact?:boolean
  const blocked=view&&(view.active||view.turns.some(unresolved)||pending&&!view.turns.some(t=>t.operationId===pending));
  function input(value:string){
   return <div><p className="wh-old-text">{value}</p>
-   <button className="text-link" onClick={()=>void navigator.clipboard.writeText(value).then(()=>say('已复制，粘贴前请核对目标和版本。'),()=>fail('请选中输入手工复制。'))}>复制输入</button></div>;
+   <button className="text-link" onClick={()=>void navigator.clipboard.writeText(value).then(()=>say('已复制，粘贴前请核对目标和版本。'),()=>fail('请选中输入手工复制。'))}>{uiText("复制输入")}</button></div>;
  }
- return <Dialog drawer={compact} wide={!compact} className={compact?'sx-history':''} title={compact?'旧讨论记录':'旧助手记录'} description="仅搜索本人在当前空间的辅助记录。查看不会请求模型或写入业务稿。" onClose={close} busy={writing}>
+ return <Dialog drawer={compact} wide={!compact} className={compact?'sx-history':''} title={compact?uiText('旧讨论记录'):uiText('旧助手记录')} description={uiText("仅搜索本人在当前空间的辅助记录。查看不会请求模型或写入业务稿。")} onClose={close} busy={writing}>
   <div className="dialog-body stack wh-old">
-   {error&&<p role="alert">{error}</p>}
-   {message&&<p role="status">{message}</p>}
-   {id&&<button className="text-link" disabled={writing||busy} onClick={()=>choose('')}>返回记录</button>}
-   {busy&&<p role="status">正在核对原记录…</p>}
-   {error&&<button className="text-link" disabled={writing||busy} onClick={()=>reload(x=>x+1)}>重新读取</button>}
+   {error&&<p role="alert">{uiLabel(error)}</p>}
+   {message&&<p role="status">{uiLabel(message)}</p>}
+   {id&&<button className="text-link" disabled={writing||busy} onClick={()=>choose('')}>{uiText("返回记录")}</button>}
+   {busy&&<p role="status">{uiText("正在核对原记录…")}</p>}
+   {error&&<button className="text-link" disabled={writing||busy} onClick={()=>reload(x=>x+1)}>{uiText("重新读取")}</button>}
    {!id&&<>
-    <label className="field">搜索旧记录<input type="search" maxLength={200} placeholder="提问、未发输入、临时资料或对象类型" value={query} onChange={e=>{setRows([]);more(12);next(false);lock(true);search(e.target.value);}}/></label>
-    {!busy&&!error&&!rows.length&&<p>没有匹配的辅助记录</p>}
+    <label className="field">{uiText("搜索旧记录")}<input type="search" maxLength={200} placeholder={uiText("提问、未发输入、临时资料或对象类型")} value={query} onChange={e=>{setRows([]);more(12);next(false);lock(true);search(e.target.value);}}/></label>
+    {!busy&&!error&&!rows.length&&<p>{uiText("没有匹配的辅助记录")}</p>}
     {rows.map(r=><button className="wh-old-row" key={r.conversation} onClick={()=>choose(r.conversation)}>
      <strong>{r.title}</strong><small>{label(r.target)} · {time(r.updatedAt)} · {r.conversation.slice(0,8)}</small></button>)}
-    {hasMore&&<button className="text-link" disabled={writing||busy} onClick={()=>more(limit+12)}>更多记录</button>}
+    {hasMore&&<button className="text-link" disabled={writing||busy} onClick={()=>more(limit+12)}>{uiText("更多记录")}</button>}
    </>}
    {view&&<>
-    <div><h3>{view.title}</h3><small>{label(view.thread.target)} · {time(view.thread.updatedAt)} · 只读查看</small></div>
-    {view.stale&&<p>原对象或基准已变化。请核对准确版本，勿直接采用旧建议。</p>}
-    {view.historyUnavailable&&<p role="alert">原件或历史暂不可读，已保留记录。</p>}
-    {view.thread.input&&<section><h4>已保存的未发送输入</h4>{input(view.thread.input)}</section>}
-    {draft&&draft!==view.thread.input&&<section><h4>本窗口另有输入</h4>{input(draft)}</section>}
+    <div><h3>{view.title}</h3><small>{label(view.thread.target)} · {time(view.thread.updatedAt)}{uiText(" · 只读查看")}</small></div>
+    {view.stale&&<p>{uiText("原对象或基准已变化。请核对准确版本，勿直接采用旧建议。")}</p>}
+    {view.historyUnavailable&&<p role="alert">{uiText("原件或历史暂不可读，已保留记录。")}</p>}
+    {view.thread.input&&<section><h4>{uiText("已保存的未发送输入")}</h4>{input(view.thread.input)}</section>}
+    {draft&&draft!==view.thread.input&&<section><h4>{uiText("本窗口另有输入")}</h4>{input(draft)}</section>}
     {(view.thread.scope.temporary||note)&&<section>
-     <h4>本人填写的临时资料</h4><small>仅供核对和复制，不沿用当时的资料授权。</small>
-     {view.thread.scope.temporary&&<><strong>已保存</strong>{input(view.thread.scope.temporary)}</>}
-     {note&&note!==view.thread.scope.temporary&&<><strong>本窗口另有内容</strong>{input(note)}</>}
+     <h4>{uiText("本人填写的临时资料")}</h4><small>{uiText("仅供核对和复制，不沿用当时的资料授权。")}</small>
+     {view.thread.scope.temporary&&<><strong>{uiText("已保存")}</strong>{input(view.thread.scope.temporary)}</>}
+     {note&&note!==view.thread.scope.temporary&&<><strong>{uiText("本窗口另有内容")}</strong>{input(note)}</>}
     </section>}
     {view.turns.map(t=>{
      const x=view.exchanges.find(x=>x.operationId===t.operationId);
      return <section className="wh-old-turn" key={t.operationId}>
-      <small>{time(t.startedAt)} · {t.state==='done'?'已回答':t.state==='cancelled'?'已停止':t.state==='failed'?'未完成':'待核对'}</small>
+      <small>{time(t.startedAt)} · {t.state==='done'?uiText('已回答'):t.state==='cancelled'?uiText('已停止'):t.state==='failed'?uiText('未完成'):uiText('待核对')}</small>
       {x&&<>{compact?input(originalInput(view.thread.target,x.question)):<h4>{x.question}</h4>}<p className="wh-old-text">{x.answer}</p></>}
       {t.sources.map(s=><p key={s.key}>{s.title} · {levels[s.level]}</p>)}
-      {t.suggestions.map(s=><div key={s.id}><strong>{s.title}</strong> · {({pending:'未采用',discarded:'已放弃',prepared:'已带入原表单',applied:'已采用',unknown:'待核对'})[s.state]}
-       {s.state==='pending'&&s.text&&<details><summary>查看原建议</summary><p className="wh-old-text">{s.text}</p>
-        <button className="text-link" disabled={writing||busy||!!blocked} onClick={()=>void act(async()=>{await api.request(id,'discard',{operationId:t.operationId,candidate:s.id});reload(n=>n+1);})}>放弃未采用建议</button></details>}
+      {t.suggestions.map(s=><div key={s.id}><strong>{s.title}</strong> · {uiLabel(({pending:'未采用',discarded:'已放弃',prepared:'已带入原表单',applied:'已采用',unknown:'待核对'})[s.state])}
+       {s.state==='pending'&&s.text&&<details><summary>{uiText("查看原建议")}</summary><p className="wh-old-text">{s.text}</p>
+        <button className="text-link" disabled={writing||busy||!!blocked} onClick={()=>void act(async()=>{await api.request(id,'discard',{operationId:t.operationId,candidate:s.id});reload(n=>n+1);})}>{uiText("放弃未采用建议")}</button></details>}
       </div>)}
-      <details><summary>原操作与回执</summary>{t.operationId}{t.activity.map((a,i)=><p key={i}>{a.label} · {a.state==='saved'?'已保存':a.state==='unknown'?'待核对':a.state} {a.operationId}</p>)}</details>
-      {unresolved(t)&&!view.active&&<button disabled={writing||busy} className="btn secondary" onClick={()=>void act(async()=>{await api.request(id,'reconcile',{operationId:t.operationId});reload(n=>n+1);})}>核对原操作</button>}
+      <details><summary>{uiText("原操作与回执")}</summary>{t.operationId}{t.activity.map((a,i)=><p key={i}>{a.label} · {a.state==='saved'?uiText('已保存'):a.state==='unknown'?uiText('待核对'):a.state} {a.operationId}</p>)}</details>
+      {unresolved(t)&&!view.active&&<button disabled={writing||busy} className="btn secondary" onClick={()=>void act(async()=>{await api.request(id,'reconcile',{operationId:t.operationId});reload(n=>n+1);})}>{uiText("核对原操作")}</button>}
      </section>;
     })}
-    {path&&<button className="btn secondary" onClick={()=>{close();navigate(path);}}>打开原业务对象</button>}
-    {blocked&&<p role="status">原操作尚未核实，请先核对。不会自动重发或清理。</p>}
-    {view.active&&<button className="btn secondary" disabled={writing||busy} onClick={()=>void act(async()=>{await api.request(id,'stop',{operationId:view.active});reload(n=>n+1);})}>停止本轮</button>}
-    <button className="text-link" disabled={writing||busy} onClick={()=>{show(null);ask(false);reload(n=>n+1);}}>重新核对状态</button>
-    {!confirm?<button className="text-link" disabled={writing||busy||!!blocked||view.historyUnavailable} onClick={()=>ask(true)}>清理本项历史</button>:
-     <div className="callout warning">仅清理「{view.title}」本条辅助历史、输入、临时资料及建议。正式正文、业务原件、引用与业务回执不变。已导出的备份仍可包含旧记录。
-      <div className="aa-actions"><button className="btn secondary" disabled={writing||busy} onClick={()=>ask(false)}>取消清理</button>
+    {path&&<button className="btn secondary" onClick={()=>{close();navigate(path);}}>{uiText("打开原业务对象")}</button>}
+    {blocked&&<p role="status">{uiText("原操作尚未核实，请先核对。不会自动重发或清理。")}</p>}
+    {view.active&&<button className="btn secondary" disabled={writing||busy} onClick={()=>void act(async()=>{await api.request(id,'stop',{operationId:view.active});reload(n=>n+1);})}>{uiText("停止本轮")}</button>}
+    <button className="text-link" disabled={writing||busy} onClick={()=>{show(null);ask(false);reload(n=>n+1);}}>{uiText("重新核对状态")}</button>
+    {!confirm?<button className="text-link" disabled={writing||busy||!!blocked||view.historyUnavailable} onClick={()=>ask(true)}>{uiText("清理本项历史")}</button>:
+     <div className="callout warning">{uiText("仅清理「")}{view.title}{uiText("」本条辅助历史、输入、临时资料及建议。正式正文、业务原件、引用与业务回执不变。已导出的备份仍可包含旧记录。")}<div className="aa-actions"><button className="btn secondary" disabled={writing||busy} onClick={()=>ask(false)}>{uiText("取消清理")}</button>
        <button className="btn primary" disabled={writing||busy||!!blocked} onClick={()=>void act(async()=>{
         await api.forget(view);
         try{
@@ -140,7 +140,7 @@ export function WorkHistory({w,a,close,navigate,compact=false}:{compact?:boolean
          if(sessionStorage.getItem(key)===id)sessionStorage.removeItem(key);
         }catch{fail('本窗口缓存未能清理，请关闭本窗口。');}
         choose('');say('已清理本项历史');
-       })}>确认清理</button></div>
+       })}>{uiText("确认清理")}</button></div>
      </div>}
    </>}
   </div>

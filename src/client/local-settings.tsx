@@ -1,3 +1,4 @@
+import {uiText,uiLabel,locale} from './language.ts';
 import {MailAccounts} from './dispatch-accounts.tsx';
 import {AssistanceSettings} from './assistant-policy.tsx';
 import {Contacts} from './dispatch-contacts.tsx';
@@ -27,7 +28,7 @@ function requestOf(x:Pending):SaveSettings{
  return {workspaceId,actorId,operationId,expectedRevision,assistant,recipient,channel};
 }
 const channels={manual:'人工交接',copy:'复制任务说明书 / 本地导出',directed:'GitHub 任务市场 · 定向安排',open:'GitHub 任务市场 · 开放领取'};
-const date=(s:string)=>new Intl.DateTimeFormat('zh-CN',{dateStyle:'long',timeStyle:'long'}).format(new Date(s));
+const date=(s:string)=>new Intl.DateTimeFormat(locale(),{dateStyle:'long',timeStyle:'long'}).format(new Date(s));
 type Props={sheet?:{close():void;back():void};initialSection?:number;workspace:{id:string;name:string};actor:{id:string;name:string};theme:Theme;appearance():void};
 function exportText(values:LocalValues){
  const text=['当前偏好输入 · 仅供本人留存','旧版偏好：'+values.assistant,'默认协作者提示：'+values.recipient,'更多方式偏好：'+channels[values.channel]].join('\n');
@@ -137,58 +138,56 @@ export function SettingsPage({sheet,workspace,actor,theme,appearance,initialSect
  const dirty=base&&(draft.recipient!==base.recipient||draft.channel!==base.channel);
  const locked=disabled||!!conflict||storageError;
  const recovery=(error||pending||conflict||storageError)&&<div className="callout warning ol-recovery" role="alert">
-  {error&&<p>{error}</p>}
-  {!base&&error&&<button className="text-link" onClick={()=>retry(n=>n+1)}>重试读取</button>}
-  {storageError&&<p>当前标签页的偏好草稿或待核记录不可用。当前输入可导出。恢复浏览器存储后重试。<button className="text-link" disabled={rereading||busy} onClick={recoverStorage}>重新读取本地偏好</button></p>}
-  {conflict&&<><p>已保存偏好与原稿的基准不同。请核对最新内容后继续。协作者提示为「{conflict.recipient||'空'}」，交接方式为「{channels[conflict.channel]}」。</p>
+  {error&&<p>{uiLabel(error)}</p>}
+  {!base&&error&&<button className="text-link" onClick={()=>retry(n=>n+1)}>{uiText("重试读取")}</button>}
+  {storageError&&<p>{uiText("当前标签页的偏好草稿或待核记录不可用。当前输入可导出。恢复浏览器存储后重试。")}<button className="text-link" disabled={rereading||busy} onClick={recoverStorage}>{uiText("重新读取本地偏好")}</button></p>}
+  {conflict&&<><p>{uiText("已保存偏好与原稿的基准不同。请核对最新内容后继续。协作者提示为「")}{conflict.recipient||uiText('空')}{uiText("」，交接方式为「")}{uiLabel(channels[conflict.channel])}」。</p>
    <button className="text-link" onClick={()=>{
     if(!base)return;
     const next=restore({...draft,...changes(draft,base)},conflict);
     setBase(conflict);remember(next,conflict);compare(null);fail('');
-   }}>保留旧版输入</button>
-   <button className="text-link" onClick={()=>{setBase(conflict);remember(conflict,conflict);compare(null);fail('');}}>放弃输入并采用最新值</button></>}
-  {pending&&!busy&&<><p>原偏好保存待核对 · 协作者「{pending.recipient||'空'}」 · {channels[pending.channel]}</p>
-   <button className="text-link" onClick={()=>exportText(pending)}>导出原操作输入</button>
-   <button className="text-link" onClick={()=>void checkOriginal()}>核对原保存结果</button>
-   {missing&&<p>暂未找到原回执。旧偏好已停用，保留原操作供核对。</p>}</>}
-  {base&&!busy&&<button className="text-link" onClick={()=>exportText(draft)}>导出当前输入</button>}
+   }}>{uiText("保留旧版输入")}</button>
+   <button className="text-link" onClick={()=>{setBase(conflict);remember(conflict,conflict);compare(null);fail('');}}>{uiText("放弃输入并采用最新值")}</button></>}
+  {pending&&!busy&&<><p>{uiText("原偏好保存待核对 · 协作者「")}{pending.recipient||uiText('空')}」 · {uiLabel(channels[pending.channel])}</p>
+   <button className="text-link" onClick={()=>exportText(pending)}>{uiText("导出原操作输入")}</button>
+   <button className="text-link" onClick={()=>void checkOriginal()}>{uiText("核对原保存结果")}</button>
+   {missing&&<p>{uiText("暂未找到原回执。旧偏好已停用，保留原操作供核对。")}</p>}</>}
+  {base&&!busy&&<button className="text-link" onClick={()=>exportText(draft)}>{uiText("导出当前输入")}</button>}
  </div>;
  if(sheet)return <WorkspaceBackup w={w} a={a} blocked={disabled||!!storageError||!!conflict||!!(base&&Object.values(changes(draft,base)).some(Boolean))}
   sheet={{...sheet,name:workspace.name,actor:actor.name,recovery,diagnostics:<>
-   <p>本机目录 · aurora.sqlite 保存业务关系，contents 存放已接收原件。</p>
-   <p>个人偏好 · {base?.savedAt?date(base.savedAt):base?'尚未保存':'待核对'}</p>
+   <p>{uiText("本机目录 · aurora.sqlite 保存业务关系，contents 存放已接收原件。")}</p>
+   <p>{uiText("个人偏好 · ")}{base?.savedAt?date(base.savedAt):base?uiText('尚未保存'):uiText('待核对')}</p>
    <SemanticStatus workspaceId={w}/></>}}/>;
  return <section className="ol-page">
-  <header><p className="eyebrow">WORKSPACE SETTINGS</p><h1>设置</h1><p>配置辅助环境、外部协作与知识云连接，管理本地资料。</p></header>
-  <div className="ol-layout"><nav aria-label="设置分区">{sections.map((name,n)=><button key={name} aria-current={section===n?'page':undefined} onClick={()=>select(n)}><Icon name={icons[n]!}/>{name}</button>)}</nav>
+  <header><p className="eyebrow">WORKSPACE SETTINGS</p><h1>{uiText("设置")}</h1><p>{uiText("配置辅助环境、外部协作与知识云连接，管理本地资料。")}</p></header>
+  <div className="ol-layout"><nav aria-label={uiText("设置分区")}>{sections.map((name,n)=><button key={name} aria-current={section===n?'page':undefined} onClick={()=>select(n)}><Icon name={icons[n]!}/>{uiText(name)}</button>)}</nav>
    <div className="ol-body">{recovery}
-   {base&&draft.assistant!==base.assistant&&<div className="callout">旧版偏好输入 · {draft.assistant||'空白'}。此项已停用，不随协作偏好提交。
-    <button className="text-link" onClick={()=>exportText(draft)}>导出旧版输入</button>
-    <button className="text-link" disabled={locked} onClick={()=>discardLegacy({...draft,assistant:base.assistant})}>放弃旧版输入</button></div>}
-   {!base&&!error&&<p role="status">正在读取本地偏好…</p>}
+   {base&&draft.assistant!==base.assistant&&<div className="callout">{uiText("旧版偏好输入 · ")}{draft.assistant||uiText('空白')}{uiText("。此项已停用，不随协作偏好提交。")}<button className="text-link" onClick={()=>exportText(draft)}>{uiText("导出旧版输入")}</button>
+    <button className="text-link" disabled={locked} onClick={()=>discardLegacy({...draft,assistant:base.assistant})}>{uiText("放弃旧版输入")}</button></div>}
+   {!base&&!error&&<p role="status">{uiText("正在读取本地偏好…")}</p>}
    {section===0&&<>
     <AssistanceSettings w={w} a={a}/>
-    <Card title="管理辅助配置" intro="个人默认配置用于下一次请求，在途请求保留原配置。">
+    <Card title={uiText("管理辅助配置")} intro={uiText("个人默认配置用于下一次请求，在途请求保留原配置。")}>
      {base&&<ModelSettings w={w} a={a}/>}
-     <p>模型只用于业务中的智能操作。未配置时仍可手工办理。</p>
+     <p>{uiText("模型只用于业务中的智能操作。未配置时仍可手工办理。")}</p>
     </Card></>}
    {section===1&&<>
     <MailAccounts key={w+a} workspace={w}/>
     <Contacts workspace={w}/>
-    {dirty&&<div className="callout">旧版协作偏好已停用，未保存的输入仍保留。
-     <button className="text-link" onClick={()=>exportText(draft)}>导出旧版输入</button>
-     <button className="text-link" disabled={locked} onClick={()=>discardLegacy({...draft,recipient:base.recipient,channel:base.channel})}>放弃旧版协作输入</button></div>}
+    {dirty&&<div className="callout">{uiText("旧版协作偏好已停用，未保存的输入仍保留。")}<button className="text-link" onClick={()=>exportText(draft)}>{uiText("导出旧版输入")}</button>
+     <button className="text-link" disabled={locked} onClick={()=>discardLegacy({...draft,recipient:base.recipient,channel:base.channel})}>{uiText("放弃旧版协作输入")}</button></div>}
    </>}
    {section===2&&<CloudSettings key={w+a} w={w} a={a}/>}
    {section===3&&<>
-    <Card title="本地保存与范围" intro={'当前工作空间 · '+workspace.name}>
-     <p>本地语义索引只用于当前工作空间。重建不发布知识，也不授予云端读取权。</p><SemanticStatus key={workspace.id} workspaceId={workspace.id}/>
-     <Row name="本机应用数据目录" text="业务记录、准确版本和关系保存在本机 aurora.sqlite，已接收的原件由本机 contents 文件目录管理。" state="本地存储"/>
-     <Row name="个人偏好" text={base?.savedAt?'最近成功保存偏好 · '+date(base.savedAt):base?'尚未保存个人偏好':'保存时间待核对'} state={pending?'结果待核对':base?'本空间本人':'暂不可读'}/>
-     <Row name="设备外观" text={'当前主题 · '+({system:'跟随系统',light:'浅色',dark:'深色'})[theme]+'。仅保存在当前浏览器。'} state={<button className="btn secondary small" onClick={appearance}>调整外观</button>}/>
+    <Card title={uiText("本地保存与范围")} intro={uiText('当前工作空间 · ')+workspace.name}>
+     <p>{uiText("本地语义索引只用于当前工作空间。重建不发布知识，也不授予云端读取权。")}</p><SemanticStatus key={workspace.id} workspaceId={workspace.id}/>
+     <Row name={uiText("本机应用数据目录")} text={uiText("业务记录、准确版本和关系保存在本机 aurora.sqlite，已接收的原件由本机 contents 文件目录管理。")} state="本地存储"/>
+     <Row name={uiText("个人偏好")} text={base?.savedAt?uiText('最近成功保存偏好 · ')+date(base.savedAt):base?uiText('尚未保存个人偏好'):uiText('保存时间待核对')} state={pending?'结果待核对':base?'本空间本人':'暂不可读'}/>
+     <Row name={uiText("设备外观")} text={uiText('当前主题 · ')+uiLabel(({system:'跟随系统',light:'浅色',dark:'深色'})[theme])+uiText('。仅保存在当前浏览器。')} state={<button className="btn secondary small" onClick={appearance}>{uiText("调整外观")}</button>}/>
     </Card>
     <WorkspaceBackup w={w} a={a} blocked={disabled||!!conflict||!!(base&&Object.values(changes(draft,base)).some(Boolean))}/>
-    <Card title="辅助历史与数据边界" intro="从搜索工作空间的旧助手记录按原身份查看或清理。">
+    <Card title={uiText("辅助历史与数据边界")} intro={uiText("从搜索工作空间的旧助手记录按原身份查看或清理。")}>
      <HistoryBoundary/>
     </Card></>}
    </div>

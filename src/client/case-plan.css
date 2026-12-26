@@ -21,7 +21,7 @@
  .wp-columns{display:none}
  .wp-line .wp-fields{grid-template-columns:18px 1fr 1fr;gap:4px}
  .wp-fields div{grid-column:2/-1}
- .wp-fields input[aria-label="候选负责人"],.wp-fields select{grid-column:2}
+ .wp-fields input[data-owner],.wp-fields select{grid-column:2}
  .wp-more{margin-left:0;padding:6px}
 }
 @container(min-width:611px){.wp-more .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}}

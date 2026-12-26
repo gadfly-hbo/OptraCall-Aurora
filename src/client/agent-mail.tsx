@@ -1,3 +1,4 @@
+import {uiText} from './language.ts';
 import {useDispatchReceipt} from './dispatch-receipt.ts';
 import {useEffect,useRef,useState} from 'react';
 import type {MailContact,MailEntry,MailFile,MailView} from '../shared/agent-mail.ts';
@@ -49,16 +50,16 @@ export function useAgentMail(workspaceId:string|undefined,c:CollaborationControl
 export type AgentMail=ReturnType<typeof useAgentMail>;
 export function MailFiles({files}:{files:MailFile[]}){
  return <div className="am-files">
-  <h3>附件 · {files.length} 件 · 合计 {files.reduce((sum,x)=>sum+x.size,0)} B</h3>
-  {files.map((f,i)=><details key={i}><summary>{f.name}　·　{f.size} B　·　查看内容</summary>
+  <h3>{uiText("附件 · ")}{files.length}{uiText(" 件 · 合计 ")}{files.reduce((sum,x)=>sum+x.size,0)} B</h3>
+  {files.map((f,i)=><details key={i}><summary>{f.name}　·　{f.size}{uiText(" B　·　查看内容")}</summary>
    {f.text!==null&&<div className="am-raw">{f.text}</div>}
-   {f.contentId&&<a className="text-link" href={'/api/contents/'+encodeURIComponent(f.contentId)+'/bytes'} download>下载准确原件</a>}
-   {f.text===null&&!f.contentId&&<p>原件暂不可读，请先核对收取记录。</p>}
+   {f.contentId&&<a className="text-link" href={'/api/contents/'+encodeURIComponent(f.contentId)+'/bytes'} download>{uiText("下载准确原件")}</a>}
+   {f.text===null&&!f.contentId&&<p>{uiText("原件暂不可读，请先核对收取记录。")}</p>}
    <small>SHA-256 {f.sha256}</small></details>)}
  </div>;
 }
 export function MailEnvelope({message,to}:{message:MailEntry;to?:string}){
- return <><div className="am-envelope"><header><h3>{message.subject}</h3><div>发件人　{message.from}</div>{to&&<div>收件人　{to}</div>}</header>
+ return <><div className="am-envelope"><header><h3>{message.subject}</h3><div>{uiText("发件人　")}{message.from}</div>{to&&<div>{uiText("收件人　")}{to}</div>}</header>
   <div className="am-raw">{message.body}</div></div>
   {!!message.files.length&&<MailFiles files={message.files}/>}</>;
 }
