@@ -32,7 +32,7 @@ type Thread=Library&{increments?:Record<string,string>;learned?:string;notes?:{s
 type Row={started?:boolean;name:string;body:string;task:string;draft:string;id?:string;proof?:Proof;done?:boolean};
 type Plan={name:string;rows:Row[];group:string;id?:string};
 type Fence=Record<string,{id?:string;hash?:string}>;
-type State={limits?:Record<string,{memory?:'read'|'off';task?:string;control?:string}>;prior?:Fence;seen?:Record<string,true|'learn'>;owner:string;threads:Record<string,Thread>;plans:Record<string,Plan>;records:Record<string,{key:string;hash:string;id?:string}>};
+type State={limits?:Record<string,{memory?:'read'|'off';task?:string;control?:string;deletion?:string}>;prior?:Fence;seen?:Record<string,true|'learn'>;owner:string;threads:Record<string,Thread>;plans:Record<string,Plan>;records:Record<string,{key:string;hash:string;id?:string}>};
 const hash=(x:unknown)=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 function requireValue(ok:unknown,reason='INVALID_INPUT'):asserts ok {if(!ok)throw Error(reason)}
 function text(v:unknown,max=200){
@@ -156,6 +156,10 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
  // Even a read-only business query can precede a delayed write in this turn.
  if(fingerprint&&bound&&!db.seen?.[fingerprint]){
   (db.seen??={})[fingerprint]=true;
+  // The thread can be read again by a newer turn. Pin the original turn
+  // separately so a delayed write cannot borrow that fresh inspection.
+  const deletion=space.deletionEpoch();
+  if(typeof deletion==='string')((db.limits??={})[fingerprint]??={}).deletion=deletion;
   store();
  }
  if(!model&&op==='offer'&&a.mode==='open')return {};
@@ -387,6 +391,7 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
    }
    let operation:string=key();
    if(op==='learn'){
+    if(!host.control)requireValue(db.limits?.[fingerprint]?.deletion===space.deletionEpoch(),'STALE_VIEW');
     const increments=thread.increments??={};
     const identity=hash([turn,a]);
     // Mark the turn before Core writes. Learning in another turn must

@@ -832,6 +832,11 @@ test('续补复核 X14 pre-delete inspection revived via late learn when relearn
  await agent('inspect',{id:from.reportId},c,turn);
  await run({action:'experience',key:key(),id:exp.id,version:1,change:'delete',relearn:'allow'});
  await assert.rejects(agent('learn',{id:from.reportId,...note},c,turn));
+ // A fresh turn in the same conversation must not reauthorize the stale one.
+ const fresh=key();
+ await agent('inspect',{id:from.reportId},c,fresh);
+ await assert.rejects(agent('learn',{id:from.reportId,...note},c,turn),/STALE_VIEW/);
+ assert.notEqual((await agent('learn',{id:from.reportId,...note},c,fresh)).id,exp.id);
 });
 test('续补复核 X38-W archive/unarchive does not erase refusal',async t=>{
  const {exp,run,view,agent}=await journey(t);
