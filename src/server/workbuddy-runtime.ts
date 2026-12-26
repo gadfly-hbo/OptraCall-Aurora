@@ -144,8 +144,17 @@ function mount(root: string, lease: DatabaseSync, initialize: boolean) {
         return active().caseRecords.view(workspace.id,id).records.filter(r=>r.actor.id===actor.id&&
          r.state==='active'&&!r.materials?.length&&!r.detail.includes('依据 · '));
       },
-      consequences(id:string,version:number){
-        return readBasis(db=>consequences(db,workspace.id,actor.id,id,version));
+      consequences(id:string,version:number,advice?:string){
+        return readBasis(db=>{
+          const facts=consequences(db,workspace.id,actor.id,id,version);
+          // A prior text match rules out automatic credit. Never infer impact
+          // (or even acceptance of a particular phrase) from a handoff.
+          const prior=advice&&version>1&&db.prepare(
+            'SELECT 1 FROM brief_documents d JOIN brief_versions b ON b.workspace_id=d.workspace_id AND b.document_id=d.id '+
+            'WHERE d.workspace_id=? AND d.task_id=? AND b.actor_id=? AND b.version=? AND instr(b.body,?)>0'
+          ).get(workspace.id,id,actor.id,version-1,advice);
+          return {...facts,effect:prior?'existingText':'unknown'};
+        });
       },
       lessonUses(){return active().memory.lessonUses(workspace.id)},
       lessons(){return active().memory.lessonHistory(workspace.id)},

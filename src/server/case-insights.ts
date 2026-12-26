@@ -29,28 +29,31 @@ export function summarizeEvidence(scope:Scope,evidence:Comparison[]){
 
 function progress(db:DatabaseSync,w:string,actor:string,p:Policy,parent:string,exclude:readonly string[]){
  const [,,id,revision]=parent.split(':');
+ const findings=new Map<string,{state:string;coverage:string;finding:string;source:string}>();
  const scopes=new Map<string,Scope>(),items:Comparison[]=[];
  const rows=db.prepare("SELECT id,version FROM memory_links WHERE workspace_id=? AND actor_id=? AND target=? AND revision=? AND relation='answer'").all(w,actor,id!,revision!);
  for(const row of rows){
   const hit=readInsights(db,w,actor,p,'','',exclude,'memory:insight:'+row.id+':'+row.version,true)[0];
   if(!hit)continue;
-  const e=JSON.parse(hit.text).comparison as Comparison|undefined;
+  const value=JSON.parse(hit.text);
+  if(value.kind==='finding')findings.set(value.source,{state:'partial',coverage:value.condition,finding:value.quote,source:value.source});
+  const e=value.comparison as Comparison|undefined;
   if(!e)continue;
   const {population,measure,baseline,window}=e;
   const scope={population,measure,baseline,window};
   scopes.set(JSON.stringify(scope),scope);
   items.push(e);
  }
- return [...scopes.values()].map(scope=>({...scope,...summarizeEvidence(scope,items)}));
+ return [...findings.values(),...[...scopes.values()].map(scope=>({...scope,...summarizeEvidence(scope,items)}))];
 }
-const names={alternative:'当时未选方案与原因',agreement:'本人年度约定',observation:'个案观察',method:'方法线索',question:'待核问题',hypothesis:'待验证假设',counter:'待核反例',support:'待核支持'};
+const names={choice:'本案决定，不推断长期偏好',finding:'已核实的局部结果',alternative:'当时未选方案与原因',agreement:'本人年度约定',observation:'个案观察',method:'方法线索',question:'待核问题',hypothesis:'待验证假设',counter:'待核反例',support:'待核支持'};
 export type Kind=keyof typeof names;
 type Span={field:'content'|'detail';start:number;length:number};
 type Inference={method:string;boundary:string;counter?:string;revisit?:string;bases:string[]};
 export type Insight={inference?:Inference;comparison?:Comparison;agreement?:{quote:string;year:number};delivery?:{quote:string;condition:string;hash:string};source:string;kind:Kind;excerpt:Span;condition?:Span;turn:string;target?:string;qualification?:string;changedBy?:string};
 export type Change={relearn?:"allow"|"case";key:string;action:'stop'|'correct'|'archive'|'restore'|'delete';qualification:string};
 export type Learning={epoch:number;items:Map<string,Insight>;changes:Map<string,Change>};
-type Row={content:string;detail:string;name:string;case_id:string};
+type Row={kind?:string;content:string;detail:string;name:string;case_id:string};
 export function sourceKey(key:string,caseId:string){
  return key.startsWith('record:')&&caseId?'memory:'+caseId+':'+key.slice(7):key;
 }
@@ -58,7 +61,8 @@ function original(db:DatabaseSync,w:string,actor:string,p:Policy,source:string,e
  if(!/^memory:[a-f0-9-]{36}:[a-f0-9-]{36}:[1-9]\d*$/u.test(source)||
     !currentCaseMemory(db,w,actor,p,source,exclude))return;
  const [,id,ref,v]=source.split(':');
- return db.prepare(`SELECT r.content,r.detail,r.case_id,c.name FROM case_record_versions r
+ return db.prepare(`SELECT r.content,r.detail,r.case_id,c.name,t.kind FROM case_record_versions r
+  JOIN case_records t ON t.id=r.record_id AND t.workspace_id=r.workspace_id
   JOIN cases c ON c.workspace_id=r.workspace_id AND c.id=r.case_id
   WHERE r.workspace_id=? AND r.actor_id=? AND r.case_id=? AND r.record_id=? AND r.version=?`)
   .get(w,actor,id!,ref!,v!) as Row|undefined;
@@ -76,6 +80,7 @@ export function selectInsight(db:DatabaseSync,w:string,actor:string,p:Policy,sou
  quote:string,condition:string,exclude:readonly string[],body?:string){
  if(!Object.hasOwn(names,kind)||kind==='agreement'||kind==='alternative'&&!condition.trim())return;
  if(source.startsWith('memory:outcome:')){
+  if(kind==='choice'||kind==='finding')return;
   const o=outcomeRight(db,w,actor,p,source,exclude);
   if(!o||!body||(o.hash?createHash('sha256').update(body).digest('hex')!==o.hash:o.text!==body))return;
   const row={name:o.name,content:body,detail:'',case_id:''};
@@ -86,6 +91,8 @@ export function selectInsight(db:DatabaseSync,w:string,actor:string,p:Policy,sou
  }
  const row=original(db,w,actor,p,source,exclude);
  if(!row||row.detail.includes('依据 · '))return;
+ if(kind==='choice'&&(row.kind!=='decision'||quote!==row.content||condition!==row.detail))return;
+ if(kind==='finding'&&(row.kind!=='feedback'||!condition.trim()))return;
  const excerpt=span(row,quote);
  if(excerpt&&(kind==='support'||kind==='counter')&&condition.trim().startsWith('{')){
   try{
@@ -138,7 +145,7 @@ export function readInsights(db:DatabaseSync,w:string,actor:string,p:Policy,quer
   const score=[...terms].filter(t=>hay.includes(t)).length;
   if(!exact&&!score)continue;
   found.push({key,priority,title:names[note.kind]+' · '+source.name,text:JSON.stringify({comparison:parentOnly?note.comparison:note.comparison&&{...note.comparison,observation:undefined},progress:!parentOnly&&['question','hypothesis'].includes(note.kind)?progress(db,w,actor,p,key,exclude):undefined,year:owner?.year,kind:note.kind,quote,condition,
-   inference:note.inference,source:note.source,detail:source.detail,ownerCorrection:note.qualification,target:note.target}),link:owner?'/':o?'/tasks/'+o.origin.taskId:'/cases/'+source.case_id,score});
+   caseOnly:note.kind==='choice'?source.case_id:undefined,inference:note.inference,source:note.source,detail:source.detail,ownerCorrection:note.qualification,target:note.target}),link:owner?'/':o?'/tasks/'+o.origin.taskId:'/cases/'+source.case_id,score});
  }
  // Active corrections and counterexamples retain a place regardless
  // of age. Other matches stay in Core, accessible by a narrower query.

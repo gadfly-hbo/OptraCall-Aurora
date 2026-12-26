@@ -917,3 +917,70 @@ test('深化 2 · 插件本轮排除只影响指定原件与派生，跨轮不�
  assert.ok((await agent('inspect',{id:from.reportId,reason:'另一个问题'},c,key())).body);
  await assert.rejects(agent('inspect',{id:from.reportId},c,turn));
 });
+
+for(const detail of ['合同明定只能同期上线','两个月可试点，仍选同步推广'])test('深化 3 · E02–04 新工作保留本人选择与理由，未选不算失败 '+detail,async t=>{
+ const {create,group,base,run}=fixture(t),c=await create('case','新城推广');
+ await group('decision',c,{text:'同步推广，暂不试点',detail});
+ const record=(await run({action:'caseView',id:c})).records[0];
+ const agent=personalSession(base,{conversation:key(),turn:key(),model:true});
+ await agent({op:'discover',name:'推广'});await agent({op:'inspect',id:record.id});
+ const lesson=await agent({op:'learn',id:record.id,name:'推广比较',observation:'同步推广',unknown:'各渠道转化待观察'});
+ const later=personalSession(base,{conversation:key(),turn:key(),model:true});
+ const x=(await later({op:'decision',name:'推广'})).items.find(x=>x.id===lesson.id);
+ assert.equal(x.choice,'同步推广，暂不试点');assert.equal(x.reason,detail);
+ const data=JSON.parse((await later({op:'inspect',id:lesson.id})).body);
+ assert.deepEqual(data.decisions,[{caseId:c,id:record.id,version:1,choice:x.choice,reason:detail}]);
+ assert.equal((await run({action:'list'})).tasks.length,0);
+});
+
+test('深化 3 · B05 三城条件、相反观察和新目标同时可查，不推定长期选择',async t=>{
+ const {group,create,run,base}=fixture(t);
+ const cities=[['无锡','长租看转化','工作日未知'],['苏州','进店率低','仅周末样本'],['杭州','进店率高','活动日']];
+ for(const [city,text,detail] of cities){
+  const id=await create('case',city+'铺位评估');
+  await group('feedback',id,{text,detail});
+  const record=(await run({action:'caseView',id})).records[0];
+  const agent=personalSession(base,{conversation:key(),turn:key(),model:true});
+  await agent({op:'discover',name:city});await agent({op:'inspect',id:record.id});
+  await agent({op:'learn',name:city+'铺位评估',id:record.id,conditions:detail,observation:text});
+ }
+ const c=await create('case','无锡铺位评估');
+ await group('decision',c,{text:'周末快闪，优先曝光',detail:'愿承担试营成本'});
+ const record=(await run({action:'caseView',id:c})).records[0];
+ const agent=personalSession(base,{conversation:key(),turn:key(),model:true});
+ await agent({op:'discover',name:'快闪'});await agent({op:'inspect',id:record.id});
+ await agent({op:'learn',id:record.id,name:'无锡铺位评估',observation:record.content});
+ const {items}=await personalSession(base,{conversation:key(),turn:key(),model:true})({op:'decision',name:'铺位评估'});
+ for(const [,text,detail] of cities)assert.ok(items.some(v=>v.observation===text&&v.conditions===detail));
+ assert.ok(items.some(v=>v.choice===record.content&&v.reason===record.detail));
+ assert.equal((await run({action:'list'})).tasks.length,0);
+});
+
+test('深化 3 · E02 只拟稿、原说明书已有要求和模拟发送分别回看',async t=>{
+ const {agent,exp,k,view,create,cmd}=await journey(t);
+ await agent('discover',{name:'地铁口客流'});
+ const proposal=await agent('reuse',{id:k.id,experience:exp.id,name:'待议',body:note.advice});
+ const id=await create('task','已有要求');
+ await cmd('publish',id,{body:'原来就要'+note.advice});
+ await cmd('publish',id,{body:'本期继续'+note.advice,background:exp});
+ const prep={keys:[],recipient:'试点组',date:'2027-02-01'};
+ const {stamp}=await cmd('preflight',id,prep);
+ const {handoff}=await cmd('prepare',id,{...prep,stamp});
+ await cmd('fact',id,{handoff,kind:'sent',evidence:'隔离模拟'});
+ const links=(await view(exp)).links;
+ assert.equal(links.find(x=>x.id===proposal.id).effect,'draftOnly');
+ const used=links.find(x=>x.id===id&&!x.draft);
+ assert.equal(used.effect,'existingText');assert.equal(used.businessEffect,'unknown');
+ assert.deepEqual(used.handoffs[0].facts,['sent']);assert.deepEqual(used.deliveries,[]);
+});
+test('深化 3 · E03 旧案因窗口未选，换到两个月时可回查，不能判失败',async t=>{
+ const {create,run,group,base}=fixture(t),c=await create('case','推广比较');
+ await group('decision',c,{text:'先同步推广，未选分批试点',detail:'四周试点，当时仅两周'});
+ const r=(await run({action:'caseView',id:c})).records[0],agent=personalSession(base,{conversation:key(),turn:key(),model:true});
+ await agent({op:'discover',name:'试点'});await agent({op:'inspect',id:r.id});
+ await agent({op:'learn',id:r.id,name:'推广方案',conditions:r.detail,unknown:'分批试点成效未验证'});
+ for(const window of ['两周','两个月']){
+  const x=await personalSession(base,{conversation:key(),turn:key(),model:true})({op:'decision',name:window+'比较这次推广方案'});
+  assert.ok(x.items.some(v=>v.choice===r.content&&v.reason===r.detail&&v.unknown==='分批试点成效未验证'));
+ }
+});

@@ -408,7 +408,7 @@ export function commitInsights(db:DatabaseSync,w:string,actor:LocalActor,turn:st
    links.push({id,version:Number(n),relation:'answer',part:insight.kind});
   }
   const origin=originOf(insight.source);
-  const data:Data={...(insight.agreement?{personal:true as const}:origin?{taskId:origin.taskId,origin}:{caseId:insight.source.split(':')[1]!}),...(insight.comparison?{evidence:insight.comparison}:{}),kind:insight.target?'outcome':insight.kind==='alternative'?'observation':insight.kind as Data['kind'],
+  const data:Data={...(insight.agreement?{personal:true as const}:origin?{taskId:origin.taskId,origin}:{caseId:insight.source.split(':')[1]!}),...(insight.comparison?{evidence:insight.comparison}:{}),kind:insight.target?'outcome':['alternative','choice'].includes(insight.kind)?'observation':insight.kind as Data['kind'],
     text:'原件片段',author:insight.agreement?'owner':'agent',links,
     insight,markers:[stamp],changeDigest:identity,...(insight.kind==='question'?{status:'waiting'}:{})};
   runOperationInTransaction(db,w,actor,operation,{learning:identity},()=>appendMemory(db,owner,operation,operation,1,data),fail);

@@ -1060,3 +1060,32 @@ test('深化 2 · 本人删除按明确对象和重学决定办理，缺失信�
  assert.equal(f.policy.currentMemory(x.key),false);assert.equal(f.policy.currentMemory(f.source),true);
  assert.equal(await remember(f,'method'),undefined);
 });
+
+test('深化 3 · E04 原决定、限制与主动改选分别绑定本案，不把片段当本人决定',async t=>{
+ const f=fixture(t);
+ for(const reason of ['合同明定只能同期上线','两个月足够试点，比较后本人仍选同步推广']){
+  const c=f.api.createCase({...f.op(),name:'招商新城'});
+  const r=f.api.caseRecords.write({...f.op(),caseId:c.id,expectedRevision:c.revision,action:'create',kind:'decision',person:'本人',
+   content:'这次不试点，按同步推广办理',detail:reason,factAt:'2026-12-02T00:00:00Z'}).records[0]!;
+  const src='memory:'+c.id+':'+r.id+':1',a=await f.begin();
+  await a.tool('aurora_search_sources').run({query:src,offset:'0'});
+  const save=(quote:string)=>a.tool('aurora_case_insight').run({key:src,kind:'choice',quote,condition:reason,target:''});
+  await assert.rejects(save('试点'));await save(r.content);a.finish('done');
+  const x=JSON.parse(f.policy.insights('同步推广','',[]).find(x=>JSON.parse(x.text).source===src)!.text);
+  assert.equal(x.kind,'choice');assert.equal(x.condition,reason);assert.equal(x.caseOnly,c.id);
+ }
+ assert.equal(f.policy.assets(0).items.length,0);
+});
+test('深化 3 · 晚到反馈只回答一店，撤回后问题仍在',async t=>{
+ const f=fixture(t),question=await remember(f,'question');
+ const c=f.api.createCase({...f.op(),name:'招商回款'});
+ const r=f.api.caseRecords.write({...f.op(),caseId:c.id,expectedRevision:c.revision,action:'create',kind:'feedback',content:'已到账',detail:'北京一店',factAt:'2026-12-03T00:00:00Z'}).records[0]!;
+ const src='memory:'+c.id+':'+r.id+':1',a=await f.begin();
+ for(const query of ['招商',question.key,src])await a.tool('aurora_search_sources').run({query,offset:'0'});
+ const answer=(condition:string)=>a.tool('aurora_case_insight').run({kind:'finding',key:src,quote:r.content,condition,target:question.key});
+ await assert.rejects(answer('全部门店'));await answer(r.detail);a.finish('done');
+ const status=()=>JSON.parse(f.policy.insight(question.key,[])!.text).progress;
+ assert.deepEqual(status(),[{state:'partial',coverage:'北京一店',finding:'已到账',source:src}]);
+ f.api.caseRecords.write({...f.op(),caseId:c.id,expectedRevision:f.api.get('case',f.w,c.id).revision,action:'inactivate',recordId:r.id,expectedVersion:1,reason:'款项退回'});
+ assert.deepEqual(status(),[]);
+});

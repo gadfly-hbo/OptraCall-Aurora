@@ -82,7 +82,7 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
    const purpose=u.selection.items.find(x=>same(x,ref))?.purpose??
     (backgrounds(u).some(x=>same(x,ref))?'背景经验':null);
    if(!purpose)return [];
-   return [{id:u.id,version:u.version,draft:u.published?0:u.draft,purpose,...(u.published?space.consequences(u.id,u.version):{})}];
+   return [{id:u.id,version:u.version,draft:u.published?0:u.draft,purpose,...(u.published?space.consequences(u.id,u.version,groups.get(ref.id)?.[ref.version-1]?.advice):{effect:'draftOnly'})}];
   })};
  }
  function list(){return latest.map(({id,name,version,retired,archived,sources})=>({id,name,version,retired,archived,reports:sources.filter(s=>s.taskId).map(s=>s.id),experience:true}))}
@@ -189,6 +189,15 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
   for(const s of x.sources)await report(s,outbound);
   return x;
  }
+ // Reopen the exact business decision. Do not infer a standing preference
+ // from the observation or an omitted alternative, or expose an unread tail.
+ function decisions(x:Lesson){
+  return x.sources.flatMap(s=>{
+   if(!s.caseId||!('incomplete'in s)||s.incomplete!==false)return [];
+   const d=space.caseEvidence(s.caseId).find(row=>same(row,s));
+   return d?.kind==='decision'?[{caseId:s.caseId,id:s.id,version:s.version,choice:d.content,reason:d.detail}]:[];
+  });
+ }
  const backgroundFor=(id:string)=>backgrounds(uses.findLast(x=>x.id===id));
  function decorate(id:string,b:Brief|undefined,draft=false,version=0){
   if(!b)return b;
@@ -274,7 +283,7 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
      const records=space.caseEvidence(id).filter(r=>!exclude.includes(r.id)&&!invalid.has(r.id)&&
       !latest.some(x=>x.retired&&x.sources.some(s=>same(s,r))));
      add({id,kind:'case',name,version:revision},records.map(r=>(r.kind==='decision'?'决定':'反馈')+' '+r.content).join(' '));
-     for(const r of records)add({id:r.id,caseId:id,kind:r.kind,version:r.version,name:r.code},r.content+' '+r.detail);
+     for(const r of records)add({id:r.id,caseId:id,kind:r.kind,version:r.version,name:r.code},name+' '+r.content+' '+r.detail);
     }catch{incomplete=true}
    }
    for(const {id,name,revision,summary} of tasks){
@@ -317,14 +326,16 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
    if(items.length>=(brief?4:8)){incomplete=true;break}
    const {score,...item}=x;
    try{
-    const extra=x.kind==='experience'?words(await effective(x)):null;
+    const lesson=x.kind==='experience'?await effective(x):null;
+    const choices=lesson?decisions(lesson):[];
+    const extra=lesson?words(lesson):null;
     if(x.kind==='knowledge')await asset(x);
     if(x.kind==='report'&&!x.taskId)continue;
     seen[x.id]={kind:x.kind,id:x.id,version:x.version,...(x.taskId?{taskId:x.taskId}:{}),...(x.caseId?{caseId:x.caseId}:{}),...(x.rev?{rev:x.rev}:{})};
     const ref={id:x.id,version:x.version,...(extra&&refused(x)?
      {formal:'本人已拒绝将此版转为正式知识，不再建议正式化。'}:{})};
     if(['knowledge','experience'].includes(x.kind))viewed(ref);
-    const data=extra?{...item,...ref,...extra,snippet:undefined,caution:'背景个案，非因果或正式依据'}:item;
+    const data=extra?{...item,...ref,...extra,...(choices.length?{decisions:choices}:{}),snippet:undefined,caution:'背景个案，非因果或正式依据'}:item;
     const token=hash(data);
     if(brief){
      const compact={...ref,kind:x.kind,name:x.name};
@@ -332,7 +343,8 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
       items.push({...ref,kind:x.kind,unchanged:true});continue;
      }
      const clip=(s:string)=>s.length<=88?s:[...s].slice(0,87).join('')+'…';
-     items.push(extra?{...compact,conditions:clip(extra.conditions),sample:clip(extra.sample),observation:clip(extra.observation),
+     const single=choices.length===1?choices[0]:undefined;
+     items.push(extra?{...compact,...(single?{choice:clip(single.choice),reason:clip(single.reason),caseOnly:single.caseId}:{}),conditions:clip(extra.conditions),sample:clip(extra.sample),observation:clip(extra.observation),
       hypothesis:clip(extra.hypothesis),counter:clip(extra.counter),unknown:clip(extra.unknown),advice:clip(extra.advice)}:
       {...compact,conditions:x.conditions,snippet:x.snippet});
      t.sent=[...(t.sent??[]).slice(-95),'brief:'+token];
@@ -398,7 +410,7 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
    let body:string;
    if(ref.kind==='experience'){
     const current=await effective(ref);
-    body=JSON.stringify({...words(current),...(refused(ref)?{formal:'本人拒绝此版正式化，不再建议'}:{})});
+    body=JSON.stringify({...words(current),decisions:decisions(current),...(refused(ref)?{formal:'本人拒绝此版正式化，不再建议'}:{})});
    }else if(ref.kind==='knowledge'){
     const v=await asset(ref);check(v.rev===ref.rev);body=v.snapshot.body;
    }else{
