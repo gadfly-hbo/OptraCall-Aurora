@@ -8,7 +8,7 @@ import {createServer} from 'node:http';
 import {emptyKnowledgeSnapshot} from '../../src/shared/knowledge-contracts.ts';
 import {startLocalHost} from '../../src/server/local-host.ts';
 
-test('PIA host binds provider and exact receipt, native tools, original operation, stop and reopen',async t=>{
+for(const expires of [false,true])test(expires?'续补 X23-D.03 · 已取材后跨有效期才返回，不提供过期答复':'PIA host binds provider and exact receipt, native tools, original operation, stop and reopen',async t=>{
  const dataDir=realpathSync(mkdtempSync(join(tmpdir(),'aurora-chat-'))),credential=join(dataDir,'ref'),secret=randomUUID();
  writeFileSync(credential,secret,{mode:0o600});
  const calls:string[]=[];
@@ -137,14 +137,17 @@ test('PIA host binds provider and exact receipt, native tools, original operatio
  // A real SDK tool round has already sent permitted material. Withdrawal before the
  // provider answers must leave the input and receipt, never a usable late answer.
  const base={workspaceId,operationId:randomUUID()};
+ const clock=new Date(2030,5,14,23,59,59);
+ if(expires)t.mock.timers.enable({apis:['Date'],now:clock.getTime()});
  await host.management.knowledge.confirm({...base,id:asset,baseVersion:0,expectedRevision:0,expectedVersion:0,
-  snapshot:{...emptyKnowledgeSnapshot(),name:'合成标题',body:'受限合成材料',source:'合成'},reason:''});
+  snapshot:{...emptyKnowledgeSnapshot(),validUntil:expires?'2030-06-14':null,name:'合成标题',body:'受限合成材料',source:'合成'},reason:''});
  const key='knowledge:'+asset+':1';
  const scoped=await call('edit',{input:'读取本轮附件',revision:reduced.thread.revision,scope:{...reduced.thread.scope,include:[key]}});
  const late=call('send',{...request,revision:scoped.thread.revision,operationId:randomUUID(),range:scoped.range});
  await Promise.race([arrived.promise,late.then(()=>assert.fail('tool round ended early'))]);
  assert(calls[7]!.includes('受限合成材料'));
- host.management.knowledge.management.write({workspaceId,operationId:randomUUID(),id:asset,action:'restrict',expectedRevision:1,expectedVersion:1,baseVersion:1,text:''});
+ if(expires)t.mock.timers.tick(2000);
+ else host.management.knowledge.management.write({workspaceId,operationId:randomUUID(),id:asset,action:'restrict',expectedRevision:1,expectedVersion:1,baseVersion:1,text:''});
  release.resolve();
  const withdrawn=await late;
  assert.equal(withdrawn.turns.at(-1).state,'failed');

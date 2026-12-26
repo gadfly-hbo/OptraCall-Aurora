@@ -933,3 +933,24 @@ test('七组复核 · 同词成果完整分页',async t=>{
  assert.equal(new Set([...first.items,...more.items].map(x=>x.key)).size,18);
  step.finish('done');
 });
+
+test('续补 X23-D.03 · 当日准确版可用，过期后拒绝迟到工具写入并保留本人稿',async t=>{
+ const f=fixture(t),{api,w,op,task}=f;
+ const {emptyKnowledgeSnapshot}=await import('../../src/shared/knowledge-contracts.ts');
+ t.mock.timers.enable({apis:['Date'],now:new Date(2031,4,12,23,59,59).getTime()});
+ const id=key();
+ await api.knowledge.confirm({...op(),id,expectedVersion:0,expectedRevision:0,baseVersion:0,reason:'',
+  snapshot:{...emptyKnowledgeSnapshot(),name:'阶段约定',body:'按原地域抽样',validUntil:'2031-05-12'}});
+ api.briefs.saveDraft({...op(),id:task.id,baseVersion:1,expectedDraftRevision:0,baseTaskRevision:api.get('task',w,task.id).revision,
+  body:'本人单独修改',reason:'',references:[],providedBy:''});
+ const before=api.briefs.view(w,task.id);
+ const step=await f.begin(),q='knowledge:'+id+':1';
+ assert.match(await step.tool('aurora_search_sources').run({query:q,offset:'0'}),/按原地域抽样/);
+ step.ctx.verifyAccess();
+ t.mock.timers.tick(2000);
+ assert.throws(step.ctx.verifyAccess);
+ await assert.rejects(step.tool('aurora_prepare_draft').run({kind:'brief',title:'过期',text:'旧约定'}));
+ step.finish('cancelled');
+ assert.deepEqual(api.briefs.view(w,task.id),before);
+ assert.equal(api.knowledge.version(w,id,1).item.currentVersion,1);
+});

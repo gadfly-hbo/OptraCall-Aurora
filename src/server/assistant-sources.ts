@@ -85,6 +85,13 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
   }catch(e){unavailable('summary','本人待处理与近期记录',e);}
  }
  const limited=new Set<string>();
+ // A date without a time includes the entire local day. The policy epoch
+ // and knowledge revision need not change when the clock crosses midnight.
+ function day(){
+  const now=new Date();
+  return [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+ }
+ let from='',until='';
  const rights=new Map<string,boolean>(),provided=new Map<string,number>();
  const processor=api.processor?.();
  // An exclusion follows the original across tasks, versions and later deselection.
@@ -98,6 +105,8 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
  // Material and goal resolution can yield. Recheck transitive restrictions
  // synchronously at the point of use, including inside the draft transaction.
  function verifyAccess(){
+  const current=day();
+  if(current<from||until&&current>until)throw new RootCommandError('REVISION_CONFLICT');
   if(checkRevision!==undefined&&api.get('task',w,id).revision!==checkRevision)throw new RootCommandError('REVISION_CONFLICT');
   if(canonical(api.assistant.read(thread.conversation).scope)!==canonical(scope))throw new RootCommandError('REVISION_CONFLICT');
   if(api.assistant.policy.read().epoch!==policy.epoch||api.processor?.()!==processor)throw new RootCommandError('REVISION_CONFLICT');
@@ -125,6 +134,8 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
   if(grant&&!grant.future&&!grant.keys.some(k=>k==='knowledge:'+object+':'+version||k.startsWith('material:'+object+':'+version+':')))return false;
   if(local('knowledge:'+object)||policy.limits['knowledge:'+object]?.mode==='current'&&owner!=='knowledge:'+object||grant&&!grant.knowledge||state.retired||state.outboundBlocked||excluded.has(object))return false;
   const s=api.knowledge.version(w,object,version).version.snapshot;
+  const current=day();
+  if(s.validFrom&&s.validFrom>current||s.validUntil&&s.validUntil<current)return false;
   for(const o of s.outcomes??[]){
    const f=api.assistant.policy.fact(o),task='task:'+o.taskId,source=(o.kind==='self'?'self':'delivery')+':'+o.record+':'+o.version;
    if(!f||grant&&!grant.business||[task,f.parent,source].some(k=>k&&(local(k)||policy.limits[k]?.mode==='current'&&k!==owner&&k!==parentKey||scope.exclude.includes(k)||grant?.excluded?.includes(k))))return false;
@@ -143,7 +154,11 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
     (s.materials??[]).every(x=>x.origin?.kind!=='package'&&x.reference.kind!=='delivery'&&
       (!('caseId' in x.reference)||!local('case:'+x.reference.caseId))&&x.reference.kind!=='task_brief'&&
       (x.reference.kind!=='knowledge'||!limited.has(x.reference.id)&&localOnly(x.reference.id,x.reference.version)));
-  if(ok&&!provided.has(object))provided.set(object,item.revision);
+  if(ok){
+   if(!provided.has(object))provided.set(object,item.revision);
+   if(s.validFrom&&s.validFrom>from)from=s.validFrom;
+   if(s.validUntil&&(!until||s.validUntil<until))until=s.validUntil;
+  }
   rights.set(key,ok);return ok;
  }
  function knowledge(object:string,version:number){
