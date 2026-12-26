@@ -17,7 +17,8 @@ jobs:
     name: check (Node ${{ matrix.node }})
     # Playwright 1.57.0 supports Ubuntu 24.04; latest moved to unsupported 26.04.
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # Node 26 also verifies Semantica and runs the full browser suite.
+    timeout-minutes: ${{ matrix.node == '26.14.0' && 30 || 20 }}
     strategy:
       fail-fast: false
       matrix:
