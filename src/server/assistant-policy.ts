@@ -52,9 +52,15 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
    const p=read(),at=new Date().toISOString();
    if(revision!==p.revision)throw new RootCommandError('REVISION_CONFLICT');
    switch(x.type){
+    case 'declineFormal':{
+     if(!x.origin||!outcomeFact(db,w,actor,x.origin)||restrictedOutcome(db,w,actor,x.origin))invalid();
+     const key=outcomeKey(x.origin),entries=p.experiences??={};
+     entries[key]={...entries[key]??{text:'',ignored:false},declinedFormal:true};
+     break;
+    }
     case 'experience':
      if(!x.origin||typeof x.text!=='string'||x.text.length>100000||typeof x.ignored!=='boolean'||!outcomeFact(db,w,actor,x.origin)||restrictedOutcome(db,w,actor,x.origin))invalid();
-     (p.experiences??={})[outcomeKey(x.origin)]={text:x.text,ignored:x.ignored};break;
+     (p.experiences??={})[outcomeKey(x.origin)]={...p.experiences?.[outcomeKey(x.origin)],text:x.text,ignored:x.ignored};break;
     case 'note':
      if(typeof x.text!=='string'||x.text.length>5000)invalid();
      p.notes[x.task]=x.text;break;
@@ -93,7 +99,7 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
     default:invalid();
    }
    if(!p.auto)delete p.checks;
-   if(!['experience','note','tips','auto','checks'].includes(x.type)){
+   if(!['experience','declineFormal','note','tips','auto','checks'].includes(x.type)){
     p.epoch++;
     record({at,object:x.type==='limit'?x.key:object,operation:x.type==='grant'?x.operation:'',recipient:'本机',purpose:x.type,
      state:'权限变更',passages:[JSON.stringify(x)]});

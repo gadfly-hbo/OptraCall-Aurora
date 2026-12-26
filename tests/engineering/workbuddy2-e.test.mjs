@@ -747,3 +747,22 @@ test('续补 X14-W.02 · 可信本人决定一次办理，模型不能签发或�
  assert.equal((await agent(request)).deleted,true);
  await assert.rejects(view(exp));
 });
+
+test('续补 X38-W · 拒绝正式化后同轮和另会话不劝说，原经验、权限和正式版独立',async t=>{
+ const {exp,run,view,k,discover,agent,base,learn}=await journey(t);
+ const before=await view(k);
+ const decline={action:'experience',key:key(),id:exp.id,version:exp.version,change:'declineFormal'};
+ await assert.rejects(agent('learn',{experience:exp.id,change:'declineFormal'}));
+ await run(decline);await run(decline);
+ assert.equal((await view(exp)).declinedFormal,true);
+ assert.equal((await view(exp)).current,exp.version);
+ assert.equal((await learn()).id,exp.id);
+ for(const c of ['one','other']){
+  const item=(await discover(c)).items.find(x=>x.id===exp.id);
+  assert.match(item.formal,/不再建议/);
+  assert.match((await discover(c)).items.find(x=>x.id===exp.id).formal,/不再建议/);
+ }
+ await personalSession(base,{conversation:'one',turn:'p',model:false})({action:'assist',op:'exclude',id:exp.id});
+ assert.ok(!(await discover()).items.some(x=>x.id===exp.id));
+ assert.deepEqual((await view(k)).snapshot,before.snapshot);
+});

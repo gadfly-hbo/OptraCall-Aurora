@@ -33,11 +33,13 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
  const work=(op:string,data:Input)=>space.work({op,key:randomUUID(),...data,personal:true},log,save);
  const desk=space.desk();
  let reportReads=0,verifiedFiles=0;
+ const declined:Ref[]=[];
  const lessons:Lesson[]=[],uses:Use[]=[],views:Ref[]=[];
  for(const {result} of Object.values(log)){
   if(!result)continue;
   if('lesson'in result&&result.lesson)lessons.push(result.lesson as Lesson);
   if('selection'in result)uses.push(result as Use);
+  if('declinedFormal'in result)declined.push(result.declinedFormal as Ref);
   if('seen'in result)views.push(result.seen as Ref);
  }
  // Keep legacy links, but obtain a new exact draft binding from Core even
@@ -92,7 +94,7 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
     id:u.id,version:u.version,lessonVersion:ref.version,handoff:h.id,facts:h.facts
    }));
   });
-  return {...x,current:versions.length,experience:true,...usage(x),priorHandoffs,
+  return {...x,current:versions.length,experience:true,...usage(x),priorHandoffs,declinedFormal:declined.some(r=>same(r,x)),
    history:{versions:versions.map(({version,name,at,change})=>({version,name,at,change})).reverse()}};
  }
  async function manage(a:Input){
@@ -104,6 +106,15 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
    check(!lessons.some(x=>x.id===a.id),'REVISION_CONFLICT');
    space.deleteLesson(a.key,a.id,Number(a.version),a.relearn==='allow');
    return {id:a.id,version:Number(a.version)+1,deleted:true};
+  }
+  if(a.change==='declineFormal'){
+   const prior=latest.find(x=>x.id===a.id);
+   check(prior&&prior.version===a.version,'REVISION_CONFLICT');
+   const result={declinedFormal:{id:prior.id,version:prior.version}};
+   const digest=hash(result);
+   if(log[a.key])check(log[a.key]!.digest===digest,'OPERATION_CONFLICT');
+   else if(!declined.some(r=>same(r,prior))){log[a.key]={digest,steps:[],result};save()}
+   return result.declinedFormal;
   }
   const digest=hash(canonical(a));
   const receipt=space.changeReceipt(a.key,digest);
@@ -290,9 +301,10 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
     if(x.kind==='knowledge')await asset(x);
     if(x.kind==='report'&&!x.taskId)continue;
     seen[x.id]={kind:x.kind,id:x.id,version:x.version,...(x.taskId?{taskId:x.taskId}:{}),...(x.caseId?{caseId:x.caseId}:{}),...(x.rev?{rev:x.rev}:{})};
-    const ref={id:x.id,version:x.version};
+    const ref={id:x.id,version:x.version,...(extra&&declined.some(r=>same(x,r))?
+     {formal:'本人已拒绝将此版转为正式知识，不再建议正式化。'}:{})};
     if(['knowledge','experience'].includes(x.kind))viewed(ref);
-    const data=extra?{...item,...extra,snippet:undefined,caution:'背景个案，非因果或正式依据'}:item;
+    const data=extra?{...item,...ref,...extra,snippet:undefined,caution:'背景个案，非因果或正式依据'}:item;
     const token=hash(data);
     if(brief){
      const compact={...ref,kind:x.kind,name:x.name};

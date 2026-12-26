@@ -56,7 +56,7 @@ export type Limit={mode:'inherit'|'current'|'local';outbound:boolean};
 export type Grant={memory?:boolean;excluded?:string[];source?:'attached'|'space';caseId?:string;excerpt?:string;mode:'case'|'workspace'|'work'|'custom'|'once';future:boolean;knowledge:boolean;business:boolean};
 export interface CheckOptions {first:boolean;follow:boolean;draft:boolean;requests:number}
 export interface Policy {
- experiences?:Record<string,{text:string;ignored:boolean}>;
+ experiences?:Record<string,{text:string;ignored:boolean;declinedFormal?:true}>;
  checks?:CheckOptions&{id:string;processor:string};
  revision:number;epoch:number;state:'off'|'active'|'paused'|'revoked';
  tips:boolean;auto:boolean;discovery:boolean;
@@ -65,6 +65,7 @@ export interface Policy {
 }
 export type PolicyChange=
  |({type:'checks'}&CheckOptions)
+ |{type:'declineFormal';origin:import('./knowledge-contracts.ts').Outcome}
  |{type:'experience';origin:import('./knowledge-contracts.ts').Outcome;text:string;ignored:boolean}
  |{type:'note';task:string;text:string}
  |{type:'limit';key:string;limit:Limit}

@@ -954,3 +954,27 @@ test('续补 X23-D.03 · 当日准确版可用，过期后拒绝迟到工具写�
  assert.deepEqual(api.briefs.view(w,task.id),before);
  assert.equal(api.knowledge.version(w,id,1).item.currentVersion,1);
 });
+
+test('续补 X38-D · 本人拒绝正式化单独记录，未禁学、未覆盖本人经验、未扩大权限',async t=>{
+ const f=fixture(t),{api,policy,op}=f;
+ authorizeLearning(f);
+ const task=api.createTask({...op(),name:'试点抽样'});
+ const {record}=api.selfCompletions.write({...op(),taskId:task.id,expectedRevision:1,action:'complete',note:'抽样先分组'});
+ const origin={kind:'self' as const,taskId:task.id,record:record.id,version:record.taskRevision};
+ const prior=policy.read();
+ policy.save(prior.revision,{type:'experience',origin,text:'本人另存稿',ignored:false},'');
+ policy.save(policy.read().revision,{type:'declineFormal',origin},'');
+ const saved=policy.read();
+ assert.equal(saved.epoch,prior.epoch);assert.deepEqual(saved.grant,prior.grant);
+ assert.deepEqual(Object.values(saved.experiences!),[{text:'本人另存稿',ignored:false,declinedFormal:true}]);
+ const step=await f.begin('核对抽样');
+ const source='memory:outcome:self:'+task.id+':'+record.id+':'+record.taskRevision;
+ for(const query of ['抽样',source])await step.tool('aurora_search_sources').run({query,offset:'0'});
+ assert.match(step.ctx.eligible.find(s=>s.key===source)!.title,/不再建议/);
+ await step.tool('aurora_case_insight').run({key:source,kind:'method',quote:'抽样先分组',condition:'',target:''});
+ step.finish('done');
+ const later=f.reopen().assistant.policy;
+ assert.equal(later.insights('抽样','',[]).length,1);
+ assert.equal(later.assets(0).items.length,0);
+ assert.ok(Object.values(later.read().experiences!)[0]!.declinedFormal);
+});

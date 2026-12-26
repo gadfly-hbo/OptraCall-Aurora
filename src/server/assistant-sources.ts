@@ -1,3 +1,4 @@
+import {outcomeKey} from '../shared/knowledge-impact.ts';
 import {rankMemory} from './memory-projection.ts';
 import type {Learning} from './case-insights.ts';
 import {handoffBody} from '../shared/handoff-body.ts';
@@ -587,7 +588,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
    text=result.detail.text??'';
    if(createHash('sha256').update(text).digest('hex')!==row.hash)return;
   }
-  if(text.trim())attach({key,title:row.name+' · '+(kind==='self'?'自办成果':'已验收正文')+' v'+version,link:'/tasks/'+taskId,text});
+  if(text.trim())attach({key,title:row.name+' · '+(kind==='self'?'自办成果':'已验收正文')+' v'+version+(policy.experiences?.[outcomeKey(row.origin)]?.declinedFormal?' · 本人已拒绝此版正式化，不再建议':''),link:'/tasks/'+taskId,text});
  }
  let staleHistory=temporaryExclusion;
  if(learning){

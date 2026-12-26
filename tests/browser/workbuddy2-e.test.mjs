@@ -92,6 +92,8 @@ test('WB2-E · 经验修订与引用 · 真实面板与 Core，宿主模拟及�
   hypothesis:'晚高峰客流可能只是通勤换乘',counter:'目的型消费商圈可能不同',unknown:'样本能否代表整周',advice:'分开记录路过和进店'});
  await open({target:{kind:'knowledge',id:x.id}},'after');await seen('纠正');await shot('experience');
  await click('纠正');await fill('unknown','雨天与周末需补样');await click('保存纠正');
+ await click('管理');await click('不转正式知识');await seen('本版仅作经验，不再建议正式化。');
+ await open({target:{kind:'knowledge',id:x.id}},'declined');await seen('本版仅作经验，不再建议正式化。');
  await click('整理成正式稿');await f.locator('#standard').selectOption('0');await f.locator('#prior').waitFor();
  await shot('revise');assert.match(await f.locator('#note').inputValue(),/分开记录/);
  await click('保留修订稿');await click('核对并确认');await shot('confirm');await click('确认正式版');

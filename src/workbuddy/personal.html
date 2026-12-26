@@ -1316,6 +1316,7 @@ function knowledge(r,v){
    node('div','适用条件　'+v.conditions+'\n反例　'+v.counter+'\n待核　'+v.unknown,'note paper'),node('h3','来源'));
   for(const x of v.sources)detail.append(link(x.title+' V'+x.version,()=>go({kind:'task',id:x.taskId,tab:1,report:x.id})));
   detail.append(node('h3','证据摘要'),node('p',v.sample+' · '+v.observation));
+  if(v.declinedFormal)detail.append(node('small','本版仅作经验，不再建议正式化。'));
   if(version===v.current)detail.append(link('删除经验',()=>askFor('删除这条经验',
    '<p>删除本地经验及历次内容，无法撤销。原报告、本人稿、正式版本和历史交接保留。外部副本不受影响。</p><label for="relearn">后续学习</label><select id="relearn"><option value="prevent">阻止原件及同文重学，保留标识</option><option value="allow">允许重新学习，不留限制标识</option></select>',
    async key=>{
@@ -1389,7 +1390,7 @@ function knowledge(r,v){
  }
  if(version!==v.current)actions.append(button('查看当前 V'+v.current,()=>go({...pos,version:v.current})));
  else if(live)actions.append(link('管理',()=>sheet('管理使用','<p>归档只改变列表呈现。停用会阻止新增使用。</p>',
-  [button('返回',close),button(r.archived?'移出归档':'归档',()=>manage(r.archived?'unarchive':'archive')),...(v.experience?[]:[button('不再使用',stop)])])));
+  [button('返回',close),button(r.archived?'移出归档':'归档',()=>manage(r.archived?'unarchive':'archive')),...(v.experience?(v.declinedFormal?[]:[button('不转正式知识',()=>manage('declineFormal'))]):[button('不再使用',stop)])])));
  else if(r.retired)actions.append(button('恢复使用',()=>askFor('核对有效性','<p>请先核实正文、条件及原件。恢复不增加外发权限。</p>',()=>manage('restore'),'已核对，恢复')));
 }
 async function load(){

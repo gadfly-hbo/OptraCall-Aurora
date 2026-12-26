@@ -99,7 +99,7 @@ export function personalBackup(base:string){
    // receipts.json. Check them under the lease at preview AND confirmation.
    for(const [key,entry] of Object.entries(records as Record<string,{result?:Record<string,unknown>}>)){
     const r=entry.result;
-    if(r&&('lesson' in r||'lessons' in r||'selection' in r)){
+    if(r&&('lesson' in r||'declinedFormal' in r||'lessons' in r||'selection' in r)){
      if(!Object.hasOwn(entries,key)||!isDeepStrictEqual(entries[key],entry))throw Error('OPERATIONS_CHANGED');
     }
    }

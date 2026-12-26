@@ -1597,3 +1597,19 @@ test('续补 X51-D · 选段与旧摘要冲突，未授权字段留在本地',as
  await btn('确认为知识').click();await body.waitFor({state:'hidden'});
  assert.equal(host.management.assistant.policy.assets(0).items.length,1);
 });
+
+test('续补 X38-D · 拒绝后重开无提示，保留主动提炼入口，无模型请求',async t=>{
+ const {p,btn,host,post,seen}=await writingHost(t);
+ const {item}=await post('/api/tasks',{name:'拒绝正式化'});
+ await post('/api/tasks/'+item.id+'/self-completions',{action:'complete',expectedRevision:1,note:'抽样先核对数量'});
+ async function open(){
+  await p.goto(host.origin+'/');await btn('任务范围').click();await btn('全部任务').click();
+  await p.locator('.sx-row').filter({hasText:item.name}).first().click();
+  await btn('更多操作').click();await btn('提炼知识').waitFor();
+ }
+ await open();await btn('不转正式知识').click();await btn('忽略提示').waitFor({state:'hidden'});
+ await open();await btn('提炼知识').click();await p.locator('[name=knowledgeBody]').waitFor();
+ assert.equal(await p.getByText(/成果提到/).count(),0);
+ assert.equal(host.management.assistant.policy.assets(0).items.length,0);
+ assert.equal(seen.length,0);
+});

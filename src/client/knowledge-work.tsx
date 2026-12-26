@@ -87,7 +87,7 @@ function EntryActions({w,name,origin:o,actor,note,delivery,onOpen}:Entry&{actor:
    enter('/knowledge?draft='+id);
   }catch{say('请核对成果正文、原件和本地存储。原成果保持。');}finally{set(false);}
  }
- const offer=known===null&&!!policy?.tips&&!saved?.ignored;
+ const offer=known===null&&!!policy?.tips&&!saved?.ignored&&!saved?.declinedFormal;
  // The latest task already has the exact detail. History only has a summary.
  const [check,preview]=useState<{reason:string;text:string}>();
  useEffect(()=>{
@@ -108,6 +108,7 @@ function EntryActions({w,name,origin:o,actor,note,delivery,onOpen}:Entry&{actor:
   {known&&<a className="text-link" href={'/knowledge?asset='+known.id+'&version='+known.version}>查看已提炼的方法 v{known.version}</a>}
   {hint&&<span>成果提到「{clue}」，可整理可复用的步骤。</span>}
   {!reason&&(!compact||!known)&&<button type="button" className="text-link" disabled={!policy&&!error} aria-disabled={busy} onClick={()=>{if(!busy)void start()}}>提炼知识</button>}
+  {hint&&<button type="button" className="text-link" onClick={()=>void save({type:'declineFormal',origin:o})}>不转正式知识</button>}
   {hint&&<button type="button" className="text-link" onClick={()=>void save({type:'experience',origin:o,text:saved?.text??'',ignored:true})}>忽略提示</button>}
   {(message||error)&&<p role="alert">{message||error}</p>}
  </div>;
