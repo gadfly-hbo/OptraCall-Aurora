@@ -559,7 +559,7 @@ test('六组 · 插件受信本人纠正就地办理、失回执不重复，模�
  assert.equal((await run({action:'list'})).tasks.length,count);
 });
 
-test('四项 · 连接器按本人空间取独立委托，原生消息双顺序、回查、缺绑定、换代和控制',async t=>{
+for(const restricted of [false,true])test(restricted?'七组 6 · 受信缩权同轮不可放宽，保留独立待办和跨代隔离':'四项 · 连接器按本人空间取独立委托，原生消息双顺序、回查、缺绑定、换代和控制',async t=>{
  const {personalConnector}=await import('../../src/server/workbuddy-personal.ts');
  const {PassThrough}=await import('node:stream');
  const {once}=await import('node:events');
@@ -587,6 +587,35 @@ test('四项 · 连接器按本人空间取独立委托，原生消息双顺序�
   try{return JSON.parse(body)}catch{return {error:body}}
  };
  const count=async()=>(await run({action:'list'})).tasks.length,initial=await count();
+ if(restricted){
+  await call({op:'discover',name:'地铁口客流'});
+  await call({op:'inspect',id:from.reportId});
+  const task={name:'普通工作'},grant={...context,task};
+  const learning={op:'learn',id:from.reportId,name:'本轮禁止新增',observation:'临时推断'};
+  authority={...grant,memory:'read'};
+  assert.ok(!(await call(learning)).id);
+  authority=undefined;
+  assert.ok(!(await call({op:'record',name:'迟到的未授权工作'})).saved);
+  authority={...grant,memory:'off'};
+  assert.ok(!(await call({op:'discover',name:'地铁口客流'})).items);
+  authority=grant;
+  assert.ok(!(await call(learning)).id);
+  assert.ok(!(await call({op:'inspect',id:from.reportId,reason:'重读'})).body);
+  const req={op:'record',...task};
+  const receipt=await call(req);
+  assert.ok(receipt.saved);
+  assert.equal((await call(req)).id,receipt.id);
+  const backup=await run({action:'backup'});
+  const check=await run({action:'preview',backup:backup.backup});
+  assert.ok((await run({action:'restore',confirm:check.confirm})).restored);
+  assert.ok(!(await call(learning)).id);
+  await assert.rejects(count(),/STALE_VIEW/);
+  assert.equal((await personalSession(base)({action:'list'})).tasks.length,initial+1);
+  meta['workbuddy.ai/requestId']=key();
+  authority=undefined;
+  assert.ok((await call({op:'discover',name:'地铁口客流'})).items);
+  return;
+ }
  for(const order of ['before','after']){
   authority=undefined;
   meta['workbuddy.ai/requestId']=key();

@@ -16,6 +16,7 @@ type Input=Record<string,unknown>;
 // or arbitrary MCP metadata. A host with no trusted task binding omits it.
 type Binding=Readonly<{actor:string;workspace:string;generation:string;conversation:string;turn:string}>;
 type Delegation=Binding&{
+ memory?:'read'|'off';
  task?:Omit<NonNullable<Host['task']>,'conversation'|'turn'>;
  control?:Omit<NonNullable<Host['control']>,'conversation'|'turn'>;
 };
@@ -31,7 +32,7 @@ type Thread=Library&{increments?:Record<string,string>;learned?:string;notes?:{s
 type Row={started?:boolean;name:string;body:string;task:string;draft:string;id?:string;proof?:Proof;done?:boolean};
 type Plan={name:string;rows:Row[];group:string;id?:string};
 type Fence=Record<string,{id?:string;hash?:string}>;
-type State={prior?:Fence;seen?:Record<string,true|'learn'>;owner:string;threads:Record<string,Thread>;plans:Record<string,Plan>;records:Record<string,{key:string;hash:string;id?:string}>};
+type State={limits?:Record<string,{memory?:'read'|'off';task?:string;control?:string}>;prior?:Fence;seen?:Record<string,true|'learn'>;owner:string;threads:Record<string,Thread>;plans:Record<string,Plan>;records:Record<string,{key:string;hash:string;id?:string}>};
 const hash=(x:unknown)=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 function requireValue(ok:unknown,reason='INVALID_INPUT'):asserts ok {if(!ok)throw Error(reason)}
 function text(v:unknown,max=200){
@@ -124,6 +125,7 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
  requireValue(conversation&&(!model||turn),'NOT_BOUND');
  // Resolve under the current workspace lease. The resolver sees only host
  // identity, never proposal text. Use a fresh immutable snapshot per call.
+ let restrictions:Delegation['memory'];
  if(model&&host.resolveDelegation){
   const workspace=space.workspace.id;
   const binding=Object.freeze({actor:'local:'+userInfo().uid,workspace,
@@ -132,13 +134,14 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
   if(proof!==undefined){
    requireValue(proof&&proof.actor===binding.actor&&proof.workspace===workspace&&
     proof.generation===binding.generation&&proof.turn===turn&&proof.conversation===conversation,'NOT_BOUND');
+   restrictions=proof.memory;
+   requireValue(restrictions===undefined||restrictions==='read'||restrictions==='off','NOT_BOUND');
    const task=proof.task,control=proof.control;
-   host={conversation,turn,model,
+   host={conversation,turn,model,resolveDelegation:host.resolveDelegation,
     ...(task?{task:{name:task.name,...(task.date===undefined?{}:{date:task.date}),conversation,turn}}:{}),
     ...(control?{control:{id:control.id,operation:control.operation,change:control.change,
       version:control.version,...(control.conditions===undefined?{}:{conditions:control.conditions}),conversation,turn}}:{})};
-   if(control&&!task&&(op==='record'||op==='reuse'))
-    return {saved:false,next:'本轮仅有经验控制委托，不另建任务。'};
+
   }
  }
  if(model&&op==='learn'&&a.experience&&!a.id&&!host.control)throw Error('NOT_BOUND');
@@ -156,6 +159,29 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
   store();
  }
  if(!model&&op==='offer'&&a.mode==='open')return {};
+ // Once a trusted host narrows this turn, a retry cannot silently fall
+ // back to the unbound path. Store only opaque binding hashes and scope.
+ if(model&&fingerprint&&(host.resolveDelegation||db.limits?.[fingerprint])){
+  const prior=db.limits?.[fingerprint];
+  const next={...prior};
+  if(restrictions&&next.memory!=='off')next.memory=restrictions;
+  for(const key of ['task','control'] as const){
+   const delegation=host[key];
+   if(!delegation)continue;
+   const value=hash(canonical(delegation));
+   requireValue(!next[key]||next[key]===value,'NOT_BOUND');
+   next[key]=value;
+  }
+  if(Object.keys(next).length&&canonical(next)!==canonical(prior??{})){
+   (db.limits??={})[fingerprint]=next;
+   store();
+  }
+  if(next.memory&&(op==='learn'||op==='reuse'||next.memory==='off'&&['decision','discover','inspect'].includes(String(op))))
+   return {saved:false,next:'仅按本轮可用范围继续。不重试或另建任务。'};
+  if((next.control||next.task)&&(!host.task||op==='reuse')&&(op==='record'||op==='reuse'))
+   return {saved:false,next:'本轮无匹配的独立委托，不另建任务。'};
+  if(next.control&&!host.control&&op==='learn')throw Error('NOT_BOUND');
+ }
  const thread:Thread=db.threads[conversation]??={use:[],exclude:[],jobs:[]};
  for(const j of thread.jobs)if(pending(j)&&Date.now()-j.start>180000){j.state='unknown';store()}
  const claimed=model?thread.jobs.find(j=>j.turn===turn):undefined;
