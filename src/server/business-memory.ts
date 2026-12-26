@@ -1,5 +1,5 @@
 import {originOf} from './memory-outcomes.ts';
-import {summarizeEvidence,restorable,marker,type Insight,type Learning} from './case-insights.ts';
+import {summarizeEvidence,restorable,marker,bodyMarker,type Insight,type Learning} from './case-insights.ts';
 import {currentCaseMemory,currentEvidence} from './case-memory.ts';
 import {readPolicy} from './assistant-policy.ts';
 import {outcomeKey} from '../shared/knowledge-impact.ts';
@@ -121,6 +121,7 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
      ![e.population,e.baseline,e.measure,e.window].every(clean))fail('INVALID_INPUT');
    }
    const protectedIds=markers(data);
+   for(const s of data.lesson?.sources??[])if(s.caseId)protectedIds.push(checksum(...owner,'case',s.caseId));
    if(protectedIds.length&&db.prepare(`SELECT 1 FROM memory_versions v,json_each(v.data,'$.markers') m
     WHERE workspace_id=? AND actor_id=? AND json_extract(v.data,'$.blocked') IN ('delete','noLearn')
     AND m.value IN (SELECT value FROM json_each(?)) AND NOT EXISTS (SELECT 1 FROM memory_versions n
@@ -169,8 +170,12 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
      if(input.lessonOnly&&input.relearn!=='allow'){
       for(const digest of verifiedBodies)protectedIds.add(checksum(...owner,'report-body',digest));
      }
+     if(data.insight&&input.relearn!=='allow'){
+      const token=bodyMarker(db,...owner,readPolicy(db,...owner),data.insight.source,[]);
+      if(token)protectedIds.add(token);
+     }
      if(input.relearn==='case'){
-      if(!data.caseId||!data.insight)fail('INVALID_INPUT');
+      if(!data.caseId||!data.insight&&(!data.lesson||data.lesson.sources.some(s=>s.caseId!==data.caseId)))fail('INVALID_INPUT');
       protectedIds.add(checksum(...owner,'case',data.caseId));
      }
      const scrub=db.prepare('UPDATE memory_versions SET data=?,checksum=? WHERE operation_id=?');
@@ -223,7 +228,9 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
  function deletionEpoch(space:string){
   scope(space);
   return db.prepare(`SELECT operation_id FROM memory_versions WHERE workspace_id=? AND actor_id=?
-   AND json_extract(data,'$.blocked')='delete' ORDER BY rowid DESC LIMIT 1`).get(...owner)?.operation_id;
+   AND json_extract(data,'$.blocked')='delete' AND json_array_length(data,'$.markers')=0
+   AND version=(SELECT max(n.version) FROM memory_versions n WHERE n.workspace_id=memory_versions.workspace_id
+    AND n.actor_id=memory_versions.actor_id AND n.id=memory_versions.id) ORDER BY rowid DESC LIMIT 1`).get(...owner)?.operation_id;
  }
  function lessonHistory(space:string){
   scope(space);
@@ -394,7 +401,7 @@ export function commitInsights(db:DatabaseSync,w:string,actor:LocalActor,turn:st
       insight.target??null,field,start,length))continue;
   if(db.prepare(`SELECT 1 FROM memory_versions v WHERE v.workspace_id=? AND v.actor_id=? AND
    (json_extract(data,'$.changeDigest')=? OR (json_extract(data,'$.blocked') IN ('noLearn','delete')
-    AND EXISTS(SELECT 1 FROM json_each(data,'$.markers') WHERE value IN (?,?))))`).get(...owner,identity,stamp,checksum(...owner,'case',insight.source.split(':')[1])))continue;
+    AND EXISTS(SELECT 1 FROM json_each(data,'$.markers') WHERE value IN (?,?,?))))`).get(...owner,identity,stamp,bodyMarker(db,...owner,policy,insight.source,exclude)??null,checksum(...owner,'case',insight.source.split(':')[1])))continue;
   const operation=randomUUID();
   const links:Link[]=[];
   for(const k of bases){

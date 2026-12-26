@@ -167,6 +167,14 @@ export function restorable(db:DatabaseSync,w:string,actor:string,p:Policy,key:st
   currentCaseMemory(db,w,actor,p,note.source,exclude);
 }
 
+// Derive only from a current authorized original, never a title, task or
+// assistant paraphrase. Retain this opaque marker only for a requested block.
+export function bodyMarker(db:DatabaseSync,w:string,actor:string,p:Policy,source:string,exclude:readonly string[]){
+ const o=outcomeRight(db,w,actor,p,source,exclude);
+ if(o)return checksum(w,actor,'outcome-body',o.hash??createHash('sha256').update(o.text).digest('hex'));
+ const r=original(db,w,actor,p,source,exclude);
+ return r?checksum(w,actor,'case-body',r.kind,r.content,r.detail):undefined;
+}
 export function marker(w:string,actor:string,source:string){
  const origin=originOf(source);
  if(origin)return checksum(w,actor,'derived',source);

@@ -106,18 +106,18 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
   check(uuid(a.key));
   if(a.change==='delete'){
    check(uuid(a.id)&&Number.isSafeInteger(a.version)&&Number(a.version)>0);
-   check(a.relearn==='prevent'||a.relearn==='allow','INVALID_INPUT');
+   check(a.relearn==='prevent'||a.relearn==='allow'||a.relearn==='case','INVALID_INPUT');
    // An old connector-only copy must not be mistaken for erased Core data.
    check(!lessons.some(x=>x.id===a.id),'REVISION_CONFLICT');
    const verifiedBodies:string[]=[];
-   if(a.relearn==='prevent'){
+   if(a.relearn!=='allow'){
     // Older receipts lack a body digest. Verify each distinct original
     // before committing, without retaining its text in the deletion record.
     const missing=new Map(stored.filter(x=>x.id===a.id).flatMap(x=>x.sources)
      .filter(s=>!s.bodyDigest).map(s=>[s.id+':'+s.version,s]));
     for(const s of missing.values())verifiedBodies.push(bodyDigest(s,(await report(s)).text));
    }
-   space.deleteLesson(a.key,a.id,Number(a.version),a.relearn==='allow',verifiedBodies);
+   space.deleteLesson(a.key,a.id,Number(a.version),a.relearn,verifiedBodies);
    return {id:a.id,version:Number(a.version)+1,deleted:true};
   }
   if(a.change==='declineFormal'){

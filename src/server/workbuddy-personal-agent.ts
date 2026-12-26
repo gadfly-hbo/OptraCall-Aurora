@@ -23,7 +23,7 @@ type Delegation=Binding&{
 export type ResolveDelegation=(context:Binding)=>Delegation|undefined;
 export type Host={conversation:string;turn:string;model:boolean;resolveDelegation?:ResolveDelegation;
  control?:Readonly<{conversation:string;turn:string;operation:string;id:string;version:number;
-  change:'correct'|'retire'|'archive'|'delete';conditions?:string;relearn?:'prevent'|'allow'}>;
+  change:'correct'|'retire'|'archive'|'delete';conditions?:string;relearn?:'prevent'|'allow'|'case'}>;
  task?:Readonly<{conversation:string;turn:string;name:string;date?:string}>};
 type Proof={id:string;rev:number;collab:number;version:number;draft:number;stamp:string};
 type Job={sent?:string[];range?:{start:number;end:number};kept?:string;ignored?:boolean;link?:string;previous?:string;key:string;id:string;mark:string;start:number;turn?:string;proof:Proof;sources:string;body:string;
@@ -422,7 +422,7 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
     const command={key:control.operation,id:control.id,version:control.version,change:control.change,
       ...(control.change==='correct'?{conditions:text(control.conditions)}:{})};
     if(control.change==='delete'){
-     requireValue(control.relearn==='prevent'||control.relearn==='allow','NOT_BOUND');
+     requireValue(control.relearn==='prevent'||control.relearn==='allow'||control.relearn==='case','NOT_BOUND');
      return kb.manage({...command,relearn:control.relearn});
     }
     const receipt=space.changeReceipt(control.operation,hash(canonical(command)));

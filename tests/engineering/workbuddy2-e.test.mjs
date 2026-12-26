@@ -984,3 +984,38 @@ test('深化 3 · E03 旧案因窗口未选，换到两个月时可回查，不�
   assert.ok(x.items.some(v=>v.choice===r.content&&v.reason===r.detail&&v.unknown==='分批试点成效未验证'));
  }
 });
+
+test('深化 4 · 仅对本人明确指定的 Case 阻止后续新依据学习，独立案旧轮可继续',async t=>{
+ const {run,base,create,group}=fixture(t);
+ async function evidence(c,text){
+  await group('feedback',c,{text,detail:'门店回款'});
+  const r=(await run({action:'caseView',id:c})).records.find(r=>r.content===text);
+  const agent=personalSession(base,{conversation:key(),turn:key(),model:true});
+  await agent({op:'discover',name:text});await agent({op:'inspect',id:r.id});
+  return ()=>agent({op:'learn',name:text,id:r.id,observation:text});
+ }
+ const c=await create('case','门店甲'),d=await create('case','门店乙');
+ const x=await (await evidence(c,'一店待到账'))();
+ const independent=await evidence(d,'其他店铺已收到');
+ const del={action:'experience',key:key(),id:x.id,version:1,change:'delete',relearn:'case'};
+ await run(del);await run(del);
+ await assert.rejects((await evidence(c,'门店甲新回款已核对'))());
+ assert.ok((await independent()).id);
+ assert.equal((await run({action:'caseView',id:c})).records.length,2);
+});
+
+test('深化 4 · A04 换工作只允许独立核对方法，原报告标题和金额不出现',async t=>{
+ const {agent,base,run,create,group,from,exp}=await journey(t);
+ const c=await create('case','统一核对办法');
+ await group('feedback',c,{text:'核对各店是否共用季度额度',detail:'不带个案金额'});
+ const r=(await run({action:'caseView',id:c})).records[0];
+ await agent('discover',{name:'季度额度'});await agent('inspect',{id:r.id});
+ const method=await agent('learn',{id:r.id,name:'渠道结算方法',advice:r.content});
+ const later=personalSession(base,{conversation:'one',turn:key(),model:true});
+ await later({op:'exclude',id:from.reportId,scope:'turn'});
+ const view=await later({op:'decision',name:'渠道结算'});
+ assert.ok(view.items.some(x=>x.id===method.id&&x.advice===r.content));
+ const read=await later({op:'inspect',id:method.id});
+ assert.doesNotMatch(JSON.stringify([view,read]),/地铁口|两个时段|换乘/);
+ await assert.rejects(later({op:'inspect',id:exp.id}));
+});

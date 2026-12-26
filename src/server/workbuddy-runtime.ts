@@ -160,8 +160,8 @@ function mount(root: string, lease: DatabaseSync, initialize: boolean) {
       lessons(){return active().memory.lessonHistory(workspace.id)},
       changeReceipt(operation:string,digest:string){return active().memory.changeReceipt(workspace.id,operation,digest)},
       deletionEpoch(){return active().memory.deletionEpoch(workspace.id)},
-      deleteLesson(operation:string,id:string,version:number,allow:boolean,verifiedBodies:string[]){
-        active().memory.control(workspace.id,operation,{action:'delete',id,expected:version,lessonOnly:true,...(allow?{relearn:'allow' as const}:{})},verifiedBodies);
+      deleteLesson(operation:string,id:string,version:number,relearn:'prevent'|'allow'|'case',verifiedBodies:string[]){
+        active().memory.control(workspace.id,operation,{action:'delete',id,expected:version,lessonOnly:true,...(relearn==='prevent'?{}:{relearn})},verifiedBodies);
       },
       saveLesson(operation:string,lesson:import('./legacy-experience.ts').Lesson,expected:number,changeDigest?:string){
         const {caseId,taskId}=lesson.sources[0]!;

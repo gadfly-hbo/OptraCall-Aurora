@@ -1089,3 +1089,34 @@ test('深化 3 · 晚到反馈只回答一店，撤回后问题仍在',async t=>
  f.api.caseRecords.write({...f.op(),caseId:c.id,expectedRevision:f.api.get('case',f.w,c.id).revision,action:'inactivate',recordId:r.id,expectedVersion:1,reason:'款项退回'});
  assert.deepEqual(status(),[]);
 });
+
+test('深化 4 · 独立端删除后改名换案同文不复活，独立新依据仍可学',async t=>{
+ const f=fixture(t);await remember(f,'method');
+ const quote='确认删除这条记忆，保留原件，阻止同源重学',a=await f.begin(quote);
+ await a.tool('aurora_case_insight').run({key:'@owner',kind:'delete',quote,condition:'',target:''});a.finish('done');
+ for(const detail of ['仅限可退货','另有独立的成本承诺']){
+  const c=f.api.createCase({...f.op(),name:'招商另存'});
+  const r=f.api.caseRecords.write({...f.op(),caseId:c.id,expectedRevision:c.revision,action:'create',kind:'decision',person:'本人',
+   content:'分批引入经销商',detail,factAt:'2026-12-02T00:00:00Z'}).records[0]!;
+  const src='memory:'+c.id+':'+r.id+':1',s=await f.begin();
+  await s.tool('aurora_search_sources').run({query:src,offset:'0'});
+  await s.tool('aurora_case_insight').run({key:src,kind:'method',quote:r.content,condition:'',target:''});s.finish('done');
+  assert.equal(f.policy.insights('招商','',[]).length,detail==='仅限可退货'?0:1);
+ }
+});
+
+test('深化 4 · A04 独立原件只提供核对方法，受限金额、标题和贡献人不随之提供',async t=>{
+ const f=fixture(t);authorizeLearning(f);
+ const c=f.api.createCase({...f.op(),name:'保密附件甲'});
+ const x=f.api.caseRecords.write({...f.op(),caseId:c.id,expectedRevision:c.revision,action:'create',kind:'decision',
+  content:'招商按 72381 元封顶',person:'贡献者乙',detail:'秘密分摊',factAt:'2026-12-02T00:00:00Z'}).records[0]!;
+ const protectedKey='memory:'+c.id+':'+x.id+':1';
+ const rule=await remember(f,'method');
+ const exclude=['case:'+c.id,protectedKey];
+ const p=f.reopen().assistant.policy;
+ const data=p.insights('招商','',exclude);
+ assert.ok(data.some(v=>v.key===rule.key&&v.text.includes('分批引入经销商')));
+ assert.doesNotMatch(JSON.stringify(data),/72381|保密附件甲|贡献者乙/);
+ assert.equal(p.currentMemory(protectedKey,exclude),false);
+ assert.equal(p.insight(rule.key,[...exclude,f.source]),undefined);
+});
