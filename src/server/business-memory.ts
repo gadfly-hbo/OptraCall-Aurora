@@ -88,7 +88,8 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
  function append(operationId:string,id:string,version:number,data:Data){
   return appendMemory(db,owner,operationId,id,version,data);
  }
- function markers(input:Pick<MemoryInput,'origin'|'evidence'|'lesson'>){
+ function markers(input:Pick<Data,'origin'|'evidence'|'lesson'|'insight'>){
+  if(input.insight)return [marker(...owner,input.insight.source)];
   const ids:string[]=[];
   if(input.origin)ids.push(outcomeMarker(w,actor.id,input.origin));
   if(input.evidence)ids.push(checksum(...owner,'observation',input.evidence.observation));
@@ -170,7 +171,7 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
       const old=JSON.parse(String(row.data));
       const {kind,links}=old;
       if(old.blocked==='delete')continue;
-      if(old.origin){
+      if(old.origin&&!old.insight){
        const path='$.experiences."'+outcomeKey(old.origin)+'"';
        db.prepare(`UPDATE assistant_preferences SET settings=json_set(json_remove(settings,?),
         '$.revision',json_extract(settings,'$.revision')+1,'$.epoch',json_extract(settings,'$.epoch')+1)

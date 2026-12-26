@@ -607,11 +607,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
   verifyAccess();
   const related=api.assistant.policy.recall(query,t.kind==='case'?id:parentKey.slice(5),scope.exclude,t.kind==='task'?id:undefined);
   const aliases=new Set<string>();
-  for(const key of api.assistant.policy.outcomeKeys(query,scope.exclude)){
-   signal?.throwIfAborted();
-   await attachOutcome(key);
-   aliases.add(key);
-  }
+  const originals=api.assistant.policy.outcomeKeys(query,scope.exclude).filter(permitted);
   for(const item of related){
    // Treat goal and past-use relationships as discovery only. Their
    // locators are rechecked independently of the underlying evidence.
@@ -620,17 +616,22 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread)
   }
   // Only materialize this directory page in the live session. Prior pages
   // stay readable by key. Rebuild ordering independently of previous reads.
-  const matched=new Set(hits.map(x=>x.key));
+  const matched=new Set([...originals,...hits.map(x=>x.key)]);
   const base=eligible.filter(x=>!matched.has(x.key)&&(aliases.has(x.key)||x.title.toLowerCase().includes(query)||x.text.toLowerCase().includes(query)));
-  const ordered=[...base,...hits.filter(x=>permitted(x.key))];
+  const ordered=[...base,...hits.filter(x=>permitted(x.key)),...originals.map(key=>({key,text:''}))];
   const page=ordered.slice(start,start+16);
   for(const item of page){
    if(!matched.has(item.key))continue;
+   if(item.key.startsWith('memory:outcome:')){
+    signal?.throwIfAborted();
+    await attachOutcome(item.key);
+    continue;
+   }
    const fresh=api.assistant.policy.insight(item.key,scope.exclude);
    if(!fresh||fresh.text!==item.text)throw new RootCommandError('REVISION_CONFLICT');
    attach(fresh);
   }
-  return {total:ordered.length,page:page.map(y=>eligible.find(x=>x.key===y.key)!)};
+  return {total:ordered.length,page:page.flatMap(y=>eligible.filter(x=>x.key===y.key))};
 
  }
  return {privateTurn,restore,focus:focus?.key,expand,staleHistory,learning,associations:new Map<string,'background'|'conflict'>(),carried:new Set<string>(),dependencyKeys,passages:[] as string[],locked,title,stale,catalog,allowed,eligible,manualOnly,verifyAccess,reviewedBaseline,mirrorsSaved,baseline:digest([t,baseline]),digest:range};

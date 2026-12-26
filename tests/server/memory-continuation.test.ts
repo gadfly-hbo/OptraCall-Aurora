@@ -1,7 +1,7 @@
 import {test,type TestContext} from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash,randomUUID as key} from 'node:crypto';
-import {mkdtempSync,realpathSync,rmSync} from 'node:fs';
+import {renameSync,mkdtempSync,realpathSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {openWorkspaceStore} from '../../src/server/storage.ts';
@@ -33,7 +33,7 @@ function fixture(t:TestContext){
   return {id,ctx,tool,finish:(state:'done'|'cancelled')=>api.assistant.finish(c,id,state,'',ctx.associations,ctx.learning)};
  }
  const withdraw=()=>api.caseRecords.write({...base(),action:'withdraw',recordId:record.id,expectedVersion:1,reason:'不再有效'});
- return {api,contents:space.contentsForActor(actor),w,op,c,task,thread,host,policy,source,begin,withdraw,reopen(){space.close();space=openWorkspaceStore(dir);return space.forActor(actor)}};
+ return {api,dir,contents:space.contentsForActor(actor),w,op,c,task,thread,host,policy,source,begin,withdraw,reopen(){space.close();space=openWorkspaceStore(dir);return space.forActor(actor)}};
 }
 test('B3 Pi 只把自主选中的已读背景关联到业务，离开前生效，重开复用，撤回即失效',async t=>{
  const {policy,source,begin,api,w,c,reopen,task}=fixture(t);
@@ -733,6 +733,16 @@ test('七组 1 · 已验收交付通过实际正文取材，不从摘要学习',
  const learn=(quote:string)=>a.tool('aurora_case_insight').run({key:hit.key,quote,kind:'observation',target:'',condition:''});
  await assert.rejects(learn('试营'));await learn('合成验收材料');
  a.finish('done');
+ const file=join(f.dir,'contents',c.id,'payload');
+ const observation=f.policy.insights('验收材料','',[])[0]!;
+ renameSync(file,file+'.offline');
+ try{
+  assert.deepEqual(f.policy.insights('验收材料','',[]),[]);
+  assert.equal(f.policy.currentMemory(observation.key),false);
+  const b=await begin('查看已验收成果');
+  const got=JSON.parse(await b.tool('aurora_search_sources').run({query:'验收材料',offset:'0'}));
+  assert.equal(got.total,0);b.finish('done');
+ }finally{renameSync(file+'.offline',file)}
  assert.equal(f.reopen().assistant.policy.insights('验收材料','',[]).length,1);
 });
 
@@ -886,4 +896,40 @@ test('七组 5 · 原有段落保留时只检查实际新增的金额段，变�
  assert.equal(change('原要求\n１７５,０００元'),'needsEvidence');
  assert.equal(change('原要求\n17.5万'),'needsEvidence');
  assert.equal(change('原要求\n363000'),'replacementDraft');
+});
+
+test('七组复核 · 删除独立观察不删除同源本人稿',async t=>{
+ const f=fixture(t),{api,op,policy,begin}=f;
+ authorizeLearning(f);
+ const task=api.createTask({...op(),name:'纸袋抽检'}),note='抽检10只纸袋，1只开胶，原因未知';
+ const {record}=api.selfCompletions.write({...op(),taskId:task.id,expectedRevision:1,action:'complete',note});
+ const origin={kind:'self' as const,taskId:task.id,record:record.id,version:record.taskRevision};
+ const source='memory:outcome:self:'+task.id+':'+record.id+':'+record.taskRevision;
+ const text='独立本人稿：明年应分班培训质检人员';
+ policy.save(policy.read().revision,{type:'experience',origin,text,ignored:false},'');
+ const old=policy.read().experiences;
+ assert.ok(JSON.stringify(old).includes(text));
+ const step=await begin('核对纸袋抽检情况'),learn='aurora_case_insight';
+ for(const query of ['纸袋抽检',source])await step.tool('aurora_search_sources').run({query,offset:'0'});
+ await step.tool(learn).run({key:source,kind:'observation',quote:'1只开胶',condition:'',target:''});
+ step.finish('done');assert.equal(policy.insights('纸袋','',[]).length,1);
+ const quote='确认删除这条记忆，保留原件，允许重新提炼',next=await begin(quote);
+ await next.tool(learn).run({key:'@owner',kind:'delete',quote,condition:'',target:''});
+ next.finish('done');
+ assert.deepEqual(policy.read().experiences,old);
+});
+test('七组复核 · 同词成果完整分页',async t=>{
+ const f=fixture(t),{api,op,policy,begin}=f;
+ authorizeLearning(f);
+ for(let i=0;i<18;i++){
+  const task=api.createTask({...op(),name:'门店盘点'+i});
+  api.selfCompletions.write({...op(),taskId:task.id,expectedRevision:1,action:'complete',note:'门店盘点报告'+i});
+ }
+ const step=await begin('核对门店盘点');
+ const search=async(offset:string)=>JSON.parse(await step.tool('aurora_search_sources').run({query:'门店盘点',offset}));
+ const first=await search('0'),more=await search('16');
+ assert.equal(first.total,18);
+ assert.equal(more.items.length,2);
+ assert.equal(new Set([...first.items,...more.items].map(x=>x.key)).size,18);
+ step.finish('done');
 });

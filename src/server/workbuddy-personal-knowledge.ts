@@ -372,5 +372,5 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
   persist(key,lesson);
   return {id:lesson.id,version:lesson.version,backgroundOnly:true,next:'经验已自动保存，无需提交或另建待办。请直接答复问题。'};
  }
- return {list,view,lineage,viewed,outbound,backgroundFor,usage,history,manage,select,decorate,create,agent,effective,asset};
+ return {list,view,lineage,viewed,outbound,hasBackground:(id:string)=>uses.some(x=>x.id===id&&backgrounds(x).length>0),backgroundFor,usage,history,manage,select,decorate,create,agent,effective,asset};
 }

@@ -1,7 +1,7 @@
 import {test,type TestContext} from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID as key} from 'node:crypto';
-import {mkdirSync,mkdtempSync,realpathSync,rmSync} from 'node:fs';
+import {copyFileSync,readdirSync,mkdirSync,mkdtempSync,realpathSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
@@ -81,8 +81,20 @@ test('B2 旧空间 35 原位升级，退出重试和原号回查，缺失保护�
  const upgraded=openWorkspaceStore(before);
  assert.equal(upgraded.workspace.id,w);
  upgraded.close();
+ const archive=join(before,'backups',readdirSync(join(before,'backups')).find(n=>n.startsWith('case-transfer-schema35-'))!,'aurora.sqlite');
+ const saved=new DatabaseSync(archive,{readOnly:true});
+ assert.equal(saved.prepare('PRAGMA user_version').get()?.user_version,35);
+ // Reopen a separate copy, never overwrite current protection with the archive.
+ const replay=join(dir,'isolated-rollback');
+ mkdirSync(replay,{mode:0o700});
+ copyFileSync(archive,join(replay,'aurora.sqlite'));
+ const isolated=openWorkspaceStore(replay);
+ assert.equal(isolated.workspace.id,w);
+ isolated.close();
  const receipt=m.save(w,operationId,input);
  assert.deepEqual(api.operationResult(w,operationId),receipt);
+ assert.throws(()=>protectOperations(db,saved),/OPERATIONS_CHANGED/);
+ saved.close();
  db.exec('PRAGMA foreign_keys=OFF; DELETE FROM memory_versions');
  db.close();
  assert.throws(()=>openWorkspaceStore(dir),/integrity/);

@@ -1,10 +1,10 @@
 /** BE10 selected bounded fd IO/fsync, adapted to generated Aurora content directories. */
 import fs from 'node:fs/promises';
-import {constants,lstatSync,renameSync} from 'node:fs';
+import {constants,lstatSync,renameSync,openSync,readSync,closeSync,fstatSync} from 'node:fs';
 import type {BigIntStats} from 'node:fs';
 import {dirname,join,parse,sep} from 'node:path';
 import {createHash,randomUUID} from 'node:crypto';
-import {contentByteLimit} from '../shared/content-contracts.ts';
+import {CONTENT_MAX_BYTES,contentByteLimit} from '../shared/content-contracts.ts';
 import type {StoreContentInput} from '../shared/content-contracts.ts';
 import {ContentError,checkContentSignal} from './content-errors.ts';
 const fault=(code:ConstructorParameters<typeof ContentError>[0]):never=>{throw new ContentError(code);};
@@ -13,6 +13,36 @@ function chain(path:string){let current=parse(path).root;const rows:{path:string
 function stable(rows:ReturnType<typeof chain>){for(const {path,stat}of rows){const s=lstatSync(path,{bigint:true});if(!s.isDirectory()||s.isSymbolicLink()||s.dev!==stat.dev||s.ino!==stat.ino)fault('UNSAFE_CONTENT_STORAGE');}}
 function sameFile(a:BigIntStats,b:BigIntStats){return b.isFile()&&!b.isSymbolicLink()&&b.nlink===1n&&a.dev===b.dev&&a.ino===b.ino&&a.size===b.size&&a.mtimeNs===b.mtimeNs&&a.ctimeNs===b.ctimeNs;}
 async function syncDirectory(path:string){const c=chain(path),h=await fs.open(path,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_DIRECTORY);try{const s=await h.stat({bigint:true});if(!s.isDirectory()||s.ino!==c.at(-1)!.stat.ino||s.dev!==c.at(-1)!.stat.dev)fault('UNSAFE_CONTENT_STORAGE');await h.sync();stable(c);}finally{await h.close();}}
+// Synchronous authority checks also run during a draft transaction. Cache
+// only the verified file identity, never the bytes. A changed file must
+// be verified afresh, including after restore or replacement.
+const checked=new Map<string,BigIntStats>();
+export function currentPayload(root:string,id:string,sha:string,size:number){
+ if(!/^[a-f0-9-]{36}$/u.test(id)||!Number.isSafeInteger(size)||size<1||size>CONTENT_MAX_BYTES)return false;
+ const dir=join(root,'contents',id),file=join(dir,'payload'),key=file+':'+sha;
+ try{
+  const paths=chain(dir),before=lstatSync(file,{bigint:true});
+  stable(paths);
+  if(!sameFile(before,before)||before.size!==BigInt(size))return false;
+  const prior=checked.get(key);
+  if(prior&&sameFile(prior,before))return true;
+  const fd=openSync(file,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
+  try{
+   if(!sameFile(before,fstatSync(fd,{bigint:true})))return false;
+   stable(paths);
+   const hash=createHash('sha256'),buffer=Buffer.allocUnsafe(Math.min(65536,size));
+   for(let pos=0;pos<size;){
+    const n=readSync(fd,buffer,0,Math.min(size-pos,buffer.length),pos);
+    if(!n)return false;
+    hash.update(buffer.subarray(0,n));pos+=n;
+   }
+   stable(paths);
+   if(hash.digest('hex')!==sha||!sameFile(before,lstatSync(file,{bigint:true})))return false;
+   if(checked.size>=128)checked.delete(checked.keys().next().value!);
+   checked.set(key,before);return true;
+  }finally{closeSync(fd)}
+ }catch{return false}
+}
 /** No client path is accepted; final payload name is fixed. */
 export function createContentFiles(dataDir:string){
  const contents=join(dataDir,'contents'),staging=join(dataDir,'staging');

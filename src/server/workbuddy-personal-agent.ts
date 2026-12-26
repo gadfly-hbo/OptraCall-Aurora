@@ -176,6 +176,7 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
    (db.limits??={})[fingerprint]=next;
    store();
   }
+  restrictions=next.memory;
   if(next.memory&&(op==='learn'||op==='reuse'||next.memory==='off'&&['decision','discover','inspect'].includes(String(op))))
    return {saved:false,next:'仅按本轮可用范围继续。不重试或另建任务。'};
   if((next.control||next.task)&&(!host.task||op==='reuse')&&(op==='record'||op==='reuse'))
@@ -404,6 +405,7 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
    const target=id??thread.main;
    requireValue(uuid(target),'NOT_BOUND');
    const view=desk.overview(true),{tasks,cases}=view;
+   if(op==='read'&&restrictions==='off'&&kb.hasBackground(target))return {saved:false,next:'本轮不取用带个人经验的稿件。'};
    if(tasks.some(t=>t.id===target))return {...(op==='status'?label(target,view):task(target)),state:thread.jobs.findLast(j=>j.id===target)?.state};
    const c=cases.find(x=>x.id===target);
    if(c)return {name:c.name,status:c.status,tasks:tasks.filter(t=>t.caseId===target).map(t=>label(t.id,view))};
@@ -434,6 +436,11 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
    const taskId=r.id??space.createTask({workspaceId:space.workspace.id,operationId:r.key,name,dueDate:date}).id;
    created(r,taskId,firstAttempt);
    return {...label(taskId),saved:true,next:'单条待办仅简答名称及日期，不再调用工具。若同轮另有已明确的报告工作，按原范围继续，不重复登记。'};
+  }
+  if(restrictions==='off'&&['claim','continue','submit'].includes(String(op))){
+   const affected=claimed?.id??(op==='claim'?thread.jobs.find(j=>j.mark===a.mark)?.id:thread.main);
+   if(affected&&kb.hasBackground(affected))
+    return {saved:false,next:'本轮不取用带个人经验的稿件，保留原稿。'};
   }
   if(op==='submit'){
    requireValue(claimed,'NOT_BOUND');

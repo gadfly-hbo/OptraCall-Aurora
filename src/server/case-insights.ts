@@ -2,7 +2,7 @@ import type {DatabaseSync} from 'node:sqlite';
 import type {Policy} from '../shared/assistant.ts';
 import {outcomeRight,originOf} from './memory-outcomes.ts';
 import {createHash} from 'node:crypto';
-import {outcomeMarker,checksum} from './memory-schema.ts';
+import {checksum} from './memory-schema.ts';
 import {currentCaseMemory,mayRecall} from './case-memory.ts';
 
 type Scope={population:string;measure:string;baseline:string;window:string};
@@ -159,7 +159,7 @@ export function restorable(db:DatabaseSync,w:string,actor:string,p:Policy,key:st
 
 export function marker(w:string,actor:string,source:string){
  const origin=originOf(source);
- if(origin)return outcomeMarker(w,actor,origin);
+ if(origin)return checksum(w,actor,'derived',source);
  const [,id,record,version]=source.split(':');
  if(source.startsWith('owner:'))return checksum(w,actor,source);
  return checksum(w,actor,'record',id,record,Number(version));
