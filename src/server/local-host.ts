@@ -1,3 +1,4 @@
+import {startLink} from './link-host.ts';
 import {accountHttp} from './dispatch-accounts-http.ts';
 import {mountChannels} from './channel-host.ts';
 import {restrictedAccess,type HostGrant,type Grant,type ReadGrant,type DecisionGrant} from './core-access.ts';
@@ -92,7 +93,7 @@ function headerCount(request: IncomingMessage, name: string): number {
   return count;
 }
 
-export async function startLocalHost(options: { dataDir: string; port?: number; host?: '127.0.0.1'; cloudEnvironment?:NodeJS.ProcessEnv; modelEnvironment?:NodeJS.ProcessEnv }): Promise<LocalHost> {
+export async function startLocalHost(options: { linkDir?:string; dataDir: string; port?: number; host?: '127.0.0.1'; cloudEnvironment?:NodeJS.ProcessEnv; modelEnvironment?:NodeJS.ProcessEnv }): Promise<LocalHost> {
   const dataDir = validateDataDirectory(options.dataDir);
   const port = validatePort(options.port ?? 4319);
   if (options.host !== undefined && options.host !== '127.0.0.1') throw new Error('Aurora local host must bind to 127.0.0.1.');
@@ -122,7 +123,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
     const deliveryHttp={list:management.deliveries.list,detail:management.deliveries.detail,caseFacts:management.deliveries.caseFacts,receive:management.deliveries.receive,repair:management.deliveries.repair};
     const knowledgeSourceHttp={read:management.knowledge.sources.read,directory:management.knowledge.sources.directory};
     const handleAccounts=accountHttp(management,store.workspace.id,actor.id,dataDir,process.env,store.rootDir);
-    return {handleAccounts,acceptanceHttp,knowledgeSourceHttp,deliveryHttp,store,management,http:managementAccess(management),legacyBusy,legacy,cloud,pi,semantic,contents,handlePackages};
+    return {work:store.linkForActor(actor,management),handleAccounts,acceptanceHttp,knowledgeSourceHttp,deliveryHttp,store,management,http:managementAccess(management),legacyBusy,legacy,cloud,pi,semantic,contents,handlePackages};
    }catch(error){store.close();throw error;}
   }
   // A restored generation belongs to its parent, including while it is being prepared.
@@ -221,6 +222,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
    await retire(old);
    return durable;
   }
+  let link:Awaited<ReturnType<typeof startLink>>|undefined;
   const allowedHosts = new Set<string>();
   const server = createServer(async (request, response) => {
     let entered=false,ownsBackup=false;
@@ -253,6 +255,10 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
         if(!store.available)throw Error('Storage unavailable');
         await backup(request,response,{dir:store.dataDir,actor,w:store.workspace.id,pi:pi.backup,switchTo});
         return;
+      }
+      if(request.url==='/api/personal-link'){
+        if(!link){response.writeHead(503).end();request.resume();return;}
+        await link.http(request,response);return;
       }
       if(await runtime.handleAccounts(request,response))return;
       if(runtime.legacy(request,response))return;
@@ -315,6 +321,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
   let closing:Promise<void>|undefined;
   async function shutdown(){
     stopping=true;
+    await link?.close();
     const {store,semantic,pi}=runtime;
     // A failed bind owns no listener. A failed assembly must not leave a healthy socket.
     const listener=new Promise<void>((resolve,reject)=>{
@@ -351,6 +358,15 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
     allowedHosts.add(`127.0.0.1:${address.port}`);
     allowedHosts.add(`localhost:${address.port}`);
     ready=true;
+    if(options.linkDir){
+      try{
+        link=await startLink(options.linkDir,()=>{
+          if(!ready||stopping||maintenance||exclusive||!runtime.store.available)throw Error('BUSY');
+          const workspace=runtime.store.workspace.id;
+          return {workspace,generation:token,work:runtime.work,label:(kind,id)=>runtime.management.get(kind,workspace,id).name};
+        },'http://127.0.0.1:'+address.port);
+      }catch{/* A busy or unsafe private channel cannot disable the standalone app. */}
+    }
     const host:LocalHost={
       origin: `http://127.0.0.1:${address.port}`,
       get workspace(){return runtime.store.workspace;},

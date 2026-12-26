@@ -1,4 +1,5 @@
 import {uiText,uiLabel,inEnglish} from './language.ts';
+import {TaskVisible} from './personal-link.tsx';
 import {LanguageButton} from './language-button.tsx';
 import {GoalDialog,OpenGoal,type FocusGoal} from './five-goals.tsx';
 import {TaskCalendar} from './task-calendar.tsx';
@@ -132,7 +133,7 @@ export function SixWorkspace({caseForm,refresh,topic,setTopic,caseAction,directo
  {calendar&&<TaskCalendar directory={directory} path={path} focus={focus} positions={positions.current} mail={box.data} failed={box.failed} retry={box.retry} go={go} menu={()=>show(true)} changed={changed}/>}
  {landing&&<QuickNote empty={false} landing={{menu:()=>show(true),refresh,goal:value=>{go('/cases?by=goal');showGoal(value)}}} directory={directory} navigate={go} changed={changed}/>}
  <div className="sx-slot" hidden={!atHome}>
- <TaskHome activeView={atHome&&!target?layout:null} fromCalendar={origin.current.startsWith('/?view=calendar')} target={target} directory={directory} box={box} navigate={next=>go(next==='/'&&target&&origin.current?origin.current:next)} changed={changed} form={form} globalSearch={search} menu={()=>show(true)} prefs={prefs} change={change} helpTopic={setTopic}/>
+ <TaskVisible.Provider value={atHome}><TaskHome activeView={atHome&&!target?layout:null} fromCalendar={origin.current.startsWith('/?view=calendar')} target={target} directory={directory} box={box} navigate={next=>go(next==='/'&&target&&origin.current?origin.current:next)} changed={changed} form={form} globalSearch={search} menu={()=>show(true)} prefs={prefs} change={change} helpTopic={setTopic}/></TaskVisible.Provider>
  </div>
  <OpenGoal.Provider value={showGoal}><CaseTools.Provider value={{directory,refresh,pin:caseAction,go,form,star:launch,menu:()=>show(true),goals:(path='/goals')=>shelf(path),changed,layout:prefs.cases,change:cases=>change({cases}),position:positions.current,rows:rows.current}}>
  {compactCase&&children}
@@ -145,7 +146,7 @@ export function SixWorkspace({caseForm,refresh,topic,setTopic,caseAction,directo
  </CaseTools.Provider></OpenGoal.Provider>
  </main>
  {menu&&<Sheet title={uiText("导航")} style="nav" close={()=>show(false)}>{rail}</Sheet>}
- {panel&&<SixSettings panel={panel} directory={directory} open={open} close={()=>open(undefined)} changed={changed} history={history}
+ {panel&&<SixSettings caseId={compactCase&&!caseList?path.slice(7):''} task={target} panel={panel} directory={directory} open={open} close={()=>open(undefined)} changed={changed} history={history}
  prefs={prefs} change={display} theme={theme} apply={t=>{setTheme(t);warn(saveDevicePreferences({theme:t})?'':'主题偏好未保存')}} context={context}/>}
  </div></KnowledgeActions.Provider>
 }

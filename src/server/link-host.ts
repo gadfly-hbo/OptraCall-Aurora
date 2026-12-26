@@ -1,0 +1,166 @@
+import {createHash,randomUUID} from 'node:crypto';
+import {createServer,type Socket} from 'node:net';
+import type {IncomingMessage,ServerResponse} from 'node:http';
+import {join} from 'node:path';
+import {parseStrictJson} from './json-input.ts';
+import {privateDir,localFile} from './link-channel.ts';
+import {uid,requireLink,fields,type Input,type linkWork} from './link-work.ts';
+import {linkActions} from '../shared/personal-link.ts';
+import type {LinkedAgent,LinkScope} from '../shared/personal-link.ts';
+
+type State={label:(kind:"case"|"task",id:string)=>string;workspace:string;generation:string;work:ReturnType<typeof linkWork>};
+type Agent=LinkedAgent&{install:string;digest:string;range:string};
+type Waiting={request:string;install:string;digest:string;expires:number;client:string;approved?:LinkScope};
+function protocol(run:()=>object){
+ try{return run()}catch(e){
+  const c=e instanceof Error?e.message:'';
+  return {error:['STORAGE_UNKNOWN','OPERATION_CONFLICT','REVISION_CONFLICT','INVALID_INPUT','ALREADY_LINKED','PAUSED','STALE','REVOKED','BUSY','EXPIRED','INCOMPATIBLE'].includes(c)?c:'FORBIDDEN'};
+ }
+}
+async function packet(stream:IncomingMessage|Socket){
+ const chunks:Buffer[]=[];let bytes=0;
+ for await(const chunk of stream.iterator({destroyOnReturn:false})){
+  if((bytes+=chunk.length)>65536)throw Error('INVALID_INPUT');
+  chunks.push(chunk);
+ }
+ const value=parseStrictJson(Buffer.concat(chunks));
+ requireLink(value&&typeof value==='object'&&!Array.isArray(value));
+ return value as Input;
+}
+export async function startLink(dir:string,current:()=>State,origin:string){
+ privateDir(dir,true);
+ const book=localFile<{space:string;agents:Agent[];revoked:string[]}>(dir,'bindings.json');
+ const sessions=new Map<string,{agent:Agent;client:string;until:number}>();
+ let revoked:string[]=[];
+ const waiting=new Map<string,Waiting>();
+ let space='',agents:Agent[]=[],invitation=0;
+ function active(){
+  const ctx=current(),identity=JSON.stringify([ctx.workspace,ctx.generation]);
+  if(identity!==space){
+   const saved=book.read();
+   agents=saved?.space===identity?saved.agents.map(a=>({...a,epoch:randomUUID()})):[];
+   revoked=saved?.revoked??[];
+   sessions.clear();waiting.clear();invitation=0;space=identity;
+  }
+  for(const [key,p] of waiting)if(p.expires<=Date.now())waiting.delete(key);
+  for(const [key,s] of sessions)if(!agents.includes(s.agent)||s.until<=Date.now())sessions.delete(key);
+  return ctx;
+ }
+ function save(list:Agent[]){
+  requireLink(list.length<=16);
+  const retired=[...new Set([...revoked,...agents.filter(a=>!list.some(b=>b.digest===a.digest)).map(a=>a.digest)])];
+  book.save({space,agents:list,revoked:retired});agents=list;revoked=retired;
+ }
+ function dispatch(input:Input,local:boolean){
+  const {work}=active();
+  const verify=()=>requireLink(current().work===work,'STALE');
+  if(!local){
+   const {key,install,client,session,protocol,capabilities,epoch,...action}=input;
+   uid(install);requireLink(protocol===1,'INCOMPATIBLE');
+   if(action.op==='invitation')return {invited:invitation>Date.now()};
+   uid(key);uid(client);uid(session);
+   requireLink(Array.isArray(capabilities)&&linkActions.every(action=>capabilities.includes(action)),'INCOMPATIBLE');
+   const digest=createHash('sha256').update(key).digest('hex');
+   requireLink(!revoked.includes(digest),'REVOKED');
+   let agent=agents.find(a=>a.digest===digest&&a.install===install);
+   if(action.op==='request'&&!agent){
+    fields(action,'op');
+    const duplicate=[...waiting.values()].find(a=>a.install===install&&a.digest===digest&&a.client===client);
+    requireLink(duplicate||waiting.size<8,'BUSY');
+    const p=duplicate??{request:randomUUID(),install,digest,client,expires:Date.now()+120000};
+    waiting.set(p.request,p);invitation=0;
+    return {request:p.request,expires:p.expires};
+   }
+   if(!agent){
+    const pending=[...waiting.values()].find(a=>a.install===install&&a.digest===digest&&a.client===client);
+    requireLink(pending&&action.op==='open','REVOKED');
+    if(!pending.approved)return {request:pending.request,expires:pending.expires};
+    const scope=work.scopeFor(pending.approved);
+    agent={install,digest,agent:randomUUID(),scope,range:randomUUID(),epoch:randomUUID(),paused:false};
+    save([...agents.filter(a=>a.install!==install),agent]);
+    waiting.delete(pending.request);
+   }
+   requireLink(!agent.paused,'PAUSED');
+   if(action.op==='open'||action.op==='request'){
+    const {kind,id}=agent.scope;
+    requireLink(sessions.size<256||sessions.has(session),'BUSY');
+    sessions.set(session,{agent,client,until:Date.now()+90000});
+    return {capabilities:linkActions,agent:agent.agent,range:agent.range,epoch:agent.epoch,scope:kind==='all'?'全部个人空间':current().label(kind,id)};
+   }
+   const check=()=>{
+    const live=sessions.get(session);
+    verify();requireLink(live?.client===client&&live.agent===agent&&agents.includes(agent)&&agent.epoch===epoch,'STALE');
+   };
+   requireLink(linkActions.some(op=>op===action.op));
+   const result=work.execute(action,check,agent.agent,agent.scope);
+   check();
+   if(action.op==='read'&&'id' in result)return {...result,url:origin+'/tasks/'+result.id+'#linked-task'};
+   return result;
+  }
+  switch(input.op){
+   case 'invite':invitation=Date.now()+120000;return {ok:true};
+   case 'manage':{
+    const tasks=work.execute({op:'list'},verify,'desktop');
+    return {...tasks,cases:work.cases(),invited:invitation>Date.now(),methods:work.methods(),awaiting:[...waiting.values()].filter(v=>v.approved).length,requests:[...waiting.values()].filter(v=>!v.approved).map(({request,expires})=>({request,expires})),
+     agents:agents.map(({agent,scope,epoch,paused})=>({agent,scope,epoch,paused,authorized:work.methods(scope,true)}))};
+   }
+   case 'approve':case 'cancel':{
+    uid(input.request);const pending=waiting.get(input.request);
+    requireLink(pending,'EXPIRED');
+    if(input.op==='approve'){
+     requireLink(!pending.approved,'EXPIRED');
+     pending.approved=work.scopeFor(input.scope);
+    }else waiting.delete(input.request);
+    return {ok:true};
+   }
+   case 'pause':case 'resume':case 'change':case 'revoke':{
+    const a=agents.find(item=>item.agent===input.agent);
+    requireLink(a&&a.epoch===input.epoch,'STALE');
+    const next={...a,epoch:randomUUID()};
+    if(input.op==='change'){
+     next.scope=work.scopeFor(input.scope,a.scope);
+     if(!work.covers(next.scope,a.scope))next.range=randomUUID();
+    }
+    else next.paused=input.op==='pause';
+    save(input.op==='revoke'?agents.filter(item=>item!==a):agents.map(item=>item===a?next:item));
+    return {ok:true};
+   }
+   default:{
+    const data=work.execute(input,verify,'desktop');
+    if(input.op!=='read'||!('id' in data))return data;
+    const linked=agents.some(a=>!a.paused&&(a.scope.kind==='all'||a.scope.id===(a.scope.kind==='task'?data.id:data.caseId)));
+    return {...data,linked};
+   }
+  }
+ }
+ const sockets=new Set<Socket>();
+ const server=createServer({allowHalfOpen:true},s=>{
+  sockets.add(s);s.once('close',()=>sockets.delete(s));s.on('error',()=>s.destroy());
+  s.setTimeout(5000,()=>s.destroy());
+  void packet(s).then(a=>{
+   if(!s.destroyed)s.end(JSON.stringify(protocol(()=>dispatch(a,false))));
+  }).catch(()=>s.destroy());
+ });
+ const path=join(dir,'link.sock');
+ requireLink(Buffer.byteLength(path)<103);
+ await new Promise<void>((resolve,reject)=>{
+  server.once('error',reject);
+  server.listen(path,()=>{server.off('error',reject);resolve()});
+ });
+ return {
+  async http(req:IncomingMessage,res:ServerResponse){
+   if(req.method!=='POST'||req.headers.origin!=='http://'+req.headers.host||req.headers['x-aurora-link']!=='1'||req.headers['content-type']!=='application/json'){
+    res.writeHead(403).end();req.resume();return;
+   }
+   try{
+    const a=await packet(req);
+    res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
+    res.end(JSON.stringify(protocol(()=>dispatch(a,true))));
+   }catch{res.end(JSON.stringify({error:'INVALID_INPUT'}))}
+  },
+  close(){
+   for(const s of sockets)s.destroy();
+   return new Promise<void>(resolve=>server.close(()=>resolve()));
+  }
+ };
+}

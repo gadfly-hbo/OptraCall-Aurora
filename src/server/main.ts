@@ -1,3 +1,4 @@
+import {homedir} from 'node:os';
 import { mkdtempSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -27,7 +28,11 @@ function launchOptions(profile: LaunchProfile): Parameters<typeof startLocalHost
 }
 
 export async function runLocalHost(profile: LaunchProfile = 'standard') {
-  const host = await startLocalHost(launchOptions(profile));
+  const options=launchOptions(profile);
+  if(profile!=='model-trial'&&(profile==='product'||!process.env.AURORA_DATA_DIR||process.env.AURORA_LINK_DIR)){
+    options.linkDir=process.env.AURORA_LINK_DIR||join(homedir(),'.aurora-link');
+  }
+  const host = await startLocalHost(options);
   let stopping = false;
   const stop = (): void => {
     if (stopping) return;

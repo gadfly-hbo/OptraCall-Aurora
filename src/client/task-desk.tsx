@@ -1,3 +1,4 @@
+import {LinkTask} from "./personal-link.tsx";
 import {uiText,uiLabel} from './language.ts';
 import {KnowledgeActions} from './six-knowledge.tsx';
 import {RequestMail} from './dispatch-gap.tsx';
@@ -272,6 +273,7 @@ export function TaskDesk({registered,checkingTask,verifyingSave,desk,detail,b,c,
   return <button key={i} onClick={()=>{preview(i);open('material')}}><Icon name="file"/>{match?materialTitle(match):materialKindLabel(m.reference.kind)} {match&&materialVersion(match.versionLabel)} · {materialRangeLabel(m)}<MaterialNotice selection={{reference:m.reference,range:m.range}} epoch={epoch}/></button>
  })}
  </div>
+ {!editing&&!mode&&!readonly&&v&&<LinkTask key={id} id={id} workspace={v.item.workspaceId}/>}
  {detail.followupOf&&<button className="text-link" onClick={()=>desk.read(detail.followupOf!)}>{uiText("查看原任务")}</button>}
  {desk.children.map(child=><p key={child.id}><button className="text-link" onClick={()=>desk.read(child.id)}>{uiText("后续 · ")}{child.name}</button></p>)}
  {panel==='menu'&&<Sheet title={editing?uiText('编辑选项'):uiText('更多操作')} style="popup" close={close}>

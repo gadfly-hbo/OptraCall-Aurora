@@ -1,3 +1,4 @@
+import {linkWork} from './link-work.ts';
 import {MEMORY_SCHEMA,validMemory} from './memory-schema.ts';
 import type {mailRecords} from './agent-mail-store.ts';
 import {pendingDeviceJob} from './device-eligibility.ts';
@@ -174,6 +175,7 @@ export function prepareWorkspaceRoot(dataDir: string): string {
 // and the active-generation check stay with the existing local Host.
 type CoreStore=WorkspaceStorage<CoreCommands>;
 export interface IndependentStore extends WorkspaceStorage<RootCommands>{
+  linkForActor(actor:LocalActor,commands:RootCommands):ReturnType<typeof linkWork>;
   mailForActor(actor:LocalActor):ReturnType<typeof mailRecords>;
 }
 type HostRecords={bind:RecordBinder;mail:typeof mailRecords};
@@ -294,7 +296,7 @@ export function openCoreStore(dataDir:string,records?:HostRecords):CoreStore {
         return records ? createRootCommands(openedDatabase,workspace.id,actor,contents,records.bind)
           : createRootCommands(openedDatabase,workspace.id,actor,contents,{deviceBusy:id=>pendingDeviceJob(rootDir,dataDir,workspace.id,id)});
       },
-      ...(records&&{mailForActor:(actor:LocalActor)=>records.mail(openedDatabase,workspace.id,actor.id)}),
+      ...(records&&{linkForActor:(actor:LocalActor,commands:RootCommands)=>linkWork(openedDatabase,workspace.id,actor,commands),mailForActor:(actor:LocalActor)=>records.mail(openedDatabase,workspace.id,actor.id)}),
       receptionsForActor(actor){return packages(actor).receptions();},
       packagesForActor(actor){return packages(actor).materials;},
       contentsForActor,

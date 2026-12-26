@@ -281,7 +281,7 @@ import {CaseDesk,CaseDirectory} from './six-cases.tsx';
 import {SixWorkspace} from './six-workspace.tsx';
 function App() {
   useDocumentLanguage();
-  const enteredRoot=useRef(location.pathname==='/'||/^\/cases\?by=(goal|free)$/u.test(location.pathname+location.search)||history.state?.taskHome===true);
+  const enteredRoot=useRef(location.pathname==='/'||(location.hash==='#linked-task'&&/^\/tasks\/[a-f0-9-]{36}$/u.test(location.pathname))||/^\/cases\?by=(goal|free)$/u.test(location.pathname+location.search)||history.state?.taskHome===true);
   const [path, navigate] = useRoute();
   const [directory, setDirectory] = useState<ManagementDirectory | null>(null);
   const [directoryError, setDirectoryError] = useState<ManagementClientError | null>(null);
