@@ -705,8 +705,8 @@ function casePage(v,r){
  };
  const tasks=v.tasks.map(x=>x.item),pending=tasks.filter(t=>!['done','terminated'].includes(t.status)),nodes=v.nodes.filter(n=>n.state==='pending');
  const refs=[...v.reports,...v.deliveries.filter(d=>d.relation==='primary').flatMap(x=>x.deliveries||[])];
- const last=v.records.filter(x=>x.kind==='decision').sort((a,b)=>b.recordedAt.localeCompare(a.recordedAt))[0];
- const feedback=v.records.some(x=>x.kind==='feedback'&&(!last||x.recordedAt>last.recordedAt));
+ const last=v.records.filter(x=>x.kind==='decision'&&x.state==='active').sort((a,b)=>b.recordedAt.localeCompare(a.recordedAt))[0];
+ const feedback=v.records.some(x=>x.kind==='feedback'&&x.state==='active'&&(!last||x.recordedAt>last.recordedAt));
  const record=decision=>{
   const choices=refs.filter(x=>!x.supersededBy);
   const label=decision?'记录决定':'追加反馈';
@@ -745,7 +745,8 @@ function casePage(v,r){
    for(const c of v.closures)detail.append(node('small','第 '+c.round+' 轮 · '+c.reason+(c.reopen?' · 重开原因 · '+c.reopen.reason:'')));
   }else for(const x of v.records){
    const heading=node('h3',(x.kind==='decision'?'决定':'反馈')+' · '+date(x.factAt));
-   if(pos.record===x.id&&pos.edition===x.version){
+   if(x.state!=='active')heading.textContent+=' · '+({withdrawn:'已撤回',inactive:'已失效',replaced:'已替换'}[x.state]||'状态待核');
+   if(pos.record===x.id&&pos.edition===x.version&&x.state==='active'){
     heading.id='sourceRecord';heading.textContent+=' · '+x.code+' V'+x.version;
    }
    detail.append(heading,node('p',x.content,'paper'),node('small',x.detail));

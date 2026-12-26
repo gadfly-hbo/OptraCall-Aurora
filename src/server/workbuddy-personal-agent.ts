@@ -167,6 +167,13 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
 
   }
  }
+ // A stale direct delegation must never pin its digest to a different
+ // conversation or turn and prevent a subsequent valid retry.
+ if(model&&host.control)requireValue(host.control.conversation===conversation&&host.control.turn===turn,'NOT_BOUND');
+ if(model&&host.task&&(host.task.conversation!==conversation||host.task.turn!==turn)){
+  if(op==='record'||op==='reuse')return {saved:false,next:'本轮无匹配的独立委托，不另建任务。'};
+  throw Error('NOT_BOUND');
+ }
  if(model&&op==='learn'&&a.experience&&!a.id&&!host.control)throw Error('NOT_BOUND');
  const {db,store,index}=cooperation(dir,space.workspace.id);
  const fingerprint=turn&&hash([conversation,turn]);
@@ -225,6 +232,13 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
   restrictions=next.memory;
   if(next.memory&&(op==='learn'||op==='reuse'||next.memory==='off'&&['decision','discover','inspect'].includes(String(op))))
    return {saved:false,next:'仅按本轮可用范围继续。不重试或另建任务。'};
+  // Recover only a completed registration with an exact request digest.
+  // Missing authority can never advance an interrupted creation.
+  if(op==='record'&&next.task&&!host.task&&db.records[fingerprint]?.id){
+   const receipt=db.records[fingerprint]!;
+   requireValue(receipt.hash===hash([text(a.name),a.date||null]),'OPERATION_CONFLICT');
+   return {...label(receipt.id!,space.desk().overview(true)),saved:true,next:'已恢复原登记。仅简答，不重复办理。'};
+  }
   if((next.control||next.task||next.agreement)&&(!host.task||op==='reuse')&&(op==='record'||op==='reuse'))
    return {saved:false,next:'本轮无匹配的独立委托，不另建任务。'};
   if((next.control&&!host.control||next.agreement&&!agreement)&&op==='learn')throw Error('NOT_BOUND');

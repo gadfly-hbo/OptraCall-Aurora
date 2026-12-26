@@ -195,3 +195,29 @@ for(const annual of [true,false])test('深化复核 · 部分字段本人纠正�
  assert.doesNotMatch(await f.locator('body').innerText(),/反例|本人原话 ·/);
  assert.deepEqual(errors,[]);assert.deepEqual(messages,[]);
 });
+
+test('深化复核 · 原反馈失效后只标历史状态，不冒认当前依据',async t=>{
+ const {base,agent,run,open,seen,click,f,shot}=await panel(t);
+ const id=(await run({action:'case',key:key(),name:'核对推广'})).id;
+ const feedback=async text=>run({action:'feedback',key:key(),id,text,detail:'门店渠道',rev:(await run({action:'caseView',id})).item.revision});
+ await feedback('甲店已到账');
+ const [r]=(await run({action:'caseView',id})).records;
+ await agent('learn','discover',{name:'推广'});await agent('learn','inspect',{id:r.id});
+ const x=await agent('learn','learn',{id:r.id,name:'付款情况',observation:'甲店已到账'});
+ await feedback('甲店尚未到账');
+ await open({target:{kind:'knowledge',id:x.id}},'review');await seen('纠正');
+ const {openCoreStore}=await import('../../src/server/core-storage.ts');
+ const {userInfo}=await import('node:os');
+ const store=openCoreStore(join(base,'space'));
+ try{
+  const core=store.forActor({kind:'local',id:'local:'+userInfo().uid,name:userInfo().username});
+  const workspaceId=store.workspace.id;
+  core.caseRecords.write({workspaceId,operationId:key(),caseId:id,expectedRevision:core.get('case',workspaceId,id).revision,
+   action:'inactivate',recordId:r.id,expectedVersion:1,reason:'核错门店'});
+ }finally{store.close()}
+ await click(r.code+' V1');await seen('甲店尚未到账');
+ assert.equal(await f.locator('#sourceRecord').count(),0);
+ await seen('原记录版本不可用，以下为当前记录。');
+ assert.match(await f.locator('h3').filter({hasText:'已失效'}).evaluate(e=>e.nextElementSibling.textContent),/甲店已到账/);
+ await shot('source-inactive');
+});

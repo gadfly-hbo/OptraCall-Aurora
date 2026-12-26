@@ -491,6 +491,7 @@ test('D05 同轮已有受信委托，先学后办和先办后学各只登记一�
   assert.equal(saved.saved,true);
   if(result)assert.equal(result.id,saved.id);
   assert.equal((await personalSession(base,host)(record)).id,saved.id);
+  await assert.rejects(personalSession(base,host)({...record,name:'其他内容'}),/OPERATION_CONFLICT/);
  }
  assert.equal((await run({action:'list'})).tasks.length,before+2);
 });
@@ -548,6 +549,7 @@ test('六组 · 插件受信本人纠正就地办理、失回执不重复，模�
  const request={op:'learn',experience:exp.id};
  await assert.rejects(personalSession(base,host)({...request,control}));
  await assert.rejects(personalSession(base,{...host,control:{...control,turn:key()}})(request));
+ await assert.rejects(personalSession(base,{...host,control:{...control,conversation:key()}})(request));
  const agent=personalSession(base,{...host,control});
  const first=await agent(request);
  assert.equal(first.version,2);
