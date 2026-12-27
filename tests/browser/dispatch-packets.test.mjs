@@ -100,6 +100,16 @@ test('A01 A05–07 standalone unbound email, copy, exact Markdown, ZIP and later
   await page.goto(host.origin+'/tasks/'+task+'?tab=dispatch');await page.reload();
   const [saved]=await Promise.all([page.waitForEvent('download'),page.getByRole('link',{name:'玩法.md',exact:true}).click()]);
   assert.deepEqual(readFileSync(await saved.path()),content);
+  await page.getByLabel('已核对原信和要求').check();
+  await click('承接并自行办理');
+  await click('准备原信回复');
+  await page.getByLabel('回复内容').fill('已完成手机和电脑试玩，跨端操作一致，记录见原信。');
+  await click('确认保存');
+  await button('已在原邮箱回复并核实原件').waitFor();
+  await page.reload();
+  await click('已在原邮箱回复并核实原件');
+  await page.getByText('已登记本人回信，等待原派发方验收。').waitFor();
+  if(process.env.AURORA_DISPATCH_EVIDENCE)await page.screenshot({path:join(process.env.AURORA_DISPATCH_EVIDENCE,'import-recorded.png')});
   await load('/mail',bytes,'交接包.zip');await click('打开原草稿');
   await page.waitForURL(host.origin+'/tasks/'+task);
   await load('/tasks',md,'说明书.md');await button('创建本地草稿').waitFor();await click('返回');await click('取消');

@@ -1,3 +1,4 @@
+import {ImportedAssignment} from './entrusted.tsx';
 import {inEnglish,uiText,uiLabel} from './language.ts';
 import {Writing} from './six-writing.tsx';
 import {historicalFeedback} from '../shared/dispatch.ts';
@@ -148,7 +149,8 @@ export function CollaborationPanel({c,b,canNew,recoveryId,onReadBrief,onEditBrie
   {unread&&<p>{uiText("暂时读不到完整记录，请稍后重试核对。")}</p>}
  </div>:executionHeld?<p className="callout warning" role="status">{uiText("原执行状态待核。请在原设备或联系原承接方确认停妥，核对前不能改派。")}</p>:verifyFirst&&<p className="callout warning" role="status">{uiText("投递结果待核，请先刷新本地往来并核对原记录。核对前暂停新外发。")}</p>}
  {history.source&&<div className="packet-note">{uiText("导入来源 · ")}{[history.source.source,history.source.code,history.source.version?'v'+history.source.version:''].filter(Boolean).join(' · ')}
-  {history.source.files.map(f=><div key={f.id}><a className="text-link" href={'/api/contents/'+f.id+'/bytes'} download={f.name}>{f.name}</a></div>)}</div>}
+  {history.source.files.map(f=><div key={f.id}><a className="text-link" href={'/api/contents/'+f.id+'/bytes'} download={f.name}>{f.name}</a></div>)}
+  {v&&history.source.code&&history.source.version&&<ImportedAssignment key={v.item.id} task={v.item.id} workspaceId={v.item.workspaceId}/>}</div>}
  {history.error?<p className="callout warning" role="alert">{uiText("准备记录暂不可读。")}<button className="text-link" onClick={history.refresh}>{uiText("重新读取")}</button></p>:
  history.items[0]&&<p className="packet-note">{uiText("已准备 v")}{history.items[0].version}{uiText("，未登记转交。 ")}<button className="text-link" disabled={!c.canWrite||!!verifyFirst} onClick={()=>showRegister(true)}>{uiText("登记交接")}</button></p>}
  <MailHistory mail={mail} collaboration={v}/>

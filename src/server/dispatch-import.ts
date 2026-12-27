@@ -1,3 +1,4 @@
+import {entrusted} from './entrusted.ts';
 import type {DatabaseSync} from 'node:sqlite';
 import type {ContentCommands} from '../shared/content-contracts.ts';
 import type {CreateTaskInput,LocalActor,TaskRoot} from '../shared/root-contracts.ts';
@@ -105,5 +106,10 @@ export function dispatchImporter(db:DatabaseSync,p:Port){
   }},{source,code,version,digest,files:saved});
   return {...preview,conflict,taskId:task.id};
  }
- return {source,importPacket};
+ function receive(workspace:string,task:string,a:import('../shared/entrusted.ts').EntrustedInput){
+  const origin=source(workspace,task);
+  check(origin);
+  return entrusted(db,w,p.actor).imported(task,origin,a);
+ }
+ return {source,importPacket,entrusted:receive};
 }

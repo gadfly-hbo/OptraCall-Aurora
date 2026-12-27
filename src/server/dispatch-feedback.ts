@@ -2,7 +2,6 @@ import {validExternal} from '../shared/delivery-verification.ts';
 import {substantiveBody} from './delivery-body.ts';
 import {randomUUID} from 'node:crypto';
 import {dispatchText} from './dispatch-package.ts';
-import {hash} from './dispatch-files.ts';
 import type {EmailIntent,ReplyOriginal,ReplyFeedback} from '../shared/dispatch.ts';
 import type {ManualFactKind} from '../shared/collaboration-contracts.ts';
 import type {DeliveryMaterialInput} from '../shared/delivery-contracts.ts';
@@ -12,7 +11,7 @@ import {uuid} from '../shared/cloud-knowledge.ts';
 function ensure(ok:unknown):asserts ok{if(!ok)throw Error('CHECK_FEEDBACK');}
 // Keep the complete MIME archive. Only correlate the exact local body when
 // Agent Mail appended the known quoted request and its entire service footer.
-function receiptBody(root:RootCommands,w:string,task:string,sent:EmailIntent,msg:ReplyOriginal){
+function receiptBody(sent:EmailIntent,msg:ReplyOriginal){
  const marker='\n\n\n---------- Original ----------\nFrom: '+sent.from+'\nSubject: '+sent.subject+'\n\n';
  const at=msg.text.indexOf(marker);
  if(at<=0||msg.from!==sent.to.toLowerCase()||!msg.from.endsWith('@agent.qq.com')||msg.subject!=='Re: '+sent.subject)return msg.text;
@@ -20,11 +19,9 @@ function receiptBody(root:RootCommands,w:string,task:string,sent:EmailIntent,msg
  const layout=(s:string)=>s.replace(/[ \u00a0\n]+/gu,' ');
  const expected=dispatchText(sent.packet)+'\n此邮件由'+msg.from+'通过Agent Mail自动发送。举报退订';
  if(layout(quote)!==layout(expected))return msg.text;
- const prior=root.deliveries.list(w,task).deliveries.filter(d=>d.handoffId===sent.operationId&&!d.supersededBy&&d.kind==='final');
- if(prior.length!==1)return msg.text;
- const d=prior[0]!,original=root.deliveries.metadata(w,task,d.id,d.version);
- const body=msg.text.slice(0,at);
- return original.materials.some(m=>m.kind==='body'&&m.expected?.sha256===hash(Buffer.from(body)))?body:msg.text;
+ // The local submit may arrive before OR after the MIME registration.
+ // Compare the same bytes in both orders; the full raw archive is untouched.
+ return msg.text.slice(0,at);
 }
 const actions=['accepted','declined','started','progress','question','awaiting_reply','blocked','paused','stage','final'];
 export async function feedback(root:RootCommands,task:string,value:ReplyFeedback){
@@ -40,7 +37,7 @@ export async function feedback(root:RootCommands,task:string,value:ReplyFeedback
  const msg=await records.archive.stored(w,task,key);
  const sent=records.sends(w,task,roundId)[0];
  ensure(sent?.registered&&sent.outcome?.state==='accepted'&&msg.digest===digest&&msg.to===sent.intent.from.toLowerCase()&&msg.from.length<=200);
- const body=input.body&&action==='final'?receiptBody(root,w,task,sent.intent,msg):msg.text;
+ const body=input.body&&action==='final'?receiptBody(sent.intent,msg):msg.text;
  const review=records.latestReview(w,key);
  function valid(){
   const latest=records.latestReview(w,key);

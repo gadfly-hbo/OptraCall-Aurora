@@ -160,3 +160,23 @@ test('A11 a possible bounce, automatic reply and a normal reply remain distinct 
  assert.match(hint(round.to).reason,/自动/);
  assert.equal(associate([round],[{...item,automatic:false}])[0]?.matched,true);
 });
+
+test('F19 service sent identity is account scoped, conflicting references and impossible times stay pending',()=>{
+ const sent={key:'s',source:{kind:'gmail' as const,id:'sid'},sent:true,at,from:round.from,to:[round.to],subject:round.subject,
+  messageId:'<rewritten@example.org>',thread:round.thread,references:[],junk:false,automatic:false};
+ const reply={key:'r',at,from:round.to,to:[round.from],subject:'Re: '+round.subject,thread:round.thread,
+  messageId:'<reply@example.org>',references:[sent.messageId],junk:false,automatic:false};
+ const row={...round,serviceId:'sid'};
+ const check=(h:typeof reply,s=sent)=>associate([row],[s,h]).find(x=>x.from===round.to)?.matched;
+ assert.equal(check(reply),true);
+ assert.equal(check({...reply,references:['<unrelated@example.org>']}),false);
+ assert.equal(check({...reply,thread:''}),true);
+ assert.equal(check({...reply,thread:'different'}),false);
+ assert.equal(check({...reply,thread:''},{...sent,sent:false}),false);
+ assert.equal(check({...reply,thread:''},{...sent,source:{kind:'gmail',id:'other'}}),false);
+ assert.equal(check(reply,{...sent,to:['different@example.org']}),false);
+ assert.equal(check({...reply,at:'Invalid'}),false);
+ assert.equal(check({...reply,messageId:round.messageId}),false);
+ assert.equal(check({...reply,key:''}),false);
+ assert.equal(associate([{...row,closed:true}],[sent,reply])[0]?.matched,false);
+});

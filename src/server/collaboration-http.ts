@@ -17,7 +17,7 @@ export async function body(r:IncomingMessage,limit=128*1024):Promise<Record<stri
  if(!input||typeof input!=='object'||Array.isArray(input)||['id','taskId','requestId'].some(k=>Object.hasOwn(input,k)))throw new RequestError(400,'INVALID_INPUT');return input as Record<string,unknown>;
 }
 export async function handleCollaborationRequest(r:IncomingMessage,response:ServerResponse,{collaboration:c,workspace,dispatch}:{collaboration:CollaborationCommands;workspace:WorkspaceInfo;dispatch?:DispatchCommands}):Promise<boolean>{
- const pathname=r.url?.split('?')[0]??'',match=/^\/api\/tasks\/([a-f0-9-]{36})\/collaboration(?:\/(preview|prepare|facts|requests|handoffs|document|mail-document|packets|register)(?:\/([a-f0-9-]{36})(?:\/(export|materials))?)?)?$/u.exec(pathname);
+ const pathname=r.url?.split('?')[0]??'',match=/^\/api\/tasks\/([a-f0-9-]{36})\/collaboration(?:\/(preview|prepare|facts|requests|handoffs|document|mail-document|entrusted|packets|register)(?:\/([a-f0-9-]{36})(?:\/(export|materials))?)?)?$/u.exec(pathname);
  const importing=dispatch&&pathname==='/api/dispatch/import';
  if(!match&&!importing)return false;
  const abort=new AbortController(),cancel=()=>abort.abort(),close=()=>{if(!response.writableFinished)cancel();};r.once('aborted',cancel);response.once('close',close);
@@ -39,7 +39,11 @@ export async function handleCollaborationRequest(r:IncomingMessage,response:Serv
    }else json(response,200,c.handoff(workspace.id,id,recordId));
   }else if(r.method==='POST'&&!part){
    const data=await body(r),input={...data,id};
-   if(dispatch&&action==='packets'&&!recordId)json(response,201,await dispatch.prepare(input as unknown as PacketInput,abort.signal));
+   if(dispatch&&action==='entrusted'&&!recordId){
+    if(data.workspaceId!==workspace.id||Object.keys(data).some(k=>!['step','operation','checked','body','gap','revision','workspaceId'].includes(k)))throw new RequestError(400,'INVALID_INPUT');
+    c.view(workspace.id,id);
+    json(response,200,dispatch.entrusted(workspace.id,id,data));
+   }else if(dispatch&&action==='packets'&&!recordId)json(response,201,await dispatch.prepare(input as unknown as PacketInput,abort.signal));
    else if(dispatch&&action==='mail-document'&&!recordId){
     const {record,warnings}=await dispatch.emailPacket(input as unknown as PacketInput,abort.signal);
     json(response,200,{operationId:record.operationId,text:record.text,warnings});

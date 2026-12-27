@@ -660,7 +660,7 @@ for(const action of ['question','awaiting_reply'] as const)test('A10 '+action+' 
  assert.equal(f.r().deliveries.list(workspaceId,id).deliveries.length,0);
 });
 
-for(const arrival of ['local','reply','mismatch','local-v2','reply-v2','local-v2-no-gap','native','native-v2','native-edited','native-extra'])test('F18 one original across linked and verified MIME paths: '+arrival,async t=>{
+for(const arrival of ['local','reply','mismatch','local-v2','reply-v2','local-v2-no-gap','native','native-v2','native-first','native-first-v2','native-edited','native-extra'])test('F18 one original across linked and verified MIME paths: '+arrival,async t=>{
  const {feedback}=await import('../../src/server/dispatch-feedback.ts');
  const {createTransport}=await import('nodemailer');
  const f=await setup(t,async()=>({state:'accepted'}));
@@ -702,7 +702,7 @@ for(const arrival of ['local','reply','mismatch','local-v2','reply-v2','local-v2
  const report={...guard,body:original+(arrival==='mismatch'?'不同正文':''),file:{name:'result.txt',data:Buffer.from('first').toString('base64')}};
  const local=()=>send('submit',report);
  const apply=()=>feedback(f.r(),id,{workspaceId,key,digest,roundId,action:'final',verified:true,body:true,...(response?{response}:{})});
- if(arrival.startsWith('reply')){
+ if(arrival.startsWith('reply')||arrival.startsWith('native-first')){
   await apply();assert.equal((await local()).state,'committed');
  }else{
   await local();
@@ -769,4 +769,88 @@ test('F16 pending V1 must be resolved even if the owner requested V2 first',asyn
  assert.equal(read().reply.state,'absent');
  await write('submit',update);
  assert.equal(read().delivery,2);assert.equal(read().reply,undefined);
+});
+
+test('F20 two isolated stores, loopback SMTP, explicit receipt and plain text return to the exact sender round',async t=>{
+ const {createServer}=await import('node:net');
+ const {createTransport}=await import('nodemailer');
+ const {feedback}=await import('../../src/server/dispatch-feedback.ts');
+ const messages:Buffer[]=[];
+ const server=createServer(socket=>{
+  let rest='',data=false,body='';
+  socket.write('220 localhost ready\r\n');
+  socket.setEncoding('latin1');
+  socket.on('data',chunk=>{
+   rest+=chunk;
+   while(rest.includes('\r\n')){
+    const end=rest.indexOf('\r\n'),line=rest.slice(0,end);
+    rest=rest.slice(end+2);
+    if(data){
+     if(line!=='.'){body+=line.replace(/^\.\./u,'.')+'\r\n';continue;}
+     messages.push(Buffer.from(body,'latin1'));body='';data=false;
+    }else if(line==='DATA'){data=true;socket.write('354 message\r\n');continue;}
+    else if(line==='QUIT'){socket.end('221 bye\r\n');return;}
+    socket.write('250 OK\r\n');
+   }
+  });
+ });
+ await new Promise<void>(ok=>server.listen(0,'127.0.0.1',ok));
+ t.after(()=>server.close());
+ const port=server.address();assert.ok(port&&typeof port!=='string');
+ const transport=createTransport({host:'127.0.0.1',port:port.port,secure:false,ignoreTLS:true});
+ const f=await setup(t,async raw=>{
+  await transport.sendMail({raw,envelope:{from:'me@qq.com',to:['other@example.org']}});
+  return {state:'accepted'};
+ });
+ const api=f.api(),req=f.request(),preview=await api.preview(req);
+ const {workspaceId,id}=f,roundId=req.packet.operationId;
+ await api.confirm({workspaceId,id,operationId:roundId,token:preview.token});
+ assert.equal(messages.length,1);
+ const m=await readDispatch(messages[0]!);
+ const dir=realpathSync(mkdtempSync(join(tmpdir(),'receiver-')));
+ const actor={kind:'local' as const,name:'recipient',id:'local:second'};
+ let second=openWorkspaceStore(dir);
+ t.after(()=>{second.close();rmSync(dir,{recursive:true,force:true})});
+ const inbox=()=>second.personalInbox(actor);
+ assert.notEqual(workspaceId,second.workspace.id);
+ assert.throws(()=>second.forActor(actor).collaboration.view(second.workspace.id,id));
+ const letter={from:m.from!.address,to:m.to![0]!.address,subject:m.subject,requirements:m.text,folder:'inbox'};
+ const draft=inbox()({letter,step:'inspect'});assert.ok(!Array.isArray(draft));
+ assert.deepEqual(inbox()({step:'list'}),[]);
+ const take={letter,step:'take',revision:0,operation:randomUUID(),checked:true};
+ assert.throws(()=>inbox()({...take,checked:false}));
+ assert.throws(()=>inbox()({...take,step:'result',body:'不能提前提交。'}));
+ const claim=inbox()(take);
+ assert.deepEqual(inbox()(take),claim);
+ assert.throws(()=>inbox()({...take,operation:randomUUID()}));
+ assert.throws(()=>inbox()({...take,step:'decline',body:'异输入'}));
+ assert.throws(()=>inbox()({step:'inspect',letter:{...letter,requirements:'改写要求'}}));
+ assert.throws(()=>second.personalInbox({...actor,id:'local:other'})({step:'inspect',key:draft.key}));
+ const submit={key:draft.key,step:'result',revision:1,operation:randomUUID(),checked:true,body:'浏览器试玩结果：第 2 关缺少计分显示。'};
+ assert.throws(()=>inbox()({...submit,body:'【内部背景】不可发送。'}));
+ const pending=inbox()(submit);assert.ok(!Array.isArray(pending));
+ second.close();second=openWorkspaceStore(dir);
+ assert.deepEqual(inbox()(submit),pending);
+ assert.equal(pending.stage,'pending');
+ assert.throws(()=>inbox()({...submit,revision:2,operation:randomUUID()}));
+ assert.throws(()=>inbox()({...submit,step:'accept',revision:2,operation:randomUUID()}));
+ assert.equal(messages.length,1);
+ // An ordinary mail client replies without a plugin or structured envelope.
+ await transport.sendMail({from:letter.to!,to:letter.from!,subject:'Re: '+m.subject,text:pending.body,inReplyTo:m.messageId!});
+ assert.equal(messages.length,2);
+ const reply=await readDispatch(messages[1]!);
+ assert.equal(reply.text?.trim(),pending.body);
+ inbox()({step:'record',revision:2,checked:true,operation:randomUUID(),key:draft.key});
+ const box=replies(f.r(),f.book(),{clientId:'',clientSecret:''},async()=>({partial:false,items:[{
+  key:'smtp-reply',from:reply.from!.address!,to:[reply.to![0]!.address!],at:new Date().toISOString(),
+  junk:false,automatic:false,thread:'',messageId:reply.messageId!,subject:reply.subject!,references:[reply.inReplyTo!]}]}),async()=>messages[1]!);
+ const check=async()=>(await box.check(workspaceId,id)).results[0]!.items[0]!;
+ const hint=await check();assert.ok(hint.matched);assert.equal(hint.operation,roundId);
+ assert.equal((await check()).key,hint.key);
+ const {key}=hint,{digest}=await box.original(workspaceId,id,roundId,key);
+ await box.save(workspaceId,id,roundId,key,digest);
+ assert.equal(f.r().deliveries.list(workspaceId,id).deliveries.length,0);
+ await feedback(f.r(),id,{workspaceId,key,digest,roundId,action:'final',verified:true,body:true});
+ assert.equal(f.r().deliveries.list(workspaceId,id).deliveries.length,1);
+ assert.equal(f.view().item.status,'review');assert.equal(messages.length,2);
 });

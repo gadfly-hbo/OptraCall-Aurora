@@ -107,7 +107,7 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
    fields(a,'op from to subject folder');
    requireLink(native&&scope?.recipient);
    const matches=r.list('task',w).filter(t=>permitted(scope,t)&&rounds.matches(t.id,agent,scope.recipient!,a));
-   return matches.length===1?{match:matches[0]!.id}:{};
+   return matches.length===1?{match:matches[0]!.id}:matches.length?{ambiguous:true}:{};
   }
   if(a.op==='list'){
    fields(a,'op q offset');
