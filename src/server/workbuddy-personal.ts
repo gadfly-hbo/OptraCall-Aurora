@@ -16,8 +16,8 @@ const resource={uri:'ui://aurora/personal.html',mimeType:'text/html;profile=mcp-
 const content=()=>({...resource,text:readFileSync(new URL('../workbuddy/panel.html',import.meta.url),'utf8')});
 const text={type:'string'};
 const tools=[
- {name:'aurora_panel',description:'打开 Aurora 个人空间。通过右侧面板查看、记录或备份。打开不代表已办理。打开计划后由面板独立完成确认和创建，禁止再代建。多项计划必须用 mode=plan、name 填 Case 名、rows 填各任务 name 和说明书草稿 body。同名任务用 mode=choose 和 name 让本人选。单个对象用 kind、id。',
-  inputSchema:{type:'object',properties:{mode:{type:'string',enum:['plan','choose']},name:text,
+ {name:'aurora_panel',description:'打开 Aurora 个人空间。通过右侧面板查看、记录或备份。打开不代表已办理。打开计划后由面板独立完成确认和创建，禁止再代建。多项计划必须用 mode=plan、name 填 Case 名、rows 填各任务 name 和说明书草稿 body。同名任务用 mode=choose 和 name 让本人选。单个对象用 kind、id。本人指定的 Aurora 邮件用 mode=mail，from、to 仅填实际邮箱地址，subject 完整原主题，folder 填 inbox、spam 或 unknown。仅供本人核对，不传正文。',
+  inputSchema:{type:'object',properties:{mode:{type:'string',enum:['plan','choose','mail']},from:text,to:text,subject:text,folder:{type:'string',enum:['inbox','spam','unknown']},name:text,
    rows:{type:'array',maxItems:12,items:{type:'object',properties:{name:text,body:text},required:['name','body'],additionalProperties:false}},kind:{enum:['task','case','knowledge'],type:'string'},id:{type:'string'},version:{type:'integer'}},additionalProperties:false},
   _meta:{workbuddy:{ui:{launchSurface:'panel'}},ui:{resourceUri:resource.uri,visibility:['model','app']},'ui/resourceUri':resource.uri},
   annotations:{readOnlyHint:true,openWorldHint:false}},
@@ -52,7 +52,13 @@ export async function personalConnector(base:string,input:Readable,output:Writab
    const host={conversation:binding('conversationId'),turn:binding('requestId'),model:name==='aurora_work'||name==='aurora_decision'};
    try{
    if(host.model){
-    if(bridge?.linked())throw Error('NOT_BOUND');
+    if(bridge?.linked()){
+     if(name==='aurora_work'&&(args.op==='execute'||args.op==='deliver')){
+      const result=await bridge.model(host,args);
+      return reply({content:[{type:'text',text:JSON.stringify(result)}]});
+     }
+     throw Error('NOT_BOUND');
+    }
     if(name==='aurora_decision'){
      if(Object.keys(args).length!==2||typeof args.topic!=='string'||!args.topic.trim()||args.topic.length>100)return error(-32602);
      if(args.scope==='general')return reply({content:[{type:'text',text:JSON.stringify({skipped:true,items:[],next:'仅给通用建议，不查阅或引用个人资料。'})}]});
@@ -63,14 +69,17 @@ export async function personalConnector(base:string,input:Readable,output:Writab
    }
    if(name==='aurora_panel'){
     const linked=bridge?.linked();
-    const route=linked?launch({}):args.mode==='plan'||args.mode==='choose'?
+    const mail=args.mode==='mail';
+    if(mail&&(!bridge||![args.from,args.to,args.subject].every(s=>typeof s==='string'&&s.trim()&&s.length<=600&&!/[\r\n]/.test(s))))return error(-32602);
+    const incoming=mail?{from:args.from,to:args.to,subject:args.subject,folder:args.folder==='spam'||args.folder==='inbox'?args.folder:'unknown'}:undefined;
+    const route=linked||mail?launch({}):args.mode==='plan'||args.mode==='choose'?
      await personalSession(base,host)({...args,action:'assist',op:'offer'}):launch(args);
     if(!route)return error(-32602);
     if(!linked&&host.conversation&&host.turn&&args.mode===undefined)
      await personalSession(base,host)({action:'assist',op:'offer',mode:'open'});
     if(views.size>=256)views.delete(views.keys().next().value!);
     const view=randomUUID();
-    const panel=bridge?.panel();
+    const panel=bridge?.panel(host.conversation,()=>views.has(view));
     let personal:ReturnType<typeof personalWire>|undefined;
     views.set(view,async input=>{
      panel?.check();
@@ -90,7 +99,7 @@ export async function personalConnector(base:string,input:Readable,output:Writab
      // A successful personal restore invalidates the card itself. Only recheck the space selector here.
      panel?.checkMode();return out;
     });
-    return reply({content:[{type:'text',text:'请在右侧面板继续。仅简短回执，不复述正文、内部 ID 或工具参数。'}],_meta:{view,...(bridge?{linkVersion:1}:{}),cooperate:!!host.conversation,...route}});
+    return reply({content:[{type:'text',text:'请在右侧面板继续。仅简短回执，不复述正文、内部 ID 或工具参数。'}],_meta:{view,...(incoming?{incoming}:{}),...(bridge?{linkVersion:1}:{}),cooperate:!!host.conversation,...route}});
    }
    const {view,...input}=args;
    const run=typeof view==='string'&&views.get(view);

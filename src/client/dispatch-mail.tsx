@@ -15,7 +15,7 @@ const messages:Record<string,string>={
  VAULT_UNAVAILABLE:'系统安全存储暂不可用，请核对原连接。',IDENTITY_MISMATCH:'发件身份不符，请核对原邮箱。',
 };
 function isPreview(x:unknown):x is EmailPreview{
- return v.record(x)&&v.id(x.token)&&v.id(x.operationId)&&v.str(x.subject)&&v.str(x.to)&&v.str(x.from)&&v.str(x.text)&&v.str(x.document)&&
+ return v.record(x)&&(x.dueDate===undefined||v.str(x.dueDate))&&v.id(x.token)&&v.id(x.operationId)&&v.str(x.subject)&&v.str(x.to)&&v.str(x.from)&&v.str(x.text)&&v.str(x.document)&&
   Array.isArray(x.warnings)&&x.warnings.every(v.str)&&Array.isArray(x.files)&&x.files.every(f=>v.record(f)&&v.str(f.name)&&v.integer(f.size));
 }
 function isStatus(x:unknown):x is EmailStatus{
@@ -41,9 +41,11 @@ export function discardMail(workspaceId:string,id:string,p:EmailPreview){
 }
 export function MailReview({value,busy,close,submit,opener}:{value:EmailPreview;opener:HTMLElement|null;busy:boolean;close():void;submit():void}){
  const [full,open]=useState(false);
+ const due=value.dueDate;
  return <Dialog opener={opener} title={uiText("邮件预览")} className="dispatch-sheet" isolateCancel busy={busy} onClose={close}>
   <div className="dialog-body packet-body">
    <div>{[['发件人',value.from],['收件人',value.to],['主题',value.subject]].map(([name,body])=><div key={name} className="packet-line"><span>{name}</span><span>{body}</span></div>)}</div>
+   {due&&<div className="packet-line"><span>{uiText('期望日期')}</span><span>{due}</span></div>}
    <pre className="packet-text">{value.text}</pre>
    <div>{value.files.map(f=><div className="packet-file" key={f.name}><Icon name="file"/><span>{f.name}</span><small>{f.size}{uiText(" 字节")}</small></div>)}
     <button className="text-link" disabled={busy} onClick={()=>open(true)}>{uiText("查看说明书全文")}</button></div>

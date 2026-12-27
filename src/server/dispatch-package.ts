@@ -8,6 +8,12 @@ import type {HandoffSnapshot} from '../shared/collaboration-contracts.ts';
 export const unavailable=():never=>{throw new CollaborationError('MATERIAL_UNAVAILABLE');};
 export const nameKey=(name:string)=>name.normalize('NFKC').toLowerCase();
 export const mailCode=(id:string)=>id.slice(0,8).toUpperCase();
+export function dispatchText({snapshot,input:i}:PacketRecord){
+ return [snapshot.task.name+' · 说明书 v'+snapshot.brief.version,'',snapshot.brief.body.length>320?
+   snapshot.brief.body.slice(0,320)+'…（节选，完整要求见随信说明书）':snapshot.brief.body,
+   ...(i.note?['',i.note]:[]),'','请先判断是否承接。能承接请直接回复原邮件并告知预计完成时间，有疑问或无法承接也请回复。完成后请说明成果与遗留问题，附文件或交付链接及准确版本，保留主题中的协作编号。',
+   '如交给 Agent，请先由承接人确认任务和权限。仅在获准发信并核对收件人及材料后回复原邮件。没有原邮件或发信权限时，请生成可直接转发的回复草稿，注明尚未发送。'].join('\n');
+}
 export function assertOutboundText(text:string){
  if(/【内部背景】|(?:^|[\s(])(?:file:\/\/|\/(?:Users|home|private|Volumes)\/|[A-Z]:\\)|-----BEGIN [A-Z ]*PRIVATE KEY-----/imu.test(text))throw new CollaborationError('OUTBOUND_BLOCKED');
 }

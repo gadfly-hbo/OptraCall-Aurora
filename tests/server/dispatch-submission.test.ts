@@ -649,17 +649,23 @@ for(const action of ['question','awaiting_reply'] as const)test('A10 '+action+' 
  assert.equal(f.r().deliveries.list(workspaceId,id).deliveries.length,0);
 });
 
-for(const arrival of ['local','reply','mismatch','local-v2','reply-v2','local-v2-no-gap'])test('F18 one original across linked and verified MIME paths: '+arrival,async t=>{
+for(const arrival of ['local','reply','mismatch','local-v2','reply-v2','local-v2-no-gap','native','native-v2','native-edited','native-extra'])test('F18 one original across linked and verified MIME paths: '+arrival,async t=>{
  const {feedback}=await import('../../src/server/dispatch-feedback.ts');
  const {createTransport}=await import('nodemailer');
  const f=await setup(t,async()=>({state:'accepted'}));
- const api=f.api(),req=f.request(),p=await api.preview(req);
+ const api=f.api(),req=f.request(),native=arrival.startsWith('native');
+ if(native)req.to='test@agent.qq.com';
+ const p=await api.preview(req);
  const {workspaceId,id}=f,roundId=req.packet.operationId;
+ const wrong=['mismatch','native-edited','native-extra'].includes(arrival);
+ const original='确认承接并采用 v1。交付的试玩记录见附件。';
+ const quote='\n\n\n---------- Original ----------\nFrom: '+p.from+'\nSubject: '+p.subject+'\n\n'+p.text.replaceAll(' ','\u00a0')+
+  '\n\n   \n   \n此邮件由'+req.to+'通过Agent Mail自动发送。举报退订';
  await api.confirm({workspaceId,id,operationId:roundId,token:p.token});
  const parent=f.r().dispatchDirectory.sends(workspaceId,id)[0]!.intent.messageId;
  const mid='<first@example.org>';
  const {message}=await createTransport({streamTransport:true,buffer:true}).sendMail({from:req.to,to:p.from,messageId:mid,subject:'Re: '+p.subject,
-  inReplyTo:parent,text:'确认承接并采用 v1。交付的试玩记录见附件。',attachments:[{filename:'result.txt',content:'first'}]});
+  inReplyTo:parent,text:original+(native?(arrival==='native-edited'?'改':'')+quote+(arrival==='native-extra'?'另有要求':''):''),attachments:[{filename:'result.txt',content:'first'}]});
  assert.ok(Buffer.isBuffer(message));
  const inbox=replies(f.r(),f.book(),{clientId:'',clientSecret:''},async(_cred,[r])=>({partial:false,
   items:[{key:'first',from:r!.to,to:[r!.from],at:r!.at,junk:false,automatic:false,thread:'',messageId:mid,subject:'Re: '+r!.subject,references:[parent]}]}),async()=>message);
@@ -682,17 +688,51 @@ for(const arrival of ['local','reply','mismatch','local-v2','reply-v2','local-v2
  }
  const guard=read().round.guard;
  const response=supplement&&!arrival.endsWith('no-gap')?{gapId:guard.gap,deliveryId:guard.deliveryId,version:guard.deliveryVersion}:undefined;
- const report={...guard,body:msg.text+(arrival==='mismatch'?'不同正文':''),file:{name:'result.txt',data:Buffer.from('first').toString('base64')}};
+ const report={...guard,body:original+(arrival==='mismatch'?'不同正文':''),file:{name:'result.txt',data:Buffer.from('first').toString('base64')}};
  const local=()=>send('submit',report);
  const apply=()=>feedback(f.r(),id,{workspaceId,key,digest,roundId,action:'final',verified:true,body:true,...(response?{response}:{})});
  if(arrival.startsWith('reply')){
   await apply();assert.equal((await local()).state,'committed');
  }else{
   await local();
-  if(arrival==='mismatch')await assert.rejects(apply());
+  if(wrong)await assert.rejects(apply());
   else await apply();
  }
  assert.equal(f.r().deliveries.list(workspaceId,id).deliveries.length,supplement?2:1);
  assert.equal(f.view().facts.filter(x=>x.kind==='accepted').length,1);
- assert.equal((await f.r().dispatchDirectory.archive.stored(workspaceId,id,key)).registered,arrival==='mismatch'?undefined:'final');
+ assert.equal((await f.r().dispatchDirectory.archive.stored(workspaceId,id,key)).registered,wrong?undefined:'final');
+});
+
+test('F15 F16 selected native letter locates only a current authorized send; reply is separate and recoverable',async t=>{
+ const f=await setup(t,async()=>({state:'accepted'})),api=f.api(),req=f.request(),p=await api.preview(req);
+ const {workspaceId,id}=f,agent=randomUUID(),scope={kind:'task' as const,id,methods:[],recipient:req.to};
+ const selected={from:p.from,to:p.to,subject:p.subject,folder:'spam'};
+ const scan=(letter=selected,s=scope)=>f.link().execute({op:'locate',...letter},()=>{},agent,s) as any;
+ assert.equal(scan().match,undefined);
+ await api.confirm({workspaceId,id,operationId:req.packet.operationId,token:p.token});
+ assert.equal(scan().match,id);
+ for(const change of [{from:'other@example.net'},{subject:'Fwd: '+p.subject},{subject:p.subject+'2'},{to:p.from}]){
+  assert.equal(scan({...selected,...change}).match,undefined);
+ }
+ assert.equal(scan(selected,{...scope,id:randomUUID()}).match,undefined);
+ assert.equal(f.view().facts.filter(x=>x.kind==='accepted').length,0);
+ const read=()=> (f.link().execute({op:'read',id},()=>{},agent,scope) as any).round;
+ const write=(op:string,data:object)=>f.link().handle({op,id,operation:randomUUID(),...read().guard,...data},()=>{},agent,scope);
+ await assert.rejects(async()=>write('take',{letter:selected}));
+ await write('take',{letter:{...selected,checked:true}});
+ await write('submit',{body:'两份报价均已核实，乙方更低。',file:{name:'结果.csv',data:Buffer.from('乙,100').toString('base64')}});
+ const v=read(),ref={record:v.record,delivery:v.delivery,previous:null};
+ await write('reply',{...ref,decision:'pending'});
+ const pending=await write('replyDraft',{...ref,operation:read().reply.operation}) as any;
+ assert.equal(pending.body,'两份报价均已核实，乙方更低。');
+ assert.equal(pending.file.data,Buffer.from('乙,100').toString('base64'));
+ f.reopen();
+ assert.equal(read().reply.state,'pending');
+ await assert.rejects(async()=>write('reply',{...ref,decision:'pending'}));
+ await write('reply',{...ref,previous:read().reply.operation,decision:'absent',evidence:'原生窗口明确取消，未提交'});
+ await write('reply',{...ref,previous:read().reply.operation,decision:'pending'});
+ await write('reply',{...ref,previous:read().reply.operation,decision:'reported',evidence:'本人核对已发原件和附件'});
+ assert.equal(read().reply.state,'reported');
+ await assert.rejects(async()=>write('reply',{...ref,previous:read().reply.operation,decision:'pending'}));
+ assert.equal(f.r().deliveries.list(workspaceId,id).deliveries.length,1);
 });

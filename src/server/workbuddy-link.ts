@@ -1,16 +1,19 @@
-import {linkActions,roundActions} from '../shared/personal-link.ts';
+import {download} from './workbuddy-personal-board.ts';
+import {linkedAssist} from './workbuddy-run.ts';
+import {execFile} from 'node:child_process';
+import {linkActions,roundActions,mailActions} from '../shared/personal-link.ts';
 import {dirname,join} from 'node:path';
 import {createHash,randomUUID} from 'node:crypto';
 import {linkCall,localFile} from './link-channel.ts';
 import {cardEpoch} from './workbuddy-install.ts';
 
-const capabilities=[...linkActions,...roundActions];
+const capabilities=[...linkActions,...roundActions,...mailActions];
 type Saved={install:string;key:string;linked:boolean;token:string;task?:string;pending?:Record<string,{id:string;operation:string}>};
 type Input=Record<string,unknown>;
 
 // Only the Apps view gets the connection selector. Never serialize the credential into MCP.
 export function buddyLink(base:string,install:string){
- const client=randomUUID();
+ const client=randomUUID(),assist=linkedAssist(base);
  const dir=join(dirname(base),'.aurora-link');
  const file=localFile<Saved>(base,'personal-link.json');
  function state(){
@@ -20,7 +23,7 @@ export function buddyLink(base:string,install:string){
    return x;
   }
  }
- function panel(){
+ function panel(conversation='',live=()=>true){
   const card=cardEpoch(base),session=randomUUID();
   let token=state()?.token;
   function checkMode(){
@@ -28,12 +31,12 @@ export function buddyLink(base:string,install:string){
   }
   function check(){
    checkMode();
-   if(card!==cardEpoch(base))throw Error('STALE_VIEW');
+   if(!live()||card!==cardEpoch(base))throw Error('STALE_VIEW');
   }
   async function link(input:Input){
    check();
    const {part,stamp,...action}=JSON.parse(String(input.body)) as Input;
-   if(part!==undefined&&(!['read','list','methods','usage'].includes(String(action.op))||
+   if(part!==undefined&&(!['read','list','methods','usage','replyDraft','collectMail'].includes(String(action.op))||
     typeof part!=='number'||!Number.isSafeInteger(part)||part<1||typeof stamp!=='string'))throw Error('INVALID_INPUT');
    const op=action.op;
    let x=state();
@@ -57,7 +60,14 @@ export function buddyLink(base:string,install:string){
     check();return {linked:false,paired:!!x,...invitation};
    }
    const remote=(a:Input)=>linkCall(dir,{...a,install,client,session,capabilities,key:x!.key,protocol:1});
-   const write=op==='append'||op==='attach'||op==='take'||op==='submit';
+   if(op==='downloadReply'){
+    const draft=await remote({...action,op:'replyDraft'});
+    check();
+    const f=draft.file as {name:string;data:string}|undefined;
+    if(!f)throw Error('MATERIAL_UNAVAILABLE');
+    return download(base,{name:f.name,bytes:f.data});
+   }
+   const write=op==='reply'||op==='append'||op==='attach'||op==='take'||op==='submit';
    if(write){
     if(typeof action.id!=='string'||typeof action.operation!=='string'||!/^[-0-9a-f]{36}$/.test(action.id)||!/^[-0-9a-f]{36}$/.test(action.operation))throw Error('INVALID_INPUT');
     if(x.pending?.[action.id])throw Error('PENDING_REVIEW');
@@ -66,7 +76,11 @@ export function buddyLink(base:string,install:string){
     file.save(x);
    }
    let result;
-   try{result=await remote(action)}
+   if(['authorizeMail','collectMail','stopMail'].includes(String(op))){
+    result=await assist.panel(action,conversation,()=>remote({op:'read',id:action.id,epoch:action.epoch}),{
+     check,open:url=>new Promise<void>((ok,fail)=>execFile('/usr/bin/open',[url],err=>err?fail(Error('UNAVAILABLE')):ok()))
+    });
+   }else try{result=await remote(action)}
    catch{
     check();
     return {error:write?'UNKNOWN':'OFFLINE',linked:true};
@@ -84,7 +98,7 @@ export function buddyLink(base:string,install:string){
     latest.task=String(result.id);file.save(latest);
    }
    // Re-read each large frame under the same authority. No cached body can outlive revocation.
-   if(!result.error&&['read','list','methods','usage'].includes(String(op))){
+   if(!result.error&&['read','list','methods','usage','replyDraft','collectMail'].includes(String(op))){
     const body=JSON.stringify(result);
     if(part!==undefined||body.length>12000){
      const digest=createHash('sha256').update(body).digest('hex');
@@ -97,5 +111,5 @@ export function buddyLink(base:string,install:string){
   }
   return {check,checkMode,link};
  }
- return {panel,linked:()=>state()?.linked===true};
+ return {panel,model:assist.model,linked:()=>state()?.linked===true};
 }

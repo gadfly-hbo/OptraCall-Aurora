@@ -1,5 +1,6 @@
 import {uiText,uiLabel} from './language.ts';
 import {useContext} from 'react';
+import {useRead as useLink} from './personal-link.tsx';
 import {Writing,WritingContext} from './six-writing.tsx';
 import {MailBook} from './six-mail.tsx';
 import {MailReview,discardMail,previewMail,submitMail} from './dispatch-mail.tsx';
@@ -150,9 +151,17 @@ export function DispatchDialog({c,b,original,kind,predecessor,history,onClose,on
  const book=useAccountBook(),directory=useContacts();
  const [sender,from]=useState(''),[adding,add]=useState(false);
  const available=book.data?.accounts.filter(a=>a.active)??[],account=original?available.find(a=>a.id===original.account&&a.email===original.from):available.find(a=>a.id===sender)??available.find(a=>a.primary)??available[0];
+ const {state:links}=useLink<{id:string;addresses:string[]}>('recipients',item.id);
+ const local=links?.id===item.id?links.addresses:[];
+ const recentKey=['aurora.dispatch.recipient',item.workspaceId,v.actor.id,item.caseId||item.id,account?.id].join('.');
+ const suggested=useRef(false);
  const manual=draft.mode==='manual';
  const [to,address]=useState(original?.to??''),[picker,pick]=useState(false),[people,showPeople]=useState(false),[reply,showReply]=useState(!!draft.returnTo);
  const contacts=(directory.items??[]).filter(c=>c.enabled&&(!to||[c.name,c.email].some(x=>x.toLowerCase().includes(to.toLowerCase()))));
+ const [quick,selectQuick]=useState(false);
+ function chooseRecipient(email:string){
+  reset();address(email);selectQuick(true);
+ }
  const [chosen,set]=useState<string[]>([]),[pending,mark]=useState<string[]>([]),[omit,confirm]=useState(false);
  const [error,fail]=useState(''),[status,note]=useState(''),[phase,working]=useState<'preview'|'commit'>(),[doc,read]=useState(''),[register,open]=useState(false);
  const [prepared,remember]=useState<string>();
@@ -174,7 +183,7 @@ export function DispatchDialog({c,b,original,kind,predecessor,history,onClose,on
   ...(saved.materials??[]).filter(m=>chosen.includes(m.key)).map(m=>m.title),
  ]);
  const busy=phase==='commit',locked=!!phase||c.busy,blocked=locked||missing.length>0||!c.canWrite||b.dirty||b.busy||b.readFailure||!!b.pending||!!body.removed.length&&!omit;
- function reset(){preview.current=null;set([]);mark([]);confirm(false);fail('');note('');showPeople(false);}
+ function reset(){suggested.current=true;selectQuick(false);preview.current=null;set([]);mark([]);confirm(false);fail('');note('');showPeople(false);}
  function chooseMaterials(keys:string[]){
   if(keys.length===chosen.length&&keys.every(k=>chosen.includes(k)))return;
   preview.current=null;set(keys);confirm(false);fail('');note('');
@@ -195,13 +204,27 @@ export function DispatchDialog({c,b,original,kind,predecessor,history,onClose,on
   return ()=>{if(!sending.current)discardMail(item.workspaceId,item.id,review);};
  },[review]);
  useEffect(()=>{if(!sending.current)reviewMail(undefined);},[book.data?.revision]);
+ useEffect(()=>{
+  if(suggested.current||!compact||manual||original||to||!account||blocked||draft.note||chosen.length||kind!=='initial')return;
+  let email;
+  try{email=sessionStorage.getItem(recentKey)}catch{return}
+  if(email&&(local.includes(email)||contacts.some(c=>c.email===email)))chooseRecipient(email);
+ },[links,directory.items,recentKey,blocked,manual,to]);
+ useEffect(()=>{
+  if(!quick||manual||!to||!account||blocked||book.failure)return;
+  selectQuick(false);
+  void build('markdown');
+ },[quick,manual,to,account?.id,blocked,book.failure]);
  async function send(){
   if(!review||sending.current||blocked)return;
   sending.current=true;working('commit');fail('');
   try{
    const result=await submitMail(item.workspaceId,item.id,review);
    if(!alive.current)return;
-   if(result.state==='accepted'&&result.registered)try{sessionStorage.removeItem(key);}catch{/* Draft storage may be unavailable. */}
+   if(result.state==='accepted'&&result.registered)try{
+    sessionStorage.removeItem(key);
+    if(!original&&compact&&result.to===to&&result.from===account?.email)sessionStorage.setItem(recentKey,to);
+   }catch{/* Draft storage may be unavailable. */}
    onSubmit(result.state==='accepted'&&result.registered);onClose();announceLocalChange(item.workspaceId);c.refresh();history.refresh();
   }catch(e){
    if(!alive.current)return;
@@ -258,7 +281,9 @@ export function DispatchDialog({c,b,original,kind,predecessor,history,onClose,on
    <DispatchTabs active={draft.mode} choose={switchMode} disabled={locked}/>
    {compact?<>{!manual&&<div className="sx-to">
     <label>{uiText("收件人")}<input type="text" autoComplete="off" readOnly={!!original} placeholder={uiText("姓名或一个完整邮箱地址")} value={to} disabled={locked} onChange={e=>{reset();address(e.target.value);showPeople(true)}}/></label>
-    {people&&!!to.trim()&&contacts.map(person=><button className="sx-option" key={person.key} onClick={()=>{reset();address(person.email)}}>{person.name} · {person.email}</button>)}
+    {!original&&!locked&&!to&&local.map(email=><button className="sx-option" key={email} onClick={()=>chooseRecipient(email)}>{uiText("本机 WorkBuddy")} · {email}</button>)}
+    {!original&&!to&&<small>{uiText("其他设备、协作人或普通邮箱可直接输入地址")}</small>}
+    {!original&&!locked&&(people||!to)&&contacts.filter(person=>!local.includes(person.email)).slice(0,5).map(person=><button className="sx-option" key={person.key} onClick={()=>chooseRecipient(person.email)}>{person.name} · {person.email}</button>)}
     {directory.error&&<small>{uiText("联系人暂不可读，可手填地址")}</small>}
    </div>}</>:
    !manual&&<div>
@@ -271,7 +296,8 @@ export function DispatchDialog({c,b,original,kind,predecessor,history,onClose,on
      {directory.error?<p role="alert">{uiText("联系人暂不可读")}</p>:<button className="text-link" onClick={()=>add(true)}>{uiText("＋ 新建联系人")}</button>}</div>}
    </div>}
    {compact?<><div className="sx-require">
-    <small>{uiText("工作要求 V")}{version}</small><div>{item.name}</div>
+    <small>{uiText("工作要求 V")}{version}{item.dueDate?' · '+item.dueDate:''}</small><div>{item.name}</div>
+    <p>{body.body.slice(0,320)}{body.body.length>320?'…':''}</p>
     <button className="text-link" disabled={blocked} onClick={()=>void build('markdown',true)}>{manual?uiText('查看对外全文'):uiText('查看全文')}</button></div>
     {b.dirty&&<p role="alert">{uiText("先保存本人稿，再交接。 ")}<button className="text-link" onClick={()=>{onClose();onEditBrief()}}>{uiText("返回编辑")}</button></p>}
     {!!body.removed.length&&<label><input type="checkbox" checked={omit} disabled={locked} onChange={e=>confirm(e.target.checked)}/>{uiText(" 确认排除 ")}{body.removed.length}{uiText(" 段内部背景")}</label>}

@@ -1841,11 +1841,18 @@ async function linkLoad(op='open'){
   return true;
  }
  spaceBar.append(node('b','联用中 · '+c.scope),node('span','','gap'),link('管理',linkMenu));
+ const receive=c.capabilities?.includes('locate');
+ if(receive)spaceBar.append(link('核对来信',()=>incomingForm()));
+ else if(incomingLetter)spaceBar.append(node('small','请先在独立端管理联用，授权承接与交付。'));
+ if(incomingLetter){
+  if(receive){const letter=incomingLetter;incomingLetter=null;await identify(letter)}
+ }else{
  const tasks=await linkedTasks();
  const t=c.task?tasks.find(t=>t.id===c.task):tasks[0];
  if(t)await linkedRead(t.id);
  else if(tasks.length)await linkedNavigation(0);
  else linkedPane.append(node('p','此范围暂无可用任务。'));
+ }
  // While visible, only verify the local lease. No mailbox or model call.
  async function verify(){
   if(connection!==c)return;
@@ -1875,7 +1882,7 @@ async function linkedCall(op,input){
  let data;
  try{
   data=await linkRPC(op,input);
-  if(data.state==='committed'&&['append','attach','take','submit'].includes(op)){
+  if(data.state==='committed'&&['append','attach','take','submit','reply'].includes(op)){
    const receipt=await linkRPC('result',{id:input.id,operation:input.operation});
    if(receipt.state!=='committed')data={error:'UNKNOWN'};
   }
@@ -1945,6 +1952,148 @@ async function linkedNavigation(i){
  }
  search.oninput=find;find();if(i===3)search.focus();
 }
+let incomingLetter;
+function incomingForm(letter={}){
+ sheet('核对来信','<p>在 WorkBuddy「我的邮箱」打开原信。添加到对话后宿主可能看到原信。这里仅核对本人提供的线索，不自动收取或移动邮件。</p>'+
+  field('mailFrom','发件邮箱','email')+field('mailTo','收件邮箱','email')+
+  '<label for="mailSubject">原信主题</label><input id="mailSubject" maxlength="600">'+
+  '<label for="mailFolder">来源目录</label><select id="mailFolder"><option value="unknown">待核实</option><option value="inbox">收件箱</option><option value="spam">垃圾邮件</option></select>',
+  [button('取消',close),button('识别任务',()=>identify({from:val('mailFrom'),to:val('mailTo'),subject:val('mailSubject'),folder:val('mailFolder')}),true)]);
+ $('#mailFrom').value=letter.from||'';$('#mailTo').value=letter.to||'';$('#mailSubject').value=letter.subject||'';
+ $('#mailFolder').value=letter.folder||'unknown';
+}
+async function identify(letter){
+ const {match}=await linkedCall('locate',letter);
+ if(!match){
+  incomingForm(letter);
+  $('#error').textContent='没有唯一匹配。核对原信双方、完整主题、要求版和独立端办理授权。不会新建任务。';return;
+ }
+ await linkedRead(match);
+ if(linkedTask?.id!==match||!linkedTask.round?.mail||connection.pending?.[match])return;
+ const t=linkedTask,r=t.round;
+ if(r.state!=='offered'){message('本轮已有办理记录，请在原任务继续。');return}
+ const sensitive=letter.folder!=='inbox';
+ const take=async work=>{
+  if(!$('#trust').checked)return;
+  await linkedCall('take',{id:t.id,operation:uid(),...r.guard,letter:{...letter,checked:true}});
+  await linkedRead(t.id,1);
+  if(work&&linkedTask?.id===t.id&&linkedTask.round?.state==='working')await beginMail(linkedTask);
+ };
+ const accept=button('承接并办理',()=>take(true),true),manual=button('手工承接',()=>take(false));
+ const answer=type=>{
+  sheet(type,'<p>在 WorkBuddy 原信中回复。不会承接或创建任务。</p>'+field('answer','回复草稿','area'),[button('返回',()=>identify(letter))]);
+  $('#answer').value=type==='先澄清'?'开始前请确认：':'这次无法承接，原因是：';
+ };
+ sheet('核对原任务','<strong></strong><p class="paper"></p><p id="requirement" class="paper"></p><small></small>'+
+  '<label><input type="checkbox" id="trust">'+(sensitive?'已通过独立渠道核对发件人、原件和要求':'已核对原信双方、说明书和附件')+'</label>'+
+  '<p>仅办理本轮。可手工完成，也可在本机确认授权 WorkBuddy 处理外发正文，可能消耗模型额度。不会自动回复。</p>',
+  [button('返回',()=>incomingForm(letter)),button('先澄清',()=>answer('先澄清')),button('拒绝',()=>answer('拒绝')),manual,accept]);
+ $('.inner strong').textContent=(letter.folder==='spam'?'垃圾邮件 · ':sensitive?'来源待核 · ':'')+'已匹配原任务 · 第 '+r.sequence+' 轮';
+ $('.inner .paper').textContent=letter.from+' → '+letter.to+'\n'+letter.subject;
+ $('#requirement').textContent=[r.mail.body,r.mail.note].filter(Boolean).join('\n');
+ $('.inner small').textContent='本机 Aurora · 说明书 V'+r.guard.version+' · '+(r.mail.files.join('、')||'无额外附件');
+ const change=()=>{manual.disabled=!$('#trust').checked;accept.disabled=manual.disabled||!cooperate};
+ $('#trust').onchange=change;change();
+}
+const workInput=t=>({id:t.id,guard:t.round.guard});
+async function beginMail(t){
+ const input=workInput(t);
+ await linkedCall('authorizeMail',input);
+ const cancel=async()=>{await linkedCall('stopMail',input);close()};
+ sheet('请在本机页授权','<p>返回后开始办理。只提供确认页列出的内容。本轮授权 10 分钟有效。</p>',
+  [button('取消办理',cancel),button('开始办理',async()=>{
+   const {mark}=await linkedCall('collectMail',input);
+   if(!mark)throw Error('NOT_BOUND');
+   const text='办理校验值 '+mark+'。仅用当前面板所属连接器的 aurora_work execute(mark) 读取本次要求，然后 deliver(mark,body,sample) 提交候选正文和 CSV 明细。不发邮件，不调用其他工具。';
+   sheet('本次办理','<p>正在等待候选。停止不会撤回已提供的材料。</p>',[button('停止办理',cancel),button('核对办理结果',()=>collectMail(t),true)]);
+   let n=0;
+   const poll=async()=>{
+    if(mode!=='本次办理'||!modal.open||!$('#title').isConnected||++n>90)return;
+    if(!busy&&!document.hidden)await run(()=>collectMail(t,true));
+    if(mode==='本次办理')setTimeout(poll,2000);
+   };
+   setTimeout(poll,2000);
+   await send('ui/message',{role:'user',content:[{type:'text',text,annotations:{audience:['assistant']}}]});
+  },true)]);
+ sheetBack=()=>run(cancel);
+}
+async function collectMail(t,automatic=false){
+ const result=await linkedCall('collectMail',workInput(t));
+ if(result.candidate){mailSubmit(t,result.candidate);return}
+ if(!automatic)message('尚未收到候选。请先核对原会话。');
+}
+const replyRef=t=>({id:t.id,...t.round.guard,record:t.round.record,delivery:t.round.delivery});
+async function receipt(t,decision,evidence){
+ await linkedCall('reply',{...replyRef(t),operation:uid(),previous:t.round.reply?.operation??null,decision,evidence});
+ await linkedRead(t.id,1);
+}
+async function draftReply(t){
+ const ref={...replyRef(t),operation:t.round.reply.operation};
+ const d=await linkedCall('replyDraft',ref);
+ sheet('回复原信','<p class="paper"></p>'+field('replyBody','回复正文','area')+'<div id="attachment"></div>'+
+  '<p>仅备好原件。请在 WorkBuddy 核对原信、回复地址和附件后发送。若已操作，先核对已发记录，不要重发。</p>',
+  [button('稍后核对',close),button('核对回复',()=>checkReply(t),true)]);
+ $('.inner p').textContent=t.round.recipient+' → '+t.round.mail.from+'\nRe: '+t.round.mail.subject;
+ $('#replyBody').value=d.body||'';$('#replyBody').readOnly=true;
+ if(d.file)$('#attachment').append(link('下载原件 · '+d.file.name,async()=>{
+  const f=await linkedCall('downloadReply',ref);
+  $('#attachment').textContent='已核对下载 · '+f.name;
+ }));
+}
+function checkReply(t){
+ const record=async decision=>{
+  const text=val('basis');
+  if(!text||text.length>500)throw Error('INVALID_INPUT');
+  await receipt(t,decision,text);
+ };
+ sheet('核对回复','<p></p><small>核对双方、原信引用、版本和附件。入队、已发夹暂空或模型转述都不足以判断。仅在宿主明确未提交时重新准备。</small>'+
+  field('basis','核对依据','area'),[button('仍待核',close),button('明确未提交',()=>record('absent')),button('本人核对已发',()=>record('reported'),true)]);
+ $('.inner p').textContent=t.round.mail.subject+' · 交付 V'+t.round.delivery+' → '+t.round.mail.from;
+}
+function mailSubmit(t,candidate){
+ const r=t.round;
+ const confirm=async()=>{
+  const body=val('mailBody'),f=$('#mailFile').files[0],csv=val('mailCsv');
+  if(!body||body.length>12000||f&&csv||f&&(!f.size||f.size>262144))throw Error('INVALID_INPUT');
+  const data=f||csv&&new File([csv],'明细-'+r.guard.round.slice(0,8)+'-V'+((r.delivery||0)+1)+'.csv');
+  let file;
+  if(data){
+   let bytes='';
+   for(let i=0;i<data.size;i+=12000)bytes+=btoa(String.fromCharCode(...new Uint8Array(await data.slice(i,i+12000).arrayBuffer())));
+   file={name:data.name,data:bytes};
+  }
+  await linkedCall('submit',{id:t.id,...r.guard,body,file,operation:uid()});
+  await linkedRead(t.id,1);
+  if(linkedTask?.id===t.id&&linkedTask.round?.state==='review'&&linkedTask.round.guard.round===r.guard.round&&
+    linkedTask.round.delivery===(r.delivery||0)+1)await prepareReply(linkedTask);
+ };
+ askFor('提交成果并回复','<p class="paper"></p>'+field('mailBody','成果正文','area')+
+  field('mailCsv','CSV 明细（可选）','area')+field('mailFile','或选一份原件（最大 256 KiB）','file')+
+  '<small>先保存至本机原单，再准备原信回复。需在 WorkBuddy 确认发信。请勿包含私人备注。</small>',confirm,'确认提交并准备回复');
+ $('.inner p').textContent=r.recipient+' → '+r.mail.from+'\nRe: '+r.mail.subject;
+ $('#mailBody').value=candidate?.body||'';$('#mailCsv').value=candidate?.sample||'';
+}
+async function prepareReply(t){
+ await receipt(t,'pending');
+ if(linkedTask?.id===t.id&&linkedTask.round?.reply?.state==='pending')await draftReply(linkedTask);
+}
+function mailActions(t,box){
+ const r=t.round;
+ box.append(node('small',r.mail.from+' · '+r.mail.subject));
+ if(r.state==='offered'){
+  box.append(button('核对原信后承接',()=>incomingForm({to:r.recipient}),true));
+ }else if(['working','supplement'].includes(r.state)){
+  if(cooperate)box.append(button('交给 WorkBuddy',()=>beginMail(t)),link('查看候选',()=>collectMail(t)),
+   link('停止办理',async()=>{await linkedCall('stopMail',workInput(t));message('已停止本次办理。')}));
+  box.append(button('提交成果并回复',()=>mailSubmit(t),true));
+ }
+ if(r.reply?.state==='pending'){
+  box.append(node('p','回复结果待核 · 请核对已发原件，不要重发。'),button('核对回复',()=>checkReply(t)));
+  if(r.state==='review')box.append(link('查看原草稿',()=>draftReply(t)));
+ }else if(r.reply?.state==='reported')box.append(node('p','本人已核对发信 · 对端实收另计'));
+ else if(r.state==='review')box.append(button('准备原信回复',()=>prepareReply(t)));
+}
+
 function roundPanel(t){
  const r=t.round,{id}=t;
  const labels={offered:'已匹配原任务',working:'已承接',review:'待本人验收',supplement:'需要补交',done:'已通过并完成',accepted:'本份已通过',rejected:'本份不接受',conflict:'请在独立端核对多份交付'};
@@ -1955,6 +2104,8 @@ function roundPanel(t){
   await linkedCall(op,{id,...r.guard,...input,operation:uid()});
   await linkedRead(id,1);
  }
+ if(r.mail)mailActions(t,box);
+ if(r.mail&&r.state!=='review'){linkedPane.append(box);return}
  if(r.state==='offered'){
   box.append(node('p','在原任务登记承接，不另建任务。请先核对原信与本轮要求。'),button('承接任务',()=>save('take'),true));
  }else if(['working','supplement'].includes(r.state)){
@@ -2131,7 +2282,7 @@ addEventListener('message',e=>{
  if(!e.data.method)return pending.get(e.data.id)?.(e.data);
  if(e.data.method==='ui/notifications/tool-result'&&!view){
   const meta=e.data.params?._meta;
-  hasLink=meta?.linkVersion===1;
+  incomingLetter=meta?.incoming;hasLink=meta?.linkVersion===1;
   cooperate=!!meta?.cooperate;offer=meta?.plan||meta?.choice?meta:null;
   view=e.data.params?._meta?.view;target=e.data.params?._meta?.target;
   if(ready&&view)void run(load);

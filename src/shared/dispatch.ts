@@ -43,6 +43,7 @@ export const packetLimits={bytes:20*1024**2,document:1024**2,files:49,manifest:6
 export interface EmailSelection{packet:PacketInput;account:string;accountRevision:number;to:string}
 export interface EmailConfirmation{workspaceId:string;id:string;operationId:string;token:string}
 export interface EmailPreview{
+ dueDate?:string;
  token:string;operationId:string;from:string;to:string;subject:string;text:string;document:string;
  files:{name:string;size:number}[];warnings:string[];
 }

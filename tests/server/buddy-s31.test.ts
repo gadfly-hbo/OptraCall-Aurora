@@ -103,3 +103,35 @@ test('F18 explicit scope, concurrent claims, originals, recovery and exact suppl
  assert.equal(await read(),undefined);
  assert.equal((await call(result)).state,'unknown');
 });
+
+test('F15 no model access without a live conversation, exact approved mail and current decision',async t=>{
+ const {linkedAssist}=await import('../../src/server/workbuddy-run.ts');
+ const dir=realpathSync(mkdtempSync(join(tmpdir(),'s32-')));t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ const job=linkedAssist(dir),id=randomUUID(),env={id,epoch:randomUUID(),guard:{round:randomUUID(),revision:1}};
+ const host={conversation:'session',turn:'a',model:true};
+ const round={state:'working',guard:env.guard,mail:{body:'报价要求',note:'已选附言',subject:'样本',from:'sender@example.org',files:[]}};
+ let valid=true;
+ const read=async()=>valid?{round,brief:'私人备注',notes:['排除']}: {error:'REVOKED'};
+ await assert.rejects(job.model(host,{op:'execute',mark:'unknown'}));
+ const control={check(){},open(){throw Error('cancel')}};
+ await assert.rejects(job.panel({...env,op:'authorizeMail'},host.conversation,read,control));
+ await assert.rejects(job.model(host,{op:'execute',mark:'unknown'}));
+ let url='';
+ await job.panel({...env,op:'authorizeMail'},host.conversation,read,{check(){},open(s:string){url=s}});
+ assert.ok(url.startsWith('http://127.0.0.1:'));
+ assert.equal((await job.panel({...env,op:'collectMail'},host.conversation,read,control)).mark,undefined);
+ const page=new URL(url);
+ const call=await fetch(page.origin+'/local',{method:'POST',headers:{origin:page.origin,authorization:'Bearer '+page.hash.slice(1),'content-type':'application/json'},body:JSON.stringify({action:'confirm',note:''})});
+ assert.equal(call.ok,true);
+ const {mark}=await job.panel({...env,op:'collectMail'},host.conversation,read,control);
+ assert.ok(mark);
+ await assert.rejects(job.model({...host,conversation:'other'},{op:'execute',mark}));
+ const result=await job.model(host,{op:'execute',mark});
+ assert.equal((result as any).body,round.mail.body);
+ assert.ok(!JSON.stringify(result).includes('私人'));
+ await assert.rejects(job.model(host,{op:'execute',mark}));
+ await assert.rejects(job.model({...host,turn:'old'},{op:'deliver',mark,body:'候选'}));
+ valid=false;
+ await assert.rejects(job.model(host,{op:'deliver',mark,body:'候选'}));
+ await assert.rejects(job.panel({...env,op:'collectMail'},host.conversation,read,control));
+});

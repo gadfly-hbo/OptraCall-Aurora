@@ -9,7 +9,7 @@ import {runOperation,requestDigest,runOperationInTransaction} from './reliable-o
 import {substantiveBody} from './delivery-body.ts';
 
 const contract='aurora.link-round/1';
-type RecordOfWork={contract:string;agent:string;recipient:string;task:string;round:string;kind:'take'|'submit'};
+type RecordOfWork={contract:string;agent:string;recipient:string;task:string;round:string;kind:'take'|'submit'|'reply'};
 function requireWork(ok:unknown,code='FORBIDDEN'):asserts ok{
  if(!ok)throw Error(code);
 }
@@ -27,14 +27,32 @@ export function sameOriginal(a:DeliveryMaterial[],b:Pick<DeliveryMaterial,'name'
  });
 }
 export function linkedRound(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommands,contents:ContentCommands){
- function inspect(id:string,agent:string,recipient:string){
+ function status(agent:string,id:string,round:string,record:string,delivery:number){
+  const row=db.prepare(`SELECT id,json_extract(result_json,'$.decision') state FROM root_operations
+   WHERE workspace_id=? AND actor_id=? AND json_extract(result_json,'$.contract')=? AND json_extract(result_json,'$.kind')='reply'
+   AND json_extract(result_json,'$.agent')=? AND json_extract(result_json,'$.task')=? AND json_extract(result_json,'$.round')=?
+   AND json_extract(result_json,'$.record')=? AND json_extract(result_json,'$.delivery')=? ORDER BY rowid DESC LIMIT 1`)
+   .get(w,actor.id,contract,agent,id,round,record,delivery);
+  return row?{operation:String(row.id),state:String(row.state)}:undefined;
+ }
+ function matches(id:string,agent:string,recipient:string,a:Record<string,unknown>){
+  const mail=inspect(id,agent,recipient)?.mail;
+  return !!mail&&typeof a.from==='string'&&typeof a.to==='string'&&a.to.trim().toLowerCase()===recipient&&
+   a.from.trim().toLowerCase()===mail.from.toLowerCase()&&typeof a.subject==='string'&&a.subject.trim()===mail.subject&&
+   ['inbox','spam','unknown'].includes(String(a.folder));
+ }
+ function inspect(id:string,agent:string,recipient:string,native=true){
   const v=r.collaboration.view(w,id),brief=r.briefs.view(w,id).current;
   const h=v.handoffs.findLast(x=>x.recipient.toLowerCase()===recipient&&x.state.send==='sent'&&
    (x.id===v.currentHandoffId||x.kind==='update'&&x.predecessorId===v.currentHandoffId)&&x.briefVersion===brief?.version);
   if(!h||!['sent','received','accepted','running'].includes(h.state.external)||h.state.paused||h.state.blocked||
     v.item.status==='terminated'||!v.facts.some(f=>f.handoffId===h.id&&f.applied&&f.kind==='sent'&&['manual','email'].includes(f.source)))return;
   const owner=linkedOwner(db,w,id,h.id);
-  const base={sequence:h.sequence,recipient,guard:{round:h.id,revision:v.item.revision,collaboration:v.revision,version:h.briefVersion}};
+  const sent=native?r.dispatchDirectory.sends(w,id,h.id)[0]:undefined;
+  const intent=sent?.registered&&sent.outcome?.state==='accepted'&&sent.intent.to.toLowerCase()===recipient?sent.intent:undefined;
+  const mail=intent?{from:intent.from,subject:intent.subject,at:intent.at,body:intent.packet.snapshot.brief.body,
+   note:intent.packet.input.note,files:intent.packet.snapshot.contents.map(c=>c.name)}:undefined;
+  const base={sequence:h.sequence,recipient,...(mail?{mail}:{}),guard:{round:h.id,revision:v.item.revision,collaboration:v.revision,version:h.briefVersion}};
   if(!owner){
    if(h.state.accepted||v.item.status==='done')return;
    return {...base,state:'offered',update:h.kind==='update'};
@@ -48,7 +66,7 @@ export function linkedRound(db:DatabaseSync,w:string,actor:LocalActor,r:RootComm
   const gap=view.gaps.find(g=>g.reviewId===review?.id&&!view.responses.some(z=>z.gapId===g.id));
   if(v.item.status==='done'&&review?.decision!=='accepted')return;
   const state=v.item.status==='done'?'done':review?.decision==='supplement'&&gap?'supplement':review?.decision??'review';
-  return {...base,state,delivery:d.version,record:d.id,...(state==='supplement'&&gap?{note:gap.note,
+  return {...base,state,delivery:d.version,record:d.id,...(mail?{reply:status(agent,id,h.id,d.id,d.version)}:{}),...(state==='supplement'&&gap?{note:gap.note,
    guard:{...base.guard,gap:gap.id,deliveryId:d.id,deliveryVersion:d.version}}:{})};
  }
  function prior(operation:string,agent:string,id:string,recipient:string,input?:object){
@@ -61,6 +79,7 @@ export function linkedRound(db:DatabaseSync,w:string,actor:LocalActor,r:RootComm
  }
  async function write(a:Record<string,unknown>,id:string,agent:string,recipient:string,check:()=>void){
   const {op,operation,round}=a;
+  if(op==='reply'||op==='replyDraft')return reply(a,id,agent,recipient,check);
   requireWork((op==='take'||op==='submit')&&typeof operation==='string'&&typeof round==='string','INVALID_INPUT');
   const request={contract,agent,recipient,input:a};
   const old=prior(operation,agent,id,recipient,request);
@@ -78,12 +97,16 @@ export function linkedRound(db:DatabaseSync,w:string,actor:LocalActor,r:RootComm
   // The public operation and its owner are recorded inside the business transaction.
   const beforeCommit=()=>{
    current();
-   runOperationInTransaction(db,w,actor,operation,request,()=>({contract,agent,recipient,task:id,round,kind:op}),code=>{throw Error(code)});
+   runOperationInTransaction(db,w,actor,operation,request,()=>({contract,agent,recipient,task:id,round,kind:op,...(op==='submit'?{deliveryOperation:common.operationId}:{})}),code=>{throw Error(code)});
   };
   const common={workspaceId:w,operationId:randomUUID(),expectedRevision:x.guard.revision,expectedCollaborationRevision:x.guard.collaboration};
   if(op==='take'){
+   if(a.letter!==undefined){
+    const letter=a.letter as Record<string,unknown>;
+    requireWork(letter&&letter.checked===true&&Object.keys(letter).sort().join()==='checked,folder,from,subject,to'&&matches(id,agent,recipient,letter));
+   }
    await r.collaboration.fact({...common,id,handoffId:round,kind:'update' in x&&x.update?'adopted':'accepted',
-    evidence:'本人通过联用 WorkBuddy 承接本轮',occurredAt:null,materialsProvided:false,rightsDisposition:'',priorStateBasis:''},{beforeCommit});
+    evidence:a.letter?'本人核对原信后通过 WorkBuddy 承接 · '+String((a.letter as Record<string,unknown>).folder):'本人通过联用 WorkBuddy 承接本轮',occurredAt:null,materialsProvided:false,rightsDisposition:'',priorStateBasis:''},{beforeCommit});
   }else{
    const body=a.body;
    requireWork(typeof body==='string'&&body.length<=12000,'INVALID_INPUT');
@@ -137,5 +160,48 @@ export function linkedRound(db:DatabaseSync,w:string,actor:LocalActor,r:RootComm
   check();
   return {state:'committed',kind:op};
  }
- return {inspect,prior,write};
+ async function reply(a:Record<string,unknown>,id:string,agent:string,recipient:string,check:()=>void){
+  const {operation,round,record,delivery,decision,evidence}=a;
+  requireWork(typeof operation==='string'&&typeof round==='string'&&typeof record==='string'&&typeof delivery==='number');
+  function current(){
+   check();
+   const x=inspect(id,agent,recipient);
+   requireWork(x?.mail&&'record' in x&&x.record===record&&x.delivery===delivery&&
+    x.guard.round===round&&x.guard.version===a.version&&x.guard.revision===a.revision&&x.guard.collaboration===a.collaboration,'REVISION_CONFLICT');
+   return x;
+  }
+  const request={contract,agent,recipient,input:a};
+  if(a.op==='reply'&&prior(operation,agent,id,recipient,request))return {state:'committed',kind:'reply'};
+  const initial=current();
+  if(a.op==='replyDraft'||decision==='pending'){
+   requireWork(initial.state==='review');
+   if(a.op==='replyDraft')requireWork(initial.reply?.operation===operation&&initial.reply.state==='pending');
+   const d=r.deliveries.metadata(w,id,record,delivery);
+   requireWork(db.prepare(`SELECT 1 FROM root_operations WHERE workspace_id=? AND actor_id=?
+    AND json_extract(result_json,'$.contract')=? AND json_extract(result_json,'$.kind')='submit'
+    AND json_extract(result_json,'$.agent')=? AND json_extract(result_json,'$.task')=? AND json_extract(result_json,'$.round')=?
+    AND json_extract(result_json,'$.deliveryOperation')=?`).get(w,actor.id,contract,agent,id,round,d.operationId));
+   requireWork(d.basis.handoffId===round&&d.materials.length<=2&&d.materials.length>0);
+   const draft:{body?:string;file?:{name:string;data:string}}={};
+   for(const m of d.materials){
+    requireWork(m.originalContentId&&m.expected&&(m.kind==='file'||m.kind==='body')&&m.expected.sizeBytes<=262144);
+    const {bytes}=await contents.read(w,m.originalContentId);
+    requireWork(hash(Buffer.from(bytes))===m.expected.sha256&&bytes.length===m.expected.sizeBytes);
+    if(m.kind==='body')draft.body=Buffer.from(bytes).toString('utf8');
+    else draft.file={name:m.name,data:Buffer.from(bytes).toString('base64')};
+   }
+   const latest=current();
+   requireWork(latest.reply?.operation===initial.reply?.operation,'REVISION_CONFLICT');
+   if(a.op==='replyDraft')return {state:'draft',...draft};
+  }
+  runOperation(db,w,actor,operation,request,()=>{
+   const x=current(),last=x.reply;
+   requireWork((last?.operation??null)===a.previous,'REVISION_CONFLICT');
+   if(decision==='pending')requireWork(x.state==='review'&&(!last||last.state==='absent'));
+   else requireWork(last?.state==='pending'&&(decision==='reported'||decision==='absent')&&typeof evidence==='string'&&evidence.trim()&&evidence.length<=500);
+   return {contract,agent,recipient,task:id,round,kind:'reply',record,delivery,decision,evidence};
+  },code=>{throw Error(code)});
+  return {state:'committed',kind:'reply'};
+ }
+ return {inspect,prior,write,matches};
 }
