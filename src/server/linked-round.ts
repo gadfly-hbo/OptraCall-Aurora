@@ -89,6 +89,7 @@ export function linkedRound(db:DatabaseSync,w:string,actor:LocalActor,r:RootComm
    const x=inspect(id,agent,recipient);
    requireWork(x&&x.guard.round===round&&Object.entries(x.guard).every(([k,v])=>v===a[k])&&
     ['gap','deliveryId','deliveryVersion'].every(k=>!(k in a)||k in x.guard),'REVISION_CONFLICT');
+   requireWork(!('reply' in x&&x.state==='supplement'&&x.reply?.state==='pending'),'REVISION_CONFLICT');
    requireWork(op==='take'?x.state==='offered':['working','supplement'].includes(x.state),'REVISION_CONFLICT');
    return x;
   }

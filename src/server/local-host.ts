@@ -122,7 +122,8 @@ export async function startLocalHost(options: { linkDir?:string; dataDir: string
     const acceptanceHttp={view,prepareReview,context,write,communicate};
     const deliveryHttp={list:management.deliveries.list,detail:management.deliveries.detail,caseFacts:management.deliveries.caseFacts,receive:management.deliveries.receive,repair:management.deliveries.repair};
     const knowledgeSourceHttp={read:management.knowledge.sources.read,directory:management.knowledge.sources.directory};
-    const handleAccounts=accountHttp(management,store.workspace.id,actor.id,dataDir,process.env,store.rootDir);
+    const handleAccounts=accountHttp(management,store.workspace.id,actor.id,dataDir,process.env,store.rootDir,
+      (id,to,epoch)=>runtime.store===store&&link?.allowsMail(id,to,epoch)===true);
     return {work:store.linkForActor(actor,management),handleAccounts,acceptanceHttp,knowledgeSourceHttp,deliveryHttp,store,management,http:managementAccess(management),legacyBusy,legacy,cloud,pi,semantic,contents,handlePackages};
    }catch(error){store.close();throw error;}
   }

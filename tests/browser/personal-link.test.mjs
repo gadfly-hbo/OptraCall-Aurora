@@ -271,7 +271,7 @@ test('F14–16 linked mail selection, spam check, handoff and uncertain native r
  await book.connect({workspaceId:w,operationId:randomUUID(),expectedRevision:0},'qq',null,
   async()=>({email:'owner@qq.com',identity:'owner@qq.com',read:true,secret:randomUUID()}));
  let sent=0;
- const mail=submission(r,book,{},()=>false,async()=>{sent++;return {state:'accepted'}});
+ const mail=submission(r,book,{},()=>false,async()=>{sent++;return {state:'accepted'}},(id,to,epoch)=>to===recipient&&!!epoch);
  await a.route('**/api/dispatch/mail/*/*',async route=>{
   const action=route.request().url().split('/').at(-1);
   if(!['preview','confirm','cancel'].includes(action))return route.continue();
@@ -305,7 +305,7 @@ test('F14–16 linked mail selection, spam check, handoff and uncertain native r
  for(const [target,name] of [['mobile@agent.example','device'],['peer@aurora.example','peer'],['name@example.org','ordinary']]){
   await address.fill(target);await hit(a,'预览邮件');
   const review=a.getByRole('dialog',{name:'邮件预览'});
-  await review.waitFor();assert.ok((await review.innerText()).includes(target));
+  await review.waitFor();assert.equal(await review.getByLabel('收件人',{exact:true}).inputValue(),target);
   await shot(a,'F14-'+name);
   await hit(review,'返回修改');await review.waitFor({state:'hidden'});
  }
@@ -319,7 +319,7 @@ test('F14–16 linked mail selection, spam check, handoff and uncertain native r
  await a.getByText('复核仓储设备报价',{exact:true}).first().click();
  await hit(a,'外发任务');
  await a.getByRole('button',{name:'确认发送',exact:true}).waitFor();
- assert.ok((await a.locator('dialog[open]').last().innerText()).includes(recipient));
+ assert.equal(await address.inputValue(),recipient);
  await shot(a,'F14-repeat');
  await a.keyboard.press('Escape');
  assert.equal(sent,1);
@@ -333,12 +333,19 @@ test('F14–16 linked mail selection, spam check, handoff and uncertain native r
  await shot(buddy,'F15-spam');
  assert.equal(await b.getByRole('button',{name:'承接并办理'}).isDisabled(),true);
  await b.getByLabel(/已通过独立渠道/).check();assert.equal(await b.getByRole('button',{name:'承接并办理'}).isEnabled(),true);
+ await buddy.setViewportSize({width:1360,height:860});
+ await buddy.waitForFunction(()=>document.querySelector('iframe')?.clientWidth>768);
+ await b.locator('#mailList').waitFor();
  await shot(buddy,'F15-ready');
  await buddy.setViewportSize({width:390,height:844});
  await b.getByRole('button',{name:'手工承接'}).waitFor();
+ await b.locator('#mailList').waitFor({state:'hidden'});
+ await buddy.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))));
+ const takeBox=await b.getByRole('button',{name:'承接并办理'}).boundingBox();
+ assert.ok(takeBox&&takeBox.y+takeBox.height<=844&&takeBox.x+takeBox.width<=390);
  await shot(buddy,'F15-narrow');
- await buddy.setViewportSize({width:475,height:840});
- await hit(b,'手工承接');
+ await buddy.setViewportSize({width:1360,height:860});
+ await b.locator('#mailList').waitFor();await hit(b,'手工承接');
  await hit(b,'提交成果并回复');
  await b.getByLabel('成果正文').fill('甲到场总价 300 元，乙到场总价 330 元，选甲。');
  await b.locator('input[type=file]:visible').setInputFiles({name:'明细.csv',mimeType:'text/csv',buffer:Buffer.from('甲,300')});
@@ -349,8 +356,17 @@ test('F14–16 linked mail selection, spam check, handoff and uncertain native r
  await b.getByText(/回复结果待核/).first().waitFor();
  assert.equal(await b.getByRole('button',{name:'提交成果并回复'}).count(),0);
  await shot(buddy,'F16-pending');
+ await hit(b,'到独立端验收');await buddy.waitForFunction(()=>window.requestedLink);
+ const url=await buddy.evaluate(()=>window.requestedLink);
+ await a.goto('about:blank');await a.goto(url);await hit(a,'验收此份交付');
+ const decision=a.locator('dialog[open]').last();await hit(decision,'要求补充');
+ await decision.getByRole('textbox',{name:'验收说明',exact:true}).fill('补充运费。');
+ await shot(a,'F16-review');await hit(decision,'确认验收结论');await decision.waitFor({state:'hidden'});
+ await hit(b,'刷新联用');await b.getByText('补充运费。',{exact:true}).waitFor();
+ assert.equal(await b.getByRole('button',{name:'提交成果并回复'}).count(),0);
+ await shot(buddy,'F16-gap-pending');
  await hit(b,'核对回复');await b.getByLabel('核对依据').fill('核对本轮原信与已发明细一致。');
  await hit(b,'本人核对已发');await b.getByText(/本人已核对发信/).waitFor();
- await shot(buddy,'F16-reported');
+ await b.getByRole('button',{name:'提交成果并回复'}).waitFor();await shot(buddy,'F16-reported');
  assert.equal(r.deliveries.list(w,id).deliveries.length,1);assert.equal(sent,1);assert.deepEqual(errors,[]);
 });

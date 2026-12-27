@@ -1,6 +1,6 @@
 import {uiText,uiLabel} from './language.ts';
 import {useContext} from 'react';
-import {useRead as useLink} from './personal-link.tsx';
+import {useRead as useLink,stillLinked,type LocalRecipients} from './personal-link.tsx';
 import {Writing,WritingContext} from './six-writing.tsx';
 import {MailBook} from './six-mail.tsx';
 import {MailReview,discardMail,previewMail,submitMail} from './dispatch-mail.tsx';
@@ -151,16 +151,17 @@ export function DispatchDialog({c,b,original,kind,predecessor,history,onClose,on
  const book=useAccountBook(),directory=useContacts();
  const [sender,from]=useState(''),[adding,add]=useState(false);
  const available=book.data?.accounts.filter(a=>a.active)??[],account=original?available.find(a=>a.id===original.account&&a.email===original.from):available.find(a=>a.id===sender)??available.find(a=>a.primary)??available[0];
- const {state:links}=useLink<{id:string;addresses:string[]}>('recipients',item.id);
+ const {state:links}=useLink<LocalRecipients>('recipients',item.id);
  const local=links?.id===item.id?links.addresses:[];
  const recentKey=['aurora.dispatch.recipient',item.workspaceId,v.actor.id,item.caseId||item.id,account?.id].join('.');
  const suggested=useRef(false);
  const manual=draft.mode==='manual';
  const [to,address]=useState(original?.to??''),[picker,pick]=useState(false),[people,showPeople]=useState(false),[reply,showReply]=useState(!!draft.returnTo);
  const contacts=(directory.items??[]).filter(c=>c.enabled&&(!to||[c.name,c.email].some(x=>x.toLowerCase().includes(to.toLowerCase()))));
+ const [localEpoch,bindLocal]=useState<string>();
  const [quick,selectQuick]=useState(false);
  function chooseRecipient(email:string){
-  reset();address(email);selectQuick(true);
+  reset();bindLocal(local.includes(email)?links?.epochs[email]:undefined);address(email);selectQuick(true);
  }
  const [chosen,set]=useState<string[]>([]),[pending,mark]=useState<string[]>([]),[omit,confirm]=useState(false);
  const [error,fail]=useState(''),[status,note]=useState(''),[phase,working]=useState<'preview'|'commit'>(),[doc,read]=useState(''),[register,open]=useState(false);
@@ -183,13 +184,13 @@ export function DispatchDialog({c,b,original,kind,predecessor,history,onClose,on
   ...(saved.materials??[]).filter(m=>chosen.includes(m.key)).map(m=>m.title),
  ]);
  const busy=phase==='commit',locked=!!phase||c.busy,blocked=locked||missing.length>0||!c.canWrite||b.dirty||b.busy||b.readFailure||!!b.pending||!!body.removed.length&&!omit;
- function reset(){suggested.current=true;selectQuick(false);preview.current=null;set([]);mark([]);confirm(false);fail('');note('');showPeople(false);}
+ function reset(){reviewMail(undefined);suggested.current=true;selectQuick(false);preview.current=null;set([]);mark([]);confirm(false);fail('');note('');showPeople(false);}
  function chooseMaterials(keys:string[]){
   if(keys.length===chosen.length&&keys.every(k=>chosen.includes(k)))return;
-  preview.current=null;set(keys);confirm(false);fail('');note('');
+  reviewMail(undefined);preview.current=null;set(keys);confirm(false);fail('');note('');
  }
  function patch(update:Partial<typeof draft>){
-  const next={...draft,...update};change(next);
+  reviewMail(undefined);const next={...draft,...update};change(next);
   try{if(compact&&!next.note.trim()&&!next.returnTo.trim()){sessionStorage.removeItem(key);return}sessionStorage.setItem(key,JSON.stringify({...next,version}));}catch{fail('当前窗口无法保存草稿，请保留输入。');}
  }
  useEffect(()=>{
@@ -208,7 +209,10 @@ export function DispatchDialog({c,b,original,kind,predecessor,history,onClose,on
   if(suggested.current||!compact||manual||original||to||!account||blocked||draft.note||chosen.length||kind!=='initial')return;
   let email;
   try{email=sessionStorage.getItem(recentKey)}catch{return}
-  if(email&&(local.includes(email)||contacts.some(c=>c.email===email)))chooseRecipient(email);
+  if(email?.startsWith('local:')){
+   const target=email.slice(6);
+   if(local.includes(target))chooseRecipient(target);
+  }else if(email&&contacts.some(c=>c.email===email))chooseRecipient(email);
  },[links,directory.items,recentKey,blocked,manual,to]);
  useEffect(()=>{
   if(!quick||manual||!to||!account||blocked||book.failure)return;
@@ -219,11 +223,16 @@ export function DispatchDialog({c,b,original,kind,predecessor,history,onClose,on
   if(!review||sending.current||blocked)return;
   sending.current=true;working('commit');fail('');
   try{
+   if(localEpoch){
+    const valid=await stillLinked(item.id,to,localEpoch);
+    if(!alive.current)return;
+    if(!valid){discardMail(item.workspaceId,item.id,review);throw Error('预览已失效，请重新核对。')}
+   }
    const result=await submitMail(item.workspaceId,item.id,review);
    if(!alive.current)return;
    if(result.state==='accepted'&&result.registered)try{
     sessionStorage.removeItem(key);
-    if(!original&&compact&&result.to===to&&result.from===account?.email)sessionStorage.setItem(recentKey,to);
+    if(!original&&compact&&result.to===to&&result.from===account?.email)sessionStorage.setItem(recentKey,localEpoch?'local:'+to:to);
    }catch{/* Draft storage may be unavailable. */}
    onSubmit(result.state==='accepted'&&result.registered);onClose();announceLocalChange(item.workspaceId);c.refresh();history.refresh();
   }catch(e){
@@ -233,7 +242,7 @@ export function DispatchDialog({c,b,original,kind,predecessor,history,onClose,on
    onSubmit(false);c.refresh();
   }finally{if(alive.current)working(undefined);sending.current=false;}
  }
- function switchMode(mode:DispatchTab){reset();address(original?.to??'');from('');patch({mode});}
+ function switchMode(mode:DispatchTab){reset();bindLocal(undefined);address(original?.to??'');from('');patch({mode});}
  async function build(format:PacketInput['format'],viewOnly=false){
   if(abort.current||blocked)return;
   opener.current=document.activeElement instanceof HTMLElement?document.activeElement:null;
@@ -247,7 +256,7 @@ export function DispatchDialog({c,b,original,kind,predecessor,history,onClose,on
   try{
    if(!manual&&!viewOnly){
     if(!account||!book.data||!to.trim())return;
-    const result=await previewMail({packet:{id,...input},to:to.trim(),account:account.id,accountRevision:book.data.revision},active.signal);
+    const result=await previewMail({...(localEpoch?{localEpoch}:{}),packet:{id,...input},to:to.trim(),account:account.id,accountRevision:book.data.revision},active.signal);
     if(alive.current&&!active.signal.aborted)reviewMail(result);
     return;
    }
@@ -273,34 +282,39 @@ export function DispatchDialog({c,b,original,kind,predecessor,history,onClose,on
    history.refresh();
   }finally{if(alive.current)working(undefined);abort.current=null;}
  }
- return <Dialog title={uiText("外发任务")} busy={busy} extra={compact&&!manual?<Writing disabled={locked} fields={[[ '附言',draft.note,text=>{
+ const inline=compact&&review;
+ return <Dialog title={inline?uiText("邮件预览"):uiText("外发任务")} busy={busy} extra={compact&&!manual?<Writing disabled={locked} fields={[[ '附言',draft.note,text=>{
   if(text.length>5000){fail('附言最多 5000 字，请缩短后再采用。');return}
   patch({note:text})
  }]]}/>:undefined} className="dispatch-sheet dispatch-compose" onClose={onClose} isolateCancel>
   <div className="dialog-body packet-body">
    <DispatchTabs active={draft.mode} choose={switchMode} disabled={locked}/>
    {compact?<>{!manual&&<div className="sx-to">
-    <label>{uiText("收件人")}<input type="text" autoComplete="off" readOnly={!!original} placeholder={uiText("姓名或一个完整邮箱地址")} value={to} disabled={locked} onChange={e=>{reset();address(e.target.value);showPeople(true)}}/></label>
+    <label>{uiText("收件人")}<input type="text" autoComplete="off" readOnly={!!original} placeholder={uiText("姓名或一个完整邮箱地址")} value={to} disabled={locked} onChange={e=>{reset();bindLocal(undefined);address(e.target.value);showPeople(true)}}/></label>
     {!original&&!locked&&!to&&local.map(email=><button className="sx-option" key={email} onClick={()=>chooseRecipient(email)}>{uiText("本机 WorkBuddy")} · {email}</button>)}
     {!original&&!to&&<small>{uiText("其他设备、协作人或普通邮箱可直接输入地址")}</small>}
     {!original&&!locked&&(people||!to)&&contacts.filter(person=>!local.includes(person.email)).slice(0,5).map(person=><button className="sx-option" key={person.key} onClick={()=>chooseRecipient(person.email)}>{person.name} · {person.email}</button>)}
+    {account&&!original&&<label>{uiText("发件邮箱")}<select disabled={locked} value={account.id} onChange={e=>{reset();from(e.target.value)}}>
+     {available.map(a=><option key={a.id} value={a.id}>{a.provider==='qq'?uiText('QQ 邮箱'):'Gmail'} · {a.email}</option>)}</select></label>}
     {directory.error&&<small>{uiText("联系人暂不可读，可手填地址")}</small>}
    </div>}</>:
    !manual&&<div>
     <div className="packet-line"><span>{uiText("发件人")}</span>{book.failure?<button className="text-link" onClick={book.refresh}>{uiText("重新读取邮箱")}</button>:!book.data?uiText('正在读取…'):account?
      <select aria-label={uiText("发件邮箱")} title={account.email} disabled={locked} value={account.id} onChange={e=>{reset();from(e.target.value);}}>{available.map(a=><option key={a.id} value={a.id}>{a.email} · {a.provider==='qq'?uiText('QQ 邮箱'):'Gmail'}{a.primary?uiText('（默认）'):''}</option>)}</select>:
      <a className="text-link" href={settings} target="_blank" rel="noreferrer">{uiText("＋ 绑定邮箱")}</a>}</div>
-    <div className="packet-line"><label htmlFor="packet-address">{uiText("收件人")}</label><input id="packet-address" type="email" autoComplete="off" placeholder={uiText("输入邮箱或选联系人")} value={to} disabled={locked} onChange={e=>{reset();address(e.target.value);}}/>
+    <div className="packet-line"><label htmlFor="packet-address">{uiText("收件人")}</label><input id="packet-address" type="email" autoComplete="off" placeholder={uiText("输入邮箱或选联系人")} value={to} disabled={locked} onChange={e=>{reset();bindLocal(undefined);address(e.target.value);}}/>
      <button className="text-link packet-action" onClick={()=>showPeople(!people)}><Icon name="person" size={14}/>{uiText("联系人")}</button></div>
-    {people&&<div>{contacts.map(person=><button key={person.key} className="packet-file text-link" onClick={()=>{reset();address(person.email);}}>{person.name} · {person.email}</button>)}
+    {people&&<div>{contacts.map(person=><button key={person.key} className="packet-file text-link" onClick={()=>{reset();bindLocal(undefined);address(person.email);}}>{person.name} · {person.email}</button>)}
      {directory.error?<p role="alert">{uiText("联系人暂不可读")}</p>:<button className="text-link" onClick={()=>add(true)}>{uiText("＋ 新建联系人")}</button>}</div>}
    </div>}
    {compact?<><div className="sx-require">
-    <small>{uiText("工作要求 V")}{version}{item.dueDate?' · '+item.dueDate:''}</small><div>{item.name}</div>
-    <p>{body.body.slice(0,320)}{body.body.length>320?'…':''}</p>
-    <button className="text-link" disabled={blocked} onClick={()=>void build('markdown',true)}>{manual?uiText('查看对外全文'):uiText('查看全文')}</button></div>
+    <small>{uiText("工作要求 V")}{version}{item.dueDate?' · '+item.dueDate:''}</small><div>{inline?inline.subject:item.name}</div>
+    {inline?<><pre className="packet-text">{inline.text}</pre>
+     {inline.files.map(f=><div className="packet-file" key={f.name}><Icon name="file"/><span>{f.name}</span><small>{f.size}{uiText(" 字节")}</small></div>)}
+     {inline.warnings.map(w=><p className="callout warning" key={w}>{w}</p>)}</>:<p>{body.body.slice(0,320)}{body.body.length>320?'…':''}</p>}
+    <button className="text-link" disabled={blocked} onClick={()=>inline?read(inline.document):void build('markdown',true)}>{manual?uiText('查看对外全文'):uiText('查看全文')}</button></div>
     {b.dirty&&<p role="alert">{uiText("先保存本人稿，再交接。 ")}<button className="text-link" onClick={()=>{onClose();onEditBrief()}}>{uiText("返回编辑")}</button></p>}
-    {!!body.removed.length&&<label><input type="checkbox" checked={omit} disabled={locked} onChange={e=>confirm(e.target.checked)}/>{uiText(" 确认排除 ")}{body.removed.length}{uiText(" 段内部背景")}</label>}
+    {!!body.removed.length&&<label><input type="checkbox" checked={omit} disabled={locked} onChange={e=>{reviewMail(undefined);confirm(e.target.checked)}}/>{uiText(" 确认排除 ")}{body.removed.length}{uiText(" 段内部背景")}</label>}
     {!!missing.length&&<p role="alert">{uiText("缺少必需材料 · ")}{missing.map(m=>m.name||'未命名项').join('、')}</p>}
     <details open={!!missing.length||!!draft.note||!!selected.length}><summary>{manual?uiText('材料与回传'):uiText('附言与材料')}</summary>
      {manual?<input type="email" aria-label={uiText("回传邮箱")} placeholder={uiText("回传邮箱（选填）")} value={draft.returnTo} disabled={locked} onChange={e=>{reset();patch({returnTo:e.target.value})}}/>:
@@ -317,9 +331,7 @@ export function DispatchDialog({c,b,original,kind,predecessor,history,onClose,on
      {history.error&&<button onClick={history.refresh}>{uiText("重读准备记录")}</button>}</>:
      book.failure?<button onClick={book.refresh}>{uiText("重新读取邮箱")}</button>:!book.data?<small>{uiText("正在读取…")}</small>:!account?
      <button className="text-link" onClick={()=>manage(true)}>{uiText("连接邮箱，或切换人工交接")}</button>:
-     original?<small>{uiText("原邮箱 · ")}{account.email}</small>:<details><summary>{uiText("发自 ")}{account.email}</summary>
-      {available.map(a=><button className="sx-option" key={a.id} disabled={locked||account.id===a.id} onClick={()=>{reset();from(a.id)}}>{a.email}</button>)}
-      <button className="text-link" onClick={()=>manage(true)}>{uiText("邮箱与联系人")}</button></details>}
+     original?<small>{uiText("原邮箱 · ")}{account.email}</small>:<button className="text-link" onClick={()=>manage(true)}>{uiText("邮箱与联系人")}</button>}
      {settingsOpen&&<MailBook w={item.workspaceId} close={()=>{manage(false);book.refresh();directory.refresh()}}/>}
     </>:
     <>
@@ -328,7 +340,7 @@ export function DispatchDialog({c,b,original,kind,predecessor,history,onClose,on
     <div className="small muted">{manual?draft.returnTo?uiText('回传至 ')+draft.returnTo:uiText('请通过原转交渠道反馈。'):uiText('收件人直接回复原邮件即可。')}</div></div>
    {!manual&&book.data&&!book.failure&&!account&&<p className="packet-note"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v2"/></svg>{uiText("尚未绑定邮箱。也可以直接使用人工交接。")}</p>}
    {b.dirty&&<p role="alert">{uiText("请先保存说明书修改。")}<button className="text-link" onClick={()=>{onClose();onEditBrief();}}>{uiText("返回编辑")}</button></p>}
-   {!!body.removed.length&&<label><input type="checkbox" checked={omit} disabled={locked} onChange={e=>confirm(e.target.checked)}/>{uiText(" 确认排除 ")}{body.removed.length}{uiText(" 段内部背景")}</label>}
+   {!!body.removed.length&&<label><input type="checkbox" checked={omit} disabled={locked} onChange={e=>{reviewMail(undefined);confirm(e.target.checked)}}/>{uiText(" 确认排除 ")}{body.removed.length}{uiText(" 段内部背景")}</label>}
    <div><div className="packet-row"><strong>{manual?uiText('交接材料'):uiText('随信材料')}</strong><button className="text-link" disabled={locked} onClick={()=>{mark(chosen);pick(true);}}>＋ {selected.length?uiText('调整材料'):uiText('添加材料')}</button></div>
     <div className="packet-file"><Icon name="file"/><span>{uiText("任务说明书 v")}{version}.md</span><small>{uiText("自动附上")}</small><button className="text-link" disabled={blocked} onClick={()=>void build('markdown',true)}>{uiText("查看")}</button></div>
     {!!missing.length&&<p className="callout warning" role="alert">{uiText("请添加必需材料或修正说明书中的名称。缺少 ")}{missing.map(m=>m.name||'未命名项').join('、')}</p>}
@@ -343,7 +355,8 @@ export function DispatchDialog({c,b,original,kind,predecessor,history,onClose,on
    {status&&<p role="status">{uiLabel(status)}</p>}{(error||c.failure)&&<p role="alert" className="callout warning">{uiLabel(error)||errorText[c.failure!]}</p>}
   </div>
   <footer className="dialog-footer">
-   {compact?<><button className="text-link" disabled={busy} onClick={onClose}>{uiText("取消")}</button>
+   {inline?<><button className="text-link" disabled={busy} onClick={()=>reviewMail(undefined)}>{uiText("返回修改")}</button>
+    <button className="btn primary" disabled={blocked} onClick={()=>void send()}>{busy?uiText('正在提交…'):uiText('确认发送')}</button></>:compact?<><button className="text-link" disabled={busy} onClick={onClose}>{uiText("取消")}</button>
     {manual?<><small>{fileCount?uiText('另交 ')+fileCount+uiText(' 个文件'):''}</small><button className="btn primary" disabled={blocked} onClick={()=>void build('copy')}>{uiText("复制全文")}</button></>:
     <button className="btn primary" disabled={blocked||!account||book.failure||!to.trim()} onClick={()=>void build('markdown')}>{uiText("预览邮件")}</button>}</>:
    manual?<><span className="small muted">{fileCount?uiText('复制只带文字，文件请用交接包'):uiText('实际转交后再登记')}</span>
@@ -351,7 +364,7 @@ export function DispatchDialog({c,b,original,kind,predecessor,history,onClose,on
     <button className={'btn '+(fileCount?'secondary':'primary')} disabled={blocked} onClick={()=>void build('copy')}><Icon name="copy"/>{uiText("复制说明书")}</button></>:
     <><a className="text-link" href={settings} target="_blank" rel="noreferrer">{uiText("管理邮箱")}</a><button className="btn primary" disabled={blocked||!account||book.failure||!to.trim()} onClick={()=>void build('markdown')}><Icon name="mail"/>{uiText("预览邮件")}</button></>}
   </footer>
-  {review&&<MailReview opener={opener.current} value={review} busy={busy} close={()=>{reviewMail(undefined);preview.current=null;}} submit={()=>void send()}/>}
+  {review&&!compact&&<MailReview opener={opener.current} value={review} busy={busy} close={()=>{reviewMail(undefined);preview.current=null;}} submit={()=>void send()}/>}
   {doc&&<Dialog opener={opener.current} title={uiText("任务说明书")} className="dispatch-sheet" isolateCancel onClose={()=>read('')}><div className="dialog-body">{error&&<p role="alert">{uiLabel(error)}</p>}<pre className="packet-text">{doc}</pre></div><footer className="dialog-footer"><button className="btn secondary" onClick={()=>read('')}>{uiText("返回")}</button></footer></Dialog>}
   {picker&&<Dialog title={uiText("添加材料")} className="dispatch-sheet" isolateCancel onClose={()=>{c.cancelUpload();pick(false);}}>
    <div className="dialog-body packet-body">
@@ -363,7 +376,7 @@ export function DispatchDialog({c,b,original,kind,predecessor,history,onClose,on
     {c.failure&&<p role="alert">{uiLabel(errorText[c.failure])}</p>}
    </div><footer className="dialog-footer"><button className="btn primary" disabled={c.busy} onClick={()=>{chooseMaterials(pending);pick(false);}}>{uiText("确定")}</button></footer>
   </Dialog>}
-  {adding&&<ContactDialog workspace={item.workspaceId} onClose={()=>add(false)} onSaved={person=>{reset();address(person.email);add(false);directory.refresh();}}/>}
+  {adding&&<ContactDialog workspace={item.workspaceId} onClose={()=>add(false)} onSaved={person=>{reset();bindLocal(undefined);address(person.email);add(false);directory.refresh();}}/>}
   {register&&latest&&<RegisterDialog initial={latest.id} c={c} history={history} onClose={()=>open(false)} onSaved={onClose}/>}
  </Dialog>;
 }

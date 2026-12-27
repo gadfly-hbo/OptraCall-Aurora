@@ -31,10 +31,21 @@ async function setup(t:TestContext,deliver:(raw:Buffer)=>Promise<Outcome>){
  const view=()=>r().collaboration.view(workspaceId,id);
  const input=()=>({workspaceId,id,expectedRevision:view().item.revision,expectedCollaborationRevision:view().revision,operationId:randomUUID(),kind:'initial' as const,
   predecessorId:null,expectedBriefVersion:1,referenceKeys:[],contentIds:[],note:'请反馈',omitBackground:false,format:'markdown' as const,returnTo:''});
- const api=()=>submission(r(),book(),{clientId:'',clientSecret:''},to=>to==='reserved@example.com',async i=>deliver(i.raw));
+ const api=(allowsMail?:(id:string,to:string,epoch:string)=>boolean)=>submission(r(),book(),{clientId:'',clientSecret:''},to=>to==='reserved@example.com',async i=>deliver(i.raw),allowsMail);
  const request=()=>({packet:input(),to:'other@example.org',account,accountRevision:book().read().revision});
  return {api,request,book,add,view,r,input,id,workspaceId,link:()=>db.linkForActor(actor,r()),reopen(){db.close();db=openWorkspaceStore(dir);}};
 }
+test('F14 local shortcut expires before confirmation without restricting a manually typed address',async t=>{
+ let calls=0,epoch=randomUUID();
+ const f=await setup(t,async()=>{calls++;return {state:'accepted'}});
+ const api=f.api((id,to,key)=>id===f.id&&to==='other@example.org'&&key===epoch);
+ const req={...f.request(),localEpoch:epoch},preview=await api.preview(req);
+ epoch=randomUUID();
+ await assert.rejects(api.confirm({workspaceId:f.workspaceId,id:f.id,operationId:req.packet.operationId,token:preview.token}),/PREVIEW_EXPIRED/);
+ await assert.rejects(api.preview(req),/PREVIEW_EXPIRED/);
+ assert.equal(calls,0);assert.equal(f.view().facts.length,0);
+ assert.ok(await api.preview(f.request()));
+});
 test('A05 preview matches submitted bytes, concurrent clicks and lost response record just one acceptance',async t=>{
  let calls=0,raw=Buffer.alloc(0) as Buffer;
  const f=await setup(t,async bytes=>{calls++;raw=bytes;return {state:'accepted'};});
@@ -735,4 +746,27 @@ test('F15 F16 selected native letter locates only a current authorized send; rep
  assert.equal(read().reply.state,'reported');
  await assert.rejects(async()=>write('reply',{...ref,previous:read().reply.operation,decision:'pending'}));
  assert.equal(f.r().deliveries.list(workspaceId,id).deliveries.length,1);
+});
+
+test('F16 pending V1 must be resolved even if the owner requested V2 first',async t=>{
+ const f=await setup(t,async()=>({state:'accepted'})),api=f.api(),req=f.request(),p=await api.preview(req);
+ const {workspaceId,id}=f,agent=randomUUID(),scope={kind:'task' as const,id,methods:[],recipient:req.to};
+ await api.confirm({workspaceId,id,operationId:req.packet.operationId,token:p.token});
+ const read=()=> (f.link().execute({op:'read',id},()=>{},agent,scope) as any).round;
+ const write=(op:string,input:object)=>f.link().handle({op,id,operation:randomUUID(),...input},()=>{},agent,scope);
+ await write('take',{...read().guard,letter:{from:p.from,to:p.to,subject:p.subject,folder:'inbox',checked:true}});
+ await write('submit',{...read().guard,body:'甲更便宜，单价待核。'});
+ const {record,delivery,guard}=read();
+ await write('reply',{...guard,record,delivery,previous:null,decision:'pending'});
+ await f.r().acceptance.write({workspaceId,operationId:randomUUID(),taskId:id,deliveryId:record,version:1,
+  expectedRevision:f.view().item.revision,expectedCollaborationRevision:f.view().revision,decision:'supplement',note:'请补充单价',
+  completeTask:false,previousReviewId:null,correctionReason:null,stateEffect:'keep',supplementAndSend:false,opinions:[]});
+ f.reopen();
+ const {revision,collaboration,version,round}=read().guard;
+ const update={...read().guard,body:'甲单价更低，甲 60 元，乙 65 元。'};
+ await assert.rejects(async()=>write('submit',update),/REVISION_CONFLICT/);
+ await write('reply',{record,delivery,revision,collaboration,version,round,previous:read().reply.operation,decision:'absent',evidence:'宿主明确未提交'});
+ assert.equal(read().reply.state,'absent');
+ await write('submit',update);
+ assert.equal(read().delivery,2);assert.equal(read().reply,undefined);
 });

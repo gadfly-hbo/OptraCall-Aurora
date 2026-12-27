@@ -13,12 +13,13 @@ import {uuid} from '../shared/cloud-knowledge.ts';
 
 function check(ok:unknown,code='PREVIEW_EXPIRED'):asserts ok{if(!ok)throw Error(code);}
 interface Draft{selection:EmailSelection;preview:EmailPreview;fingerprint:string;expires:number;mime:Awaited<ReturnType<typeof composeDispatch>>}
-export function submission(root:RootCommands,book:ReturnType<typeof accounts>,client:GoogleDesktop,reserved:(to:string)=>boolean,deliver=deliverDispatch){
+export function submission(root:RootCommands,book:ReturnType<typeof accounts>,client:GoogleDesktop,reserved:(to:string)=>boolean,deliver=deliverDispatch,allowsMail?:(id:string,to:string,epoch:string)=>boolean){
  const records=root.dispatchDirectory,dispatch=root.mailCollaboration.dispatch;
  const drafts=new Map<string,Draft>(),active=new Set<string>();
  function clear(id:string){drafts.delete(id);}
  function recipient(s:EmailSelection){
   const to=address(s.to).toLowerCase();
+  if(s.localEpoch!==undefined)check(uuid(s.localEpoch)&&allowsMail?.(s.packet.id,to,s.localEpoch));
   const info=book.read();
   const sender=info.accounts.find(a=>a.id===s.account&&a.active);
   check(sender&&s.accountRevision===info.revision,'REAUTHORIZE');

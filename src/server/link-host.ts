@@ -52,6 +52,10 @@ export async function startLink(dir:string,current:()=>State,origin:string){
   const retired=[...new Set([...revoked,...agents.filter(a=>!list.some(b=>b.digest===a.digest)).map(a=>a.digest)])];
   book.save({space,agents:list,revoked:retired});agents=list;revoked=retired;
  }
+ function recipients(work:ReturnType<typeof active>['work'],id:string){
+  const epochs=work.recipientEpochs(id,agents.filter(a=>!a.paused));
+  return {id,addresses:Object.keys(epochs),epochs};
+ }
  function dispatch(input:Input,local:boolean){
   const {work}=active();
   const verify=()=>requireLink(current().work===work,'STALE');
@@ -110,7 +114,7 @@ export async function startLink(dir:string,current:()=>State,origin:string){
    case 'invite':invitation=Date.now()+120000;return {ok:true};
    case 'recipients':{
     uid(input.id);
-    return {id:input.id,addresses:work.recipients(input.id,agents.filter(a=>!a.paused).map(a=>a.scope))};
+    return recipients(work,input.id);
    }
    case 'manage':{
     const tasks=work.execute({op:'list'},verify,'desktop');
@@ -161,6 +165,10 @@ export async function startLink(dir:string,current:()=>State,origin:string){
   server.listen(path,()=>{server.off('error',reject);resolve()});
  });
  return {
+  allowsMail(id:string,to:string,epoch:string){
+   const {work}=active();
+   return recipients(work,id).epochs[to]===epoch;
+  },
   async http(req:IncomingMessage,res:ServerResponse){
    if(req.method!=='POST'||req.headers.origin!=='http://'+req.headers.host||req.headers['x-aurora-link']!=='1'||req.headers['content-type']!=='application/json'){
     res.writeHead(403).end();req.resume();return;

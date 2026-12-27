@@ -14,6 +14,11 @@ async function request<T>(a:object):Promise<T>{
  if(result.error)throw Error(result.error);
  return result;
 }
+export type LocalRecipients={id:string;addresses:string[];epochs:Record<string,string>};
+export async function stillLinked(id:string,to:string,epoch:string){
+ const latest=await request<LocalRecipients>({op:'recipients',id}).catch(()=>undefined);
+ return latest?.id===id&&latest.epochs?.[to]===epoch;
+}
 export function useRead<T>(op:string,id='',version?:number){
  const visible=useContext(TaskVisible);
  const [state,set]=useState<T>(),[rev,bump]=useState(0),[failed,fail]=useState(false);

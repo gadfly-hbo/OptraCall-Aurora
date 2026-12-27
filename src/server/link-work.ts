@@ -164,9 +164,9 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
   return previous.kind==='task'&&next.kind==='case'&&r.get('task',w,previous.id).caseId===next.id;
  }
  function cases(){return r.list('case',w).map(({id,name,code})=>({id,name,code}))}
- function recipients(id:string,scopes:LinkScope[]){
+ function recipientEpochs(id:string,agents:{scope:LinkScope;epoch:string}[]){
   const task=r.get('task',w,id);
-  return [...new Set(scopes.flatMap(s=>s.recipient&&permitted(s,task)?[s.recipient]:[]))];
+  return Object.fromEntries(agents.flatMap(({scope,epoch})=>scope.recipient&&permitted(scope,task)?[[scope.recipient,epoch]]:[]));
  }
- return {scopeFor,methods,execute,covers,cases,handle,recipients};
+ return {scopeFor,methods,execute,covers,cases,handle,recipientEpochs};
 }
