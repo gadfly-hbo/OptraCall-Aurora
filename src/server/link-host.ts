@@ -8,7 +8,8 @@ import {uid,requireLink,fields,type Input,type linkWork} from './link-work.ts';
 import {linkActions,roundActions,mailActions} from '../shared/personal-link.ts';
 import type {LinkedAgent,LinkScope} from '../shared/personal-link.ts';
 
-type State={label:(kind:"case"|"task",id:string)=>string;workspace:string;generation:string;work:ReturnType<typeof linkWork>};
+type Mail=ReturnType<typeof import('./dispatch-accounts-http.ts').accountHttp>;
+type State={mail?:Mail;label:(kind:"case"|"task",id:string)=>string;workspace:string;generation:string;work:ReturnType<typeof linkWork>};
 type Agent=LinkedAgent&{install:string;digest:string;range:string};
 type Waiting={request:string;install:string;digest:string;expires:number;client:string;approved?:LinkScope};
 async function protocol(run:()=>object){
@@ -25,12 +26,17 @@ async function packet(stream:IncomingMessage|Socket){
  }
  const value=parseStrictJson(Buffer.concat(chunks));
  requireLink(value&&typeof value==='object'&&!Array.isArray(value));
- requireLink(bytes<=65536||(value as Input).op==='submit','INVALID_INPUT');
+ requireLink(bytes<=65536||(value as Input).op==='submit'||(value as Input).op==='outbox','INVALID_INPUT');
  return value as Input;
 }
 export async function startLink(dir:string,current:()=>State,origin:string){
  privateDir(dir,true);
  const book=localFile<{space:string;agents:Agent[];revoked:string[]}>(dir,'bindings.json');
+ const previews=new Map<string,{agent:Agent;id:string;to:string;expires:number;value?:Awaited<ReturnType<Mail['preview']>>}>();
+ function relay(key:string,id:string){
+  const draft=previews.get(key);
+  return draft&&draft.id===id&&draft.expires>Date.now()&&agents.includes(draft.agent)&&!draft.agent.paused?draft:undefined;
+ }
  const sessions=new Map<string,{agent:Agent;client:string;until:number}>();
  let revoked:string[]=[];
  const waiting=new Map<string,Waiting>();
@@ -41,7 +47,7 @@ export async function startLink(dir:string,current:()=>State,origin:string){
    const saved=book.read();
    agents=saved?.space===identity?saved.agents.map(a=>({...a,epoch:randomUUID()})):[];
    revoked=saved?.revoked??[];
-   sessions.clear();waiting.clear();invitation=0;space=identity;
+   sessions.clear();waiting.clear();previews.clear();invitation=0;space=identity;
   }
   for(const [key,p] of waiting)if(p.expires<=Date.now())waiting.delete(key);
   for(const [key,s] of sessions)if(!agents.includes(s.agent)||s.until<=Date.now())sessions.delete(key);
@@ -88,16 +94,48 @@ export async function startLink(dir:string,current:()=>State,origin:string){
    requireLink(!agent.paused,'PAUSED');
    const handling=roundActions.every(k=>capabilities.includes(k));
    const native=handling&&agent.scope.recipient&&mailActions.every(op=>capabilities.includes(op));
+   const outgoing=native&&agent.scope.outgoing&&capabilities.includes('outbox');
    if(action.op==='open'||action.op==='request'){
     const {kind,id}=agent.scope;
     requireLink(sessions.size<256||sessions.has(session),'BUSY');
     sessions.set(session,{agent,client,until:Date.now()+90000});
-    return {capabilities:handling&&agent.scope.recipient?[...linkActions,...roundActions,...(native?mailActions:[])]:linkActions,agent:agent.agent,range:agent.range,epoch:agent.epoch,scope:kind==='all'?'全部个人空间':current().label(kind,id)};
+    return {capabilities:handling&&agent.scope.recipient?[...linkActions,...roundActions,...(native?mailActions:[]),...(outgoing?['outbox']:[])]:linkActions,agent:agent.agent,range:agent.range,epoch:agent.epoch,scope:kind==='all'?'全部个人空间':current().label(kind,id)};
    }
    const check=()=>{
     const live=sessions.get(session);
     verify();requireLink(live?.client===client&&live.until>Date.now()&&live.agent===agent&&agents.includes(agent)&&agent.epoch===epoch,'STALE');
    };
+   if(action.op==='outbox'){
+    requireLink(outgoing);
+    check();
+    const grant=agent;
+    return work.outbox(action,grant.agent,grant.scope,check).then(async value=>{
+     check();
+     const mail=current().mail;
+     if(!('input' in value)){
+      if(action.step==='state'&&'state' in value&&value.state==='ready'&&mail){
+       return {...value,senders:mail.senders().accounts.filter(x=>x.active).map(x=>x.email)};
+      }
+      return value;
+     }
+     requireLink(mail);
+     const {input,from,to}=value;
+     const book=mail.senders(),sender=book.accounts.find(x=>x.active&&x.email.toLowerCase()===from);
+     requireLink(sender);
+     for(const [key,p] of previews)if(!relay(key,p.id)||p.agent===grant&&p.id===input.id)previews.delete(key);
+     requireLink(previews.size<32,'BUSY');
+     const key=randomUUID(),id=input.id;
+     const {recipient,visibility,publicSummary,requirementsConfirmed,...base}=input;
+     previews.set(key,{agent:grant,id,to,expires:Date.now()+300000});
+     try{
+      const preview=await mail.preview({packet:{...base,format:'markdown',returnTo:''},account:sender.id,accountRevision:book.revision,to,localEpoch:key});
+      check();
+      const draft=relay(key,id);
+      requireLink(draft,'STALE');draft.value=preview;
+      return {url:origin+'/tasks/'+id+'#buddy-send/'+key};
+     }catch(e){previews.delete(key);throw e;}
+    });
+   }
    if(action.op==='reply'||action.op==='replyDraft'||roundActions.some(op=>op===action.op)){
     if(action.op==='reply'||action.op==='replyDraft'||action.letter!==undefined)requireLink(native,'INCOMPATIBLE');
     requireLink(handling,'INCOMPATIBLE');
@@ -111,6 +149,12 @@ export async function startLink(dir:string,current:()=>State,origin:string){
    return result;
   }
   switch(input.op){
+   case 'resumeDispatch':{
+    uid(input.id);uid(input.key);
+    const draft=relay(input.key,input.id);
+    requireLink(draft?.value,'STALE');
+    return draft.value;
+   }
    case 'invite':invitation=Date.now()+120000;return {ok:true};
    case 'recipients':{
     uid(input.id);
@@ -167,7 +211,7 @@ export async function startLink(dir:string,current:()=>State,origin:string){
  return {
   allowsMail(id:string,to:string,epoch:string){
    const {work}=active();
-   return recipients(work,id).epochs[to]===epoch;
+   return relay(epoch,id)?.to===to||recipients(work,id).epochs[to]===epoch;
   },
   async http(req:IncomingMessage,res:ServerResponse){
    if(req.method!=='POST'||req.headers.origin!=='http://'+req.headers.host||req.headers['x-aurora-link']!=='1'||req.headers['content-type']!=='application/json'){

@@ -1,3 +1,4 @@
+import {buddyOutbox} from './buddy-outbox.ts';
 import {address} from './dispatch-files.ts';
 import {linkedRound} from './linked-round.ts';
 import type {ContentCommands} from '../shared/content-contracts.ts';
@@ -46,13 +47,15 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
  }
  function scopeFor(input:unknown,previous?:LinkScope):LinkScope{
   requireLink(input&&typeof input==='object');
-  fields(input as Input,'kind id methods recipient');
+  fields(input as Input,'kind id methods recipient outgoing');
   const {kind,id,methods:selected}=input as LinkScope;
   if(kind==='all')requireLink(id==='');
   else{requireLink(kind==='case'||kind==='task');uid(id);r.get(kind,w,id)}
   requireLink(Array.isArray(selected)&&selected.length<=100);
   const recipient=(input as LinkScope).recipient;
-  return {kind,id,...(recipient===undefined?{}:{recipient:address(recipient).toLowerCase()}),methods:selected.map(m=>{
+  const outgoing=(input as LinkScope).outgoing;
+  requireLink(outgoing===undefined||outgoing===true&&!!recipient);
+  return {kind,id,...(outgoing?{outgoing}:{}),...(recipient===undefined?{}:{recipient:address(recipient).toLowerCase()}),methods:selected.map(m=>{
    uid(m.id);requireLink(getMethod(m.id,m.version,previous?.methods.some(k=>k.id===m.id&&k.version===m.version)));return {id:m.id,version:m.version};
   })};
  }
@@ -158,6 +161,7 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
   return rounds.write(a,a.id,agent,scope.recipient,check);
  }
  function covers(next:LinkScope,previous:LinkScope){
+  if(previous.outgoing&&!next.outgoing)return false;
   if(previous.recipient&&next.recipient!==previous.recipient)return false;
   if(!previous.methods.every(p=>next.methods.some(n=>n.id===p.id&&n.version===p.version)))return false;
   if(next.kind==='all'||next.kind===previous.kind&&next.id===previous.id)return true;
@@ -168,5 +172,10 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
   const task=r.get('task',w,id);
   return Object.fromEntries(agents.flatMap(({scope,epoch})=>scope.recipient&&permitted(scope,task)?[[scope.recipient,epoch]]:[]));
  }
- return {scopeFor,methods,execute,covers,cases,handle,recipientEpochs};
+ function outbox(a:Input,agent:string,scope:LinkScope,check:()=>void){
+  uid(a.id);
+  requireLink(scope.outgoing&&scope.recipient&&permitted(scope,r.get('task',w,a.id)));
+  return buddyOutbox(db,w,actor,r,contents)(a,agent,check,scope.recipient);
+ }
+ return {outbox,scopeFor,methods,execute,covers,cases,handle,recipientEpochs};
 }

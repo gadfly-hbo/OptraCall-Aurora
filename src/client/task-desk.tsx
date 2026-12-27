@@ -1,8 +1,9 @@
-import {LinkTask} from "./personal-link.tsx";
+import type {EmailPreview} from "../shared/dispatch.ts";
+import {LinkTask,request} from "./personal-link.tsx";
 import {uiText,uiLabel} from './language.ts';
 import {KnowledgeActions} from './six-knowledge.tsx';
 import {RequestMail} from './dispatch-gap.tsx';
-import {useMailStatus,MailStatus} from './dispatch-mail.tsx';
+import {MailReview,submitMail,discardMail,useMailStatus,MailStatus} from './dispatch-mail.tsx';
 import {DispatchDialog,usePackets,RegisterDialog} from './dispatch-dialog.tsx';
 import {ReplyButton} from './dispatch-replies.tsx';
 import {LatestDelivery} from './six-mail.tsx';
@@ -70,6 +71,35 @@ function CompareDraft({b,close}:{b:BriefController;close():void}){
  {copy(uiText('我的本人稿'),e)}
  {b.conflict&&<button className="sx-main" disabled={!b.canWrite||awaiting} onClick={()=>void b.rebase().then(()=>{b.setEditing(true);close()})}>{uiText("核对过了，继续改我的稿")}</button>}
  </div></Sheet>
+}
+
+function BuddyDispatch({id,space,refresh}:{id:string;space:string;refresh:()=>void}){
+ const [draft,set]=useState<EmailPreview>(),[notice,show]=useState(''),[busy,hold]=useState(false);
+ const lock=useRef(false);
+ useEffect(()=>{
+  const key=location.hash.match(/^#buddy-send\/([a-f0-9-]{36})$/u)?.[1];
+  if(!key||location.pathname!=='/tasks/'+id)return;
+  let active=true;
+  request<EmailPreview>({op:'resumeDispatch',id,key}).then(d=>{if(active)set(d)},()=>{
+   if(active)show('外发预览已失效。请在 Buddy 重新核对。');
+  });
+  return ()=>{active=false};
+ },[id,space]);
+ function close(){
+  history.replaceState(history.state,'',location.pathname);
+  set(undefined);
+ }
+ async function send(){
+  if(lock.current||!draft)return;
+  lock.current=true;hold(true);
+  try{
+   const result=await submitMail(space,id,draft);
+   show(result.state==='accepted'&&result.registered?'独立端已发送，请在这里查看回信。':'请在外发与往来核对原结果，勿重发。');
+  }catch{show('预览失效或结果待核，请先核对原记录。')}
+  finally{close();refresh();hold(false)}
+ }
+ return <>{notice&&<p role="status">{uiText(notice)}</p>}
+  {draft&&<MailReview opener={null} value={draft} busy={busy} close={()=>{if(!lock.current){discardMail(space,id,draft);close()}}} submit={()=>void send()}/>}</>;
 }
 
 export function TaskDesk({registered,checkingTask,verifyingSave,desk,detail,b,c,readonly,incoming,canNew,navigate,form,back,saved,retry}:Props){
@@ -212,6 +242,7 @@ export function TaskDesk({registered,checkingTask,verifyingSave,desk,detail,b,c,
  {more}</>}
  </header>
  {panel==='rename'?taskForm('rename'):<h2>{editing||mode?title:<button disabled={readonly} onClick={()=>open(ended||!parentOk?'edit':'rename')}>{title}</button>}</h2>}
+ {!readonly&&<BuddyDispatch key={id} id={id} space={t.workspaceId} refresh={()=>{changed();c.refresh();packets.refresh()}}/>}
  {panel==='send'&&(!mail.ready||mail.held||!c.view||!s)&&<Sheet title={uiText("核对外发记录")} style="panel" close={close}>
  <p>{uiText("请先核对原交接和已保存要求。")}</p><Option name={uiText("查看往来")} click={()=>open('letters')}/></Sheet>}
  {panel==='send'&&c.view&&s&&mail.ready&&!mail.held&&<>

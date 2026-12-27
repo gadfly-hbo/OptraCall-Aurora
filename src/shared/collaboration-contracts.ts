@@ -79,7 +79,7 @@ export interface CollaborationCommands {
  view(workspaceId:string,taskId:string):CollaborationView;
  handoff(workspaceId:string,taskId:string,handoffId:string):HandoffView;
  preview(input:PrepareHandoffInput,options?:{signal?:AbortSignal}):Promise<CollaborationPreflight>;
- prepare(input:PrepareHandoffInput,options?:{signal?:AbortSignal}):Promise<CollaborationReceipt>;
+ prepare(input:PrepareHandoffInput,options?:{signal?:AbortSignal;beforeCommit?:(h:Handoff)=>void}):Promise<CollaborationReceipt>;
  fact(input:ManualFactInput,options?:{signal?:AbortSignal;beforeCommit?:()=>void}):Promise<CollaborationReceipt>;
  request(input:CollaborationRequestInput):CollaborationReceipt;
  updateRequest(input:CollaborationRequestUpdate):CollaborationReceipt;

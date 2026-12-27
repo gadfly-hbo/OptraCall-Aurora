@@ -242,7 +242,7 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
    db.prepare('INSERT INTO handoffs VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(h.id,w,h.taskId,h.caseId,h.projectId,h.sequence,h.kind,h.predecessorId,h.snapshot.brief.id,h.snapshot.brief.version,h.recipient,h.visibility,h.publicSummary,h.note,JSON.stringify(h.snapshot),p.actor.id,p.actor.name,h.preparedAt,operationId);
    for(const content of h.snapshot.contents)db.prepare('INSERT INTO handoff_contents VALUES(?,?,?)').run(w,h.id,content.id);
  }
- async function prepare(value:PrepareHandoffInput,options:{signal?:AbortSignal}={},enqueue?:(h:Handoff,v:CollaborationView)=>void,mail=false,direct=false){
+ async function prepare(value:PrepareHandoffInput,options:{signal?:AbortSignal;beforeCommit?:(h:Handoff)=>void}={},enqueue?:(h:Handoff,v:CollaborationView)=>void,mail=false,direct=false){
   const i=prepareInput(value),previous=replay(i,'prepare');if(previous)return previous;
   let checked;try{checked=await checkedPreview(i,options);}catch(e){const original=replay(i,'prepare');if(original)return original;throw e;}const ready=checked.preflight;if(ready.warnings.length&&!i.requirementsConfirmed)error('REQUIREMENTS_CONFIRMATION');checkContentSignal(options.signal);
   return change(i,'prepare',(t,v,_revision,at)=>{
@@ -261,6 +261,7 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
    guardDispatch(t.id);
    if((mail||direct)&&(prospective(v,h)||market(t.id,h.id)||h.predecessorId&&i.kind==='update'&&market(t.id,h.predecessorId)))error('HANDOFF_CONFLICT');
    enqueue?.(h,v);
+   options.beforeCommit?.(h);
    return {recordId:h.id,handoff:h,description:direct?'已固定设备委托，等待收件回执':mail?'已冻结邮件委托，待核提交':enqueue?'已冻结市场请求，尚未核对发布回执':'准备手工交接准确材料，尚未登记发送'};
   });
  }

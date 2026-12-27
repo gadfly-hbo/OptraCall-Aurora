@@ -1,3 +1,4 @@
+import {nativeRound} from './buddy-outbox.ts';
 import {consequences} from './memory-impact.ts';
 import { mkdirSync,lstatSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
@@ -131,7 +132,7 @@ function mount(root: string, lease: DatabaseSync, initialize: boolean) {
        return ['missing','stale'].includes(found.state)?await index.run({...request,action:'rebuild'}):found;
       }finally{await index.close();}
     }
-    const access={semantic,receptions,basis,policy};
+    const access={semantic,receptions,basis,policy,native:(id:string,round:string)=>readBasis(db=>nativeRound(db,workspace.id,id,round))};
     const writes = new Set<Promise<unknown>>();
     let closing: Promise<void> | undefined;
     function active() {
@@ -140,6 +141,11 @@ function mount(root: string, lease: DatabaseSync, initialize: boolean) {
     }
     return Object.freeze({
       workspace: Object.freeze(workspace),
+      async outbox(input:Record<string,unknown>,check:()=>void){
+        const pending=store.outboxForActor(actor,active())(input,'personal',check);
+        writes.add(pending);
+        try{return await pending;}finally{writes.delete(pending);}
+      },
       caseEvidence(id:string){
         return active().caseRecords.view(workspace.id,id).records.filter(r=>r.actor.id===actor.id&&
          r.state==='active'&&!r.materials?.length&&!r.detail.includes('依据 · '));

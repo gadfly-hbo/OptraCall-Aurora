@@ -26,12 +26,14 @@ export async function buildWorkBuddy(dir,personal=false) {
   }
   if(personal){
     // Keep the self-contained Apps resource within one small stdio response.
-    // Only the bundled, immutable script is compressed. No remote code or eval.
+    // Only immutable bundled markup, styles and script are compressed. No remote code or eval.
     const source=await readFile('src/workbuddy/personal.html','utf8');
     const css=source.match(/<style>([\s\S]+?)<\/style>/)[1];
-    const shell=source.replace(css,'#panel{visibility:hidden}');
+    const markup=source.match(/<body>([\s\S]+?)<script>/)[1];
+    const shell=source.replace(css,'').replace(markup,'<div id="message">正在连接…</div>');
     const html=shell.replace(/<script>([\s\S]+)<\/script>/,(_,script)=>{
-      const packed=transformSync('document.querySelector("style").textContent='+JSON.stringify(css)+';\n'+script,{format:'iife',minify:true,target:'es2022',charset:'utf8',legalComments:'inline'});
+      const mount='document.querySelector("#message").outerHTML='+JSON.stringify(markup)+';';
+      const packed=transformSync(mount+'document.querySelector("style").textContent='+JSON.stringify(css)+';\n'+script,{format:'iife',minify:true,target:'es2022',charset:'utf8',legalComments:'inline'});
       const data=gzipSync(packed.code,{level:9}).toString('base64');
       return `<script>
         const panelBytes=Uint8Array.from(atob('${data}'),c=>c.charCodeAt(0));
