@@ -7,7 +7,7 @@ import {uuid} from '../shared/cloud-knowledge.ts';
 import {identity,readBoard} from './workbuddy-personal-root.ts';
 import {syncPath} from './workspace-generation.ts';
 import type {openWorkBuddy} from './workbuddy-runtime.ts';
-import type {WorkLog} from './workbuddy-cases.ts';
+import {ownerDecision,type WorkLog} from './workbuddy-cases.ts';
 
 type Input=Record<string,unknown>;
 function valid(condition:unknown):asserts condition {
@@ -88,7 +88,7 @@ function preferences(dir:string,id:string){
 }
 
 export async function board(a:Input,base:string,dir:string,space:ReturnType<typeof openWorkBuddy>,
- log:WorkLog,save:()=>void,upload:ReturnType<typeof attachment>){
+ log:WorkLog,save:()=>void,upload:ReturnType<typeof attachment>,proof?:symbol){
  const {action,id,version,key}=a;
  const knowledge=library(space,log,save);
  function allow(fields:string){
@@ -231,6 +231,8 @@ export async function board(a:Input,base:string,dir:string,space:ReturnType<type
   }
   case 'briefVersion':allow('id version');return knowledge.decorate(id,await work(action,{id,version}) as {revision:number;version:number});
   case 'caseView':allow('id');return work(action,{id});
+  case 'localReceipt':
+   allow('id key');valid(uuid(key));return work(action,{id,request:key});
   case 'reportReceipt':{
    allow('id key');valid(uuid(key));
    return {result:await work('findReport',{id,request:key})};
@@ -320,6 +322,20 @@ export async function board(a:Input,base:string,dir:string,space:ReturnType<type
    return work(action,{...t,reportVersion:a.reportVersion,source:'本人',title:a.title,text:a.text,
     ...(a.file?{file:upload.take(a)}:{})});
   }
+  case 'submitLocal':
+   allow('id key version rev collab reportId reportVersion title text file stage missing limits previous gap');
+   valid(a.stage===undefined||typeof a.stage==='boolean');
+   return work(action,{...args,stage:a.stage===true,...(a.file?{file:upload.take(a)}:{})});
+  case 'repairLocal':
+   allow('id key version rev collab deliveryId material file');
+   return work(action,{...args,file:upload.take(a)});
+  case 'prepareDecision':
+   allow('id key version rev collab deliveryId decision complete');
+   return work('localContext',args);
+  case 'localReview':
+   valid(proof===ownerDecision);
+   allow('id key version rev collab deliveryId decision complete stamp note');
+   return work(action,{...args,proof});
   case 'review':
    allow('id key version rev collab deliveryId decision note complete');
    return work(action,{...t,deliveryId:a.deliveryId,decision:a.decision,note:a.note,complete:a.complete===true});

@@ -8,7 +8,8 @@ import {backupRoute} from './backup-http.ts';
 const assets=new Map([['/',['desk.html','text/html']],['/setup.js',['setup.js','text/javascript']],['/assist.js',['assist.js','text/javascript']],['/knowledge.js',['knowledge.js','text/javascript']],['/desk.js',['desk.js','text/javascript']],['/desk.css',['desk.css','text/css']]]);
 export async function serveLocalPage(manage:Awaited<ReturnType<typeof installer>>|undefined,
  execute?:ReturnType<typeof localDesk>|ReturnType<typeof portableDesk>['run'],
- local?:ReturnType<typeof portableDesk>,release?:()=>void){
+ local?:ReturnType<typeof portableDesk>,release?:()=>void,
+ single?:{assets:Map<string,[string,string]>;run:(a:Record<string,unknown>)=>Promise<unknown>}){
   const {createServer}=await import('node:http');
   const token=randomBytes(32).toString('hex');
   let origin='',busy=false,ended=false;
@@ -20,6 +21,11 @@ export async function serveLocalPage(manage:Awaited<ReturnType<typeof installer>
     const reject=(code:number)=>{res.writeHead(code);res.end();};
     if(ended||'http://'+req.headers.host!==origin)return reject(403);
     try{
+      if(single&&req.method==='GET'){
+        const file=single.assets.get(req.url??'');
+        if(!file)return reject(404);
+        res.setHeader('Content-Type',file[0]+'; charset=utf-8');res.end(file[1]);return;
+      }
       const asset=manage&&req.url==='/'?['setup.html','text/html']:assets.get(req.url??'');
       if(manage&&asset&&!['setup.html','setup.js','desk.css'].includes(asset[0]!))return reject(404);
       if(req.method==='GET'&&asset){
@@ -39,16 +45,16 @@ export async function serveLocalPage(manage:Awaited<ReturnType<typeof installer>
       }
       let length=0;
       const chunks:Buffer[]=[];
-      for await(const data of req){length+=data.length;if(length>37000000)return reject(413);chunks.push(data);}
+      for await(const data of req){length+=data.length;if(length>(single?150000:37000000))return reject(413);chunks.push(data);}
       const input=JSON.parse(Buffer.concat(chunks).toString('utf8'));
       if(busy||ended)return reject(409);
       busy=true;
       try{
         timer.refresh();
-        const result=manage?manage(input.action,input.confirm):await execute!(input);
+        const result=single?await single.run(input):manage?manage(input.action,input.confirm):await execute!(input);
         res.setHeader('Content-Type','application/json');
         res.end(JSON.stringify(result));
-        if(input.action==='close')close();
+        if(input.action==='close'||single&&input.action==='confirm')res.once('finish',close);
       }finally{busy=false;}
     }catch(error){
       const code=error&&typeof error==='object'&&'code'in error?String(error.code):error instanceof Error?error.message:'';
