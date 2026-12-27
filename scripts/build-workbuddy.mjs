@@ -34,9 +34,26 @@ export async function buildWorkBuddy(dir,personal=false) {
     const html=shell.replace(/<script>([\s\S]+)<\/script>/,(_,script)=>{
       const mount='document.querySelector("#message").outerHTML='+JSON.stringify(markup)+';';
       const packed=transformSync(mount+'document.querySelector("style").textContent='+JSON.stringify(css)+';\n'+script,{format:'iife',minify:true,target:'es2022',charset:'utf8',legalComments:'inline'});
-      const data=gzipSync(packed.code,{level:9}).toString('base64');
+      // Five printable digits per four bytes. Exclude quotes, backslash and
+      // '<' so the embedded payload cannot end the script or grow in JSON.
+      const alphabet='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-:+=^!/*?&_>()[]{}@%$#';
+      const bytes=gzipSync(packed.code,{level:9});
+      const padded=Buffer.alloc(Math.ceil(bytes.length/4)*4);
+      bytes.copy(padded);
+      let data='';
+      for(let i=0;i<padded.length;i+=4){
+        let v=padded.readUInt32BE(i),block='';
+        for(let j=0;j<5;j++){block=alphabet[v%85]+block;v=Math.floor(v/85);}
+        data+=block;
+      }
       const loader=`
-        const panelBytes=Uint8Array.from(atob('${data}'),c=>c.charCodeAt(0));
+        const encoded='${data}', view=new DataView(new ArrayBuffer(encoded.length/5*4));
+        for(let i=0;i<encoded.length;i+=5){
+          let v=0;
+          for(let j=0;j<5;j++)v=v*85+'${alphabet}'.indexOf(encoded[i+j]);
+          view.setUint32(i/5*4,v);
+        }
+        const panelBytes=new Uint8Array(view.buffer,0,${bytes.length});
         const stream=new Blob([panelBytes]).stream().pipeThrough(new DecompressionStream('gzip'));
         new Response(stream).text().then(text=>{
           const script=document.createElement('script');
