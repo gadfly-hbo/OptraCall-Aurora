@@ -27,6 +27,11 @@ function privateDirectory(dir: string, uid: number) {
   if (!stat.isDirectory() || stat.uid !== uid || (stat.mode & 0o077) || realpathSync(dir) !== dir) throw unsafe();
 }
 
+// S1 is the first paired release. An older database still needs Core validation.
+export function earlierBuddySchema(version:unknown,target:number){
+  return typeof version==='number' && Number.isSafeInteger(version) && version>=36 && version<target;
+}
+
 function check(root: string, uid: number) {
   if (present(join(root,'launcher','operation.lock'))) throw busy();
   const {dir,token} = generation(root);
@@ -49,7 +54,10 @@ function check(root: string, uid: number) {
   const db = new DatabaseSync(file,{readOnly:true});
   try {
     const schema=db.prepare('PRAGMA user_version').get()?.user_version;
-    if (schema!==SCHEMA_VERSION && !(schema===35 && validateDatabase(db).workspace.id===id)) throw unsafe();
+    if (schema!==SCHEMA_VERSION) {
+      if (schema!==35 && !earlierBuddySchema(schema,SCHEMA_VERSION)) throw unsafe();
+      if (validateDatabase(db).workspace.id!==id) throw unsafe();
+    }
   } finally { db.close(); }
   // Reject a replaced file even if it is a copy with the same logical workspace ID.
   const {dev,ino} = regular(file);

@@ -419,3 +419,90 @@ test('续办 1 · 安装入口只取父进程的逐轮委托，缺失不转交�
  assert.doesNotMatch(await call('b',{op:'learn'}),/指定任务|"version"/);
  assert.equal((await client.call(view,'list')).tasks.length,0);
 });
+
+test('S1 standard update retains personal data, original connector and just the granted task and method', {timeout:60000},async t=>{
+ const {startLocalHost}=await import('../../src/server/local-host.ts');
+ const {emptyKnowledgeSnapshot}=await import('../../src/shared/knowledge-contracts.ts');
+ const home=directory(t),base=join(home,'.aurora-workbuddy-personal'),source=join(home,'bundle');
+ const host=await startLocalHost({dataDir:join(home,'desktop'),linkDir:join(home,'.aurora-link'),port:0});
+ const admin=async input=>{
+  const r=await fetch(host.origin+'/api/personal-link',{method:'POST',headers:{origin:host.origin,'content-type':'application/json','x-aurora-link':'1'},body:JSON.stringify(input)});
+  assert.equal(r.status,200);return r.json();
+ };
+ let client;
+ try{
+  const workspaceId=host.workspace.id;
+  const create=name=>host.management.createTask({name,workspaceId,operationId:randomUUID()});
+  const task=create('授权任务'),other=create('未授权任务');
+  const method=await host.management.knowledge.confirm({workspaceId,id:randomUUID(),operationId:randomUUID(),expectedRevision:0,expectedVersion:0,baseVersion:0,
+   snapshot:{...emptyKnowledgeSnapshot(),name:'示例方法',category:'方法知识',summary:'报价合计',body:'不共享正文'},reason:''});
+  const scope={kind:'task',id:task.id,methods:[{id:method.id,version:1}]};
+  await buildPackage(source,process.env.AURORA_TEST_PACKAGE_NODE);
+  const manage=await installer(source,base),config=manage('install').config;
+  client=await connect(home,config);
+  let view=await client.open();
+  await client.call(view,'task',{name:'个人任务',key:randomUUID()});
+  await client.call(view,'knowledge',{name:'个人知识',body:'原稿',key:randomUUID()});
+  const personal=await client.call(view,'list');
+  const link=body=>client.call(view,'link',{body:JSON.stringify(body)});
+  const {request}=await link({op:'request'});
+  assert.ok((await admin({op:'approve',request,scope})).ok);
+  const first=await link({op:'open'});
+  assert.ok(first.agent);
+  const grant=await admin({op:'manage'});
+  assert.deepEqual(grant.agents[0].scope,scope);
+  const binding=join(base,'personal-link.json'),db=join(base,'space/aurora.sqlite');
+  const digest=file=>createHash('sha256').update(readFileSync(file)).digest('hex');
+  const saved=[db,binding].map(digest);
+  assert.throws(()=>manage('upgrade'),/INSTALL_BUSY/);
+  await client.close();client=undefined;
+  assert.deepEqual(manage('upgrade').config,config);
+  assert.deepEqual([db,binding].map(digest),saved);
+  client=await connect(home,config);view=await client.open();
+  const {agent,epoch}=await link({op:'open'});
+  assert.equal(agent,first.agent);
+  assert.deepEqual(await admin({op:'manage'}),grant);
+  assert.deepEqual((await link({op:'list',epoch})).tasks.map(x=>x.id),[task.id]);
+  assert.ok((await link({op:'read',epoch,id:other.id})).error);
+  const methods=await link({op:'methods',epoch,id:task.id});
+  assert.deepEqual(methods.methods.map(({id,version})=>({id,version})),scope.methods);
+  assert.doesNotMatch(JSON.stringify(methods),/不共享正文/);
+  await link({op:'personal'});
+  view=await client.open();
+  assert.deepEqual(await client.call(view,'list'),personal);
+ }finally{await client?.close();await host.close()}
+});
+
+test('S1 only retires recognized predecessors and refuses a foreign previous installation', {timeout:60000},async t=>{
+ const home=directory(t),base=join(home,'.aurora-workbuddy-personal'),source=join(home,'bundle');
+ await buildPackage(source,process.env.AURORA_TEST_PACKAGE_NODE);
+ const manage=await installer(source,base);
+ const config=manage('install').config;
+ manage('upgrade');
+ const prev=join(base,'previous'),app=join(base,'app'),ticket=join(prev,'installation');
+ const id=readFileSync(ticket),cards=readFileSync(join(base,'cards'));
+ writeFileSync(ticket,randomUUID());
+ assert.throws(()=>manage('upgrade'),/PACKAGE_INVALID/);
+ assert.throws(()=>manage('rollback'),/PACKAGE_INVALID/);
+ assert.deepEqual(readFileSync(join(base,'cards')),cards);
+ writeFileSync(ticket,id);
+ const manifest=join(prev,'package.json'),original=readFileSync(manifest);
+ for(const schema of [35,999,'36',null]){
+  writeFileSync(manifest,JSON.stringify({...JSON.parse(original),schema}));
+  assert.equal(manage('status').rollback,false);
+  for(const op of ['upgrade','rollback'])assert.throws(()=>manage(op),/PACKAGE_INVALID/);
+  assert.deepEqual(readFileSync(join(base,'cards')),cards);
+ }
+ writeFileSync(manifest,original);
+ renameSync(prev,join(base,'switching'));
+ assert.equal(manage('status').rollback,true);
+ assert.deepEqual(manage('rollback').config,config);
+ assert.deepEqual(readFileSync(join(app,'installation')),id);
+});
+
+test('S1 predecessor window is bounded by both the first paired release and the target',async()=>{
+ const {earlierBuddySchema}=await import('../../src/server/workbuddy-workspace.ts');
+ for(const schema of [35,36.5,37,38,'36',null])assert.equal(earlierBuddySchema(schema,37),false);
+ assert.equal(earlierBuddySchema(36,37),true);
+ assert.equal(earlierBuddySchema(36,38),true);
+});
