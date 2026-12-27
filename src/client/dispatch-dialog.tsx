@@ -151,7 +151,7 @@ export function DispatchDialog({c,b,original,kind,predecessor,history,onClose,on
  const book=useAccountBook(),directory=useContacts();
  const [sender,from]=useState(''),[adding,add]=useState(false);
  const available=book.data?.accounts.filter(a=>a.active)??[],account=original?available.find(a=>a.id===original.account&&a.email===original.from):available.find(a=>a.id===sender)??available.find(a=>a.primary)??available[0];
- const {state:links}=useLink<LocalRecipients>('recipients',item.id);
+ const {state:links}=useLink<LocalRecipients>(compact&&!original&&draft.mode!=='manual'?'recipients':null,item.id);
  const local=links?.id===item.id?links.addresses:[];
  const recentKey=['aurora.dispatch.recipient',item.workspaceId,v.actor.id,item.caseId||item.id,account?.id].join('.');
  const suggested=useRef(false);
