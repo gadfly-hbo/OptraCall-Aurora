@@ -16,7 +16,7 @@ import {authorizeGoogle} from './dispatch-gmail.ts';
 import {uuid} from '../shared/cloud-knowledge.ts';
 
 const issues=new Set(['CONTACT_EXISTS','SELF','INVALID_INPUT','ACCOUNT_UNKNOWN','IDENTITY_MISMATCH','ACCOUNT_EXISTS','VAULT_UNAVAILABLE','REVISION_CONFLICT','REAUTHORIZE','SEND_DENIED','CANCELLED','NETWORK','NOT_CONFIGURED','credentials','disabled','network','unverified','CLEANUP_REQUIRED']);
-export function accountHttp(root:RootCommands,workspace:string,actor:string,dir:string,env:NodeJS.ProcessEnv,base:string){
+export function accountHttp(root:RootCommands,workspace:string,actor:string,dir:string,env:NodeJS.ProcessEnv,base:string,allowsMail?:(id:string,to:string,epoch:string)=>boolean){
  const directory=root.dispatchDirectory;
  const generation=hash(dir);
  const book=accounts(directory,generation,mailVault({workspace,actor,generation}));
@@ -28,7 +28,7 @@ export function accountHttp(root:RootCommands,workspace:string,actor:string,dir:
    if(old?.pair&&old.pair.peer.email.toLowerCase()===to)return true;
   }
   return false;
- }),workspace);
+ },undefined,allowsMail),workspace);
  return async(req:IncomingMessage,res:ServerResponse)=>{
   if(await mail(req,res))return true;
   const check=/^\/api\/dispatch\/replies(?:\/([a-f0-9-]{36})(\/(?:original|review|save|saved|stored|part|feedback))?)?$/u.exec(req.url??'');

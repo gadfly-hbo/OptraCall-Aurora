@@ -14,12 +14,17 @@ async function request<T>(a:object):Promise<T>{
  if(result.error)throw Error(result.error);
  return result;
 }
-function useRead<T>(op:string,id='',version?:number){
+export type LocalRecipients={id:string;addresses:string[];epochs:Record<string,string>};
+export async function stillLinked(id:string,to:string,epoch:string){
+ const latest=await request<LocalRecipients>({op:'recipients',id}).catch(()=>undefined);
+ return latest?.id===id&&latest.epochs?.[to]===epoch;
+}
+export function useRead<T>(op:string|null,id='',version?:number){
  const visible=useContext(TaskVisible);
  const [state,set]=useState<T>(),[rev,bump]=useState(0),[failed,fail]=useState(false);
  const refresh=()=>bump(n=>n+1);
  useEffect(()=>{
-  if(!visible)return;
+  if(!visible||!op)return;
   let live=true;
   request<T>(id?{op,id,version}:{op}).then(result=>{if(live){set(result);fail(false)}},()=>{if(live){fail(true);set(undefined)}});
   window.addEventListener('focus',refresh);

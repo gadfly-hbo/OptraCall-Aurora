@@ -7,6 +7,10 @@
 .six .dispatch-compose :is(input:not([type=checkbox]),textarea){width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin:6px 0;background:transparent;color:inherit}
 .sx-to label,.sx-require small,.six .dispatch-compose summary,.sx-mailbook summary{font-size:13px;color:var(--muted)}
 .sx-to input{font-size:15px}
+.sx-to label,.sx-to select{display:block}
+.sx-to select{margin-top:6px;width:100%;padding:10px 12px;font-size:14px;color:var(--ink);border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.sx-to label+label,.sx-to small+label,.sx-to button+label{margin-top:10px}
+.sx-require .packet-text{max-height:24vh;overflow:auto;white-space:pre-wrap}
 .sx-require{line-height:1.9;overflow-wrap:anywhere}
 .six .dispatch-compose details,.sx-mailbook details{border-top:1px solid var(--line);padding-top:12px}
 .six .dispatch-compose summary,.sx-mailbook summary{cursor:pointer;min-height:28px}

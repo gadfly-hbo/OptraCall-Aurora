@@ -1,5 +1,7 @@
 // English UI catalog. Keys are the original Simplified Chinese system copy.
 export const english:Readonly<Record<string,string>>={
+ "本机 WorkBuddy": "WorkBuddy on this Mac",
+ "其他设备、协作人或普通邮箱可直接输入地址": "Enter an address for another device, collaborator or mailbox",
  "本机办理": "Local handling",
  "允许承接与交付": "Allow taking and submitting assignments",
  "办理收件地址": "Assignment recipient address",

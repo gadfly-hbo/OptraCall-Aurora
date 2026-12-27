@@ -13,7 +13,7 @@ import {installer} from '../../src/server/workbuddy-install.ts';
 import {startLocalHost} from '../../src/server/local-host.ts';
 import {emptyKnowledgeSnapshot} from '../../src/shared/knowledge-contracts.ts';
 
-async function surfaces(t){
+async function surfaces(t,conversation=false){
  const home=realpathSync(mkdtempSync(join(tmpdir(),'as1-')));
  const base=join(home,'.aurora-workbuddy-personal'),source=join(home,'package');
  const cleanup=[()=>rmSync(home,{recursive:true,force:true})];
@@ -47,7 +47,7 @@ async function surfaces(t){
  }
  await ask('initialize',{protocolVersion:'2025-11-25',clientInfo:{name:'fixture',version:'1'},capabilities:{extensions:{'io.modelcontextprotocol/ui':{}}}});
  child.stdin.write('{"jsonrpc":"2.0","method":"notifications/initialized"}\n');
- const open=()=>ask('tools/call',{name:'aurora_panel',arguments:{}});
+ const open=()=>ask('tools/call',{name:'aurora_panel',arguments:{},...(conversation?{_meta:{'workbuddy.ai/conversationId':randomUUID()}}:{})});
  const panel=await open();
  assert.equal(panel._meta.linkVersion,1,'Installed connector supports personal linking');
  const resource=await ask('resources/read',{uri:'ui://aurora/personal.html'});
@@ -73,7 +73,7 @@ async function surfaces(t){
  },{srcdoc:resource.contents[0].text,panel});
  const b=buddy.frameLocator('iframe');
  const hit=(p,name)=>p.getByRole('button',{name,exact:true}).first().click();
- return {a,b,host,hit,shot,buddy,r,w,ask,open,errors,panel,method,browser,tail:()=>tail};
+ return {dir:join(home,"work"),a,b,host,hit,shot,buddy,r,w,ask,open,errors,panel,method,browser,tail:()=>tail};
 }
 test('S1 packaged connector + real local Host, two browser surfaces', {timeout:60000},async t=>{
  const {a,b,host,hit,shot,buddy,r,w,ask,open,errors,panel,method,browser,tail}=await surfaces(t);
@@ -257,4 +257,116 @@ test('F18 linked original, supplement and owner decision on the installed panel'
  assert.equal(r.deliveries.list(w,id).deliveries.length,2);
  assert.equal(r.get('task',w,id).status,'done');
  assert.deepEqual(errors,[]);
+});
+
+test('F14–16 linked mail selection, spam check, handoff and uncertain native reply', {timeout:60000},async t=>{
+ const {a,b,host,hit,shot,buddy,r,w,errors,dir}=await surfaces(t,true);
+ const {accounts}=await import('../../src/server/dispatch-accounts.ts');
+ const {submission}=await import('../../src/server/dispatch-submission.ts');
+ const memory=new Map();
+ const {hash}=await import('../../src/server/dispatch-files.ts');
+ const book=accounts(r.dispatchDirectory,hash(dir),{
+  async add(_,key,v){memory.set(key,v)},async get(_,key){return memory.get(key)},async remove(_,key){memory.delete(key)}
+ });
+ await book.connect({workspaceId:w,operationId:randomUUID(),expectedRevision:0},'qq',null,
+  async()=>({email:'owner@qq.com',identity:'owner@qq.com',read:true,secret:randomUUID()}));
+ let sent=0;
+ const mail=submission(r,book,{},()=>false,async()=>{sent++;return {state:'accepted'}},(id,to,epoch)=>to===recipient&&!!epoch);
+ await a.route('**/api/dispatch/mail/*/*',async route=>{
+  const action=route.request().url().split('/').at(-1);
+  if(!['preview','confirm','cancel'].includes(action))return route.continue();
+  const input=route.request().postDataJSON(),id=route.request().url().split('/').at(-2);
+  const result=action==='preview'?await mail.preview(input):action==='confirm'?await mail.confirm({...input,id}):mail.cancel({...input,id});
+  await route.fulfill({json:result??{cancelled:true}});
+ });
+ const task=r.list('task',w).find(x=>x.name==='复核两家供应商报价'),id=task.id,recipient='buddy@agent.example';
+ await a.goto(host.origin+'/?view=tasks');
+ await hit(b,'进入任务信箱');await hit(b,'联用本机 Aurora');
+ await a.getByText(task.name,{exact:true}).first().click();
+ await hit(a,'管理联用');
+ await a.getByRole('radio',{name:/当前 Case/}).check();
+ await a.getByLabel('允许承接与交付').check();
+ await a.getByLabel('办理收件地址').fill(recipient);
+ await hit(a,'确认联用');await hit(a.locator('dialog[open]'),'完成');
+ await hit(b,'检查结果');
+ await a.getByRole('button',{name:'外发任务'}).waitFor();
+ await shot(a,'F14-entry');
+ await hit(a,'外发任务');
+ const recipientChoice=a.getByRole('button',{name:/本机 WorkBuddy/});
+ await recipientChoice.waitFor();
+ assert.equal(await a.getByLabel('收件人',{exact:true}).inputValue(),'');
+ await shot(a,'F14-compose');
+ await a.setViewportSize({width:390,height:844});
+ await a.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))));
+ await shot(a,'F14-narrow');
+ assert.equal(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ await a.setViewportSize({width:1360,height:860});
+ const address=a.getByLabel('收件人',{exact:true});
+ for(const [target,name] of [['mobile@agent.example','device'],['peer@aurora.example','peer'],['name@example.org','ordinary']]){
+  await address.fill(target);await hit(a,'预览邮件');
+  const review=a.getByRole('dialog',{name:'邮件预览'});
+  await review.waitFor();assert.equal(await review.getByLabel('收件人',{exact:true}).inputValue(),target);
+  await shot(a,'F14-'+name);
+  await hit(review,'返回修改');await review.waitFor({state:'hidden'});
+ }
+ assert.equal(sent,0);
+ await address.fill('');
+ await recipientChoice.click();
+ await a.getByRole('button',{name:'确认发送',exact:true}).waitFor();
+ await shot(a,'F14-preview');assert.equal(sent,0);
+ await hit(a,'确认发送');await a.getByRole('button',{name:'收取回信'}).first().waitFor();
+ assert.equal(sent,1);
+ await a.getByText('复核仓储设备报价',{exact:true}).first().click();
+ await hit(a,'外发任务');
+ await a.getByRole('button',{name:'确认发送',exact:true}).waitFor();
+ assert.equal(await address.inputValue(),recipient);
+ await shot(a,'F14-repeat');
+ await a.keyboard.press('Escape');
+ assert.equal(sent,1);
+ await hit(b,'核对来信');
+ const subject=r.dispatchDirectory.sends(w,id)[0].intent.subject;
+ await b.getByLabel('发件邮箱').fill('owner@qq.com');await b.getByLabel('收件邮箱').fill(recipient);
+ await b.getByLabel('原信主题').fill('Fwd: '+subject);await hit(b,'识别任务');
+ await b.getByText(/没有唯一匹配/).waitFor();
+ await b.getByLabel('原信主题').fill(subject);
+ await b.getByLabel('来源目录').selectOption('spam');await hit(b,'识别任务');
+ await shot(buddy,'F15-spam');
+ assert.equal(await b.getByRole('button',{name:'承接并办理'}).isDisabled(),true);
+ await b.getByLabel(/已通过独立渠道/).check();assert.equal(await b.getByRole('button',{name:'承接并办理'}).isEnabled(),true);
+ await buddy.setViewportSize({width:1360,height:860});
+ await buddy.waitForFunction(()=>document.querySelector('iframe')?.clientWidth>768);
+ await b.locator('#mailList').waitFor();
+ await shot(buddy,'F15-ready');
+ await buddy.setViewportSize({width:390,height:844});
+ await b.getByRole('button',{name:'手工承接'}).waitFor();
+ await b.locator('#mailList').waitFor({state:'hidden'});
+ await buddy.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))));
+ const takeBox=await b.getByRole('button',{name:'承接并办理'}).boundingBox();
+ assert.ok(takeBox&&takeBox.y+takeBox.height<=844&&takeBox.x+takeBox.width<=390);
+ await shot(buddy,'F15-narrow');
+ await buddy.setViewportSize({width:1360,height:860});
+ await b.locator('#mailList').waitFor();await hit(b,'手工承接');
+ await hit(b,'提交成果并回复');
+ await b.getByLabel('成果正文').fill('甲到场总价 300 元，乙到场总价 330 元，选甲。');
+ await b.locator('input[type=file]:visible').setInputFiles({name:'明细.csv',mimeType:'text/csv',buffer:Buffer.from('甲,300')});
+ await shot(buddy,'F15-confirm');await hit(b,'确认提交并准备回复');
+ await b.getByText('回复原信',{exact:true}).first().waitFor();
+ await shot(buddy,'F15-draft');await hit(b,'稍后核对');
+ await hit(b,'刷新联用');
+ await b.getByText(/回复结果待核/).first().waitFor();
+ assert.equal(await b.getByRole('button',{name:'提交成果并回复'}).count(),0);
+ await shot(buddy,'F16-pending');
+ await hit(b,'到独立端验收');await buddy.waitForFunction(()=>window.requestedLink);
+ const url=await buddy.evaluate(()=>window.requestedLink);
+ await a.goto('about:blank');await a.goto(url);await hit(a,'验收此份交付');
+ const decision=a.locator('dialog[open]').last();await hit(decision,'要求补充');
+ await decision.getByRole('textbox',{name:'验收说明',exact:true}).fill('补充运费。');
+ await shot(a,'F16-review');await hit(decision,'确认验收结论');await decision.waitFor({state:'hidden'});
+ await hit(b,'刷新联用');await b.getByText('补充运费。',{exact:true}).waitFor();
+ assert.equal(await b.getByRole('button',{name:'提交成果并回复'}).count(),0);
+ await shot(buddy,'F16-gap-pending');
+ await hit(b,'核对回复');await b.getByLabel('核对依据').fill('核对本轮原信与已发明细一致。');
+ await hit(b,'本人核对已发');await b.getByText(/本人已核对发信/).waitFor();
+ await b.getByRole('button',{name:'提交成果并回复'}).waitFor();await shot(buddy,'F16-reported');
+ assert.equal(r.deliveries.list(w,id).deliveries.length,1);assert.equal(sent,1);assert.deepEqual(errors,[]);
 });

@@ -124,6 +124,9 @@ export function TaskDesk({registered,checkingTask,verifyingSave,desk,detail,b,c,
  const request=round&&c.view?.requests.findLast(r=>r.handoffId===round.id&&r.state==='prepared');
  const question=!request&&feedback&&!c.view?.requests.some(x=>x.handoffId===round?.id&&x.kind==='clarification'&&x.state!=='cancelled'&&x.createdAt>=feedback.recordedAt)&&['question','awaiting_reply','blocked'].includes(feedback.kind);
  const unlocked=!!round&&!c.view?.facts.some(f=>f.handoffId===round.id&&['github','device'].includes(f.source));
+ const canSend=canNew&&s&&parentOk&&!readonly&&!pending&&!b.pending&&!b.dirty&&!b.busy&&!b.readFailure&&!b.conflict&&
+  c.canWrite&&!c.failed&&c.view&&!c.view.handoffs.length&&!c.view.priorHistoryUnknown&&mail.ready&&!mail.held&&!incoming&&
+  !['review','changes','done','terminated'].includes(t.status);
  const changed=()=>{mail.refresh();packets.refresh();retry()};
  const current=facts?.current,done=t.status==='done',ended=done||t.status==='terminated';
  const [version,showVersion]=useState<number>();
@@ -200,6 +203,7 @@ export function TaskDesk({registered,checkingTask,verifyingSave,desk,detail,b,c,
  mail.latest?.state==='rejected'&&canNew&&!round&&s&&mail.ready?<button className="sx-main" onClick={()=>open(sent?'letters':'send')}>{uiText("修改重试")}</button>:
  round&&sent&&s&&sent.briefVersion!==s.version&&canNew&&unlocked&&mail.ready&&!pending?<button className="sx-main" onClick={()=>open('send')}>{uiText("交接新版")}</button>:
  round&&question&&unlocked?<button className="sx-main" disabled={!c.canWrite} onClick={()=>open('reply')}>{uiText("答复")}</button>:
+ canSend?<><button className="sx-main" onClick={()=>open('send')}>{uiText("外发任务")}</button>{active&&<button onClick={()=>act('complete')}>{uiText("完成")}</button>}</>:
  active?<button className="sx-main" onClick={()=>act('complete')}>{uiText("完成")}</button>:
  done&&parentOk&&!readonly?<button className="sx-main" onClick={()=>open('create')}>{uiText("建后续")}</button>:
  t.status==='terminated'&&eligible&&parentOk?<button className="sx-main" onClick={()=>open('restore')}>{uiText("恢复")}</button>:

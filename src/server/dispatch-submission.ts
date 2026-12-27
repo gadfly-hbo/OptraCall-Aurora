@@ -1,5 +1,5 @@
 import {gapMail} from './dispatch-gap.ts';
-import {mailCode} from './dispatch-package.ts';
+import {dispatchText,mailCode} from './dispatch-package.ts';
 import {randomUUID} from 'node:crypto';
 import type {EmailConfirmation,EmailIntent,EmailOutcome,EmailPreview,EmailSelection,EmailStatus} from '../shared/dispatch.ts';
 import type {RootCommands} from './root-commands.ts';
@@ -13,12 +13,13 @@ import {uuid} from '../shared/cloud-knowledge.ts';
 
 function check(ok:unknown,code='PREVIEW_EXPIRED'):asserts ok{if(!ok)throw Error(code);}
 interface Draft{selection:EmailSelection;preview:EmailPreview;fingerprint:string;expires:number;mime:Awaited<ReturnType<typeof composeDispatch>>}
-export function submission(root:RootCommands,book:ReturnType<typeof accounts>,client:GoogleDesktop,reserved:(to:string)=>boolean,deliver=deliverDispatch){
+export function submission(root:RootCommands,book:ReturnType<typeof accounts>,client:GoogleDesktop,reserved:(to:string)=>boolean,deliver=deliverDispatch,allowsMail?:(id:string,to:string,epoch:string)=>boolean){
  const records=root.dispatchDirectory,dispatch=root.mailCollaboration.dispatch;
  const drafts=new Map<string,Draft>(),active=new Set<string>();
  function clear(id:string){drafts.delete(id);}
  function recipient(s:EmailSelection){
   const to=address(s.to).toLowerCase();
+  if(s.localEpoch!==undefined)check(uuid(s.localEpoch)&&allowsMail?.(s.packet.id,to,s.localEpoch));
   const info=book.read();
   const sender=info.accounts.find(a=>a.id===s.account&&a.active);
   check(sender&&s.accountRevision===info.revision,'REAUTHORIZE');
@@ -44,16 +45,13 @@ export function submission(root:RootCommands,book:ReturnType<typeof accounts>,cl
   const {record,originals,warnings,verify}=await dispatch.emailPacket(i,signal);
   const {snapshot,text:document}=record;
   const subject='〔协作 '+mailCode(i.operationId)+'〕'+snapshot.task.name+' · v'+snapshot.brief.version;
-  const text=[snapshot.task.name+' · 说明书 v'+snapshot.brief.version,'',snapshot.brief.body.length>320?
-   snapshot.brief.body.slice(0,320)+'…（节选，完整要求见随信说明书）':snapshot.brief.body,
-   ...(i.note?['',i.note]:[]),'','请先判断是否承接。能承接请直接回复原邮件并告知预计完成时间，有疑问或无法承接也请回复。完成后请说明成果与遗留问题，附文件或交付链接及准确版本，保留主题中的协作编号。',
-   '如交给 Agent，请先由承接人确认任务和权限。仅在获准发信并核对收件人及材料后回复原邮件。没有原邮件或发信权限时，请生成可直接转发的回复草稿，注明尚未发送。'].join('\n');
+  const text=dispatchText(record);
   const files=[{name:'任务说明书 v'+snapshot.brief.version+'.md',data:Buffer.from(document)},
    ...snapshot.contents.map((c,n)=>({name:c.name,data:Buffer.from(originals[n]!)}))];
   const mime=await composeDispatch({from,to,subject,text,files,operationId:i.operationId});
   verify();recipient(selection);signal?.throwIfAborted();
   const token=randomUUID();
-  const preview:EmailPreview={token,operationId:i.operationId,from,to,subject,text,document,files:files.map(f=>({name:f.name,size:f.data.length})),warnings};
+  const preview:EmailPreview={...(record.dueDate?{dueDate:record.dueDate}:{}),token,operationId:i.operationId,from,to,subject,text,document,files:files.map(f=>({name:f.name,size:f.data.length})),warnings};
   purge();
   while(drafts.size>=4)clear(drafts.keys().next().value!);
   drafts.set(token,{selection,preview,mime,fingerprint:hash(canonical({document,snapshot})),expires:Date.now()+300000});

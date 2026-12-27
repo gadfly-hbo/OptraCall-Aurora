@@ -40,7 +40,8 @@ export function mailHttp(mail:ReturnType<typeof submission>,workspaceId:string){
    const input=await body(req);
    if(action==='preview'){
     const selection=input as unknown as EmailSelection;
-    if(Object.keys(selection).sort().join()!=='account,accountRevision,packet,to'||selection.packet?.id!==id||
+    const local='localEpoch' in selection;
+    if((local&&!uuid(selection.localEpoch))||Object.keys(selection).sort().join()!==(local?'account,accountRevision,localEpoch,packet,to':'account,accountRevision,packet,to')||selection.packet?.id!==id||
      selection.packet.workspaceId!==workspaceId||typeof selection.to!=='string')throw Error('INVALID_INPUT');
     json(res,200,await mail.preview(selection,cancel.signal));return true;
    }

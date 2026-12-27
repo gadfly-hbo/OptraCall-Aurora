@@ -75,8 +75,14 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
    return m?.fingerprint===k.fingerprint?[m]:[];
   });
  }
- function execute(a:Input,check:()=>void,agent:string,scope?:LinkScope){
+ function execute(a:Input,check:()=>void,agent:string,scope?:LinkScope,native=true){
   check();
+  if(a.op==='locate'){
+   fields(a,'op from to subject folder');
+   requireLink(native&&scope?.recipient);
+   const matches=r.list('task',w).filter(t=>permitted(scope,t)&&rounds.matches(t.id,agent,scope.recipient!,a));
+   return matches.length===1?{match:matches[0]!.id}:{};
+  }
   if(a.op==='list'){
    fields(a,'op q offset');
    const q=a.q??'';requireLink(typeof q==='string'&&q.length<=100);
@@ -108,7 +114,7 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
      return {operation:String(row.id),from:e.agent==='desktop'?'独立端':'Buddy',at:e.at,state:e.rejected?'rejected':'committed'};
     });
    const refs=visibleRefs(rows,scope);
-   const round=scope?.recipient?rounds.inspect(id,agent,scope.recipient):undefined;
+   const round=scope?.recipient?rounds.inspect(id,agent,scope.recipient,native):undefined;
    return {...choice(task),...(round?{round}:{}),recent,brief:brief?.body??'',version:brief?.version??0,notes,refs,revision:notes.length,refRevision:refs.length};
   }
   uid(operation);
@@ -146,7 +152,8 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
  }
  function handle(a:Input,check:()=>void,agent:string,scope:LinkScope){
   check();uid(a.id);uid(a.operation);
-  fields(a,'op id operation round revision collaboration version'+(a.op==='submit'?' body file gap deliveryId deliveryVersion':''));
+  fields(a,'op id operation round revision collaboration version'+(a.op==='submit'?' body file gap deliveryId deliveryVersion':
+   a.op==='take'?' letter':' record delivery previous decision evidence'));
   requireLink(scope.recipient&&permitted(scope,r.get('task',w,a.id)));
   return rounds.write(a,a.id,agent,scope.recipient,check);
  }
@@ -157,5 +164,9 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
   return previous.kind==='task'&&next.kind==='case'&&r.get('task',w,previous.id).caseId===next.id;
  }
  function cases(){return r.list('case',w).map(({id,name,code})=>({id,name,code}))}
- return {scopeFor,methods,execute,covers,cases,handle};
+ function recipientEpochs(id:string,agents:{scope:LinkScope;epoch:string}[]){
+  const task=r.get('task',w,id);
+  return Object.fromEntries(agents.flatMap(({scope,epoch})=>scope.recipient&&permitted(scope,task)?[[scope.recipient,epoch]]:[]));
+ }
+ return {scopeFor,methods,execute,covers,cases,handle,recipientEpochs};
 }

@@ -5,7 +5,7 @@ import {join} from 'node:path';
 import {parseStrictJson} from './json-input.ts';
 import {privateDir,localFile} from './link-channel.ts';
 import {uid,requireLink,fields,type Input,type linkWork} from './link-work.ts';
-import {linkActions,roundActions} from '../shared/personal-link.ts';
+import {linkActions,roundActions,mailActions} from '../shared/personal-link.ts';
 import type {LinkedAgent,LinkScope} from '../shared/personal-link.ts';
 
 type State={label:(kind:"case"|"task",id:string)=>string;workspace:string;generation:string;work:ReturnType<typeof linkWork>};
@@ -52,6 +52,10 @@ export async function startLink(dir:string,current:()=>State,origin:string){
   const retired=[...new Set([...revoked,...agents.filter(a=>!list.some(b=>b.digest===a.digest)).map(a=>a.digest)])];
   book.save({space,agents:list,revoked:retired});agents=list;revoked=retired;
  }
+ function recipients(work:ReturnType<typeof active>['work'],id:string){
+  const epochs=work.recipientEpochs(id,agents.filter(a=>!a.paused));
+  return {id,addresses:Object.keys(epochs),epochs};
+ }
  function dispatch(input:Input,local:boolean){
   const {work}=active();
   const verify=()=>requireLink(current().work===work,'STALE');
@@ -83,29 +87,35 @@ export async function startLink(dir:string,current:()=>State,origin:string){
    }
    requireLink(!agent.paused,'PAUSED');
    const handling=roundActions.every(k=>capabilities.includes(k));
+   const native=handling&&agent.scope.recipient&&mailActions.every(op=>capabilities.includes(op));
    if(action.op==='open'||action.op==='request'){
     const {kind,id}=agent.scope;
     requireLink(sessions.size<256||sessions.has(session),'BUSY');
     sessions.set(session,{agent,client,until:Date.now()+90000});
-    return {capabilities:handling&&agent.scope.recipient?[...linkActions,...roundActions]:linkActions,agent:agent.agent,range:agent.range,epoch:agent.epoch,scope:kind==='all'?'全部个人空间':current().label(kind,id)};
+    return {capabilities:handling&&agent.scope.recipient?[...linkActions,...roundActions,...(native?mailActions:[])]:linkActions,agent:agent.agent,range:agent.range,epoch:agent.epoch,scope:kind==='all'?'全部个人空间':current().label(kind,id)};
    }
    const check=()=>{
     const live=sessions.get(session);
     verify();requireLink(live?.client===client&&live.until>Date.now()&&live.agent===agent&&agents.includes(agent)&&agent.epoch===epoch,'STALE');
    };
-   if(roundActions.some(op=>op===action.op)){
+   if(action.op==='reply'||action.op==='replyDraft'||roundActions.some(op=>op===action.op)){
+    if(action.op==='reply'||action.op==='replyDraft'||action.letter!==undefined)requireLink(native,'INCOMPATIBLE');
     requireLink(handling,'INCOMPATIBLE');
     return work.handle(action,check,agent.agent,agent.scope).then(value=>{check();return value});
    }
-   requireLink(linkActions.some(op=>op===action.op));
+   requireLink(linkActions.some(op=>op===action.op)||native&&action.op==='locate');
    const {recipient,...legacy}=agent.scope;
-   const result=work.execute(action,check,agent.agent,handling&&recipient?agent.scope:legacy);
+   const result=work.execute(action,check,agent.agent,handling&&recipient?agent.scope:legacy,!!native);
    check();
    if(action.op==='read'&&'id' in result)return {...result,url:origin+'/tasks/'+result.id+'#linked-task'};
    return result;
   }
   switch(input.op){
    case 'invite':invitation=Date.now()+120000;return {ok:true};
+   case 'recipients':{
+    uid(input.id);
+    return recipients(work,input.id);
+   }
    case 'manage':{
     const tasks=work.execute({op:'list'},verify,'desktop');
     return {...tasks,cases:work.cases(),invited:invitation>Date.now(),methods:work.methods(),awaiting:[...waiting.values()].filter(v=>v.approved).length,requests:[...waiting.values()].filter(v=>!v.approved).map(({request,expires})=>({request,expires})),
@@ -155,6 +165,10 @@ export async function startLink(dir:string,current:()=>State,origin:string){
   server.listen(path,()=>{server.off('error',reject);resolve()});
  });
  return {
+  allowsMail(id:string,to:string,epoch:string){
+   const {work}=active();
+   return recipients(work,id).epochs[to]===epoch;
+  },
   async http(req:IncomingMessage,res:ServerResponse){
    if(req.method!=='POST'||req.headers.origin!=='http://'+req.headers.host||req.headers['x-aurora-link']!=='1'||req.headers['content-type']!=='application/json'){
     res.writeHead(403).end();req.resume();return;
