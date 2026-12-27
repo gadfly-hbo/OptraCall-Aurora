@@ -12,9 +12,8 @@ import {hash} from './dispatch-files.ts';
 function fingerprint(h:Header){
  return hash(JSON.stringify([h.key,h.messageId,h.at,h.from,h.to,h.subject,h.references,h.thread,h.junk,h.automatic]));
 }
-export function associate(rounds:Round[],headers:Header[]):ReplyHint[]{
+export function associate(rounds:Round[],headers:Header[],known=new Set(rounds.map(r=>r.messageId))):ReplyHint[]{
  const items:ReplyHint[]=[];
- const known=new Set(rounds.map(r=>r.messageId));
  const byKey=new Map<string,Header>(),conflicts=new Set<string>();
  for(const h of headers){
   const prior=byKey.get(h.key);
@@ -141,7 +140,7 @@ export function replies(root:RootCommands,book:ReturnType<typeof accounts>,clien
     validate();
     const byKey=new Map(found.items.map(h=>[hash(account+':'+h.key),h]));
     const moved=records.priorMessages(workspaceId,account);
-    result.items=associate(rounds,found.items).map(item=>{
+    result.items=associate(rounds,found.items,records.knownMessageIds(workspaceId)).map(item=>{
      const h=byKey.get(item.key)!;
      const round=rounds.find(r=>r.operation===item.operation)!;
      if(id)selections.set(item.key+item.operation,{item,h,round,expires:Date.now()+600000,revision});

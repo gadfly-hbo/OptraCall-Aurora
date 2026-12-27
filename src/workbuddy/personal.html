@@ -1968,6 +1968,7 @@ function roundPanel(t){
     if(f)for(let i=0;i<f.size;i+=12000)data+=btoa(String.fromCharCode(...new Uint8Array(await f.slice(i,i+12000).arrayBuffer())));
     await save('submit',{body,...(f?{file:{name:f.name,data}}:{})});
    },'确认提交');
+   $('#report').oninput=()=>{$('#error').textContent=''};
   },true));
  }else if(r.state==='review'){
   box.append(button('到独立端验收',async()=>{

@@ -228,6 +228,7 @@ test('F18 linked original, supplement and owner decision on the installed panel'
   }
   await b.getByLabel('成果正文').fill(n===1?'甲方报价 10000 元，低于乙方的 10200 元。':'甲方含运费 10300 元，乙方 10200 元。乙方低 100 元。');
   await b.locator('input[type=file]:visible').setInputFiles({name:'明细.csv',mimeType:'text/csv',buffer:Buffer.from('甲,'+(n===1?'10000':'10300'))});
+  assert.equal(await b.locator('dialog #error').textContent(),'');
   await shot(buddy,'S31-submit'+n);
   await hit(b,'确认提交');
   await b.getByText(/待本人验收/).first().waitFor();
