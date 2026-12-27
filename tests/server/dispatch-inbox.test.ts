@@ -71,6 +71,7 @@ test('A10 do not trust subject, forwarded mail, mismatched parties, conflicting 
  // A task-scoped scan cannot rule out another assignment outside the query.
  const mixed={...item,references:[round.messageId,other.messageId]};
  assert.equal(associate([round],[mixed])[0]?.matched,false);
+ assert.equal(associate([round,{...other,from:'second@example.org'}],[{...item,references:[other.messageId]}])[0]?.matched,false);
  assert.equal(associate([round],[{...item,references:[round.messageId,round.messageId]}])[0]?.matched,true);
  assert.equal(associate([round],[{...item,from:other.from},item])[0]?.matched,false);
 });

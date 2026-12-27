@@ -126,21 +126,27 @@ export function createDeliveryCommands(db:DatabaseSync,p:Port):DeliveryCommands 
    if(!readable&&!i.external)p.fail('INVALID_STATE');checkContentSignal(options.signal);
    const receipt=p.operation<DeliveryReceipt>(i.operationId,{action:'delivery-receive',input:i},()=>{
     options.beforeCommit?.();
-    const current=baseline(i,i.expectedCollaborationRevision);if(i.respondsTo!==undefined)p.validateResponse(current.id,i.respondsTo,frozen,i.replaces);if(p.canonical(basis(current,i.basis))!==p.canonical(frozen))p.fail('REVISION_CONFLICT',current);for(const [id,metadata] of prepared)if(p.canonical(getContent(id))!==p.canonical(metadata))p.fail('REVISION_CONFLICT',current);
+    const current=baseline(i,i.expectedCollaborationRevision);if(p.canonical(basis(current,i.basis))!==p.canonical(frozen))p.fail('REVISION_CONFLICT',current);for(const [id,metadata] of prepared)if(p.canonical(getContent(id))!==p.canonical(metadata))p.fail('REVISION_CONFLICT',current);
     // A verified reply for a linked final submission adds evidence to that
     // delivery. A conflicting original requires review, never a second final.
-    if(frozen.handoffId&&i.kind==='final'&&!i.replaces&&linkedOwner(db,w,current.id,frozen.handoffId)){
-     const rows=db.prepare(`SELECT delivery_id,version FROM delivery_versions WHERE workspace_id=? AND task_id=?
-      AND handoff_id=? AND kind='final' LIMIT 2`).all(w,current.id,frozen.handoffId);
-     if(rows.length){
-      const row=rows[0]!;
+    if(frozen.handoffId&&i.kind==='final'&&linkedOwner(db,w,current.id,frozen.handoffId)){
+     const rows=db.prepare(`SELECT delivery_id,max(version) version FROM delivery_versions WHERE workspace_id=? AND task_id=?
+      AND handoff_id=? AND kind='final' GROUP BY delivery_id LIMIT 2`).all(w,current.id,frozen.handoffId);
+     if(rows.length>1)p.fail('REVISION_CONFLICT',current);
+     const row=rows[0];
+     if(row&&(!i.replaces||i.replaces.version!==row.version)){
       const prior=version(current.id,String(row.delivery_id),Number(row.version));
-      if(!options.channelReceipt||rows.length!==1||prior.basis.brief.version!==frozen.brief.version||
+      const reply=response(current.id,prior.id,prior.version);
+      if(!options.channelReceipt||prior.basis.brief.version!==frozen.brief.version||superseded(current.id,prior.id,prior.version)||
+       (i.respondsTo!==undefined||i.replaces)&&(!reply||reply.gapId!==i.respondsTo||
+        reply.deliveryId!==i.replaces?.deliveryId||reply.version!==i.replaces.version)||
        !sameOriginal(prior.materials,materials))p.fail('REVISION_CONFLICT',current);
       return {contract:'aurora.delivery-mutation/1',workspaceId:w,operationId:i.operationId,taskId:current.id,item:current,
        action:'receive',repair:null,delivery:prior,changed:false};
      }
+     if(row&&i.replaces?.deliveryId!==row.delivery_id)p.fail('REVISION_CONFLICT',current);
     }
+    if(i.respondsTo!==undefined)p.validateResponse(current.id,i.respondsTo,frozen,i.replaces);
     let id:string=randomUUID(),n=1;if(i.replaces){const old=version(current.id,i.replaces.deliveryId,i.replaces.version),latest=Number(db.prepare('SELECT max(version) n FROM delivery_versions WHERE workspace_id=? AND task_id=? AND delivery_id=?').get(w,current.id,old.id)!.n);if(latest!==old.version)p.fail('REVISION_CONFLICT',current);id=old.id;n=integer(latest+1);}else db.prepare('INSERT INTO deliveries VALUES(?,?,?,?)').run(id,w,current.id,new Date().toISOString());
     const active=frozen.kind==='local-assessment'?p.briefs.view(w,current.id).current?.version===frozen.brief.version:p.collaboration.view(w,current.id).adoptedHandoffId===frozen.handoffId,review=i.kind==='final'&&active&&!['done','terminated'].includes(current.status),after=p.updateTask(current,review?{status:'review'}:{}),at=after.updatedAt;
     db.prepare(`INSERT INTO delivery_versions(workspace_id,task_id,delivery_id,version,case_id,project_id,task_revision,kind,title,summary,done,not_done,evidence,limits,source_author,source_occurred_at,basis_kind,handoff_id,adoption_fact_id,brief_id,brief_version,basis_json,replaces_id,replaces_version,actor_id,actor_name,recorded_at,operation_id) VALUES(${Array(28).fill('?').join(',')})`).run(w,current.id,id,n,current.caseId,current.projectId,after.revision,i.kind,i.title.trim(),i.summary,i.done,i.notDone,i.evidence,i.limits,i.source.author,i.source.occurredAt,frozen.kind,frozen.handoffId,frozen.adoptionFactId,frozen.brief.id,frozen.brief.version,JSON.stringify(i.external?{...frozen,external:{...i.external,verifiedBy:p.actor,verifiedAt:at}}:frozen),i.replaces?.deliveryId??null,i.replaces?.version??null,p.actor.id,p.actor.name,at,i.operationId);

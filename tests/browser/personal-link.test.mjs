@@ -214,8 +214,18 @@ test('F18 linked original, supplement and owner decision on the installed panel'
  await hit(b,'承接任务');
  for(const n of [1,2]){
   if(n===2)await b.getByText('请核对甲方运费。',{exact:true}).waitFor();
+  await b.getByRole('button',{name:n===1?'提交成果':'补交成果',exact:true}).waitFor();
   await shot(buddy,'S31-ready'+n);
   await hit(b,n===1?'提交成果':'补交成果');
+  if(n===1){
+   const long='甲'.repeat(12000)+'尾款';
+   await b.getByLabel('成果正文').fill(long);
+   await hit(b,'确认提交');
+   await b.getByText(/正文超过/).first().waitFor();
+   assert.equal(await b.getByLabel('成果正文').inputValue(),long);
+   assert.equal(r.deliveries.list(w,id).deliveries.length,0);
+   await shot(buddy,'S31-limit');
+  }
   await b.getByLabel('成果正文').fill(n===1?'甲方报价 10000 元，低于乙方的 10200 元。':'甲方含运费 10300 元，乙方 10200 元。乙方低 100 元。');
   await b.locator('input[type=file]:visible').setInputFiles({name:'明细.csv',mimeType:'text/csv',buffer:Buffer.from('甲,'+(n===1?'10000':'10300'))});
   await shot(buddy,'S31-submit'+n);

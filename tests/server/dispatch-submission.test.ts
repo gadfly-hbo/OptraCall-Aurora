@@ -649,7 +649,7 @@ for(const action of ['question','awaiting_reply'] as const)test('A10 '+action+' 
  assert.equal(f.r().deliveries.list(workspaceId,id).deliveries.length,0);
 });
 
-for(const arrival of ['local','reply','mismatch'])test('F18 one original across linked and verified MIME paths: '+arrival,async t=>{
+for(const arrival of ['local','reply','mismatch','local-v2','reply-v2','local-v2-no-gap'])test('F18 one original across linked and verified MIME paths: '+arrival,async t=>{
  const {feedback}=await import('../../src/server/dispatch-feedback.ts');
  const {createTransport}=await import('nodemailer');
  const f=await setup(t,async()=>({state:'accepted'}));
@@ -672,18 +672,27 @@ for(const arrival of ['local','reply','mismatch'])test('F18 one original across 
  const read=()=>link.execute({op:'read',id},()=>{},agent,scope) as any;
  const send=(op:string,data:object)=>link.handle({op,id,operation:randomUUID(),...data},()=>{},agent,scope);
  await send('take',read().round.guard);
+ const supplement=arrival.includes('-v2');
+ if(supplement){
+  await send('submit',{...read().round.guard,body:'第一版试玩记录，未列明系统版本。'});
+  const first=f.r().deliveries.list(workspaceId,id).deliveries[0]!;
+  await f.r().acceptance.write({workspaceId,taskId:id,deliveryId:first.id,version:1,operationId:randomUUID(),
+   expectedRevision:f.view().item.revision,expectedCollaborationRevision:f.view().revision,decision:'supplement',note:'请补充测试环境',
+   completeTask:false,previousReviewId:null,correctionReason:null,stateEffect:'keep',supplementAndSend:false,opinions:[]});
+ }
  const guard=read().round.guard;
+ const response=supplement&&!arrival.endsWith('no-gap')?{gapId:guard.gap,deliveryId:guard.deliveryId,version:guard.deliveryVersion}:undefined;
  const report={...guard,body:msg.text+(arrival==='mismatch'?'不同正文':''),file:{name:'result.txt',data:Buffer.from('first').toString('base64')}};
  const local=()=>send('submit',report);
- const apply=()=>feedback(f.r(),id,{workspaceId,key,digest,roundId,action:'final',verified:true,body:true});
- if(arrival==='reply'){
+ const apply=()=>feedback(f.r(),id,{workspaceId,key,digest,roundId,action:'final',verified:true,body:true,...(response?{response}:{})});
+ if(arrival.startsWith('reply')){
   await apply();assert.equal((await local()).state,'committed');
  }else{
   await local();
   if(arrival==='mismatch')await assert.rejects(apply());
   else await apply();
  }
- assert.equal(f.r().deliveries.list(workspaceId,id).deliveries.length,1);
+ assert.equal(f.r().deliveries.list(workspaceId,id).deliveries.length,supplement?2:1);
  assert.equal(f.view().facts.filter(x=>x.kind==='accepted').length,1);
  assert.equal((await f.r().dispatchDirectory.archive.stored(workspaceId,id,key)).registered,arrival==='mismatch'?undefined:'final');
 });

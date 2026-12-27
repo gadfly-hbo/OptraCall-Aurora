@@ -114,7 +114,7 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
   uid(operation);
   if(op==='result'){
    fields(a,'op id operation');
-   const result=scope?.recipient&&rounds.prior(operation,agent,id);
+   const result=scope?.recipient&&rounds.prior(operation,agent,id,scope.recipient);
    if(result)return result;
    const row=db.prepare('SELECT result_json FROM root_operations WHERE workspace_id=? AND actor_id=? AND id=?').get(w,actor.id,operation);
    const e=row&&JSON.parse(String(row.result_json)) as Entry;

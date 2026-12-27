@@ -14,6 +14,7 @@ function fingerprint(h:Header){
 }
 export function associate(rounds:Round[],headers:Header[]):ReplyHint[]{
  const items:ReplyHint[]=[];
+ const known=new Set(rounds.map(r=>r.messageId));
  const byKey=new Map<string,Header>(),conflicts=new Set<string>();
  for(const h of headers){
   const prior=byKey.get(h.key);
@@ -32,6 +33,7 @@ export function associate(rounds:Round[],headers:Header[]):ReplyHint[]{
    (h.references.includes(r.messageId)||!!r.thread&&h.thread===r.thread||h.subject.toUpperCase().includes(r.operation.slice(0,8).toUpperCase())));
   for(const r of candidates){
    const reason=h.junk?'垃圾邮件，需独立核实':h.automatic?/^(?:mailer-daemon|postmaster)@/iu.test(h.from)?'疑似退信，请核对原邮箱':'自动通知或转发':candidates.length!==1||new Set(h.references).size>1?'涉及多个轮次':
+    h.references.some(ref=>known.has(ref)&&ref!==r.messageId)?'涉及多个轮次':
     conflicts.has(h.key)?'原信标识冲突，请在邮箱核对':
     !h.messageId||duplicates.has(h.messageId)?'原信标识缺失或重复':
     h.from!==r.to.toLowerCase()||h.to.length!==1?'收发地址变化':

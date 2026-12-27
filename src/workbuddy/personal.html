@@ -1960,14 +1960,14 @@ function roundPanel(t){
  }else if(['working','supplement'].includes(r.state)){
   const label=r.note?'补交成果':'提交成果';
   box.append(button(label,()=>{
-   askFor(label,field('report','成果正文','area')+field('original','附上原件（可选，最大 256 KiB）','file')+'<p>提交到原任务，由独立端本人验收。此操作不发送邮件。</p>',async()=>{
-    const f=$('#original').files[0],body=val('report');
-    if(!body&&!f||f&&(!f.size||f.size>262144))throw Error('INVALID_INPUT');
+   askFor(label,'<label for="report">成果正文</label><textarea id="report"></textarea>'+field('original','附上原件（可选，最大 256 KiB）','file')+'<p>提交到原任务，由独立端本人验收。此操作不发送邮件。</p>',async()=>{
+    const f=$('#original').files[0],body=$('#report').value;
+    if(body.length>12000){$('#error').textContent='正文超过 12000 字符，请精简后提交。';return}
+    if(!body.trim()&&!f||f&&(!f.size||f.size>262144))throw Error('INVALID_INPUT');
     let data='';
     if(f)for(let i=0;i<f.size;i+=12000)data+=btoa(String.fromCharCode(...new Uint8Array(await f.slice(i,i+12000).arrayBuffer())));
     await save('submit',{body,...(f?{file:{name:f.name,data}}:{})});
    },'确认提交');
-   $('#report').maxLength=12000;
   },true));
  }else if(r.state==='review'){
   box.append(button('到独立端验收',async()=>{

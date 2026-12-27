@@ -96,4 +96,10 @@ test('F18 explicit scope, concurrent claims, originals, recovery and exact suppl
  assert.equal(r.acceptance.view(w,id,original.id,1).current?.note,'补运费');
  assert.equal(r.get('task',w,id).status,'done');
  assert.ok((await call({...response,operation:randomUUID()})).error);
+ const result={op:'result',id,operation:report.operation};
+ assert.ok((await admin({op:'change',agent:agent.agent,epoch,scope:{...scope,recipient:'other@agent.example'}})).ok);
+ assert.equal((await call(result)).error,'STALE');
+ epoch=(await call({op:'open'})).epoch;
+ assert.equal(await read(),undefined);
+ assert.equal((await call(result)).state,'unknown');
 });

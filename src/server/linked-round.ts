@@ -9,7 +9,7 @@ import {runOperation,requestDigest,runOperationInTransaction} from './reliable-o
 import {substantiveBody} from './delivery-body.ts';
 
 const contract='aurora.link-round/1';
-type RecordOfWork={contract:string;agent:string;task:string;round:string;kind:'take'|'submit'};
+type RecordOfWork={contract:string;agent:string;recipient:string;task:string;round:string;kind:'take'|'submit'};
 function requireWork(ok:unknown,code='FORBIDDEN'):asserts ok{
  if(!ok)throw Error(code);
 }
@@ -51,19 +51,19 @@ export function linkedRound(db:DatabaseSync,w:string,actor:LocalActor,r:RootComm
   return {...base,state,delivery:d.version,record:d.id,...(state==='supplement'&&gap?{note:gap.note,
    guard:{...base.guard,gap:gap.id,deliveryId:d.id,deliveryVersion:d.version}}:{})};
  }
- function prior(operation:string,agent:string,id:string,input?:object){
+ function prior(operation:string,agent:string,id:string,recipient:string,input?:object){
   const row=db.prepare('SELECT result_json,request_digest FROM root_operations WHERE workspace_id=? AND actor_id=? AND id=?').get(w,actor.id,operation);
   if(!row)return;
   const data=JSON.parse(String(row.result_json)) as RecordOfWork;
   if(input)requireWork(row.request_digest===requestDigest(w,actor,input),'OPERATION_CONFLICT');
-  if(data.contract===contract&&data.agent===agent&&data.task===id)return {state:'committed',kind:data.kind};
+  if(data.contract===contract&&data.agent===agent&&data.task===id&&data.recipient===recipient)return {state:'committed',kind:data.kind};
   if(input)throw Error('OPERATION_CONFLICT');
  }
  async function write(a:Record<string,unknown>,id:string,agent:string,recipient:string,check:()=>void){
   const {op,operation,round}=a;
   requireWork((op==='take'||op==='submit')&&typeof operation==='string'&&typeof round==='string','INVALID_INPUT');
   const request={contract,agent,recipient,input:a};
-  const old=prior(operation,agent,id,request);
+  const old=prior(operation,agent,id,recipient,request);
   if(old)return old;
   function current(){
    check();
@@ -78,7 +78,7 @@ export function linkedRound(db:DatabaseSync,w:string,actor:LocalActor,r:RootComm
   // The public operation and its owner are recorded inside the business transaction.
   const beforeCommit=()=>{
    current();
-   runOperationInTransaction(db,w,actor,operation,request,()=>({contract,agent,task:id,round,kind:op}),code=>{throw Error(code)});
+   runOperationInTransaction(db,w,actor,operation,request,()=>({contract,agent,recipient,task:id,round,kind:op}),code=>{throw Error(code)});
   };
   const common={workspaceId:w,operationId:randomUUID(),expectedRevision:x.guard.revision,expectedCollaborationRevision:x.guard.collaboration};
   if(op==='take'){
@@ -104,7 +104,7 @@ export function linkedRound(db:DatabaseSync,w:string,actor:LocalActor,r:RootComm
    // The reply may have won the race while the local form was open. Record its
    // second origin only for the immediately preceding request on this exact handoff.
    if(x.state==='review'){
-    const record=()=>({contract,agent,task:id,round,kind:op});
+    const record=()=>({contract,agent,recipient,task:id,round,kind:op});
     return runOperation(db,w,actor,operation,request,()=>{
      check();
      const latest=inspect(id,agent,recipient);
