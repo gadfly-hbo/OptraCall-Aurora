@@ -154,7 +154,8 @@ export function knowledgeReview(c:CoreCommands,contents:ContentCommands,w:string
     const deliveryId=text(x.deliveryId);
     const {detail:d,current}=await c.acceptance.context(w,taskId,deliveryId,version);
     check(current?.decision==='accepted'&&!d.supersededBy&&d.completeOriginal,'MATERIAL_UNAVAILABLE');
-    from={kind,taskId,deliveryId,version};
+    if(personal)check(current.id===x.reviewId,'REVISION_CONFLICT');
+    from={kind,taskId,deliveryId,version,...(personal?{reviewId:current.id}:{})};
     snapshot.name=d.delivery.title;snapshot.body=d.body?.text??'';
     snapshot.source='已验收交付 · '+d.delivery.title+' V'+version;
     snapshot.sources=d.materials.filter(m=>m.state==='ready'&&m.content).map(m=>{
@@ -186,6 +187,7 @@ export function knowledgeReview(c:CoreCommands,contents:ContentCommands,w:string
   const result={draftId:d.draftId,revision:d.revision,from:d.from,snapshot:i.snapshot,base:i.expectedVersion,receipt:d.receipt,
    originals:i.snapshot.originals.map(id=>contents.get(w,id))};
   const receipt=notes.confirmed(i.operationId);
+  if(personal&&d.from.kind==='delivery')await seed(d.from);
   if(op==='kDraft')return {...result,confirmed:!!receipt};
   check(op==='kCompare'||op==='kConfirm','INVALID_INPUT');
   if(receipt)return {id:receipt.id,version:receipt.version.version,rev:receipt.item.revision,changed:receipt.changed};
@@ -208,6 +210,7 @@ export function knowledgeReview(c:CoreCommands,contents:ContentCommands,w:string
   const rules=sourceRules(c,w,access,inputs);
   const limited=!!prior?.restricted||rules.limited||parents.some(rules.blocked);
   const stamp=hash(JSON.stringify([d.receipt,i,usage,rules.limits,limited,rules.policyRevision]));
+  if(personal&&d.from.kind==='delivery')check(!limited,'INVALID_REFERENCE');
   if(op==='kCompare')return {...result,stamp,usage,old:prior?.doc.snapshot,limited,
    matches:k.nameMatches(w,i.snapshot.name,i.id).matched};
   check(stamp===expectedStamp);
@@ -251,7 +254,11 @@ export async function knowledgeWork(c:CoreCommands,contents:ContentCommands,w:st
  }
  if(op==='kVerify'&&a.personal){
   const {ref}=exact(a);
-  for(const r of businessInputs(c,w,[ref],access))if(r.kind==='knowledge'){
+  const inputs=businessInputs(c,w,[ref],access);
+  check(!sourceRules(c,w,access,[ref]).limited,'INVALID_REFERENCE');
+  for(const r of inputs)if(r.kind==='knowledge'){
+   const source=await notes.origin(k.version(w,r.id,r.version).version.operationId);
+   if(source?.kind==='delivery')await seed(source);
    check(!Array.isArray(a.exclude)||!a.exclude.includes(r.id),'INVALID_REFERENCE');
    selectable(c,w,r,true);
    for(const file of k.version(w,r.id,r.version).version.snapshot.originals)

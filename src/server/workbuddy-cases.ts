@@ -11,7 +11,9 @@ import type {LocalActor} from '../shared/root-contracts.ts';
 type Input=Record<string,unknown>;
 // Never accepted from transport input. Only the local confirmation handler can supply this.
 export const ownerDecision=Symbol('ownerDecision');
-type Entry={digest:string;steps:string[];result?:object;local?:{id:string;op:string;rev:number;version:number;stage?:boolean;previous?:DeliveryIdentity;gap?:string}};
+type PlanRow={line:string;name:string;body:string;date?:string;strategy?:string;strategyRev?:number;materials?:MaterialSelection[]};
+type Plan={id:string;rev:number;formal:boolean;rows:PlanRow[];items:{line:string;id:string;code:string;version:number;done:boolean}[]};
+type Entry={memo?:{task:string;text:string};experience?:{taskId:string;deliveryId:string;version:number;reviewId:string};plan?:Plan;digest:string;steps:string[];result?:object;local?:{id:string;op:string;rev:number;version:number;stage?:boolean;previous?:DeliveryIdentity;gap?:string}};
 export type WorkLog=Record<string,Entry>;
 const digest=(value:string|Buffer)=>createHash('sha256').update(value).digest('hex');
 function expect(ok:unknown,message='INVALID_INPUT'):asserts ok {
@@ -78,8 +80,34 @@ export async function caseWork(c:CoreCommands,contents:ContentCommands,w:string,
      taskId:item.id,code:item.code,version:b.version,key:m.key,title:m.title,versionLabel:m.versionLabel,
     }))??[];
    });
-   return {...group,standards,agreement:plan.agreement,agreementSources:plan.agreementSources,reports,records:records.records,goal:c.goals.caseView(w,id).definition,
+   const goal=c.goals.caseView(w,id).definition;
+   const status=goal&&a.personal?await c.goals.detail(w,goal.id,goal.version):null;
+   const plans=Object.entries(log).flatMap(([key,e])=>e.plan?.id===id?[{key,items:e.plan.items,count:e.plan.rows.length,complete:!!e.result}]:[]);
+   return {...(a.personal?{plans,goalRev:status?.item.revision,judgements:status?.judgements??[]}:{}),...group,standards,agreement:plan.agreement,agreementSources:plan.agreementSources,reports,records:records.records,goal:c.goals.caseView(w,id).definition,
     nodes:plan.milestones,closures:c.closures('case',w,id),deliveries:c.deliveries.caseFacts(w,id).items};
+  }
+  case 'runInput':{
+   const b=brief(),h=chat(),v=b.current;
+   expect(a.personal&&v&&v.body.trim()&&personal(b.item.owner,actor)&&!['done','terminated'].includes(b.item.status)&&
+    !h.adoptedHandoffId&&(!b.item.caseId||c.get('case',w,b.item.caseId).status!=='closed')&&b.item.revision===a.rev&&
+    h.revision===a.collab&&v.version===version(),'REVISION_CONFLICT');
+   const rules=sourceRules(c,w,access,(v.materials??[]).map(m=>m.reference));
+   expect(!rules.limited&&!rules.blocked('task:'+id)&&!rules.blocked('case:'+b.item.caseId),'FORBIDDEN');
+   const materials=[];
+   for(const m of v.materials??[]){
+    const {snapshot:s}=await c.materials.read(w,m.reference,m.range);
+    expect(s.sourceFingerprint===m.sourceFingerprint&&s.bodySha256===m.bodySha256,'REVISION_CONFLICT');
+    materials.push({key:m.key,title:m.title,version:m.versionLabel,body:s.body,reference:m.reference});
+   }
+   let gap='';
+   if(a.previous){
+    const prior=a.previous as DeliveryIdentity;
+    const ctx=await c.acceptance.context(w,id,prior.deliveryId,prior.version);
+    expect(!ctx.detail.supersededBy&&ctx.current?.decision==='supplement'&&ctx.detail.delivery.basis.kind==='local-assessment'&&
+     ctx.detail.delivery.basis.brief.version===v.version&&ctx.gaps[0]?.id===a.gap,'REVISION_CONFLICT');
+    gap=ctx.current.note;
+   }
+   return {body:v.body,materials,gap,policy:rules.policyRevision};
   }
   case 'briefProof':{
    const v=brief(),b=v.draft??v.current,h=chat();
@@ -193,6 +221,59 @@ export async function caseWork(c:CoreCommands,contents:ContentCommands,w:string,
  }
  if(op==='kTask')return linked(0,false,()=>knowledgeWork(c,contents,w,actor,access,a,step,done));
  if(op.startsWith('k'))return knowledgeWork(c,contents,w,actor,access,a,step,done);
+ if(a.personal&&op==='setGoal'){
+  currentCase();
+  const prior=c.goals.caseView(w,id).definition;
+  if(a.goalId)expect(prior&&prior.id===a.goalId&&(prior.version===c.goals.state(w,prior.id).currentVersion||entry.steps[0]&&c.operationResult(w,entry.steps[0])),'REVISION_CONFLICT');
+  const name=required(a.name);
+  const {definition:g}=c.goals.write({...step(),...(a.goalId?{action:'revise',goalId:string(a.goalId),expectedRevision:integer(a.goalRev)}:{action:'create'}),
+   name,purpose:required(a.purpose||name),criterion:required(a.criterion),scope:string(a.scope??''),period:string(a.period??'')});
+  c.goals.link({...step(1),caseId:id,expectedRevision:rev(),goalId:g.id,version:g.version});
+  return done({goalId:g.id,version:g.version});
+ }
+ if(a.personal&&op==='judgeGoal'){
+  currentCase();
+  const g=c.goals.caseView(w,id).definition;
+  expect(g&&g.id===a.goalId&&g.version===version()&&a.proof===ownerDecision,'NOT_BOUND');
+  const conclusion=a.conclusion;
+  expect(conclusion==='achieved'||conclusion==='not_achieved'||conclusion==='undetermined');
+  const {record}=await c.goals.manage({...step(),goalId:g.id,goalVersion:g.version,expectedRevision:integer(a.goalRev),
+   kind:'judgement',action:'record',sources:[],data:{conclusion,judgedBy:actor.name,judgedAt:null,text:required(a.text,20000),source:'本人核对 Case '+g.code,evidence:[]}});
+  return done({record:record?.id});
+ }
+ if(a.personal&&op==='commitPlan'){
+  const rows=a.rows as PlanRow[];
+  expect(Array.isArray(rows)&&rows.length&&rows.length<=12&&new Set(rows.map(r=>required(r.line))).size===rows.length);
+  const parent=currentCase();
+  expect(parent.status!=='closed','PARENT_CLOSED');
+  for(const row of rows){
+   required(row.name);required(row.body,12000);date(row.date);
+   expect(Array.isArray(row.materials??[]));
+  }
+  const p:Plan=entry.plan??={id,rev:rev(),rows,formal:a.formal===true,items:[]};
+  for(const [n,row] of rows.entries()){
+   if(p.items[n]?.done)continue;
+   const materials=row.materials??[];
+   try{
+    for(const m of materials)selectable(c,w,m.reference,true);
+    const strategy=row.strategy?{strategyId:string(row.strategy),expectedCaseRevision:p.rev,expectedStrategyRevision:integer(row.strategyRev)}:{};
+    const task=await c.createTaskWithMaterials({...step(n*2),caseId:id,name:row.name,dueDate:date(row.date),owner:actor,...strategy,
+     initialBrief:{body:row.body,draftOnly:true,providedBy:'',references:[],materials}});
+    const item=p.items[n]??={line:row.line,id:task.id,code:task.code,version:0,done:false};
+    if(p.formal){
+     const saved=await c.briefs.saveMaterialVersion({...step(n*2+1),id:task.id,expectedRevision:task.revision,expectedVersion:1,draftRevision:1});
+     item.version=saved.current!.version;
+    }
+    item.done=true;
+   }catch(e){
+    if(!entry.plan||!log[key])throw e;
+    save();
+    return {items:p.items,failed:n+1};
+   }
+   save();
+  }
+  return done({items:p.items});
+ }
  if(op==='group'){
   const name=required(a.name);
   expect(Array.isArray(a.rows)&&a.rows.length<=50);
@@ -308,6 +389,7 @@ export async function caseWork(c:CoreCommands,contents:ContentCommands,w:string,
     providedBy,reason:string(a.reason??'',5000)}));
   const receipt=op==='publish'?await linked(0,true,()=>c.briefs.saveMaterialVersion({...step(),id,expectedRevision:rev(),
    expectedVersion:version(),draftRevision:saved.draft!.revision})):saved;
+  if(a.personal&&typeof a.memo==='string')entry.memo={task:id,text:a.memo};
   return done({id},receipt);
  }
  const t=task(),taskBase={taskId:id,expectedRevision:rev()},external={...taskBase,expectedCollaborationRevision:integer(a.collab)};
@@ -500,7 +582,7 @@ export async function caseWork(c:CoreCommands,contents:ContentCommands,w:string,
    title,source:author,request:key,originals}));
   if(a.missing)materials.push({kind:'missing',name:required(a.missing),required:true,expected:null});
   const result=await c.deliveries.receive({...step(),...external,title,kind:a.stage?'stage':'final',
-   summary:'',done:'',notDone:'',evidence:report?'本人报告 '+report.reportId+' V'+report.version:'',limits:isLocal?string(a.limits??'',20000):'',source:{author,occurredAt:a.personal&&a.occurredAt?string(a.occurredAt):null},
+   summary:'',done:'',notDone:'',evidence:a.candidate?'WorkBuddy 候选 '+string(a.candidate):report?'本人报告 '+report.reportId+' V'+report.version:'',limits:isLocal?string(a.limits??'',20000):'',source:{author,occurredAt:a.personal&&a.occurredAt?string(a.occurredAt):null},
    basis:isLocal?{kind:'local-assessment',briefVersion:version()}:{kind:'handoff',handoffId:adopted!.id},
    materials,replaces:previous,...(a.gap?{respondsTo:string(a.gap)}:{})});
   return done({deliveryId:result.delivery.id,version:result.delivery.version});

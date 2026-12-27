@@ -160,11 +160,26 @@ export async function board(a:Input,base:string,dir:string,space:ReturnType<type
   return hits;
  }
  const {action:_,...args}=a;
+ if(action==='experienceFromReview'){
+  allow('id key deliveryId version reviewId body');
+  valid(uuid(id)&&uuid(key)&&uuid(a.reviewId)&&uuid(a.deliveryId)&&number(version));
+  const ctx=await work('delivery',{id,deliveryId:a.deliveryId,version}) as {current?:{id:string;decision:string};detail:{completeOriginal:boolean;supersededBy:unknown;delivery:{title:string}}};
+  valid(ctx.current?.id===a.reviewId&&ctx.current?.decision==='accepted'&&ctx.detail.completeOriginal&&!ctx.detail.supersededBy);
+  const ref={taskId:id,deliveryId:a.deliveryId,version:Number(version),reviewId:a.reviewId};
+  const old=Object.values(log).find(e=>e.experience?.reviewId===ref.reviewId);
+  if(old?.result)return old.result;
+  valid(typeof a.body==='string'&&a.body.trim()&&a.body.length<=12000);
+  const result=await work('kSave',{key,name:('经验 · '+ctx.detail.delivery.title).slice(0,200),body:a.body,
+   from:{kind:'delivery',...ref},scope:'本机经验'});
+  log[key]!.experience=ref;save();
+  return result;
+ }
  if(action==='kSave'){
   allow('key draftId revision fork target from experience name body conditions scope file source');
   valid(uuid(key)&&typeof a.name==='string'&&a.name.trim()&&a.name.length<=200);
   const from=a.from as Input|undefined;
-  valid(!from||['manual','report','file','dialog','knowledge'].includes(String(from.kind)));
+  valid(!from||['manual','report','file','dialog','knowledge','delivery'].includes(String(from.kind)));
+  if(from?.kind==='delivery')valid(uuid(from.reviewId)&&typeof a.body==='string'&&a.body.trim()&&typeof a.conditions==='string'&&a.conditions.trim());
   const target=a.target as Input|undefined;
   const lessons=a.draftId?knowledge.lineage(a.draftId):target?knowledge.lineage(target.id,target.version):[];
   const support=[];
@@ -175,15 +190,47 @@ export async function board(a:Input,base:string,dir:string,space:ReturnType<type
    const index=lessons.findIndex(l=>l.id===x.id);
    lessons.splice(index<0?lessons.length:index,index<0?0:1,{id:x.id,version:x.version});
   }
-  return work('kSave',{...args,...(lessons.length?{lessons,support}:{}),...(a.file?{file:upload.take(a)}:{})});
+  return work('kSave',{...args,...(from?.kind==='delivery'?{scope:a.conditions}:{}),...(lessons.length?{lessons,support}:{}),...(a.file?{file:upload.take(a)}:{})});
  }
  if(action==='goals'){allow('');return work(action,{})}
- if(action==='sources'){allow('kind q offset');return work(action,args)}
- if(action==='material'){allow('reference range');return work(action,args)}
+ if(action==='sources'){
+  allow('kind q offset');
+  const page=await work(action,args) as import('../shared/material-contracts.ts').MaterialDirectory;
+  const items=[];
+  for(const m of page.items){
+   if(m.reference.kind==='knowledge'){
+    try{await knowledge.asset(m.reference,false)}catch{continue}
+   }
+   items.push(m);
+  }
+  return {...page,items};
+ }
+ if(action==='material'){
+  allow('reference range');
+  const r=a.reference as {kind:string;id:string;version:number};
+  if(r.kind==='knowledge')await knowledge.asset(r,false);
+  return work(action,args);
+ }
  if(action==='goal'){
   allow('key name purpose criterion scope period');valid(uuid(key));return work(action,args);
  }
  valid(uuid(id));
+ if(action==='commitPlan'||action==='resumePlan'){
+  valid(uuid(key));
+  allow(action==='commitPlan'?'id key rev rows formal':'id key');
+  const rows=(action==='commitPlan'?a.rows:log[key]?.plan?.rows) as {materials?:Parameters<typeof knowledge.select>[0]}[];
+  valid(Array.isArray(rows)&&rows.length<=12);
+  for(const row of rows)await knowledge.select(row.materials??[]);
+  if(action==='commitPlan')return work(action,{key,id,rev:a.rev,rows:a.rows,formal:a.formal===true});
+  const plan=log[key]?.plan;
+  valid(plan?.id===id);
+  return work('commitPlan',{key,id,rev:plan.rev,rows:plan.rows,formal:plan.formal});
+ }
+ if(action==='judgeGoal'){
+  allow('key id rev goalId version goalRev conclusion text');
+  valid(uuid(key)&&proof===ownerDecision);
+  return work('judgeGoal',{...args,proof});
+ }
  if(action==='experience'){
   allow(a.change==='delete'?'id version key change relearn':'id version key change name conditions sample observation hypothesis counter advice unknown');
   valid(uuid(key));return knowledge.manage(a);
@@ -224,12 +271,24 @@ export async function board(a:Input,base:string,dir:string,space:ReturnType<type
    const view=await work(action,{id}) as {reports:{request:string}[];draft?:{revision:number;version:number};current?:{revision:number;version:number}};
    const current=knowledge.decorate(id,view.current);
    const draft=knowledge.decorate(id,view.draft,true,current?.version);
-   return {...view,current,draft,reports:view.reports.map(r=>{
+   for(const b of [current,draft])for(const m of b?.materials??[]){
+    if(m.reference.kind==='knowledge'){
+     try{await knowledge.asset(m.reference,false)}catch{Object.assign(m,{body:null,unavailable:true})}
+    }
+   }
+   return {...view,memo:Object.values(log).findLast(e=>e.result&&e.memo?.task===id)?.memo?.text??'',current,draft,reports:view.reports.map(r=>{
     const retry=log['attachment:'+r.request]?.steps[0];
     return retry&&!view.reports.some(x=>x.request===retry)?{...r,retry}:r;
    })};
   }
-  case 'briefVersion':allow('id version');return knowledge.decorate(id,await work(action,{id,version}) as {revision:number;version:number});
+  case 'briefVersion':{
+   allow('id version');
+   const b=knowledge.decorate(id,await work(action,{id,version}) as {revision:number;version:number});
+   for(const m of b?.materials??[])if(m.reference.kind==='knowledge'){
+    try{await knowledge.asset(m.reference,false)}catch{m.body=null}
+   }
+   return b;
+  }
   case 'caseView':allow('id');return work(action,{id});
   case 'localReceipt':
    allow('id key');valid(uuid(key));return work(action,{id,request:key});
@@ -241,10 +300,27 @@ export async function board(a:Input,base:string,dir:string,space:ReturnType<type
    allow('id version');
    if(knowledge.list().some(x=>x.id===id))return knowledge.view(id,version);
    const v=await work(action,{id,version}) as {id:string;version:number};
-   return {...v,...knowledge.usage(v),lessons:knowledge.lineage(id,version)};
+   const refs=(v as {snapshot?:{sources?:{reference:Input}[]}}).snapshot?.sources??[];
+   const supportCount=new Set(refs.filter(s=>s.reference.kind==='delivery').map(s=>s.reference.taskId)).size;
+   const runCount=Object.values(log).filter(e=>{
+    const r=(e.result as {provided?:{methods?:{id:string;version:number}[]}})?.provided;
+    return r?.methods?.some(m=>m.id===id&&m.version===version);
+   }).length;
+   let blocked=false;
+   if(refs.some(s=>s.reference.kind==='delivery')){
+    try{await knowledge.asset(v,false)}catch{blocked=true}
+   }
+   if(blocked)return {id,version,limited:true,blocked:true,links:[],history:{versions:[]},snapshot:{body:'',name:'来源已失效'}};
+   return {...v,supportCount,runCount,...knowledge.usage(v),lessons:knowledge.lineage(id,version)};
   }
   case 'kDraft':case 'kCompare':case 'kConfirm':{
    allow(action==='kConfirm'?'id revision key stamp':'id revision');
+   if(action==='kConfirm'){
+    const note=await work('kDraft',{draftId:id,revision:a.revision}) as {from:{kind:string};snapshot:{sources?:{kind:string}[]}};
+    if(note.from.kind==='delivery'||note.snapshot.sources?.some(x=>x.kind==='delivery')){
+     if(proof!==ownerDecision)throw Error('NOT_BOUND');
+    }
+   }
    const lessons=knowledge.lineage(id);
    if(action!=='kDraft')for(const ref of lessons)await knowledge.effective(ref);
    const d={draftId:id,revision:a.revision,...(lessons.length?{lessons}:{})};
@@ -263,7 +339,7 @@ export async function board(a:Input,base:string,dir:string,space:ReturnType<type
  valid(uuid(key));
  const t={id,key,version,rev:a.rev,collab:a.collab};
  const fields:Record<string,string>={
-  strategy:'name text',addTask:'name date strategy strategyRev',reference:'task',linkGoal:'goalId version',
+  setGoal:'name purpose scope period criterion goalId goalRev',strategy:'name text',addTask:'name date strategy strategyRev',reference:'task',linkGoal:'goalId version',
   agreement:'round version text',node:'round text date',nodeDone:'round version node',decision:'text detail basis standard',
   feedback:'text detail basis',observe:'',resumeCase:'',closeCase:'pending nodes outcome reason',reopen:'reason',
  };
@@ -278,6 +354,10 @@ export async function board(a:Input,base:string,dir:string,space:ReturnType<type
  if(typeof action==='string'&&Object.hasOwn(taskFields,action)){
   allow('id key rev collab version draft '+taskFields[action]);
   const data={...args,personal:true,...(a.file?{file:upload.take(a)}:{})};
+  if(['preflight','prepare','packet','exportPacket'].includes(action)||action==='fact'&&a.kind==='sent'){
+   const brief=await work('briefVersion',{id,version}) as {materials?:{reference:{id:string;version:number;kind:string}}[]};
+   for(const m of brief.materials??[])if(m.reference.kind==='knowledge')await knowledge.asset(m.reference,false);
+  }
   if(action==='preflight'||action==='prepare')await knowledge.outbound(id,Number(version));
   if(action==='packet'||action==='exportPacket'||action==='fact'&&a.kind==='sent'){
    const h=await work('snapshot',{id,handoff:a.handoff}) as {briefVersion:number};
@@ -299,13 +379,15 @@ export async function board(a:Input,base:string,dir:string,space:ReturnType<type
  }
  switch(action){
   case 'publish':case 'editDraft':{
-   allow('id key version rev collab draft body materials background');
+   allow('id key version rev collab draft body materials background memo');
+   valid(a.memo===undefined||typeof a.memo==='string'&&a.memo.length<=5000);
    const v=await work('taskView',{id}) as {draft?:{revision:number;version:number};current?:{revision:number;version:number}};
    const prior=knowledge.decorate(id,v.draft??v.current,!!v.draft,v.current?.version);
    const materials=(a.materials??prior?.materials??[]) as Parameters<typeof knowledge.select>[0];
    const selection=await knowledge.select(materials,(a.background===null?undefined:a.background??prior?.background) as Parameters<typeof knowledge.select>[1],prior?.backgrounds?.slice(1));
    const positions=knowledge.carry(id,v.draft??v.current,!!v.draft,v.current?.version??0,a.body,selection.backgrounds??[]);
-   return work(action,{...t,draft:a.draft,body:a.body,selection:{...selection,...positions},materials:materials.map(({reference,range})=>({reference,range}))});
+   return work(action,{...t,draft:a.draft,body:a.body,memo:a.memo,selection:{...selection,...positions},materials:materials.map(({reference,range})=>({reference,range}))});
+
   }
   case 'partialReport':{
    allow('id key version rev collab reportVersion title text');
@@ -323,7 +405,25 @@ export async function board(a:Input,base:string,dir:string,space:ReturnType<type
     ...(a.file?{file:upload.take(a)}:{})});
   }
   case 'submitLocal':
-   allow('id key version rev collab reportId reportVersion title text file stage missing limits previous gap');
+   allow('id key version rev collab reportId reportVersion title text file stage missing limits previous gap candidate');
+   if(a.candidate){
+    valid(uuid(a.candidate));
+    const receipt=log[a.candidate]?.result as {candidate?:Input};
+    const r=receipt?.candidate,input=r?.input as Input;
+    const prior=Object.values(log).findLast(e=>{
+     const s=(e.result as {started?:Input})?.started;
+     return !!s&&s.id===id&&s.identity===r?.identity;
+    });
+    valid(prior===log[a.candidate]);
+    valid(r&&r.id===id&&r.body===a.text&&input.rev===a.rev&&input.version===a.version&&input.collab===a.collab&&input.gap===a.gap);
+    const file=typeof r.file==='string'&&r.file?{name:'办理明细.csv',bytes:Buffer.from(r.file).toString('base64')}:undefined;
+    valid(!a.file===!file);
+    if(file){
+     const actual=upload.take(a);
+     valid(actual.name===file.name&&actual.bytes===file.bytes);
+    }
+    return work(action,{...args,stage:a.stage===true,...(file?{file}:{})});
+   }
    valid(a.stage===undefined||typeof a.stage==='boolean');
    return work(action,{...args,stage:a.stage===true,...(a.file?{file:upload.take(a)}:{})});
   case 'repairLocal':

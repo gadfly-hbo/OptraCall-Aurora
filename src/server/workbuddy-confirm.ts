@@ -19,7 +19,7 @@ const assets=new Map<string,[string,string]>([
 <label for="note">验收意见</label><textarea id="note" maxlength="20000"></textarea>
 <footer><button>取消</button><button id="confirm"></button></footer></section></main>
 <script src="/review.js"></script></html>`]],
- ['/review.css',['text/css',`*{box-sizing:border-box}body{font:14px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;margin:0;background:#f6f8fc;color:#172235}
+ ['/review.css',['text/css',`[hidden]{display:none!important}*{box-sizing:border-box}body{font:14px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;margin:0;background:#f6f8fc;color:#172235}
  main{width:min(540px,96%);margin:6vh auto;padding:22px;background:white;border:1px solid #e3e8f0;border-radius:15px;overflow-wrap:anywhere}
  .product-brand{--accent:#2563eb;--accent-soft:#e5edff;display:flex;align-items:center;gap:10px;flex:none;white-space:nowrap;line-height:1.4}
 .product-brand .brand-mark{position:relative;width:26px;height:29px;flex:none}
@@ -45,6 +45,23 @@ async function post(action,note){
 function end(text){$('section').hidden=true;$('#status').textContent=text}
 addEventListener('pagehide',()=>{if(!$('section').hidden)post('close').catch(()=>{})});
 post('read').then(d=>{
+ if(d.operation){
+  $('h1').textContent=d.operation;
+  $('#status').textContent=d.notice;
+  $('section strong').textContent=d.title;
+  $('section small').textContent=d.subtitle;
+  $('article').textContent=d.body;
+  for(const q of ['details','textarea','label'])$(q).hidden=true;
+  $('#confirm').textContent=d.button;
+  $('section').hidden=false;
+  $('button').onclick=async()=>{end('已取消。请返回 Buddy。');await post('close').catch(()=>{})};
+  $('#confirm').onclick=async()=>{
+   end('正在核对…');
+   try{await post('confirm','');end('已记录 · '+d.operation+'。请返回 Buddy 查看。')}
+   catch{end('本页已失效或结果待核，请回 Buddy 核对原操作。')}
+  };
+  return;
+ }
  const pass=d.decision==='accepted',label=pass?(d.complete?'通过并完成任务':'仅通过本份'):d.decision==='supplement'?'要求补交':'不接受';
  $('h1').textContent='本人验收 · '+label;
  $('#status').textContent=d.complete?'确认后完成此任务，目标仍需单独判断。':'本次决定不自动完成任务。';
@@ -67,19 +84,19 @@ post('read').then(d=>{
 ]);
 
 let active=0;
-export async function openDecision(host:DecisionHost,context:Record<string,unknown>,commit:(note:string)=>Promise<void>){
+export async function openDecision(host:DecisionHost,context:Record<string,unknown>,commit:(note:string)=>Promise<void>,cancel?:()=>void){
  if(active>=6)throw Error('BUSY');
  host.check();
  const expires=Date.now()+180000;
  let consumed=false;
- const page=await serveLocalPage(undefined,undefined,undefined,()=>{active--;clearTimeout(timer)},{
+ const page=await serveLocalPage(undefined,undefined,undefined,()=>{active--;clearTimeout(timer);if(!consumed)cancel?.()},{
   assets,
   async run(input){
    host.check();
    if(consumed||Date.now()>=expires)throw Error('REVISION_CONFLICT');
    if(Object.keys(input).some(k=>k!=='action'&&k!=='note'))throw Error('INVALID_INPUT');
    if(input.action==='read')return context;
-   if(input.action==='close'){consumed=true;return {}}
+   if(input.action==='close'){consumed=true;cancel?.();setTimeout(page.close,100).unref();return {}}
    if(input.action!=='confirm'||typeof input.note!=='string')throw Error('INVALID_INPUT');
    consumed=true;
    try{await commit(input.note)}finally{setTimeout(page.close,1000).unref()}

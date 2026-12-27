@@ -16,7 +16,7 @@ type Use=import('./business-memory.ts').LessonUse;
 type Picked=Use['selection']['items'][number];
 const backgrounds=(u?:Use)=>u?.selection.backgrounds??(u?.selection.background?[u.selection.background]:[]);
 export type Library={drafts?:Record<string,number>;seen?:Record<string,Ref&{kind:string;taskId?:string;caseId?:string;rev?:number}>;sent?:string[];use:string[];exclude:string[]};
-type Material=MaterialSelection&{purpose?:string};
+type Material=MaterialSelection&{purpose?:string;body?:string|null};
 type Brief={body?:string;revision:number;version:number;materials?:Material[]};
 const hash=(x:unknown)=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 function check(x:unknown,msg='INVALID_REFERENCE'):asserts x {if(!x)throw Error(msg)}

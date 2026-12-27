@@ -1,4 +1,4 @@
-import { build } from 'esbuild';
+import { build, transformSync } from 'esbuild';
 import { gzipSync } from 'node:zlib';
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -29,7 +29,8 @@ export async function buildWorkBuddy(dir,personal=false) {
     // Only the bundled, immutable script is compressed. No remote code or eval.
     const source=await readFile('src/workbuddy/personal.html','utf8');
     const html=source.replace(/<script>([\s\S]+)<\/script>/,(_,script)=>{
-      const data=gzipSync(script).toString('base64');
+      const packed=transformSync(script,{minify:true,target:'es2022',charset:'utf8',legalComments:'inline'});
+      const data=gzipSync(packed.code,{level:9}).toString('base64');
       return `<script>
         const panelBytes=Uint8Array.from(atob('${data}'),c=>c.charCodeAt(0));
         const stream=new Blob([panelBytes]).stream().pipeThrough(new DecompressionStream('gzip'));
