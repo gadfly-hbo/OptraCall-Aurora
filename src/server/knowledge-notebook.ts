@@ -7,7 +7,7 @@ import {parseKnowledgeWrite} from '../shared/knowledge-input.ts';
 export type Origin=
  |{kind:'report';taskId:string;reportId:string;version:number}
  |{kind:'self';taskId:string;record:string;version:number}
- |{kind:'delivery';taskId:string;deliveryId:string;version:number}
+ |{kind:'delivery';taskId:string;deliveryId:string;version:number;reviewId?:string}
  |{kind:'knowledge';id:string;version:number}
  |{kind:'dialog'|'manual'|'file'};
 export interface PersonalDraft {

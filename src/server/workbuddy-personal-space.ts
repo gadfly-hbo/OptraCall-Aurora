@@ -10,6 +10,7 @@ import { syncPath } from './workspace-generation.ts';
 import { personalBackup } from './workbuddy-personal-backup.ts';
 import {openCoreStore} from './core-storage.ts';
 import {assist,checkAssociation,type Host} from './workbuddy-personal-agent.ts';
+import {runOnce} from './workbuddy-run.ts';
 import {attachment,board} from './workbuddy-personal-board.ts';
 import {openDecision,type DecisionHost} from './workbuddy-confirm.ts';
 import {ownerDecision, type WorkLog} from './workbuddy-cases.ts';
@@ -74,6 +75,8 @@ export function personalSession(base:string,host?:Host,decision?:DecisionHost){
     writeFileSync(tmp,bytes,{flag:'wx',mode:0o600,flush:true});
     renameSync(tmp,path);syncPath(dir);
    }
+   if(a.action==='previewRun'||a.action==='authorizeRun'||a.action==='collectResult'||a.action==='cancelRun')
+    return await runOnce(dir,host,space,log,save,decision).panel(a);
    if(a.action==='assist'&&host)return await assist(a,host,base,dir,space,log,save);
    if(a.action==='list'){
     fields(a,[]);
@@ -98,6 +101,28 @@ export function personalSession(base:string,host?:Host,decision?:DecisionHost){
     return {body:note.snapshot.body};
    }
    if(a.action==='associate')checkAssociation(dir,id,a.id);
+   if(a.action==='prepareGoal'||a.action==='prepareMethod'){
+    if(!decision||!uuid(a.key)||!uuid(a.id))throw Error('NOT_BOUND');
+    const request=structuredClone(a),goal=a.action==='prepareGoal';
+    let ctx:Input;
+    if(goal){
+     const v=await board({action:'caseView',id:a.id},base,dir,space,log,save,upload) as {goal:{id:string;version:number;name:string;criterion:string};goalRev:number;item:{revision:number}};
+     check(v.goal?.id===a.goalId&&v.goal.version===a.version&&v.item.revision===a.rev&&v.goalRev===a.goalRev);
+     check(typeof a.text==='string'&&a.text.trim());
+     ctx={operation:'目标判断',title:v.goal.name,subtitle:'目标 V'+a.version,notice:'仅记录本次判断，任务进度保持不变。',
+      body:v.goal.criterion+'\n'+a.text,button:a.conclusion==='achieved'?'确认已达成':a.conclusion==='not_achieved'?'确认未达成':'确认待判断'};
+    }else{
+     const v=await board({action:'kCompare',id:a.id,revision:a.revision},base,dir,space,log,save,upload) as
+      {stamp:string;base:number;old?:{body:string;conditions:string};snapshot:{name:string;body:string;source:string;conditions:string};limited:boolean};
+     check(v.stamp&&v.stamp===a.stamp&&!v.limited);
+     const s=v.snapshot;
+     ctx={operation:'确认正式知识',title:s.name,subtitle:s.source,notice:'历史任务继续使用原版。',button:'确认正式版',
+      body:(v.old?'当前 V'+v.base+'\n'+v.old.body+'\n'+v.old.conditions+'\n\n':'')+'拟确认 V'+(v.base+1)+'\n'+s.body+'\n适用条件 · '+s.conditions};
+    }
+    return openDecision(decision,ctx,async()=>{
+     await run({...request,action:goal?'judgeGoal':'kConfirm'},ownerDecision);
+    });
+   }
    if(a.action==='prepareDecision'){
     if(!decision||host?.model)throw Error('NOT_BOUND');
     const request=structuredClone(a);

@@ -7,6 +7,7 @@ import {uuid} from '../shared/cloud-knowledge.ts';
 import type {openWorkBuddy} from './workbuddy-runtime.ts';
 import type {WorkLog} from './workbuddy-cases.ts';
 import {identity,privateText,check,turnIndex} from './workbuddy-personal-root.ts';
+import {runOnce} from './workbuddy-run.ts';
 import {library,type Library} from './workbuddy-personal-knowledge.ts';
 import {download} from './workbuddy-personal-board.ts';
 import {syncPath} from './workspace-generation.ts';
@@ -263,6 +264,13 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
  const work=(op:string,input:Input)=>space.work({op,key:key(),...input},log,save);
  const omit=model&&fingerprint?limits?.omit:undefined;
  const excluded=omit?[...thread.exclude,...omit]:thread.exclude;
+ if(model){
+  const session=runOnce(dir,host,space,log,save,undefined,excluded);
+  if(session.handles(a)){
+   requireValue(restrictions!=='off','NOT_BOUND');
+   return await session.model(a);
+  }
+ }
  const kb=library(space,log,save,excluded);
  if(!model&&op==='useDraft'){
   requireValue(uuid(id)&&Number.isInteger(a.revision));
