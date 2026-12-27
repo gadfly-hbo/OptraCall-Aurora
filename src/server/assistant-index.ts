@@ -92,7 +92,7 @@ export function createAssistantIndex(db:DatabaseSync,p:Port){
   const row=db.prepare('SELECT activity FROM assistant_turns WHERE conversation=? AND operation_id=?').get(id,operationId);
   return row?JSON.parse(String(row.activity)):[];
  }
- function begin(id:string,revision:number,operationId:string,saved:Pick<SavedModel,'provider'|'route'|'model'|'revision'>,range='',intent:object={},boundary?:{restart:boolean;privateTurn:boolean}){
+ function begin(id:string,revision:number,operationId:string,saved:Pick<SavedModel,'provider'|'route'|'model'|'revision'>,range='',intent:object={},boundary?:{restart:boolean;privateTurn:boolean;omitted?:string[]}){
   check(id);
   const model={provider:saved.provider,route:saved.route,model:saved.model,revision:saved.revision};
   let dispatch=false;
@@ -101,6 +101,7 @@ export function createAssistantIndex(db:DatabaseSync,p:Port){
    if(current.revision!==revision)fail('REVISION_CONFLICT');
    if(!current.input.trim())fail('INVALID_INPUT');
    if(db.prepare("SELECT 1 FROM assistant_turns WHERE conversation=? AND state='unknown'").get(id))fail('INVALID_STATE');
+   if(boundary?.omitted&&current.target.kind==='task')policy.claim(current.target.object,boundary.omitted);
    const startedAt=time();
    db.prepare("INSERT INTO assistant_turns(conversation,operation_id,revision,model,started_at,state,error,range_key,sources,suggestions,activity) VALUES(?,?,?,?,?,'unknown','',?,'[]','[]','[]')")
     .run(id,operationId,revision,JSON.stringify({...model,...boundary}),startedAt,range);
@@ -135,12 +136,23 @@ export function createAssistantIndex(db:DatabaseSync,p:Port){
   const th=read(id);
   const pointer=(s:string)=>({start:th.input.indexOf(s),length:s.length});
   // An inference is not a source offset. Never journal its prose in the thread.
-  const items=[...b.items].map(([key,{agreement,delivery,inference,...item}])=>[key,{...item,
+  const items=[...b.items].map(([key,{statement,agreement,delivery,inference,...item}])=>[key,{...item,
    ...(inference?{bases:inference.bases}:{}),
+   ...(statement?{owner:pointer(statement.quote)}:{}),
    ...(agreement?{owner:pointer(agreement.quote),year:agreement.year}:{}),...(delivery?{hash:delivery.hash}:{})}]);
   const changes=[...b.changes].map(([key,{qualification,...change}])=>[key,{...change,span:pointer(qualification)}]);
   db.prepare("UPDATE assistant_turns SET model=json_set(model,'$.pending',json(?)) WHERE conversation=? AND operation_id=? AND revision=? AND state='unknown'")
     .run(JSON.stringify({epoch:b.epoch,items,changes}),id,op,th.revision);
+ }
+ // Bind recovery to the last outbound request. Persist no passage or provider payload.
+ function coverage(id:string,op:string,proof?:string){
+  const th=read(id);
+  if(proof!==undefined){
+   db.prepare("UPDATE assistant_turns SET model=json_set(model,'$.coverage',?) WHERE conversation=? AND operation_id=? AND revision=? AND state='unknown'")
+    .run(proof,id,op,th.revision);
+   return proof;
+  }
+  return db.prepare("SELECT json_extract(model,'$.coverage') AS proof FROM assistant_turns WHERE conversation=? AND operation_id=? AND revision=? AND state='unknown'").get(id,op,th.revision)?.proof;
  }
  function pending(){
   return db.prepare("SELECT t.conversation AS id,t.operation_id AS op FROM assistant_turns t JOIN assistant_threads a USING(conversation) WHERE a.workspace_id=? AND a.actor_id=? AND a.target IS NOT NULL AND t.state='unknown' AND json_type(t.model,'$.pending')='object' ORDER BY t.sequence LIMIT 16").all(...owner) as {id:string;op:string}[];
@@ -154,6 +166,12 @@ export function createAssistantIndex(db:DatabaseSync,p:Port){
   if(journal.epoch!==current.epoch)return;
   const part=(text:string,s:Offset)=>text.slice(s.start,s.start+s.length);
   for(const [key,{owner,year,hash,bases,...item}] of journal.items){
+   if(owner&&!year){
+    if(th.target.kind!=='case'||item.source.split(':')[1]!==th.target.object)continue;
+    const quote=part(th.input,owner);
+    if(!quote||quote!==th.input.trim())continue;
+    item.statement={caseId:th.target.object,quote};
+   }
    if(owner&&year)item.agreement={quote:part(th.input,owner),year};
    if(hash){
     const body=bodies.get(item.source);
@@ -184,7 +202,7 @@ export function createAssistantIndex(db:DatabaseSync,p:Port){
  function finish(id:string,op:string,state:Exclude<Turn['state'],'unknown'>,error='',associations?:ReadonlyMap<string,'background'|'conflict'>,learning?:Learning){
   return runTransaction(db,()=>{
    const thread=read(id);
-   const row=db.prepare("UPDATE assistant_turns SET model=json_remove(model,'$.pending'),state=?,error=?,finished_at=? WHERE conversation=? AND operation_id=? AND state='unknown' RETURNING revision")
+   const row=db.prepare("UPDATE assistant_turns SET model=json_remove(model,'$.pending','$.coverage'),state=?,error=?,finished_at=? WHERE conversation=? AND operation_id=? AND state='unknown' RETURNING revision")
     .get(state,error,time(),id,op);
    if(!row)return fail('INVALID_STATE');
    if(state==='done'&&learning&&(learning.items.size||learning.changes.size)&&thread.revision===row.revision&&!thread.scope.temporary&&!thread.scope.include.length){
@@ -205,5 +223,14 @@ export function createAssistantIndex(db:DatabaseSync,p:Port){
    db.prepare("UPDATE assistant_threads SET target=NULL,input='',scope='{}',revision=revision+1 WHERE conversation=?").run(id);
   },fail);
  }
- return {policy:assistantPolicy(db,workspaceId,actorId,p.scope,p.actor),create,edit,list,read,turns,contextTurns,stage,pending,recover,wasPrivate,activity,begin,amend,finish,forget};
+ const policy=assistantPolicy(db,workspaceId,actorId,p.scope,p.actor);
+ function omissions(id:string){
+  const items=new Map<string,string[]>();
+  for(const r of db.prepare(`SELECT operation_id,json_extract(model,'$.omitted') omitted FROM assistant_turns
+   JOIN assistant_threads USING(conversation) WHERE workspace_id=? AND actor_id=? AND conversation=?
+   AND json_array_length(model,'$.omitted')>0`).iterate(...owner,id))
+   items.set(String(r.operation_id),JSON.parse(String(r.omitted)));
+  return items;
+ }
+ return {policy,omissions,create,edit,list,read,turns,contextTurns,stage,coverage,pending,recover,wasPrivate,activity,begin,amend,finish,forget};
 }

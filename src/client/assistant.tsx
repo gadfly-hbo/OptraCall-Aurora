@@ -209,9 +209,16 @@ export function Assistant({pins,w,actor,workspace,page,start,close,navigate,chan
    if(!send)return;
    // Only pasted text can be added in the same confirmation. A newly resolved
    // source or changed version must be displayed before it can be sent.
-   const changedSource=fresh.authorized.some(k=>k!=='temporary'&&!view.catalog.some(s=>
-    s.key===k&&fresh.catalog.some(x=>x.key===k&&x.digest===s.digest&&s.title===x.title)));
-   if(!fresh.model||fresh.model.revision!==view.model?.revision||fresh.historyUnavailable||changedSource||
+   // On-demand historical reads are listed on the completed turn, not
+   // the initial catalog. Only reuse a live, identical receipt on both sides.
+   const sources=(v:AssistantView)=>v.coveredCase&&v.range===view.range
+    ?v.catalog.concat(v.turns.filter(t=>t.state==='done'&&t.range===v.range)
+      .flatMap(t=>t.sources.filter(s=>s.key.startsWith('memory:')&&!v.catalog.some(x=>x.key===s.key))))
+    :v.catalog;
+   const before=sources(view),after=sources(fresh);
+   const changedSource=fresh.authorized.some(k=>k!=='temporary'&&!before.some(s=>
+    s.key===k&&after.some(x=>x.key===k&&x.digest===s.digest&&s.title===x.title)));
+   if(view.coveredCase&&!fresh.coveredCase&&!selection||!fresh.model||fresh.model.revision!==view.model?.revision||fresh.historyUnavailable||changedSource||
       fresh.range!==view.range&&JSON.stringify(scope)===JSON.stringify(thread.scope)){
     notify('模型或资料范围已变化，请重新核对后发送。');return;
    }
@@ -258,6 +265,7 @@ export function Assistant({pins,w,actor,workspace,page,start,close,navigate,chan
  function submit(){
   if(!view?.model||!c||active||busy||conflict||view.stale||unknown||missingTurn||view.historyUnavailable||!text.current.trim())return;
   if(windowScope(c)){setRange('edit');return;}
+  if(view.coveredCase&&!selection)return void save(view.thread.scope,true);
   const signature=view.range+':'+view.model.revision;
   if(read(key+'.permit.'+c)===signature)return void save(view.thread.scope,true);
   const review=caseReviewKey(view.thread);
@@ -404,7 +412,7 @@ export function Assistant({pins,w,actor,workspace,page,start,close,navigate,chan
   {sheetTitle&&switchNotice}
   {sheetTitle&&view?.stale&&<div role="alert" className="aa-warning">{uiText("基准已变化，请重新核对。")}</div>}
   {(missingTurn||note||view?.historyUnavailable||unknown)&&<div className="aa-warning" role="status">{missingTurn?
-   <>{uiText("未找到本轮提交记录，无法确认是否送达。请重读记录，避免重复提交。")}<button className="text-link" disabled={busy} onClick={()=>{
+   <>{uiText("未找到本轮提交记录，无法确认是否送达。已保留输入，未自动重发。")}<button className="text-link" disabled={busy} onClick={()=>{
      if(c&&read(pending(c))===pendingId&&keep(pending(c),null)){
       keep(key+'.permit.'+c,null);notify('已保留输入，未重发。再次发送前请核对范围。');
      }

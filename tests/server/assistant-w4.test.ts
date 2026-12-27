@@ -84,3 +84,69 @@ test('W4 paid automation requires a finite allowance and the same settings at ev
  p.save(3,{type:'auto',value:false},'processor');
  assert.throws(()=>p.consume(newer.checks!.id,'processor'));
 });
+
+test('N09 同轮核对获准留取原文，验收前不跨工作使用，验收后无须补学',async t=>{
+ const dir=mkdtempSync(join(tmpdir(),'aurora-check-')),store=openWorkspaceStore(dir);
+ t.after(()=>{store.close();rmSync(dir,{recursive:true,force:true});});
+ const actor={kind:'local' as const,id:'local:111',name:'本机'},w=store.workspace.id;
+ const api=store.forActor(actor),base=()=>({workspaceId:w,operationId:randomUUID()});
+ const internal='要求低客流测算\n【内部背景】底线九万';
+ const task=api.createTask({...base(),name:'测算',initialBrief:{body:internal,references:[],providedBy:''}});
+ const input={...base(),id:task.id,expectedRevision:task.revision,expectedCollaborationRevision:0,expectedBriefVersion:1,
+  kind:'initial' as const,predecessorId:null,recipient:'合成离线',visibility:'restricted' as const,publicSummary:'',
+  referenceKeys:[],contentIds:[],requirementsConfirmed:true,note:''};
+ await assert.rejects(api.collaboration.preview(input));
+ await assert.rejects(api.collaboration.preview({...input,omitBackground:true,visibility:'public',publicSummary:'底线九万'}));
+ const h=(await api.collaboration.prepare({...input,omitBackground:true})).handoff!;
+ assert.equal(h.snapshot.brief.body,'要求低客流测算');
+ assert.equal(api.briefs.view(w,task.id).current?.body,internal);
+ for(const kind of ['sent','accepted','started'] as const){
+  const current=api.collaboration.view(w,task.id);
+  await api.collaboration.fact({...base(),id:task.id,expectedRevision:current.item.revision,expectedCollaborationRevision:current.revision,
+   handoffId:h.id,kind,evidence:'合成人工回执',occurredAt:null,materialsProvided:true,rightsDisposition:'',priorStateBasis:''});
+ }
+ const bytes=Buffer.from('合成交付');
+ const file=await store.contentsForActor(actor).save({...base(),name:'合成.md',sizeBytes:bytes.length,
+  sha256:createHash('sha256').update(bytes).digest('hex'),mediaType:'text/markdown',representation:{kind:'text',coverage:'full'}},bytes);
+ const current=api.collaboration.view(w,task.id);
+ const {delivery}=await api.deliveries.receive({...base(),taskId:task.id,expectedRevision:current.item.revision,expectedCollaborationRevision:current.revision,
+  title:'阶段成果',kind:'final',summary:'',done:'',notDone:'',evidence:'',limits:'',source:{author:null,occurredAt:null},basis:{kind:'handoff',handoffId:h.id},
+  materials:[{kind:'body',contentId:file.content.id,required:true}],replaces:null});
+ const thread=api.assistant.create(randomUUID(),{kind:'task',object:task.id,part:'check',record:delivery.id,version:delivery.version});
+
+ const host={...assistantAccess(api),processor:()=>'isolated'};
+ const model=api.modelSettings.save({...base(),actorId:actor.id,expectedRevision:0,model:'sample',provider:'openai',route:'official'});
+ api.assistant.policy.save(0,{type:'grant',grant:{mode:'workspace',future:true,business:true,knowledge:false,memory:true},
+  operation:randomUUID(),range:'',modelRevision:1},digest('isolated'),'task:'+task.id);
+ const c=thread.conversation,id=randomUUID();
+ const th=api.assistant.edit(c,thread.revision,{input:'核对交付。',scope:thread.scope});
+ const ctx=await collectSources(host,w,th);
+ api.assistant.begin(c,th.revision,id,model,ctx.digest);
+ assert.deepEqual(turnTools(host,w,th,id,ctx).map(x=>x.name),['aurora_search_sources']);
+ const commission=(learn:boolean)=>{
+  const policy=api.assistant.policy;
+  if(learn)policy.save(policy.read().revision,{type:'continuity',workspace:true,requests:0,assist:false,review:true,modelRevision:1},digest('isolated'));
+  policy.save(policy.read().revision,{type:'checks',requests:3,first:true,follow:false,draft:false},digest('isolated'));
+  return policy.read().checks!.id;
+ };
+ const plain=commission(false);
+ assert.equal(turnTools(host,w,th,id,ctx,undefined,plain).length,1);
+ const delegated=commission(true);
+ assert.equal(turnTools(host,w,th,id,ctx,undefined,plain).length,1);
+ const commissioned=await collectSources(host,w,th);
+ const tools=turnTools(host,w,th,id,commissioned,undefined,delegated);
+ assert.deepEqual(tools.map(x=>x.name),['aurora_search_sources','aurora_keep_evidence']);
+ const quote={quote:'合成交付',kind:'observation'};
+ await assert.rejects(tools[1]!.run(quote));
+ await tools[0]!.run({query:'delivery:'+delivery.id+':1',offset:'0'});
+ await tools[1]!.run(quote);
+ api.assistant.finish(c,id,'done','',commissioned.associations,commissioned.learning);
+ const read=()=>api.assistant.policy.insights('合成交付','',[]);
+ assert.equal(read().length,0);
+ const revision=api.collaboration.view(w,task.id);
+ await api.acceptance.write({...base(),taskId:task.id,deliveryId:delivery.id,version:1,expectedRevision:revision.item.revision,
+  expectedCollaborationRevision:revision.revision,decision:'accepted',note:'',completeTask:true,previousReviewId:null,correctionReason:null,
+  stateEffect:'keep',supplementAndSend:false,opinions:[]});
+ assert.equal(read().length,1);
+ assert.equal(api.assistant.policy.nextWork(digest('isolated')),undefined);
+});

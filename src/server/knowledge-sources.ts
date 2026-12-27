@@ -9,6 +9,11 @@ import {canonicalJson} from '../shared/canonical-json.ts';
 import type {RootErrorCode} from './root-commands.ts';
 interface Port {workspaceId:string;actor:LocalActor;scope(w:unknown):void;fail(code:RootErrorCode):never;deliveries:DeliveryCommands;knowledge(id:string,n:number):KnowledgeDetail;packages?:{read(ref:Extract<KnowledgeSourceRef,{kind:'package'}>,signal?:AbortSignal):Promise<{snapshot:KnowledgeSourceSnapshot;body:string|null}>;verify(ref:Extract<KnowledgeSourceRef,{kind:'package'}>,snapshot:KnowledgeSourceSnapshot):void}}
 const hash=(text:string)=>createHash('sha256').update(text,'utf8').digest('hex');
+export function deliverySnapshot(ref:Extract<KnowledgeSourceRef,{kind:'delivery'}>,selection:DeliverySelectedMaterial,textSha256:string|null):KnowledgeSourceSnapshot{
+  const d=selection.delivery;
+  return {reference:ref,title:selection.material.name,representation:selection.content.representation,content:selection.content,textSha256,
+   origin:{kind:'delivery',actor:d.actor,recordedAt:d.recordedAt,operationId:d.operationId,externalSource:d.source,materialReceipt:selection.receipt?{id:selection.receipt.id,actor:selection.receipt.actor,recordedAt:selection.receipt.recordedAt,operationId:selection.receipt.operationId}:null}};
+}
 export function createKnowledgeSources(db:DatabaseSync,p:Port):KnowledgeSources{
  const w=p.workspaceId;
  function read<T>(fn:()=>T):T{const own=!db.isTransaction;if(own)db.exec('BEGIN');try{const result=fn();if(own)db.exec('COMMIT');return result;}catch(e){if(own&&db.isTransaction)try{db.exec('ROLLBACK');}catch{try{db.close();}catch{}p.fail('STORAGE_UNKNOWN');}throw e;}}
@@ -16,9 +21,7 @@ export function createKnowledgeSources(db:DatabaseSync,p:Port):KnowledgeSources{
  function reference(space:string,value:KnowledgeSourceRef){p.scope(space);const ref=parse(()=>parseKnowledgeSourceRef(value));if(ref.workspaceId!==w)p.fail('FORBIDDEN');return ref;}
  function delivery(ref:Extract<KnowledgeSourceRef,{kind:'delivery'}>,selection:DeliverySelectedMaterial,textSha256:string|null):KnowledgeSourceSnapshot{
   if(selection.content.id!==ref.contentId||(selection.receipt?.id??null)!==ref.receiptId)p.fail('REVISION_CONFLICT');
-  const d=selection.delivery;
-  return {reference:ref,title:selection.material.name,representation:selection.content.representation,content:selection.content,textSha256,
-   origin:{kind:'delivery',actor:d.actor,recordedAt:d.recordedAt,operationId:d.operationId,externalSource:d.source,materialReceipt:selection.receipt?{id:selection.receipt.id,actor:selection.receipt.actor,recordedAt:selection.receipt.recordedAt,operationId:selection.receipt.operationId}:null}};
+  return deliverySnapshot(ref,selection,textSha256);
  }
  function knowledge(ref:Extract<KnowledgeSourceRef,{kind:'knowledge'}>){
   const v=p.knowledge(ref.id,ref.version).version;if(v.fingerprint!==ref.fingerprint)p.fail('REVISION_CONFLICT');

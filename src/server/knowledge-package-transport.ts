@@ -15,7 +15,15 @@ function decodedName(flags:number,raw:Buffer,extraFields:ExtraField[]){
 }
 /** SDK owns ZIP parsing/decompression. The adapter adds this contract's actual
  * byte, name, CRC, redundant-header and resource policy, without extraction. */
-export async function readPackageTransport(input:PackageReaderInput,signal?:AbortSignal){
+export function readPackageTransport(input:PackageReaderInput,signal?:AbortSignal){
+ return readTransport(input,signal);
+}
+// Metadata checks still cover the entire archive. Only selected office parts
+// are decompressed. Package validation always uses the full reader above.
+export function readSelectedParts(input:Extract<PackageReaderInput,{kind:'zip'}>,paths:ReadonlySet<string>){
+ return readTransport(input,undefined,paths);
+}
+async function readTransport(input:PackageReaderInput,signal?:AbortSignal,parts?:ReadonlySet<string>){
  checkPackageSignal(signal);const all=new Map<string,Buffer>(),seen=new Map<string,boolean>();let total=0,metadata=0,entries=0,files=0;
  function register(path:string,directory:boolean){
   if(++entries>limits.files*2+128||(metadata+=Buffer.byteLength(path))>limits.manifestBytes)fail('LIMIT_EXCEEDED');
@@ -51,6 +59,7 @@ export async function readPackageTransport(input:PackageReaderInput,signal?:Abor
     if(!(entry.generalPurposeBitFlag&8)&&(local.crc32!==entry.crc32||local.compressedSize!==entry.compressedSize&&local.compressedSize!==0xffffffff||local.uncompressedSize!==entry.uncompressedSize&&local.uncompressedSize!==0xffffffff))fail('INVALID_ARCHIVE');
     const start=entry.relativeOffsetOfLocalHeader,end=local.fileDataStart+entry.compressedSize;
     if(!Number.isSafeInteger(start)||start<0||end>input.bytes.byteLength||end<local.fileDataStart||ranges.some(r=>start<r.end&&r.start<end))fail('INVALID_ARCHIVE');ranges.push({start,end});
+    if(parts&&!parts.has(name))continue;
     const stream=await zip.openReadStreamPromise(entry),cancel=()=>stream.destroy(new PackageReaderError('ABORTED'));signal?.addEventListener('abort',cancel,{once:true});
     try{await collect(name,stream,directory,entry.crc32);}finally{signal?.removeEventListener('abort',cancel);stream.destroy();}
    }

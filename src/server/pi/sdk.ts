@@ -3,7 +3,7 @@ import {mkdtempSync,rmSync,readFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import type {Context,Runtime} from './domain.ts';
 import type {Route} from './routes.ts';
-import type {ModelSnapshot,TurnResult} from './port.ts';
+import {InvalidDraftReference,type ModelSnapshot,type TurnResult} from './port.ts';
 import type {ModelRoute} from '../../shared/model-settings.ts';
 
 export interface BoundModel extends ModelSnapshot {connection:Route;credential:string}
@@ -140,6 +140,10 @@ export async function openRuntime(config:BoundModel,ctx:Context,native?:NativeSe
  }
 }
 
+export async function volatileManager(dir:string){
+ const {SessionManager}=await import('@earendil-works/pi-coding-agent');
+ return SessionManager.inMemory(dir);
+}
 export async function nativeManager(dir:string,conversation:string,file?:string){
  const {SessionManager,parseSessionEntries,CURRENT_SESSION_VERSION}=await import('@earendil-works/pi-coding-agent');
  if(!file)return SessionManager.create(dir,dir,{id:conversation});
@@ -170,7 +174,7 @@ export function contextTool(read:()=>Promise<string>,ctx:Context):NonNullable<To
 /** Only registered management tools, with server-supplied descriptors. No provider or file capability. */
 export function managementTool(tool:import('./port.ts').ManagementTool,ctx:Context):NonNullable<Tools>[number]{
  const fields=Object.keys(tool.fields).sort();
- const properties=Object.fromEntries(fields.map(name=>[name,{type:'string',description:tool.fields[name]}]));
+ const properties=Object.fromEntries(fields.map(name=>[name,{type:'string',description:tool.fields[name],...(tool.allowed?.[name]?{enum:tool.allowed[name]}:{})}]));
  return {name:tool.name,label:tool.name,description:tool.description,
   ...(tool.preferStrictParameters?{constrainedSampling:{type:'json_schema',strict:'prefer'} as const}:{}),
   parameters:{type:'object',properties,required:fields,additionalProperties:false} as unknown as NonNullable<Tools>[number]['parameters'],
@@ -186,7 +190,30 @@ export function managementTool(tool:import('./port.ts').ManagementTool,ctx:Conte
    const data=params as Record<string,string>;
    if(!data||Object.keys(data).sort().join()!==fields.join()||fields.some(k=>typeof data[k]!=='string'))throw Error('参数错误');
    let text:string;
-   try{text=await tool.run(data,signal??ctx.signal);}catch{throw Error('操作未确认，来源、权限或基准可能变化。请核对实际回执，不要重复发起。');}
+   try{text=await tool.run(data,signal??ctx.signal);}catch(error){
+    if(signal?.aborted||!ctx.isCurrent())throw Error('CANCELLED');
+    if(error instanceof InvalidDraftReference)throw Error('参数错误，未执行。摘要或条件可用完整文字，引用正文时该字段只能填 @text。');
+    if(error instanceof Error&&error.name==='RootCommandError'&&'code' in error){
+     if(error.code==='INVALID_INPUT'){
+      if(tool.name==='aurora_search_sources')throw Error('参数错误，未执行。查询须为文本，起点为非负整数字符串。');
+      if(tool.name==='aurora_prepare_draft')throw Error('参数错误，未执行。核对候选类型、非空标题和正文。无稿可直接回答。');
+      if(tool.name==='aurora_cite_source')throw Error('参数错误，未执行。仅接受已完整读取的 knowledge: 或 memory: 原件键。');
+      if(tool.name==='aurora_derive_method'||tool.name==='aurora_qualify_method')throw Error('本次未执行。核对已读原件及引文，方法和边界各 1–600 字。附加依据仅限其他已读观察或原文方法的经验键。');
+      if(tool.name==='aurora_record_finding')throw Error('未执行。核对问题键、已读反馈和范围原文。');
+      if(tool.name==='aurora_keep_evidence'||tool.name==='aurora_case_insight'){
+       const hint=data.key==='@owner'?'核对本轮本人完整原话和用途。'+(tool.name==='aurora_keep_evidence'?tool.description:''):
+        data.kind==='finding'?'目标须为已读的独立问题或假设键。结果与覆盖范围 condition 各取同一反馈的连续原文。':
+        ['support','counter'].includes(data.kind??'')?'目标须为已读的独立问题或假设键。':
+        data.kind==='revision'?'修订线索需要本案新记录与已读旧原件。':
+        data.kind==='retelling'?'未建立同源关系。须为不同原件，且本案原文有可核实的转述出处。':'核对已读原件、用途和原文片段。';
+       throw Error('本次参数被拒绝，未执行。'+hint);
+      }
+     }
+     if(error.code==='REVISION_CONFLICT')throw Error('依据或许可已变化。停用旧依据，只能在当前许可内重新核实。');
+     if(error.code==='FORBIDDEN')throw Error('当前范围不允许此操作，停止该操作。');
+    }
+    throw Error('操作未确认。仅可按原操作查询已有结果，禁止重发、推定成功或要求用户代查内部回执。');
+   }
    if(!ctx.isCurrent()||signal?.aborted)throw Error('CANCELLED');
    return {content:[{type:'text',text}],details:{}};
   }};

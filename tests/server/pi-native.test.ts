@@ -133,3 +133,14 @@ test('R5 management tools opt in to constrained sampling without relaxing argume
  await tool.execute('valid',data,ctx.signal,undefined,{} as never);
  assert.equal(calls,1);
 });
+
+test('W3 局部结果拒绝回执区分已读目标和原文范围，不能要求本人重查',async()=>{
+ const {managementTool}=await import('../../src/server/pi/sdk.ts');
+ const {RootCommandError}=await import('../../src/server/root-commands.ts');
+ const ctx={signal:new AbortController().signal,cancel(){},requestId:randomUUID(),isCurrent:()=>true,emit(){}};
+ const tool=managementTool({name:'aurora_case_insight',description:'合成反馈',
+  fields:{key:'来源',kind:'用途',condition:'条件',quote:'原文',target:'问题'},
+  async run(){throw new RootCommandError('INVALID_INPUT');}},ctx);
+ const attempt={kind:'finding',key:'record:x',condition:'推断范围',quote:'仅有一组记录',target:'memory:insight:y'};
+ await assert.rejects(tool.execute('scope',attempt,ctx.signal,undefined,{} as never),/未执行.*已读.*覆盖范围.*连续原文/);
+});

@@ -4,10 +4,10 @@ import {createHash} from 'node:crypto';
 import {lstatSync,existsSync,unlinkSync,mkdirSync,readdirSync,realpathSync,rmdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {createDomain} from './domain.ts';
-import {contextTool,managementTool,nativeManager,openRuntime,type BoundModel} from './sdk.ts';
+import {contextTool,managementTool,volatileManager,nativeManager,openRuntime,type BoundModel} from './sdk.ts';
 
 interface Identity {conversation:string;kind:'case'|'task'|'knowledge'|'goal'|'workspace';object:string;version:number}
-interface Scope {before?(payload:unknown):void;after?(status:number):void;restart?:boolean;verify?():void;systemPrompt:string;range?:string;tools?:ManagementTool[];readContext?():Promise<string>}
+interface Scope {volatile?:boolean;before?(payload:unknown):void;after?(status:number):void;restart?:boolean;verify?():void;systemPrompt:string;range?:string;tools?:ManagementTool[];readContext?():Promise<string>}
 interface Binding {key:string;conversation:string;resume:boolean;scope:Scope}
 function privateDirectory(path:string,create:boolean){
  if(create)mkdirSync(path,{mode:0o700,recursive:true});
@@ -53,7 +53,13 @@ export function createManagementSessions(dataDir:string,workspaceId:string,actor
     current.answer+=m.content.flatMap(x=>x.type==='text'?[x.text]:[]).join('');
     outcomes?.set(current.operationId,m.stopReason);
     if(pending?.op===current.operationId)for(const part of m.content){
-     if(part.type!=='toolCall'||part.name!=='aurora_case_insight')continue;
+     if(part.type!=='toolCall')continue;
+     if(part.name==='aurora_derive_method'||part.name==='aurora_qualify_method'){
+      const {method,boundary,counter,revisit}=part.arguments;
+      if(typeof method==='string'&&typeof boundary==='string'&&method.length<=600&&boundary.length<=600)
+       pending.inferences.push(JSON.stringify({method,boundary,...(counter?{counter}:{}),...(revisit?{revisit}:{})}));
+     }
+     if(part.name!=='aurora_case_insight')continue;
      const {kind,condition}=part.arguments;
      if(kind==='derive'&&typeof condition==='string'&&condition.length<=3000)pending.inferences.push(condition);
     }
@@ -81,6 +87,8 @@ export function createManagementSessions(dataDir:string,workspaceId:string,actor
     created=undefined;
    }
    try{
+    if(owner.scope.volatile)manager=await volatileManager(dataDir);
+    else {
     const root=join(realpathSync(dataDir),'pi-sessions');
     privateDirectory(root,!owner.resume);
     const dir=join(root,owner.key);
@@ -93,6 +101,7 @@ export function createManagementSessions(dataDir:string,workspaceId:string,actor
     if(owner.resume&&!file)throw Error('HISTORY');
     manager=await nativeManager(dir,owner.conversation,file);
     owner.resume=true;
+    }
    }catch{releaseEmpty();throw Error('HISTORY');}
    try{
     ctx.signal.throwIfAborted();
