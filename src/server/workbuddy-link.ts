@@ -1,9 +1,10 @@
-import {linkActions as capabilities} from '../shared/personal-link.ts';
+import {linkActions,roundActions} from '../shared/personal-link.ts';
 import {dirname,join} from 'node:path';
 import {createHash,randomUUID} from 'node:crypto';
 import {linkCall,localFile} from './link-channel.ts';
 import {cardEpoch} from './workbuddy-install.ts';
 
+const capabilities=[...linkActions,...roundActions];
 type Saved={install:string;key:string;linked:boolean;token:string;task?:string;pending?:Record<string,{id:string;operation:string}>};
 type Input=Record<string,unknown>;
 
@@ -56,7 +57,7 @@ export function buddyLink(base:string,install:string){
     check();return {linked:false,paired:!!x,...invitation};
    }
    const remote=(a:Input)=>linkCall(dir,{...a,install,client,session,capabilities,key:x!.key,protocol:1});
-   const write=op==='append'||op==='attach';
+   const write=op==='append'||op==='attach'||op==='take'||op==='submit';
    if(write){
     if(typeof action.id!=='string'||typeof action.operation!=='string'||!/^[-0-9a-f]{36}$/.test(action.id)||!/^[-0-9a-f]{36}$/.test(action.operation))throw Error('INVALID_INPUT');
     if(x.pending?.[action.id])throw Error('PENDING_REVIEW');

@@ -53,9 +53,15 @@ export async function feedback(root:RootCommands,task:string,value:ReplyFeedback
   if(response){
    const {deliveryId,version,gapId}=response;
    const prev=root.deliveries.list(w,task).deliveries.find(d=>d.id===deliveryId&&d.version===version);
-   ensure(prev&&!prev.supersededBy&&prev.handoffId===roundId&&prev.review?.decision==='supplement'&&view.adoptedHandoffId===roundId);
+   ensure(prev&&prev.handoffId===roundId&&prev.review?.decision==='supplement'&&view.adoptedHandoffId===roundId);
    const original=root.acceptance.view(w,task,deliveryId,version);
-   ensure(original.gaps.some(g=>g.id===gapId&&g.reviewId===original.current?.id)&&!original.responses.some(r=>r.gapId===gapId));
+   ensure(original.gaps.some(g=>g.id===gapId&&g.reviewId===original.current?.id));
+   // A linked submission may already have answered this gap. The delivery
+   // transaction still requires the same current version, response and bytes.
+   if(prev.supersededBy){
+    const next=root.deliveries.list(w,task).deliveries.find(d=>d.id===deliveryId&&d.version===version+1);
+    ensure(action==='final'&&next&&!next.supersededBy&&next.response?.gapId===gapId&&next.handoffId===roundId);
+   }else ensure(!original.responses.some(r=>r.gapId===gapId));
   }
   if(action==='started')ensure(h.state.accepted&&!h.state.started);
   if(action==='declined')ensure(!h.state.accepted);

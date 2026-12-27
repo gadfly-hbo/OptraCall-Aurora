@@ -5,26 +5,27 @@ import {join} from 'node:path';
 import {parseStrictJson} from './json-input.ts';
 import {privateDir,localFile} from './link-channel.ts';
 import {uid,requireLink,fields,type Input,type linkWork} from './link-work.ts';
-import {linkActions} from '../shared/personal-link.ts';
+import {linkActions,roundActions} from '../shared/personal-link.ts';
 import type {LinkedAgent,LinkScope} from '../shared/personal-link.ts';
 
 type State={label:(kind:"case"|"task",id:string)=>string;workspace:string;generation:string;work:ReturnType<typeof linkWork>};
 type Agent=LinkedAgent&{install:string;digest:string;range:string};
 type Waiting={request:string;install:string;digest:string;expires:number;client:string;approved?:LinkScope};
-function protocol(run:()=>object){
- try{return run()}catch(e){
-  const c=e instanceof Error?e.message:'';
+async function protocol(run:()=>object){
+ try{return await run()}catch(e){
+  const c=e instanceof Error?('code' in e?String(e.code):e.message):'';
   return {error:['STORAGE_UNKNOWN','OPERATION_CONFLICT','REVISION_CONFLICT','INVALID_INPUT','ALREADY_LINKED','PAUSED','STALE','REVOKED','BUSY','EXPIRED','INCOMPATIBLE'].includes(c)?c:'FORBIDDEN'};
  }
 }
 async function packet(stream:IncomingMessage|Socket){
  const chunks:Buffer[]=[];let bytes=0;
  for await(const chunk of stream.iterator({destroyOnReturn:false})){
-  if((bytes+=chunk.length)>65536)throw Error('INVALID_INPUT');
+  if((bytes+=chunk.length)>('headers' in stream?65536:420000))throw Error('INVALID_INPUT');
   chunks.push(chunk);
  }
  const value=parseStrictJson(Buffer.concat(chunks));
  requireLink(value&&typeof value==='object'&&!Array.isArray(value));
+ requireLink(bytes<=65536||(value as Input).op==='submit','INVALID_INPUT');
  return value as Input;
 }
 export async function startLink(dir:string,current:()=>State,origin:string){
@@ -81,18 +82,24 @@ export async function startLink(dir:string,current:()=>State,origin:string){
     waiting.delete(pending.request);
    }
    requireLink(!agent.paused,'PAUSED');
+   const handling=roundActions.every(k=>capabilities.includes(k));
    if(action.op==='open'||action.op==='request'){
     const {kind,id}=agent.scope;
     requireLink(sessions.size<256||sessions.has(session),'BUSY');
     sessions.set(session,{agent,client,until:Date.now()+90000});
-    return {capabilities:linkActions,agent:agent.agent,range:agent.range,epoch:agent.epoch,scope:kind==='all'?'全部个人空间':current().label(kind,id)};
+    return {capabilities:handling&&agent.scope.recipient?[...linkActions,...roundActions]:linkActions,agent:agent.agent,range:agent.range,epoch:agent.epoch,scope:kind==='all'?'全部个人空间':current().label(kind,id)};
    }
    const check=()=>{
     const live=sessions.get(session);
-    verify();requireLink(live?.client===client&&live.agent===agent&&agents.includes(agent)&&agent.epoch===epoch,'STALE');
+    verify();requireLink(live?.client===client&&live.until>Date.now()&&live.agent===agent&&agents.includes(agent)&&agent.epoch===epoch,'STALE');
    };
+   if(roundActions.some(op=>op===action.op)){
+    requireLink(handling,'INCOMPATIBLE');
+    return work.handle(action,check,agent.agent,agent.scope).then(value=>{check();return value});
+   }
    requireLink(linkActions.some(op=>op===action.op));
-   const result=work.execute(action,check,agent.agent,agent.scope);
+   const {recipient,...legacy}=agent.scope;
+   const result=work.execute(action,check,agent.agent,handling&&recipient?agent.scope:legacy);
    check();
    if(action.op==='read'&&'id' in result)return {...result,url:origin+'/tasks/'+result.id+'#linked-task'};
    return result;
@@ -137,8 +144,8 @@ export async function startLink(dir:string,current:()=>State,origin:string){
  const server=createServer({allowHalfOpen:true},s=>{
   sockets.add(s);s.once('close',()=>sockets.delete(s));s.on('error',()=>s.destroy());
   s.setTimeout(5000,()=>s.destroy());
-  void packet(s).then(a=>{
-   if(!s.destroyed)s.end(JSON.stringify(protocol(()=>dispatch(a,false))));
+  void packet(s).then(async a=>{
+   if(!s.destroyed)s.end(JSON.stringify(await protocol(()=>dispatch(a,false))));
   }).catch(()=>s.destroy());
  });
  const path=join(dir,'link.sock');
@@ -155,7 +162,7 @@ export async function startLink(dir:string,current:()=>State,origin:string){
    try{
     const a=await packet(req);
     res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
-    res.end(JSON.stringify(protocol(()=>dispatch(a,true))));
+    res.end(JSON.stringify(await protocol(()=>dispatch(a,true))));
    }catch{res.end(JSON.stringify({error:'INVALID_INPUT'}))}
   },
   close(){

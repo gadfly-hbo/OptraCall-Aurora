@@ -13,7 +13,7 @@ import {installer} from '../../src/server/workbuddy-install.ts';
 import {startLocalHost} from '../../src/server/local-host.ts';
 import {emptyKnowledgeSnapshot} from '../../src/shared/knowledge-contracts.ts';
 
-test('S1 packaged connector + real local Host, two browser surfaces', {timeout:60000},async t=>{
+async function surfaces(t){
  const home=realpathSync(mkdtempSync(join(tmpdir(),'as1-')));
  const base=join(home,'.aurora-workbuddy-personal'),source=join(home,'package');
  const cleanup=[()=>rmSync(home,{recursive:true,force:true})];
@@ -73,6 +73,10 @@ test('S1 packaged connector + real local Host, two browser surfaces', {timeout:6
  },{srcdoc:resource.contents[0].text,panel});
  const b=buddy.frameLocator('iframe');
  const hit=(p,name)=>p.getByRole('button',{name,exact:true}).first().click();
+ return {a,b,host,hit,shot,buddy,r,w,ask,open,errors,panel,method,browser,tail:()=>tail};
+}
+test('S1 packaged connector + real local Host, two browser surfaces', {timeout:60000},async t=>{
+ const {a,b,host,hit,shot,buddy,r,w,ask,open,errors,panel,method,browser,tail}=await surfaces(t);
  await a.goto(host.origin);
  await hit(b,'进入任务信箱');
  await hit(b,'联用本机 Aurora');
@@ -184,5 +188,73 @@ test('S1 packaged connector + real local Host, two browser surfaces', {timeout:6
  await b.getByText('暂无记录',{exact:true}).first().waitFor();
  const denied=await usePanel(stale._meta.view,{action:'list'});
  assert.equal(denied.content[0].text,'STALE_VIEW');
- await tail;assert.deepEqual(errors,[]);
+ await tail();assert.deepEqual(errors,[]);
+});
+
+test('F18 linked original, supplement and owner decision on the installed panel', {timeout:60000},async t=>{
+ const {a,b,host,hit,shot,buddy,r,w,errors,browser}=await surfaces(t);
+ const recipient='buddy@agent.example';
+ const task=r.list('task',w).find(x=>x.name==='复核两家供应商报价'),id=task.id;
+ const v=r.collaboration.view(w,id);
+ const h=await r.collaboration.prepare({id,workspaceId:w,operationId:randomUUID(),expectedRevision:v.item.revision,expectedCollaborationRevision:v.revision,expectedBriefVersion:1,kind:'initial',predecessorId:null,recipient,visibility:'restricted',publicSummary:'',referenceKeys:[],contentIds:[],requirementsConfirmed:true,note:''});
+ await r.collaboration.fact({workspaceId:w,id,handoffId:h.handoff.id,operationId:randomUUID(),expectedRevision:h.item.revision,expectedCollaborationRevision:h.revision,kind:'sent',evidence:'合成样本，人工登记转交',occurredAt:null,materialsProvided:true,rightsDisposition:'',priorStateBasis:''});
+ await a.goto(host.origin);
+ await hit(b,'进入任务信箱');await hit(b,'联用本机 Aurora');
+ await hit(a,'任务');await a.getByText(task.name,{exact:true}).first().click();
+ await hit(a,'管理联用');
+ await a.getByRole('radio',{name:/指定任务/}).check();
+ await a.getByLabel('允许承接与交付').check();
+ await a.getByLabel('办理收件地址').fill(recipient);
+ assert.ok((await a.getByLabel('办理收件地址').boundingBox()).width>200);
+ await shot(a,'S31-grant');
+ await hit(a,'确认联用');await hit(a.locator('dialog[open]'),'完成');
+ await hit(b,'检查结果');
+ await b.getByText(/已匹配原任务/).first().waitFor();
+ await shot(buddy,'S31-offer');
+ await hit(b,'承接任务');
+ for(const n of [1,2]){
+  if(n===2)await b.getByText('请核对甲方运费。',{exact:true}).waitFor();
+  await b.getByRole('button',{name:n===1?'提交成果':'补交成果',exact:true}).waitFor();
+  await shot(buddy,'S31-ready'+n);
+  await hit(b,n===1?'提交成果':'补交成果');
+  if(n===1){
+   const long='甲'.repeat(12000)+'尾款';
+   await b.getByLabel('成果正文').fill(long);
+   await hit(b,'确认提交');
+   await b.getByText(/正文超过/).first().waitFor();
+   assert.equal(await b.getByLabel('成果正文').inputValue(),long);
+   assert.equal(r.deliveries.list(w,id).deliveries.length,0);
+   await shot(buddy,'S31-limit');
+  }
+  await b.getByLabel('成果正文').fill(n===1?'甲方报价 10000 元，低于乙方的 10200 元。':'甲方含运费 10300 元，乙方 10200 元。乙方低 100 元。');
+  await b.locator('input[type=file]:visible').setInputFiles({name:'明细.csv',mimeType:'text/csv',buffer:Buffer.from('甲,'+(n===1?'10000':'10300'))});
+  assert.equal(await b.locator('dialog #error').textContent(),'');
+  await shot(buddy,'S31-submit'+n);
+  await hit(b,'确认提交');
+  await b.getByText(/待本人验收/).first().waitFor();
+  await shot(buddy,'S31-review'+n);
+  await hit(b,'到独立端验收');
+  await buddy.waitForFunction(()=>window.requestedLink);
+  const url=await buddy.evaluate(()=>window.requestedLink);
+  await buddy.evaluate(()=>{delete window.requestedLink});
+  assert.equal(new URL(url).origin,host.origin);
+  assert.equal(new URL(url).hash,'#linked-task/'+r.deliveries.list(w,id).deliveries[0].id+'/'+n);
+  const page=await browser.newPage({viewport:{width:1360,height:860}});
+  page.setDefaultTimeout(5000);
+  await page.goto(url);
+  await hit(page,'验收此份交付');
+  const dialog=page.locator('dialog[open]').last();
+  await hit(dialog,n===1?'要求补充':'通过并完成');
+  if(n===1)await dialog.getByRole('textbox',{name:'验收说明',exact:true}).fill('请核对甲方运费。');
+  await shot(page,'S31-decision'+n);
+  await hit(dialog,'确认验收结论');
+  await dialog.waitFor({state:'hidden'});
+  await page.close();
+  await hit(b,'刷新联用');
+ }
+ await b.getByText(/已通过并完成/).first().waitFor();
+ await shot(buddy,'S31-done');
+ assert.equal(r.deliveries.list(w,id).deliveries.length,2);
+ assert.equal(r.get('task',w,id).status,'done');
+ assert.deepEqual(errors,[]);
 });

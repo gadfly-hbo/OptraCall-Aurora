@@ -68,6 +68,13 @@ test('A10 do not trust subject, forwarded mail, mismatched parties, conflicting 
  assert.equal(find({...item,subject:'unrelated',references:[],thread:'unrelated'}).length,0);
  assert.equal(find({...item,to:['someone@example.org']}).length,0);
  assert.ok(associate([round],[item,{...item,key:'another'}]).every(h=>!h.matched));
+ // A task-scoped scan cannot rule out another assignment outside the query.
+ const mixed={...item,references:[round.messageId,other.messageId]};
+ assert.equal(associate([round],[mixed])[0]?.matched,false);
+ assert.equal(associate([round],[{...item,references:[other.messageId]}],new Set([other.messageId]))[0]?.matched,false);
+ assert.equal(associate([round,{...other,from:'second@example.org'}],[{...item,references:[other.messageId]}])[0]?.matched,false);
+ assert.equal(associate([round],[{...item,references:[round.messageId,round.messageId]}])[0]?.matched,true);
+ assert.equal(associate([round],[{...item,from:other.from},item])[0]?.matched,false);
 });
 test('A12 QQ uses read-only folders, UID and UIDVALIDITY and never asks for message source',async()=>{
  let closed=false,folder='';

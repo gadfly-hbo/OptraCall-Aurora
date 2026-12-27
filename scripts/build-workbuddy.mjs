@@ -29,7 +29,7 @@ export async function buildWorkBuddy(dir,personal=false) {
     // Only the bundled, immutable script is compressed. No remote code or eval.
     const source=await readFile('src/workbuddy/personal.html','utf8');
     const html=source.replace(/<script>([\s\S]+)<\/script>/,(_,script)=>{
-      const packed=transformSync(script,{minify:true,target:'es2022',charset:'utf8',legalComments:'inline'});
+      const packed=transformSync(script,{format:'iife',minify:true,target:'es2022',charset:'utf8',legalComments:'inline'});
       const data=gzipSync(packed.code,{level:9}).toString('base64');
       return `<script>
         const panelBytes=Uint8Array.from(atob('${data}'),c=>c.charCodeAt(0));

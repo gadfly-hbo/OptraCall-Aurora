@@ -29,7 +29,11 @@ export function LatestDelivery({slot,task,collaboration,blocked,saved,refresh,hi
   const a=new AbortController();show(undefined);fail(false);
   void api.list(w,id,a.signal).then(async list=>{
    if(list.item.revision!==revision)throw Error();
-   const latest=list.deliveries.filter(d=>!d.supersededBy&&d.handoffId===adopted).sort((x,y)=>y.recordedAt.localeCompare(x.recordedAt))[0];
+   const [,record,version]=location.hash.split('/');
+   const pinned=location.hash.startsWith('#linked-task/');
+   const latest=list.deliveries.filter(d=>!d.supersededBy&&d.handoffId===adopted&&
+    (!pinned||d.id===record&&String(d.version)===version)).sort((x,y)=>y.recordedAt.localeCompare(x.recordedAt))[0];
+   if(pinned&&!latest)throw Error();
    const detail=latest?await api.detail(w,id,latest.id,latest.version,a.signal):null;
    if(!a.signal.aborted)show(detail)
   }).catch(()=>{if(!a.signal.aborted)fail(true)});

@@ -80,7 +80,7 @@ export interface CollaborationCommands {
  handoff(workspaceId:string,taskId:string,handoffId:string):HandoffView;
  preview(input:PrepareHandoffInput,options?:{signal?:AbortSignal}):Promise<CollaborationPreflight>;
  prepare(input:PrepareHandoffInput,options?:{signal?:AbortSignal}):Promise<CollaborationReceipt>;
- fact(input:ManualFactInput,options?:{signal?:AbortSignal}):Promise<CollaborationReceipt>;
+ fact(input:ManualFactInput,options?:{signal?:AbortSignal;beforeCommit?:()=>void}):Promise<CollaborationReceipt>;
  request(input:CollaborationRequestInput):CollaborationReceipt;
  updateRequest(input:CollaborationRequestUpdate):CollaborationReceipt;
  inspect(workspaceId:string,taskId:string,handoffId:string,options?:{signal?:AbortSignal}):Promise<{contentId:string;state:'ready'|'unavailable'}[]>;

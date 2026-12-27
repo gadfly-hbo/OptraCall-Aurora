@@ -1,5 +1,9 @@
 // English UI catalog. Keys are the original Simplified Chinese system copy.
 export const english:Readonly<Record<string,string>>={
+ "本机办理": "Local handling",
+ "允许承接与交付": "Allow taking and submitting assignments",
+ "办理收件地址": "Assignment recipient address",
+ "仅办理范围内交给这个地址的任务，可看到补交意见。验收留在独立端。地址不验证宿主账号。": "Only in-scope tasks sent to this address can be handled. Supplement requests are visible. Review stays in the desktop app. This address does not verify the host account.",
  "请在两分钟内打开 Buddy 面板响应邀请。": "Open the Buddy panel within two minutes to respond.",
  "核对本任务最近操作": "Check recent changes to this task",
  "未保存，请核对草稿。": "Not saved. Review the draft.",

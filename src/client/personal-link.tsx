@@ -68,8 +68,16 @@ export function LinkManager({caseId='',task='',close}:{caseId?:string;task?:stri
    <input type="radio" name="scope" checked={scope.kind===kind} disabled={kind==='case'&&!cases.size}
     onChange={()=>select({kind,id:kind==='all'?'':kind==='case'?currentCase:task,methods:[]})}/>
    <span><b>{name}</b><small>{tip}</small></span></label>)}
-  {scope.kind!=='all'&&<select aria-label={uiText("选择范围对象")} value={scope.id} onChange={e=>select({...scope,id:e.target.value,methods:[]})}>
+  {scope.kind!=='all'&&<select aria-label={uiText("选择范围对象")} value={scope.id} onChange={e=>select({kind:scope.kind,id:e.target.value,methods:[]})}>
    <option value="">{uiText("请选择")}</option>{[...choices].map(([id,name])=><option value={id} key={id}>{name}</option>)}</select>}
+  <fieldset><legend>{uiText("本机办理")}</legend>
+   <label><input type="checkbox" checked={scope.recipient!==undefined} onChange={e=>{
+    const {recipient,...base}=scope;
+    select(e.target.checked?{...base,recipient:''}:base);
+   }}/>{uiText("允许承接与交付")}</label>
+   {scope.recipient!==undefined&&<><label>{uiText("办理收件地址")}<input type="email" aria-label={uiText("办理收件地址")} placeholder="buddy@agent.example" maxLength={254} value={scope.recipient} onChange={e=>select({...scope,recipient:e.target.value})}/></label>
+    <small>{uiText("仅办理范围内交给这个地址的任务，可看到补交意见。验收留在独立端。地址不验证宿主账号。")}</small></>}
+  </fieldset>
   {available.length>0&&<fieldset><legend>{uiText("可引用的方法摘要")}</legend>{available.map(m=>{
    const checked=scope.methods.some(k=>k.id===m.id&&k.version===m.version);
    return <label key={m.id+':'+m.version}><input type="checkbox" checked={checked} onChange={()=>select({...scope,methods:checked?scope.methods.filter(k=>k.id!==m.id||k.version!==m.version):[...scope.methods,{id:m.id,version:m.version}]})}/>{m.name} · V{m.version}</label>;
@@ -78,12 +86,13 @@ export function LinkManager({caseId='',task='',close}:{caseId?:string;task?:stri
   <small>{uiText("仅适用于本人专用的系统账户。更换 WorkBuddy 登录账号后仍可能访问。同一系统用户下能读取配对凭据的程序也可能使用这些权限。")}</small>
   <p role="status">{message}</p>
   <div className="sx-end"><button disabled={busy} onClick={()=>editing?(edit(undefined),select(undefined)):void act('cancel')}>{uiText("取消")}</button>
-  <button className="sx-main" disabled={busy||scope.kind!=='all'&&!choices.has(scope.id)} onClick={()=>void act(editing?'change':'approve',editing)}>{editing?uiText("保存范围"):uiText("确认联用")}</button></div>
+  <button className="sx-main" disabled={busy||scope.recipient!==undefined&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(scope.recipient)||scope.kind!=='all'&&!choices.has(scope.id)} onClick={()=>void act(editing?'change':'approve',editing)}>{editing?uiText("保存范围"):uiText("确认联用")}</button></div>
  </div>;
  return <div className="link-box">
   {state.agents.map(a=><section key={a.agent}>
    <h3>WorkBuddy · {a.paused?uiText("已暂停"):uiText("已联用")}</h3>
    <small>{uiText('已授权，在线状态以插件为准')} · {a.agent.slice(0,8)} · {label(a.scope)}</small>
+   {a.scope.recipient&&<p>{uiText("允许承接与交付")} · <bdi>{a.scope.recipient}</bdi></p>}
    {confirm===a.agent?<><p>{uiText("停止后续访问，保留已保存记录和原个人库。已传出的内容无法收回，再次联用需重新确认。")}</p>
     <button onClick={()=>ask('')}>{uiText("取消")}</button><button disabled={busy} onClick={()=>void act('revoke',a)}>{uiText("确认撤销")}</button></>:
     <><Option name={uiText("调整联用范围")} click={()=>{edit(a);select({...a.scope,methods:(a.authorized??[]).map(({id,version})=>({id,version}))})}}/>

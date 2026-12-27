@@ -81,6 +81,13 @@ export function dispatchDirectory(db:DatabaseSync,p:Owner,contents:ContentComman
    return {contract:'aurora.dispatch-contact/1',value};
   },p.fail).value;
  }
+ // Conflict hints only. A task-scoped scan must not read other tasks' mail.
+ function knownMessageIds(workspace:string){
+  p.scope(workspace);
+  const rows=db.prepare(`SELECT json_extract(result_json,'$.messageId') mid FROM root_operations
+   WHERE workspace_id=? AND actor_id=? AND json_extract(result_json,'$.contract')='aurora.dispatch-send/1'`).all(w,actor.id);
+  return new Set(rows.map(row=>String(row.mid)));
+ }
  function sentTasks(workspace:string){
   p.scope(workspace);
   return db.prepare(`SELECT DISTINCT json_extract(result_json,'$.taskId') task FROM root_operations
@@ -187,7 +194,7 @@ export function dispatchDirectory(db:DatabaseSync,p:Owner,contents:ContentComman
      AND json_extract(i.result_json,'$.account')=? AND json_extract(o.result_json,'$.state')='rejected'
      AND unixepoch(json_extract(o.result_json,'$.at'),'subsec')+json_extract(o.result_json,'$.retrySeconds')>? LIMIT 1`).get(w,actor.id,account,Date.now()/1000);
  }
- return {gapResult,beginGap:beginGapOrSend,finishGap:finishGapOrSend,archive:replyArchive(db,p,contents),latestReview,priorMessages,review,check,read,change,reserve,contacts,saveContact,sentTasks,sends,submit,finish,reconcile,limited};
+ return {gapResult,beginGap:beginGapOrSend,finishGap:finishGapOrSend,archive:replyArchive(db,p,contents),latestReview,priorMessages,review,check,read,change,reserve,contacts,saveContact,knownMessageIds,sentTasks,sends,submit,finish,reconcile,limited};
 }
 type Directory=ReturnType<typeof dispatchDirectory>;
 export function accounts(records:Directory,generation:string,vault:ReturnType<typeof mailVault>){
