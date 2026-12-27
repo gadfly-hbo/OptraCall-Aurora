@@ -52,6 +52,15 @@ test('F17 linked native dispatch requires a scoped opt-in and exact evidence',as
  assert.equal((await out({...reply,verified:true})).state,'review');
  assert.ok((await out({...reply,verified:true})).error);
  assert.equal(r.deliveries.list(w,id).deliveries.length,1);
+ assert.match((await call({op:'read',id})).outcome,/待本人验收.*交付 V1/);
  await change();
  assert.equal((await out()).error,'STALE');
+ epoch=(await call({op:'open'})).epoch;
+ const restricted=await call({op:'read',id,capabilities:capabilities.filter(c=>c!=='outbox')});
+ assert.equal(restricted.outcome,undefined);
+ assert.ok((await admin({op:'change',agent:agent.agent,epoch,scope})).ok);
+ assert.equal((await out()).error,'FORBIDDEN');
+ epoch=(await call({op:'open'})).epoch;
+ assert.equal((await call({op:'read',id})).outcome,undefined);
+ assert.ok((await out()).error);
 });

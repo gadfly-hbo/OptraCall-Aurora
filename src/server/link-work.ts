@@ -78,6 +78,29 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
    return m?.fingerprint===k.fingerprint?[m]:[];
   });
  }
+ // A completed task alone does not prove acceptance of a particular delivery.
+ function outcome(id:string,agent:string,recipient:string){
+  const v=r.collaboration.view(w,id),round=v.currentHandoffId;
+  if(!round||v.adoptedHandoffId!==round)return;
+  if(v.nativeMail){
+   const own=db.prepare(`SELECT 1 FROM root_operations WHERE workspace_id=? AND actor_id=?
+    AND json_extract(result_json,'$.contract')='aurora.buddy-dispatch/1' AND json_extract(result_json,'$.task')=?
+    AND json_extract(result_json,'$.round')=? AND json_extract(result_json,'$.agent')=? AND json_extract(result_json,'$.from')=?`)
+    .get(w,actor.id,id,round,agent,recipient);
+   if(!own)return;
+  }else{
+   const sent=r.dispatchDirectory.sends(w,id,round)[0];
+   if(!sent?.registered||sent.outcome?.state!=='accepted')return;
+   const {relay,to}=sent.intent;
+   if(relay?relay.agent!==agent||relay.recipient!==recipient:to.toLowerCase()!==recipient)return;
+  }
+  const rows=r.deliveries.list(w,id).deliveries.filter(d=>d.handoffId===round&&!d.supersededBy&&d.kind==='final');
+  if(rows.length!==1)return;
+  const d=rows[0]!,decision=r.acceptance.view(w,id,d.id,d.version).current?.decision;
+  const text=decision==='accepted'?(v.item.status==='done'?'已通过并完成':'本份已通过'):
+   decision==='supplement'?'需要补交':decision==='rejected'?'未通过':'待本人验收';
+  return text+' · 交付 V'+d.version+' · 详情见独立端';
+ }
  function execute(a:Input,check:()=>void,agent:string,scope?:LinkScope,native=true){
   check();
   if(a.op==='locate'){
@@ -118,7 +141,8 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
     });
    const refs=visibleRefs(rows,scope);
    const round=scope?.recipient?rounds.inspect(id,agent,scope.recipient,native):undefined;
-   return {...choice(task),...(round?{round}:{}),recent,brief:brief?.body??'',version:brief?.version??0,notes,refs,revision:notes.length,refRevision:refs.length};
+   const result=!round&&scope?.outgoing&&scope.recipient?outcome(id,agent,scope.recipient):undefined;
+   return {...choice(task),...(round?{round}:{}),...(result?{outcome:result}:{}),recent,brief:brief?.body??'',version:brief?.version??0,notes,refs,revision:notes.length,refRevision:refs.length};
   }
   uid(operation);
   if(op==='result'){

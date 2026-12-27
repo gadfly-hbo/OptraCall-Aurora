@@ -134,7 +134,7 @@ export async function startLink(dir:string,current:()=>State,origin:string){
      const {recipient,visibility,publicSummary,requirementsConfirmed,...base}=input;
      previews.set(key,{agent:grant,id,to,expires:Date.now()+300000});
      try{
-      const preview=await mail.preview({packet:{...base,format:'markdown',returnTo:''},account:sender.id,accountRevision:book.revision,to,localEpoch:key});
+      const preview=await mail.preview({packet:{...base,format:'markdown',returnTo:''},account:sender.id,accountRevision:book.revision,to,localEpoch:key},undefined,{agent:grant.agent,recipient:grant.scope.recipient!});
       check();
       const draft=relay(key,id);
       requireLink(draft,'STALE');draft.value=preview;
@@ -148,8 +148,8 @@ export async function startLink(dir:string,current:()=>State,origin:string){
     return work.handle(action,check,agent.agent,agent.scope).then(value=>{check();return value});
    }
    requireLink(linkActions.some(op=>op===action.op)||native&&action.op==='locate');
-   const {recipient,...legacy}=agent.scope;
-   const result=work.execute(action,check,agent.agent,handling&&recipient?agent.scope:legacy,!!native);
+   const {recipient,outgoing:permission,...legacy}=agent.scope;
+   const result=work.execute(action,check,agent.agent,handling&&recipient?(outgoing?agent.scope:{...legacy,recipient}):legacy,!!native);
    check();
    if(action.op==='read'&&'id' in result)return {...result,url:origin+'/tasks/'+result.id+'#linked-task'};
    return result;

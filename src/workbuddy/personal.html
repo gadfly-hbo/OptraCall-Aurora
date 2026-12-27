@@ -2343,7 +2343,7 @@ async function linkedRead(id,sectionIndex=0){
  if(t.round&&sectionIndex!==3)roundPanel(t);
  if(t.round&&(sectionIndex===1||sectionIndex===2)){bottom();return}
  if(sectionIndex===1||sectionIndex===2){
-  linkedPane.append(node('p','本次联用只开放说明与引用。','muted'));bottom();return;
+  linkedPane.append(node('p',t.outcome||'本次联用只开放说明与引用。','muted'));bottom();return;
  }
  if(!sectionIndex)linkedPane.append(node('p',t.brief||'暂无正式说明书。','paper'),node('hr'));
  function bottom(){
@@ -2355,8 +2355,8 @@ async function linkedRead(id,sectionIndex=0){
     if(!response||response.isError)throw Error();
    }catch{message('请在本机浏览器打开 '+current.url)}
   }));
-  if(connection.capabilities?.includes('outbox')&&t.version&&!t.round)
-   foot.prepend(button('外发任务',()=>outbox(id),true));
+  if(connection.capabilities?.includes('outbox')&&t.version&&!t.round&&t.status!=='done')
+   foot.prepend(button(t.outcome?'邮件往来':'外发任务',()=>outbox(id),true));
   linkedPane.append(node('hr'),foot,link('刷新联用',()=>linkedRead(id,sectionIndex)));
   if(linkedPane.mailButtons)linkedPane.append(linkedPane.mailButtons);
  }

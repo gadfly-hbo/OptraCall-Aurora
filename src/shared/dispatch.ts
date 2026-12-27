@@ -52,6 +52,7 @@ export type EmailStatus={
  account?:string;subject:string;registered:boolean;manual?:boolean;nonSubmissionEvidence?:string;retrySeconds?:number;reference?:string;
 };
 export type EmailIntent={
+ relay?:{agent:string;recipient:string};
  contract:'aurora.dispatch-send/1';taskId:string;operationId:string;account:string;grant:string;
  from:string;to:string;subject:string;packet:PacketRecord;at:string;messageId:string;sha256:string;
  outcomeId:string;factId:string;proofId:string;tokenDigest:string;
