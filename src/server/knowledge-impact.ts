@@ -5,15 +5,15 @@ import type {KnowledgeImpact} from '../shared/knowledge-impact.ts';
 import type {Limit} from '../shared/assistant.ts';
 import {outboundBlocked} from './knowledge-outbound.ts';
 
-export function outcomeFact(db:DatabaseSync,w:string,a:string,o:Outcome){
+export function outcomeFact(db:DatabaseSync,w:string,a:string,o:Outcome,pending=false,selection=false,returned=false){
  if(!o||typeof o.taskId!=='string'||typeof o.record!=='string'||!Number.isSafeInteger(o.version)||o.version<1)return;
  const row=o.kind==='self'?db.prepare(`SELECT s.note,s.case_id FROM task_self_completions s
   WHERE s.workspace_id=? AND s.actor_id=? AND s.task_id=? AND s.id=? AND s.task_revision=? AND s.action='complete'
   AND NOT EXISTS(SELECT 1 FROM task_self_completions c WHERE c.corrects_id=s.id)`).get(w,a,o.taskId,o.record,o.version):
   o.kind==='delivery'?db.prepare(`SELECT d.case_id,d.brief_version FROM delivery_versions d
   WHERE d.workspace_id=? AND d.actor_id=? AND d.task_id=? AND d.delivery_id=? AND d.version=?
-  AND NOT EXISTS(SELECT 1 FROM delivery_versions n WHERE n.workspace_id=d.workspace_id AND n.task_id=d.task_id AND n.replaces_id=d.delivery_id AND n.replaces_version=d.version)
-  AND (SELECT decision FROM delivery_reviews r WHERE r.workspace_id=d.workspace_id AND r.task_id=d.task_id AND r.delivery_id=d.delivery_id AND r.version=d.version ORDER BY task_revision DESC LIMIT 1)='accepted'`).get(w,a,o.taskId,o.record,o.version):undefined;
+  AND (? OR NOT EXISTS(SELECT 1 FROM delivery_versions n WHERE n.workspace_id=d.workspace_id AND n.task_id=d.task_id AND n.replaces_id=d.delivery_id AND n.replaces_version=d.version))
+  AND COALESCE((SELECT decision FROM delivery_reviews r WHERE r.workspace_id=d.workspace_id AND r.task_id=d.task_id AND r.delivery_id=d.delivery_id AND r.version=d.version ORDER BY task_revision DESC LIMIT 1),'pending') IN (?,?)`).get(w,a,o.taskId,o.record,o.version,Number(selection||returned),returned?'supplement':pending?'pending':'accepted',returned?'supplement':selection||pending?'pending':'accepted'):undefined;
  if(!row)return;
  const brief=Number(row.brief_version??db.prepare(`SELECT json_extract(changes_json,'$.brief.after.version') n FROM brief_events
   WHERE workspace_id=? AND task_id=? AND revision<=? ORDER BY revision DESC LIMIT 1`).get(w,o.taskId,o.version)?.n??1);

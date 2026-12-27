@@ -1,6 +1,6 @@
-import {originOf} from './memory-outcomes.ts';
-import {summarizeEvidence,restorable,marker,bodyMarker,type Insight,type Learning} from './case-insights.ts';
-import {currentCaseMemory,currentEvidence} from './case-memory.ts';
+import {originOf,outcomeRight} from './memory-outcomes.ts';
+import {summarizeEvidence,restorable,statementCase,marker,bodyMarker,type Insight,type Learning} from './case-insights.ts';
+import {canRetell,currentCaseMemory,currentEvidence} from './case-memory.ts';
 import {readPolicy} from './assistant-policy.ts';
 import {outcomeKey} from '../shared/knowledge-impact.ts';
 import {checksum,outcomeMarker} from './memory-schema.ts';
@@ -200,7 +200,10 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
       if(row.id===id)for(const token of retained)protectedIds.add(token);
       // Adopted version pointers contain no lesson text. Dropping them would
       // let a stale brief pass outbound checks after losing the connector log.
-      const json=JSON.stringify({kind,links,blocked:'delete',text:'',markers:retained,...(old.use?{use:old.use}:{})});
+      const json=JSON.stringify({kind,links,blocked:'delete',text:'',markers:retained,
+       // Keep only the two revision pointers needed for withdrawal checks.
+       ...(old.insight?.retells?{dependency:{source:old.insight.source,retells:old.insight.retells}}:{}),
+       ...(old.use?{use:old.use}:{})});
       scrub.run(json,checksum(...owner,row.id,row.version,row.operation_id,row.recorded,json),row.operation_id!);
      }
      return append(operationId,id,expected+1,{kind:data.kind,links:[],blocked:'delete',text:'',markers:[...protectedIds]});
@@ -363,7 +366,7 @@ export function commitInsights(db:DatabaseSync,w:string,actor:LocalActor,turn:st
  const owner=[w,actor.id] as const;
  const policy=readPolicy(db,...owner);
  if(ownerEdit){
-  if(!policy.grant||batch.items.size||batch.changes.size!==1||![...batch.changes.values()].every(x=>['correct','stop','restore'].includes(x.action)))fail('FORBIDDEN');
+  if(!policy.grant||batch.items.size||batch.changes.size!==1||![...batch.changes.values()].every(x=>['correct','stop','restore','delete'].includes(x.action)))fail('FORBIDDEN');
   // Only check the selected owner's original locally. Never persist this view.
   policy.state='active';policy.discovery=true;
  }
@@ -393,13 +396,34 @@ export function commitInsights(db:DatabaseSync,w:string,actor:LocalActor,turn:st
   const operation=randomUUID();
   runOperationInTransaction(db,w,actor,operation,{turn,change},()=>appendMemory(db,owner,operation,id,Number(n)+1,data),fail);
  }
+ if(!policy.grant?.memory)return;
  for(const [identity,insight] of batch.items){
   if(insight.turn!==turn)continue;
-  if(insight.agreement){
+  if(insight.statement){
+   if(!statementCase(db,...owner,policy,insight,exclude))continue;
+   const last=db.prepare(`SELECT json_extract(data,'$.insight.source') source FROM memory_versions
+    WHERE workspace_id=? AND actor_id=? AND json_extract(data,'$.insight.statement.caseId')=?
+    AND json_extract(data,'$.insight.kind')=? ORDER BY rowid DESC LIMIT 1`).get(...owner,insight.statement.caseId,insight.kind);
+   if(last?.source===insight.source)continue;
+  }else if(insight.agreement){
    if(!policy.grant?.memory||!policy.discovery||policy.state!=='active'||insight.agreement.year!==new Date().getFullYear())continue;
+  }else if(insight.review){
+   if(insight.commission&&(!policy.auto||!policy.continuity?.review||policy.continuity.grant!==policy.grant.operation||policy.checks?.id!==insight.commission||
+     policy.checks.processor!==policy.grant.processor))continue;
+   const check=outcomeRight(db,...owner,policy,insight.source,exclude,true);
+   if(!check?.hash||check.hash!==insight.delivery?.hash||!['observation','question','hypothesis','method'].includes(insight.kind))continue;
   }else if(!currentCaseMemory(db,...owner,policy,insight.source,exclude))continue;
+  if(insight.retells&&!canRetell(db,...owner,policy,insight.source,insight.retells,exclude))continue;
+  if(insight.revises&&(!policy.grant?.memory||!currentCaseMemory(db,...owner,policy,insight.revises,exclude)))continue;
   const bases=insight.inference?.bases??[];
   if(insight.inference&&(!policy.grant?.memory||bases.some(k=>!currentCaseMemory(db,...owner,policy,k,exclude))))continue;
+  // Pending and accepted are two receipt states of the same evidence.
+  // A review changes the use right, not the identity of an unchanged extract.
+  if(insight.delivery&&!insight.inference&&db.prepare(`SELECT 1 FROM memory_versions WHERE workspace_id=? AND actor_id=?
+   AND json_extract(data,'$.insight.source')=? AND json_extract(data,'$.insight.kind')=?
+   AND json_extract(data,'$.insight.delivery.hash')=? AND json_extract(data,'$.insight.delivery.quote')=?
+   AND json_extract(data,'$.insight.delivery.condition')=? AND json_extract(data,'$.insight.target') IS ? LIMIT 1`)
+   .get(...owner,insight.source,insight.kind,insight.delivery.hash,insight.delivery.quote,insight.delivery.condition,insight.target??null))continue;
   const stamp=marker(...owner,insight.source);
   // Re-selecting the same passage with a different condition must not undo
   // owner control. Keep a different question or independent evidence separate.
@@ -418,6 +442,7 @@ export function commitInsights(db:DatabaseSync,w:string,actor:LocalActor,turn:st
   const operation=randomUUID();
   const links:Link[]=[];
   for(const k of bases){
+   if(!k.startsWith('memory:insight:'))continue; // Raw versions are checked directly by currentCaseMemory.
    const [,,id,n]=k.split(':');
    links.push({id:id!,version:Number(n),relation:'evidence',part:'method'});
   }
@@ -428,8 +453,25 @@ export function commitInsights(db:DatabaseSync,w:string,actor:LocalActor,turn:st
    links.push({id,version:Number(n),relation:'answer',part:insight.kind});
   }
   const origin=originOf(insight.source);
+  // Bind only server-resolved relationships from the actual handoff version.
+  if(origin&&insight.inference){
+   const right=outcomeRight(db,...owner,policy,insight.source,exclude,!!insight.review);
+   if(!right)continue;
+   if(right.basisKeys.length)insight.handoff=right.basisKeys;
+  }
+  // Updates linked through an earlier delivery keep the agreement locator,
+  // but the new observation remains local to the Case that reported it.
+  if(!origin&&insight.inference?.origins){
+   const related=new Set<string>();
+   for(const source of insight.inference.origins){
+    if(!originOf(source))continue;
+    const right=outcomeRight(db,...owner,policy,source,exclude);
+    if(right)for(const key of right.basisKeys)related.add(key);
+   }
+   if(related.size)insight.handoff=[...related];
+  }
   const data:Data={...(insight.agreement?{personal:true as const}:origin?{taskId:origin.taskId,origin}:{caseId:insight.source.split(':')[1]!}),...(insight.comparison?{evidence:insight.comparison}:{}),kind:insight.target&&insight.kind!=='hypothesis'?'outcome':['alternative','choice'].includes(insight.kind)?'observation':insight.kind as Data['kind'],
-    text:'原件片段',author:insight.agreement?'owner':'agent',links,
+    text:'原件片段',author:insight.agreement||insight.statement?'owner':'agent',links,
     insight,markers:[stamp],changeDigest:identity,...(insight.kind==='question'?{status:'waiting'}:{})};
   runOperationInTransaction(db,w,actor,operation,{learning:identity},()=>appendMemory(db,owner,operation,operation,1,data),fail);
  }

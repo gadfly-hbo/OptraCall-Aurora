@@ -303,6 +303,12 @@ export async function startLocalHost(options: { linkDir?:string; dataDir: string
     } finally {
       if(entered)leave();
       if(ownsBackup)exclusive=false;
+      if(entered&&request.method==='POST'&&response.statusCode<400&&!stopping&&!exclusive&&!maintenance&&runtime.store.available&&
+        /\/(records|self-completions|deliveries|policy-save|model\/save|review|acceptance|restore)(?:\/|$)/u.test(request.url??''))
+       runtime.pi.wake?.();
+      if(entered&&request.method==='POST'&&response.statusCode<400&&!stopping&&!exclusive&&!maintenance&&
+         /\/(records|self-completions|deliveries|policy-save|model\/save|review|acceptance|restore|brief|collaboration|goals|send|forget)(?:\/|$)/u.test(request.url??''))
+       runtime.pi.changed?.();
     }
   });
   server.headersTimeout = 10_000;
@@ -322,6 +328,7 @@ export async function startLocalHost(options: { linkDir?:string; dataDir: string
   let closing:Promise<void>|undefined;
   async function shutdown(){
     stopping=true;
+    runtime.pi.changed?.();
     await link?.close();
     const {store,semantic,pi}=runtime;
     // A failed bind owns no listener. A failed assembly must not leave a healthy socket.
@@ -359,6 +366,7 @@ export async function startLocalHost(options: { linkDir?:string; dataDir: string
     allowedHosts.add(`127.0.0.1:${address.port}`);
     allowedHosts.add(`localhost:${address.port}`);
     ready=true;
+    runtime.pi.wake?.();
     if(options.linkDir){
       try{
         link=await startLink(options.linkDir,()=>{

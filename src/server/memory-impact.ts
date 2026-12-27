@@ -1,3 +1,4 @@
+import {materialSourceKey} from './assistant-source-key.ts';
 import type {DatabaseSync} from 'node:sqlite';
 import type {Policy} from '../shared/assistant.ts';
 import {checksum} from './memory-schema.ts';
@@ -102,8 +103,8 @@ function publication(db:DatabaseSync){
 
 // This projection is for the owner only. It deliberately returns no old
 // wording, source identifiers, recipients or out-of-scope counts.
-export function memoryChanges(db:DatabaseSync,w:string,actor:string,p:Policy,exclude:readonly string[],task?:string){
- type Change={id:string;state:'needsEvidence'|'replacementDraft'|'replaced';history:boolean;stamp:string;at:string};
+export function memoryChanges(db:DatabaseSync,w:string,actor:string,p:Policy,exclude:readonly string[],task?:string,bySource=false){
+ type Change={origin?:string;referenceOnly?:true;id:string;state:'needsEvidence'|'replacementDraft'|'replaced';history:boolean;stamp:string;at:string};
  const result=new Map<string,Change>();
  if(!mayRecall(p))return [];
  const blocked=(key:string)=>exclude.includes(key)||p.limits[key]||p.grant?.excluded?.includes(key);
@@ -132,10 +133,36 @@ export function memoryChanges(db:DatabaseSync,w:string,actor:string,p:Policy,exc
    const state=from&&Number(doc.current_version)>Number(from.version)&&!stillInUse&&
     (!draft||independentText(r.affected,String(doc.draft)))?'replaced':
     draft&&independentText(r.affected,String(doc.draft))?'replacementDraft':'needsEvidence';
-   const before=result.get(id);
+   const group=bySource?id+key:id;
+   const before=result.get(group);
    if(!before||before.state==='replaced'&&state!=='replaced'||before.state==='replacementDraft'&&state==='needsEvidence')
-    result.set(id,{id,state,history:history||!!before?.history,stamp:checksum(w,actor,id,key,change),at:change});
+    result.set(group,{id,origin:key,state,history:history||!!before?.history,stamp:checksum(w,actor,id,key,change),at:change});
    else if(history)before.history=true;
+  }
+ }
+ // Explicit business selections exist even when there has never been
+ // an assistant draft. A link proves reliance, not loss or urgency.
+ const selected=db.prepare(`SELECT t.id,t.case_id,v.version,v.references_json,b.id doc
+  FROM tasks t JOIN brief_documents b ON b.workspace_id=t.workspace_id AND b.task_id=t.id
+  JOIN brief_versions v ON v.workspace_id=b.workspace_id AND v.document_id=b.id AND v.version=b.current_version
+  WHERE t.workspace_id=? AND t.creator_id=? AND v.actor_id=?`+(task?' AND t.id=?':''));
+ const materials=db.prepare('SELECT reference_json FROM brief_version_materials WHERE workspace_id=? AND document_id=? AND version=?');
+ for(const row of selected.iterate(w,actor,actor,...(task?[task]:[]))){
+  const id=String(row.id),prior=result.get(id);
+  if(prior?.state==='needsEvidence'||['task:'+id,'case:'+row.case_id,'focus:'+row.case_id,'brief:'+id+':'+row.version].some(blocked))continue;
+  const refs=JSON.parse(String(row.references_json)).filter((r:{kind:string})=>r.kind==='decision');
+  for(const input of materials.all(w,row.doc!,row.version!)){
+   const m=JSON.parse(String(input.reference_json));
+   if(m.reference.kind==='case_record'&&m.range.kind!=='metadata'&&!blocked('material:'+m.key)&&!blocked(materialSourceKey(m)))refs.push(m.reference);
+  }
+  for(const r of refs){
+   if(r.workspaceId!==w)continue;
+   const key=['memory',r.caseId,r.recordId,r.version].join(':');
+   const at=changedEvidence(db,w,actor,p,key,exclude);
+   if(!at)continue;
+   const history=consequences(db,w,actor,id,Number(row.version)).handoffs.some(h=>h.facts.includes('sent'));
+   result.set(bySource?id+key:id,{id,origin:key,state:'needsEvidence',referenceOnly:true,history,stamp:checksum(w,actor,id,key,at),at});
+   if(!bySource)break;
   }
  }
  return [...result.values()];
