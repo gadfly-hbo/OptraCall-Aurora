@@ -49,13 +49,15 @@ export interface TextSelection {start:number;end:number;text:string}
 export interface AssistantView {
  contract:'aurora.assistant/1';thread:Thread;title:string;stale:boolean;
  model:(ModelSelection&{revision:number})|null;
- range:string;catalog:Source[];authorized:string[];turns:Turn[];exchanges:Exchange[];
+ coveredCase?:boolean;range:string;catalog:Source[];authorized:string[];turns:Turn[];exchanges:Exchange[];
  active:string|null;historyUnavailable:boolean;manualOnly?:boolean;
 }
 export type Limit={mode:'inherit'|'current'|'local';outbound:boolean};
 export type Grant={memory?:boolean;excluded?:string[];source?:'attached'|'space';caseId?:string;excerpt?:string;mode:'case'|'workspace'|'work'|'custom'|'once';future:boolean;knowledge:boolean;business:boolean};
 export interface CheckOptions {first:boolean;follow:boolean;draft:boolean;requests:number}
 export interface Policy {
+ continuity?:{risk?:boolean;review?:boolean;id:string;grant:string;processor:string;requests:number;assist:boolean;
+  position:{records:number;repairs?:number;arrivals?:number;receipts?:number;reviews:number;self:number};pending?:string;pendingTo?:{records:number;repairs?:number;arrivals?:number;receipts?:number;reviews:number;self:number};last?:string};
  experiences?:Record<string,{text:string;ignored:boolean;declinedFormal?:true}>;
  checks?:CheckOptions&{id:string;processor:string};
  revision:number;epoch:number;state:'off'|'active'|'paused'|'revoked';
@@ -65,7 +67,11 @@ export interface Policy {
 }
 export type OwnerMemory={key:string;name:string;qualification:string;stopped?:boolean};
 export type PolicyChange=
- |{type:'memory';key:string;action:'correct'|'stop'|'restore';qualification:string}
+ |{type:'omitOnce';task:string;key:string;omit:boolean;version:number}
+ |{type:'riskResponse';task:string;stamp:string;state:'known'|'later'|'resolved'}
+ |{type:'continuity';risk?:boolean;keepBudget?:boolean;review?:boolean;requests:number;assist:boolean;workspace:boolean;modelRevision:number;processorKey?:string}
+ |{type:'endContinuity'}
+ |{type:'memory';key:string;action:'correct'|'stop'|'restore'|'delete';qualification:string;relearn?:'block'|'allow'}
  |({type:'checks'}&CheckOptions)
  |{type:'declineFormal';origin:import('./knowledge-contracts.ts').Outcome}
  |{type:'experience';origin:import('./knowledge-contracts.ts').Outcome;text:string;ignored:boolean}
@@ -75,12 +81,15 @@ export type PolicyChange=
  |{type:'pause'|'resume'|'revoke'}
  |{type:'grant';grant:Grant;operation:string;range:string;modelRevision:number};
 export interface Usage {
+ requestId?:string;
  retained?:{start:number;end:number}[];priorCharacters?:number;background?:string[];adoption?:'unchanged'|'edited'|'preexisting';
  at:string;object:string;operation:string;recipient:string;purpose:string;
  grantId?:string;exception?:boolean;sources?:string[];epoch?:number;processor?:string;state:'正式引用保存'|'交接已登记发送'|'准备交接'|'本人稿采用'|'本机检索'|'提交待核对'|'确认接收'|'服务返回错误'|'权限变更';
  passages:string[];
 }
+export type DecisionHelp={omitted:boolean;impact:number;evidence:string;version:number;key:string;title:string;method:string;boundary:string};
 export interface PolicyView extends Policy{
+ modelRevision?:number;processorKey?:string;
  valid:boolean;workspace:string;model:string;
  objects:{key:string;name:string;parent?:string;version?:number}[];
 }

@@ -1117,6 +1117,10 @@ test('P5 extraction binds only @primary to the authorized outcome and returns it
  assert.deepEqual(replies[0].items,[]);
  assert.equal(replies[1].key,'self:'+current.id+':'+current.taskRevision);
  assert.equal(replies[1].text,note);
+ // The unchanged editor is not a competing source or an extra assignment.
+ assert.doesNotMatch(seen[0],/当前个人稿/);
+ assert.ok(!seen[0].includes(note));
+ assert.match(seen.at(-1),/可编辑候选/);
 
  const initial=await (await sent).json(),before=seen.length;
  assert(!seen.some(raw=>raw.includes('本轮只回答问题')));
@@ -1844,7 +1848,10 @@ async function caseDiscussion(t,grant=true){
   assert.equal(await prompt.inputValue(),'');assert.equal(seen.length,n);
  }
  const reply=p.getByText(answer,{exact:true});
- await ask('首轮独有问题');await confirm.click();await reply.waitFor();assert.equal(seen.length,1);
+ await ask('首轮独有问题');
+ if(grant){await confirm.or(reply).first().waitFor();assert.equal(await confirm.isVisible(),false,'持续授权覆盖本案');}
+ else await confirm.click();
+ await reply.waitFor();assert.equal(seen.length,1);
  return {...ui,ask,another,prompt,confirm,reply};
 }
 
@@ -1873,15 +1880,16 @@ test('G3 同案另起讨论发送前撤权，保稿且不发往模型',async t=>
  assert.equal(await prompt.inputValue(),'保留这条问题');assert.equal(seen.length,1);
 });
 
-test('G3 同案暂停后另起讨论不诱导重批，恢复授权代次变化后重新核对',async t=>{
- const {actor,post,seen,ask,another,p,confirm}=await caseDiscussion(t);
+test('G3 同案暂停后另起讨论不诱导重批，恢复后 Host 重新核实同一范围且不重复确认',async t=>{
+ const {actor,post,seen,ask,another,p,confirm,reply}=await caseDiscussion(t);
  const policy=(revision,type)=>post('/api/assistant/policy-save',{actorId:actor.id,conversation:'',revision,change:{type}});
  const paused=await policy(1,'pause');
  await another();await ask('暂停中');
  await p.getByText('当前没有读取或操作权限。').waitFor();
  assert.equal(await confirm.isVisible(),false);
  await policy(paused.revision,'resume');await another();await ask('恢复后');
- await confirm.waitFor();assert.equal(seen.length,1);
+ await reply.waitFor();
+ assert.equal(await confirm.isVisible(),false);assert.equal(seen.length,2);
 });
 
 test('G3 同案复用核对后、实际提交时撤权，Host 拒绝且不重试',async t=>{
@@ -1895,4 +1903,66 @@ test('G3 同案复用核对后、实际提交时撤权，Host 拒绝且不重试
  await ask('保留问题');assert.equal((await response).ok(),false);
  await p.locator('.aa-warning').waitFor();
  assert.equal(await prompt.inputValue(),'保留问题');assert.equal(seen.length,1);assert.equal(submissions,1);
+});
+
+test('F1 覆盖未来资料，换案和窗口重开均不重复确认',async t=>{
+ const {p,host,btn,post,ask,reply,confirm,seen}=await caseDiscussion(t);
+ const {item}=await post('/api/cases',{name:'新增餐厅菜单'});
+ for(const question of ['列三项准备工作','核对刚才的建议']){
+  await p.goto(host.origin+'/');await btn('Case').click();
+  await p.locator('.sc-row').filter({hasText:item.name}).first().click();await btn('梳理本案').click();
+  const sent=p.waitForResponse(r=>r.url().endsWith('/assistant/send'),{timeout:8000});
+  await ask(question);assert.ok((await sent).ok());assert.equal(await confirm.isVisible(),false);
+  await reply.first().waitFor();
+  await p.evaluate(()=>sessionStorage.clear());
+ }
+ assert.equal(seen.length,3);
+ for(const body of seen.slice(1)){
+  assert.match(body,/新增餐厅菜单/);assert.doesNotMatch(body,/首轮独有问题/);
+ }
+});
+
+test('F1 续问可复用上轮按需查阅的同版原件，改选不要求重核',async t=>{
+ const {post,p,seen,ask,queue,confirm}=await caseDiscussion(t);
+ const {item}=await post('/api/cases',{name:'外地门店'});
+ const result=await post('/api/cases/'+item.id+'/records',{action:'create',expectedRevision:item.revision,
+  kind:'feedback',content:'客流增加，营业时长也有变化。',detail:'周末观察',factAt:'2026-12-04T10:30:00+08:00'});
+ const key='memory:'+item.id+':'+result.records[0].id+':1';
+ queue.push(['aurora_search_sources',{query:'@experience',offset:'0'}],['aurora_search_sources',{query:key,offset:'0'}]);
+ const sent=()=>p.waitForResponse(r=>r.url().endsWith('/assistant/send'));
+ const initial=sent();await ask('找过往观察');
+ const view=await (await initial).json();
+ assert.ok(view.authorized.includes(key)&&view.turns.at(-1).sources.some(s=>s.key===key));
+ assert.ok(!view.catalog.some(s=>s.key===key));
+ const next=sent();await ask('改为周末试营，请调整建议');
+ assert.ok((await next).ok());assert.equal(await confirm.isVisible(),false);
+ assert.match(seen.at(-1),/改为周末试营/);
+});
+
+test('G3 failed policy read before an explicit control reports no submission and recovers in place without replay',async t=>{
+ const {p,post,host,actor}=await writingHost(t);
+ const {revision,modelRevision,processorKey}=await post('/api/assistant/policy',{actorId:actor.id,conversation:''});
+ await post('/api/assistant/policy-save',{actorId:actor.id,conversation:'',revision,
+  change:{type:'continuity',risk:false,requests:4,workspace:true,assist:false,modelRevision,processorKey}});
+ let saves=0;p.on('request',r=>{if(r.url().endsWith('/api/assistant/policy-save'))saves++});
+ let available=true;
+ await p.route('**/api/assistant/task-help',route=>available?route.fulfill({json:{items:[{
+  key:'selected',title:'结算依据',version:1,evidence:'共用额度',method:'先核余量',boundary:'仅本季度',impact:1
+ }]}}):route.abort());
+ await post('/api/tasks',{name:'季度结算',priority:'high',initialBrief:{body:'按协议结算',references:[],providedBy:''}});
+ await p.goto(host.origin+'/?view=tasks');await p.locator('.sx-row').filter({hasText:'季度结算'}).first().click();await p.getByText('按协议结算',{exact:true}).first().waitFor();await p.locator('.td-meta').first().click();
+ const panel=p.locator('.td-memory details').first();
+ await p.route('**/api/assistant/policy',route=>route.abort());
+ for(const action of ['本次不用','停用']){
+  await panel.locator('summary').click();
+  const failed=p.waitForEvent('requestfailed',r=>r.url().endsWith('/api/assistant/task-help'));
+  available=false;
+  await panel.getByText(action,{exact:true}).click();
+  await p.getByRole('alert').filter({hasText:'操作未提交'}).first().waitFor({timeout:2500});
+  await failed;assert.equal(await p.getByText(/先核余量/).count(),0);
+  available=true;
+  await p.evaluate(()=>window.dispatchEvent(new Event('online')));
+  await panel.locator('summary').waitFor({timeout:2500});
+  assert.equal(saves,0);
+ }
 });

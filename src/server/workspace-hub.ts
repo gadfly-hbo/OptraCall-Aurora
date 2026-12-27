@@ -2,8 +2,7 @@ import type {DatabaseSync} from 'node:sqlite';
 import type {LocalActor,CaseRoot,TaskRoot} from '../shared/root-contracts.ts';import type {WorkspaceHub,AttentionItem} from '../shared/workspace-hub-contracts.ts';
 import type {CollaborationCommands} from '../shared/collaboration-contracts.ts';import type {DeliveryCommands} from '../shared/delivery-contracts.ts';import type {AcceptanceCommands} from '../shared/acceptance-contracts.ts';
 import {workspaceMaterialChanges} from './workspace-material-changes.ts';import {readWorkspaceActivity} from './workspace-activity.ts';
-import {readPolicy} from './assistant-policy.ts';
-import {memoryChanges} from './memory-impact.ts';
+import {openRisks} from './assistant-policy.ts';
 import {projectProvision} from './cloud/provision-projection.ts';
 interface Port {cases():CaseRoot[];tasks():TaskRoot[];collaboration:CollaborationCommands;deliveries:DeliveryCommands;acceptance:AcceptanceCommands;fail(code:'STORAGE_UNKNOWN'):never}
 /** One synchronous SQLite read snapshot; only metadata is projected, never incoming body reception. */
@@ -13,21 +12,15 @@ export function readWorkspaceHub(db:DatabaseSync,w:string,actor:LocalActor,p:Por
   const failed=(scope:string,objectId:string|null)=>{if(!incomplete.some(r=>r.scope===scope&&r.objectId===objectId))incomplete.push({scope,objectId});};
   // Project into the existing personal attention stream. Its stable id
   // retains read/later/hidden preferences. No polling, mail or new task.
-  const changes=new Map<string,ReturnType<typeof memoryChanges>[number]>();
-  const next=new Date(readAt);next.setDate(next.getDate()+1);
-  const tomorrow=next.toLocaleDateString('sv-SE');
-  const imminent=(t:TaskRoot)=>t.priority==='high'&&!!t.dueDate&&t.dueDate<=tomorrow&&t.status!=='done'&&t.status!=='terminated';
-  if(tasks.some(imminent))try{
-   const policy=readPolicy(db,w,actor.id);
-   if(policy.tips)for(const c of memoryChanges(db,w,actor.id,policy,[]))if(c.state!=='replaced')changes.set(c.id,c);
-  }catch{failed('material-changes',null);}
+  let changes:ReturnType<typeof openRisks>=[];
+  try{changes=openRisks(db,w,actor.id);}catch{failed('material-changes',null);}
   for(const task of tasks){
    const mine=task.owner?task.owner.kind==='local'&&task.owner.id===actor.id:task.creator.id===actor.id,urgent=task.priority==='high',base={objectKind:'task' as const,objectId:task.id,objectName:task.name,taskId:task.id,caseId:task.caseId,mine,urgent};
-   const change=changes.get(task.id);
-   if(mine&&change&&imminent(task)){
+   if(mine)for(const change of changes){
+    if(change.id!==task.id)continue;
     const key='memory-change:'+change.stamp;
-    attention.push({...base,id:key,type:'knowledge',title:'在办任务的依据已变化',
-     reason:change.state==='replacementDraft'?'替代稿尚未正式采用':'受影响部分缺少有效依据',
+    attention.push({...base,urgent:true,id:key,type:'knowledge',title:'在办任务的依据已变化',
+     reason:change.evidence,
      nextStep:'继续办理时以有效依据为准',path:'/tasks/'+task.id,recordedAt:change.at,
      factAt:null,actor,source:{kind:'memory_change',id:key}});
    }

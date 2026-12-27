@@ -1,3 +1,4 @@
+import {Continuity} from './memory-work.tsx';
 import {LinkManager} from "./personal-link.tsx";
 import {uiText,uiLabel,inEnglish} from './language.ts';
 import {WorkspaceRenameDialog} from './workspace-rename.tsx';
@@ -93,6 +94,7 @@ export function SixSettings({caseId,task,directory,panel,open,close,theme,apply,
  <Option name={uiText("撤销授权…")} click={()=>ask(true)}/></>}
  {confirm&&<div className="sx-end"><button onClick={()=>ask(false)}>{uiText("取消")}</button><button className="sx-main" onClick={async()=>{if(await state.save({type:'revoke'}))ask(false)}}>{uiText("确认撤销")}</button></div>}
  <label><input type="checkbox" checked={p.discovery} onChange={()=>void state.save({type:'discovery',value:!p.discovery})}/>{uiText(" 允许跨工作发现")}</label></>}
+ {panel==='grants'&&p&&<Continuity key={p.revision} state={state}/> }
  {panel==='checks'&&p&&<CheckPreferences inline state={state} compact={false}/>}
  {panel==='usage'&&<><p>{failed?uiText('使用记录读取失败'):rows?uiText('最近 ')+rows.length+uiText(' 条记录'):uiText('正在读取…')}</p>
  <Option name={uiText("旧讨论记录")} click={history}/>{rows?.map((r,i)=><details key={i}><summary>{r.purpose} · {r.state}</summary>{r.at}　{r.processor||r.recipient}<p>{r.object}</p>{r.passages.join(' · ')}</details>)}</>}

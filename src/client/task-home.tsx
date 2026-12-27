@@ -5,6 +5,7 @@ import {inMailFolder,queryMail,needsMail,type MailThread,type MailFolder} from '
 import {workDay} from '../shared/daily.ts';
 import {MailTaskReader,type useMailbox} from './mail.tsx';
 import {dailyAction,useDay,DailyBar} from './daily.tsx';
+import {TaskHelp} from './memory-work.tsx';
 import {TaskReminders} from './task-reminders.tsx';
 import {QuickNote} from './quick-note.tsx';
 import {Option,Sheet} from './six-layer.tsx';
@@ -51,6 +52,8 @@ export function TaskHome({activeView,fromCalendar,target,directory,box,navigate,
  const date=useDay();
  const today=hub?.personal?.days?.find(x=>x.date===date)?.items??[];
  const unread=hub?.data&&hub.complete?attentionUnread(hub.data.attention,hub.personal):null;
+ const alert=hub?.complete&&!hub.loading&&!hub.readError&&!selected&&hub.data?.attention.find(a=>a.source.kind==='memory_change');
+ const impacted=alert&&hub?.data?.tasks.find(t=>t.id===alert.taskId);
  const needBell=unread!==0&&(unread!==null||!!hub?.readError);
  function read(id:string){
   if(target&&id!==target)navigate('/');
@@ -127,6 +130,7 @@ export function TaskHome({activeView,fromCalendar,target,directory,box,navigate,
  {needBell&&<button className="sx-icon sx-dot" aria-label={uiText("待处理")} onClick={reminder}><Icon name="bell" size={19}/></button>}
  </div></header>
  {box.failed||!complete?<p role="alert">{box.failed?uiText('读取失败，保留上次内容'):uiText('部分任务未核全')}　<button className="text-link" onClick={box.retry}>{uiText("重新读取")}</button></p>:null}
+ {impacted&&alert&&<TaskHelp key={alert.id} w={w} actor={directory.actor.id} id={impacted.id} revision={impacted.revision} notice={impacted.name}/>}
  <QuickNote plan={scope==='today'?date:undefined} empty={!!box.data&&!threads.length&&!box.failed} directory={directory} navigate={navigate} changed={changed}/>
  {filtered&&<button className="text-link" onClick={openSearch}>{[filter.text,filter.person,filter.state,filter.caseId==='none'?'独立任务':directory.cases.find(c=>c.id===filter.caseId)?.name,filter.sort].filter(Boolean).join(' · ')}</button>}
  {scope==='today'&&today.map((item,index)=>{

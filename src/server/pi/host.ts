@@ -100,7 +100,9 @@ export function createPiHost(dataDir:string,workspaceId:string,actorId:string,se
   }
   return true;
  }
- return {handle,management,received:assistant?.received,backup:{sessionKey,async validate(dir:string,id:string,file:string){await nativeManager(dir,id,file);}},async close(){
+ return {handle,management,received:assistant?.received,changed:assistant?.changed,wake:assistant?.worker.wake,backup:{sessionKey,async validate(dir:string,id:string,file:string){await nativeManager(dir,id,file);}},async close(){
+  assistant?.disconnect();
+  assistant?.worker.close();
   const result=await Promise.allSettled([checks.close(),management.close()]);
   if(result.some(r=>r.status==='rejected'))throw Error('CLEANUP_FAILED');
  },get connected(){

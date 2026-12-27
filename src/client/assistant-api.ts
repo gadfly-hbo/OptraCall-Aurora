@@ -9,6 +9,15 @@ export function assistantClient(workspaceId:string,actorId:string){
  }
  return {
   memories():Promise<import('../shared/assistant.ts').OwnerMemory[]>{return post('','owner-memories');},
+  async watchTasks(signal:AbortSignal,changed:()=>void){
+   const response=await fetch('/api/assistant/task-watch',{method:'POST',signal,headers:{'X-Aurora-Request':'1','Content-Type':'application/json'},
+    body:JSON.stringify({workspaceId,actorId,conversation:''})});
+   if(!response.ok||!response.body)return;
+   const reader=response.body.getReader();
+   try{while(!signal.aborted&&!(await reader.read()).done)changed();}
+   finally{reader.releaseLock();}
+  },
+  taskHelp(id:string,revision:number):Promise<{items?:import('../shared/assistant.ts').DecisionHelp[];risk?:{stamp:string;evidence:string};help?:import('../shared/assistant.ts').DecisionHelp}>{return post('','task-help',{object:id,revision});},
   policy():Promise<PolicyView>{return post('','policy');},
   confirmed(origin:import('../shared/knowledge-contracts.ts').Outcome):Promise<{item:{id:string;version:number}|null}>{return post('','confirmed-method',{origin});},
   outcomes():Promise<{name:string;at:string;origin:import('../shared/knowledge-contracts.ts').Outcome}[]>{return post('','outcomes');},
@@ -56,11 +65,12 @@ export const levels={metadata:'仅元数据',full:'全文',excerpt:'节选',summ
 export function assistantError(e:unknown){
  const code=e instanceof Error?e.message:String(e);
  const messages:Record<string,string>={
-  EVIDENCE:'未完整核对原件，未采用本轮建议。可重试或直接人工办理。',STORAGE_UNKNOWN:'写入结果待核对，请重新读取原操作。',REVISION_CONFLICT:'内容、配置或资料范围已变化。原输入已保留，请重新核对。',
+  FAILED:'本轮未完成，已完成的操作仍保留。',
+  EVIDENCE:'未完整核对原件，未采用本轮建议。',STORAGE_UNKNOWN:'暂时无法确认写入结果，未自动重发。',REVISION_CONFLICT:'内容、配置或资料范围已变化。原输入已保留，请重新核对。',
   INVALID_INPUT:'请核对输入、选段及当前对象。',FORBIDDEN:'当前没有读取或操作权限。',HISTORY:'原生历史暂不可用，已保留原记录。',
   AUTH:'认证失败，请检查凭据。',MODEL:'请核对已保存的模型。',CREDENTIAL:'Host 无法读取专用凭据。',NETWORK:'网络未连通，请检查连接。',
   QUOTA:'模型服务限额。',BALANCE:'模型服务余额不足。',CANCELLED:'本轮已停止。已完成的修改仍保留，外部任务不受影响。',
   SOURCE_CHANGED:'来源已变化或不可读，保留原记录。',INVALID_STATE:'原操作待核对，暂不能继续。',NOT_FOUND:'当前对象或准确版本未找到。'
  };
- return messages[code]??'本轮结果未能核实，已保留输入。请重读记录，避免重复提交。';
+ return messages[code]??'暂时无法确认本轮结果，未自动重发。';
 }

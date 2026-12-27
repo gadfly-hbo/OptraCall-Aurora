@@ -1,9 +1,10 @@
+import {digest} from './assistant-source-key.ts';
 import type {DatabaseSync} from 'node:sqlite';
 import type {Policy} from '../shared/assistant.ts';
 import {outcomeRight,originOf} from './memory-outcomes.ts';
 import {createHash} from 'node:crypto';
 import {checksum} from './memory-schema.ts';
-import {currentCaseMemory,mayRecall} from './case-memory.ts';
+import {retainedExcerpt,namedDelivery,currentCaseMemory,mayRecall,origins} from './case-memory.ts';
 
 type Scope={population:string;measure:string;baseline:string;window:string};
 type Comparison=Scope&{observation:string;position:'support'|'counter'|'unknown'};
@@ -27,6 +28,9 @@ export function summarizeEvidence(scope:Scope,evidence:Comparison[]){
   return {supports,counters,unmatched:unmatched.size,state:conflict||supports&&counters?'contested':supports||counters?'partial':'waiting'};
  }
 
+function observation(w:string,actor:string,content:string){
+ return checksum(w,actor,'observation',content.normalize('NFKC').replace(/\s+/gu,''));
+}
 function progress(db:DatabaseSync,w:string,actor:string,p:Policy,parent:string,exclude:readonly string[]){
  const [,,id,revision]=parent.split(':');
  const findings=new Map<string,{state:string;coverage:string;finding:string;source:string}>();
@@ -46,24 +50,41 @@ function progress(db:DatabaseSync,w:string,actor:string,p:Policy,parent:string,e
   const {population,measure,baseline,window}=e;
   const scope={population,measure,baseline,window};
   scopes.set(JSON.stringify(scope),scope);
-  items.push(e);
+  // Links may have been learned after the comparison was recorded.
+  // Ambiguous or cyclic lineage cannot supply independent corroboration.
+  let source=value.source;
+  const seen=new Set<string>();
+  while(!seen.has(source)){
+   seen.add(source);
+   const parents=origins(db,w,actor,source);
+   if(!parents.length){
+    if(source===value.source)items.push(e);
+    else{
+     const root=original(db,w,actor,p,source,exclude);
+     if(root)items.push({...e,observation:observation(w,actor,root.content)});
+    }
+    break;
+   }
+   if(parents.length!==1)break;
+   source=parents[0]!;
+  }
  }
  return [...findings.values(),...[...scopes.values()].map(scope=>({...scope,...summarizeEvidence(scope,items)}))];
 }
 const names={choice:'本案决定，不推断长期偏好',finding:'已核实的局部结果',alternative:'当时未选方案与原因',agreement:'本人年度约定',observation:'个案观察',method:'方法线索',question:'待核问题',hypothesis:'待验证假设',counter:'待核反例',support:'待核支持'};
 export type Kind=keyof typeof names;
 type Span={field:'content'|'detail';start:number;length:number};
-type Inference={method:string;boundary:string;counter?:string;revisit?:string;bases:string[]};
-export type Insight={inference?:Inference;comparison?:Comparison;agreement?:{quote:string;year:number};delivery?:{quote:string;condition:string;hash:string};source:string;kind:Kind;excerpt:Span;condition?:Span;turn:string;target?:string;qualification?:string;changedBy?:string};
+type Inference={origins?:string[];method:string;boundary:string;counter?:string;revisit?:string;bases:string[]};
+export type Insight={attachment?:{content:string;key:string;limit:string};commission?:string;handoff?:string[];review?:true;retells?:string;revises?:string;statement?:{caseId:string;quote:string};inference?:Inference;comparison?:Comparison;agreement?:{quote:string;year:number};delivery?:{quote:string;condition:string;hash:string};source:string;kind:Kind;excerpt:Span;condition?:Span;turn:string;target?:string;qualification?:string;changedBy?:string};
 export type Change={relearn?:"allow"|"case";key:string;action:'stop'|'correct'|'archive'|'restore'|'delete';qualification:string};
-export type Learning={epoch:number;items:Map<string,Insight>;changes:Map<string,Change>};
+export type Learning={risks?:Map<string,string>;epoch:number;items:Map<string,Insight>;changes:Map<string,Change>};
 type Row={kind?:string;content:string;detail:string;name:string;case_id:string};
 export function sourceKey(key:string,caseId:string){
  return key.startsWith('record:')&&caseId?'memory:'+caseId+':'+key.slice(7):key;
 }
-function original(db:DatabaseSync,w:string,actor:string,p:Policy,source:string,exclude:readonly string[]){
+function original(db:DatabaseSync,w:string,actor:string,p:Policy,source:string,exclude:readonly string[],retained=false){
  if(!/^memory:[a-f0-9-]{36}:[a-f0-9-]{36}:[1-9]\d*$/u.test(source)||
-    !currentCaseMemory(db,w,actor,p,source,exclude))return;
+    !(currentCaseMemory(db,w,actor,p,source,exclude)||retained&&retainedExcerpt(db,w,actor,p,source,exclude)))return;
  const [,id,ref,v]=source.split(':');
  return db.prepare(`SELECT r.content,r.detail,r.case_id,c.name,t.kind FROM case_record_versions r
   JOIN case_records t ON t.id=r.record_id AND t.workspace_id=r.workspace_id
@@ -81,11 +102,11 @@ function span(row:Row,text:string){
 // Only the typed pointer to an independently retained, actor-owned original
 // survives the turn. Inferences are labelled separately by the authorized tool.
 export function selectInsight(db:DatabaseSync,w:string,actor:string,p:Policy,source:string,kind:string,
- quote:string,condition:string,exclude:readonly string[],body?:string){
+ quote:string,condition:string,exclude:readonly string[],body?:string,pending=false){
  if(!Object.hasOwn(names,kind)||kind==='agreement'||kind==='alternative'&&!condition.trim())return;
  if(source.startsWith('memory:outcome:')){
-  if(kind==='choice'||kind==='finding')return;
-  const o=outcomeRight(db,w,actor,p,source,exclude);
+  if(kind==='choice'||kind==='finding'&&(pending||source.includes(':supplement:')||!condition.trim()))return;
+  const o=outcomeRight(db,w,actor,p,source,exclude,pending);
   if(!o||!body||(o.hash?createHash('sha256').update(body).digest('hex')!==o.hash:o.text!==body))return;
   const row={name:o.name,content:body,detail:'',case_id:''};
   const excerpt=span(row,quote),limit=span(row,condition);
@@ -97,13 +118,15 @@ export function selectInsight(db:DatabaseSync,w:string,actor:string,p:Policy,sou
  if(!row||row.detail.includes('依据 · '))return;
  if(kind==='choice'&&(row.kind!=='decision'||quote!==row.content||condition!==row.detail))return;
  if(kind==='finding'&&(row.kind!=='feedback'||!condition.trim()))return;
- const excerpt=span(row,quote);
+ // Fully read originals can anchor a method by exact version and range.
+ // This does not expand the excerpt limit or persist a copy of the body.
+ const excerpt=kind==='method'&&quote===body&&body===row.content&&body.length>800
+  ?{field:'content' as const,start:0,length:body.length}:span(row,quote);
  if(excerpt&&(kind==='support'||kind==='counter')&&condition.trim().startsWith('{')){
   try{
    const {population,measure,baseline,window}=JSON.parse(condition);
    if(![population,measure,baseline,window].every(s=>typeof s==='string'&&s.trim()===s&&s.length<=100&&span(row,s)))return;
-   const observation=checksum(w,actor,'observation',row.content.normalize('NFKC').replace(/\s+/gu,''));
-   const comparison:Comparison={population,measure,baseline,window,observation,position:kind};
+   const comparison:Comparison={population,measure,baseline,window,observation:observation(w,actor,row.content),position:kind};
    return {source,kind,excerpt,comparison} as Omit<Insight,'turn'>;
   }catch{return}
  }
@@ -111,16 +134,25 @@ export function selectInsight(db:DatabaseSync,w:string,actor:string,p:Policy,sou
  if(!excerpt||condition&&!limit)return;
  return {source,kind:kind as Kind,excerpt,...(limit?{condition:limit}:{})};
 }
-type Hit={stopped?:boolean;key:string;title:string;text:string;link:string;score:number;priority:boolean};
+// A first-person statement is tied to the originating Case. It never
+// changes an existing decision record, an approval or an external status.
+export function statementCase(db:DatabaseSync,w:string,actor:string,p:Policy,note:Insight,exclude:readonly string[]){
+ const id=note.statement?.caseId;
+ if(!id||!mayRecall(p)||!p.grant?.memory||
+    ['case:'+id,'focus:'+id,note.source].some(k=>exclude.includes(k)||p.limits[k]||p.grant?.excluded?.includes(k)))return;
+ const row=db.prepare('SELECT name FROM cases WHERE workspace_id=? AND creator_id=? AND id=?').get(w,actor,id);
+ return row?{name:String(row.name),case_id:id,content:note.statement!.quote,detail:'本人原话，仅代表当时情境'}:undefined;
+}
+type Hit={reusable?:boolean;stopped?:boolean;key:string;title:string;text:string;link:string;score:number;priority:boolean};
 export function readInsights(db:DatabaseSync,w:string,actor:string,p:Policy,query:string,conversation:string,
  exclude:readonly string[],exact?:string,parentOnly=false,subject?:{kind:string;quote:string},limit=6,ownerList:false|'active'|'all'=false):Hit[]{
  if(!mayRecall(p))return [];
- const rows=db.prepare(`SELECT v.id,v.version,v.data FROM memory_versions v
+ const rows=db.prepare(`SELECT v.id,v.version,v.data,v.recorded FROM memory_versions v
   WHERE v.workspace_id=? AND v.actor_id=? AND json_type(v.data,'$.insight')='object'
   AND (json_extract(v.data,'$.blocked') IS NULL OR (?=1 AND json_extract(v.data,'$.blocked')='stop')) AND NOT EXISTS (SELECT 1 FROM memory_versions n
   WHERE n.workspace_id=v.workspace_id AND n.actor_id=v.actor_id AND n.id=v.id AND n.version>v.version)
   AND NOT EXISTS (SELECT 1 FROM assistant_turns t WHERE t.conversation=? AND t.operation_id=json_extract(v.data,'$.insight.turn'))`+
-  (exact?' AND v.id=?':'')+' ORDER BY v.recorded DESC').iterate(w,actor,Number(ownerList==='all'),conversation,...(exact?[exact.split(':')[2]??'']:[]));
+  (exact?' AND v.id=?':'')+' ORDER BY v.recorded DESC,v.rowid DESC').iterate(w,actor,Number(ownerList==='all'),conversation,...(exact?[exact.split(':')[2]??'']:[]));
  const terms=new Set([...query.toLowerCase().matchAll(/(?=(\p{Script=Han}{2}))|[a-z0-9]{2,}/gu)].map(m=>m[1]??m[0]));
  const found:Hit[]=[];
  for(const row of rows){
@@ -129,14 +161,16 @@ export function readInsights(db:DatabaseSync,w:string,actor:string,p:Policy,quer
   if(data.blocked&&!restorable(db,w,actor,p,key,exclude))continue;
   if(exact&&exact!==key||!exact&&data.archived||exclude.includes(key)||p.limits[key]||p.grant?.excluded?.includes(key))continue;
   if(parentOnly&&data.archived)continue;
+  if(!attachmentValid(db,w,actor,p,note,exclude))continue;
   if(note.inference&&(!p.grant?.memory||note.inference.bases.some(k=>!currentCaseMemory(db,w,actor,p,k,exclude))))continue;
+  if(note.revises&&(!p.grant?.memory||!currentCaseMemory(db,w,actor,p,note.revises,exclude)))continue;
   const checkParent=note.target&&(!parentOnly||note.kind==='hypothesis');
   const parent=checkParent?readInsights(db,w,actor,p,'','',exclude,note.target!,true)[0]:undefined;
   if(checkParent&&!parent)continue;
   const o=outcomeRight(db,w,actor,p,note.source,exclude);
   const owner=note.agreement;
   if(owner&&(!p.grant?.memory||owner.year!==new Date().getFullYear()))continue;
-  const source=owner?{name:'本人约定',content:owner.quote,detail:'',case_id:''}:o?{name:o.name,content:o.text,detail:'',case_id:''}:original(db,w,actor,p,note.source,exclude);
+  const source=note.statement?statementCase(db,w,actor,p,note,exclude):owner?{name:'本人约定',content:owner.quote,detail:'',case_id:''}:o?{name:o.name,content:o.text,detail:'',case_id:''}:original(db,w,actor,p,note.source,exclude,true);
   if(o?.hash!==note.delivery?.hash)continue;
   if(!source)continue;
   const take=(s:Span)=>source[s.field].slice(s.start,s.start+s.length);
@@ -147,15 +181,15 @@ export function readInsights(db:DatabaseSync,w:string,actor:string,p:Policy,quer
    continue;
   }
   const hay=([note.inference?.method,note.inference?.boundary,note.inference?.counter,note.inference?.revisit].join(' ')+' '+source.name+' '+quote+' '+condition+' '+(note.qualification??'')+' '+(parent?.title??'')).toLowerCase();
-  const priority=!!note.qualification||note.kind==='counter'||!!note.inference?.counter&&[...terms].some(t=>note.inference!.counter!.toLowerCase().includes(t));
+  const priority=!!note.revises||!!note.statement||!!note.qualification||note.kind==='counter'||!!note.inference?.counter&&[...terms].some(t=>note.inference!.counter!.toLowerCase().includes(t));
   const score=[...terms].filter(t=>hay.includes(t)).length;
   if(!ownerList&&!exact&&!score)continue;
-  found.push({key,...(data.blocked?{stopped:true}:{}),priority,title:names[note.kind]+' · '+source.name,text:JSON.stringify({comparison:parentOnly?note.comparison:note.comparison&&{...note.comparison,observation:undefined},progress:!parentOnly&&['question','hypothesis'].includes(note.kind)?progress(db,w,actor,p,key,exclude):undefined,year:owner?.year,kind:note.kind,quote,condition,
-   caseOnly:note.kind==='choice'?source.case_id:undefined,inference:note.inference,source:note.source,detail:source.detail,ownerCorrection:note.qualification,target:note.target}),link:owner?'/':o?'/tasks/'+o.origin.taskId:'/cases/'+source.case_id,score});
+  found.push({key,reusable:note.kind==='method'||note.kind==='agreement',...(data.blocked?{stopped:true}:{}),priority,title:names[note.kind]+' · '+source.name,text:JSON.stringify({comparison:parentOnly?note.comparison:note.comparison&&{...note.comparison,observation:undefined},progress:!parentOnly&&['question','hypothesis'].includes(note.kind)?progress(db,w,actor,p,key,exclude):undefined,year:owner?.year,statedAt:note.statement?row.recorded:undefined,kind:note.kind,quote,condition,
+   revises:note.revises,retells:note.retells,caseOnly:note.kind==='choice'?source.case_id:undefined,inference:note.inference,source:note.source,detail:source.detail,ownerCorrection:note.qualification,target:note.target,review:o?.review?.decision==='supplement'?'supplement':undefined}),link:owner?'/':o?'/tasks/'+o.origin.taskId:'/cases/'+source.case_id,score});
  }
  // Active corrections and counterexamples retain a place regardless
  // of age. Other matches stay in Core, accessible by a narrower query.
- return found.sort((a,b)=>Number(b.priority)-Number(a.priority)||b.score-a.score).slice(0,limit);
+ return found.sort((a,b)=>Number(b.priority)-Number(a.priority)||Number(!!b.reusable)-Number(!!a.reusable)||b.score-a.score).slice(0,limit);
 }
 // An explicit owner instruction can restore a stopped item, but never
 // supplies authority to retrieve its old text or revive withdrawn evidence.
@@ -168,7 +202,10 @@ export function restorable(db:DatabaseSync,w:string,actor:string,p:Policy,key:st
  const data=JSON.parse(String(row.data)),note:Insight|undefined=data.insight;
  if(!note||data.blocked!=='stop'&&!data.archived||data.blocked&&data.blocked!=='stop')return false;
  if(note.inference&&(!p.grant?.memory||note.inference.bases.some(k=>!currentCaseMemory(db,w,actor,p,k,exclude))))return false;
+ if(note.revises&&(!p.grant?.memory||!currentCaseMemory(db,w,actor,p,note.revises,exclude)))return false;
  if(note.target&&!currentCaseMemory(db,w,actor,p,note.target,exclude))return false;
+ if(!attachmentValid(db,w,actor,p,note,exclude))return false;
+ if(note.statement)return !!statementCase(db,w,actor,p,note,exclude);
  return note.agreement?!!p.grant?.memory&&note.agreement.year===new Date().getFullYear():
   currentCaseMemory(db,w,actor,p,note.source,exclude);
 }
@@ -187,4 +224,12 @@ export function marker(w:string,actor:string,source:string){
  const [,id,record,version]=source.split(':');
  if(source.startsWith('owner:'))return checksum(w,actor,source);
  return checksum(w,actor,'record',id,record,Number(version));
+}
+
+function attachmentValid(db:DatabaseSync,w:string,actor:string,p:Policy,note:Insight,exclude:readonly string[]){
+ const a=note.attachment;
+ if(!a)return true;
+ if([a.key,a.limit].some(k=>exclude.includes(k)||p.limits[k]||p.grant?.excluded?.includes(k)))return false;
+ const current=namedDelivery(db,w,actor,p,note.source,exclude);
+ return !!current&&digest(current)===a.content;
 }
