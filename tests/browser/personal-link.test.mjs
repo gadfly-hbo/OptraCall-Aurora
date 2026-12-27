@@ -410,6 +410,30 @@ test('F17b installed panel retains preview identity and resumes desktop mail', {
  await shot(a,'desktop');
  await a.goto(host.origin+'/tasks/'+task.id+'#linked-task');
  await review.waitFor({state:'hidden'});
+ let confirms=0;
+ await a.route('**/api/dispatch/mail/*/confirm',route=>{
+  confirms++;
+  return route.fulfill({json:{problem:'PREVIEW_EXPIRED'}});
+ });
+ await a.goto(url);
+ await review.waitFor();
+ const refreshed=()=>a.waitForResponse(res=>new URL(res.url()).pathname==='/api/dispatch/mail/'+task.id&&res.request().method()==='GET');
+ await Promise.all([refreshed(),hit(review,'确认发送')]);
+ await a.getByText('预览失效或结果待核，请先核对原记录。').waitFor();
+ await review.waitFor({state:'hidden'});
+ assert.equal(confirms,1);
+ await shot(a,'expired');
+ await a.route('**/api/dispatch/mail/*/confirm',route=>{
+  confirms++;
+  return route.fulfill({json:{operationId:randomUUID(),from:'owner@qq.com',to:'buddy@agent.qq.com',
+   subject:'合成回执',at:new Date().toISOString(),state:'accepted',registered:true}});
+ });
+ await a.goto(url);
+ await review.waitFor();
+ await Promise.all([refreshed(),hit(review,'确认发送')]);
+ await a.getByText('独立端已发送，请在这里查看回信。').waitFor();
+ await review.waitFor({state:'hidden'});
+ assert.equal(confirms,2);
  assert.equal(r.collaboration.view(w,task.id).handoffs.length,0);
  await hit(b,'关闭');await hit(b,'外发任务');
  await b.locator('#mailTo').fill('buyer@example.org');

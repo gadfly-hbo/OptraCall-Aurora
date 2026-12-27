@@ -83,7 +83,8 @@ function BuddyDispatch({id,space,refresh}:{id:string;space:string;refresh:()=>vo
   return ()=>window.removeEventListener('hashchange',changed);
  },[]);
  useEffect(()=>{
-  set(undefined);show('');
+  set(undefined);if(!fragment)return;
+  show('');
   const key=fragment.match(/^#buddy-send\/([a-f0-9-]{36})$/u)?.[1];
   if(!key||location.pathname!=='/tasks/'+id)return;
   let active=true;
@@ -104,8 +105,11 @@ function BuddyDispatch({id,space,refresh}:{id:string;space:string;refresh:()=>vo
    const result=await submitMail(space,id,draft);
    show(result.state==='accepted'&&result.registered?'独立端已发送，请在这里查看回信。':'请在外发与往来核对原结果，勿重发。');
   }catch{show('预览失效或结果待核，请先核对原记录。')}
-  finally{lock.current=false;close();refresh();hold(false)}
+  finally{lock.current=false;close();hold(false)}
  }
+ useEffect(()=>{
+  if(notice&&!fragment)refresh();
+ },[notice,fragment]);
  return <>{notice&&<p role="status">{uiText(notice)}</p>}
   {draft&&<MailReview opener={null} value={draft} busy={busy} close={()=>{if(!lock.current){discardMail(space,id,draft);close()}}} submit={()=>void send()}/>}</>;
 }
@@ -250,7 +254,7 @@ export function TaskDesk({registered,checkingTask,verifyingSave,desk,detail,b,c,
  {more}</>}
  </header>
  {panel==='rename'?taskForm('rename'):<h2>{editing||mode?title:<button disabled={readonly} onClick={()=>open(ended||!parentOk?'edit':'rename')}>{title}</button>}</h2>}
- {!readonly&&<BuddyDispatch key={id} id={id} space={t.workspaceId} refresh={()=>{changed();c.refresh();packets.refresh()}}/>}
+ {!readonly&&<BuddyDispatch key={id} id={id} space={t.workspaceId} refresh={()=>{changed();c.refresh()}}/>}
  {panel==='send'&&(!mail.ready||mail.held||!c.view||!s)&&<Sheet title={uiText("核对外发记录")} style="panel" close={close}>
  <p>{uiText("请先核对原交接和已保存要求。")}</p><Option name={uiText("查看往来")} click={()=>open('letters')}/></Sheet>}
  {panel==='send'&&c.view&&s&&mail.ready&&!mail.held&&<>
