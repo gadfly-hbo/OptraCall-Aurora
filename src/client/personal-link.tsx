@@ -7,7 +7,7 @@ import './personal-link.css';
 
 export const TaskVisible=createContext(true);
 
-async function request<T>(a:object):Promise<T>{
+export async function request<T>(a:object):Promise<T>{
  const response=await fetch('/api/personal-link',{method:'POST',headers:{'content-type':'application/json','x-aurora-link':'1'},body:JSON.stringify(a)});
  if(!response.ok)throw Error('UNAVAILABLE');
  const result=await response.json();
@@ -77,11 +77,15 @@ export function LinkManager({caseId='',task='',close}:{caseId?:string;task?:stri
    <option value="">{uiText("请选择")}</option>{[...choices].map(([id,name])=><option value={id} key={id}>{name}</option>)}</select>}
   <fieldset><legend>{uiText("本机办理")}</legend>
    <label><input type="checkbox" checked={scope.recipient!==undefined} onChange={e=>{
-    const {recipient,...base}=scope;
+    const {recipient,outgoing,...base}=scope;
     select(e.target.checked?{...base,recipient:''}:base);
    }}/>{uiText("允许承接与交付")}</label>
    {scope.recipient!==undefined&&<><label>{uiText("办理收件地址")}<input type="email" aria-label={uiText("办理收件地址")} placeholder="buddy@agent.example" maxLength={254} value={scope.recipient} onChange={e=>select({...scope,recipient:e.target.value})}/></label>
-    <small>{uiText("仅办理范围内交给这个地址的任务，可看到补交意见。验收留在独立端。地址不验证宿主账号。")}</small></>}
+    <small>{uiText("仅办理范围内交给这个地址的任务，可看到补交意见。验收留在独立端。地址不验证宿主账号。")}</small>
+    <label><input type="checkbox" checked={!!scope.outgoing} onChange={e=>{
+      const {outgoing,...base}=scope;select(e.target.checked?{...base,outgoing:true}:base);
+    }}/>{uiText("允许发起邮件外发")}</label>
+    <small>{uiText("可用上述原生邮箱交接、登记回信，或选择独立端可用邮箱地址，回独立端确认发送。")}</small></>}
   </fieldset>
   {available.length>0&&<fieldset><legend>{uiText("可引用的方法摘要")}</legend>{available.map(m=>{
    const checked=scope.methods.some(k=>k.id===m.id&&k.version===m.version);
@@ -97,6 +101,7 @@ export function LinkManager({caseId='',task='',close}:{caseId?:string;task?:stri
   {state.agents.map(a=><section key={a.agent}>
    <h3>WorkBuddy · {a.paused?uiText("已暂停"):uiText("已联用")}</h3>
    <small>{uiText('已授权，在线状态以插件为准')} · {a.agent.slice(0,8)} · {label(a.scope)}</small>
+   {a.scope.outgoing&&<p>{uiText("允许发起邮件外发")}</p>}
    {a.scope.recipient&&<p>{uiText("允许承接与交付")} · <bdi>{a.scope.recipient}</bdi></p>}
    {confirm===a.agent?<><p>{uiText("停止后续访问，保留已保存记录和原个人库。已传出的内容无法收回，再次联用需重新确认。")}</p>
     <button onClick={()=>ask('')}>{uiText("取消")}</button><button disabled={busy} onClick={()=>void act('revoke',a)}>{uiText("确认撤销")}</button></>:

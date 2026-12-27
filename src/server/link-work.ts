@@ -1,3 +1,4 @@
+import {buddyOutbox} from './buddy-outbox.ts';
 import {address} from './dispatch-files.ts';
 import {linkedRound} from './linked-round.ts';
 import type {ContentCommands} from '../shared/content-contracts.ts';
@@ -46,13 +47,15 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
  }
  function scopeFor(input:unknown,previous?:LinkScope):LinkScope{
   requireLink(input&&typeof input==='object');
-  fields(input as Input,'kind id methods recipient');
+  fields(input as Input,'kind id methods recipient outgoing');
   const {kind,id,methods:selected}=input as LinkScope;
   if(kind==='all')requireLink(id==='');
   else{requireLink(kind==='case'||kind==='task');uid(id);r.get(kind,w,id)}
   requireLink(Array.isArray(selected)&&selected.length<=100);
   const recipient=(input as LinkScope).recipient;
-  return {kind,id,...(recipient===undefined?{}:{recipient:address(recipient).toLowerCase()}),methods:selected.map(m=>{
+  const outgoing=(input as LinkScope).outgoing;
+  requireLink(outgoing===undefined||outgoing===true&&!!recipient);
+  return {kind,id,...(outgoing?{outgoing}:{}),...(recipient===undefined?{}:{recipient:address(recipient).toLowerCase()}),methods:selected.map(m=>{
    uid(m.id);requireLink(getMethod(m.id,m.version,previous?.methods.some(k=>k.id===m.id&&k.version===m.version)));return {id:m.id,version:m.version};
   })};
  }
@@ -74,6 +77,29 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
    const m=getMethod(k.id,k.version,true);
    return m?.fingerprint===k.fingerprint?[m]:[];
   });
+ }
+ // A completed task alone does not prove acceptance of a particular delivery.
+ function outcome(id:string,agent:string,recipient:string){
+  const v=r.collaboration.view(w,id),round=v.currentHandoffId;
+  if(!round||v.adoptedHandoffId!==round)return;
+  if(v.nativeMail){
+   const own=db.prepare(`SELECT 1 FROM root_operations WHERE workspace_id=? AND actor_id=?
+    AND json_extract(result_json,'$.contract')='aurora.buddy-dispatch/1' AND json_extract(result_json,'$.task')=?
+    AND json_extract(result_json,'$.round')=? AND json_extract(result_json,'$.agent')=? AND json_extract(result_json,'$.from')=?`)
+    .get(w,actor.id,id,round,agent,recipient);
+   if(!own)return;
+  }else{
+   const sent=r.dispatchDirectory.sends(w,id,round)[0];
+   if(!sent?.registered||sent.outcome?.state!=='accepted')return;
+   const {relay,to}=sent.intent;
+   if(relay?relay.agent!==agent||relay.recipient!==recipient:to.toLowerCase()!==recipient)return;
+  }
+  const rows=r.deliveries.list(w,id).deliveries.filter(d=>d.handoffId===round&&!d.supersededBy&&d.kind==='final');
+  if(rows.length!==1)return;
+  const d=rows[0]!,decision=r.acceptance.view(w,id,d.id,d.version).current?.decision;
+  const text=decision==='accepted'?(v.item.status==='done'?'已通过并完成':'本份已通过'):
+   decision==='supplement'?'需要补交':decision==='rejected'?'未通过':'待本人验收';
+  return text+' · 交付 V'+d.version+' · 详情见独立端';
  }
  function execute(a:Input,check:()=>void,agent:string,scope?:LinkScope,native=true){
   check();
@@ -115,7 +141,8 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
     });
    const refs=visibleRefs(rows,scope);
    const round=scope?.recipient?rounds.inspect(id,agent,scope.recipient,native):undefined;
-   return {...choice(task),...(round?{round}:{}),recent,brief:brief?.body??'',version:brief?.version??0,notes,refs,revision:notes.length,refRevision:refs.length};
+   const result=!round&&scope?.outgoing&&scope.recipient?outcome(id,agent,scope.recipient):undefined;
+   return {...choice(task),...(round?{round}:{}),...(result?{outcome:result}:{}),recent,brief:brief?.body??'',version:brief?.version??0,notes,refs,revision:notes.length,refRevision:refs.length};
   }
   uid(operation);
   if(op==='result'){
@@ -158,6 +185,7 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
   return rounds.write(a,a.id,agent,scope.recipient,check);
  }
  function covers(next:LinkScope,previous:LinkScope){
+  if(previous.outgoing&&!next.outgoing)return false;
   if(previous.recipient&&next.recipient!==previous.recipient)return false;
   if(!previous.methods.every(p=>next.methods.some(n=>n.id===p.id&&n.version===p.version)))return false;
   if(next.kind==='all'||next.kind===previous.kind&&next.id===previous.id)return true;
@@ -168,5 +196,10 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
   const task=r.get('task',w,id);
   return Object.fromEntries(agents.flatMap(({scope,epoch})=>scope.recipient&&permitted(scope,task)?[[scope.recipient,epoch]]:[]));
  }
- return {scopeFor,methods,execute,covers,cases,handle,recipientEpochs};
+ function outbox(a:Input,agent:string,scope:LinkScope,check:()=>void){
+  uid(a.id);
+  requireLink(scope.outgoing&&scope.recipient&&permitted(scope,r.get('task',w,a.id)));
+  return buddyOutbox(db,w,actor,r,contents)(a,agent,check,scope.recipient);
+ }
+ return {outbox,scopeFor,methods,execute,covers,cases,handle,recipientEpochs};
 }

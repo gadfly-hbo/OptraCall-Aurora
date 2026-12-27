@@ -32,6 +32,7 @@ import { BRIEF_SCHEMA } from './brief-schema.ts';
 import { randomUUID } from 'node:crypto';
 import { closeSync, lstatSync, mkdirSync, openSync, readlinkSync, realpathSync, constants } from 'node:fs';
 import { dirname, join, parse, resolve, sep } from 'node:path';
+import {buddyOutbox} from './buddy-outbox.ts';
 import { DatabaseSync } from 'node:sqlite';
 import type { WorkspaceInfo } from '../shared/contracts.ts';
 import { validateDataDirectory } from './config.ts';
@@ -51,6 +52,7 @@ export interface WorkspaceStorage<Commands> {
   readonly workspace: WorkspaceInfo;
   readonly available: boolean;
   /** Trusted Host composition only; never populated from HTTP request fields. */
+  outboxForActor(actor:LocalActor,commands:CoreCommands):ReturnType<typeof buddyOutbox>;
   forActor(actor: LocalActor): Commands;
   contentsForActor(actor:LocalActor):ContentCommands;
   packagesForActor(actor:LocalActor):PackageMaterialCommands;
@@ -291,6 +293,7 @@ export function openCoreStore(dataDir:string,records?:HostRecords):CoreStore {
       rootDir,dataDir,
       get workspace() { if(!closed&&openedDatabase.isOpen)lastWorkspace=readWorkspace(openedDatabase);return lastWorkspace; },
       get available() { return !closed && rootStorageAvailable(openedDatabase); },
+      outboxForActor(actor,commands){return buddyOutbox(openedDatabase,workspace.id,actor,commands,contentsForActor(actor));},
       forActor(actor) {
         const contents=contentsForActor(actor);
         return records ? createRootCommands(openedDatabase,workspace.id,actor,contents,records.bind)

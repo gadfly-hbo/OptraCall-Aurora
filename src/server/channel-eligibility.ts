@@ -18,6 +18,12 @@ export function channelEligibility(db:DatabaseSync,w:string){
 // A crash can leave an address without a recorded dispatch. The original
 // thread must first be reconciled before any other channel can take over.
 export function unsettledSubmission(db:DatabaseSync,w:string,task:string,authorized?:string){
+ const held=db.prepare(`SELECT 1 FROM root_operations i WHERE i.workspace_id=? AND
+  json_extract(i.result_json,'$.contract')='aurora.buddy-dispatch/1' AND json_extract(i.result_json,'$.task')=?
+  AND NOT EXISTS(SELECT 1 FROM root_operations o WHERE o.workspace_id=i.workspace_id AND o.actor_id=i.actor_id
+  AND o.id=json_extract(i.result_json,'$.resolution') AND json_extract(o.result_json,'$.contract')='aurora.buddy-proof/1'
+  AND json_extract(o.result_json,'$.round')=json_extract(i.result_json,'$.round')) LIMIT 1`).get(w,task);
+ if(held)return true;
  const pending=db.prepare(`SELECT json_extract(i.result_json,'$.factId') fact,coalesce(json_extract(proof.result_json,'$.state'),json_extract(o.result_json,'$.state')) status
   FROM root_operations i LEFT JOIN root_operations o ON o.id=json_extract(i.result_json,'$.outcomeId')
     AND o.workspace_id=i.workspace_id AND o.actor_id=i.actor_id

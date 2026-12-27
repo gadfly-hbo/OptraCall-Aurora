@@ -12,19 +12,22 @@ import {canonical} from './reliable-operations.ts';
 import {uuid} from '../shared/cloud-knowledge.ts';
 
 function check(ok:unknown,code='PREVIEW_EXPIRED'):asserts ok{if(!ok)throw Error(code);}
-interface Draft{selection:EmailSelection;preview:EmailPreview;fingerprint:string;expires:number;mime:Awaited<ReturnType<typeof composeDispatch>>}
+interface Draft{relay?:EmailIntent['relay'];selection:EmailSelection;preview:EmailPreview;fingerprint:string;expires:number;mime:Awaited<ReturnType<typeof composeDispatch>>}
 export function submission(root:RootCommands,book:ReturnType<typeof accounts>,client:GoogleDesktop,reserved:(to:string)=>boolean,deliver=deliverDispatch,allowsMail?:(id:string,to:string,epoch:string)=>boolean){
  const records=root.dispatchDirectory,dispatch=root.mailCollaboration.dispatch;
  const drafts=new Map<string,Draft>(),active=new Set<string>();
  function clear(id:string){drafts.delete(id);}
+ function allowed(to:string){
+  return !book.read().accounts.some(a=>a.email.toLowerCase()===to)&&!reserved(to)&&
+   !records.contacts().some(c=>!c.enabled&&c.email.toLowerCase()===to);
+ }
  function recipient(s:EmailSelection){
   const to=address(s.to).toLowerCase();
   if(s.localEpoch!==undefined)check(uuid(s.localEpoch)&&allowsMail?.(s.packet.id,to,s.localEpoch));
   const info=book.read();
   const sender=info.accounts.find(a=>a.id===s.account&&a.active);
   check(sender&&s.accountRevision===info.revision,'REAUTHORIZE');
-  check(!info.accounts.some(a=>a.email.toLowerCase()===to)&&!reserved(to)&&
-   !records.contacts().some(c=>!c.enabled&&c.email.toLowerCase()===to),'RECIPIENT');
+  check(allowed(to),'RECIPIENT');
   check(!records.limited(sender.id),'RATE_LIMIT');
   const input=s.packet;
   if(input.kind==='update'){
@@ -38,7 +41,7 @@ export function submission(root:RootCommands,book:ReturnType<typeof accounts>,cl
  function purge(){
   for(const [id,d] of drafts)if(d.expires<=Date.now())clear(id);
  }
- async function preview(value:EmailSelection,signal?:AbortSignal){
+ async function preview(value:EmailSelection,signal?:AbortSignal,relay?:EmailIntent['relay']){
   const selection=structuredClone(value),i=selection.packet;
   check(i?.format==='markdown'&&i.returnTo===''&&uuid(i.operationId)&&uuid(selection.account));
   const {from,to}=recipient(selection);
@@ -54,7 +57,7 @@ export function submission(root:RootCommands,book:ReturnType<typeof accounts>,cl
   const preview:EmailPreview={...(record.dueDate?{dueDate:record.dueDate}:{}),token,operationId:i.operationId,from,to,subject,text,document,files:files.map(f=>({name:f.name,size:f.data.length})),warnings};
   purge();
   while(drafts.size>=4)clear(drafts.keys().next().value!);
-  drafts.set(token,{selection,preview,mime,fingerprint:hash(canonical({document,snapshot})),expires:Date.now()+300000});
+  drafts.set(token,{selection,preview,mime,...(relay?{relay}:{}),fingerprint:hash(canonical({document,snapshot})),expires:Date.now()+300000});
   return preview;
  }
  function cancel(i:EmailConfirmation){
@@ -90,7 +93,7 @@ export function submission(root:RootCommands,book:ReturnType<typeof accounts>,cl
   const credential=entry.provider==='gmail'?(await google(client,false)).accessToken:secret;
   const {record,verify}=await dispatch.emailPacket(s.packet,signal);
   check(hash(canonical({document:record.text,snapshot:record.snapshot}))===draft.fingerprint);
-  const intent:EmailIntent={contract:'aurora.dispatch-send/1',taskId:id,operationId,account:entry.id,grant:entry.grant,from:p.from,to:p.to,subject:p.subject,
+  const intent:EmailIntent={...(draft.relay?{relay:draft.relay}:{}),contract:'aurora.dispatch-send/1',taskId:id,operationId,account:entry.id,grant:entry.grant,from:p.from,to:p.to,subject:p.subject,
    packet:record,at:new Date().toISOString(),messageId:mime.messageId,sha256:mime.sha256,outcomeId:randomUUID(),proofId:randomUUID(),factId:randomUUID(),tokenDigest:hash(token)};
   records.submit(intent,()=>{
    verify();signal?.throwIfAborted();check(draft.expires>Date.now());recipient(s);
@@ -123,5 +126,5 @@ export function submission(root:RootCommands,book:ReturnType<typeof accounts>,cl
   records.reconcile(row.intent,evidence.trim());
   return states(w,id,op)[0]!;
  }
- return {preview,confirm,cancel,states,recover,received,notSubmitted,gap:gapMail(root,book,client,reserved,deliver)};
+ return {allowed,preview,confirm,cancel,states,recover,received,notSubmitted,gap:gapMail(root,book,client,reserved,deliver)};
 }

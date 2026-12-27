@@ -22,14 +22,15 @@ export function accountHttp(root:RootCommands,workspace:string,actor:string,dir:
  const book=accounts(directory,generation,mailVault({workspace,actor,generation}));
  const client={clientId:env.AURORA_GOOGLE_DESKTOP_ID??'',clientSecret:env.AURORA_GOOGLE_DESKTOP_SECRET??''};
  const inbox=replies(root,book,client);
- const mail=mailHttp(submission(root,book,client,to=>{
+ const dispatch=submission(root,book,client,to=>{
   for(const path of new Set([base,dir])){
    const old=deviceFile<{pair?:{peer:{email:string}}}>(path,'devices').get();
    if(old?.pair&&old.pair.peer.email.toLowerCase()===to)return true;
   }
   return false;
- },undefined,allowsMail),workspace);
- return async(req:IncomingMessage,res:ServerResponse)=>{
+ },undefined,allowsMail);
+ const mail=mailHttp(dispatch,workspace);
+ const handle=async(req:IncomingMessage,res:ServerResponse)=>{
   if(await mail(req,res))return true;
   const check=/^\/api\/dispatch\/replies(?:\/([a-f0-9-]{36})(\/(?:original|review|save|saved|stored|part|feedback))?)?$/u.exec(req.url??'');
   const contacts=req.url==='/api/dispatch/contacts';
@@ -137,4 +138,5 @@ export function accountHttp(root:RootCommands,workspace:string,actor:string,dir:
   }
   return true;
  };
+ return Object.assign(handle,{allowed:dispatch.allowed,senders:book.read,preview:dispatch.preview});
 }

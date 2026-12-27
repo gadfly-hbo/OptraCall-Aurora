@@ -370,3 +370,76 @@ test('F14–16 linked mail selection, spam check, handoff and uncertain native r
  await b.getByRole('button',{name:'提交成果并回复'}).waitFor();await shot(buddy,'F16-reported');
  assert.equal(r.deliveries.list(w,id).deliveries.length,1);assert.equal(sent,1);assert.deepEqual(errors,[]);
 });
+
+test('F17b installed panel retains preview identity and resumes desktop mail', {timeout:60000},async t=>{
+ const {a,b,host,hit,shot,buddy,r,w,dir,errors}=await surfaces(t,true);
+ const {accounts}=await import('../../src/server/dispatch-accounts.ts');
+ const {hash}=await import('../../src/server/dispatch-files.ts');
+ const memory=new Map();
+ const book=accounts(r.dispatchDirectory,hash(dir),{
+  async add(_,k,v){memory.set(k,v)},async get(_,k){return memory.get(k)},async remove(_,k){memory.delete(k)}
+ });
+ await book.connect({workspaceId:w,operationId:randomUUID(),expectedRevision:0},'qq',null,
+  async()=>({email:'owner@qq.com',identity:'owner@qq.com',read:true,secret:randomUUID()}));
+ await buddy.evaluate(()=>addEventListener('message',e=>{if(e.data.method==='ui/open-link')window.reviewLink=e.data.params.url}));
+ const task=r.list('task',w).find(x=>x.name==='复核两家供应商报价');
+ await a.goto(host.origin+'/?view=tasks');
+ await hit(b,'进入任务信箱');await hit(b,'联用本机 Aurora');
+ await a.getByText(task.name,{exact:true}).first().click();
+ await hit(a,'管理联用');
+ await a.getByRole('radio',{name:/指定任务/}).check();
+ await a.getByLabel('允许承接与交付').check();
+ await a.getByLabel('办理收件地址').fill('buddy@agent.qq.com');
+ const grant=a.getByLabel('允许发起邮件外发');
+ assert.equal(await grant.isChecked(),false);
+ await grant.check();await shot(a,'grant');
+ await hit(a,'确认联用');await hit(a.locator('dialog[open]'),'完成');
+ await hit(b,'检查结果');
+ await hit(b,'外发任务');
+ await b.locator('#channel').selectOption('owner@qq.com');
+ await b.locator('#mailTo').fill('buddy@agent.qq.com');
+ await shot(buddy,'relay');
+ await hit(b,'到独立端确认');
+ await buddy.waitForFunction(()=>window.reviewLink);
+ const url=await buddy.evaluate(()=>window.reviewLink);
+ assert.equal(new URL(url).origin,host.origin);
+ await a.goto(url);
+ const review=a.getByRole('dialog',{name:'邮件预览'});
+ await review.waitFor();
+ assert.match(await review.innerText(),/owner@qq\.com/);
+ await shot(a,'desktop');
+ await a.goto(host.origin+'/tasks/'+task.id+'#linked-task');
+ await review.waitFor({state:'hidden'});
+ let confirms=0;
+ await a.route('**/api/dispatch/mail/*/confirm',route=>{
+  confirms++;
+  return route.fulfill({json:{problem:'PREVIEW_EXPIRED'}});
+ });
+ await a.goto(url);
+ await review.waitFor();
+ const refreshed=()=>a.waitForResponse(res=>new URL(res.url()).pathname==='/api/dispatch/mail/'+task.id&&res.request().method()==='GET');
+ await Promise.all([refreshed(),hit(review,'确认发送')]);
+ await a.getByText('预览失效或结果待核，请先核对原记录。').waitFor();
+ await review.waitFor({state:'hidden'});
+ assert.equal(confirms,1);
+ await shot(a,'expired');
+ await a.route('**/api/dispatch/mail/*/confirm',route=>{
+  confirms++;
+  return route.fulfill({json:{operationId:randomUUID(),from:'owner@qq.com',to:'buddy@agent.qq.com',
+   subject:'合成回执',at:new Date().toISOString(),state:'accepted',registered:true}});
+ });
+ await a.goto(url);
+ await review.waitFor();
+ await Promise.all([refreshed(),hit(review,'确认发送')]);
+ await a.getByText('独立端已发送，请在这里查看回信。').waitFor();
+ await review.waitFor({state:'hidden'});
+ assert.equal(confirms,2);
+ assert.equal(r.collaboration.view(w,task.id).handoffs.length,0);
+ await hit(b,'关闭');await hit(b,'外发任务');
+ await b.locator('#mailTo').fill('buyer@example.org');
+ await hit(b,'核对外发内容');await hit(b,'交给 WorkBuddy 确认发送');
+ await b.locator('#compose').waitFor();
+ await shot(buddy,'native');
+ assert.equal(r.collaboration.view(w,task.id).handoffs.length,1);
+ assert.deepEqual(errors,[]);
+});

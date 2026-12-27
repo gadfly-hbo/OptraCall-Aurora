@@ -372,7 +372,7 @@ export async function startLocalHost(options: { linkDir?:string; dataDir: string
         link=await startLink(options.linkDir,()=>{
           if(!ready||stopping||maintenance||exclusive||!runtime.store.available)throw Error('BUSY');
           const workspace=runtime.store.workspace.id;
-          return {workspace,generation:token,work:runtime.work,label:(kind,id)=>runtime.management.get(kind,workspace,id).name};
+          return {workspace,generation:token,mail:runtime.handleAccounts,work:runtime.work,label:(kind,id)=>runtime.management.get(kind,workspace,id).name};
         },'http://127.0.0.1:'+address.port);
       }catch{/* A busy or unsafe private channel cannot disable the standalone app. */}
     }

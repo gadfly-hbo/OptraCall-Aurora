@@ -66,7 +66,7 @@ post('read').then(d=>{
  $('h1').textContent='本人验收 · '+label;
  $('#status').textContent=d.complete?'确认后完成此任务，目标仍需单独判断。':'本次决定不自动完成任务。';
  $('section strong').textContent=d.task===d.title?d.task:d.task+' · '+d.title;
- $('section small').textContent='说明书 V'+d.briefVersion+'　·　成果 V'+d.version+'　·　本机办理';
+ $('section small').textContent='说明书 V'+d.briefVersion+'　·　成果 V'+d.version+'　·　'+(d.sender?'邮件交付 · '+d.sender:'本机办理');
  $('article').textContent=[d.body,d.limits,...d.files.map(f=>(f.state==='ready'?'原件 · ':'缺件 · ')+f.name)].filter(Boolean).join('\\n');
  $('details p').textContent=d.brief;
  $('label').textContent=pass?'验收意见（选填）':d.decision==='supplement'?'请写明原要求内的缺口':'不接受的原因';

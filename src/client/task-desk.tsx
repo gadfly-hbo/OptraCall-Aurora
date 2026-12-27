@@ -1,9 +1,10 @@
 import {TaskHelp} from './memory-work.tsx';
-import {LinkTask} from "./personal-link.tsx";
+import type {EmailPreview} from "../shared/dispatch.ts";
+import {LinkTask,request} from "./personal-link.tsx";
 import {uiText,uiLabel} from './language.ts';
 import {KnowledgeActions} from './six-knowledge.tsx';
 import {RequestMail} from './dispatch-gap.tsx';
-import {useMailStatus,MailStatus} from './dispatch-mail.tsx';
+import {MailReview,submitMail,discardMail,useMailStatus,MailStatus} from './dispatch-mail.tsx';
 import {DispatchDialog,usePackets,RegisterDialog} from './dispatch-dialog.tsx';
 import {ReplyButton} from './dispatch-replies.tsx';
 import {LatestDelivery} from './six-mail.tsx';
@@ -71,6 +72,47 @@ function CompareDraft({b,close}:{b:BriefController;close():void}){
  {copy(uiText('我的本人稿'),e)}
  {b.conflict&&<button className="sx-main" disabled={!b.canWrite||awaiting} onClick={()=>void b.rebase().then(()=>{b.setEditing(true);close()})}>{uiText("核对过了，继续改我的稿")}</button>}
  </div></Sheet>
+}
+
+function BuddyDispatch({id,space,refresh}:{id:string;space:string;refresh:()=>void}){
+ const [draft,set]=useState<EmailPreview>(),[notice,show]=useState(''),[busy,hold]=useState(false);
+ const lock=useRef(false);
+ const [fragment,changeFragment]=useState(location.hash);
+ useEffect(()=>{
+  const changed=()=>changeFragment(location.hash);
+  window.addEventListener('hashchange',changed);
+  return ()=>window.removeEventListener('hashchange',changed);
+ },[]);
+ useEffect(()=>{
+  set(undefined);if(!fragment)return;
+  show('');
+  const key=fragment.match(/^#buddy-send\/([a-f0-9-]{36})$/u)?.[1];
+  if(!key||location.pathname!=='/tasks/'+id)return;
+  let active=true;
+  request<EmailPreview>({op:'resumeDispatch',id,key}).then(d=>{if(active)set(d)},()=>{
+   if(active)show('外发预览已失效。请在 Buddy 重新核对。');
+  });
+  return ()=>{active=false};
+ },[id,space,fragment]);
+ function close(){
+  changeFragment('');
+  history.replaceState(history.state,'',location.pathname);
+  set(undefined);
+ }
+ async function send(){
+  if(lock.current||!draft||fragment!==location.hash)return;
+  lock.current=true;hold(true);
+  try{
+   const result=await submitMail(space,id,draft);
+   show(result.state==='accepted'&&result.registered?'独立端已发送，请在这里查看回信。':'请在外发与往来核对原结果，勿重发。');
+  }catch{show('预览失效或结果待核，请先核对原记录。')}
+  finally{lock.current=false;close();hold(false)}
+ }
+ useEffect(()=>{
+  if(notice&&!fragment)refresh();
+ },[notice,fragment]);
+ return <>{notice&&<p role="status">{uiText(notice)}</p>}
+  {draft&&<MailReview opener={null} value={draft} busy={busy} close={()=>{if(!lock.current){discardMail(space,id,draft);close()}}} submit={()=>void send()}/>}</>;
 }
 
 export function TaskDesk({registered,checkingTask,verifyingSave,desk,detail,b,c,readonly,incoming,canNew,navigate,form,back,saved,retry}:Props){
@@ -213,6 +255,7 @@ export function TaskDesk({registered,checkingTask,verifyingSave,desk,detail,b,c,
  {more}</>}
  </header>
  {panel==='rename'?taskForm('rename'):<h2>{editing||mode?title:<button disabled={readonly} onClick={()=>open(ended||!parentOk?'edit':'rename')}>{title}</button>}</h2>}
+ {!readonly&&<BuddyDispatch key={id} id={id} space={t.workspaceId} refresh={()=>{changed();c.refresh()}}/>}
  {panel==='send'&&(!mail.ready||mail.held||!c.view||!s)&&<Sheet title={uiText("核对外发记录")} style="panel" close={close}>
  <p>{uiText("请先核对原交接和已保存要求。")}</p><Option name={uiText("查看往来")} click={()=>open('letters')}/></Sheet>}
  {panel==='send'&&c.view&&s&&mail.ready&&!mail.held&&<>
@@ -244,6 +287,7 @@ export function TaskDesk({registered,checkingTask,verifyingSave,desk,detail,b,c,
  {panel!=='send'&&!!packets.items.length&&<p>{uiText("已准备 V")}{packets.items[0]!.version}{uiText("，尚未转交。 ")}<button className="text-link" disabled={!c.canWrite||mail.held} onClick={()=>open('register')}>{uiText("登记交接")}</button></p>}
  {packets.source&&<small>{uiText("导入自 ")}{packets.source.source}{uiText(" · 本人稿")}</small>}
  {round&&<section className="sx-exchange">
+  {c.view?.nativeMail&&<p>{uiText("由 WorkBuddy 原生邮箱发出。请在 Buddy 核对回信与补交通知，回这里验收。")}</p>}
   <small>{round.recipient}　<button className="text-link" onClick={()=>see(round.id)}>{uiText("交接 V")}{round.briefVersion}</button></small>
   {feedback?feedback.source==='email'?<small>{uiText("　已收回信")}</small>:<p className="td-text">{feedback.evidence}</p>:<p>{uiText("已交接，尚待对方确认。")}</p>}
   {request&&<><p className="td-text">{uiText("待转达 · ")}{request.message}</p>

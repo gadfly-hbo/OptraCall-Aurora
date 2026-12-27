@@ -42,6 +42,7 @@ export interface CollaborationRequest {
 }
 export interface HandoffSummary extends Omit<Handoff,'snapshot'> {briefVersion:number;state:HandoffState}
 export interface CollaborationView {
+ nativeMail?:boolean;
  contract:'aurora.collaboration/1';item:TaskRoot;actor:LocalActor;revision:number;priorHistoryUnknown:boolean;
  currentHandoffId:string|null;adoptedHandoffId:string|null;handoffs:HandoffSummary[];
  facts:ManualFact[];requests:CollaborationRequest[];
@@ -79,7 +80,7 @@ export interface CollaborationCommands {
  view(workspaceId:string,taskId:string):CollaborationView;
  handoff(workspaceId:string,taskId:string,handoffId:string):HandoffView;
  preview(input:PrepareHandoffInput,options?:{signal?:AbortSignal}):Promise<CollaborationPreflight>;
- prepare(input:PrepareHandoffInput,options?:{signal?:AbortSignal}):Promise<CollaborationReceipt>;
+ prepare(input:PrepareHandoffInput,options?:{signal?:AbortSignal;beforeCommit?:(h:Handoff)=>void}):Promise<CollaborationReceipt>;
  fact(input:ManualFactInput,options?:{signal?:AbortSignal;beforeCommit?:()=>void}):Promise<CollaborationReceipt>;
  request(input:CollaborationRequestInput):CollaborationReceipt;
  updateRequest(input:CollaborationRequestUpdate):CollaborationReceipt;

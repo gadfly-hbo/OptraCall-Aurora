@@ -123,6 +123,10 @@ export function personalSession(base:string,host?:Host,decision?:DecisionHost){
      await run({...request,action:goal?'judgeGoal':'kConfirm'},ownerDecision);
     });
    }
+   if(a.action==='outbox'){
+    if(!decision||host?.model)throw Error('NOT_BOUND');
+    return await space.outbox(a,decision.check);
+   }
    if(a.action==='prepareDecision'){
     if(!decision||host?.model)throw Error('NOT_BOUND');
     const request=structuredClone(a);

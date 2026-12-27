@@ -41,7 +41,7 @@ function personal(owner:{kind:string;id?:string}|null,actor:LocalActor){
 
 // Private browser commands only. No request can supply an actor, root or Core operation id.
 export async function caseWork(c:CoreCommands,contents:ContentCommands,w:string,actor:LocalActor,
- a:Input,log:WorkLog,save:()=>void,access:KnowledgeAccess){
+ a:Input,log:WorkLog,save:()=>void,access:KnowledgeAccess&{native?:(id:string,round:string)=>boolean}){
  const stages=reports(contents,w,actor.id);
  const op=string(a.op),id=string(a.id??''),key=string(a.key);
  expect(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(key));
@@ -132,7 +132,8 @@ export async function caseWork(c:CoreCommands,contents:ContentCommands,w:string,
     const result=e.result??localReceipt(request),saved=result?[]:savedParts(e);
     return result||saved.length?[{key:request,...e.local,result,saved}]:[];
    });
-   return {...v,reports,localEligible,unfinished:unfinished.filter(e=>!e.result),recent:unfinished.filter(e=>e.result).at(-1),chat:collaboration,self:{...self,canComplete:self.canComplete&&personal(v.item.owner,actor)&&!pendingLocal()},
+   const last=collaboration.handoffs.at(-1);
+   return {...v,...(last&&access.native?.(id,last.id)?{native:last.id}:{}),reports,localEligible,unfinished:unfinished.filter(e=>!e.result),recent:unfinished.filter(e=>e.result).at(-1),chat:collaboration,self:{...self,canComplete:self.canComplete&&personal(v.item.owner,actor)&&!pendingLocal()},
     deliveries,history:c.briefs.history(w,id).versions};
   }
   case 'localReceipt':{
@@ -481,9 +482,11 @@ export async function caseWork(c:CoreCommands,contents:ContentCommands,w:string,
    rightsDisposition:['stopped','withdrawn'].includes(kind)?evidence:'',priorStateBasis:''});
   return done();
  }
+ const native=adopted&&access.native?.(id,adopted.id);
+ if(native&&['review','receive','report'].includes(op))throw Error('FORBIDDEN');
  const isLocal=op==='submitLocal';
  if(isLocal||op==='repairLocal'||op==='localContext'||op==='localReview'){
-  expect(a.personal===true&&!v.adoptedHandoffId&&personal(t.owner,actor)&&!['done','terminated'].includes(t.status),'INVALID_STATE');
+  expect(a.personal===true&&(!v.adoptedHandoffId||native&&!isLocal)&&personal(t.owner,actor)&&!['done','terminated'].includes(t.status),'INVALID_STATE');
   if(t.caseId)expect(c.get('case',w,t.caseId).status!=='closed','PARENT_CLOSED');
   const b=brief().current;
   expect(b&&b.body.trim(),'INVALID_STATE');
@@ -500,8 +503,9 @@ export async function caseWork(c:CoreCommands,contents:ContentCommands,w:string,
    const {deliveryId,version:n}=delivery();
    const ctx=await c.acceptance.context(w,id,deliveryId,n);
    const d=ctx.detail.delivery;
-   expect(!ctx.current&&!ctx.detail.supersededBy&&d.basis.kind==='local-assessment'&&
-    d.basis.brief.version===b.version,'REVISION_CONFLICT');
+   expect(!ctx.current&&!ctx.detail.supersededBy&&(native?
+    d.basis.kind==='handoff'&&d.basis.handoffId===adopted.id:
+    d.basis.kind==='local-assessment'&&d.basis.brief.version===b.version),'REVISION_CONFLICT');
    if(op==='repairLocal'){
     const m=ctx.detail.materials.find(x=>x.material.id===a.material);
     expect(m&&m.state!=='ready'&&m.state!=='forbidden'&&m.material.kind!=='link');
@@ -521,8 +525,8 @@ export async function caseWork(c:CoreCommands,contents:ContentCommands,w:string,
    expect(typeof a.complete==='boolean'&&(!a.complete||decision==='accepted'&&ctx.canComplete),'INVALID_STATE');
    if(decision==='accepted')expect(ctx.canAccept&&ctx.detail.completeOriginal,'INVALID_STATE');
    const stamp=digest(JSON.stringify([w,actor.id,id,t.revision,v.revision,d,ctx.detail.materials,decision,a.complete]));
-   if(op==='localContext')return {stamp,task:t.name,title:d.title,version:n,briefVersion:b.version,
-    brief:b.body,body:ctx.detail.body?.text??'',limits:d.limits,decision,complete:a.complete,
+   if(op==='localContext')return {stamp,task:t.name,title:d.title,version:n,briefVersion:d.basis.brief.version,
+    ...(native?{sender:d.source.author}:{}),brief:d.basis.brief.body,body:ctx.detail.body?.text??'',limits:d.limits,decision,complete:a.complete,
     files:ctx.detail.materials.filter(x=>x.material.kind!=='body').map(m=>({name:m.content?.name||m.material.name,state:m.state}))};
    expect(a.proof===ownerDecision&&a.stamp===stamp,'FORBIDDEN');
    const note=string(a.note,20000).trim();
