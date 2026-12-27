@@ -1875,7 +1875,7 @@ async function linkedCall(op,input){
  let data;
  try{
   data=await linkRPC(op,input);
-  if(data.state==='committed'&&(op==='append'||op==='attach')){
+  if(data.state==='committed'&&['append','attach','take','submit'].includes(op)){
    const receipt=await linkRPC('result',{id:input.id,operation:input.operation});
    if(receipt.state!=='committed')data={error:'UNKNOWN'};
   }
@@ -1945,6 +1945,41 @@ async function linkedNavigation(i){
  }
  search.oninput=find;find();if(i===3)search.focus();
 }
+function roundPanel(t){
+ const r=t.round,{id}=t;
+ const labels={offered:'已匹配原任务',working:'已承接',review:'待本人验收',supplement:'需要补交',done:'已通过并完成',accepted:'本份已通过',rejected:'本份不接受',conflict:'请在独立端核对多份交付'};
+ const box=node('section','','s1-bar');
+ box.append(node('b',labels[r.state]+' · 第 '+r.sequence+' 轮'+(r.delivery?' · 交付 V'+r.delivery:'')),node('p',r.recipient));
+ if(r.note)box.append(node('p',r.note,'paper'));
+ async function save(op,input={}){
+  await linkedCall(op,{id,...r.guard,...input,operation:uid()});
+  await linkedRead(id,1);
+ }
+ if(r.state==='offered'){
+  box.append(node('p','在原任务登记承接，不另建任务。请先核对原信与本轮要求。'),button('承接任务',()=>save('take'),true));
+ }else if(['working','supplement'].includes(r.state)){
+  const label=r.note?'补交成果':'提交成果';
+  box.append(button(label,()=>{
+   askFor(label,field('report','成果正文','area')+field('original','附上原件（可选，最大 256 KiB）','file')+'<p>提交到原任务，由独立端本人验收。此操作不发送邮件。</p>',async()=>{
+    const f=$('#original').files[0],body=val('report');
+    if(!body&&!f||f&&(!f.size||f.size>262144))throw Error('INVALID_INPUT');
+    let data='';
+    if(f)for(let i=0;i<f.size;i+=12000)data+=btoa(String.fromCharCode(...new Uint8Array(await f.slice(i,i+12000).arrayBuffer())));
+    await save('submit',{body,...(f?{file:{name:f.name,data}}:{})});
+   },'确认提交');
+   $('#report').maxLength=12000;
+  },true));
+ }else if(r.state==='review'){
+  box.append(button('到独立端验收',async()=>{
+   const current=await linkedCall('read',{id});
+   if(current.round?.guard.round!==r.guard.round||current.round.guard.revision!==r.guard.revision)return linkedRead(id,1);
+   const url=current.url+'/'+r.record+'/'+r.delivery;
+   try{if((await send('ui/open-link',{url}))?.isError)throw Error()}
+   catch{message('请在本机浏览器打开 '+url)}
+  },true));
+ }
+ linkedPane.append(box);
+}
 async function linkedRead(id,sectionIndex=0){
  const pending=connection.pending?.[id];
  if(pending){
@@ -1970,6 +2005,8 @@ async function linkedRead(id,sectionIndex=0){
   b.setAttribute('aria-pressed',String(i===sectionIndex));tabs.append(b);
  });
  linkedPane.append(tabs);
+ if(t.round&&sectionIndex!==3)roundPanel(t);
+ if(t.round&&(sectionIndex===1||sectionIndex===2)){bottom();return}
  if(sectionIndex===1||sectionIndex===2){
   linkedPane.append(node('p','本次联用只开放说明与引用。','muted'));bottom();return;
  }

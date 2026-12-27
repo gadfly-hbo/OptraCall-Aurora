@@ -1,3 +1,4 @@
+import {linkedOwner} from './linked-round.ts';
 import {unsettledSubmission} from './channel-eligibility.ts';
 import {historicalFeedback,packetLimits,type DispatchCommands,type EmailIntent,type EmailOutcome,type ImportOrigin,type PacketInput,type PacketRecord,type RegisterPacket} from '../shared/dispatch.ts';
 import {packetText,packetArchive} from './dispatch-package.ts';
@@ -272,7 +273,7 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
   if(h.kind==='reassign'&&h.predecessorId){const old=v.handoffs.find(r=>r.id===h.predecessorId);if(!old||!terminal(old.state)&&(old.state.send==='sent'||v.facts.some(f=>f.handoffId===old.id&&externalKinds.includes(f.kind))))error('ACTIVE_EXECUTOR');}
   if(v.priorHistoryUnknown&&!v.facts.some(f=>f.applied&&externalKinds.includes(f.kind)&&f.priorStateBasis.trim()))return true;return false;
  }
- async function fact(value:ManualFactInput,options:{signal?:AbortSignal}={},mail=false,direct=false,email=false){
+ async function fact(value:ManualFactInput,options:{signal?:AbortSignal;beforeCommit?:()=>void}={},mail=false,direct=false,email=false){
   keys(value,[...commonKeys,'handoffId','kind','evidence','occurredAt','materialsProvided','rightsDisposition','priorStateBasis','undelivered']);
   if('undelivered' in value&&(value.undelivered!==true||value.kind!=='withdrawn'||value.occurredAt!==null))p.fail('INVALID_INPUT');
   choice(value.kind,facts);p.uuid(value.handoffId);p.text(value.evidence,5000,true);p.text(value.rightsDisposition,5000,true);p.text(value.priorStateBasis,5000,true);time(value.occurredAt);bool(value.materialsProvided);const i=structuredClone(value);
@@ -280,6 +281,8 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
   const materialChecks:(()=>void)[]=[];if(['sent','resend'].includes(i.kind)){if(!i.materialsProvided)p.fail('INVALID_INPUT');await checkedContents(h.snapshot.contents.map(c=>c.id),options.signal);for(const m of h.snapshot.materials??[]){const q=await p.materialSources().qualify(w,m.reference,m.range,options.signal);if(q.preview.snapshot.sourceFingerprint!==m.sourceFingerprint||q.preview.snapshot.bodySha256!==m.bodySha256)error('MATERIAL_UNAVAILABLE');materialChecks.push(q.verify);}}
   return change(i,'fact',(t,v,revision,at)=>{
    checkContentSignal(options.signal);for(const verify of materialChecks)verify();
+   if((i.kind==='accepted'||i.kind==='adopted')&&linkedOwner(db,w,t.id,h.id))error('HANDOFF_CONFLICT');
+   options.beforeCommit?.();
    return applyFact(i,t,v,revision,at,mail,direct,email);
   });
  }

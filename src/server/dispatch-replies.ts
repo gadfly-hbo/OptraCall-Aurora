@@ -9,9 +9,18 @@ import {qqOptions} from './dispatch-qq.ts';
 import {gmailHints,qqHints,type Round,type Header,type Scan} from './dispatch-inbox.ts';
 import {hash} from './dispatch-files.ts';
 
+function fingerprint(h:Header){
+ return hash(JSON.stringify([h.key,h.messageId,h.at,h.from,h.to,h.subject,h.references,h.thread,h.junk,h.automatic]));
+}
 export function associate(rounds:Round[],headers:Header[]):ReplyHint[]{
  const items:ReplyHint[]=[];
- const messages=[...new Map(headers.map(h=>[h.key,h])).values()];
+ const byKey=new Map<string,Header>(),conflicts=new Set<string>();
+ for(const h of headers){
+  const prior=byKey.get(h.key);
+  if(prior&&fingerprint(prior)!==fingerprint(h))conflicts.add(h.key);
+  byKey.set(h.key,h);
+ }
+ const messages=[...byKey.values()];
  const seen=new Set<string>(),duplicates=new Set<string>();
  for(const h of messages){
   if(seen.has(h.messageId))duplicates.add(h.messageId);
@@ -22,7 +31,8 @@ export function associate(rounds:Round[],headers:Header[]):ReplyHint[]{
   const candidates=rounds.filter(r=>h.to.includes(r.from.toLowerCase())&&h.from!==r.from.toLowerCase()&&
    (h.references.includes(r.messageId)||!!r.thread&&h.thread===r.thread||h.subject.toUpperCase().includes(r.operation.slice(0,8).toUpperCase())));
   for(const r of candidates){
-   const reason=h.junk?'垃圾邮件，需独立核实':h.automatic?/^(?:mailer-daemon|postmaster)@/iu.test(h.from)?'疑似退信，请核对原邮箱':'自动通知或转发':candidates.length!==1?'涉及多个轮次':
+   const reason=h.junk?'垃圾邮件，需独立核实':h.automatic?/^(?:mailer-daemon|postmaster)@/iu.test(h.from)?'疑似退信，请核对原邮箱':'自动通知或转发':candidates.length!==1||new Set(h.references).size>1?'涉及多个轮次':
+    conflicts.has(h.key)?'原信标识冲突，请在邮箱核对':
     !h.messageId||duplicates.has(h.messageId)?'原信标识缺失或重复':
     h.from!==r.to.toLowerCase()||h.to.length!==1?'收发地址变化':
     Date.parse(h.at)<Date.parse(r.at)?'时间早于发出':subject!==r.subject?'主题或版次变化':
@@ -59,10 +69,8 @@ export function replies(root:RootCommands,book:ReturnType<typeof accounts>,clien
  const pending=new Map<string,{operations:Set<string>;scan:Promise<Scan>}>();
  const records=root.dispatchDirectory;
  const selections=new Map<string,{item:ReplyHint;h:Header;round:Round;expires:number;revision:number}>();
- function fingerprint(h:Header){
-  return hash(JSON.stringify([h.key,h.messageId,h.at,h.from,h.to,h.subject,h.references,h.thread,h.junk,h.automatic]));
- }
  function project(workspace:string,item:ReplyHint,h:Header,moved:boolean):ReplyHint{
+  if(item.reason==='原信标识冲突，请在邮箱核对')return item;
   const last=records.latestReview(workspace,item.key);
   if(!last)return moved?{...item,matched:false,reason:'疑似跨目录或标识变化，请核对已收原信'}:item;
   if(last.fingerprint!==fingerprint(h))return {...item,matched:false,reason:'原信标识冲突，请在邮箱核对'};

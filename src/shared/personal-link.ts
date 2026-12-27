@@ -1,7 +1,8 @@
 export const linkActions=['list','read','methods','usage','append','attach','result'] as const;
 export type MethodKey={id:string;version:number};
 export type Method=MethodKey&{name:string;summary:string;fingerprint:string};
-export type LinkScope={kind:'case'|'task'|'all';id:string;methods:MethodKey[]};
+export const roundActions=['take','submit'] as const;
+export type LinkScope={recipient?:string;kind:'case'|'task'|'all';id:string;methods:MethodKey[]};
 export type TaskChoice={id:string;name:string;code:string;caseId:string|null;group:string;groupCode:string};
 export type Note={text:string;from:string;at:string};
 export type LinkDetail=TaskChoice&{linked?:boolean;recent?:{operation:string;from:string;at:string;state:string}[];notes:Note[];refs:Method[];revision:number;refRevision:number;brief:string;version:number};

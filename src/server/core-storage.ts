@@ -296,7 +296,7 @@ export function openCoreStore(dataDir:string,records?:HostRecords):CoreStore {
         return records ? createRootCommands(openedDatabase,workspace.id,actor,contents,records.bind)
           : createRootCommands(openedDatabase,workspace.id,actor,contents,{deviceBusy:id=>pendingDeviceJob(rootDir,dataDir,workspace.id,id)});
       },
-      ...(records&&{linkForActor:(actor:LocalActor,commands:RootCommands)=>linkWork(openedDatabase,workspace.id,actor,commands),mailForActor:(actor:LocalActor)=>records.mail(openedDatabase,workspace.id,actor.id)}),
+      ...(records&&{linkForActor:(actor:LocalActor,commands:RootCommands)=>linkWork(openedDatabase,workspace.id,actor,commands,contentsForActor(actor)),mailForActor:(actor:LocalActor)=>records.mail(openedDatabase,workspace.id,actor.id)}),
       receptionsForActor(actor){return packages(actor).receptions();},
       packagesForActor(actor){return packages(actor).materials;},
       contentsForActor,

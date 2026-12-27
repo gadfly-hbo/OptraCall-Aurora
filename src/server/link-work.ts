@@ -1,3 +1,6 @@
+import {address} from './dispatch-files.ts';
+import {linkedRound} from './linked-round.ts';
+import type {ContentCommands} from '../shared/content-contracts.ts';
 import type {DatabaseSync} from 'node:sqlite';
 import type {LocalActor} from '../shared/root-contracts.ts';
 import type {LinkScope,Method,MethodKey,Note} from '../shared/personal-link.ts';
@@ -19,7 +22,8 @@ const contract='aurora.link-entry/1';
 type Entry={contract:typeof contract;rejected?:string;task:string;agent:string;revision:number;at:string;note?:Note;method?:MethodKey&{fingerprint:string}};
 
 // The append-only operation receipt is the entry. One transaction, including on retries.
-export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommands){
+export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommands,contents:ContentCommands){
+ const rounds=linkedRound(db,w,actor,r,contents);
  function getMethod(id:string,version:number,pinned=false):Method|undefined{
   const {state,restricted,item}=r.knowledge.management.view(w,id);
   if(restricted||state.archived||state.retired||state.outboundBlocked||!pinned&&item.currentVersion!==version)return;
@@ -42,12 +46,13 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
  }
  function scopeFor(input:unknown,previous?:LinkScope):LinkScope{
   requireLink(input&&typeof input==='object');
-  fields(input as Input,'kind id methods');
+  fields(input as Input,'kind id methods recipient');
   const {kind,id,methods:selected}=input as LinkScope;
   if(kind==='all')requireLink(id==='');
   else{requireLink(kind==='case'||kind==='task');uid(id);r.get(kind,w,id)}
   requireLink(Array.isArray(selected)&&selected.length<=100);
-  return {kind,id,methods:selected.map(m=>{
+  const recipient=(input as LinkScope).recipient;
+  return {kind,id,...(recipient===undefined?{}:{recipient:address(recipient).toLowerCase()}),methods:selected.map(m=>{
    uid(m.id);requireLink(getMethod(m.id,m.version,previous?.methods.some(k=>k.id===m.id&&k.version===m.version)));return {id:m.id,version:m.version};
   })};
  }
@@ -103,11 +108,14 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
      return {operation:String(row.id),from:e.agent==='desktop'?'独立端':'Buddy',at:e.at,state:e.rejected?'rejected':'committed'};
     });
    const refs=visibleRefs(rows,scope);
-   return {...choice(task),recent,brief:brief?.body??'',version:brief?.version??0,notes,refs,revision:notes.length,refRevision:refs.length};
+   const round=scope?.recipient?rounds.inspect(id,agent,scope.recipient):undefined;
+   return {...choice(task),...(round?{round}:{}),recent,brief:brief?.body??'',version:brief?.version??0,notes,refs,revision:notes.length,refRevision:refs.length};
   }
   uid(operation);
   if(op==='result'){
    fields(a,'op id operation');
+   const result=scope?.recipient&&rounds.prior(operation,agent,id);
+   if(result)return result;
    const row=db.prepare('SELECT result_json FROM root_operations WHERE workspace_id=? AND actor_id=? AND id=?').get(w,actor.id,operation);
    const e=row&&JSON.parse(String(row.result_json)) as Entry;
    return e?.contract===contract&&e.task===id&&(!scope||e.agent===agent)?e.rejected?{state:'rejected'}:{state:'committed',kind:e.note?'note':'method'}:{state:'unknown'};
@@ -136,11 +144,18 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
   if(receipt.rejected)throw Error(receipt.rejected);
   return {state:'committed',revision:receipt.revision,record:operation,from:scope?'Buddy':'独立端',at:receipt.at};
  }
+ function handle(a:Input,check:()=>void,agent:string,scope:LinkScope){
+  check();uid(a.id);uid(a.operation);
+  fields(a,'op id operation round revision collaboration version'+(a.op==='submit'?' body file gap deliveryId deliveryVersion':''));
+  requireLink(scope.recipient&&permitted(scope,r.get('task',w,a.id)));
+  return rounds.write(a,a.id,agent,scope.recipient,check);
+ }
  function covers(next:LinkScope,previous:LinkScope){
+  if(previous.recipient&&next.recipient!==previous.recipient)return false;
   if(!previous.methods.every(p=>next.methods.some(n=>n.id===p.id&&n.version===p.version)))return false;
   if(next.kind==='all'||next.kind===previous.kind&&next.id===previous.id)return true;
   return previous.kind==='task'&&next.kind==='case'&&r.get('task',w,previous.id).caseId===next.id;
  }
  function cases(){return r.list('case',w).map(({id,name,code})=>({id,name,code}))}
- return {scopeFor,methods,execute,covers,cases};
+ return {scopeFor,methods,execute,covers,cases,handle};
 }
