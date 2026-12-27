@@ -7,7 +7,7 @@ import {SCHEMA_VERSION} from './root-schema.ts';
 import {regular,syncPath} from './workspace-generation.ts';
 import {checkClearTree,checkPersonalRoot,privateText,product} from './workbuddy-personal-root.ts';
 import {uuid} from '../shared/cloud-knowledge.ts';
-import {checkWorkspaceLocation,inspectWorkBuddySpace} from './workbuddy-workspace.ts';
+import {checkWorkspaceLocation,earlierBuddySchema,inspectWorkBuddySpace} from './workbuddy-workspace.ts';
 
 const present=(p:string)=>lstatSync(p,{throwIfNoEntry:false});
 const guide='dist/skills/aurora-decisions/SKILL.md';
@@ -82,7 +82,7 @@ export function running(base:string,id:string,file:string,personal=false){
  try{
   const app=join(base,'app');
   requireSafe(file===join(app,entry)&&process.execPath===join(app,'node')&&ticket(app)===id);
-  if(personal)verify(app,true,true);
+  if(personal)verify(app,'installed',true);
   return {
    epoch:()=>cardEpoch(base),
    signal(state:'panel'|'protocol'|'connected'){
@@ -96,12 +96,20 @@ export function running(base:string,id:string,file:string,personal=false){
  }catch(e){guard.close();throw e;}
 }
 
-function verify(dir:string,installed:boolean,personal:boolean){
+// Only a directory being retired may predate this installer. Never run or stage it.
+function manifest(dir:string,personal:boolean,retiring=false){
  const m=join(dir,'package.json');
  requireSafe(regular(m).size<65536);
  const meta=JSON.parse(readFileSync(m,'utf8'));
- requireSafe(meta.name==='aurora-workbuddy'&&meta.format===(personal?2:1)&&meta.schema===SCHEMA_VERSION&&
+ const predecessor=retiring&&personal&&earlierBuddySchema(meta?.schema,SCHEMA_VERSION);
+ requireSafe(meta?.name==='aurora-workbuddy'&&meta.format===(personal?2:1)&&(meta.schema===SCHEMA_VERSION||predecessor)&&
   meta.arch===process.arch&&meta.platform===process.platform&&meta.files&&typeof meta.files==='object');
+ return meta;
+}
+
+function verify(dir:string,role:'source'|'installed'|'retiring',personal:boolean){
+ const installed=role!=='source';
+ const meta=manifest(dir,personal,role==='retiring');
  const paths=Object.keys(meta.files);
  for(const f of [entry,'node','Aurora.command','Node-LICENSE','dist/workbuddy/panel.html','dist/workbuddy/setup.js','dist/workbuddy/setup.html',
   'dist/workbuddy/desk.css',...(personal?(installed?[]:[guide]):['dist/workbuddy/desk.html','dist/workbuddy/desk.js','dist/workbuddy/knowledge.js','dist/workbuddy/assist.js',
@@ -185,6 +193,21 @@ export async function installer(source:string,base:string,desktop?:string){
  const app=join(base,'app'),prev=join(base,'previous');
  const switching=join(base,'switching');
  let clearance:{id:string;epoch:string;key:string;expires:number}|undefined;
+ function checkPrevious(retiring:boolean){
+  verify(prev,retiring?'retiring':'installed',personal);
+  if(personal)requireSafe(ticket(prev)===ticket(app));
+ }
+ function canRollback(id:string){
+  if(!present(prev))return false;
+  if(!personal)return true;
+  try{
+   // Status reads bounded headers. The actual switch rechecks every file under lock.
+   if(ticket(prev)!==id)return false;
+   manifest(prev,true);
+   manifest(app,true);
+   return true;
+  }catch{return false}
+ }
  function status(){
   if(!present(app)){
    const retained=personal?checkPersonalRoot(base):undefined;
@@ -196,7 +219,7 @@ export async function installer(source:string,base:string,desktop?:string){
   try{lease(base,'connected',true).close();}
   catch(e){if(!(e instanceof Error&&e.message==='INSTALL_BUSY'))throw e;connected=true;}
   const config={mcpServers:{[personal?'aurora_personal':'aurora']:{type:'stdio',command:join(app,'node'),args:['--no-warnings',join(app,entry),'--installed',id]}}};
-  return {personal,...(personal?decisionSkill(base,app):{}),hint:connected?undefined:diagnostic(base,id),state:connected?'connected' as const:'waiting' as const,rollback:!!present(prev),config};
+  return {personal,...(personal?decisionSkill(base,app):{}),hint:connected?undefined:diagnostic(base,id),state:connected?'connected' as const:'waiting' as const,rollback:canRollback(id),config};
  }
  return function manage(op:string,confirm?:string){
   if(op==='status'&&!present(base))return status();
@@ -208,13 +231,14 @@ export async function installer(source:string,base:string,desktop?:string){
    // If the process exited between renames, recover the old verified program.
    // If the new app was already published, finish retiring its predecessor.
    if(recovering&&present(switching)){
-    verify(switching,true,true);
+    verify(switching,'retiring',true);
     if(!present(app))renameSync(switching,app);
     else{
-     verify(app,true,true);
+     verify(app,'installed',true);
      requireSafe(ticket(switching)===ticket(app));
-     if(present(prev)){verify(prev,true,true);rmSync(prev,{recursive:true})}
+     if(present(prev)){checkPrevious(true);rmSync(prev,{recursive:true})}
      renameSync(switching,prev);
+     decisionSkill(base,app,'sync');
     }
     syncPath(base);
    }
@@ -250,7 +274,7 @@ export async function installer(source:string,base:string,desktop?:string){
     return status();
    }
    if(personal&&existing&&op==='skill'){
-    verify(app,true,true);
+    verify(app,'installed',true);
     decisionSkill(base,app,'sync');
     return status();
    }
@@ -259,16 +283,20 @@ export async function installer(source:string,base:string,desktop?:string){
    const rollback=op==='rollback';
    let damaged=false;
    if(existing){
-    try{verify(app,true,personal);}
+    try{verify(app,op==='upgrade'?'retiring':'installed',personal);}
     catch(e){
      // Never delete a damaged or unrecognized directory. A verified fallback
      // can replace our own identified program while retaining it for recovery.
      if(!rollback)throw e;
+     if(personal)manifest(app,true);
      requireSafe(lstatSync(app).isDirectory()&&ticket(app)===ticket(prev));
      damaged=true;
     }
    }
-   if(present(prev))verify(prev,true,personal);
+   if(present(prev)){
+    if(personal)requireSafe(existing);
+    checkPrevious(!rollback);
+   }
    if(op==='remove'){
     invalidateCards(base);
     const removed=personal?decisionSkill(base,app,'remove'):undefined;
@@ -285,7 +313,7 @@ export async function installer(source:string,base:string,desktop?:string){
     }
    }
    const from=rollback?prev:source;
-   const files=verify(from,rollback,personal);
+   const files=verify(from,rollback?'installed':'source',personal);
    const stage=mkdtempSync(join(base,'stage-'));
    const old=personal&&!damaged?switching:stage+'-original';
    try{
@@ -294,7 +322,7 @@ export async function installer(source:string,base:string,desktop?:string){
      copyFileSync(join(from,f),join(stage,f));
     }
     writeFileSync(join(stage,'installation'),existing?ticket(app):randomUUID(),{mode:0o600,flush:true});
-    verify(stage,true,personal);
+    verify(stage,'installed',personal);
     const probe=spawnSync(join(stage,'node'),['--no-warnings',join(stage,entry),'--probe'],{
      cwd:stage,env:{HOME:stage,PATH:'/usr/bin:/bin'},encoding:'utf8',timeout:12000});
     requireSafe(probe.status===0&&probe.stdout===(personal?'aurora/2/':'aurora/1/')+SCHEMA_VERSION);
