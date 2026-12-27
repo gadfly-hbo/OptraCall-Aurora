@@ -15,8 +15,8 @@ export function launch(args:Input){
 
 // Segment large text separately from the selected file. Each frame owns
 // its cursors. No decoded message can select another frame or MCP method.
-export function personalWire(base:string,host?:Parameters<typeof personalSession>[1]){
- const run=personalSession(base,host),epoch=cardEpoch(base);
+export function personalWire(base:string,host?:Parameters<typeof personalSession>[1],decision?:Parameters<typeof personalSession>[2]){
+ const run=personalSession(base,host,decision),epoch=cardEpoch(base);
  const streams=new Map<string,{value:string;timer:NodeJS.Timeout}>();
  function take(key:string){
   const part=streams.get(key);

@@ -625,23 +625,148 @@ function incoming(v,h,prior){
  $('#author').value=h.recipient;$('#deliveryTitle').value=prior?.title||v.item.name;
 }
 const decisions={accepted:'已通过',supplement:'要求补交',rejected:'不接受'};
+const localSelection=new Map();
+function currentLocal(v,d){
+ return !v.chat.adoptedHandoffId&&d.basisKind==='local-assessment'&&!d.supersededBy&&d.briefVersion===v.current?.version;
+}
+function localPending(v){
+ return v.deliveries.some(d=>currentLocal(v,d)&&(!d.review||d.review.decision==='supplement'));
+}
+async function checkLocal(id,key){
+ const receipt=await call('localReceipt',{id,key});
+ if(!receipt.result){$('#error').textContent='尚未查到回执，请核对本机确认页或重新打开任务。';return}
+ if(receipt.result.deliveryId)localSelection.set(id,receipt.result.deliveryId);
+ await updated(receipt.result.reviewId?'已记录本轮本人验收。':'已核对原交付。',{...pos,tab:1,offset:0});
+}
+function receiptSheet(id,key,decision){
+ const title=decision?'等待本人验收':'提交结果待核';
+ sheet(title,'<p></p>',[button('返回任务',()=>updated('请以当前记录为准。')),button('核对原操作',()=>checkLocal(id,key),true)]);
+ $('.inner p').textContent=decision?'请在插件打开的本机确认页核对并决定。取消不会写入验收。':'请先核对原操作，不要重复提交。';
+ if(decision){
+  const resume=()=>{
+   if(mode===title&&modal.open&&!busy)void run(()=>checkLocal(id,key));
+  };
+  window.addEventListener('focus',resume,{once:true});
+  modal.addEventListener('close',()=>window.removeEventListener('focus',resume),{once:true});
+ }
+}
+async function submitLocal(v,action,data,file,key=uid()){
+ const id=v.item.id;
+ const upload=await transfer(file,key);
+ try{
+  const r=await call(action,{...taskRef(v),...data,key,file:upload});
+  localSelection.set(id,r.deliveryId);
+  await updated(action==='repairLocal'?'原件已补齐，成果版本不变。':'已提交，等待本人验收。',{...pos,tab:1,offset:0});
+ }catch(e){
+  if(['TIMEOUT','UNKNOWN','UNAVAILABLE','STORAGE_UNKNOWN'].includes(e.message))return receiptSheet(id,key,false);
+  throw e;
+ }
+}
+function localForm(v,prior,report,retry){
+ const title=report?.title||prior?.title||v.item.name;
+ function preview(data,file,back){
+  const stage=data.stage;
+  sheet(prior?'核对补交':'核对提交','<b></b><small></small><p class="paper"></p><div class="note"></div>',
+   [button(back?'返回修改':'取消',back||close),button(prior?'确认补交':'确认提交',()=>submitLocal(v,'submitLocal',data,file,retry?.key),true)]);
+  $('.inner b').textContent=report?v.item.name+' · '+title:title;
+  if(report){
+   const label=node('label'),box=node('input');box.type='checkbox';
+   label.append(box,'仅作阶段成果，暂不完成任务');$('.inner').append(label);
+   box.onchange=()=>{data.stage=box.checked;$('.inner small').textContent='本机办理 · 说明书 V'+v.current.version+' · '+(box.checked?'阶段':'最终')+'成果 V1'};
+  }
+  $('.inner small').textContent='本机办理 · 说明书 V'+v.current.version+' · '+(stage?'阶段':'最终')+'成果 V'+(prior?prior.version+1:1);
+  $('.inner p').textContent=report?.text||data.text;
+  $('.inner .note').textContent=[report?'选用本人报告 V'+report.version:'',file?.name||retry?.file,...(report?.originals||[]).filter(x=>x.kind==='file').map(x=>x.name),data.missing?'仍缺 · '+data.missing:'',data.limits,'提交后由本人验收，不对外发送。'].filter(Boolean).join('\n');
+ }
+ if(report)return preview({reportId:report.reportId,reportVersion:report.version,stage:false});
+ function form(draft={},oldFile){
+  sheet(prior?'按原要求补交':'手工办理','<small></small><p></p>'+field('localBody','成果正文','area')+
+   field('localFile','原件 · 最多 25 MiB','file')+field('localLimits','未完成项与限制（选填）')+
+   '<details><summary>材料缺失</summary>'+field('localMissing','待补原件的准确文件名')+
+   '<small>未保全的原件需按缺口补交新版。</small></details>'+
+   (prior?'':'<label><input id="localStage" type="checkbox">仅作阶段成果，暂不完成任务</label>'),
+   [button('取消',close),button('核对成果',()=>{
+    const file=$('#localFile').files[0],text=val('localBody');
+    if(!file&&!text&&!retry?.file)throw Error('MATERIAL_UNAVAILABLE');
+    const data={title,text,limits:val('localLimits'),missing:val('localMissing'),stage:prior?prior.kind==='stage':$('#localStage').checked,
+     previous:prior&&{deliveryId:prior.id,version:prior.version},gap:prior?.gap};
+    preview(data,file,()=>form(data,file));
+   },true)]);
+  $('.inner small').textContent=title+' · 说明书 V'+v.current.version+' · 本机办理';
+  $('.inner p').textContent=prior?'回应缺口 · '+prior.note:'正文和文件至少提供一项。';
+  $('#localBody').value=draft.text||'';$('#localBody').maxLength=200000;
+  $('#localLimits').value=draft.limits||'';$('#localMissing').value=draft.missing||'';
+  if(draft.missing)$('.inner details').open=true;
+  if(!prior)$('#localStage').checked=!!draft.stage;
+  if(oldFile){const dt=new DataTransfer();dt.items.add(oldFile);$('#localFile').files=dt.files}
+ }
+ form(retry);
+ if(retry?.file){$('#localFile').disabled=true;$('.inner').append(node('small','沿用已保全原件 · '+retry.file))}
+}
+function repairForm(v,ref,m){
+ const name=m.content?.name||m.material.name;
+ sheet('补齐原件','<p></p>'+field('replacement','原件 · 最多 25 MiB','file'),[button('取消',close),button('确认补件',()=>{
+  const file=$('#replacement').files[0];
+  if(!file||file.name!==name){$('#error').textContent='请选择所列同名原件。';return}
+  return submitLocal(v,'repairLocal',{...ref,material:m.material.id},file);
+ },true)]);
+ $('.inner p').textContent='仅补齐 '+name+'，保留成果 V'+ref.version+'。若内容变化，请要求补交。';
+}
 async function deliveries(v){
  const id=v.item.id,h=v.chat.handoffs.find(x=>x.id===v.chat.adoptedHandoffId);
- const selected=h&&v.deliveries.find(d=>d.handoffId===h.id&&!d.supersededBy);
- const live=h&&!['done','terminated'].includes(v.item.status);
- if(live)detail.append(node('small',h.recipient+' · 第 '+h.sequence+' 轮 · 当前采用 V'+h.briefVersion));
+ const local=!h;
+ const choices=v.deliveries.filter(d=>currentLocal(v,d));
+ const selected=h?v.deliveries.find(d=>d.handoffId===h.id&&!d.supersededBy):
+  choices.find(d=>d.id===localSelection.get(id))||(choices.length===1?choices[0]:null);
+ const live=(h||v.localEligible)&&!['done','terminated'].includes(v.item.status);
+ if(local&&choices.length>1){
+  detail.append(node('small','选择要核对的本机成果'));
+  for(const d of choices)detail.append(link(d.title+' · V'+d.version+' · '+(d.kind==='stage'?'阶段':'最终')+' · '+date(d.recordedAt)+' · '+d.id.slice(0,8)+' · '+(decisions[d.review?.decision]||'待验收'),()=>{
+   localSelection.set(id,d.id);return go({...pos,offset:0});
+  },d===selected?'row active':'row'));
+ }
+ if(local&&live&&!localPending(v))actions.append(button('手工办理',()=>localForm(v),true));
+ if(local&&!v.current?.body.trim()&&v.self.canComplete)detail.append(node('small','需正式验收时，请先到说明书保存正式版。'));
+ if(h&&live)detail.append(node('small',h.recipient+' · 第 '+h.sequence+' 轮 · 当前采用 V'+h.briefVersion));
  if(selected){
   const ref={id,version:selected.version,deliveryId:selected.id},ctx=await call('delivery',ref);
   if(current!==v)return;
   const d=ctx.detail.delivery;
-  detail.append(node('b',selected.title+' · V'+selected.version),node('small',d.source.author+' · 交付 '+(d.source.occurredAt?date(d.source.occurredAt):'时间未核实')+' · 登记 '+date(d.recordedAt)+' · '+(d.kind==='stage'?'阶段':'最终')+' · 说明书 V'+d.basis.brief.version));
+  if(local){
+   detail.append(node('h3',d.title+' · 成果 V'+d.version),node('small','本人 · 说明书 V'+d.basis.brief.version+' · '+(d.kind==='stage'?'阶段':'最终')+' · 本机办理'));
+   if(d.evidence)detail.append(node('small',d.evidence.replace(/报告 .* V/,'报告 V')));
+  }else detail.append(node('b',selected.title+' · V'+selected.version),node('small',d.source.author+' · 交付 '+(d.source.occurredAt?date(d.source.occurredAt):'时间未核实')+' · 登记 '+date(d.recordedAt)+' · '+(d.kind==='stage'?'阶段':'最终')+' · 说明书 V'+d.basis.brief.version));
   if(ctx.detail.body)detail.append(node('p',ctx.detail.body.text,'paper'));
   for(const m of ctx.detail.materials)if(m.material.kind!=='body')detail.append(m.state==='ready'&&m.content
    ?link('核对原件 · '+m.content.name,async()=>message('已读回并核对 · 下载/'+(await call('original',{...ref,material:m.material.id})).name))
    :node('p','缺件 · '+(m.material.name||'原件不可用'),'note warn'));
+  if(local){
+   if(selected.response){
+    const prior=await call('delivery',{id,deliveryId:selected.response.deliveryId,version:selected.response.version});
+    if(current!==v)return;
+    const gap=prior.gaps.find(g=>g.id===selected.response.gapId);
+    if(gap)detail.append(node('p','回应缺口 · '+gap.note,'note'));
+   }
+   if(d.limits)detail.append(node('p','未完成项与限制 · '+d.limits,'note'));
+   const req=node('details');req.append(node('summary','查看说明书 V'+d.basis.brief.version),node('div',d.basis.brief.body,'paper'));detail.append(req);
+   if(!ctx.current&&live)for(const m of ctx.detail.materials)if((m.state==='missing'||m.state==='unavailable')&&m.material.expected)
+    actions.append(button('补齐原件',()=>repairForm(v,ref,m),true));
+   if(ctx.detail.materials.some(m=>m.state!=='ready'&&!m.material.expected)&&!ctx.current)
+    detail.append(node('small','无法核准原件字节，请要求补交新版。'));
+   if(!ctx.canAccept&&!ctx.current)detail.append(node('p',ctx.completionReason,'note warn'));
+  }
   if(!ctx.current&&!ctx.detail.supersededBy&&live){
    for(const [label,decision,complete] of [['通过并完成任务','accepted',true],['仅通过本份','accepted',false],['要求补交','supplement',false],['不接受','rejected',false]]){
     if(decision==='accepted'&&(!ctx.canAccept||!ctx.detail.completeOriginal||complete&&!ctx.canComplete))continue;
+    if(local){
+     actions.append(button(label,async()=>{
+      const key=uid();
+      await call('prepareDecision',{...taskRef(v),...ref,key,decision,complete});
+      receiptSheet(id,key,true);
+     },decision==='accepted'&&(complete||!ctx.canComplete)));
+     if(decision==='rejected')actions.lastElementChild.className='link';
+     continue;
+    }
     actions.append(button(label,()=>{
      askFor(label,'<p></p>'+field('review','验收意见','area'),async key=>{
       await call('review',{...taskRef(v),...ref,key,decision,note:val('review'),complete});
@@ -655,15 +780,22 @@ async function deliveries(v){
    detail.append(node('p',decisions[ctx.current.decision]+' · '+ctx.current.note,'line'));
    if(live&&ctx.current.decision==='supplement'){
     const prior={previous:{deliveryId:d.id,version:d.version},gap:ctx.gaps[0]?.id,title:selected.title};
-    actions.append(button('登记补交',()=>incoming(v,h,prior),true));
+    if(local)actions.append(button('按缺口补交',()=>localForm(v,{...d,gap:prior.gap,note:ctx.current.note}),true),
+     button('修改要求',()=>go({...pos,tab:0})));
+    else actions.append(button('登记补交',()=>incoming(v,h,prior),true));
    }
   }
  }
- if(live&&(!selected||selected.review&&selected.review.decision!=='supplement'))actions.append(button('登记交付',()=>incoming(v,h),!selected));
- for(const d of v.deliveries.filter(x=>x.id!==selected?.id||x.version!==selected?.version)){
+ if(h&&live&&(!selected||selected.review&&selected.review.decision!=='supplement'))actions.append(button('登记交付',()=>incoming(v,h),!selected));
+ for(const d of v.deliveries.filter(x=>local?!choices.includes(x):x.id!==selected?.id||x.version!==selected?.version)){
   detail.append(link(d.title+' · V'+d.version+' · '+(decisions[d.review?.decision]||'历史交付'),async()=>{
    const ctx=await call('delivery',{id,deliveryId:d.id,version:d.version});
-   sheet('交付 V'+d.version,'<div class="paper"></div>',[button('关闭',close)]);
+   sheet('交付 V'+d.version+' · 说明书 V'+d.briefVersion,'<div class="paper"></div>',[button('关闭',close)]);
+   for(const m of ctx.detail.materials)if(m.state==='ready'&&m.content&&m.material.kind!=='body')
+    $('.inner').append(link('核对原件 · '+m.content.name,async()=>{
+     const saved=await call('original',{id,deliveryId:d.id,version:d.version,material:m.material.id});
+     $('.inner').append(node('small','已读回并核对 · 下载/'+saved.name));
+    }));
    $('.inner .paper').textContent=[ctx.detail.delivery.source.author,ctx.detail.body?.text,ctx.current?.note,...ctx.detail.materials.map(m=>m.material.name||m.content?.name)].filter(Boolean).join('\n');
   },'row'));
  }
@@ -906,6 +1038,27 @@ async function brief(v){
 async function outcomes(v){
  const id=v.item.id;
  const hint=node('small',progress.get(id));hint.id='progress';detail.append(hint);
+ if(v.recent)detail.append(link('核对最近原操作',()=>checkLocal(id,v.recent.key)));
+ for(const a of v.unfinished||[]){
+  detail.append(link('核对原操作 · 版本 '+a.version,async()=>{
+   const r=await call('localReceipt',{id,key:a.key});
+   if(r.result)return updated('已核对原操作。');
+   const buttons=[button('返回',close)];
+   if(a.op==='submitLocal'&&a.rev===v.item.revision&&v.localEligible)
+    buttons.push(button('按原操作续交',async()=>{
+     let prior;
+     if(a.previous){
+      const ctx=await call('delivery',{id,...a.previous});
+      const gap=ctx.gaps.find(g=>g.id===a.gap);
+      if(!gap||ctx.detail.supersededBy)throw Error('REVISION_CONFLICT');
+      prior={...ctx.detail.delivery,gap:a.gap,note:gap.note};
+     }
+     localForm(v,prior,null,{key:a.key,text:r.text,stage:a.stage,file:r.saved.find(m=>m.part===2)?.name});
+    },true));
+   sheet('材料已保全，尚无交付回执','<p>请按原提交内容续交，内容不一致将被拦截。</p>',buttons);
+   for(const f of r.saved)$('.inner').append(node('small',f.name+' · '+f.sizeBytes+' 字节'));
+  }));
+ }
  await deliveries(v);
  if(current!==v)return;
  selfActions(v);
@@ -919,6 +1072,8 @@ async function outcomes(v){
   if(current!==v)return;
   detail.append(node('h3',x.title+' · V'+x.version),node('small',report.source+' · '+date(report.at)),node('p',report.text,'paper'));
   if(pos.report===x.reportId)detail.lastElementChild.scrollIntoView();
+  if(v.localEligible&&!localPending(v)&&!x.retry&&x.briefVersion===v.current.version&&!x.submitted)
+   detail.append(link('提交验收',()=>localForm(v,null,report)));
   detail.append(link('提炼知识',()=>knowledgeForm(null,{...report,from:{kind:'report',taskId:id,reportId:x.reportId,version:x.version}})));
   for(const k of records.knowledge.filter(k=>k.reports?.includes(x.reportId)))
    detail.append(link('查看相关经验 · '+k.name,()=>go({kind:'knowledge',id:k.id})));
@@ -935,7 +1090,7 @@ async function outcomes(v){
  }
  if(v.self.canComplete){
   if(!v.deliveries.length&&!v.reports.length)detail.append(node('p','暂无成果，可添加本人完成的报告。','muted'));
-  actions.append(button('添加本人报告',()=>reportForm(v),true));
+  actions.append(button('添加本人报告',()=>reportForm(v),!v.localEligible));
  }
 }
 function reportForm(v,supplement){

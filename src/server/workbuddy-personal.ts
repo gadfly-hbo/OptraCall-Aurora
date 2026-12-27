@@ -76,7 +76,16 @@ export async function personalConnector(base:string,input:Readable,output:Writab
      panel?.check();
      if(panel&&input.action==='link')return panel.link(input);
      if(bridge?.linked())throw Error('NOT_BOUND');
-     personal??=personalWire(base,host);
+     personal??=personalWire(base,host,{
+      check(){
+       panel?.check();
+       if(!views.has(view)||bridge?.linked())throw Error('STALE_VIEW');
+      },
+      async open(url){
+       const {execFile}=await import('node:child_process');
+       await new Promise<void>((ok,fail)=>execFile('/usr/bin/open',[url],e=>e?fail(Error('UNAVAILABLE')):ok()));
+      },
+     });
      const out=await personal(input);
      // A successful personal restore invalidates the card itself. Only recheck the space selector here.
      panel?.checkMode();return out;

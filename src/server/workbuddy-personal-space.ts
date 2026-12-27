@@ -11,7 +11,8 @@ import { personalBackup } from './workbuddy-personal-backup.ts';
 import {openCoreStore} from './core-storage.ts';
 import {assist,checkAssociation,type Host} from './workbuddy-personal-agent.ts';
 import {attachment,board} from './workbuddy-personal-board.ts';
-import type { WorkLog } from './workbuddy-cases.ts';
+import {openDecision,type DecisionHost} from './workbuddy-confirm.ts';
+import {ownerDecision, type WorkLog} from './workbuddy-cases.ts';
 
 type Input = Record<string,unknown>;
 const exists=(p:string)=>!!lstatSync(p,{throwIfNoEntry:false});
@@ -35,11 +36,12 @@ function fields(input:Input,allowed:string[]){
  if(Object.keys(input).some(k=>k!=='action'&&!allowed.includes(k)))throw Error('INVALID_INPUT');
 }
 
-export function personalSession(base:string,host?:Host){
+export function personalSession(base:string,host?:Host,decision?:DecisionHost){
  const epoch=cardEpoch(base);
  const upload=attachment();
  const backups=personalBackup(base);
- return async (a:Input)=>{
+ const run=async (a:Input,proof?:symbol):Promise<unknown>=>{
+  if(proof===ownerDecision)decision!.check();
   if(host?.model)a={...a,action:'assist'};
   if(epoch!==cardEpoch(base))throw Error('STALE_VIEW');
   if(a.action==='chunk'||a.action==='cancel'){
@@ -96,7 +98,18 @@ export function personalSession(base:string,host?:Host){
     return {body:note.snapshot.body};
    }
    if(a.action==='associate')checkAssociation(dir,id,a.id);
-   if(!['knowledge','case','task'].includes(String(a.action)))return await board(a,base,dir,space,log,save,upload);
+   if(a.action==='prepareDecision'){
+    if(!decision||host?.model)throw Error('NOT_BOUND');
+    const request=structuredClone(a);
+    const ctx=await board(request,base,dir,space,log,save,upload) as Input;
+    return openDecision(decision,ctx,async note=>{
+     await run({...request,action:'localReview',stamp:ctx.stamp,note},ownerDecision);
+    });
+   }
+   if(!['knowledge','case','task'].includes(String(a.action))){
+    if(proof===ownerDecision)decision!.check();
+    return await board(a,base,dir,space,log,save,upload,proof);
+   }
    fields(a,a.action==='knowledge'?['key','name','body']:['name','key']);
    if(!uuid(a.key)||typeof a.name!=='string'||!a.name.trim()||a.name.length>200)throw Error('INVALID_INPUT');
    const name=a.name.trim(),key=a.key;
@@ -110,4 +123,5 @@ export function personalSession(base:string,host?:Host){
    throw Error('INVALID_INPUT');
   }finally{await space.close()}
  };
+ return (input:Input)=>run(input);
 }
