@@ -482,13 +482,15 @@ test('S1 only retires recognized predecessors and refuses a foreign previous ins
  const prev=join(base,'previous'),app=join(base,'app'),ticket=join(prev,'installation');
  const id=readFileSync(ticket),cards=readFileSync(join(base,'cards'));
  writeFileSync(ticket,randomUUID());
+ assert.equal(manage('status').rollback,false);
  assert.throws(()=>manage('upgrade'),/PACKAGE_INVALID/);
  assert.throws(()=>manage('rollback'),/PACKAGE_INVALID/);
  assert.deepEqual(readFileSync(join(base,'cards')),cards);
  writeFileSync(ticket,id);
  const manifest=join(prev,'package.json'),original=readFileSync(manifest);
- for(const schema of [35,999,'36',null]){
-  writeFileSync(manifest,JSON.stringify({...JSON.parse(original),schema}));
+ for(const change of [{format:1},{name:'other'},{arch:'other'},{platform:'other'},
+  {schema:35},{schema:999},{schema:'36'},{schema:null}]){
+  writeFileSync(manifest,JSON.stringify({...JSON.parse(original),...change}));
   assert.equal(manage('status').rollback,false);
   for(const op of ['upgrade','rollback'])assert.throws(()=>manage(op),/PACKAGE_INVALID/);
   assert.deepEqual(readFileSync(join(base,'cards')),cards);

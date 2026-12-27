@@ -96,19 +96,20 @@ export function running(base:string,id:string,file:string,personal=false){
  }catch(e){guard.close();throw e;}
 }
 
-function manifest(dir:string){
+// Only a directory being retired may predate this installer. Never run or stage it.
+function manifest(dir:string,personal:boolean,retiring=false){
  const m=join(dir,'package.json');
  requireSafe(regular(m).size<65536);
- return JSON.parse(readFileSync(m,'utf8'));
+ const meta=JSON.parse(readFileSync(m,'utf8'));
+ const predecessor=retiring&&personal&&earlierBuddySchema(meta?.schema,SCHEMA_VERSION);
+ requireSafe(meta?.name==='aurora-workbuddy'&&meta.format===(personal?2:1)&&(meta.schema===SCHEMA_VERSION||predecessor)&&
+  meta.arch===process.arch&&meta.platform===process.platform&&meta.files&&typeof meta.files==='object');
+ return meta;
 }
 
-// Only a directory being retired may predate this installer. Never run or stage it.
 function verify(dir:string,role:'source'|'installed'|'retiring',personal:boolean){
  const installed=role!=='source';
- const meta=manifest(dir);
- const predecessor=role==='retiring'&&personal&&earlierBuddySchema(meta.schema,SCHEMA_VERSION);
- requireSafe(meta.name==='aurora-workbuddy'&&meta.format===(personal?2:1)&&(meta.schema===SCHEMA_VERSION||predecessor)&&
-  meta.arch===process.arch&&meta.platform===process.platform&&meta.files&&typeof meta.files==='object');
+ const meta=manifest(dir,personal,role==='retiring');
  const paths=Object.keys(meta.files);
  for(const f of [entry,'node','Aurora.command','Node-LICENSE','dist/workbuddy/panel.html','dist/workbuddy/setup.js','dist/workbuddy/setup.html',
   'dist/workbuddy/desk.css',...(personal?(installed?[]:[guide]):['dist/workbuddy/desk.html','dist/workbuddy/desk.js','dist/workbuddy/knowledge.js','dist/workbuddy/assist.js',
@@ -192,15 +193,19 @@ export async function installer(source:string,base:string,desktop?:string){
  const app=join(base,'app'),prev=join(base,'previous');
  const switching=join(base,'switching');
  let clearance:{id:string;epoch:string;key:string;expires:number}|undefined;
- function checkPrevious(id:string,retiring:boolean){
+ function checkPrevious(retiring:boolean){
   verify(prev,retiring?'retiring':'installed',personal);
-  if(personal)requireSafe(ticket(prev)===id);
+  if(personal)requireSafe(ticket(prev)===ticket(app));
  }
  function canRollback(id:string){
   if(!present(prev))return false;
   if(!personal)return true;
   try{
-   return ticket(prev)===id&&manifest(prev).schema===SCHEMA_VERSION&&manifest(app).schema===SCHEMA_VERSION;
+   // Status reads bounded headers. The actual switch rechecks every file under lock.
+   if(ticket(prev)!==id)return false;
+   manifest(prev,true);
+   manifest(app,true);
+   return true;
   }catch{return false}
  }
  function status(){
@@ -231,7 +236,7 @@ export async function installer(source:string,base:string,desktop?:string){
     else{
      verify(app,'installed',true);
      requireSafe(ticket(switching)===ticket(app));
-     if(present(prev)){checkPrevious(ticket(app),true);rmSync(prev,{recursive:true})}
+     if(present(prev)){checkPrevious(true);rmSync(prev,{recursive:true})}
      renameSync(switching,prev);
      decisionSkill(base,app,'sync');
     }
@@ -283,14 +288,14 @@ export async function installer(source:string,base:string,desktop?:string){
      // Never delete a damaged or unrecognized directory. A verified fallback
      // can replace our own identified program while retaining it for recovery.
      if(!rollback)throw e;
-     if(personal&&manifest(app).schema!==SCHEMA_VERSION)throw e;
+     if(personal)manifest(app,true);
      requireSafe(lstatSync(app).isDirectory()&&ticket(app)===ticket(prev));
      damaged=true;
     }
    }
    if(present(prev)){
     if(personal)requireSafe(existing);
-    checkPrevious(personal?ticket(app):'',!rollback);
+    checkPrevious(!rollback);
    }
    if(op==='remove'){
     invalidateCards(base);
