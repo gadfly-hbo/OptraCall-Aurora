@@ -3,6 +3,7 @@ export const english:Readonly<Record<string,string>>={
  "本机 WorkBuddy": "WorkBuddy on this Mac",
  "其他设备、协作人或普通邮箱可直接输入地址": "Enter an address for another device, collaborator or mailbox",
  "本机办理": "Local handling",
+ "由 WorkBuddy 原生邮箱发出。请在 Buddy 核对回信与补交通知，回这里验收。": "Sent from WorkBuddy. Check replies and supplement notices in Buddy, then review here.",
  "允许发起邮件外发": "Allow starting email assignments",
  "可用上述原生邮箱交接、登记回信，或选择独立端可用邮箱地址，回独立端确认发送。": "Use this native address to send assignments and record replies, or select an available desktop account and confirm there.",
  "外发预览已失效。请在 Buddy 重新核对。": "The preview expired. Check the assignment in Buddy again.",

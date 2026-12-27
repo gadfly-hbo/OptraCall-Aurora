@@ -36,6 +36,7 @@ export function buddyLink(base:string,install:string){
   async function link(input:Input){
    check();
    const {part,stamp,...action}=JSON.parse(String(input.body)) as Input;
+   if(action.op==='outbox'&&action.step==='freeze')action.stamp=stamp;
    if(part!==undefined&&(!['read','list','methods','usage','replyDraft','collectMail'].includes(String(action.op))||
     typeof part!=='number'||!Number.isSafeInteger(part)||part<1||typeof stamp!=='string'))throw Error('INVALID_INPUT');
    const op=action.op;

@@ -17,14 +17,17 @@ export function submission(root:RootCommands,book:ReturnType<typeof accounts>,cl
  const records=root.dispatchDirectory,dispatch=root.mailCollaboration.dispatch;
  const drafts=new Map<string,Draft>(),active=new Set<string>();
  function clear(id:string){drafts.delete(id);}
+ function allowed(to:string){
+  return !book.read().accounts.some(a=>a.email.toLowerCase()===to)&&!reserved(to)&&
+   !records.contacts().some(c=>!c.enabled&&c.email.toLowerCase()===to);
+ }
  function recipient(s:EmailSelection){
   const to=address(s.to).toLowerCase();
   if(s.localEpoch!==undefined)check(uuid(s.localEpoch)&&allowsMail?.(s.packet.id,to,s.localEpoch));
   const info=book.read();
   const sender=info.accounts.find(a=>a.id===s.account&&a.active);
   check(sender&&s.accountRevision===info.revision,'REAUTHORIZE');
-  check(!info.accounts.some(a=>a.email.toLowerCase()===to)&&!reserved(to)&&
-   !records.contacts().some(c=>!c.enabled&&c.email.toLowerCase()===to),'RECIPIENT');
+  check(allowed(to),'RECIPIENT');
   check(!records.limited(sender.id),'RATE_LIMIT');
   const input=s.packet;
   if(input.kind==='update'){
@@ -123,5 +126,5 @@ export function submission(root:RootCommands,book:ReturnType<typeof accounts>,cl
   records.reconcile(row.intent,evidence.trim());
   return states(w,id,op)[0]!;
  }
- return {preview,confirm,cancel,states,recover,received,notSubmitted,gap:gapMail(root,book,client,reserved,deliver)};
+ return {allowed,preview,confirm,cancel,states,recover,received,notSubmitted,gap:gapMail(root,book,client,reserved,deliver)};
 }

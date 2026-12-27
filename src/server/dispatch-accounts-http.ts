@@ -138,5 +138,5 @@ export function accountHttp(root:RootCommands,workspace:string,actor:string,dir:
   }
   return true;
  };
- return Object.assign(handle,{senders:book.read,preview:dispatch.preview});
+ return Object.assign(handle,{allowed:dispatch.allowed,senders:book.read,preview:dispatch.preview});
 }

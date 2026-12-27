@@ -15,7 +15,7 @@ type Waiting={request:string;install:string;digest:string;expires:number;client:
 async function protocol(run:()=>object){
  try{return await run()}catch(e){
   const c=e instanceof Error?('code' in e?String(e.code):e.message):'';
-  return {error:['STORAGE_UNKNOWN','OPERATION_CONFLICT','REVISION_CONFLICT','INVALID_INPUT','ALREADY_LINKED','PAUSED','STALE','REVOKED','BUSY','EXPIRED','INCOMPATIBLE'].includes(c)?c:'FORBIDDEN'};
+  return {error:['RECIPIENT','OUTBOUND_BLOCKED','MATERIAL_UNAVAILABLE','STORAGE_UNKNOWN','OPERATION_CONFLICT','REVISION_CONFLICT','INVALID_INPUT','ALREADY_LINKED','PAUSED','STALE','REVOKED','BUSY','EXPIRED','INCOMPATIBLE'].includes(c)?c:'FORBIDDEN'};
  }
 }
 async function packet(stream:IncomingMessage|Socket){
@@ -109,7 +109,13 @@ export async function startLink(dir:string,current:()=>State,origin:string){
     requireLink(outgoing);
     check();
     const grant=agent;
-    return work.outbox(action,grant.agent,grant.scope,check).then(async value=>{
+    const verifyDispatch=()=>{
+     check();
+     if(action.step==='preview'||action.step==='freeze'){
+      requireLink(typeof action.to==='string'&&current().mail?.allowed(action.to.trim().toLowerCase()),'RECIPIENT');
+     }
+    };
+    return work.outbox(action,grant.agent,grant.scope,verifyDispatch).then(async value=>{
      check();
      const mail=current().mail;
      if(!('input' in value)){

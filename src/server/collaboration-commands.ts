@@ -1,4 +1,5 @@
 import {linkedOwner} from './linked-round.ts';
+import {nativeRound} from './buddy-outbox.ts';
 import {unsettledSubmission} from './channel-eligibility.ts';
 import {historicalFeedback,packetLimits,type DispatchCommands,type EmailIntent,type EmailOutcome,type ImportOrigin,type PacketInput,type PacketRecord,type RegisterPacket} from '../shared/dispatch.ts';
 import {packetText,packetArchive} from './dispatch-package.ts';
@@ -138,7 +139,7 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
  }
  function view(workspace:string,id:string):CollaborationView {
   const item=scope(workspace,id),h=head(item.id),currentHandoffId=h?.current_handoff_id as string|null??null,adoptedHandoffId=h?.adopted_handoff_id as string|null??null,all=taskHandoffs(id),fs=taskFacts(id),st=states(all,fs,adoptedHandoffId);
-  return {contract:'aurora.collaboration/1',item,actor:p.actor,revision:Number(h?.revision??0),priorHistoryUnknown:!db.prepare('SELECT 1 FROM task_origins WHERE workspace_id=? AND task_id=?').get(w,id),currentHandoffId,adoptedHandoffId,handoffs:all.map(h=>{const {snapshot,...rest}=h;return {...rest,briefVersion:snapshot.brief.version,state:st.get(h.id)!};}),facts:fs,requests:requests(item)};
+  return {contract:'aurora.collaboration/1',item,actor:p.actor,revision:Number(h?.revision??0),...(currentHandoffId&&nativeRound(db,w,id,currentHandoffId)?{nativeMail:true}:{}),priorHistoryUnknown:!db.prepare('SELECT 1 FROM task_origins WHERE workspace_id=? AND task_id=?').get(w,id),currentHandoffId,adoptedHandoffId,handoffs:all.map(h=>{const {snapshot,...rest}=h;return {...rest,briefVersion:snapshot.brief.version,state:st.get(h.id)!};}),facts:fs,requests:requests(item)};
  }
  function replay(i:CollaborationInput|RegisterPacket,action:string):CollaborationReceipt|null {
   p.scope(i.workspaceId);p.uuid(i.operationId);if(!db.prepare('SELECT 1 FROM root_operations WHERE id=?').get(i.operationId))return null;

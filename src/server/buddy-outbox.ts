@@ -8,10 +8,11 @@ import type {PrepareHandoffInput} from '../shared/collaboration-contracts.ts';
 import {missingMailItems} from '../shared/agent-mail.ts';
 import {address,file,hash} from './dispatch-files.ts';
 import {runOperationInTransaction} from './reliable-operations.ts';
+import {assertOutboundText} from './dispatch-package.ts';
 import {substantiveBody} from './delivery-body.ts';
 
 type Input=Record<string,unknown>;
-type Round={round:string;agent:string;from:string;to:string;subject:string;resolution:string;version:number};
+type Round={round:string;agent:string;from:string;to:string;subject:string;resolution:string;version:number;body?:string;attachment?:string};
 function need(value:unknown,reason='INVALID_INPUT'):asserts value{
  if(!value)throw Error(reason);
 }
@@ -26,6 +27,7 @@ function attachment(input:unknown){
  return {name:f.name,bytes};
 }
 function releasable(text:string){
+ assertOutboundText(text);
  need(!/(?:禁止|不得|不可|不允许|不)(?:外发|外供|对外提供)|内部标记[－-]*不外发|【内部背景】|仅限内部|\/(?:Users|home|private|Volumes)\/|file:\/\//iu.test(text.normalize('NFKC').replace(/[\s\p{Cf}]/gu,'')),'OUTBOUND_BLOCKED');
 }
 export function nativeRound(db:DatabaseSync,w:string,id:string,round:string){
@@ -47,18 +49,22 @@ export function buddyOutbox(db:DatabaseSync,w:string,actor:LocalActor,r:CoreComm
     AND json_extract(i.result_json,'$.task')=? ORDER BY i.rowid DESC LIMIT 1`).get(w,actor.id,task);
    const record=row?JSON.parse(String(row.original)) as Round:undefined;
    const own=record?.agent===agent&&(!bound||record.from===bound)?record:undefined;
-   const d=own&&r.deliveries.list(w,task).deliveries.find(x=>x.handoffId===own.round&&!x.supersededBy&&x.kind==='final');
+   const d=own&&r.deliveries.list(w,task).deliveries.find(x=>x.handoffId===own.round&&!x.supersededBy);
+   const pendingLocal=r.deliveries.list(w,task).deliveries.some(x=>!x.supersededBy&&x.basisKind==='local-assessment'&&(!x.review||x.review.decision==='supplement'));
    const view=d&&r.acceptance.view(w,task,d.id,d.version),review=view?.current;
    const gap=view?.gaps.find(g=>g.reviewId===review?.id&&!view.responses.some(z=>z.gapId===g.id));
    const prior=v.handoffs.at(-1);
-   const eligible=b&&!['terminated','done'].includes(v.item.status)&&!v.adoptedHandoffId&&
+   const eligible=b&&!pendingLocal&&!['terminated','done'].includes(v.item.status)&&!v.adoptedHandoffId&&!v.currentHandoffId&&!v.priorHistoryUnknown&&
     (!prior||['withdrawn','declined','expired','stopped'].includes(prior.state.external));
    const state=record&&!row?.result?own?'pending':'blocked':own&&v.currentHandoffId===own.round?
-    d?gap?'supplement':review?.decision==='accepted'&&v.item.status==='done'?'done':review?.decision??'review':'sent':eligible?'ready':'blocked';
+    d?gap?'supplement':review?.decision==='accepted'?(v.item.status==='done'?'done':d.kind==='stage'?'sent':'accepted'):review?.decision??'review':'sent':eligible?'ready':'blocked';
    const guard=hash(JSON.stringify([w,task,agent,bound,v.item.revision,v.revision,b?.version,record?.round,d?.id,d?.version,review?.id,gap?.id,state]));
    const info={state,guard,version:b?.version,from:bound??own?.from,
     ...(own&&state!=='ready'?{from:own.from,to:own.to,subject:own.subject,version:own.version}:{}),
-    ...(d?{deliveryId:d.id,delivery:d.version}:{}),...(gap?{note:gap.note}:{})};
+    ...(state==='pending'&&own?{body:own.body,attachment:own.attachment}:{}),
+    ...(d?{deliveryId:d.id,delivery:d.version,stage:d.kind==='stage'}:{}),...(gap?{note:gap.note,
+     notified:view?.communications.some(c=>c.gapId===gap.id&&c.kind==='sent')}:{}),
+    ...(own&&v.adoptedHandoffId===own.round?{adopted:true}:{})};
    return {info,own,v,b,d,gap,prior};
   }
   const now=()=>inspect(id);
@@ -105,7 +111,7 @@ export function buddyOutbox(db:DatabaseSync,w:string,actor:LocalActor,r:CoreComm
    if(step==='preview')return {from,to,subject,body,stamp,attachment:part?.name};
    need(a.stamp===stamp,'REVISION_CONFLICT');
    await r.collaboration.prepare(input,{beforeCommit:h=>write(randomUUID(),{
-    contract:'aurora.buddy-dispatch/1',task:id,agent,round:h.id,resolution:randomUUID(),from,to,subject,version:b.version
+    contract:'aurora.buddy-dispatch/1',task:id,agent,round:h.id,resolution:randomUUID(),from,to,subject,version:b.version,body,...(part?{attachment:part.name+' · SHA-256 '+hash(part.bytes)}:{})
    })});
    return now().info;
   }
@@ -121,13 +127,32 @@ export function buddyOutbox(db:DatabaseSync,w:string,actor:LocalActor,r:CoreComm
     beforeCommit:()=>write(own.resolution,{contract:'aurora.buddy-proof/1',round:own.round,state:step})});
    return now().info;
   }
+  if(step==='notified'){
+   need(gap&&info.state==='supplement'&&!info.notified&&a.from===own.from&&a.to===own.to&&a.subject===own.subject);
+   r.acceptance.communicate({workspaceId:w,taskId:id,operationId:common.operationId,expectedRevision:v.item.revision,
+    gapId:gap.id,kind:'sent',occurredAt:null,evidence:'本人核对 WorkBuddy 原线程已传达本次补交意见 · '+own.subject});
+   return now().info;
+  }
   need(step==='receive'&&(info.state==='sent'||info.state==='supplement')&&
    mailbox(a.from)===own.to&&mailbox(a.to)===own.from&&typeof a.subject==='string'&&
    a.subject.replace(/^(?:(?:re|回复|答复)[:：]\s*)+/iu,'')===own.subject&&
    (a.folder==='inbox'||a.folder==='spam'&&a.verified===true));
   const part=attachment(a.file),body=a.body;
   need(typeof body==='string'&&body.length<=12000&&(body.trim()?substantiveBody(body):part));
+  const meaning=a.meaning??'final';
+  if(meaning==='accepted'||meaning==='declined'||meaning==='question'||meaning==='progress'){
+   need(!part&&!a.missing&&body.trim()&&body.length<=3900&&
+    (!info.adopted||meaning!=='accepted'&&meaning!=='declined'));
+   await r.collaboration.fact({...fact,kind:meaning,materialsProvided:false,rightsDisposition:'',
+    evidence:'本人核对 WorkBuddy '+(a.folder==='spam'?'垃圾邮件':'收件箱')+' · '+own.subject+'\n'+body},{beforeCommit:check});
+   return now().info;
+  }
+  need((meaning==='final'||meaning==='stage')&&(!gap||d?.kind===meaning));
   const materials:DeliveryMaterialInput[]=[];
+  if(a.missing){
+   need(typeof a.missing==='string'&&a.missing.trim()&&a.missing.length<=160);
+   materials.push({kind:'missing',name:a.missing,required:true,expected:null});
+  }
   if(body.trim())materials.push({kind:'body',contentId:await save({name:'成果正文.txt',bytes:Buffer.from(body)},true),required:true});
   if(part)materials.push({kind:'file',contentId:await save(part),required:true});
   current();
@@ -141,8 +166,8 @@ export function buddyOutbox(db:DatabaseSync,w:string,actor:LocalActor,r:CoreComm
    common.operationId=randomUUID();
   }
   check();
-  await r.deliveries.receive({...common,taskId:id,basis:{kind:'handoff',handoffId:own.round},kind:'final',
-   title:'邮件 · '+(gap?'补交成果':'交付成果'),source:{author:own.to,occurredAt:null},
+  await r.deliveries.receive({...common,taskId:id,basis:{kind:'handoff',handoffId:own.round},kind:meaning,
+   title:'邮件 · '+(gap?'补交成果':meaning==='stage'?'阶段成果':'交付成果'),source:{author:own.to,occurredAt:null},
    summary:body.slice(0,1000),done:'',notDone:'',limits:'',evidence,materials,
    ...(gap&&d?{respondsTo:gap.id,replaces:{deliveryId:d.id,version:d.version}}:{replaces:null})},{
    beforeCommit:()=>{need(!seen(),'REVISION_CONFLICT');write(randomUUID(),{contract:'aurora.buddy-reply/1',round:own.round,fingerprint});}});

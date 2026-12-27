@@ -42,6 +42,7 @@ export interface CollaborationRequest {
 }
 export interface HandoffSummary extends Omit<Handoff,'snapshot'> {briefVersion:number;state:HandoffState}
 export interface CollaborationView {
+ nativeMail?:boolean;
  contract:'aurora.collaboration/1';item:TaskRoot;actor:LocalActor;revision:number;priorHistoryUnknown:boolean;
  currentHandoffId:string|null;adoptedHandoffId:string|null;handoffs:HandoffSummary[];
  facts:ManualFact[];requests:CollaborationRequest[];

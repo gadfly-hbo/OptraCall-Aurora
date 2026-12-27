@@ -30,6 +30,8 @@ test('F17 linked native dispatch requires a scoped opt-in and exact evidence',as
  assert.ok((await out({id:other})).error);
  const {guard}=await out();
  const edit={from,to,guard,note:'请核实',due:'',step:'preview'};
+ r.dispatchDirectory.saveContact({workspaceId:w,operationId:randomUUID(),value:{key:'',rev:0,name:'停用',email:'disabled@example.com',enabled:false,note:''}});
+ assert.equal((await out({...edit,to:'Disabled@example.com'})).error,'RECIPIENT');
  const draft=await out(edit);
  assert.ok(draft.subject);
  const freeze={...edit,step:'freeze',stamp:draft.stamp};

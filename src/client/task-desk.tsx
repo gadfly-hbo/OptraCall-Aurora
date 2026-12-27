@@ -274,6 +274,7 @@ export function TaskDesk({registered,checkingTask,verifyingSave,desk,detail,b,c,
  {panel!=='send'&&!!packets.items.length&&<p>{uiText("已准备 V")}{packets.items[0]!.version}{uiText("，尚未转交。 ")}<button className="text-link" disabled={!c.canWrite||mail.held} onClick={()=>open('register')}>{uiText("登记交接")}</button></p>}
  {packets.source&&<small>{uiText("导入自 ")}{packets.source.source}{uiText(" · 本人稿")}</small>}
  {round&&<section className="sx-exchange">
+  {c.view?.nativeMail&&<p>{uiText("由 WorkBuddy 原生邮箱发出。请在 Buddy 核对回信与补交通知，回这里验收。")}</p>}
   <small>{round.recipient}　<button className="text-link" onClick={()=>see(round.id)}>{uiText("交接 V")}{round.briefVersion}</button></small>
   {feedback?feedback.source==='email'?<small>{uiText("　已收回信")}</small>:<p className="td-text">{feedback.evidence}</p>:<p>{uiText("已交接，尚待对方确认。")}</p>}
   {request&&<><p className="td-text">{uiText("待转达 · ")}{request.message}</p>
