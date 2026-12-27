@@ -91,6 +91,10 @@ test('F17a · 真实个人面板、Core、本机确认页，模拟宿主',{timeo
  await click('邮件往来');await f.locator('#proof').check();await click('已核对已发原件');
  for(const n of [1,2]){
   if(n===1)await click('邮件往来');else await click('核对补交回信');
+  if(n===2){
+   await click('核对补交通知');await f.locator('#notified').check();await click('登记已传达');
+   await f.getByText(/补交 · 请列明运费 · 已传达/).waitFor();
+  }
   await fill('replyBody',n===1?'报价 100 元。':'报价 100 元，含运费共 110 元。');
   await f.locator('#proof').check();await shot('reply'+n);await click('登记并查看成果');
   await seen('通过并完成任务');await shot('delivery'+n);

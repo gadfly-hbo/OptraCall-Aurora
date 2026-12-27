@@ -76,27 +76,35 @@ function CompareDraft({b,close}:{b:BriefController;close():void}){
 function BuddyDispatch({id,space,refresh}:{id:string;space:string;refresh:()=>void}){
  const [draft,set]=useState<EmailPreview>(),[notice,show]=useState(''),[busy,hold]=useState(false);
  const lock=useRef(false);
+ const [fragment,changeFragment]=useState(location.hash);
  useEffect(()=>{
-  const key=location.hash.match(/^#buddy-send\/([a-f0-9-]{36})$/u)?.[1];
+  const changed=()=>changeFragment(location.hash);
+  window.addEventListener('hashchange',changed);
+  return ()=>window.removeEventListener('hashchange',changed);
+ },[]);
+ useEffect(()=>{
+  set(undefined);show('');
+  const key=fragment.match(/^#buddy-send\/([a-f0-9-]{36})$/u)?.[1];
   if(!key||location.pathname!=='/tasks/'+id)return;
   let active=true;
   request<EmailPreview>({op:'resumeDispatch',id,key}).then(d=>{if(active)set(d)},()=>{
    if(active)show('外发预览已失效。请在 Buddy 重新核对。');
   });
   return ()=>{active=false};
- },[id,space]);
+ },[id,space,fragment]);
  function close(){
+  changeFragment('');
   history.replaceState(history.state,'',location.pathname);
   set(undefined);
  }
  async function send(){
-  if(lock.current||!draft)return;
+  if(lock.current||!draft||fragment!==location.hash)return;
   lock.current=true;hold(true);
   try{
    const result=await submitMail(space,id,draft);
    show(result.state==='accepted'&&result.registered?'独立端已发送，请在这里查看回信。':'请在外发与往来核对原结果，勿重发。');
   }catch{show('预览失效或结果待核，请先核对原记录。')}
-  finally{close();refresh();hold(false)}
+  finally{lock.current=false;close();refresh();hold(false)}
  }
  return <>{notice&&<p role="status">{uiText(notice)}</p>}
   {draft&&<MailReview opener={null} value={draft} busy={busy} close={()=>{if(!lock.current){discardMail(space,id,draft);close()}}} submit={()=>void send()}/>}</>;

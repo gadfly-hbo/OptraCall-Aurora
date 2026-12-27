@@ -151,7 +151,9 @@ export function buddyOutbox(db:DatabaseSync,w:string,actor:LocalActor,r:CoreComm
   const materials:DeliveryMaterialInput[]=[];
   if(a.missing){
    need(typeof a.missing==='string'&&a.missing.trim()&&a.missing.length<=160);
-   materials.push({kind:'missing',name:a.missing,required:true,expected:null});
+   const sha=a.sha256,size=a.sizeBytes;
+   if(sha||size)need(typeof sha==='string'&&/^[0-9a-f]{64}$/i.test(sha)&&Number.isSafeInteger(size)&&Number(size)>0&&Number(size)<=25*1024*1024);
+   materials.push({kind:'missing',name:a.missing,required:true,expected:sha?{sha256:String(sha).toLowerCase(),sizeBytes:Number(size)}:null});
   }
   if(body.trim())materials.push({kind:'body',contentId:await save({name:'成果正文.txt',bytes:Buffer.from(body)},true),required:true});
   if(part)materials.push({kind:'file',contentId:await save(part),required:true});

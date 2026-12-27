@@ -35,7 +35,7 @@ export async function buildWorkBuddy(dir,personal=false) {
       const mount='document.querySelector("#message").outerHTML='+JSON.stringify(markup)+';';
       const packed=transformSync(mount+'document.querySelector("style").textContent='+JSON.stringify(css)+';\n'+script,{format:'iife',minify:true,target:'es2022',charset:'utf8',legalComments:'inline'});
       const data=gzipSync(packed.code,{level:9}).toString('base64');
-      return `<script>
+      const loader=`
         const panelBytes=Uint8Array.from(atob('${data}'),c=>c.charCodeAt(0));
         const stream=new Blob([panelBytes]).stream().pipeThrough(new DecompressionStream('gzip'));
         new Response(stream).text().then(text=>{
@@ -43,7 +43,8 @@ export async function buildWorkBuddy(dir,personal=false) {
           script.textContent=text;
           document.body.append(script);
         }).catch(()=>document.querySelector('#message').textContent='面板加载失败，请更新 WorkBuddy 并重新打开。');
-      </script>`;
+      `;
+      return '<script>'+transformSync(loader,{minify:true,charset:'utf8',format:'iife',target:'es2022'}).code+'</script>';
     });
     if(html===shell||Buffer.byteLength(JSON.stringify(html))>63000)throw Error('Check personal Apps resource size');
     await writeFile(join(ui,'panel.html'),html);

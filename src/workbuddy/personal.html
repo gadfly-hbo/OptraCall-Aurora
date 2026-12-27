@@ -706,10 +706,10 @@ async function outbox(id,v){
    '<div id="risk" hidden><label><input type="checkbox" id="verified">已另行核实发件人和原件安全</label></div>'+
    '<label for="meaning">回信含义</label><select id="meaning"></select>'+
    field('replyBody','准确成果正文','area')+field('replyFile','回信原件 · 最多 256 KiB','file')+
-   '<details><summary>原件不全</summary>'+field('missingReply','缺少的必需文件')+'</details>'+
+   '<details><summary>原件不全</summary>'+field('missingReply','缺少的必需文件')+field('fileHash','原件 SHA-256（可选）')+field('fileSize','原件字节数','number')+'</details>'+
    '<label><input type="checkbox" id="proof">已逐项核对原信和含义，交付时确认对方已承接</label>',async()=>{
     if(!$('#proof').checked||val('replyFolder')==='spam'&&!$('#verified').checked)throw Error('INVALID_INPUT');
-    const result=await request('receive',{guard,meaning:val('meaning'),missing:val('missingReply'),from:val('replyFrom'),to:val('replyTo'),subject:val('replySubject'),
+    const result=await request('receive',{guard,meaning:val('meaning'),missing:val('missingReply'),sha256:val('fileHash'),sizeBytes:Number(val('fileSize')),from:val('replyFrom'),to:val('replyTo'),subject:val('replySubject'),
      folder:val('replyFolder'),verified:$('#verified').checked,body:$('#replyBody').value,file:await readFile('#replyFile'),checked:true});
     if(result.state!=='review')return back('已按原信登记反馈。');
     await back(v?'已登记，请核对成果。':'已登记到原任务，请到独立端验收。',1);

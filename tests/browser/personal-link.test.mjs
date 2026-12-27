@@ -408,6 +408,8 @@ test('F17b installed panel retains preview identity and resumes desktop mail', {
  await review.waitFor();
  assert.match(await review.innerText(),/owner@qq\.com/);
  await shot(a,'desktop');
+ await a.goto(host.origin+'/tasks/'+task.id+'#linked-task');
+ await review.waitFor({state:'hidden'});
  assert.equal(r.collaboration.view(w,task.id).handoffs.length,0);
  await hit(b,'关闭');await hit(b,'外发任务');
  await b.locator('#mailTo').fill('buyer@example.org');
