@@ -16,7 +16,7 @@
 
 旧路径方案中「产品仍叫 OptraCall／名称和新仓待定」仅为当时记录，现由上表替代。旧原文及文件名保留，不全局替换已批准文件。包内仍出现 OptraCall 的原稿、原型、符号、旧 Issue 或路径，均按来源身份理解。
 
-当前UI采用[已确认候选04及明确增量](ui-baseline.md)；关系按[CA01–24](../openspec/changes/case-gsa-alignment/spec.md)覆盖，双核心、品牌、准确版本与权利治理继续有效。旧冻结v13、原邮箱Demo和原业务Spec保留原字节。
+界面按[现行 UI 基准](ui-baseline.md)执行。[CA01–24](../openspec/changes/case-gsa-alignment/spec.md)中未被后续批准方案覆盖的业务关系继续有效。双核心、品牌、准确版本与权利治理继续有效。旧冻结v13、原邮箱Demo和原业务Spec保留原字节。
 
 ## 产品职责
 
