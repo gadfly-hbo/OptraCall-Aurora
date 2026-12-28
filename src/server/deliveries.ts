@@ -118,7 +118,9 @@ export function createDeliveryCommands(db:DatabaseSync,p:Port):DeliveryCommands 
    const requiredReady=critical.every(m=>(m.material.kind!=='body'||fullBody)&&m.state==='ready'&&m.content!==null&&representationIsFull(m.content.representation));
    const external=captured.delivery.basis.external&&requiredReady;
    const {delivery}=captured,round=delivery.basis.handoffId;
-   const linked=round&&round===captured.current&&delivery.kind==='final'&&linkedSubmission(db,w,taskId,round,delivery);
+   const live=round&&round===captured.current&&delivery.kind==='final'?p.collaboration.view(w,taskId):undefined;
+   const linked=round&&live?.currentHandoffId===round&&live.adoptedHandoffId===round&&
+    p.briefs.view(w,taskId).current?.version===delivery.basis.brief.version&&linkedSubmission(db,w,taskId,round,delivery);
    return {...(linked?{linkedSubmission:true as const}:{}),...(external?{acceptanceBasis:full?'mixed' as const:'external' as const}:{}),contract:'aurora.delivery/1',response:captured.response,workspaceId:w,item:captured.item,delivery:captured.delivery,materials,body,integrity:ready.length===0?'unavailable':ready.length===stored.length?'complete':'partial',completeOriginal:full&&requiredReady,supersededBy:captured.supersededBy,relation:captured.delivery.basis.kind==='local-assessment'?'local-assessment':captured.delivery.basis.handoffId===captured.current?'current':'historical'};
   },
   async receive(value,options={}){

@@ -10,7 +10,7 @@ import {linkCall} from '../../src/server/link-channel.ts';
 import {linkActions} from '../../src/shared/personal-link.ts';
 
 import {emptyKnowledgeSnapshot} from '../../src/shared/knowledge-contracts.ts';
-test('F21 handoff V2 to method V3, scoped reuse and legacy clients',async t=>{
+for(const revise of [false,true])test('F21 handoff V2 '+(revise?'old brief cannot offer refinement':'to method V3, scoped reuse and legacy clients'),async t=>{
  const dir=realpathSync(mkdtempSync(join(tmpdir(),'s44-'))),options={dataDir:join(dir,'work'),linkDir:join(dir,'.aurora-link'),port:0};
  const host=await startLocalHost(options);
  t.after(async()=>{await host.close();rmSync(dir,{recursive:true,force:true})});
@@ -44,7 +44,7 @@ test('F21 handoff V2 to method V3, scoped reuse and legacy clients',async t=>{
   assert.equal(current.delivery,version);
   assert.equal(current.reviewId,undefined);
   const next=r.collaboration.view(w,id);
-  await r.acceptance.write({...base(),taskId:id,deliveryId:current.record,version,expectedRevision:next.item.revision,expectedCollaborationRevision:next.revision,decision:version===1?'supplement':'accepted',note:version===1?'请补安装费':'',completeTask:version===2,previousReviewId:null,correctionReason:null,stateEffect:'keep',supplementAndSend:false,opinions:[]});
+  await r.acceptance.write({...base(),taskId:id,deliveryId:current.record,version,expectedRevision:next.item.revision,expectedCollaborationRevision:next.revision,decision:version===1?'supplement':'accepted',note:version===1?'请补安装费':'',completeTask:!revise&&version===2,previousReviewId:null,correctionReason:null,stateEffect:'keep',supplementAndSend:false,opinions:[]});
   if(version===1)assert.equal((await round()).reviewId,undefined);
  }
  const ds=r.deliveries.list(w,id).deliveries;
@@ -59,6 +59,15 @@ test('F21 handoff V2 to method V3, scoped reuse and legacy clients',async t=>{
  const publish={op:'publishMethod',operation:randomUUID(),...source,prior:prior.fingerprint,method:asset,name:'报价法',body:'加上安装费再比较',scope:'设备采购',checked:true};
  assert.ok((await owner({...publish,version:1})).error);
  assert.ok((await call(publish)).error);
+ assert.equal((await r.deliveries.detail(w,id,deliveryId,2)).linkedSubmission,true);
+ if(revise){
+  const brief=r.briefs.view(w,id);
+  const draft=r.briefs.saveDraft({...base(),id,expectedDraftRevision:0,baseVersion:1,baseTaskRevision:brief.item.revision,body:'新要求',references:[],reason:'改范围',providedBy:''});
+  r.briefs.save({...base(),id,expectedRevision:draft.item.revision,expectedVersion:1,draftRevision:draft.draft!.revision});
+  assert.equal((await r.deliveries.detail(w,id,deliveryId,2)).linkedSubmission,undefined);
+  assert.ok((await owner(publish)).error);
+  return;
+ }
  assert.ok((await owner({...publish,reviewId:randomUUID()})).error);
  assert.ok((await owner({...publish,checked:false})).error);
  const receipt=await owner(publish);
