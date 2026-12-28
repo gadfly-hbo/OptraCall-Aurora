@@ -145,6 +145,13 @@ test('F20 five-entry task inbox imports an unclaimed draft and resumes the origi
  const verified=p.getByLabel('已核对原信和要求');
  await verified.waitFor();await shot('07-独立端受托');
  assert.equal(await p.getByRole('button',{name:'完成',exact:true}).count(),0);
+ await click('继续写');
+ await p.locator('[name=briefBody]').fill('本人临时备注，仅比较运费。');
+ await click('保留稿并返回');
+ const excerpt=p.locator('.sx-exchange').filter({hasText:'本人稿摘录 · 要求以原信为准'});
+ await excerpt.getByText('本人临时备注，仅比较运费。').waitFor();
+ assert.match(await excerpt.innerText(),/0813FAEF · v2/);
+ await shot('12-区分本人稿');
  await verified.check();await click('承接并自行办理');
  await click('准备原信回复');await p.getByLabel('回复内容').fill('甲含运费 9800 元，比乙节省 400 元。');
  await shot('08-独立端回复');await click('确认保存');

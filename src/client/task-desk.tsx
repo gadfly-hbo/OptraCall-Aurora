@@ -290,7 +290,8 @@ export function TaskDesk({registered,checkingTask,verifyingSave,desk,detail,b,c,
  {panel!=='send'&&!!packets.items.length&&<p>{uiText("已准备 V")}{packets.items[0]!.version}{uiText("，尚未转交。 ")}<button className="text-link" disabled={!c.canWrite||mail.held} onClick={()=>open('register')}>{uiText("登记交接")}</button></p>}
  {received?<section className="sx-exchange">
   <small>{uiText("导入自 ")}{received.source} · {received.code} · v{received.version}</small>
-  {v?.draft?.body&&<p className="td-text">{v.draft.body.slice(0,500)}{v.draft.body.length>500?'…':''}</p>}
+  {v?.draft?.body&&<div className="td-text"><strong>{uiText("本人稿摘录 · 要求以原信为准")}</strong>
+   <p>{v.draft.body.slice(0,500)}{v.draft.body.length>500?'…':''}</p></div>}
   {received.files.map(f=><div key={f.id}><a className="text-link" href={'/api/contents/'+f.id+'/bytes'} download={f.name}>{f.name}</a></div>)}
   <ImportedAssignment key={id} task={id} workspaceId={w} blocked={readonly||c.failed||ended||!parentOk}/>
  </section>:packets.source&&<small>{uiText("导入自 ")}{packets.source.source}{uiText(" · 本人稿")}</small>}
