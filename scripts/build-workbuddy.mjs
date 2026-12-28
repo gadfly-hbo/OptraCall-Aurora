@@ -33,11 +33,11 @@ export async function buildWorkBuddy(dir,personal=false) {
     const shell=source.replace(css,'').replace(markup,'<div id="message">正在连接…</div>');
     const html=shell.replace(/<script>([\s\S]+)<\/script>/,(_,script)=>{
       const mount='document.querySelector("#message").outerHTML='+JSON.stringify(markup)+';';
-      const packed=transformSync(mount+'document.querySelector("style").textContent='+JSON.stringify(css)+';\n'+script,{format:'iife',minify:true,target:'es2022',charset:'utf8',legalComments:'inline'});
+      const packed=transformSync(mount+'document.querySelector("style").textContent='+JSON.stringify(transformSync(css,{loader:'css',minify:true,target:'chrome120',charset:'utf8'}).code)+';\n'+script,{format:'iife',minify:true,target:'es2022',charset:'utf8',legalComments:'inline'});
       // Five printable digits per four bytes. Exclude quotes, backslash and
       // '<' so the embedded payload cannot end the script or grow in JSON.
       const alphabet='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-:+=^!/*?&_>()[]{}@%$#';
-      const bytes=gzipSync(packed.code,{level:9});
+      const bytes=gzipSync(packed.code,{level:9,memLevel:7});
       const padded=Buffer.alloc(Math.ceil(bytes.length/4)*4);
       bytes.copy(padded);
       let data='';

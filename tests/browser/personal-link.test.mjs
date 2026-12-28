@@ -80,6 +80,7 @@ test('S1 packaged connector + real local Host, two browser surfaces', {timeout:6
  await a.goto(host.origin);
  await hit(b,'进入任务信箱');
  await hit(b,'联用本机 Aurora');
+ await b.getByText('等待独立端确认',{exact:true}).waitFor();
  await hit(a,'Case');
  await a.getByText('年度设备续约',{exact:true}).first().click();
  await hit(a,'空间菜单');
@@ -442,4 +443,181 @@ test('F17b installed panel retains preview identity and resumes desktop mail', {
  await shot(buddy,'native');
  assert.equal(r.collaboration.view(w,task.id).handoffs.length,1);
  assert.deepEqual(errors,[]);
+});
+
+test('F08 empty linked case, two tasks in one owner decision, pinned reference, reconnect', {timeout:60000},async t=>{
+ const {a,b,host,hit,shot,buddy,r,w,errors}=await surfaces(t);
+ const base=()=>({operationId:randomUUID(),workspaceId:w});
+ const g=r.goals.write({...base(),action:'create',name:'控制设备总成本',criterion:'含安装费不超过 10,200 元',purpose:'门店升级',scope:'',period:''}).definition;
+ const ca=r.createCase({...base(),name:'二店设备采购',mainGoal:{goalId:g.id,version:g.version}});
+ await a.goto(host.origin);
+ await hit(b,'进入任务信箱');await hit(b,'联用本机 Aurora');
+ await hit(a,'Case');await a.getByText(ca.name,{exact:true}).first().click();
+ await hit(a,'管理联用');
+ const create=a.getByLabel('允许在此 Case 内创建任务');
+ assert.equal(await create.isChecked(),false);
+ await create.check();await a.getByLabel(/采购报价比较方法/).first().check();
+ await shot(a,'授权');
+ await hit(a,'确认联用');await hit(a.locator('dialog[open]'),'完成');
+ await hit(b,'检查结果');
+ await b.getByText(g.criterion).waitFor();
+ await shot(buddy,'目标');
+ await hit(b,'拆解任务');
+ await hit(b,'添加一项');
+ for(const [i,name] of ['核算落地价','核对交期'].entries()){
+  await b.getByLabel('任务名称 '+(i+1)).fill(name);
+  await b.getByLabel('任务要求 '+(i+1)).fill(i?'列明交期和施工窗口。':'列出运费、安装费和含税总价。');
+ }
+ await b.getByLabel('引用方法 1').selectOption({index:1});
+ await shot(buddy,'计划');
+ await hit(b,'前往独立端确认');
+ await buddy.waitForFunction(()=>window.requestedLink);
+ const url=await buddy.evaluate(()=>window.requestedLink);
+ assert.equal(r.list('task',w).filter(x=>x.caseId===ca.id).length,0);
+ await a.goto(url);
+ await a.getByRole('button',{name:'创建所选项'}).waitFor();
+ await shot(a,'本人决定');
+ await hit(a,'创建所选项');
+ await a.getByText('已全部创建').waitFor();
+ await shot(a,'回执');
+ await a.reload();
+ await a.getByText('已全部创建').waitFor();
+ await hit(b,'核对创建结果');
+ await b.getByRole('heading',{name:'核算落地价',exact:true}).waitFor();
+ await shot(buddy,'双端回读');
+ const tasks=r.list('task',w).filter(x=>x.caseId===ca.id);
+ assert.equal(tasks.length,2);
+ assert.equal(await b.getByRole('heading',{name:'核算落地价'}).count(),1);
+ await b.getByText('采购报价比较方法 · V2').first().waitFor();
+ await hit(b,'提议修订要求');
+ await b.locator('textarea:visible').fill('补充送货时段');
+ await hit(b,'提交建议');
+ await b.getByText('补充送货时段').waitFor();
+ assert.equal(r.briefs.view(w,tasks.find(t=>t.name==='核算落地价').id).current.version,1);
+ await shot(buddy,'建议');
+ const id=tasks.find(t=>t.name==='核算落地价').id;
+ await hit(b,'提议修订要求');
+ await b.locator('textarea:visible').fill('请明确税率');
+ const d=r.briefs.saveDraft({...base(),id,expectedDraftRevision:0,baseVersion:1,baseTaskRevision:r.get('task',w,id).revision,
+  body:'仅核对含税运费。',references:[],reason:'更新要求',providedBy:''});
+ r.briefs.save({...base(),id,expectedRevision:d.item.revision,expectedVersion:1,draftRevision:d.draft.revision});
+ await hit(b,'提交建议');
+ const dialog=b.locator('dialog[open]');
+ await dialog.getByText('仅核对含税运费。',{exact:true}).waitFor();
+ await dialog.getByText('列出运费、安装费和含税总价。',{exact:true}).waitFor();
+ assert.equal(await dialog.locator('textarea').inputValue(),'请明确税率');
+ await shot(buddy,'修订比较');
+ await hit(b,'提交建议');
+ await b.getByText('请明确税率',{exact:true}).waitFor();
+ assert.equal(r.briefs.view(w,id).current.version,2);
+ r.selfCompletions.write({...base(),taskId:id,expectedRevision:r.get('task',w,id).revision,action:'complete',note:'已核实落地价'});
+ await hit(b,'Case 总览');
+ await b.getByText('已完成 1 / 2 项任务 · 目标待本人判断',{exact:true}).waitFor();
+ assert.equal((await r.goals.detail(w,g.id,g.version)).judgements.length,0);
+ await shot(buddy,'任务进度');
+ assert.deepEqual(errors,[]);
+});
+
+test('F02/F07/F08 desktop invitation and recovery after losing the owner response between rows', {timeout:60000},async t=>{
+ const {a,b,host,hit,shot,buddy,r,w,errors,panel,ask}=await surfaces(t);
+ const ca=r.createCase({workspaceId:w,operationId:randomUUID(),name:'核对交期'});
+ await a.goto(host.origin);
+ await hit(a,'Case');await a.getByText(ca.name,{exact:true}).first().click();
+ await hit(a,'管理联用');await hit(a,'邀请 WorkBuddy 联用');
+ await hit(a.locator('dialog[open]'),'完成');
+ await hit(b,'进入任务信箱');
+ // A fresh card queries invitations before it has credentials.
+ const fresh=await ask('tools/call',{name:'aurora_panel',arguments:{}});
+ const invite=await ask('tools/call',{name:'aurora_personal',arguments:{view:fresh._meta.view,action:'link',body:'{"op":"open"}'}});
+ assert.equal(invite._meta.data.invited,true);
+ await hit(b,(await b.getByText('响应联用邀请').count())?'响应联用邀请':'联用本机 Aurora');
+ await b.getByText("等待独立端确认",{exact:true}).waitFor();
+ await hit(a,'管理联用');
+ await a.getByLabel('允许在此 Case 内创建任务').check();
+ await hit(a,'确认联用');await hit(a.locator('dialog[open]'),'完成');
+ await hit(b,'检查结果');await hit(b,'拆解任务');await hit(b,'添加一项');
+ for(const n of [1,2]){
+  await b.getByLabel('任务名称 '+n).fill('核实交期 '+n);
+  await b.getByLabel('任务要求 '+n).fill('请确认交付时间');
+ }
+ await hit(b,'前往独立端确认');
+ await buddy.waitForFunction(()=>window.requestedLink);
+ await a.goto(await buddy.evaluate(()=>window.requestedLink));
+ const fn=r.createTask;
+ const stop=t.mock.method(r,'createTask',input=>{
+  if(input.name==='核实交期 2')throw Error('STORAGE_UNKNOWN');
+  return fn(input);
+ });
+ let dropped=false;
+ await a.route('**/api/personal-link',async route=>{
+  if(!dropped&&route.request().postDataJSON().op==='confirmPlan'){
+   const response=await route.fetch();
+   assert.equal((await response.json()).lines[1].state,'unknown');
+   dropped=true;return route.abort();
+  }
+  return route.continue();
+ });
+ await hit(a,'创建所选项');await a.getByText('提交结果待核，请先查原计划。').waitFor();
+ const listed=()=>r.list('task',w).filter(t=>t.caseId===ca.id);
+ assert.equal(listed().length,1);
+ const first=listed()[0].id;
+ stop.mock.restore();
+ await hit(a,'核对创建结果');
+ await a.getByText('未创建',{exact:true}).waitFor();
+ assert.equal(listed().length,1);
+ await shot(a,'只续未办');
+ await hit(b,'核对创建结果');await b.getByText('续办未完成项').waitFor();
+ await shot(buddy,'中断');
+ await hit(a,'仅续办未完成项');await a.getByText('已全部创建').waitFor();
+ assert.equal(listed().length,2);
+ assert.equal(listed().find(t=>t.name==='核实交期 1').id,first);
+ await hit(b,'核对创建结果');await b.getByRole('heading',{name:'核实交期 1'}).waitFor();
+ await hit(b,'Case 总览');await b.getByText(/核实交期 2/).first().waitFor();
+ await shot(buddy,'恢复');
+ assert.notEqual(fresh._meta.view,panel._meta.view);
+ assert.deepEqual(errors,[]);
+});
+
+test('F08 after Case revision changes only uncreated rows return to the editor', {timeout:60000},async t=>{
+ const {a,b,host,hit,shot,buddy,r,w}=await surfaces(t);
+ const ca=r.createCase({workspaceId:w,operationId:randomUUID(),name:'变更核对'});
+ await a.goto(host.origin);await hit(b,'进入任务信箱');await hit(b,'联用本机 Aurora');
+ await b.getByText('等待独立端确认',{exact:true}).waitFor();
+ await hit(a,'Case');await a.getByText(ca.name,{exact:true}).first().click();await hit(a,'管理联用');
+ await a.getByLabel('允许在此 Case 内创建任务').check();
+ await hit(a,'确认联用');await hit(a.locator('dialog[open]'),'完成');await hit(b,'检查结果');
+ await hit(b,'拆解任务');await hit(b,'添加一项');
+ for(const n of [1,2]){
+  await b.getByLabel('任务名称 '+n).fill('采购 '+n);
+  await b.getByLabel('任务要求 '+n).fill('核对税价 '+n);
+ }
+ await hit(b,'前往独立端确认');await buddy.waitForFunction(()=>window.requestedLink);
+ await a.goto(await buddy.evaluate(()=>window.requestedLink));
+ const fn=r.createTask;
+ const fail=t.mock.method(r,'createTask',input=>{
+  if(input.name==='采购 2')throw Error('REVISION_CONFLICT');
+  return fn(input);
+ });
+ await hit(a,'创建所选项');await a.getByText('未创建',{exact:true}).waitFor();
+ fail.mock.restore();
+ r.strategies.write({workspaceId:w,operationId:randomUUID(),caseId:ca.id,expectedCaseRevision:ca.revision,action:'create',name:'新策略'});
+ await hit(b,'核对创建结果');
+ await b.getByText('采购 2 · 未创建',{exact:true}).waitFor();
+ await hit(b,'调整未建项');
+ const editor=b.locator('dialog[open]');
+ await editor.getByLabel('任务名称 1').waitFor();
+ assert.equal(await editor.getByLabel('任务名称 1').inputValue(),'采购 2');
+ assert.equal(await editor.getByLabel('任务要求 1').inputValue(),'核对税价 2');
+ assert.equal(await editor.getByLabel('任务名称 2').count(),0);
+ await shot(buddy,'仅调整未建项');
+ await hit(b.locator('dialog[open]'),'取消');
+ await editor.waitFor({state:'hidden'});
+ await b.getByRole('button',{name:'核对任务计划',exact:true}).waitFor();
+ assert.equal(await b.getByText('调整未建项',{exact:true}).count(),0);
+ await hit(b,'核对任务计划');
+ await editor.getByLabel('任务名称 1').waitFor();
+ assert.equal(await editor.getByLabel('任务名称 1').inputValue(),'采购 2');
+ await hit(a,'仅续办未完成项');await hit(a,'核对创建结果');
+ await a.getByText(/本案已有变化/).waitFor();
+ assert.equal(r.list('task',w).filter(t=>t.caseId===ca.id).length,1);
 });

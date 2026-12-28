@@ -156,6 +156,8 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0c1
 #detail [hidden]{display:none}
 .s1-bar{flex-wrap:wrap;padding:9px 15px;background:var(--soft);font-size:13px;flex:none}
 .s1-bar:empty{display:none}
+.s1-pane:has(.s41-foot){display:flex;flex-direction:column}.s1-pane:has(.s41-foot)>*{flex:none}.s41-foot{margin-top:auto;position:sticky;bottom:0;background:var(--paper);padding:8px 0;flex-wrap:wrap;border-top:1px solid var(--line)}
+.s41{border-left:3px solid var(--blue);padding:12px;margin:14px 0;background:var(--soft)}
 .s1-pane{padding:15px 17px 26px;flex:1;min-height:0;overflow:auto}
 .s1-pane small,.s1-pane h2{margin-bottom:12px}
 .s1-row{width:100%;display:block;text-align:left;border-bottom:1px solid var(--line);padding:12px 4px;color:var(--blue)}
@@ -1075,9 +1077,15 @@ function planForm(v,rows=[{name:'',body:'',checked:true,materials:[],line:uid()}
   sheet('确认任务计划','<strong></strong><p></p>',[button('取消',close),button('添加一项',()=>{
    if(rows.length>=12)throw Error('INVALID_INPUT');
    rows.push({name:'',body:'',checked:true,materials:[],line:uid()});paintPlan();$('#row'+(rows.length-1)).focus();
-  }),button('创建所选项',async()=>{
+  }),button(v.allowed?'前往独立端确认':'创建所选项',async()=>{
    const items=rows.filter(r=>r.checked).map(({checked,...r})=>({...r,materials:r.materials.map(({reference,range})=>({reference,range}))}));
    if(!items.length||items.some(r=>!r.name.trim()||!r.body.trim()))throw Error('INVALID_INPUT');
+   if(v.allowed){
+    if(new Blob([JSON.stringify(items)]).size>60000)return $('#error').textContent='计划太长，请缩短或分批。';
+    const p=await linkedCall('previewPlan',{id,operation:key,revision:v.item.revision,rows:items.map(({materials,...r})=>r)});
+    planning.operation=key;
+    await linkedCase(id);return openPlan(p.url);
+   }
    await planResult(id,key,{rows:items,formal,rev:v.item.revision});
   },true)]);
   $('.inner strong').textContent=v.item.name;
@@ -1094,10 +1102,15 @@ function planForm(v,rows=[{name:'',body:'',checked:true,materials:[],line:uid()}
    if(v.strategies.length)more.append(select('策略',Object.fromEntries([['','不选策略'],...v.strategies.map(s=>[s.id,s.name])]),r.strategy||'',id=>{
     r.strategy=id;r.strategyRev=v.strategies.find(s=>s.id===id)?.revision;
    }));
+   if(v.allowed){
+    if(v.methods.length)more.append(select('引用方法 '+(i+1),Object.fromEntries([['','不引用方法'],...v.methods.map(m=>[m.fingerprint,m.name+' · V'+m.version])]),r.method||'',k=>r.method=k||undefined));
+   }else{
    for(const m of r.materials)more.append(link(m.title+' · 移除',()=>{r.materials=r.materials.filter(x=>x!==m);paintPlan()}));
    more.append(link('添加资料',()=>chooseMaterial(m=>{r.materials.push(m);paintPlan()},'',0,'knowledge',paintPlan)));
+   }
    $('.inner').append(label,title,more);
   });
+  if(v.allowed)return $('.inner').append(node('small','只创建勾选项。独立端确认后保存说明书 V1，不交给模型。'));
   const publish=node('label'),box=node('input');box.type='checkbox';box.checked=formal;box.onchange=()=>formal=box.checked;
   publish.append(box,' 将选中任务的说明书直接保存为正式版');
   $('.inner').append(publish,node('small','不勾选只创建草稿。不会交给模型或发给他人。'));
@@ -1992,7 +2005,7 @@ async function linkLoad(op='open'){
   return false;
  }
  presentLink(true);
- if(c.agent&&draftOwner!==c.range||c.error==='REVOKED'){drafts.clear();draftOwner=c.range}
+ if(c.agent&&draftOwner!==c.range||c.error==='REVOKED'){drafts.clear();planning=null;draftOwner=c.range}
  if(c.request||c.error){
   const title=c.request?'等待独立端确认':({PAUSED:'联用已暂停',REVOKED:'联用已撤销',OFFLINE:'请打开独立端',INCOMPATIBLE:'请更新两端版本'})[c.error]||'暂时无法连接';
   linkedPane.append(node('h2',title),node('p',c.request?'打开独立端的「设置 → 本机 Agent」，核对申请 '+c.request.slice(0,8)+' 和联用范围。':'已停止访问联用空间，不会切换到个人库。'));
@@ -2002,6 +2015,7 @@ async function linkLoad(op='open'){
   return true;
  }
  spaceBar.append(node('b','联用中 · '+c.scope),node('span','','gap'),link('管理',linkMenu));
+ if(!c.capabilities?.includes('planning'))spaceBar.append(node('small','仅支持原功能，规划请更新两端。'));
  const receive=c.capabilities?.includes('locate');
  if(receive)spaceBar.append(link('核对来信',()=>incomingForm()));
  else if(incomingLetter)spaceBar.append(node('small','请先在独立端管理联用，授权承接与交付。'));
@@ -2010,7 +2024,8 @@ async function linkLoad(op='open'){
  }else{
  const tasks=await linkedTasks();
  const t=c.task?tasks.find(t=>t.id===c.task):tasks[0];
- if(t)await linkedRead(t.id);
+ if(c.caseId&&(!t||proposal||planning))await linkedCase(c.caseId);
+ else if(t)await linkedRead(t.id);
  else if(tasks.length)await linkedNavigation(0);
  else linkedPane.append(node('p','此范围暂无可用任务。'));
  }
@@ -2066,6 +2081,61 @@ async function linkedTasks(){
 function linkedTab(i){
  buttons.forEach((b,j)=>{b.classList.toggle('active',i===j);b.setAttribute('aria-pressed',String(i===j))});
 }
+let proposal,planning;
+async function linkedCase(id){
+ const v=await linkedCall('overview',{id}),tasks=(await linkedTasks()).filter(t=>t.caseId===id);
+ const {item,goal,allowed}=v;
+ clearList();linkedTab(1);close();
+ linkedPane.replaceChildren(node('small','Case · '+item.code),node('h1',item.name),node('small',states[item.status],'tag'));
+ const info=node('div','','s41');
+ if(goal)info.append(node('small','本案目标 · V'+goal.version),node('h3',goal.name),node('p',goal.criterion));
+ else info.append(node('p','可稍后设定目标。'));
+ info.append(node('small',(tasks.length?'已完成 '+tasks.filter(t=>t.status==='done').length+' / '+tasks.length+' 项任务':'尚未安排任务')+' · 目标待本人判断'));
+ linkedPane.append(info);
+ for(const s of v.strategies)linkedPane.append(node('p','策略 · '+s.name+' V'+s.version));
+ const foot=node('div','','flex s41-foot');
+ const operation=planning?.operation||(planning?null:v.recent);
+ if(operation&&allowed){
+  const a=await linkRPC('planStatus',{id,operation});
+  if(a.error&&a.error!=='EXPIRED')throw Error(a.error);
+  if(a.error){
+   if(planning)delete planning.operation;
+   linkedPane.append(node('p','预览已失效，请重新核对。'));
+  }else if(a.lines.every(l=>l.state==='committed')){
+   if(planning?.operation){planning=null;return linkedRead(a.lines[0].taskId)}
+  }else{
+   const stale=a.stale||a.lines.some(l=>l.methodUnavailable);
+   for(const l of a.lines)linkedPane.append(node('p',l.name+' · '+(l.state==='committed'?l.code:l.taskId?'待引用':a.confirmed?'未创建':'待确认')));
+   if(stale)linkedPane.append(node('p','依据已变化，请比较目标、策略与方法。','note'));
+   if((!a.confirmed||stale)&&a.lines.some(l=>!l.taskId)){
+    foot.append(link('调整未建项',async()=>{
+     if(!a.confirmed)await linkedCall('discardPlan',{id,operation});
+     const rows=a.lines.filter(l=>!l.taskId).map(({line,name,body,date,strategy,strategyRev,method})=>({line,name,body,date,checked:true,materials:[],
+      ...(v.strategies.some(s=>s.id===strategy&&s.revision===strategyRev)?{strategy,strategyRev}:{}),method:method?.fingerprint}));
+     if(rows.length){planning={id,rows};await linkedCase(id);planForm(v,rows)}
+    }));
+   }
+   if(!stale)foot.append(button(a.confirmed?'续办未完成项':'前往独立端确认',()=>openPlan(a.url),true));
+  }
+ }
+ if(allowed&&!foot.childElementCount){
+  const rows=planning?.rows||proposal;
+  if(rows)for(const r of rows)linkedPane.append(link(r.name||'未命名',()=>edit(),'s1-row'));
+  function edit(){
+   const list=rows||[{line:uid(),name:'',body:'',materials:[],checked:true}];
+   planning={id,rows:list};proposal=null;planForm(v,list);
+  }
+  foot.append(button(rows?'核对任务计划':'拆解任务',edit,true));
+ }else if(!allowed)linkedPane.append(node('p','请在独立端「管理联用」选择当前 Case 并允许创建任务。'));
+ linkedPane.append(node('h3','本案任务 · '+tasks.length));
+ for(const t of tasks)linkedPane.append(link(t.name+' · '+t.code,()=>linkedRead(t.id),'s1-row'));
+ foot.prepend(link(planning?.operation?'核对创建结果':'刷新联用',()=>linkedCase(id)));
+ linkedPane.append(foot);
+}
+async function openPlan(url){
+ try{const r=await send('ui/open-link',{url});if(!r||r.isError)throw Error()}
+ catch{message('请在本机浏览器打开 '+url)}
+}
 async function linkedNavigation(i){
  if(i===4||!connection?.epoch)return linkMenu();
  const tasks=await linkedTasks();clearList();
@@ -2089,10 +2159,15 @@ async function linkedNavigation(i){
   return;
  }
  if(i===1){
+  if(connection.caseId)return linkedCase(connection.caseId);
   linkedTab(1);linkedPane.replaceChildren(node('h2','Case 总览'));
+  if(connection.cases){
+   for(const c of (await linkedCall('caseIndex')).cases)linkedPane.append(link(c.name+' · '+c.code,()=>linkedCase(c.id),'s1-row'));
+   return;
+  }
   const groups=new Map(tasks.map(t=>[t.caseId,t]));
   for(const [key,value] of groups){
-   linkedPane.append(node('h3',value.group||'独立任务'),node('small','范围内任务'));
+   linkedPane.append(node('h3',value.group||'已授权任务'),node('small','范围内任务'));
    for(const t of tasks.filter(x=>x.caseId===key))linkedPane.append(link(t.name+' · '+t.code,()=>linkedRead(t.id),'s1-row'));
   }
   return;
@@ -2106,7 +2181,7 @@ async function linkedNavigation(i){
   results.replaceChildren();
   for(const t of hits){
    const row=link(t.name,()=>linkedRead(t.id),'s1-row');
-   row.append(node('small',(t.group||'独立任务')+' · '+t.code));
+   row.append(node('small',(t.group||'已授权任务')+' · '+t.code));
    results.append(row);
   }
   if(!hits.length)results.append(node('p','暂无匹配的任务。'));
@@ -2412,7 +2487,7 @@ async function linkedRead(id,sectionIndex=0){
  linkedTab(0);close();message('');
  const top=node('div','','flex');
  top.append(link('← 全部任务',()=>linkedNavigation(0)),node('span','','gap'),link('切换任务',()=>linkedNavigation(0)));
- linkedPane.replaceChildren(top,link(t.group||'独立任务',()=>linkedNavigation(1)),node('h1',t.name),node('p',t.code+' · '+(states[t.status]||t.status)+(t.version?' · 说明书 V'+t.version:''),'tag'));
+ linkedPane.replaceChildren(top,link(t.group||connection.scope,()=>linkedNavigation(1)),node('h1',t.name),node('p',t.code+' · '+(states[t.status]||t.status)+(t.version?' · 说明书 V'+t.version:''),'tag'));
  const tabs=node('div','','tabs');
  pages[0].forEach((name,i)=>{
   const b=button(name,()=>linkedRead(id,i));b.className=i===sectionIndex?'active':'';
@@ -2426,7 +2501,7 @@ async function linkedRead(id,sectionIndex=0){
   mailList.append(head);
   for(const v of tasks){
    const row=link(v.name,()=>linkedRead(v.id),'row'+(v.id===id?' active':''));
-   row.append(node('small',v.code+' · '+(v.group||'独立任务')));
+   row.append(node('small',v.code+' · '+(v.group||'已授权任务')));
    mailList.append(row);
   }
  }
@@ -2440,10 +2515,7 @@ async function linkedRead(id,sectionIndex=0){
   const foot=node('div','','flex');
   foot.append(node('small','本机 Aurora · '+t.code),node('span','','gap'),link('独立端查看',async()=>{
    const current=await linkedCall('read',{id});
-   try{
-    const response=await send('ui/open-link',{url:current.url});
-    if(!response||response.isError)throw Error();
-   }catch{message('请在本机浏览器打开 '+current.url)}
+   await openPlan(current.url)
   }));
   if(connection.capabilities?.includes('outbox')&&t.version&&!t.round&&t.status!=='done')
    foot.prepend(button(t.outcome?'邮件往来':'外发任务',()=>outbox(id),true));
@@ -2454,8 +2526,9 @@ async function linkedRead(id,sectionIndex=0){
   const row=node('div','','flex');row.append(node('b',title),node('span','','gap'),link(label,fn));linkedPane.append(row);
  }
  section('共享办理说明',drafts.has(id)?'继续草稿':'追加说明',()=>editLinked(t));
+ if(t.version&&connection.capabilities.includes('planning')&&!drafts.has(id))linkedPane.append(link('提议修订要求',()=>editLinked(t,true)));
  if(!t.notes.length)linkedPane.append(node('p','暂无说明。只在获准范围内共享。','muted'));
- for(const n of t.notes)linkedPane.append(node('p',n.text,'paper'),node('small',n.from+' · '+date(n.at)));
+ for(const n of t.notes)linkedPane.append(node('p',n.text,'paper'),node('small',(n.briefVersion?'修订建议 · V'+n.briefVersion+' · ':'')+n.from+' · '+date(n.at)));
  linkedPane.append(node('hr'));
  section('知识引用','引用方法',async()=>{
   const {methods}=await linkedCall('methods',{id});
@@ -2474,19 +2547,23 @@ async function linkedRead(id,sectionIndex=0){
  if(!t.refs.length)linkedPane.append(node('small','尚未引用方法。'));
  bottom();
 }
-function editLinked(t){
- const d=drafts.get(t.id)||{revision:t.revision,text:''};
+function editLinked(t,suggest=false){
+ const d=drafts.get(t.id)||{revision:t.revision,text:'',briefVersion:suggest?t.version:undefined,before:t.brief};
  const changed=d.revision!==t.revision;
- const save=button(changed?'保留并追加':'保存说明',async()=>{
+ const save=button(changed?'保留并追加':d.briefVersion?'提交建议':'保存说明',async()=>{
   try{
-   await linkedCall('append',{id:t.id,text:d.text,revision:t.revision,operation:uid()});
+   await linkedCall('append',{id:t.id,text:d.text,briefVersion:d.briefVersion?t.version:undefined,revision:t.revision,operation:uid()});
    drafts.delete(t.id);await linkedRead(t.id);
   }catch(e){
    if(e.message!=='REVISION_CONFLICT')throw e;
    await linkedRead(t.id);editLinked(linkedTask);
   }
  },true);
- sheet(changed?'说明有更新':'追加共享说明','<textarea aria-label="办理说明" maxlength="600" rows="4"></textarea><small>只在联用范围内可见。</small>',[button('暂存草稿',()=>linkedRead(t.id)),save]);
+ sheet(d.briefVersion?'提议修订要求 · V'+t.version:changed?'说明有更新':'追加共享说明','<textarea aria-label="办理说明" maxlength="600" rows="4"></textarea><small>只在联用范围内可见。</small>',[button('暂存草稿',()=>linkedRead(t.id)),save]);
+ if(d.briefVersion){
+  $('.inner').prepend(node('p',t.brief));
+  if(d.briefVersion!==t.version)$('.inner').prepend(node('p','原 V'+d.briefVersion+' 已更新，请比较后提交。'),node('p',d.before));
+ }
  if(changed)$('.inner').prepend(node('p','另一端已追加说明，请比较后再保存。'),node('p',t.notes.at(-1)?.text));
  const input=$('.inner textarea');input.value=d.text;save.disabled=!d.text.trim();
  input.oninput=()=>{d.text=input.value;save.disabled=!d.text.trim();drafts.set(t.id,d)};
@@ -2560,6 +2637,7 @@ addEventListener('message',e=>{
  if(!e.data.method)return pending.get(e.data.id)?.(e.data);
  if(e.data.method==='ui/notifications/tool-result'&&!view){
   const meta=e.data.params?._meta;
+  proposal=meta?.proposal?.map(({name,body})=>({name,body,line:uid(),checked:true,materials:[]}));
   incomingLetter=meta?.incoming;hasLink=meta?.linkVersion===1;
   cooperate=!!meta?.cooperate;offer=meta?.plan||meta?.choice?meta:null;
   view=e.data.params?._meta?.view;target=e.data.params?._meta?.target;

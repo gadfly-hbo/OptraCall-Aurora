@@ -5,6 +5,7 @@ import type {ManagementDirectory} from '../shared/management-contracts.ts';
 import type {CaseStrategyView} from '../shared/case-strategy-contracts.ts';
 import {createCaseStrategyClient} from './case-strategy-api.ts';
 import {CaseLinks} from './six-case-links.tsx';
+import {CaseLink} from './link-plan.tsx';
 import {GroupedCases,MainTarget} from './five-goals.tsx';
 import {CaseGoalPanel} from './goals.tsx';
 import {CaseNote} from './six-case-note.tsx';
@@ -145,11 +146,12 @@ export function CaseDesk({item,edit,status:apply,busy,lifecycle,reason,history,r
  {x.status==='review'?<span>{uiText("待验收")}</span>:x.status==='done'?<small>{uiText("已完成")}</small>:x.status==='terminated'?<small>{uiText("已终止")}</small>:null}<small>{x.dueDate}</small></button>)}
  const sub=['决定与反馈','共同约定','关键节点','成果','全部历史'].includes(page);
  return <div className="sc-scroll" ref={ref}><section className="sc-body">
- <div className="sc-crumb"><Mobile/><button className="sc-back" aria-label={uiText("返回 Case")} onClick={()=>t.go(t.rows.get('returnGroup')||'/cases')}><Icon name="back" /> Case</button></div>
+ <div className="sc-crumb"><Mobile/><button className="sc-back" aria-label={uiText("返回 Case")} onClick={()=>t.go(t.rows.get('returnGroup')||'/cases')}><Icon name="back" /> Case</button><CaseLink id={id} name={item.name} go={t.go} changed={t.changed}/></div>
  <div className="sc-head"><h1>{item.name}</h1>
  {!closed&&<AssistantEntry className="sx-icon sx-spark" symbol={uiText("梳理本案")} sheetTitle={uiText("推进本案")} target={{kind:'case',object:id,version:item.revision}}>✧</AssistantEntry>}
  <MapButton id={id}/><button className="sx-icon" aria-label={uiText("更多")} onClick={()=>show('更多')}>···</button></div>
  <MainTarget id={id}/>
+ {view&&!failed&&own.length>0&&<small className="sc-sub">{uiText("已完成")} {own.filter(t=>t.item.status==='done').length} / {own.length} · {uiText("本案任务")}</small>}
  {agreement&&<button className="sc-agreement" onClick={()=>show('共同约定')}>{agreement.content}</button>}
  {closed?<p className="sc-sub">{uiText("已结束 · ")}{reason??uiText('结束依据待核')}　<button disabled={disabled||!reason} onClick={()=>lifecycle('reopen')}>{uiText("重新推进")}</button></p>:
  view&&<CaseNote key={item.round} directory={t.directory} view={view} saved={t.changed} open={()=>{}}/>}

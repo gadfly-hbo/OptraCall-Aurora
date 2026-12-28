@@ -1,3 +1,4 @@
+import {linkPlans} from './link-plan.ts';
 import {buddyOutbox} from './buddy-outbox.ts';
 import {address} from './dispatch-files.ts';
 import {linkedRound} from './linked-round.ts';
@@ -47,7 +48,7 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
  }
  function scopeFor(input:unknown,previous?:LinkScope):LinkScope{
   requireLink(input&&typeof input==='object');
-  fields(input as Input,'kind id methods recipient outgoing');
+  fields(input as Input,'kind id methods recipient outgoing createInCase');
   const {kind,id,methods:selected}=input as LinkScope;
   if(kind==='all')requireLink(id==='');
   else{requireLink(kind==='case'||kind==='task');uid(id);r.get(kind,w,id)}
@@ -55,7 +56,9 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
   const recipient=(input as LinkScope).recipient;
   const outgoing=(input as LinkScope).outgoing;
   requireLink(outgoing===undefined||outgoing===true&&!!recipient);
-  return {kind,id,...(outgoing?{outgoing}:{}),...(recipient===undefined?{}:{recipient:address(recipient).toLowerCase()}),methods:selected.map(m=>{
+  const {createInCase}=input as LinkScope;
+  requireLink(createInCase===undefined||createInCase===true&&kind==='case');
+  return {kind,id,...(createInCase?{createInCase}:{}),...(outgoing?{outgoing}:{}),...(recipient===undefined?{}:{recipient:address(recipient).toLowerCase()}),methods:selected.map(m=>{
    uid(m.id);requireLink(getMethod(m.id,m.version,previous?.methods.some(k=>k.id===m.id&&k.version===m.version)));return {id:m.id,version:m.version};
   })};
  }
@@ -103,6 +106,7 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
  }
  function execute(a:Input,check:()=>void,agent:string,scope?:LinkScope,native=true){
   check();
+  const allowedChoice=(task:Parameters<typeof choice>[0])=>choice(scope?.kind==='task'?{...task,caseId:null}:task);
   if(a.op==='locate'){
    fields(a,'op from to subject folder');
    requireLink(native&&scope?.recipient);
@@ -115,7 +119,7 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
    const offset=a.offset??0;requireLink(typeof offset==='number'&&Number.isSafeInteger(offset)&&offset>=0);
    const tasks=r.list('task',w).filter(t=>permitted(scope,t)&&t.name.includes(q.trim()));
    const limit=scope?50:tasks.length;
-   return {tasks:tasks.slice(offset,offset+limit).map(choice),next:offset+limit<tasks.length?offset+limit:null};
+   return {tasks:tasks.slice(offset,offset+limit).map(allowedChoice),next:offset+limit<tasks.length?offset+limit:null};
   }
   const {id,op,operation,revision}=a;uid(id);
   if(op==='usage'){
@@ -125,7 +129,7 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
    const method=getMethod(id,version,true);requireLink(method);
    const ids=new Set(db.prepare("SELECT json_extract(result_json,'$.task') task FROM root_operations WHERE workspace_id=? AND actor_id=? AND json_extract(result_json,'$.contract')=? AND json_extract(result_json,'$.method.id')=? AND json_extract(result_json,'$.method.version')=? AND json_extract(result_json,'$.method.fingerprint')=?")
     .all(w,actor.id,contract,id,version,method.fingerprint).map(row=>String(row.task)));
-   return {tasks:r.list('task',w).filter(t=>permitted(scope,t)&&ids.has(t.id)).map(choice)};
+   return {tasks:r.list('task',w).filter(t=>permitted(scope,t)&&ids.has(t.id)).map(allowedChoice)};
   }
   const task=r.get('task',w,id);
   requireLink(permitted(scope,task));
@@ -142,7 +146,7 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
    const refs=visibleRefs(rows,scope);
    const round=scope?.recipient?rounds.inspect(id,agent,scope.recipient,native):undefined;
    const result=!round&&scope?.outgoing&&scope.recipient?outcome(id,agent,scope.recipient):undefined;
-   return {...choice(task),...(round?{round}:{}),...(result?{outcome:result}:{}),recent,brief:brief?.body??'',version:brief?.version??0,notes,refs,revision:notes.length,refRevision:refs.length};
+   return {...allowedChoice(task),...(round?{round}:{}),...(result?{outcome:result}:{}),recent,brief:brief?.body??'',version:brief?.version??0,notes,refs,revision:notes.length,refRevision:refs.length};
   }
   uid(operation);
   if(op==='result'){
@@ -154,7 +158,7 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
    return e?.contract===contract&&e.task===id&&(!scope||e.agent===agent)?e.rejected?{state:'rejected'}:{state:'committed',kind:e.note?'note':'method'}:{state:'unknown'};
   }
   requireLink(op==='append'||op==='attach');
-  fields(a,op==='append'?'op id operation revision text':'op id operation revision method version');
+  fields(a,op==='append'?'op id operation revision text briefVersion':'op id operation revision method version');
   requireLink(Number.isSafeInteger(revision),'INVALID_INPUT');
   let method:Method|undefined;
   if(op==='attach'){
@@ -168,10 +172,11 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
    const duplicate=method&&rows.some(e=>e.method?.id===method!.id&&e.method.version===method!.version);
    const count=method?visibleRefs(rows,scope).length:rows.length;
    check();
+   if(a.briefVersion!==undefined)requireLink(Number.isSafeInteger(a.briefVersion)&&a.briefVersion===r.briefs.view(w,id).current?.version,'REVISION_CONFLICT');
    if(duplicate||count!==revision)return {contract,task:id,agent,at,revision:Number(revision),rejected:duplicate?'ALREADY_LINKED':'REVISION_CONFLICT'};
    return {contract,task:id,agent,at,revision:Number(revision)+1,...(method?
     {method:{id:method.id,version:method.version,fingerprint:method.fingerprint}}:
-    {note:{text:String(a.text).trim(),from:scope?'Buddy':'独立端',at}})};
+    {note:{...(typeof a.briefVersion==='number'?{briefVersion:a.briefVersion}:{}),text:String(a.text).trim(),from:scope?'Buddy':'独立端',at}})};
   },code=>{throw Error(code)});
   check();
   if(receipt.rejected)throw Error(receipt.rejected);
@@ -185,6 +190,7 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
   return rounds.write(a,a.id,agent,scope.recipient,check);
  }
  function covers(next:LinkScope,previous:LinkScope){
+  if(previous.createInCase&&(!next.createInCase||previous.id!==next.id))return false;
   if(previous.outgoing&&!next.outgoing)return false;
   if(previous.recipient&&next.recipient!==previous.recipient)return false;
   if(!previous.methods.every(p=>next.methods.some(n=>n.id===p.id&&n.version===p.version)))return false;
@@ -201,5 +207,5 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
   requireLink(scope.outgoing&&scope.recipient&&permitted(scope,r.get('task',w,a.id)));
   return buddyOutbox(db,w,actor,r,contents)(a,agent,check,scope.recipient);
  }
- return {outbox,scopeFor,methods,execute,covers,cases,handle,recipientEpochs};
+ return {plans:linkPlans(db,w,actor,r,methods,execute),outbox,scopeFor,methods,execute,covers,cases,handle,recipientEpochs};
 }
