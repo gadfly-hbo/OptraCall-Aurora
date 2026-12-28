@@ -92,6 +92,7 @@ export async function startLink(dir:string,current:()=>State,origin:string){
     waiting.delete(pending.request);
    }
    requireLink(!agent.paused,'PAUSED');
+   const planning=capabilities.includes('planning');
    const handling=roundActions.every(k=>capabilities.includes(k));
    const native=handling&&agent.scope.recipient&&mailActions.every(op=>capabilities.includes(op));
    const outgoing=native&&agent.scope.outgoing&&capabilities.includes('outbox');
@@ -99,12 +100,24 @@ export async function startLink(dir:string,current:()=>State,origin:string){
     const {kind,id}=agent.scope;
     requireLink(sessions.size<256||sessions.has(session),'BUSY');
     sessions.set(session,{agent,client,until:Date.now()+90000});
-    return {capabilities:handling&&agent.scope.recipient?[...linkActions,...roundActions,...(native?mailActions:[]),...(outgoing?['outbox']:[])]:linkActions,agent:agent.agent,range:agent.range,epoch:agent.epoch,scope:kind==='all'?'全部个人空间':current().label(kind,id)};
+    return {...(planning&&kind!=='task'?kind==='case'?{caseId:id}:{cases:true}:{}),capabilities:[...(planning?['planning']:[]),...(handling&&agent.scope.recipient?[...linkActions,...roundActions,...(native?mailActions:[]),...(outgoing?['outbox']:[])]:linkActions)],agent:agent.agent,range:agent.range,epoch:agent.epoch,scope:kind==='all'?'全部个人空间':current().label(kind,id)};
    }
    const check=()=>{
     const live=sessions.get(session);
     verify();requireLink(live?.client===client&&live.until>Date.now()&&live.agent===agent&&agents.includes(agent)&&agent.epoch===epoch,'STALE');
    };
+   if(action.op==='caseIndex'){
+    check();requireLink(planning&&agent.scope.kind==='all');fields(action,'op');
+    const cases=work.cases();
+    check();return {cases};
+   }
+   if(['overview','previewPlan','planStatus','discardPlan'].includes(String(action.op))){
+    requireLink(planning);check();
+    const data=work.plans.handle(action,agent,check);
+    check();
+    return action.op==='overview'?data:{...data,url:origin+'/cases/'+action.id+'#buddy-plan/'+action.operation};
+   }
+   if(action.briefVersion!==undefined)requireLink(planning);
    if(action.op==='outbox'){
     requireLink(outgoing);
     check();
@@ -155,6 +168,12 @@ export async function startLink(dir:string,current:()=>State,origin:string){
    return result;
   }
   switch(input.op){
+   case 'confirmPlan':case 'planStatus':{
+    const agent=work.plans.agentFor(input.operation),grant=agents.find(a=>a.agent===agent);
+    requireLink(grant);
+    const check=()=>{verify();requireLink(agents.includes(grant)&&!grant.paused,'STALE')};
+    return work.plans.handle(input,grant,check,true);
+   }
    case 'resumeDispatch':{
     uid(input.id);uid(input.key);
     const draft=relay(input.key,input.id);

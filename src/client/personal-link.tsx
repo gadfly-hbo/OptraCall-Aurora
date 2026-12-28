@@ -75,6 +75,12 @@ export function LinkManager({caseId='',task='',close}:{caseId?:string;task?:stri
    <span><b>{name}</b><small>{tip}</small></span></label>)}
   {scope.kind!=='all'&&<select aria-label={uiText("选择范围对象")} value={scope.id} onChange={e=>select({kind:scope.kind,id:e.target.value,methods:[]})}>
    <option value="">{uiText("请选择")}</option>{[...choices].map(([id,name])=><option value={id} key={id}>{name}</option>)}</select>}
+  {scope.kind==='case'&&<fieldset>
+   <label><input type="checkbox" checked={!!scope.createInCase} disabled={!scope.id} onChange={e=>{
+    const {createInCase,...base}=scope;select(e.target.checked?{...base,createInCase:true}:base);
+   }}/>{uiText("允许在此 Case 内创建任务")}</label>
+   <small>{uiText("在 Buddy 拆解，回独立端一次确认。无需邮箱。")}</small>
+  </fieldset>}
   <fieldset><legend>{uiText("本机办理")}</legend>
    <label><input type="checkbox" checked={scope.recipient!==undefined} onChange={e=>{
     const {recipient,outgoing,...base}=scope;
@@ -101,6 +107,7 @@ export function LinkManager({caseId='',task='',close}:{caseId?:string;task?:stri
   {state.agents.map(a=><section key={a.agent}>
    <h3>WorkBuddy · {a.paused?uiText("已暂停"):uiText("已联用")}</h3>
    <small>{uiText('已授权，在线状态以插件为准')} · {a.agent.slice(0,8)} · {label(a.scope)}</small>
+   {a.scope.createInCase&&<p>{uiText("允许在此 Case 内创建任务")}</p>}
    {a.scope.outgoing&&<p>{uiText("允许发起邮件外发")}</p>}
    {a.scope.recipient&&<p>{uiText("允许承接与交付")} · <bdi>{a.scope.recipient}</bdi></p>}
    {confirm===a.agent?<><p>{uiText("停止后续访问，保留已保存记录和原个人库。已传出的内容无法收回，再次联用需重新确认。")}</p>
@@ -160,7 +167,7 @@ export function LinkTask({id,workspace}:{id:string;workspace:string}){
  return <div className="link-box link-task">
   <div className="link-row"><span>{t.linked?uiText("本机已联用"):uiText("本机未联用")}</span><button className="text-link" onClick={()=>show('manage')}>{uiText("管理联用")}</button><button onClick={refresh}>{uiText("刷新联用")}</button></div>
   <section><div className="link-row"><b>{uiText("共享办理说明")}</b><button className="text-link" disabled={!!pending} onClick={()=>{if(!draft)base(t.revision);show('note')}}>{draft?uiText("继续草稿"):uiText("追加说明")}</button></div>
-  {t.notes.map((n,i)=><div key={i}><p>{n.text}</p><small>{uiText(n.from)} · {new Date(n.at).toLocaleString()}</small></div>)}
+  {t.notes.map((n,i)=><div key={i}>{n.briefVersion&&<div className="link-tip">{uiText("修订建议 · 原说明书 V")}{n.briefVersion} · {uiText("当前版本")} V{t.version}<p>{t.brief}</p></div>}<p>{n.text}</p><small>{uiText(n.from)} · {new Date(n.at).toLocaleString()}</small></div>)}
   {!t.notes.length&&<small>{uiText("暂无说明。只在获准范围内共享。")}</small>}</section>
   <section><div className="link-row"><b>{uiText("知识引用")}</b><button className="text-link" disabled={!!pending} onClick={async()=>{
    try{const r=await request<{methods:Method[]}>({op:'methods',id});choose(r.methods);show('methods')}catch{tell(uiText("暂时无法获取方法"))}}

@@ -72,6 +72,9 @@ export async function personalConnector(base:string,input:Readable,output:Writab
     const mail=args.mode==='mail';
     if(mail&&(!bridge||![args.from,args.to,args.subject].every(s=>typeof s==='string'&&s.trim()&&s.length<=600&&!/[\r\n]/.test(s))))return error(-32602);
     const incoming=mail?{from:args.from,to:args.to,subject:args.subject,folder:args.folder==='spam'||args.folder==='inbox'?args.folder:'unknown'}:undefined;
+    const proposal=linked&&args.mode==='plan'&&Array.isArray(args.rows)&&args.rows.length&&args.rows.length<=12&&
+     args.rows.every(r=>r&&typeof r.name==='string'&&r.name.length<=200&&typeof r.body==='string'&&r.body.length<=12000)?
+     args.rows.map(({name,body})=>({name,body})):undefined;
     const route=linked||mail?launch({}):args.mode==='plan'||args.mode==='choose'?
      await personalSession(base,host)({...args,action:'assist',op:'offer'}):launch(args);
     if(!route)return error(-32602);
@@ -99,7 +102,7 @@ export async function personalConnector(base:string,input:Readable,output:Writab
      // A successful personal restore invalidates the card itself. Only recheck the space selector here.
      panel?.checkMode();return out;
     });
-    return reply({content:[{type:'text',text:'请在右侧面板继续。仅简短回执，不复述正文、内部 ID 或工具参数。'}],_meta:{view,...(incoming?{incoming}:{}),...(bridge?{linkVersion:1}:{}),cooperate:!!host.conversation,...route}});
+    return reply({content:[{type:'text',text:'请在右侧面板继续。仅简短回执，不复述正文、内部 ID 或工具参数。'}],_meta:{view,...(proposal?{proposal}:{}),...(incoming?{incoming}:{}),...(bridge?{linkVersion:1}:{}),cooperate:!!host.conversation,...route}});
    }
    const {view,...input}=args;
    const run=typeof view==='string'&&views.get(view);
