@@ -137,6 +137,10 @@ function Extract({w,actor,id,name,deliveryId,version,reviewId,text,close}:Source
  }
  const active=receipt??published;
  const target=agents.find(g=>g.agent===grant?.agent);
+ const nowShared=!!published&&target?.scope.methods.some(x=>x.id===published.id&&x.version===published.version);
+ useEffect(()=>{
+  if(revision&&retry&&nowShared){again(false);tell('')}
+ },[revision,retry,nowShared]);
  return <Sheet style="panel" title={uiText('从成果提炼')} close={()=>{if(!busy)close()}}>
  <div className="link-box sx-refine"><strong>{name} · {uiText('已验收交付')} V{version}</strong>
  <details><summary>{uiText('核对原文')}</summary><p>{text}</p></details>

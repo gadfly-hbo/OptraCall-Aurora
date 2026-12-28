@@ -726,7 +726,8 @@ test('S42 F09 inspect the scope and cancel before granting model access',{timeou
  assert.deepEqual(errors,[]);
 });
 
-for(const later of [false,true])test('S43 F12–13 accepted local outcome, explicit sharing '+(later?'at reuse':'on publish')+', lost receipt and new task',{timeout:60000},async t=>{
+for(const mode of ['on publish','at reuse','recover at reuse'])test('S43 F12–13 accepted local outcome, explicit sharing '+mode,{timeout:60000},async t=>{
+ const later=mode!=='on publish',recover=mode==='recover at reuse';
  const {a,b,host,hit,shot,buddy,r,w,errors,method}=await surfaces(t,true);
  const task=r.list('task',w).find(x=>x.name==='复核两家供应商报价');
  await a.goto(host.origin);
@@ -771,36 +772,36 @@ for(const later of [false,true])test('S43 F12–13 accepted local outcome, expli
  await hit(d,'仅留经验');await d.getByText(/仅保留本次经验/).waitFor();
  assert.equal(r.knowledge.version(w,method.id,2).item.currentVersion,2);
  await d.getByLabel('适用范围').fill('设备采购比价');
- await d.getByLabel(/已核对原文/).check();if(!later)await share.check();
+ await d.getByLabel(/已核对原文/).check();if(!later||recover)await share.check();
  await shot(a,'提炼');
- let cut=!later,loss=!later;
+ let cut=!later||recover,loss=!later;
  await a.route('**/api/personal-link',async route=>{
   if(loss&&route.request().postDataJSON().op==='reuseMethod'){
    loss=false;await route.fetch();await route.abort();return;
   }
   if(cut&&route.request().postDataJSON().op==='shareMethod'){
-   cut=false;await route.fetch();await route.abort();return;
+   cut=false;if(!recover)await route.fetch();await route.abort();return;
   }
   await route.continue();
  });
  await hit(d,'确认发布 V3');
  if(later){
-  await d.getByText(/本案尚未共享/).waitFor();
+  await d.getByText(recover?/授权未完成/:/本案尚未共享/).waitFor();
   await hit(b,'知识资产');
   await b.getByText(/采购报价比较方法 · V2 · 历史引用/).waitFor();
   assert.doesNotMatch(await b.locator('body').innerText(),/调试费|在新任务复用|V3/);
-  await shot(buddy,'只读历史');
+  await shot(buddy,recover?'授权失败保留历史':'只读历史');
  }else{
  await d.getByText(/授权未完成/).waitFor();await shot(a,'只补授权');
  await d.getByRole('button',{name:/重试授权/}).click();
  await d.getByText(/授权未完成/).waitFor({state:'hidden'});
  }
- await shot(a,later?'尚未共享':'已发布');
+ await shot(a,recover?'共享未送达':later?'尚未共享':'已发布');
  await hit(d,'在新任务复用');
  await d.getByLabel('任务名称').fill('三店设备比价');
  await d.getByLabel(/新任务要求/).fill('三店设备含税到场价 9300，调试费 200，核对总额。');
  if(later)await d.getByLabel(/允许本案 Buddy/).check();
- await shot(a,later?'另行授权':'新任务');await hit(d,'创建并引用');
+ await shot(a,recover?'改在复用时授权':later?'另行授权':'新任务');await hit(d,'创建并引用');
  if(later){
   await d.getByText(/任务已创建并引用/).waitFor();
   await hit(d,'完成');
@@ -808,7 +809,8 @@ for(const later of [false,true])test('S43 F12–13 accepted local outcome, expli
   await d.getByText(/联用任务引用 · V3/).waitFor();
   await d.getByText(/联用任务引用 · V3/).click();
   await d.getByRole('button',{name:/三店设备比价.*已引用/}).waitFor();
-  await shot(a,'回到原单');
+  assert.doesNotMatch(await d.innerText(),/授权未完成|重试授权/);
+  await shot(a,recover?'授权已恢复':'回到原单');
   assert.deepEqual(errors,[]);
   return;
  }
