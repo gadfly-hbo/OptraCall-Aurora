@@ -6,7 +6,7 @@
 
 [0.1.0 工程候选](docs/release-0.1.0.md) · [安装、隔离运行与回退](docs/release-0.1.0.md#隔离运行) · [工程回执](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/102)
 
-Aurora 用 Case 管理决策和行动，用知识资产保存可回查的依据。从任务信箱进入，可独立撰写 Task，也可从 Case 的目标与策略安排 Task。决策星图显示已有关系。历史 Project 只读保全。知识、说明书、外发、交付和验收保留各自的准确版本。
+Aurora 用 Case 管理决策和行动，用知识资产保存可回查的依据。从首页或任务入口可独立撰写 Task，也可从 Case 的目标与策略安排 Task。决策星图显示已有关系。历史 Project 只读保全。知识、说明书、外发、交付和验收保留各自的准确版本。
 
 本地管理可离线运行。需要时再配置统一管理助手、语义检索、云知识或私有任务市场。外部协作者承担专业执行与内容生产。工程候选、实际服务、设备采用与最终产品验收分开记录。
 
@@ -19,7 +19,7 @@ Aurora 用 Case 管理决策和行动，用知识资产保存可回查的依据�
 | 品牌与外观 | 品牌理念不变；蓝色系，亮／暗可切换，首次使用默认亮色 |
 | 开发方式 | 任务分支经 PR 和 CI 集成到 main，设备采用由用户另行安排 |
 
-**当前 UI** 采用[已确认 04 及正式增量](docs/ui-baseline.md)。本地产品入口为实际监听地址下的 `/mail`，默认端口 4319。[冻结参考](reference/ui/case-gsa-04/README.md)仅作对照。
+**当前 UI** 见[实机、已批准规格及增量 Demo 的适用范围](docs/ui-baseline.md)。独立端从实际监听地址进入，默认端口 4319。
 
 从[资料包总览](docs/DEVELOPMENT-PACKAGE.md)开始阅读，开发 Agent 先读 [AGENTS.md](AGENTS.md) 及[工程规范](docs/engineering-workflow.md)。
 

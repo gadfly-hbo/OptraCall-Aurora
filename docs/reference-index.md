@@ -1,6 +1,6 @@
 # 开发方案与原件总索引
 
-**独立端五入口 V1.2**　[冻结基准与覆盖范围](../openspec/changes/standalone-five-v12/spec.md) · [执行清单](../openspec/changes/standalone-five-v12/tasks.md)。首页、任务、日历、Case、知识；星图仍在 Case 内。下方历史批准版未覆盖部分继续有效。运行采用另核。
+**独立端五入口 V1.2**　[冻结基准与覆盖范围](../openspec/changes/standalone-five-v12/spec.md) · [执行清单](../openspec/changes/standalone-five-v12/tasks.md)。首页、任务、日历、Case、知识；星图仍在 Case 内。已批准且未被覆盖的业务要求继续有效。界面按[现行 UI 基准](ui-baseline.md)核对，运行采用另核。
 
 **独立端六单元 V1.1**　[冻结输入与覆盖关系](../openspec/changes/standalone-six-p3/spec.md) · [阶段验收](../openspec/changes/standalone-six-p3/tasks.md)。任务、Case、知识三入口，Case 下设目录与星图。P2 已合入，P3 获准，后续阶段保持原计划并按三入口回归。下方旧版记录按当时状态保留。
 
@@ -40,7 +40,8 @@
 
 ## UI及批准原件
 
-- **当前有效UI：** [已确认04随仓入口](../reference/ui/case-gsa-04/README.md)、[完整离线HTML](../reference/ui/case-gsa-04/candidate/OptraCall-Aurora-侧栏与星图全屏-候选04.html)、[202文件摘要](../reference/ui/case-gsa-04/manifest.json)和[CA正式增量](../openspec/changes/case-gsa-alignment/spec.md)。AD／CT／SG／LC和确认回执从该入口可读。本步交付正式合同／台账，不宣称生产对齐。
+- [现行 UI 基准与双端增量](ui-baseline.md)
+- **历史 UI**　[候选 04 随仓入口](../reference/ui/case-gsa-04/README.md)、[完整离线HTML](../reference/ui/case-gsa-04/candidate/OptraCall-Aurora-侧栏与星图全屏-候选04.html)、[202文件摘要](../reference/ui/case-gsa-04/manifest.json)和[CA正式增量](../openspec/changes/case-gsa-alignment/spec.md)。AD／CT／SG／LC和确认回执从该入口可读。本步交付正式合同／台账，不宣称生产对齐。
 - 前身[原邮箱冻结输入](../reference/ui/management-hub-v13-redesign-2/source/index.html)、[原摘要／ZIP](../reference/ui/management-hub-v13-redesign-2/manifest.json)及以下旧v13保原字节；其未被明确覆盖的合同继续，不单独决定新版布局／关系。
 
 - [v13确认基线](../reference/optracall/docs/OptraCall_v13及Spec_确认基线_2026-12-05.md)、[v13离线HTML](../reference/optracall/docs/prototypes/management-hub-v13/index.html)、[演示说明](../reference/optracall/docs/prototypes/management-hub-v13/README.md)、[原离线ZIP](../reference/optracall/docs/prototypes/management-hub-v13/optracall-management-hub-v13.zip)。v13目录完整92文件。
