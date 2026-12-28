@@ -2,6 +2,9 @@ import {test,type TestContext} from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash,randomUUID as key} from 'node:crypto';
 import {renameSync,mkdtempSync,realpathSync,rmSync} from 'node:fs';
+import {createServer} from 'node:http';
+import {assistantHandler} from '../../src/server/pi/assistant.ts';
+import {createManagementSessions} from '../../src/server/pi/management.ts';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {openWorkspaceStore} from '../../src/server/storage.ts';
@@ -2015,4 +2018,58 @@ test('R7 否定原出处并指明另一来源的引文不绑定',t=>{
  const old=addSource(f,'北方物资调度',text,'调度单');
  const separate=addSource(f,'独立纪要','以下不是北方物资同一份调度单的转述，原文引自南方独立协议：'+text,'调度单另述');
  assert.equal(f.policy.currentMemory(separate.key,[old.key]),true);
+});
+
+test('R15 并发提炼可增加说明书候选，不能使首问过期，已用方法仍须核对原件',async t=>{
+ const f=fixture(t);grant(f);
+ const a=addSource(f,'渠道回访','渠道分摊须计退货费用。','渠道明细','decision');
+ const learning=await open(f,a,'分析成本。');
+ await learning.tool('aurora_search_sources').run({query:a.raw,offset:'0'});
+ await learning.tool('aurora_derive_method').run({key:a.raw,method:'估算逆向物流费用',boundary:'招商试错'});
+ const {api,c,host,w,task}=f;
+ const thread=api.assistant.edit(c,f.thread.revision,{input:'评估渠道分摊',scope:f.thread.scope});
+ const collect=()=>collectSources(host,w,thread);
+ const preview=await collect();
+ learning.finish();
+ const send=await collect();
+ const hit=send.background.find(x=>x.key.startsWith('memory:insight:'));
+ assert.ok(hit&&!preview.eligible.some(x=>x.key===hit.key));
+ assert.equal(send.digest,preview.digest);
+ send.verifyAccess();
+ assert.ok(!send.eligible.some(x=>x.key===a.key));
+ const actorId='local:701',sessions=createManagementSessions(f.dir,w,actorId,()=>{throw Error('unexpected model')});
+ const rows:{operationId:string;question:string;answer:string}[]=[];
+ sessions.history=async(_,outcomes)=>{for(const row of rows)outcomes?.set(row.operationId,'stop');return rows;};
+ sessions.port={...sessions.port,start:async(_,operationId,question)=>{
+  rows.push({operationId,question,answer:'须计退货费用'});return {text:'须计退货费用'};
+ }};
+ const handler=assistantHandler(host,w,actorId,sessions),server=createServer(handler);
+ await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));
+ t.after(()=>{handler.disconnect();server.close();});
+ const address=server.address();assert.ok(address&&typeof address!=='string');
+ const origin='http://127.0.0.1:'+address.port;
+ async function request(action:string,data:object={}){
+  const response=await fetch(origin+'/api/assistant/'+action,{method:'POST',headers:{origin,'content-type':'application/json','x-aurora-request':'1'},
+   body:JSON.stringify({conversation:c,workspaceId:w,actorId,...data})});
+  assert.equal(response.status,200);return response.json();
+ }
+ const first={revision:thread.revision,operationId:key(),modelRevision:1,range:preview.digest};
+ const answer=await request('send',first);
+ await request('send',first);
+ assert.equal(rows.length,1);
+ const follow=api.assistant.edit(c,answer.thread.revision,{input:'继续',scope:thread.scope});
+ const next=await collectSources(host,w,follow);
+ assert.ok(!next.background.some(x=>x.key===hit.key));
+ await request('send',{revision:follow.revision,operationId:key(),modelRevision:1,range:next.digest});
+ api.caseRecords.write({...f.op(),caseId:a.id,expectedRevision:api.get('case',w,a.id).revision,
+  action:'withdraw',recordId:a.r.id,expectedVersion:1,reason:'撤回'});
+ assert.throws(send.verifyAccess,/REVISION_CONFLICT/);
+ const fresh=await collectSources(host,w,follow);
+ assert.ok(!fresh.eligible.some(x=>x.key===hit.key));
+ assert.ok(fresh.digest!==send.digest||fresh.staleHistory);
+ assert.equal(rows.length,2);
+ const result=await request('view');
+ assert.deepEqual(result.turns.map((turn:{error:string})=>turn.error),['SOURCE_CHANGED','SOURCE_CHANGED']);
+ assert.ok(!JSON.stringify(result.exchanges).includes('退货费用'));
+ assert.equal(api.briefs.view(w,task.id).draft,null);
 });
