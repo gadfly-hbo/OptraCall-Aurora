@@ -10,7 +10,7 @@ import type {LinkedAgent,LinkScope} from '../shared/personal-link.ts';
 
 type Mail=ReturnType<typeof import('./dispatch-accounts-http.ts').accountHttp>;
 type State={mail?:Mail;label:(kind:"case"|"task",id:string)=>string;workspace:string;generation:string;work:ReturnType<typeof linkWork>};
-type Agent=LinkedAgent&{install:string;digest:string;range:string};
+type Agent=LinkedAgent&{removed?:string[];install:string;digest:string;range:string};
 type Waiting={request:string;install:string;digest:string;expires:number;client:string;approved?:LinkScope};
 async function protocol(run:()=>object){
  try{return await run()}catch(e){
@@ -92,6 +92,7 @@ export async function startLink(dir:string,current:()=>State,origin:string){
     waiting.delete(pending.request);
    }
    requireLink(!agent.paused,'PAUSED');
+   const learn=capabilities.includes('methodUse');
    const direct=capabilities.includes('submitLocal')&&agent.scope.submitLocal;
    const planning=capabilities.includes('planning');
    const handling=roundActions.every(k=>capabilities.includes(k));
@@ -101,14 +102,14 @@ export async function startLink(dir:string,current:()=>State,origin:string){
     const {kind,id}=agent.scope;
     requireLink(sessions.size<256||sessions.has(session),'BUSY');
     sessions.set(session,{agent,client,until:Date.now()+90000});
-    return {...(planning&&kind!=='task'?kind==='case'?{caseId:id}:{cases:true}:{}),capabilities:[...(direct?['submitLocal']:[]),...(planning?['planning']:[]),...(handling&&agent.scope.recipient?[...linkActions,...roundActions,...(native?mailActions:[]),...(outgoing?['outbox']:[])]:linkActions)],agent:agent.agent,range:agent.range,epoch:agent.epoch,scope:kind==='all'?'全部个人空间':current().label(kind,id)};
+    return {...(planning&&kind!=='task'?kind==='case'?{caseId:id}:{cases:true}:{}),capabilities:[...(learn?['methodUse']:[]),...(direct?['submitLocal']:[]),...(planning?['planning']:[]),...(handling&&agent.scope.recipient?[...linkActions,...roundActions,...(native?mailActions:[]),...(outgoing?['outbox']:[])]:linkActions)],agent:agent.agent,range:agent.range,epoch:agent.epoch,scope:kind==='all'?'全部个人空间':current().label(kind,id)};
    }
    const check=()=>{
     const live=sessions.get(session);
     verify();requireLink(live?.client===client&&live.until>Date.now()&&live.agent===agent&&agents.includes(agent)&&agent.epoch===epoch,'STALE');
    };
-   if(action.op==='submitLocal'||action.op==='original'){
-    requireLink(direct);
+   if(action.op==='submitLocal'||action.op==='original'||action.op==='provided'){
+    requireLink(direct&&(learn||action.op!=='provided'&&action.methods===undefined));
     return work.direct(action,check,agent.agent,agent.scope).then(value=>{check();return value});
    }
    if(action.op==='caseIndex'){
@@ -168,12 +169,37 @@ export async function startLink(dir:string,current:()=>State,origin:string){
    requireLink(linkActions.some(op=>op===action.op)||native&&action.op==='locate');
    const {recipient,outgoing:permission,submitLocal,...base}=agent.scope;
    const legacy=direct?{...base,submitLocal:true}:base;
-   const result=work.execute(action,check,agent.agent,handling&&recipient?(outgoing?{...legacy,recipient,outgoing:true}:{...legacy,recipient}):legacy,!!native);
+   const result=work.execute(action,check,agent.agent,handling&&recipient?(outgoing?{...legacy,recipient,outgoing:true}:{...legacy,recipient}):legacy,!!native,agent.removed,learn);
    check();
-   if(action.op==='read'&&'id' in result)return {...result,url:origin+'/tasks/'+result.id+'#linked-task'};
+   if(action.op==='read'&&'id' in result){
+    const value={...result,url:origin+'/tasks/'+result.id+'#linked-task'};
+    const round='round' in result?result.round:undefined;
+    if(round&&'reviewId' in round&&typeof round.reviewId==='string'&&'record' in round&&typeof round.record==='string'&&'delivery' in round&&typeof round.delivery==='number'){
+     const {reviewId,...plain}=round;
+     if(!learn)return {...value,round:plain};
+     return work.lessons.eligible(result.id,round.record,round.delivery,reviewId).then(allowed=>{
+      check();return allowed?value:{...value,round:plain};
+     });
+    }
+    return value;
+   }
    return result;
   }
   switch(input.op){
+   case 'publishMethod':return work.lessons.publish(input,verify);
+   case 'reuseStatus':case 'finishReference':return work.lessons.recover(input,verify);
+   case 'reuseMethod':return work.lessons.reuse(input,verify);
+   case 'shareMethod':{
+    fields(input,'op caseId method version fingerprint agent epoch');
+    const a=agents.find(g=>g.agent===input.agent);
+    requireLink(a&&!a.paused&&a.scope.kind==='case'&&a.scope.id===input.caseId,'STALE');
+    const m=work.lessons.current(input);
+    if(a.scope.methods.some(k=>k.id===m.id&&k.version===m.version))return {ok:true};
+    requireLink(a.epoch===input.epoch&&a.scope.methods.length<100,'STALE');
+    const scope={...a.scope,methods:[...a.scope.methods,{id:m.id,version:m.version}]};
+    save(agents.map(g=>g===a?{...a,epoch:randomUUID(),scope}:g));
+    return {ok:true};
+   }
    case 'confirmPlan':case 'planStatus':{
     const agent=work.plans.agentFor(input.operation),grant=agents.find(a=>a.agent===agent);
     requireLink(grant);
@@ -211,6 +237,7 @@ export async function startLink(dir:string,current:()=>State,origin:string){
     const next={...a,epoch:randomUUID()};
     if(input.op==='change'){
      next.scope=work.scopeFor(input.scope,a.scope);
+     next.removed=work.removed(a.scope,next.scope,a.removed);
      if(!work.covers(next.scope,a.scope))next.range=randomUUID();
     }
     else next.paused=input.op==='pause';

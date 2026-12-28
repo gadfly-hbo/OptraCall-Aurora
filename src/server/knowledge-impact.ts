@@ -58,6 +58,13 @@ export function restrictedMethod(db:DatabaseSync,w:string,a:string,id:string,ver
  if(state?.retired&&seen.size>1||blocked('knowledge:'+id)||!inheritedOnly&&outboundBlocked(db,w,id))return true;
  const row=db.prepare('SELECT metadata_json FROM knowledge_versions WHERE workspace_id=? AND knowledge_id=? AND version=?').get(w,id,version);
  if(!row)return true;
+ // A corrected decision must not silently re-authorize a previously published rule.
+ const changed=db.prepare(`SELECT 1 FROM root_operations o JOIN delivery_reviews v
+   ON v.workspace_id=o.workspace_id AND v.id=json_extract(o.result_json,'$.reviewId')
+   WHERE o.workspace_id=? AND o.actor_id=? AND json_extract(o.result_json,'$.contract')='aurora.link-method/1'
+    AND json_extract(o.result_json,'$.id')=? AND json_extract(o.result_json,'$.version')<=?
+    AND EXISTS(SELECT 1 FROM delivery_reviews n WHERE n.workspace_id=v.workspace_id AND n.corrects_id=v.id)`).get(w,a,id,version);
+ if(changed)return true;
  const origins:Outcome[]=JSON.parse(String(row.metadata_json)).outcomes??[];
  for(const o of origins){
   const fact=outcomeFact(db,w,a,o);

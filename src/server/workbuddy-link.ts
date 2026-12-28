@@ -7,7 +7,7 @@ import {createHash,randomUUID} from 'node:crypto';
 import {linkCall,localFile} from './link-channel.ts';
 import {cardEpoch} from './workbuddy-install.ts';
 
-const capabilities=[...linkActions,...roundActions,...mailActions,'outbox','planning','submitLocal'];
+const capabilities=[...linkActions,...roundActions,...mailActions,'outbox','planning','submitLocal','methodUse'];
 type Saved={install:string;key:string;linked:boolean;token:string;task?:string;pending?:Record<string,{id:string;operation:string}>};
 type Input=Record<string,unknown>;
 
@@ -25,6 +25,7 @@ export function buddyLink(base:string,install:string){
  }
  function panel(conversation='',live=()=>true){
   const card=cardEpoch(base),session=randomUUID();
+  let learn=false;
   let token=state()?.token;
   function checkMode(){
    if(token!==state()?.token)throw Error('STALE_VIEW');
@@ -40,6 +41,7 @@ export function buddyLink(base:string,install:string){
    if(part!==undefined&&(!['read','list','methods','usage','overview','caseIndex','planStatus','replyDraft','collectMail','original'].includes(String(action.op))||
     typeof part!=='number'||!Number.isSafeInteger(part)||part<1||typeof stamp!=='string'))throw Error('INVALID_INPUT');
    const op=action.op;
+   if(op==='provided')throw Error('FORBIDDEN');
    let x=state();
    if(op==='request'||op==='personal'||op==='switch'){
     if(op==='request'){
@@ -86,7 +88,7 @@ export function buddyLink(base:string,install:string){
    if(['authorizeMail','collectMail','stopMail'].includes(String(op))){
     result=await assist.panel(action,conversation,()=>remote({op:'read',id:action.id,epoch:action.epoch}),{
      check,open:url=>new Promise<void>((ok,fail)=>execFile('/usr/bin/open',[url],err=>err?fail(Error('UNAVAILABLE')):ok()))
-    });
+    },learn?remote:undefined);
    }else try{result=await remote(action)}
    catch{
     check();
@@ -94,6 +96,7 @@ export function buddyLink(base:string,install:string){
    }
    check();
    if(op==='open'||op==='request'){
+    learn=Array.isArray(result.capabilities)&&result.capabilities.includes('methodUse');
     const {task,pending}=x;
     return {...result,linked:true,task,pending};
    }

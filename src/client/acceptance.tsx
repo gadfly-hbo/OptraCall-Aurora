@@ -4,6 +4,7 @@ import {useContext} from 'react';
 import {Writing,WritingContext} from './six-writing.tsx';
 import {ExternalRecord} from './delivery-external.tsx';
 import type {DeliveryDetail} from '../shared/delivery-contracts.ts';
+import {Refine} from './linked-method.tsx';
 import {OutcomeEntry} from './knowledge-work.tsx';
 import {GapMail,useGapTarget,communicate} from './dispatch-gap.tsx';
 import {DeliveryCheck} from './delivery-check.tsx';
@@ -44,7 +45,7 @@ export function AcceptanceFacts({slot,actor,current,detail,launch,consume,task,s
  async function prepare(){setPreparing(true);try{const d=await api.prepare(task.workspaceId,source);onPrepare?.(d);setError('');}catch(e){setError(explain(e));}finally{setPreparing(false);}}
  const action=<button className={slot?'sx-main':'btn secondary small'} disabled={lock} onClick={()=>setOpen('review')}>{data?.current?uiText('更正验收记录'):uiText('验收此份交付')}</button>;
  return <section className="acceptance-facts"  aria-label={uiText("本份验收与补充")}>
- {actor&&current&&!readonly&&ready&&data?.current?.decision==='accepted'&&<OutcomeEntry delivery={detail??null} w={task.workspaceId} name={task.name} note={data.current.note} origin={{kind:'delivery',taskId:task.id,record:source.deliveryId,version:source.version}}/>}
+ {actor&&current&&!readonly&&ready&&data?.current?.decision==='accepted'&&(detail?.delivery.basis.kind==='local-assessment'&&detail.body&&!detail.body.noticeOnly&&detail.completeOriginal&&(linkedLocal||location.hash.endsWith('/'+data.current.id))?<Refine key={data.current.id} w={task.workspaceId} actor={actor} name={task.name} id={task.id} reviewId={data.current.id} deliveryId={source.deliveryId} version={source.version} text={detail.body?.text??''}/>:<OutcomeEntry delivery={detail??null} w={task.workspaceId} name={task.name} note={data.current.note} origin={{kind:'delivery',taskId:task.id,record:source.deliveryId,version:source.version}}/>)}
  {actor&&current&&!readonly&&data&&!data.current&&!open&&<DeliveryCheck w={task.workspaceId} actor={actor} source={source} blocked={lock}
   prepare={()=>setOpen('supplement')} launch={!!launch} consume={()=>consume?.()}/>}
  {!compact&&<details><summary>{uiText("其他讨论与专业审阅草稿")}</summary><AssistantEntry className="text-link small" target={{kind:'task',object:task.id,part:'delivery',record:source.deliveryId,version:source.version}}>{uiText("讨论这份交付")}</AssistantEntry></details>}{failed?<p className="callout warning" role="alert">{uiText("本份验收暂不可读，不能当作尚未验收。")}<button className="text-link" onClick={()=>setTick(n=>n+1)}>{uiText("重试验收记录")}</button></p>:!data?<p role="status" className="small muted">{uiText("正在读取准确验收记录…")}</p>:<>

@@ -725,3 +725,111 @@ test('S42 F09 inspect the scope and cancel before granting model access',{timeou
  assert.equal(r.deliveries.list(w,task.id).deliveries.length,0);
  assert.deepEqual(errors,[]);
 });
+
+for(const mode of ['on publish','at reuse','recover at reuse'])test('S43 F12–13 accepted local outcome, explicit sharing '+mode,{timeout:60000},async t=>{
+ const later=mode!=='on publish',recover=mode==='recover at reuse';
+ const {a,b,host,hit,shot,buddy,r,w,errors,method}=await surfaces(t,true);
+ const task=r.list('task',w).find(x=>x.name==='复核两家供应商报价');
+ await a.goto(host.origin);
+ await hit(b,'进入任务信箱');await hit(b,'联用本机 Aurora');
+ await hit(a,'任务');await a.getByText(task.name,{exact:true}).first().click();
+ await hit(a,'管理联用');
+ await a.getByLabel(/采购报价比较方法/).first().check();
+ await a.getByLabel('允许提交本机成果与补交').check();
+ await a.getByLabel('允许在此 Case 内创建任务').check();
+ await hit(a,'确认联用');await hit(a.locator('dialog[open]'),'完成');
+ await hit(b,'检查结果');
+ await hit(b,'引用方法');await b.getByText(/采购报价比较方法/).first().click();await hit(b,'引用 V2');
+ await hit(b,'成果与验收');
+ for(const n of [1,2]){
+  await hit(b,'手工填写');
+  await b.getByLabel('成果正文').fill(n===1?'甲含税到场价 9800。':'甲含税到场价 9800，调试费 300，合计 10100。');
+  await b.getByLabel(/本次采纳/).check();
+  await hit(b,n===1?'提交验收':'提交补交');
+  await hit(b,'去独立端验收');
+  await buddy.waitForFunction(()=>window.requestedLink);
+  const url=await buddy.evaluate(()=>{const u=window.requestedLink;delete window.requestedLink;return u});
+  await a.goto(url);await a.reload();
+  await hit(a,'验收此份交付');
+  const dialog=a.locator('dialog[open]').last();
+  await hit(dialog,n===1?'要求补充':'通过并完成');
+  if(n===1)await dialog.getByRole('textbox',{name:'验收说明',exact:true}).fill('补核调试费');
+  await hit(dialog,'确认验收结论');await dialog.waitFor({state:'hidden'});
+  await a.getByText(n===1?/待本机补交/:/从成果提炼/).first().waitFor();
+  await hit(b,'刷新联用');
+ }
+ await hit(b,'成果与验收');await b.getByRole('button',{name:'去独立端提炼'}).waitFor();await shot(buddy,'回到来源');
+ await hit(b,'去独立端提炼');await buddy.waitForFunction(()=>window.requestedLink);
+ await a.goto(await buddy.evaluate(()=>window.requestedLink));await a.reload();
+ const d=a.locator('dialog[open]').last();
+ await d.getByText('核对原文',{exact:true}).click();
+ await d.getByText(/合计 10100/).waitFor();
+ const share=d.getByLabel(/允许本案 Buddy/);
+ assert.equal(await share.isChecked(),false);
+ const input=d.getByLabel(/本次改进/);
+ assert.equal(await input.inputValue(),'');
+ await input.fill('按含税到场价比较，逐项列明安装费，并加上调试费。');
+ await hit(d,'仅留经验');await d.getByText(/仅保留本次经验/).waitFor();
+ assert.equal(r.knowledge.version(w,method.id,2).item.currentVersion,2);
+ await d.getByLabel('适用范围').fill('设备采购比价');
+ await d.getByLabel(/已核对原文/).check();if(!later||recover)await share.check();
+ await shot(a,'提炼');
+ let cut=!later||recover,loss=!later;
+ await a.route('**/api/personal-link',async route=>{
+  if(loss&&route.request().postDataJSON().op==='reuseMethod'){
+   loss=false;await route.fetch();await route.abort();return;
+  }
+  if(cut&&route.request().postDataJSON().op==='shareMethod'){
+   cut=false;if(!recover)await route.fetch();await route.abort();return;
+  }
+  await route.continue();
+ });
+ await hit(d,'确认发布 V3');
+ if(later){
+  await d.getByText(recover?/授权未完成/:/本案尚未共享/).waitFor();
+  await hit(b,'知识资产');
+  await b.getByText(/采购报价比较方法 · V2 · 历史引用/).waitFor();
+  assert.doesNotMatch(await b.locator('body').innerText(),/调试费|在新任务复用|V3/);
+  await shot(buddy,recover?'授权失败保留历史':'只读历史');
+ }else{
+ await d.getByText(/授权未完成/).waitFor();await shot(a,'只补授权');
+ await d.getByRole('button',{name:/重试授权/}).click();
+ await d.getByText(/授权未完成/).waitFor({state:'hidden'});
+ }
+ await shot(a,recover?'共享未送达':later?'尚未共享':'已发布');
+ await hit(d,'在新任务复用');
+ await d.getByLabel('任务名称').fill('三店设备比价');
+ await d.getByLabel(/新任务要求/).fill('三店设备含税到场价 9300，调试费 200，核对总额。');
+ if(later)await d.getByLabel(/允许本案 Buddy/).check();
+ await shot(a,recover?'改在复用时授权':later?'另行授权':'新任务');await hit(d,'创建并引用');
+ if(later){
+  await d.getByText(/任务已创建并引用/).waitFor();
+  await hit(d,'完成');
+  await d.getByText(/本案 Buddy 已获准使用此版摘要/).waitFor();
+  await d.getByText(/联用任务引用 · V3/).waitFor();
+  await d.getByText(/联用任务引用 · V3/).click();
+  await d.getByRole('button',{name:/三店设备比价.*已引用/}).waitFor();
+  assert.doesNotMatch(await d.innerText(),/授权未完成|重试授权/);
+  await shot(a,recover?'授权已恢复':'回到原单');
+  assert.deepEqual(errors,[]);
+  return;
+ }
+ await d.getByRole('alert').waitFor();
+ await a.keyboard.press('Escape');await a.reload();
+ await hit(d,'在新任务复用');
+ await d.getByText(/任务已创建并引用/).waitFor();
+ assert.equal(r.list('task',w).filter(t=>t.name==='三店设备比价').length,1);
+ await shot(a,'回查原任务');
+ assert.equal(r.knowledge.version(w,method.id,3).item.currentVersion,3);
+ await hit(b,'刷新联用');
+ await hit(b,'知识资产');
+ await b.getByText(/采购报价比较方法 · V3/).first().waitFor();
+ await b.getByText(/采购报价比较方法 · V2 · 历史引用/).waitFor();
+ await hit(b,'当前范围内的引用');
+ await b.getByText(/三店设备比价.*已引用/).waitFor();
+ await shot(buddy,'复用');
+ await hit(b,'在新任务复用');
+ await b.getByLabel('引用方法 1').waitFor();
+ await shot(buddy,'复用计划');
+ assert.deepEqual(errors,[]);
+});

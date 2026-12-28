@@ -48,7 +48,7 @@ export function createKnowledgeCommands(db:DatabaseSync,p:Port):KnowledgeCommand
   sources:p.sources,
   nameMatches(space,value,excludeId){p.scope(space);const name=parse(()=>parseKnowledgeName(value));p.uuid(excludeId);const row=db.prepare("SELECT count(*) n FROM knowledge_assets a JOIN knowledge_versions v ON v.workspace_id=a.workspace_id AND v.knowledge_id=a.id AND v.version=a.current_version WHERE a.workspace_id=? AND a.id<>? AND json_extract(v.metadata_json,'$.name')=?").get(w,excludeId,name)!;return {contract:'aurora.knowledge-name-check/1',workspaceId:w,name,excludeId,matched:Number(row.n)};},
   get,version:(space,id,n)=>read(()=>version(space,id,n)),
-  async confirm(value,signal){
+  async confirm(value,signal,beforePublish){
    p.scope(value?.workspaceId);const input=parse(()=>parseKnowledgeWrite(value)),request={action:'knowledge-confirm',input};
    // Resolve the exact original before any later file access or current-baseline check.
    if(db.prepare('SELECT 1 FROM root_operations WHERE id=?').get(input.operationId))return p.operation(input.operationId,request,()=>p.fail('INVALID_STATE')) as KnowledgeReceipt;
@@ -76,6 +76,7 @@ export function createKnowledgeCommands(db:DatabaseSync,p:Port):KnowledgeCommand
     if(before&&version(w,input.id,before.currentVersion).version.snapshotHash===snapshotHash)return {contract:'aurora.knowledge-receipt/1',workspaceId:w,operationId:input.operationId,id:input.id,action:'confirm',expectedRevision:input.expectedRevision,expectedVersion:input.expectedVersion,baseVersion:input.baseVersion,changed:false,item:before,version:version(w,input.id,before.currentVersion).version};
     if(before&&!input.reason.trim())p.fail('INVALID_INPUT');
     const n=(before?.currentVersion??0)+1,at=new Date().toISOString(),revision=(before?.revision??0)+1;
+    beforePublish?.(knowledgeFingerprint(w,input.id,n,snapshot));
     if(before){const r=db.prepare('UPDATE knowledge_assets SET revision=?,current_version=?,updated_at=? WHERE workspace_id=? AND id=? AND revision=?').run(revision,n,at,w,input.id,before.revision);if(r.changes!==1)p.fail('REVISION_CONFLICT');}
     else db.prepare('INSERT INTO knowledge_assets VALUES(?,?,?,?,?,?)').run(input.id,w,revision,n,at,at);
     const {body,sources:acceptedSources,materials:acceptedBusinessMaterials,...metadata}=snapshot;void acceptedBusinessMaterials;void acceptedSources;

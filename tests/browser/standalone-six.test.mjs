@@ -1199,11 +1199,17 @@ test('P6 workspace is read only until edit, protects conflict draft and checks o
  await btn('保存名称').click();await btn('保留本人输入').click();assert.equal(await name.inputValue(),'我的名称');
  await p.setViewportSize({width:390,height:844});
  await p.route('**/api/workspace/rename',async r=>{const response=await r.fetch();assert.ok(response.ok());await r.abort()});
- await btn('保存名称').click();await btn('核对原操作').click();await p.getByText('我的名称',{exact:true}).first().waitFor();
+ await btn('保存名称').click();await btn('核对原操作').click();
+ // The pending sheet echoes the draft. Check the saved name after it closes.
+ await p.getByRole('dialog',{name:'空间资料'}).waitFor({state:'hidden'});
  assert.equal(writes.filter(x=>x==='/api/workspace/rename').length,2);
  const after=await view();assert.equal(after.workspace.id,before.workspace.id);assert.equal(after.workspace.name,'我的名称');
  assert.ok(identity.id);assert.deepEqual(await actor(),identity);assert.equal(after.revision,before.revision+2);
  assert.equal(await input.inputValue(),'保留输入与选段');assert.deepEqual(await input.evaluate(el=>[el.selectionStart,el.selectionEnd]),[1,5]);
+ await btn('打开导航').click();
+ await btn('空间菜单').getByText('我的名称',{exact:true}).waitFor();
+ await btn('空间菜单').click();await row('空间资料').click();
+ await p.getByRole('dialog',{name:'空间资料'}).getByRole('definition').filter({hasText:/^我的名称$/}).waitFor();
 });
 
 test('P6 downloaded bytes, failed preflight, review without writing and lost restore reply',async t=>{

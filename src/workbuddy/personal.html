@@ -2142,18 +2142,28 @@ async function linkedNavigation(i){
  if(i===2){
   linkedTab(i);linkedPane.replaceChildren(node('h2','知识资产'));
   if(!tasks.length)return;
-  const {methods}=await linkedCall('methods',{id:tasks[0].id});
-  if(!methods.length)linkedPane.append(node('p','没有获准的方法。'));
-  for(const m of methods){
-   linkedPane.append(node('h3',m.name+' · V'+m.version),node('p',m.summary));
+  const {methods,historical=[]}=await linkedCall('methods',{id:tasks[0].id});
+  message('');
+  if(!methods.length&&!historical.length)linkedPane.append(node('p','没有获准的方法。'));
+  const id=connection.caseId,canPlan=id&&methods.length&&!planning&&(await linkedCall('overview',{id})).allowed;
+  for(const m of [...methods,...historical]){
+   const old=historical.includes(m);
+   linkedPane.append(node('h3',m.name+' · V'+m.version+(old?' · 历史引用':'')),node('p',m.summary));
    const usage=link('当前范围内的引用',async()=>{
     const data=await linkedCall('usage',{id:m.id,version:m.version});
     const list=node('div');list.append(node('b','当前范围内的引用'));
-    for(const t of data.tasks)list.append(link(t.name+' · '+t.code,()=>linkedRead(t.id),'s1-row'));
+    for(const t of data.tasks)list.append(link(t.name+' · '+t.code+' · '+({accepted:'独立验收',adopted:'已采纳',provided:'已提供',referenced:'已引用'}[t.use]||'已引用'),()=>linkedRead(t.id),'s1-row'));
     if(!data.tasks.length)list.append(node('p','暂无引用'));
     usage.replaceWith(list);
    });
-   linkedPane.append(usage,node('hr'));
+   linkedPane.append(usage);
+   if(canPlan&&!old)linkedPane.append(button('在新任务复用',async()=>{
+    const v=await linkedCall('overview',{id});
+    if(planning||!v.allowed||!v.methods.some(x=>x.fingerprint===m.fingerprint))throw Error('STALE_VIEW');
+    const rows=[{name:'',body:'',checked:true,materials:[],line:uid(),method:m.fingerprint}];
+    planning={id,rows};await linkedCase(id);planForm(v,rows);
+   }));
+   linkedPane.append(node('hr'));
   }
   if(linkedTask)linkedPane.append(link('返回任务',()=>linkedRead(linkedTask.id)));
   return;
@@ -2403,7 +2413,8 @@ function mailSubmit(t,candidate){
    file={name:data.name,data:bytes};
   }
   try{
-   await linkedCall(local?'submitLocal':'submit',{id:t.id,...r.guard,body,file,operation:uid()});
+   const methods=[...document.querySelectorAll('.inner .adopt:checked')].map(x=>x.value);
+   await linkedCall(local?'submitLocal':'submit',{id:t.id,...r.guard,body,file,operation:uid(),...(local&&methods.length?{methods}:{})});
    if(local)linkedReports.delete(t.id);
   }catch(e){
    if(!local||e.message!=='REVISION_CONFLICT')throw e;
@@ -2420,6 +2431,11 @@ function mailSubmit(t,candidate){
   field('mailCsv','CSV 明细（可选）','area')+field('mailFile','或选一份原件（最大 256 KiB）','file')+
   (local?'<small>仅提交至本机原任务，不发送邮件。</small>':'<small>先保存至本机原单，再准备原信回复。需在 WorkBuddy 确认发信。请勿包含私人备注。</small>'),confirm,local?label:'确认提交并准备回复');
  $('#mailCsv').maxLength=30000;
+ if(local&&connection.capabilities.includes('methodUse'))for(const m of t.refs){
+  const row=node('label'),box=node('input','','adopt');
+  box.type='checkbox';box.value=m.fingerprint;
+  row.append(box,' 本次采纳 '+m.name+' · V'+m.version);$('.inner').append(row);
+ }
  $('.inner p').textContent=local?[t.name+' · 说明书 V'+t.version,r.summary,r.note].filter(Boolean).join('\n'):r.recipient+' → '+r.mail.from+'\nRe: '+r.mail.subject;
  if(local&&candidate?.provided) $('.inner p').append(node('small','本次已提供 · '+date(candidate.at)+' · '+['说明书 V'+t.version,...(r.note?['补充意见']:[]),...candidate.provided].join('、')));
  $('#mailBody').value=candidate?.body||'';$('#mailCsv').value=candidate?.sample||'';
@@ -2460,10 +2476,10 @@ function localPanel(t,box){
    $('.inner p').textContent=x.body;
   },'s1-row'));
  }
- if(r.state==='review')box.append(button('去独立端验收',async()=>{
+ if(r.state==='review'||r.reviewId)box.append(button(r.reviewId?'去独立端提炼':'去独立端验收',async()=>{
   const x=await linkedCall('read',{id:t.id});
-  if(x.round?.record!==r.record||x.round.delivery!==r.delivery||x.round.state!=='review')return linkedRead(t.id,1);
-  await openPlan(x.url+'/'+r.record+'/'+r.delivery);
+  if(x.round?.record!==r.record||x.round.delivery!==r.delivery||x.round.state!==r.state||x.round.reviewId!==r.reviewId)return linkedRead(t.id,1);
+  await openPlan(x.url+'/'+r.record+'/'+r.delivery+(r.reviewId?'/'+r.reviewId:''));
  },true));
  if(!['working','supplement'].includes(r.state))return;
  const can=cooperate&&r.model;
@@ -2612,7 +2628,8 @@ async function linkedRead(id,sectionIndex=0){
   $('.inner').prepend(node('h3',m.name+' · V'+m.version),node('p',m.summary));
  }
  for(const m of t.refs)linkedPane.append(link(m.name+' · V'+m.version,()=>method(m,true),'s1-row'));
- if(!t.refs.length)linkedPane.append(node('small','尚未引用方法。'));
+ if(t.unavailable)linkedPane.append(node('p','方法或来源已受限，保留历史，不能再用。'));
+ else if(!t.refs.length)linkedPane.append(node('small','尚未引用方法。'));
  bottom();
 }
 function editLinked(t,suggest=false){
