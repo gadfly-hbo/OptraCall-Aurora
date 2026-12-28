@@ -1966,3 +1966,84 @@ test('G3 failed policy read before an explicit control reports no submission and
   assert.equal(saves,0);
  }
 });
+
+for(const mode of ['mirror','host-mirror','edited'])test('R8 reopened delivery editor after acceptance '+mode,async t=>{
+ const changed=mode==='edited';
+ const {p,host,btn}=await setup(t);
+ const {origin}=host,w=(await (await p.request.get(origin+'/api/management')).json()).workspace.id;
+ const sha=b=>createHash("sha256").update(b).digest("hex"),op=randomUUID,get=async path=>(await p.request.get(origin+'/api/'+path)).json();
+ const post=async(path,data)=>{
+  const r=await p.request.post(origin+'/api/'+path,{headers:{Origin:origin,'X-Aurora-Request':'1'},data:{workspaceId:w,operationId:op(),...data}});
+  assert.ok(r.ok(),path+':'+(await r.text()).slice(0,120));return r.json();
+ };
+ const cas=(await post('cases',{name:'区域分析'})).item;
+  const {item:first}=await post('tasks',{name:'销售分析',caseId:cas.id,initialBrief:{body:'按渠道拆分销售并汇报总量。',providedBy:'',references:[],materials:[]}})
+
+ async function sendVersion(task,version){
+  const url='tasks/'+task.id+'/collaboration'
+  const prepared=await post(url+'/prepare',{expectedRevision:task.revision,expectedCollaborationRevision:0,expectedBriefVersion:version,kind:'initial',predecessorId:null,recipient:'合成经办',visibility:'restricted',publicSummary:'',referenceKeys:[],contentIds:[],requirementsConfirmed:true,note:''})
+  const handoffId=prepared.handoff.id
+  for(const kind of ['sent','accepted','started']){
+   const v=await get(url)
+   await post(url+'/facts',{expectedRevision:v.item.revision,expectedCollaborationRevision:v.revision,handoffId,kind,evidence:'隔离模拟经办回执',occurredAt:null,materialsProvided:true,rightsDisposition:'',priorStateBasis:''})
+  }
+  const v=await get(url)
+  return {expectedRevision:v.item.revision,expectedCollaborationRevision:v.revision,basis:{kind:'handoff',handoffId}}
+ }
+ const assigned=await sendVersion(first,1)
+ const bytes=Buffer.from('本月全区销售总额96万元。')
+ const meta={workspaceId:w,operationId:op(),name:'报告.md',sizeBytes:bytes.length,sha256:sha(bytes),mediaType:'text/markdown',representation:{kind:'text',coverage:'full'}}
+ const res=await p.request.post(origin+'/api/contents',{headers:{Origin:origin,'X-Aurora-Request':'1','Content-Type':'application/octet-stream','X-Aurora-Content':Buffer.from(JSON.stringify(meta)).toString('base64url')},data:bytes})
+ assert.equal(res.status(),201)
+ const file=(await res.json()).content
+ const root='tasks/'+first.id+'/deliveries'
+ const r=await post(root,{expectedRevision:first.revision,expectedCollaborationRevision:0,title:'报告',kind:'final',summary:'提交',done:'执行',notDone:'',evidence:'',limits:'',source:{author:null,occurredAt:null},...assigned,materials:[{kind:'body',contentId:file.id,required:true}],replaces:null})
+ const review=await post(root+'/'+r.delivery.id+'/1/reviews',{expectedRevision:r.item.revision,expectedCollaborationRevision:assigned.expectedCollaborationRevision,decision:'supplement',note:'请按渠道拆分销售数据',completeTask:false,previousReviewId:null,correctionReason:null,stateEffect:'keep',supplementAndSend:false,opinions:[]})
+
+ const open=async()=>{
+  await p.goto(origin+'/?view=tasks');await p.locator('.sx-row').filter({hasText:first.name}).first().click();
+  await p.locator('.td-doc').click();await p.locator('[name=briefBody]').waitFor();
+ };
+ if(mode==='host-mirror'){
+  const current=await get('tasks/'+first.id+'/brief');
+  await post('tasks/'+first.id+'/brief/draft',{expectedDraftRevision:0,baseVersion:1,
+   baseTaskRevision:current.item.revision,body:current.current.body,references:[],reason:'',providedBy:''});
+ }
+ await open();
+ const spark=btn('辅助编写工作要求');
+ assert.ok(await spark.isEnabled());
+ if(changed)await p.locator('[name=briefBody]').fill('本人仍在编写的分渠道要求');
+ else {await spark.click();await p.getByLabel('继续讨论',{exact:true}).waitFor()}
+ await p.goto(origin+'/?view=tasks');
+ const collab='tasks/'+first.id+'/collaboration'
+ const rev=async()=>{const v=await get(collab);return {expectedRevision:v.item.revision,expectedCollaborationRevision:v.revision}}
+ assert(review.gap.id)
+ await post('tasks/'+first.id+'/gaps/'+review.gap.id+'/communications',{expectedRevision:(await rev()).expectedRevision,kind:'sent',evidence:'隔离合成回执，不实际发送',occurredAt:null})
+ {
+  const bytes=Buffer.from('本月线上36万元，线下60万元，销售总额96万元。')
+ const meta={workspaceId:w,operationId:op(),name:'报告.md',sizeBytes:bytes.length,sha256:sha(bytes),mediaType:'text/markdown',representation:{kind:'text',coverage:'full'}}
+ const res=await p.request.post(origin+'/api/contents',{headers:{Origin:origin,'X-Aurora-Request':'1','Content-Type':'application/octet-stream','X-Aurora-Content':Buffer.from(JSON.stringify(meta)).toString('base64url')},data:bytes})
+ assert.equal(res.status(),201)
+ const file=(await res.json()).content
+
+ const rr=await post(root,{...await rev(),title:'报告',kind:'final',summary:'补件',done:'执行',notDone:'',evidence:'',limits:'',source:{author:null,occurredAt:null},basis:assigned.basis,materials:[{kind:'body',contentId:file.id,required:true}],replaces:{deliveryId:r.delivery.id,version:1},respondsTo:review.gap.id})
+ const accepted=await post(root+'/'+rr.delivery.id+'/'+rr.delivery.version+'/reviews',{...await rev(),decision:'accepted',note:'已收到分渠道销售数，采用本次补件',completeTask:false,previousReviewId:null,correctionReason:null,stateEffect:'keep',supplementAndSend:false,opinions:[]})
+
+ assert.equal(accepted.record.decision,'accepted');
+ }
+ const before=await get('tasks/'+first.id+'/brief');
+ await open();
+ const body=p.locator('[name=briefBody]');
+ if(changed){
+  await btn('核对两份内容').waitFor();
+  assert.equal(await body.inputValue(),'本人仍在编写的分渠道要求');
+  assert.ok(await spark.isDisabled());
+ }else{
+  await spark.click({timeout:3500});await p.getByLabel('继续讨论',{exact:true}).waitFor();
+  assert.equal(await btn('核对两份内容').count(),0);
+  assert.equal(await body.inputValue(),before.current.body);
+ }
+ const after=await get('tasks/'+first.id+'/brief');
+ assert.deepEqual(after.current,before.current);
+ assert.equal(after.item.revision,before.item.revision);
+});
