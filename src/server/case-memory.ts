@@ -33,7 +33,8 @@ function citedOrigin(db:DatabaseSync,w:string,actor:string,key:string,allowParap
    .get(w,actor,id,record,v);
  if(!row)return;
  const text=String(row.content);
- const marker=/(?<![非未不])(?:复述|转述|转录|照录|引自|摘自|下附[^。！？\n]*?原件|quoted from\b)/iu.exec(text);
+ const attributionMarker=/(?<![非未不])(?:复述|转述|转录|照录|引自|摘自|下附[^。！？\n]*?原件|quoted from\b)/iu;
+ const marker=attributionMarker.exec(text);
  if(!marker)return;
  const after=text.slice(marker.index+marker[0].length).trim();
  // Resolve against versions in force when the referring record was created.
@@ -63,6 +64,20 @@ function citedOrigin(db:DatabaseSync,w:string,actor:string,key:string,allowParap
   const attribution=after.slice(0,after.indexOf(String(m.content))).replace(/[：:。！？「“"\s]+$/u,'');
   return !attribution||!!m.name&&(attribution===m.name||attribution===m.name+'原件');
  });
+ // A source can also precede the quotation marker. Require the unique
+ // entire original, its recorded title and document label, not a shared
+ // fragment. A competing name after the marker remains authoritative.
+ if(!matches.length&&quoted.length===1&&/^[，,]/u.test(after)){
+  const m=quoted[0]!,label=String(m.detail??'');
+  const before=text.slice(0,marker.index).split(/[。！？；，,:：\n]/u).at(-1)!.replace(/的$/u,'').replace(/同一[份张项条]?/gu,'');
+  const title=String(m.name??'');
+  const start=before.lastIndexOf(title),labelStart=before.length-label.length;
+  const introduction=after.slice(0,after.indexOf(String(m.content)));
+  if(title&&label&&!/[不非未]/u.test(before)&&!attributionMarker.test(introduction)&&
+     before.endsWith(label)&&start>=0&&start<=labelStart&&start+title.length>=labelStart&&
+     String(row.detail).includes(label)&&m.fact_at===row.fact_at&&after.endsWith(String(m.content)))
+   matches=[m];
+ }
  if(!quoted.length&&allowParaphrase&&row.detail&&subject){
   // A matching title and reporting period alone cannot identify the speaker.
   const reference=subject.replace(/^本次/u,'');

@@ -8,9 +8,9 @@ import type {Policy} from '../shared/assistant.ts';
 const streams={
  repairs:"SELECT rowid seq,id k,task_id parent FROM delivery_material_receipts",
  arrivals:"SELECT rowid seq,delivery_id k,task_id parent,version FROM delivery_versions",
- records:"SELECT rowid seq,'memory:'||case_id||':'||record_id||':'||version k,case_id parent FROM case_record_versions",
+ records:"SELECT rowid seq,recorded_at,'memory:'||case_id||':'||record_id||':'||version k,case_id parent FROM case_record_versions",
  receipts:"SELECT rowid seq,'memory:outcome:delivery:'||task_id||':'||delivery_id||':'||version k,task_id parent FROM delivery_versions",
- reviews:"SELECT rowid seq,'memory:outcome:delivery:'||task_id||':'||delivery_id||':'||version||CASE WHEN decision='supplement' THEN ':supplement:'||id ELSE '' END k,task_id parent FROM delivery_reviews",
+ reviews:"SELECT rowid seq,recorded_at,'memory:outcome:delivery:'||task_id||':'||delivery_id||':'||version||CASE WHEN decision='supplement' THEN ':supplement:'||id ELSE '' END k,task_id parent FROM delivery_reviews",
  self:"SELECT rowid seq,'memory:outcome:self:'||task_id||':'||id||':'||task_revision k,task_id parent FROM task_self_completions"
 };
 type Stream=keyof typeof streams;
@@ -44,7 +44,18 @@ export function nextWindow(db:DatabaseSync,w:string,actor:string,p:Policy,proces
  const c=authorized(p,processor);
  if(!c||!c.requests||c.pending&&!c.pendingTo)return;
  const from=c.pendingTo??c.position,to={...from};
- for(const n of names){
+ // Preserve attachment checks and the precedence of explicit decisions
+ // over unreviewed deliveries. Merge accepted/returned work with records
+ // by Host receipt time so later records cannot starve an earlier review.
+ function head(n:'records'|'reviews'){
+  if(from[n]===undefined)return;
+  return db.prepare(streams[n]+' WHERE workspace_id=? AND actor_id=? AND rowid>? AND rowid<=? ORDER BY rowid LIMIT 1')
+   .get(w,actor,from[n],until?.[n]??Number.MAX_SAFE_INTEGER)?.recorded_at;
+ }
+ const review=head('reviews');
+ const order=review&&String(review)<=String(head('records')??'')?
+  ['repairs','arrivals','reviews','records','receipts','self'] as const:names;
+ for(const n of order){
   // A pre-upgrade grant has no authorized receipt cursor. Do not replay history.
   const start=from[n];
   if(start===undefined)continue;

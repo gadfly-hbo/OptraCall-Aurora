@@ -8,7 +8,7 @@ import {openWorkspaceStore} from '../../src/server/storage.ts';
 import {digest} from '../../src/server/assistant-sources.ts';
 import {assistantAccess} from '../../src/server/assistant-tools.ts';
 
-function fixture(t:TestContext){
+function fixture(t:TestContext,expectedOutcome?:string){
  const dir=realpathSync(mkdtempSync(join(tmpdir(),'aurora-x-')));
  let s=openWorkspaceStore(dir);
  t.after(()=>{s.close();rmSync(dir,{recursive:true,force:true})});
@@ -16,7 +16,7 @@ function fixture(t:TestContext){
  let api=s.forActor(actor);
  const op=()=>({workspaceId:w,operationId:randomUUID()});
  api.modelSettings.save({...op(),actorId:actor.id,expectedRevision:0,model:'sample',provider:'openai',route:'official'});
- const a=api.createCase({...op(),name:'区域合作'});
+ const a=api.createCase({...op(),name:'区域合作',...(expectedOutcome?{expectedOutcome}:{})});
  const base=()=>({...op(),caseId:a.id,expectedRevision:api.get('case',w,a.id).revision});
  const record=(content='只对本季试点承担差额')=>api.caseRecords.write({...base(),action:'create',kind:'decision',content,detail:'实绩待核',person:'本人',factAt:'2026-12-01T00:00:00Z'}).records[0]!;
  const processor=digest('isolated');
@@ -1053,6 +1053,12 @@ test('收敛 N02 实际交接退回、已传达、补件验收各自留证',asyn
  assert.doesNotMatch(seen,/内部审批/);assert.match(seen,/提供各区数量/);assert.match(seen,/请补各区数/);assert.match(seen,/sent/);
  const last=await receive('补件东区一百件，西区两百件，合计三百件。',{deliveryId:first.delivery.id,gap:gapId});
  await api.acceptance.write({...base,...state(),deliveryId:last.delivery.id,version:last.delivery.version,decision:'accepted',note:'已收到分区数'});
+ // Business facts must be available before (or without) any new insight.
+ const firstUse=await firstBrief(f,id);
+ const accepted=firstUse.background.find(x=>x.key.startsWith('memory:outcome:delivery:'+id+':')&&x.key.endsWith(':2'));
+ assert.match(accepted?.title??'',/已验收/);
+ assert.equal(accepted?.text,'补件东区一百件，西区两百件，合计三百件。');
+ assert.ok(!firstUse.background.some(x=>x.key.includes(':supplement:')));
  let final='';
  const next=f.policy.nextWork(f.processor)!;
  await processWork(f.host,w,next,async v=>{final=v.input;v.before();v.after(200)});
@@ -1141,4 +1147,96 @@ test('收敛 A初稿、B独立业务、A断行跨窗口，不丢A首次学习',a
  }
  assert.deepEqual(bodies,['改为年度签约','本季变更，\n按季度核算。']);
  assert.equal(f.policy.nextWork(f.processor),undefined);
+});
+
+async function checkedHandoff(f:ReturnType<typeof fixture>,supplied:boolean){
+ const {op,w,api}=f;
+ const ref=f.record('各部门共用年度上限');
+ const reference={kind:'case_record' as const,workspaceId:w,caseId:f.a.id,recordId:ref.id,version:1};
+ const full=(await api.materials.read(w,reference,{kind:'full'})).snapshot.body!;
+ const start=full.indexOf('共用年度');
+ const materials=[{reference,range:{kind:'excerpt' as const,start,end:start+4}}];
+ f.enable(30);
+ const task=await api.createTaskWithMaterials({...op(),name:'核算',caseId:f.a.id,initialBrief:{body:'按协议核算',providedBy:'',references:[],materials}});
+ const selected=api.briefs.view(w,task.id).current!.materials![0]!;
+ const id=task.id;
+ const state=()=>{
+  const v=api.collaboration.view(w,id);
+  return {...op(),expectedRevision:v.item.revision,expectedCollaborationRevision:v.revision};
+ };
+ const h=await api.collaboration.prepare({...state(),id,expectedBriefVersion:1,kind:'initial',predecessorId:null,recipient:'合成经办',
+  visibility:'restricted',publicSummary:'',referenceKeys:supplied?[selected.key]:[],contentIds:[],requirementsConfirmed:true,note:''});
+ const handoffId=h.handoff!.id;
+ for(const kind of ['sent','accepted','started'] as const)await api.collaboration.fact({...state(),id,handoffId,kind,evidence:'合成回执',
+  occurredAt:null,materialsProvided:true,rightsDisposition:'',priorStateBasis:''});
+ async function receive(body:string){
+  const bytes=Buffer.from(body);
+  const file=(await f.contents.save({...op(),name:'报告.md',mediaType:'text/markdown',representation:{kind:'text',coverage:'full'},
+   sizeBytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')},bytes)).content;
+  return api.deliveries.receive({...state(),taskId:id,title:'交件',kind:'final',summary:'汇总',done:'数据',notDone:'',evidence:'',limits:'',
+   source:{author:null,occurredAt:null},basis:{kind:'handoff',handoffId},materials:[{kind:'body',contentId:file.id,required:true}],
+   replaces:null});
+ }
+ const first=await receive('第一稿只有汇总，总计交付了三百件。');
+ const base={taskId:id,completeTask:false,previousReviewId:null,correctionReason:null,stateEffect:'keep' as const,supplementAndSend:false,opinions:[]};
+
+ const accept=async()=>api.acceptance.write({...base,...state(),deliveryId:first.delivery.id,version:1,decision:'accepted',note:'采用'});
+ const thread=api.assistant.create(randomUUID(),{kind:'task',object:id,part:'check',record:first.delivery.id,version:1});
+ return {id,accept,thread,ref,selected};
+}
+
+for(const supplied of [false,true])test('R6 核对只可读实际交接中的有效选段 '+supplied,async t=>{
+ const f=fixture(t);
+ const {thread,ref,selected}=await checkedHandoff(f,supplied);
+ const scope=await collectSources(f.host,f.w,thread);
+ const text=JSON.stringify(scope.eligible);
+ assert.match(text,/三百件/);
+ assert.equal(text.includes('共用年度'),supplied);
+ assert.doesNotMatch(text,/各部门|年度上限/);
+ if(!supplied)return;
+ scope.verifyAccess();
+ const excluded=await collectSources(f.host,f.w,{...thread,scope:{...thread.scope,exclude:['material:'+selected.key]}});
+ assert.doesNotMatch(JSON.stringify(excluded.eligible),/共用年度/);
+ f.withdraw(ref.id);
+ assert.throws(scope.verifyAccess);
+ assert.doesNotMatch(JSON.stringify((await collectSources(f.host,f.w,thread)).eligible),/共用年度/);
+});
+
+test('R6 在途验收淘汰未验稿，先于后到的其他业务处理验收，保留其他工作',async t=>{
+ const f=fixture(t);
+ const {accept}=await checkedHandoff(f,true);
+ const work=f.policy.nextWork(f.processor)!;
+ assert.equal(work.receipt,true);
+ await assert.rejects(processWork(f.host,f.w,work,async v=>{
+  v.before();await accept();v.after(200);
+  await v.tools[0]!.run({key:work.keys[0]!,kind:'observation',quote:'三百件'});
+ }),/INVALID_INPUT/);
+ assert.equal(f.policy.insights('三百件','',[]).length,0);
+ const other=f.record('新项目已启动');
+ const next=f.policy.nextWork(f.processor)!;
+ assert.deepEqual(next.keys,work.keys);
+ assert.ok(!next.receipt);
+ await processWork(f.host,f.w,next,async v=>{
+  assert.match(v.input,/已验收的交付正文/);
+  v.before();v.after(200);
+  await v.tools[0]!.run({key:next.keys[0]!,kind:'observation',quote:'三百件'});
+ });
+ assert.equal(f.policy.insights('三百件','',[]).length,1);
+ const rest=f.policy.nextWork(f.processor)!;
+ assert.ok(rest.keys[0]!.includes(other.id));
+ await processWork(f.host,f.w,rest,async v=>{v.before();v.after(200)});
+ assert.equal(f.policy.nextWork(f.processor),undefined);
+});
+
+test('R6 按目标取回的同一条记录被排除后，交接选段不可复现',async t=>{
+ const f=fixture(t,'渠道续约');
+ const {id,thread,ref}=await checkedHandoff(f,true);
+ const base='memory:'+f.a.id+':'+ref.id+':1';
+ const blocked=f.policy.recall('渠道续约','',[]).find(k=>k.key.startsWith(base+'@goal-'))!.key;;
+ const grant={mode:'workspace' as const,business:true,knowledge:true,memory:true,future:true,excluded:[blocked]};
+ f.policy.save(f.policy.read().revision,{type:'grant',grant,operation:randomUUID(),range:'',modelRevision:1},f.processor,'task:'+id);
+ const sc=await collectSources(f.host,f.w,thread);
+ sc.verifyAccess();
+ assert.equal(f.policy.currentMemory(base),false);
+ assert.equal(JSON.stringify(sc.eligible).includes('共用年度'),false);
 });
