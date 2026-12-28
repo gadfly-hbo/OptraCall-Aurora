@@ -61,10 +61,16 @@ export function linkedMethods(db:DatabaseSync,w:string,actor:LocalActor,r:RootCo
    return {id:task.id,state:'committed'};
   }catch{return {id:task.id,state:'reference'}}
  }
+ function validBasis(id:string,d:Awaited<ReturnType<typeof r.deliveries.detail>>){
+  if(d.delivery.basis.kind==='local-assessment')return true;
+  if(!d.linkedSubmission)return false;
+  const v=r.collaboration.view(w,id),round=d.delivery.basis.handoffId;
+  return v.currentHandoffId===round&&v.adoptedHandoffId===round&&r.briefs.view(w,id).current?.version===d.delivery.basis.brief.version;
+ }
  async function eligible(id:string,delivery:string,version:number,review:string){
   const d=await r.deliveries.detail(w,id,delivery,version);
   return !!d.body&&!d.body.noticeOnly&&d.completeOriginal&&!d.supersededBy&&
-   d.delivery.basis.kind==='local-assessment'&&r.acceptance.view(w,id,delivery,version).current?.id===review;
+   validBasis(id,d)&&r.acceptance.view(w,id,delivery,version).current?.id===review;
  }
  async function publish(a:Input,check:()=>void){
   fields(a,'op id deliveryId version reviewId method operation name body scope prior checked');
@@ -85,14 +91,14 @@ export function linkedMethods(db:DatabaseSync,w:string,actor:LocalActor,r:RootCo
   const snapshot=baseline?knowledgeDraft(baseline.version.snapshot):emptyKnowledgeSnapshot();
   requireLink(!previous||previous.name===name&&previous.summary.trim()!==body.trim(),'INVALID_INPUT');
   const d=await r.deliveries.detail(w,id,deliveryId,version);
-  requireLink(d.body&&!d.body.noticeOnly&&d.completeOriginal&&!d.supersededBy&&d.delivery.basis.kind==='local-assessment','MATERIAL_UNAVAILABLE');
+  requireLink(d.body&&!d.body.noticeOnly&&d.completeOriginal&&!d.supersededBy&&validBasis(id,d),'MATERIAL_UNAVAILABLE');
   requireLink(body.trim()!==d.body.text?.trim(),'INVALID_INPUT');
   const sources=snapshot.sources??[];
   sources.push({kind:'delivery',workspaceId:w,taskId:id,deliveryId,version,materialId:d.body.materialId,contentId:d.body.contentId,receiptId:null});
   const verify=()=>{
    check();
    const fact=outcomeFact(db,w,actor.id,origin),limits=readPolicy(db,w,actor.id).limits;
-   requireLink(fact&&!confirmedMethod(db,w,actor.id,origin)&&r.acceptance.view(w,id,deliveryId,version).current?.id===reviewId,'STALE');
+   requireLink(fact&&validBasis(id,d)&&!confirmedMethod(db,w,actor.id,origin)&&r.acceptance.view(w,id,deliveryId,version).current?.id===reviewId,'STALE');
    const blocked=(key:string)=>limits[key]?.outbound||limits[key]?.mode==='local';
    requireLink(!blocked('task:'+id)&&!blocked(fact.parent));
    if(previous)requireLink(method(asset,n)?.fingerprint===prior,'STALE');

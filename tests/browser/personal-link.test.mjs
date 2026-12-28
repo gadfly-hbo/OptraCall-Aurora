@@ -255,6 +255,16 @@ test('F18 linked original, supplement and owner decision on the installed panel'
  }
  await b.getByText(/已通过并完成/).first().waitFor();
  await shot(buddy,'S31-done');
+ await hit(b,'去独立端提炼');
+ await buddy.waitForFunction(()=>window.requestedLink);
+ const original=r.deliveries.list(w,id).deliveries[0].id;
+ const review=r.acceptance.view(w,id,original,2).current.id;
+ const target=await buddy.evaluate(()=>window.requestedLink);
+ assert.equal(new URL(target).origin,host.origin);
+ assert.equal(new URL(target).hash,'#linked-task/'+original+'/2/'+review);
+ await a.goto('about:blank');await a.goto(target);
+ await a.getByText(/已验收交付 V2/).first().waitFor();
+ await shot(a,'F21-refine');
  assert.equal(r.deliveries.list(w,id).deliveries.length,2);
  assert.equal(r.get('task',w,id).status,'done');
  assert.deepEqual(errors,[]);

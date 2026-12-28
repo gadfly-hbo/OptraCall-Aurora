@@ -2463,6 +2463,14 @@ function mailActions(t,box){
  else if(r.state==='review')box.append(button('准备原信回复',()=>prepareReply(t)));
 }
 
+function reviewAction(t,box){
+ const r=t.round;
+ if(r.state==='review'||r.reviewId)box.append(button(r.reviewId?'去独立端提炼':'去独立端验收',async()=>{
+  const x=await linkedCall('read',{id:t.id});
+  if(x.round?.record!==r.record||x.round.delivery!==r.delivery||x.round.state!==r.state||x.round.reviewId!==r.reviewId)return linkedRead(t.id,1);
+  await openPlan(x.url+'/'+r.record+'/'+r.delivery+(r.reviewId?'/'+r.reviewId:''));
+ },true));
+}
 function localPanel(t,box){
  const r=t.round;
  if(r.summary)box.append(node('p',r.summary,'paper'));
@@ -2476,11 +2484,7 @@ function localPanel(t,box){
    $('.inner p').textContent=x.body;
   },'s1-row'));
  }
- if(r.state==='review'||r.reviewId)box.append(button(r.reviewId?'去独立端提炼':'去独立端验收',async()=>{
-  const x=await linkedCall('read',{id:t.id});
-  if(x.round?.record!==r.record||x.round.delivery!==r.delivery||x.round.state!==r.state||x.round.reviewId!==r.reviewId)return linkedRead(t.id,1);
-  await openPlan(x.url+'/'+r.record+'/'+r.delivery+(r.reviewId?'/'+r.reviewId:''));
- },true));
+ reviewAction(t,box);
  if(!['working','supplement'].includes(r.state))return;
  const can=cooperate&&r.model;
  if(can)box.append(button(r.state==='supplement'?'按要求补交':'交给 WorkBuddy',()=>{
@@ -2517,6 +2521,7 @@ function roundPanel(t){
   await linkedCall(op,{id,...r.guard,...input,operation:uid()});
   await linkedRead(id,1);
  }
+ if(r.reviewId)reviewAction(t,box);
  if(r.mail){
   mailActions(t,box);
   const actions=node('footer');

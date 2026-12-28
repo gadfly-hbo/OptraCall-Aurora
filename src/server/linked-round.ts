@@ -13,6 +13,17 @@ type RecordOfWork={contract:string;agent:string;recipient:string;task:string;rou
 function requireWork(ok:unknown,code='FORBIDDEN'):asserts ok{
  if(!ok)throw Error(code);
 }
+// Either the panel committed this version, or the same originals arrived by mail
+// first and a matching panel submission recorded its second channel.
+export function linkedSubmission(db:DatabaseSync,w:string,id:string,round:string,d:{id:string;version:number;operationId:string}){
+ const agent=linkedOwner(db,w,id,round);
+ return typeof agent==='string'&&!!db.prepare(`SELECT 1 FROM root_operations
+ WHERE workspace_id=? AND json_extract(result_json,'$.contract')=? AND json_extract(result_json,'$.task')=?
+ AND json_extract(result_json,'$.round')=? AND json_extract(result_json,'$.agent')=? AND json_extract(result_json,'$.kind')='submit'
+ AND (json_extract(result_json,'$.deliveryOperation')=? OR
+ (json_extract(result_json,'$.delivery')=? AND json_extract(result_json,'$.version')=?)) LIMIT 1`)
+ .get(w,contract,id,round,agent,d.operationId,d.id,d.version);
+}
 export function linkedOwner(db:DatabaseSync,w:string,id:string,round:string){
  return db.prepare(`SELECT json_extract(result_json,'$.agent') owner FROM root_operations
  WHERE workspace_id=? AND json_extract(result_json,'$.contract')=? AND json_extract(result_json,'$.task')=?
@@ -97,7 +108,7 @@ export function linkedRound(db:DatabaseSync,w:string,actor:LocalActor,r:RootComm
   const gap=view.gaps.find(g=>g.reviewId===review?.id&&!view.responses.some(z=>z.gapId===g.id));
   if(v.item.status==='done'&&review?.decision!=='accepted')return;
   const state=v.item.status==='done'?'done':review?.decision==='supplement'&&gap?'supplement':review?.decision??'review';
-  return {...base,state,delivery:d.version,record:d.id,...(mail?{reply:status(agent,id,h.id,d.id,d.version)}:{}),...(state==='supplement'&&gap?{note:gap.note,
+  return {...base,state,delivery:d.version,record:d.id,...(review?.decision==='accepted'?{reviewId:review.id}:{}),...(mail?{reply:status(agent,id,h.id,d.id,d.version)}:{}),...(state==='supplement'&&gap?{note:gap.note,
    guard:{...base.guard,gap:gap.id,deliveryId:d.id,deliveryVersion:d.version}}:{})};
  }
  function prior(operation:string,agent:string,id:string,recipient:string,input?:object){
