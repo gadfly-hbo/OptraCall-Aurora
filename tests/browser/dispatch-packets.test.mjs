@@ -126,3 +126,33 @@ test('A01 A05–07 standalone unbound email, copy, exact Markdown, ZIP and later
   assert.deepEqual(outbound,[]);assert.deepEqual(errors,[]);
  }catch(error){console.error(errors,(await page.locator('body').innerText()).slice(-340));throw error;}
 });
+
+test('F20 five-entry task inbox imports an unclaimed draft and resumes the original reply',async t=>{
+ const dir=mkdtempSync(join(tmpdir(),'receive-')),host=await mailHost(dir);
+ const browser=await chromium.launch({executablePath:process.env.AURORA_BROWSER_EXECUTABLE});
+ t.after(async()=>{await browser.close();await host.close();rmSync(dir,{recursive:true,force:true})});
+ const p=await browser.newPage({viewport:{width:1360,height:860}});
+ p.setDefaultTimeout(6000);
+ const click=name=>p.getByRole('button',{name,exact:true}).last().click();
+ const shot=async key=>{
+  if(process.env.S34_SHOTS)await p.screenshot({path:join(process.env.S34_SHOTS,key+'.png')});
+  assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth));
+ };
+ await p.goto(host.origin+'/?view=tasks');await p.getByPlaceholder('记一件事').click();
+ await click('输入选项');await click('导入说明书');
+ await p.getByPlaceholder('粘贴对方发来的任务说明书').fill('# 比较两家到货价\n\n协作编号：0813FAEF\n任务：T-000003 · 说明书 v2\n\n甲报价 9500 元，运费 300 元。乙包邮 10200 元。');
+ await click('预览导入');await click('创建本地草稿');
+ const verified=p.getByLabel('已核对原信和要求');
+ await verified.waitFor();await shot('07-独立端受托');
+ assert.equal(await p.getByRole('button',{name:'完成',exact:true}).count(),0);
+ await verified.check();await click('承接并自行办理');
+ await click('准备原信回复');await p.getByLabel('回复内容').fill('甲含运费 9800 元，比乙节省 400 元。');
+ await shot('08-独立端回复');await click('确认保存');
+ const record='已在原邮箱回复并核实原件';
+ await p.getByRole('button',{name:record}).waitFor();await p.reload();
+ await p.getByRole('button',{name:record}).waitFor();
+ await click('更多操作');await click('外发与往来');
+ await p.getByRole('heading',{name:'受托任务'}).waitFor();
+ await p.locator('#mail-correspondence').getByRole('button',{name:record}).click();
+ await p.getByText('已登记本人回信，等待原派发方验收。').waitFor();await shot('09-独立端登记');
+});

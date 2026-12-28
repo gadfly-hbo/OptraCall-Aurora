@@ -180,3 +180,16 @@ test('F19 service sent identity is account scoped, conflicting references and im
  assert.equal(check({...reply,key:''}),false);
  assert.equal(associate([{...row,closed:true}],[sent,reply])[0]?.matched,false);
 });
+
+test('F19 contradictory service rows never fall back to the thread, in either order',()=>{
+ const sent={key:'sent',source:{kind:'gmail' as const,id:'sid'},sent:true,at,from:round.from,to:[round.to],
+  subject:round.subject,messageId:'<service@example.org>',thread:round.thread,references:[],junk:false,automatic:false};
+ const reply={key:'r',at,from:round.to,to:[round.from],subject:'Re: '+round.subject,thread:round.thread,
+  messageId:'<reply@example.org>',references:['<wrong@example.org>'],junk:false,automatic:false};
+ for(const conflict of [{...sent,sent:false},{...sent,source:{kind:'gmail' as const,id:'other'}},{...sent,subject:'different'}]){
+  for(const copies of [[sent,conflict],[conflict,sent]]){
+   const item=associate([{...round,serviceId:'sid'}],[...copies,reply])[0]!;
+   assert.equal(item.matched,false);
+  }
+ }
+});

@@ -34,7 +34,7 @@ export function entrusted(db:DatabaseSync,w:string,actor:LocalActor){
   const row=db.prepare("SELECT result_json "+scope+" AND json_extract(result_json,'$.key')=? ORDER BY rowid DESC LIMIT 1").get(w,actor.id,key);
   return row?JSON.parse(String(row.result_json)) as Entrusted:null;
  }
- function apply(origin:Assignment,a:EntrustedInput):Entrusted{
+ function apply(origin:Assignment,a:EntrustedInput,guard?:()=>void):Entrusted{
   function current():Entrusted{
    const old=read(origin.key);
    if(old){need(old.digest===origin.digest&&old.task===origin.task);return old;}
@@ -45,6 +45,7 @@ export function entrusted(db:DatabaseSync,w:string,actor:LocalActor){
   need(typeof operation==='string'&&typeof step==='string'&&checked===true);
   const body=a.body??'',gap=a.gap??'';
   return runOperation(db,w,actor,operation,{contract,origin,step,revision,checked,body,gap},()=>{
+   guard?.();
    const prior=current();
    need(prior.revision===revision);
    const next={...prior,revision:prior.revision+1};
@@ -73,10 +74,10 @@ export function entrusted(db:DatabaseSync,w:string,actor:LocalActor){
   },code=>{if(code==='STORAGE_UNKNOWN')throw Error(code);throw new CollaborationError('HANDOFF_CONFLICT')});
  }
  return {
-  imported(task:string,source:ImportOrigin,a:EntrustedInput){
+  imported(task:string,source:ImportOrigin,a:EntrustedInput,guard:()=>void){
    const {code,version,digest}=source;
    need(code&&version);
-   return apply({key:hash(JSON.stringify(['import',source.source,code,version])),task,code,version,digest,letter:null},a);
+   return apply({key:hash(JSON.stringify(['import',source.source,code,version])),task,code,version,digest,letter:null},a,guard);
   },
   personal(a:Record<string,unknown>){
    if(a.step==='list'){

@@ -20,6 +20,7 @@ export const english:Readonly<Record<string,string>>={
  "核对补充要求": "Review requested changes",
  "确认并办理": "Confirm and continue",
  "确认保存": "Confirm and save",
+ "受托任务": "Received assignment",
  "本机 WorkBuddy": "WorkBuddy on this Mac",
  "其他设备、协作人或普通邮箱可直接输入地址": "Enter an address for another device, collaborator or mailbox",
  "本机办理": "Local handling",

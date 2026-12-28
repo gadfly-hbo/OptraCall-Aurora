@@ -17,7 +17,7 @@ export function associate(rounds:Round[],headers:Header[],known=new Set(rounds.m
  const byKey=new Map<string,Header>(),conflicts=new Set<string>();
  for(const h of headers){
   const prior=byKey.get(h.key);
-  if(prior&&fingerprint(prior)!==fingerprint(h))conflicts.add(h.key);
+  if(prior&&(fingerprint(prior)!==fingerprint(h)||prior.source?.kind==='gmail'&&h.source?.kind==='gmail'&&prior.source.id!==h.source.id))conflicts.add(h.key);
   byKey.set(h.key,h);
  }
  const messages=[...byKey.values()];
@@ -31,7 +31,14 @@ export function associate(rounds:Round[],headers:Header[],known=new Set(rounds.m
  const originals=new Map<Round,Header|null>();
  for(const r of rounds){
   if(!r.serviceId)continue;
-  const copies=messages.filter(m=>m.source?.kind==='gmail'&&m.source.id===r.serviceId&&m.sent);
+  const service=(m:Header)=>m.source?.kind==='gmail'&&m.source.id===r.serviceId;
+  // Overlapping batches can observe different labels for the same provider
+  // record. Preserve every conflict before collapsing rows by stable key.
+  const evidence=headers.filter(service);
+  if(evidence.some(m=>m.sent)&&evidence.some(m=>conflicts.has(m.key)||!m.sent)){
+   originals.set(r,null);continue;
+  }
+  const copies=messages.filter(m=>service(m)&&m.sent);
   if(!copies.length)continue;
   const m=copies[0]!;
   originals.set(r,copies.length===1&&m.key&&!conflicts.has(m.key)&&m.messageId&&!duplicates.has(m.messageId)&&
