@@ -24,6 +24,11 @@
 .sx-exchange>button,.sx-latest>button{margin-right:14px}
 .sx-latest .acceptance-facts{border:0;margin:10px 0;padding:0}
 .sx-latest .acceptance-facts button{white-space:normal}
+.local-review{overflow-wrap:anywhere;border-left:3px solid var(--accent);padding:0 12px}
+.local-review p{white-space:pre-wrap;margin:6px 0}
+.local-review small{display:block;color:var(--dim)}
+.local-review summary{cursor:pointer;color:var(--accent)}
+.local-review~.sx-decisions{grid-template-columns:repeat(2,minmax(0,1fr))}
 .sx-decisions{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
 .sx-decisions button{border-radius:8px;padding:10px;background:var(--hover);color:inherit}
 .sx-decisions button[aria-pressed=true]{color:var(--accent);background:var(--tint);box-shadow:inset 0 0 0 1px currentColor}

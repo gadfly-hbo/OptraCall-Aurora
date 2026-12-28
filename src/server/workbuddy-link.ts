@@ -7,7 +7,7 @@ import {createHash,randomUUID} from 'node:crypto';
 import {linkCall,localFile} from './link-channel.ts';
 import {cardEpoch} from './workbuddy-install.ts';
 
-const capabilities=[...linkActions,...roundActions,...mailActions,'outbox','planning'];
+const capabilities=[...linkActions,...roundActions,...mailActions,'outbox','planning','submitLocal'];
 type Saved={install:string;key:string;linked:boolean;token:string;task?:string;pending?:Record<string,{id:string;operation:string}>};
 type Input=Record<string,unknown>;
 
@@ -37,7 +37,7 @@ export function buddyLink(base:string,install:string){
    check();
    const {part,stamp,...action}=JSON.parse(String(input.body)) as Input;
    if(action.op==='outbox'&&action.step==='freeze')action.stamp=stamp;
-   if(part!==undefined&&(!['read','list','methods','usage','overview','caseIndex','planStatus','replyDraft','collectMail'].includes(String(action.op))||
+   if(part!==undefined&&(!['read','list','methods','usage','overview','caseIndex','planStatus','replyDraft','collectMail','original'].includes(String(action.op))||
     typeof part!=='number'||!Number.isSafeInteger(part)||part<1||typeof stamp!=='string'))throw Error('INVALID_INPUT');
    const op=action.op;
    let x=state();
@@ -61,6 +61,12 @@ export function buddyLink(base:string,install:string){
     check();return {linked:false,paired:!!x,...invitation};
    }
    const remote=(a:Input)=>linkCall(dir,{...a,install,client,session,capabilities,key:x!.key,protocol:1});
+   if(op==='downloadLocal'){
+    const f=await remote({...action,op:'original'});
+    check();
+    if(typeof f.name!=='string'||typeof f.data!=='string')throw Error('MATERIAL_UNAVAILABLE');
+    return download(base,{name:f.name,bytes:f.data});
+   }
    if(op==='downloadReply'){
     const draft=await remote({...action,op:'replyDraft'});
     check();
@@ -68,7 +74,7 @@ export function buddyLink(base:string,install:string){
     if(!f)throw Error('MATERIAL_UNAVAILABLE');
     return download(base,{name:f.name,bytes:f.data});
    }
-   const write=op==='reply'||op==='append'||op==='attach'||op==='take'||op==='submit';
+   const write=op==='submitLocal'||op==='reply'||op==='append'||op==='attach'||op==='take'||op==='submit';
    if(write){
     if(typeof action.id!=='string'||typeof action.operation!=='string'||!/^[-0-9a-f]{36}$/.test(action.id)||!/^[-0-9a-f]{36}$/.test(action.operation))throw Error('INVALID_INPUT');
     if(x.pending?.[action.id])throw Error('PENDING_REVIEW');
@@ -99,7 +105,7 @@ export function buddyLink(base:string,install:string){
     latest.task=String(result.id);file.save(latest);
    }
    // Re-read each large frame under the same authority. No cached body can outlive revocation.
-   if(!result.error&&['read','list','methods','usage','overview','caseIndex','planStatus','replyDraft','collectMail'].includes(String(op))){
+   if(!result.error&&['read','list','methods','usage','overview','caseIndex','planStatus','replyDraft','collectMail','original'].includes(String(op))){
     const body=JSON.stringify(result);
     if(part!==undefined||body.length>12000){
      const digest=createHash('sha256').update(body).digest('hex');

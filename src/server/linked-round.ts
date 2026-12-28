@@ -26,6 +26,37 @@ export function sameOriginal(a:DeliveryMaterial[],b:Pick<DeliveryMaterial,'name'
    m.expected.sha256===n.expected?.sha256&&m.expected.sizeBytes===n.expected.sizeBytes;
  });
 }
+export function linkedParts(a:Record<string,unknown>){
+   const body=a.body;
+   requireWork(typeof body==='string'&&body.length<=12000,'INVALID_INPUT');
+   const parts:{kind:'body'|'file';name:string;bytes:Buffer}[]=[];
+   if(body.trim()){
+    requireWork(substantiveBody(body),'INVALID_INPUT');
+    parts.push({kind:'body',name:'成果正文.txt',bytes:Buffer.from(body)});
+   }
+   if(a.file!==undefined){
+    const f=a.file as Record<string,unknown>;
+    requireWork(f&&Object.keys(f).sort().join()==='data,name'&&typeof f.name==='string'&&typeof f.data==='string','INVALID_INPUT');
+    const bytes=Buffer.from(f.data,'base64');
+    requireWork(bytes.length<=256*1024&&bytes.toString('base64')===f.data,'INVALID_INPUT');
+    file(f.name,bytes,null);
+    parts.push({kind:'file',name:f.name,bytes});
+   }
+   requireWork(parts.length,'INVALID_INPUT');
+   return {parts,body};
+}
+export async function storeParts(contents:ContentCommands,w:string,parts:ReturnType<typeof linkedParts>['parts'],current:()=>void){
+   const materials:DeliveryMaterialInput[]=[];
+   for(const p of parts){
+    current();
+    const {content}=await contents.save({workspaceId:w,operationId:randomUUID(),name:p.name,sizeBytes:p.bytes.length,
+     sha256:hash(p.bytes),mediaType:p.kind==='body'?'text/plain':'application/octet-stream',
+     representation:p.kind==='body'?{kind:'text',coverage:'full'}:{kind:'original_bytes'}},p.bytes);
+    materials.push({kind:p.kind,contentId:content.id,required:true});
+   }
+   current();
+   return materials;
+}
 export function linkedRound(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommands,contents:ContentCommands){
  function status(agent:string,id:string,round:string,record:string,delivery:number){
   const row=db.prepare(`SELECT id,json_extract(result_json,'$.decision') state FROM root_operations
@@ -109,22 +140,7 @@ export function linkedRound(db:DatabaseSync,w:string,actor:LocalActor,r:RootComm
    await r.collaboration.fact({...common,id,handoffId:round,kind:'update' in x&&x.update?'adopted':'accepted',
     evidence:a.letter?'本人核对原信后通过 WorkBuddy 承接 · '+String((a.letter as Record<string,unknown>).folder):'本人通过联用 WorkBuddy 承接本轮',occurredAt:null,materialsProvided:false,rightsDisposition:'',priorStateBasis:''},{beforeCommit});
   }else{
-   const body=a.body;
-   requireWork(typeof body==='string'&&body.length<=12000,'INVALID_INPUT');
-   const parts:{kind:'body'|'file';name:string;bytes:Buffer}[]=[];
-   if(body.trim()){
-    requireWork(substantiveBody(body),'INVALID_INPUT');
-    parts.push({kind:'body',name:'成果正文.txt',bytes:Buffer.from(body)});
-   }
-   if(a.file!==undefined){
-    const f=a.file as Record<string,unknown>;
-    requireWork(f&&Object.keys(f).sort().join()==='data,name'&&typeof f.name==='string'&&typeof f.data==='string','INVALID_INPUT');
-    const bytes=Buffer.from(f.data,'base64');
-    requireWork(bytes.length<=256*1024&&bytes.toString('base64')===f.data,'INVALID_INPUT');
-    file(f.name,bytes,null);
-    parts.push({kind:'file',name:f.name,bytes});
-   }
-   requireWork(parts.length,'INVALID_INPUT');
+   const {body,parts}=linkedParts(a);
    // The reply may have won the race while the local form was open. Record its
    // second origin only for the immediately preceding request on this exact handoff.
    if(x.state==='review'){
@@ -144,15 +160,7 @@ export function linkedRound(db:DatabaseSync,w:string,actor:LocalActor,r:RootComm
     },code=>{throw Error(code)});
    }
    current();
-   const materials:DeliveryMaterialInput[]=[];
-   for(const p of parts){
-    current();
-    const {content}=await contents.save({workspaceId:w,operationId:randomUUID(),name:p.name,sizeBytes:p.bytes.length,
-     sha256:hash(p.bytes),mediaType:p.kind==='body'?'text/plain':'application/octet-stream',
-     representation:p.kind==='body'?{kind:'text',coverage:'full'}:{kind:'original_bytes'}},p.bytes);
-    materials.push({kind:p.kind,contentId:content.id,required:true});
-   }
-   current();
+   const materials=await storeParts(contents,w,parts,current);
    await r.deliveries.receive({...common,taskId:id,basis:{kind:'handoff',handoffId:round},kind:'final',
     title:'WorkBuddy · '+(a.gap?'补交成果':'本机成果'),source:{author:'WorkBuddy',occurredAt:null},
     summary:body.slice(0,1000),done:'',notDone:'',limits:'',evidence:'本人通过本机联用提交，邮件传达另计',materials,

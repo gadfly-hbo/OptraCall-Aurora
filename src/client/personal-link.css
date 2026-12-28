@@ -9,6 +9,7 @@
 .link-box .link-option:has(:checked), .link-tip {background:color-mix(in srgb,#205be0 8%,var(--paper));border-color:#80a9ff}
 .link-tip {padding:12px;border-radius:8px}
 .link-box .sx-end,.link-row {display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0;flex-wrap:wrap}
+.link-box>.sx-end{position:sticky;bottom:0;padding:10px 0;background:var(--paper);border-top:1px solid var(--line)}
 .link-box section {border-top:1px solid var(--line);padding:8px 0 14px}
 .link-task {margin:24px 0}
 .link-task summary {cursor:pointer;color:var(--accent)}

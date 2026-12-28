@@ -37,7 +37,12 @@ export async function buildWorkBuddy(dir,personal=false) {
       // Five printable digits per four bytes. Exclude quotes, backslash and
       // '<' so the embedded payload cannot end the script or grow in JSON.
       const alphabet='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-:+=^!/*?&_>()[]{}@%$#';
-      const bytes=gzipSync(packed.code,{level:9,memLevel:7});
+      // Group non-ASCII runs to keep localized text in the same DEFLATE
+      // window. The two reserved delimiters never occur in the source.
+      if(/[\x01\x02]/u.test(packed.code))throw Error('Reserved panel delimiter');
+      const runs=[];
+      const program=packed.code.replace(/[^\x00-\x7f]+/gu,text=>{runs.push(text);return '\x01'});
+      const bytes=gzipSync([program,...runs].join('\x02'),{level:9,memLevel:7});
       const padded=Buffer.alloc(Math.ceil(bytes.length/4)*4);
       bytes.copy(padded);
       let data='';
@@ -57,7 +62,9 @@ export async function buildWorkBuddy(dir,personal=false) {
         const stream=new Blob([panelBytes]).stream().pipeThrough(new DecompressionStream('gzip'));
         new Response(stream).text().then(text=>{
           const script=document.createElement('script');
-          script.textContent=text;
+          const [program,...runs]=text.split('\\x02');
+          let cursor=0;
+          script.textContent=program.replace(/\\x01/g,()=>runs[cursor++]);
           document.body.append(script);
         }).catch(()=>document.querySelector('#message').textContent='面板加载失败，请更新 WorkBuddy 并重新打开。');
       `;
