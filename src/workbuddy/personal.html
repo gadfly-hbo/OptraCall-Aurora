@@ -1963,7 +1963,7 @@ const spaceBar=node('div','','flex s1-bar'),linkedPane=node('div','','s1-pane sc
 const linkedFrame=node('div','','stage'),mailList=node('aside','','column scroll');
 mailList.id='mailList';
 linkedFrame.append(mailList,linkedPane);
-const drafts=new Map();
+const drafts=new Map(),linkedReports=new Map();
 function clearList(){linkedPane.mailButtons=null;mailList.replaceChildren();linkedPane.classList.remove('mailTask')}
 function presentLink(active){
  clearTimeout(heartbeat);
@@ -2005,7 +2005,7 @@ async function linkLoad(op='open'){
   return false;
  }
  presentLink(true);
- if(c.agent&&draftOwner!==c.range||c.error==='REVOKED'){drafts.clear();planning=null;draftOwner=c.range}
+ if(c.agent&&draftOwner!==c.range||c.error==='REVOKED'){drafts.clear();linkedReports.clear();planning=null;draftOwner=c.range}
  if(c.request||c.error){
   const title=c.request?'等待独立端确认':({PAUSED:'联用已暂停',REVOKED:'联用已撤销',OFFLINE:'请打开独立端',INCOMPATIBLE:'请更新两端版本'})[c.error]||'暂时无法连接';
   linkedPane.append(node('h2',title),node('p',c.request?'打开独立端的「设置 → 本机 Agent」，核对申请 '+c.request.slice(0,8)+' 和联用范围。':'已停止访问联用空间，不会切换到个人库。'));
@@ -2058,7 +2058,7 @@ async function linkedCall(op,input){
  let data;
  try{
   data=await linkRPC(op,input);
-  if(data.state==='committed'&&['append','attach','take','submit','reply'].includes(op)){
+  if(data.state==='committed'&&['append','attach','take','submit','submitLocal','reply'].includes(op)){
    const receipt=await linkRPC('result',{id:input.id,operation:input.operation});
    if(receipt.state!=='committed')data={error:'UNKNOWN'};
   }
@@ -2321,8 +2321,8 @@ async function identify(letter){
  $('#trust').onchange=change;change();
 }
 const workInput=t=>({id:t.id,guard:t.round.guard});
-async function beginMail(t){
- const input=workInput(t);
+async function beginMail(t,selected){
+ const input={...workInput(t),selected};
  await linkedCall('authorizeMail',input);
  const cancel=async()=>{await linkedCall('stopMail',input);close()};
  sheet('请在本机页授权','<p>返回后开始办理。只提供确认页列出的内容。本轮授权 10 分钟有效。</p>',
@@ -2378,27 +2378,50 @@ function checkReply(t){
   field('basis','核对依据','area'),[button('仍待核',close),button('明确未提交',()=>record('absent')),button('本人核对已发',()=>record('reported'),true)]);
  $('.inner p').textContent=t.round.mail.subject+' · 交付 V'+t.round.delivery+' → '+t.round.mail.from;
 }
+function compareReport(t){
+ const d=linkedReports.get(t.id);
+ const actions=[button('稍后核对',close)];
+ if(t.round?.local&&['working','supplement'].includes(t.round.state))
+  actions.push(button('沿用文字再编辑',()=>mailSubmit(t,d),true));
+ sheet('任务已更新 · 核对保留稿','',actions);
+ const pane=$('.inner');
+ for(const [title,text] of [['原要求 · V'+d.version,d.brief],['现要求 · V'+t.version,t.brief],
+  ['原补充意见',d.note],['当前意见',t.round?.note],['当前交付',t.round?.summary],['保留稿',d.body],['CSV 明细',d.sample]])
+  if(text)pane.append(node('b',title),node('p',text,'paper'));
+ pane.append(node('small','文字仅保留在当前面板。'+(d.file?'请重新选择原件 · '+d.file:'')));
+}
 function mailSubmit(t,candidate){
- const r=t.round;
+ const r=t.round,local=r.local,label=r.state==='supplement'?'提交补交':'提交验收';
  const confirm=async()=>{
   const body=val('mailBody'),f=$('#mailFile').files[0],csv=val('mailCsv');
-  if(!body||body.length>12000||f&&csv||f&&(!f.size||f.size>262144))throw Error('INVALID_INPUT');
-  const data=f||csv&&new File([csv],'明细-'+r.guard.round.slice(0,8)+'-V'+((r.delivery||0)+1)+'.csv');
+  if(!body&&!(local&&(f||csv))||body.length>12000||f&&csv||f&&(!f.size||f.size>262144))throw Error('INVALID_INPUT');
+  const data=f||csv&&new File([csv],'明细-'+(r.guard.round||t.id).slice(0,8)+'-V'+((r.delivery||0)+1)+'.csv');
   let file;
   if(data){
    let bytes='';
    for(let i=0;i<data.size;i+=12000)bytes+=btoa(String.fromCharCode(...new Uint8Array(await data.slice(i,i+12000).arrayBuffer())));
    file={name:data.name,data:bytes};
   }
-  await linkedCall('submit',{id:t.id,...r.guard,body,file,operation:uid()});
+  try{
+   await linkedCall(local?'submitLocal':'submit',{id:t.id,...r.guard,body,file,operation:uid()});
+   if(local)linkedReports.delete(t.id);
+  }catch(e){
+   if(!local||e.message!=='REVISION_CONFLICT')throw e;
+   linkedReports.set(t.id,{version:t.version,brief:t.brief,note:r.note,body,sample:csv,file:f?.name});
+   await linkedRead(t.id,1);
+   if(linkedTask?.id===t.id&&linkedReports.has(t.id))compareReport(linkedTask);
+   return;
+  }
   await linkedRead(t.id,1);
-  if(linkedTask?.id===t.id&&linkedTask.round?.state==='review'&&linkedTask.round.guard.round===r.guard.round&&
+  if(!local&&linkedTask?.id===t.id&&linkedTask.round?.state==='review'&&linkedTask.round.guard.round===r.guard.round&&
     linkedTask.round.delivery===(r.delivery||0)+1)await prepareReply(linkedTask);
  };
- askFor('提交成果并回复','<p class="paper"></p>'+field('mailBody','成果正文','area')+
+ askFor(local?(candidate?.brief?'编辑保留稿':candidate?'核对候选成果':'手工填写'):'提交成果并回复','<p class="paper"></p>'+field('mailBody','成果正文','area')+
   field('mailCsv','CSV 明细（可选）','area')+field('mailFile','或选一份原件（最大 256 KiB）','file')+
-  '<small>先保存至本机原单，再准备原信回复。需在 WorkBuddy 确认发信。请勿包含私人备注。</small>',confirm,'确认提交并准备回复');
- $('.inner p').textContent=r.recipient+' → '+r.mail.from+'\nRe: '+r.mail.subject;
+  (local?'<small>仅提交至本机原任务，不发送邮件。</small>':'<small>先保存至本机原单，再准备原信回复。需在 WorkBuddy 确认发信。请勿包含私人备注。</small>'),confirm,local?label:'确认提交并准备回复');
+ $('#mailCsv').maxLength=30000;
+ $('.inner p').textContent=local?[t.name+' · 说明书 V'+t.version,r.summary,r.note].filter(Boolean).join('\n'):r.recipient+' → '+r.mail.from+'\nRe: '+r.mail.subject;
+ if(local&&candidate?.provided) $('.inner p').append(node('small','本次已提供 · '+date(candidate.at)+' · '+['说明书 V'+t.version,...(r.note?['补充意见']:[]),...candidate.provided].join('、')));
  $('#mailBody').value=candidate?.body||'';$('#mailCsv').value=candidate?.sample||'';
 }
 async function prepareReply(t){
@@ -2424,12 +2447,56 @@ function mailActions(t,box){
  else if(r.state==='review')box.append(button('准备原信回复',()=>prepareReply(t)));
 }
 
+function localPanel(t,box){
+ const r=t.round;
+ if(r.summary)box.append(node('p',r.summary,'paper'));
+ if(r.answered)box.append(node('b','回应 V'+r.answered.version+' 补充意见'),node('p',r.answered.note,'paper'));
+ for(const m of r.files||[]){
+  const body=m.kind==='body',label=(body?'查看正文':'下载 · '+m.name)+' · V'+m.version;
+  box.append(link(label,async()=>{
+   const x=await linkedCall(body?'original':'downloadLocal',{id:t.id,record:r.record,delivery:m.version,material:m.id});
+   if(!body){message('已核对下载 · '+x.name);return}
+   sheet(label,'<p class="paper"></p>',[button('关闭',close)]);
+   $('.inner p').textContent=x.body;
+  },'s1-row'));
+ }
+ if(r.state==='review')box.append(button('去独立端验收',async()=>{
+  const x=await linkedCall('read',{id:t.id});
+  if(x.round?.record!==r.record||x.round.delivery!==r.delivery||x.round.state!=='review')return linkedRead(t.id,1);
+  await openPlan(x.url+'/'+r.record+'/'+r.delivery);
+ },true));
+ if(!['working','supplement'].includes(r.state))return;
+ const can=cooperate&&r.model;
+ if(can)box.append(button(r.state==='supplement'?'按要求补交':'交给 WorkBuddy',()=>{
+  const options=[...r.inputs.map((m,i)=>['input:'+i,m.title,m.body]),...t.refs.map(m=>[m.id+':'+m.version+':'+m.fingerprint,m.name+' · V'+m.version,m.summary])];
+  const selected=new Set(options.map(x=>x[0]));
+  sheet('本次交给 WorkBuddy','<p class="paper"></p>',[button('取消',close),button('授权并办理',()=>beginMail(t,[...selected]),true)]);
+  const pane=$('.inner');
+  $('.inner p').textContent=[t.brief,r.note].filter(Boolean).join('\n');
+  for(const [key,title,text] of options){
+   const label=node('label',title),check=node('input');check.type='checkbox';check.checked=true;
+   check.onchange=()=>check.checked?selected.add(key):selected.delete(key);
+   label.prepend(check);pane.append(label,node('small',text,'paper'));
+  }
+  pane.append(node('p','仅本次使用，可能消耗模型额度。私人备注、未选资料和原件不提供。'+(r.excluded?'已排除其他来源 '+r.excluded+' 项。':'')));
+ },true));
+ box.append(button('手工填写',()=>mailSubmit(t),!can));
+ if(can)box.append(link('查看候选',()=>collectMail(t)),link('停止办理',async()=>{await linkedCall('stopMail',workInput(t));message('已停止本次办理。')}));
+}
 function roundPanel(t){
  const r=t.round,{id}=t;
  const labels={offered:'已匹配原任务',working:'已承接',review:'待本人验收',supplement:'需要补交',done:'已通过并完成',accepted:'本份已通过',rejected:'本份不接受',conflict:'请在独立端核对多份交付'};
  const box=node('section','','s1-bar');
- box.append(node('b',labels[r.state]+' · 第 '+r.sequence+' 轮'+(r.delivery?' · 交付 V'+r.delivery:'')),node('p',r.recipient));
+ box.append(node('b',(r.local&&r.state==='working'?'本机办理':labels[r.state])+(r.local?'':' · 第 '+r.sequence+' 轮')+(r.delivery?' · 交付 V'+r.delivery:'')),node('p',r.local?'本机 · 说明书 V'+t.version:r.recipient));
  if(r.note)box.append(node('p',r.note,'paper'));
+ if(r.local){
+  box.className='s41';
+  localPanel(t,box);
+  const bar=node('div','','flex s41-foot');
+  bar.append(...box.querySelectorAll('button.primary,button.outline'));
+  if(bar.childElementCount)linkedPane.mailButtons=bar;
+  linkedPane.append(box);return;
+ }
  async function save(op,input={}){
   await linkedCall(op,{id,...r.guard,...input,operation:uid()});
   await linkedRead(id,1);
@@ -2505,10 +2572,11 @@ async function linkedRead(id,sectionIndex=0){
    mailList.append(row);
   }
  }
- if(t.round&&sectionIndex!==3)roundPanel(t);
- if(t.round&&(sectionIndex===1||sectionIndex===2)){bottom();return}
+ if(sectionIndex<2&&linkedReports.has(id))linkedPane.append(link('核对保留稿',()=>compareReport(t)));
+ if(t.round&&sectionIndex!==3&&(!t.round.local||sectionIndex!==2))roundPanel(t);
+ if(t.round&&(sectionIndex===1||!t.round.local&&sectionIndex===2)){bottom();return}
  if(sectionIndex===1||sectionIndex===2){
-  linkedPane.append(node('p',t.outcome||'本次联用只开放说明与引用。','muted'));bottom();return;
+  linkedPane.append(node('p',t.outcome||(t.round?.local?'本机交付不产生邮件往来。请在成果与验收查看。':'本次联用只开放说明与引用。'),'muted'));bottom();return;
  }
  if(!sectionIndex)linkedPane.append(node('p',t.brief||'暂无正式说明书。','paper'),node('hr'));
  function bottom(){
@@ -2517,7 +2585,7 @@ async function linkedRead(id,sectionIndex=0){
    const current=await linkedCall('read',{id});
    await openPlan(current.url)
   }));
-  if(connection.capabilities?.includes('outbox')&&t.version&&!t.round&&t.status!=='done')
+  if(connection.capabilities?.includes('outbox')&&t.version&&(!t.round||t.round.local)&&t.status!=='done')
    foot.prepend(button(t.outcome?'邮件往来':'外发任务',()=>outbox(id),true));
   linkedPane.append(node('hr'),foot,link('刷新联用',()=>linkedRead(id,sectionIndex)));
   if(linkedPane.mailButtons)linkedPane.append(linkedPane.mailButtons);

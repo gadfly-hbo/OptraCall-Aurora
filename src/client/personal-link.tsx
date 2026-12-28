@@ -82,6 +82,12 @@ export function LinkManager({caseId='',task='',close}:{caseId?:string;task?:stri
    <small>{uiText("在 Buddy 拆解，回独立端一次确认。无需邮箱。")}</small>
   </fieldset>}
   <fieldset><legend>{uiText("本机办理")}</legend>
+   <label><input type="checkbox" checked={!!scope.submitLocal} onChange={e=>{
+    const {submitLocal,...base}=scope;select(e.target.checked?{...base,submitLocal:true}:base);
+   }}/>{uiText("允许提交本机成果与补交")}</label>
+   <small>{uiText("可查看本机交付原件和验收意见。模型取材和外发另行确认。")}</small>
+  </fieldset>
+  <fieldset><legend>{uiText("邮件协作")}</legend>
    <label><input type="checkbox" checked={scope.recipient!==undefined} onChange={e=>{
     const {recipient,outgoing,...base}=scope;
     select(e.target.checked?{...base,recipient:''}:base);
@@ -107,6 +113,7 @@ export function LinkManager({caseId='',task='',close}:{caseId?:string;task?:stri
   {state.agents.map(a=><section key={a.agent}>
    <h3>WorkBuddy · {a.paused?uiText("已暂停"):uiText("已联用")}</h3>
    <small>{uiText('已授权，在线状态以插件为准')} · {a.agent.slice(0,8)} · {label(a.scope)}</small>
+   {a.scope.submitLocal&&<p>{uiText("允许提交本机成果与补交")}</p>}
    {a.scope.createInCase&&<p>{uiText("允许在此 Case 内创建任务")}</p>}
    {a.scope.outgoing&&<p>{uiText("允许发起邮件外发")}</p>}
    {a.scope.recipient&&<p>{uiText("允许承接与交付")} · <bdi>{a.scope.recipient}</bdi></p>}

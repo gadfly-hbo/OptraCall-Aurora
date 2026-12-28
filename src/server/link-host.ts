@@ -26,7 +26,7 @@ async function packet(stream:IncomingMessage|Socket){
  }
  const value=parseStrictJson(Buffer.concat(chunks));
  requireLink(value&&typeof value==='object'&&!Array.isArray(value));
- requireLink(bytes<=65536||(value as Input).op==='submit'||(value as Input).op==='outbox','INVALID_INPUT');
+ requireLink(bytes<=65536||(value as Input).op==='submitLocal'||(value as Input).op==='submit'||(value as Input).op==='outbox','INVALID_INPUT');
  return value as Input;
 }
 export async function startLink(dir:string,current:()=>State,origin:string){
@@ -92,6 +92,7 @@ export async function startLink(dir:string,current:()=>State,origin:string){
     waiting.delete(pending.request);
    }
    requireLink(!agent.paused,'PAUSED');
+   const direct=capabilities.includes('submitLocal')&&agent.scope.submitLocal;
    const planning=capabilities.includes('planning');
    const handling=roundActions.every(k=>capabilities.includes(k));
    const native=handling&&agent.scope.recipient&&mailActions.every(op=>capabilities.includes(op));
@@ -100,12 +101,16 @@ export async function startLink(dir:string,current:()=>State,origin:string){
     const {kind,id}=agent.scope;
     requireLink(sessions.size<256||sessions.has(session),'BUSY');
     sessions.set(session,{agent,client,until:Date.now()+90000});
-    return {...(planning&&kind!=='task'?kind==='case'?{caseId:id}:{cases:true}:{}),capabilities:[...(planning?['planning']:[]),...(handling&&agent.scope.recipient?[...linkActions,...roundActions,...(native?mailActions:[]),...(outgoing?['outbox']:[])]:linkActions)],agent:agent.agent,range:agent.range,epoch:agent.epoch,scope:kind==='all'?'全部个人空间':current().label(kind,id)};
+    return {...(planning&&kind!=='task'?kind==='case'?{caseId:id}:{cases:true}:{}),capabilities:[...(direct?['submitLocal']:[]),...(planning?['planning']:[]),...(handling&&agent.scope.recipient?[...linkActions,...roundActions,...(native?mailActions:[]),...(outgoing?['outbox']:[])]:linkActions)],agent:agent.agent,range:agent.range,epoch:agent.epoch,scope:kind==='all'?'全部个人空间':current().label(kind,id)};
    }
    const check=()=>{
     const live=sessions.get(session);
     verify();requireLink(live?.client===client&&live.until>Date.now()&&live.agent===agent&&agents.includes(agent)&&agent.epoch===epoch,'STALE');
    };
+   if(action.op==='submitLocal'||action.op==='original'){
+    requireLink(direct);
+    return work.direct(action,check,agent.agent,agent.scope).then(value=>{check();return value});
+   }
    if(action.op==='caseIndex'){
     check();requireLink(planning&&agent.scope.kind==='all');fields(action,'op');
     const cases=work.cases();
@@ -161,8 +166,9 @@ export async function startLink(dir:string,current:()=>State,origin:string){
     return work.handle(action,check,agent.agent,agent.scope).then(value=>{check();return value});
    }
    requireLink(linkActions.some(op=>op===action.op)||native&&action.op==='locate');
-   const {recipient,outgoing:permission,...legacy}=agent.scope;
-   const result=work.execute(action,check,agent.agent,handling&&recipient?(outgoing?agent.scope:{...legacy,recipient}):legacy,!!native);
+   const {recipient,outgoing:permission,submitLocal,...base}=agent.scope;
+   const legacy=direct?{...base,submitLocal:true}:base;
+   const result=work.execute(action,check,agent.agent,handling&&recipient?(outgoing?{...legacy,recipient,outgoing:true}:{...legacy,recipient}):legacy,!!native);
    check();
    if(action.op==='read'&&'id' in result)return {...result,url:origin+'/tasks/'+result.id+'#linked-task'};
    return result;

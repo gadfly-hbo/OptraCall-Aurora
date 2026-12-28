@@ -621,3 +621,107 @@ test('F08 after Case revision changes only uncreated rows return to the editor',
  await a.getByText(/本案已有变化/).waitFor();
  assert.equal(r.list('task',w).filter(t=>t.caseId===ca.id).length,1);
 });
+
+test('S42 F11 linked local delivery, precise review, supplement and readback without email or model',{timeout:60000},async t=>{
+ const {a,b,host,hit,shot,buddy,r,w,errors,browser}=await surfaces(t);
+ const task=r.list('task',w).find(x=>x.name==='复核两家供应商报价'),id=task.id;
+ await a.goto(host.origin);
+ await hit(b,'进入任务信箱');await hit(b,'联用本机 Aurora');
+ await hit(a,'任务');await a.getByText(task.name,{exact:true}).first().click();
+ await hit(a,'管理联用');
+ await a.getByRole('radio',{name:/指定任务/}).check();
+ const local=a.getByLabel('允许提交本机成果与补交');
+ assert.equal(await local.isChecked(),false);
+ await local.check();
+ assert.equal(await a.getByLabel('允许承接与交付').isChecked(),false);
+ await shot(a,'授权');
+ await hit(a,'确认联用');await hit(a.locator('dialog[open]'),'完成');
+ await hit(b,'检查结果');
+ await hit(b,'成果与验收');
+ for(const n of [1,2]){
+  if(n===2)await b.getByText('请核对甲方运费。',{exact:true}).first().waitFor();
+  await b.getByRole('button',{name:'手工填写'}).waitFor();
+  await shot(buddy,'待办'+n);
+  await hit(b,'手工填写');
+  const report=n===1?'甲方报价 10000 元，低于乙方的 10200 元。':'甲方含运费 10300 元，乙方 10200 元。乙方低 100 元。';
+  await b.getByLabel('成果正文').fill(report);
+  await b.locator('input[type=file]:visible').setInputFiles({name:'明细.csv',mimeType:'text/csv',buffer:Buffer.from('甲,'+(n===1?'10000':'10300'))});
+  await shot(buddy,'送验'+n);
+  await hit(b,n===1?'提交验收':'提交补交');
+  await b.getByText(/待本人验收/).first().waitFor();
+  await hit(b,'查看正文 · V'+n);
+  await b.getByText(report,{exact:true}).first().waitFor();
+  await hit(b,'关闭');
+  await shot(buddy,'回执'+n);
+  await hit(b,'去独立端验收');
+  await buddy.waitForFunction(()=>window.requestedLink);
+  const url=await buddy.evaluate(()=>window.requestedLink);
+  await buddy.evaluate(()=>{delete window.requestedLink});
+  assert.equal(new URL(url).hash,'#linked-task/'+r.deliveries.list(w,id).deliveries[0].id+'/'+n);
+  const page=await browser.newPage({viewport:{width:1440,height:900}});
+  page.setDefaultTimeout(5000);
+  await page.goto(url);
+  await hit(page,'验收此份交付');
+  const dialog=page.locator('dialog[open]').last();
+  await dialog.getByText(report,{exact:true}).waitFor();
+  if(n===2)await dialog.getByText('请核对甲方运费。',{exact:true}).waitFor();
+  await hit(dialog,n===1?'要求补充':'通过并完成');
+  if(n===1)await dialog.getByRole('textbox',{name:'验收说明',exact:true}).fill('请核对甲方运费。');
+  await shot(page,'验收'+n);
+  await hit(dialog,'确认验收结论');
+  await dialog.waitFor({state:'hidden'});
+  if(n===1){
+   await page.getByText('待本机补交 · 无需外发',{exact:true}).waitFor();
+   assert.equal(await page.getByText(/待传达|尚无人工传达/).count(),0);
+   await shot(page,'已要求补充');
+  }
+  await page.close();
+  await hit(b,'刷新联用');
+ }
+ await b.getByText(/已通过并完成/).first().waitFor();
+ await b.getByText('回应 V1 补充意见',{exact:true}).waitFor();
+ await b.getByText('请核对甲方运费。',{exact:true}).waitFor();
+ await shot(buddy,'完成');
+ await hit(b,'往来');
+ await b.getByText(/本机交付不产生邮件往来/).waitFor();
+ assert.equal(r.collaboration.view(w,id).handoffs.length,0);
+ assert.equal(r.deliveries.list(w,id).deliveries.length,2);
+ assert.equal(r.get('task',w,id).status,'done');
+ assert.deepEqual(errors,[]);
+});
+
+test('S42 F09 inspect the scope and cancel before granting model access',{timeout:60000},async t=>{
+ const {a,b,host,hit,shot,buddy,r,w,errors}=await surfaces(t,true);
+ const task=r.list('task',w).find(x=>x.name==='复核两家供应商报价');
+ await a.goto(host.origin);
+ await hit(b,'进入任务信箱');await hit(b,'联用本机 Aurora');
+ await hit(a,'任务');await a.getByText(task.name,{exact:true}).first().click();
+ await hit(a,'管理联用');
+ await a.getByRole('radio',{name:/指定任务/}).check();
+ await a.getByLabel('允许提交本机成果与补交').check();
+ await a.getByLabel(/采购报价比较方法/).check();
+ await hit(a,'确认联用');await hit(a.locator('dialog[open]'),'完成');
+ await hit(b,'检查结果');
+ await hit(b,'引用方法');await hit(b,'采购报价比较方法 · V2');await hit(b,'引用 V2');
+ await hit(b,'交给 WorkBuddy');
+ await b.getByRole('checkbox',{name:/采购报价比较方法/}).uncheck();
+ await shot(buddy,'办理范围');
+ await hit(b,'取消');
+ await hit(b,'手工填写');
+ const before='已核对设备含税报价，运输另计。';
+ await b.getByLabel('成果正文').fill(before);
+ const id=task.id,base=()=>({workspaceId:w,operationId:randomUUID(),id});
+ const draft=r.briefs.saveDraft({...base(),expectedDraftRevision:0,baseVersion:1,baseTaskRevision:r.briefs.view(w,id).item.revision,
+  body:'新要求，请再核对培训费。',references:[],reason:'调整范围',providedBy:''});
+ r.briefs.save({...base(),expectedRevision:draft.item.revision,expectedVersion:1,draftRevision:draft.draft.revision});
+ await hit(b,'提交验收');
+ await b.getByText('新要求，请再核对培训费。',{exact:true}).first().waitFor();
+ await shot(buddy,'冲突');
+ await hit(b,'稍后核对');
+ await hit(b,'刷新联用');
+ await hit(b,'核对保留稿');
+ await hit(b,'沿用文字再编辑');
+ assert.equal(await b.getByLabel('成果正文').inputValue(),before);
+ assert.equal(r.deliveries.list(w,task.id).deliveries.length,0);
+ assert.deepEqual(errors,[]);
+});
