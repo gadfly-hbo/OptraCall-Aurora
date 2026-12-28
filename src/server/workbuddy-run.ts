@@ -9,6 +9,7 @@ import {openDecision,type DecisionHost} from './workbuddy-confirm.ts';
 
 type Input=Record<string,unknown>;
 type Job={request:string;mark:string;expires:number;input:Input;stamp:string;approved:boolean;turn?:string;sent?:boolean};
+function assignment(id:unknown):id is string{return typeof id==='string'&&/^[0-9a-f]{64}$/u.test(id)}
 const jobs=new Map<string,Job>();
 function requireRun(ok:unknown):asserts ok{if(!ok)throw Error('NOT_BOUND')}
 const hash=(value:unknown)=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -20,6 +21,13 @@ export function runOnce(dir:string,host:Host|undefined,space:ReturnType<typeof o
 
  async function preview(a:Input){
   const {id,rev,collab,version,previous,gap,selected}=a;
+  if(assignment(id)){
+   requireRun(Array.isArray(selected)&&!selected.length&&!a.extra);
+   const row=space.entrusted({step:'inspect',key:id},()=>decision?.check());
+   requireRun(!Array.isArray(row)&&row.letter&&row.stage==='working'&&row.revision===rev&&row.version===version);
+   const visible={body:row.letter.requirements,gap:row.gap,extra:'',materials:[]};
+   return {visible,methods:[],stamp:hash([identity,id,rev,version,row.digest,visible])};
+  }
   requireRun(uuid(id)&&Array.isArray(selected)&&selected.every(x=>typeof x==='string'));
   const v=await space.work({op:'runInput',personal:true,key:randomUUID(),id,rev,collab,version,previous,gap},log,save) as
    {body:string;gap:string;policy:number;materials:{key:string;title:string;version:string;body:string;reference:{kind:string;id:string;version:number}}[]};
@@ -40,7 +48,7 @@ export function runOnce(dir:string,host:Host|undefined,space:ReturnType<typeof o
   return job;
  }
  async function panel(a:Input){
-  requireRun(!host?.model&&uuid(a.id));
+  requireRun(!host?.model&&(uuid(a.id)||assignment(a.id)));
   if(a.action==='cancelRun'){
    if(job?.input.id===a.id)jobs.delete(identity);
    return {};
@@ -81,7 +89,7 @@ export function runOnce(dir:string,host:Host|undefined,space:ReturnType<typeof o
   const j:Job={request,input:structuredClone(a),mark:randomUUID(),expires:Date.now()+600000,stamp,approved:false};
   jobs.set(identity,j);
   try{
-   return await openDecision(decision,{operation:'本次办理',title:'说明书 V'+a.version,subtitle:'仅当前 WorkBuddy 会话 · 有效期 10 分钟',
+   return await openDecision(decision,{operation:'本次办理',title:(assignment(a.id)?'受托来信 V':'说明书 V')+a.version,subtitle:'仅当前 WorkBuddy 会话 · 有效期 10 分钟',
     notice:'仅授权本次取用。WorkBuddy 可能在同一会话中再次发送以下内容。结果仅作候选，不自动提交。',button:'授权本次办理',
     body:[visible.body,visible.gap,visible.extra,...visible.materials.map(m=>m.title+' · '+m.version+'\n'+(m.body??''))].filter(Boolean).join('\n\n')},
     async()=>{requireRun(jobs.get(identity)===j);j.approved=true},()=>{if(jobs.get(identity)===j)jobs.delete(identity)});

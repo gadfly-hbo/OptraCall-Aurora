@@ -1,3 +1,4 @@
+import {entrusted} from './entrusted.ts';
 import type {DatabaseSync} from 'node:sqlite';
 import type {ContentCommands} from '../shared/content-contracts.ts';
 import type {CreateTaskInput,LocalActor,TaskRoot} from '../shared/root-contracts.ts';
@@ -72,7 +73,7 @@ interface Port{
  workspaceId:string;actor:LocalActor;contents?:ContentCommands;scope(value:unknown):void;
  createImported(input:CreateTaskInput,origin:ImportOrigin):TaskRoot;
 }
-export function dispatchImporter(db:DatabaseSync,p:Port){
+export function dispatchImporter(db:DatabaseSync,p:Port,canWork:(task:string)=>void){
  const w=p.workspaceId,actor=p.actor.id;
  const receipts="SELECT json_extract(result_json,'$.id') task,json_extract(result_json,'$.dispatchSource') origin FROM root_operations WHERE workspace_id=? AND actor_id=? AND json_type(result_json,'$.dispatchSource')='object'";
  function source(workspace:string,task:string):ImportOrigin|null{
@@ -105,5 +106,10 @@ export function dispatchImporter(db:DatabaseSync,p:Port){
   }},{source,code,version,digest,files:saved});
   return {...preview,conflict,taskId:task.id};
  }
- return {source,importPacket};
+ function receive(workspace:string,task:string,a:import('../shared/entrusted.ts').EntrustedInput){
+  const origin=source(workspace,task);
+  check(origin);
+  return entrusted(db,w,p.actor).imported(task,origin,a,()=>canWork(task));
+ }
+ return {source,importPacket,entrusted:receive};
 }

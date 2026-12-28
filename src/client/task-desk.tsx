@@ -1,3 +1,4 @@
+import {ImportedAssignment} from './entrusted.tsx';
 import {TaskHelp} from './memory-work.tsx';
 import type {EmailPreview} from "../shared/dispatch.ts";
 import {LinkTask,request} from "./personal-link.tsx";
@@ -161,7 +162,8 @@ export function TaskDesk({registered,checkingTask,verifyingSave,desk,detail,b,c,
  let pending=true;try{pending=otherTaskWrites(w,id)}catch{/* unreadable receipts block new actions */}
  const eligible=local&&!pending&&!b.pending;
  const mail=useMailStatus(id,c.view?.revision),packets=usePackets(c);
- const active=eligible&&facts?.canComplete&&!mail.held&&mail.ready;
+ const received=packets.source?.code&&packets.source.version?packets.source:null;
+ const active=!received&&eligible&&facts?.canComplete&&!mail.held&&mail.ready;
  const round=c.view?.handoffs.find(h=>h.id===c.view?.currentHandoffId);
  const feedback=round&&c.view?.facts.findLast(f=>f.handoffId===round.id&&f.applied&&!['sent','copied','exported'].includes(f.kind));
  const request=round&&c.view?.requests.findLast(r=>r.handoffId===round.id&&r.state==='prepared');
@@ -230,8 +232,8 @@ export function TaskDesk({registered,checkingTask,verifyingSave,desk,detail,b,c,
   <section id="mail-correspondence" className="mail-correspondence" aria-label={uiText("在途回执与协作往来")}>
    <CollaborationPanel compact c={c} b={b} canNew={canNew} onReadBrief={showVersion} onEditBrief={edit}/>
   </section>
-  <DeliveryPanel mail round="" onPrepare={d=>form({mode:'create',name:d.name,initialBody:d.body,reviewOf:{...d.source,expectedRevision:d.sourceRevision},...(t.caseId?{caseId:t.caseId}:{})})}
-   task={t} collaboration={c.view} blocked={readonly||c.failed} saved={saved} refresh={retry}/>
+  {(!received||round)&&<DeliveryPanel mail round="" onPrepare={d=>form({mode:'create',name:d.name,initialBody:d.body,reviewOf:{...d.source,expectedRevision:d.sourceRevision},...(t.caseId?{caseId:t.caseId}:{})})}
+   task={t} collaboration={c.view} blocked={readonly||c.failed} saved={saved} refresh={retry}/>}
   {version!==undefined&&<BriefVersionReader workspaceId={w} id={id} number={version} onClose={()=>showVersion(undefined)}/>}
  </div>;
  const history=<Option name={uiText("版本与记录")} click={()=>open('history')}/>;
@@ -246,6 +248,7 @@ export function TaskDesk({registered,checkingTask,verifyingSave,desk,detail,b,c,
  mail.latest?.state==='rejected'&&canNew&&!round&&s&&mail.ready?<button className="sx-main" onClick={()=>open(sent?'letters':'send')}>{uiText("修改重试")}</button>:
  round&&sent&&s&&sent.briefVersion!==s.version&&canNew&&unlocked&&mail.ready&&!pending?<button className="sx-main" onClick={()=>open('send')}>{uiText("交接新版")}</button>:
  round&&question&&unlocked?<button className="sx-main" disabled={!c.canWrite} onClick={()=>open('reply')}>{uiText("答复")}</button>:
+ received&&!round?<button className="sx-main" onClick={()=>open('letters')}>{uiText("查看往来")}</button>:
  canSend?<><button className="sx-main" onClick={()=>open('send')}>{uiText("外发任务")}</button>{active&&<button onClick={()=>act('complete')}>{uiText("完成")}</button>}</>:
  active?<button className="sx-main" onClick={()=>act('complete')}>{uiText("完成")}</button>:
  done&&parentOk&&!readonly?<button className="sx-main" onClick={()=>open('create')}>{uiText("建后续")}</button>:
@@ -285,7 +288,13 @@ export function TaskDesk({registered,checkingTask,verifyingSave,desk,detail,b,c,
  {!editing&&!mode&&<>
  {(mail.error||mail.held||mail.latest?.state==='rejected')&&<MailStatus state={mail} id={id} workspaceId={w} current={false} returned={false} refresh={changed}/>}
  {panel!=='send'&&!!packets.items.length&&<p>{uiText("已准备 V")}{packets.items[0]!.version}{uiText("，尚未转交。 ")}<button className="text-link" disabled={!c.canWrite||mail.held} onClick={()=>open('register')}>{uiText("登记交接")}</button></p>}
- {packets.source&&<small>{uiText("导入自 ")}{packets.source.source}{uiText(" · 本人稿")}</small>}
+ {received?<section className="sx-exchange">
+  <small>{uiText("导入自 ")}{received.source} · {received.code} · v{received.version}</small>
+  {v?.draft?.body&&<div className="td-text"><strong>{uiText("本人稿摘录 · 要求以原信为准")}</strong>
+   <p>{v.draft.body.slice(0,500)}{v.draft.body.length>500?'…':''}</p></div>}
+  {received.files.map(f=><div key={f.id}><a className="text-link" href={'/api/contents/'+f.id+'/bytes'} download={f.name}>{f.name}</a></div>)}
+  <ImportedAssignment key={id} task={id} workspaceId={w} blocked={readonly||c.failed||ended||!parentOk}/>
+ </section>:packets.source&&<small>{uiText("导入自 ")}{packets.source.source}{uiText(" · 本人稿")}</small>}
  {round&&<section className="sx-exchange">
   {c.view?.nativeMail&&<p>{uiText("由 WorkBuddy 原生邮箱发出。请在 Buddy 核对回信与补交通知，回这里验收。")}</p>}
   <small>{round.recipient}　<button className="text-link" onClick={()=>see(round.id)}>{uiText("交接 V")}{round.briefVersion}</button></small>
@@ -328,7 +337,7 @@ export function TaskDesk({registered,checkingTask,verifyingSave,desk,detail,b,c,
  {panel==='menu'&&<Sheet title={editing?uiText('编辑选项'):uiText('更多操作')} style="popup" close={close}>
  {editing?<><Option name={uiText("和保存版比较")} click={()=>open('compare')}/><Option name={uiText("修改说明与提供者")} click={()=>open('metadata')}/><Option name={uiText("粘贴外部全文")} click={()=>open('import')}/>
  {b.dirty&&<Option name={uiText("放弃本人稿")} click={()=>open('discard')}/>}</>:<>
- {canNew&&<Option name={uiText("外发与往来")} click={()=>open(!c.view||c.view.handoffs.length||c.view.priorHistoryUnknown||!s||!mail.ready||mail.held||pending||!parentOk||c.failed||!c.canWrite?'letters':'send')}/>}
+ {canNew&&<Option name={uiText("外发与往来")} click={()=>open(received||!c.view||c.view.handoffs.length||c.view.priorHistoryUnknown||!s||!mail.ready||mail.held||pending||!parentOk||c.failed||!c.canWrite?'letters':'send')}/>}
  {question&&unlocked&&<Option name={uiText("答复")} click={()=>open('reply')}/>}
  {unlocked&&round&&c.canWrite&&<Option name={uiText("请求停止")} click={()=>open('stop')}/>}
  <Option name={uiText("任务详情")} click={()=>open('detail')}/><Option name={uiText("编辑要求")} click={edit}/></>}

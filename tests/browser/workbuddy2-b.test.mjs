@@ -74,10 +74,12 @@ test('WB03 · manual panel, two views, no model, exact versions, files and recov
  assert.equal(await second.edit.inputValue(),'保留本次手写');
  assert.equal(await second.edit.evaluate(el=>el.selectionStart),3);
  await second.edit.fill('另一个窗口的手写');
+ const taskColumn=f.locator('.stage > .column:has(> #list)');
  for(const width of [390,609,610,767,768,819,960,961,1100]){
   await p.setViewportSize({width,height:800});
   await edit.waitFor();
-  assert.equal(await f.locator('.column').isVisible(),width>=768);
+  assert.equal(await taskColumn.isVisible(),width>=768);
+  assert.equal(await f.locator('#mailList').isVisible(),false);
   assert.equal(await f.locator('.directory').isVisible(),width>960);
   assert.equal(await f.locator('body').evaluate(el=>el.scrollWidth<=el.clientWidth),true);
   assert.equal(await f.locator('#panel>header').evaluate(h=>{
@@ -89,7 +91,7 @@ test('WB03 · manual panel, two views, no model, exact versions, files and recov
   if(shots)await p.screenshot({path:join(shots,width+'.png')});
   if(width===390){await click('← 返回列表');await f.locator('.item.active').click()}
  }
- await click('专注阅读');assert.equal(await f.locator('.column').isVisible(),false);await click('退出专注');
+ await click('专注阅读');assert.equal(await taskColumn.isVisible(),false);await click('退出专注');
  await edit.fill('南京正式版');
  let release;
  hold=new Promise(r=>release=r);

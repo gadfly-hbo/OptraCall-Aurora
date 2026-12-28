@@ -28,6 +28,7 @@ type ImportedFile={name:string;size:number;sha256:string};
 export type ImportOrigin={source:string;code:string;version:number|null;digest:string;files:(ImportedFile&{id:string})[]};
 export type ImportPreview=Omit<ImportOrigin,'files'>&{name:string;text:string;files:ImportedFile[];taskId:string|null;conflict:boolean};
 export interface DispatchCommands {
+ entrusted(workspace:string,task:string,a:import('./entrusted.ts').EntrustedInput):import('./entrusted.ts').Entrusted;
  feedbackFact(input:import('./collaboration-contracts.ts').ManualFactInput):Promise<CollaborationReceipt>;
  emailPacket(input:PacketInput,signal?:AbortSignal):Promise<{record:PacketRecord;warnings:string[];originals:Uint8Array[];verify():void}>;
  registerEmail(intent:EmailIntent,outcome:EmailOutcome):CollaborationReceipt;

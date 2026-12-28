@@ -1,3 +1,4 @@
+import {ImportedAssignment} from './entrusted.tsx';
 import {inEnglish,uiText,uiLabel} from './language.ts';
 import {Writing} from './six-writing.tsx';
 import {historicalFeedback} from '../shared/dispatch.ts';
@@ -105,6 +106,7 @@ export function CollaborationPanel({c,b,canNew,recoveryId,onReadBrief,onEditBrie
  const channel=v?.facts.some(f=>f.handoffId===known?.id&&f.source==='device')?(known?.note.startsWith('邮件自主接单 ·')?'邮件自主接单':known?.note.startsWith('本机 Agent ·')?'本机 Agent':'我的设备'):v?.facts.some(f=>f.handoffId===known?.id&&f.source==='github')?'GitHub 回执':mailed(known?.id)?'邮件交接':'人工登记';
  const sent=v&&lastSent(v),saved=b.view?.current;
  const status=outgoing.latest;
+ const received=history.source?.code&&history.source.version;
  const initial=!latest&&!v?.priorHistoryUnknown&&(!status||status.state==='rejected')&&!verifyFirst;
  const waiting=!!current&&current.id===status?.operationId&&current.state.external==='sent';
  const local=v?.item.status==='queued'&&current?.state.accepted?'已承接待开始':v&&localLabels[v.item.status];
@@ -119,12 +121,12 @@ export function CollaborationPanel({c,b,canNew,recoveryId,onReadBrief,onEditBrie
  {!v?<p className="card-body" role="status">{uiText("正在读取准确交接…")}</p>:<>
  <header className="collaboration-status">
   <div className="dispatch-summary">
-   {initial?<><h2>{uiText("外发任务")}</h2><p>{b.readFailure?uiText('说明书暂不可读'):saved?uiText('说明书 v')+saved.version+uiText(' 已保存'):uiText('请先保存任务说明书')}</p></>:
+   {initial&&received?<h2>{uiText("受托任务")}</h2>:initial?<><h2>{uiText("外发任务")}</h2><p>{b.readFailure?uiText('说明书暂不可读'):saved?uiText('说明书 v')+saved.version+uiText(' 已保存'):uiText('请先保存任务说明书')}</p></>:
     <><h2>{verifyFirst?uiText('发送结果待核'):correction?uiText('已退信'):waiting?uiText('已发送 · 待承接'):local}</h2>
      <p>{known&&<><bdi>{known.recipient}</bdi> · {channel} · </>}{waiting&&status?<><bdi>{status.from}</bdi>{uiText(" 发出")}</>:known?uiLabel(externalLabels[known.state.external]):latest?uiLabel(externalLabels[latest.state.external]):verifyFirst?uiText('请先核对原记录，勿重复投递。'):uiText('原外部交接待核对')}{current?.state.paused?uiText(' · 外部暂停'):''}{current?.state.blocked?uiText(' · 有阻塞'):''}</p></>}
   </div>
   <div className="collaboration-actions">
-   {!verifyFirst&&!current&&!market.value?.intent&&!unresolved&&<button className="btn primary small" disabled={!c.canWrite||!canNew||!saved} onClick={()=>setPreparing({kind:latest?'reassign':'initial',predecessor:latest??null})}>{correction?uiText('更正地址'):latest&&terminal(latest)?uiText('另选承接人'):uiText('外发任务')}</button>}
+   {!received&&!verifyFirst&&!current&&!market.value?.intent&&!unresolved&&<button className="btn primary small" disabled={!c.canWrite||!canNew||!saved} onClick={()=>setPreparing({kind:latest?'reassign':'initial',predecessor:latest??null})}>{correction?uiText('更正地址'):latest&&terminal(latest)?uiText('另选承接人'):uiText('外发任务')}</button>}
    {outgoing.delivered&&<ReplyButton key={outgoing.delivered.operationId} sender={outgoing.delivered} workspaceId={v.item.workspaceId} task={v.item.id} changed={c.refresh}/>}
    {current&&manual&&<button className={mailed(current.id)?'text-link small':'btn primary small'} disabled={!c.canWrite||!!executionHeld} onClick={()=>setFact({h:current,kind:'sent'})}>{mailed(current.id)?uiText('人工登记'):uiText('登记反馈')}</button>}
    {current&&oldRound&&<button className="btn primary small" disabled={!!verifyFirst||!c.canWrite||!!market.value?.intent||!!market.error||!!market.value?.current?.offer}
@@ -138,7 +140,7 @@ export function CollaborationPanel({c,b,canNew,recoveryId,onReadBrief,onEditBrie
   </div>
  </header>
  {oldRound&&<p className="collaboration-version-warning">{uiText("旧渠道已停用。请联系原承接方核实进展和访问权限，人工登记不会停止外部执行。")}</p>}
- {initial&&saved&&<div className="dispatch-brief"><strong>{uiText("说明书 v")}{saved.version}</strong><p>{saved.body.slice(0,160)}</p><button className="text-link" onClick={()=>onReadBrief(saved.version)}>{uiText("查看完整要求")}</button></div>}
+ {initial&&saved&&!received&&<div className="dispatch-brief"><strong>{uiText("说明书 v")}{saved.version}</strong><p>{saved.body.slice(0,160)}</p><button className="text-link" onClick={()=>onReadBrief(saved.version)}>{uiText("查看完整要求")}</button></div>}
  {(showMail||outgoing.error)&&<MailStatus state={outgoing} id={v.item.id} workspaceId={v.item.workspaceId} refresh={c.refresh}
   current={waiting} returned={!!returned&&returned.handoffId===status?.operationId}/>}
  {current&&current.id===outgoing.latest?.operationId&&current.state.external==='sent'&&outgoing.latest.registered&&!outgoing.latest.manual&&
@@ -148,7 +150,8 @@ export function CollaborationPanel({c,b,canNew,recoveryId,onReadBrief,onEditBrie
   {unread&&<p>{uiText("暂时读不到完整记录，请稍后重试核对。")}</p>}
  </div>:executionHeld?<p className="callout warning" role="status">{uiText("原执行状态待核。请在原设备或联系原承接方确认停妥，核对前不能改派。")}</p>:verifyFirst&&<p className="callout warning" role="status">{uiText("投递结果待核，请先刷新本地往来并核对原记录。核对前暂停新外发。")}</p>}
  {history.source&&<div className="packet-note">{uiText("导入来源 · ")}{[history.source.source,history.source.code,history.source.version?'v'+history.source.version:''].filter(Boolean).join(' · ')}
-  {history.source.files.map(f=><div key={f.id}><a className="text-link" href={'/api/contents/'+f.id+'/bytes'} download={f.name}>{f.name}</a></div>)}</div>}
+  {history.source.files.map(f=><div key={f.id}><a className="text-link" href={'/api/contents/'+f.id+'/bytes'} download={f.name}>{f.name}</a></div>)}
+  {v&&history.source.code&&history.source.version&&<ImportedAssignment key={v.item.id} task={v.item.id} workspaceId={v.item.workspaceId} blocked={c.failed||!canNew}/>}</div>}
  {history.error?<p className="callout warning" role="alert">{uiText("准备记录暂不可读。")}<button className="text-link" onClick={history.refresh}>{uiText("重新读取")}</button></p>:
  history.items[0]&&<p className="packet-note">{uiText("已准备 v")}{history.items[0].version}{uiText("，未登记转交。 ")}<button className="text-link" disabled={!c.canWrite||!!verifyFirst} onClick={()=>showRegister(true)}>{uiText("登记交接")}</button></p>}
  <MailHistory mail={mail} collaboration={v}/>

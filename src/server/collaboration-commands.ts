@@ -500,7 +500,7 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
   });
  }
  return {view,preview,prepare,fact,request,updateRequest,
-  dispatch:{...dispatchImporter(db,p),feedbackFact:i=>fact(i,{},false,false,true),emailPacket:(input,signal)=>packet(input,true,signal),registerEmail,list:packets,document:(i,s)=>buildPacket(i,false,s),prepare:(i,s)=>buildPacket(i,true,s),register:registerPacket},
+  dispatch:{...dispatchImporter(db,p,id=>newWork(scope(w,id))),feedbackFact:i=>fact(i,{},false,false,true),emailPacket:(input,signal)=>packet(input,true,signal),registerEmail,list:packets,document:(i,s)=>buildPacket(i,false,s),prepare:(i,s)=>buildPacket(i,true,s),register:registerPacket},
   bindDirect:check=>{busy=check;},
   prepareDirect:(v,f)=>prepare(v,{},f,false,true),directFact:v=>fact(v,{},false,true),
   prepareMarket:prepare,

@@ -2,9 +2,9 @@ import type {ImapFlow} from 'imapflow';
 import {hash} from './dispatch-files.ts';
 import {readDispatch} from './dispatch-mime.ts';
 
-export type Round={account:string;task:string;operation:string;from:string;to:string;at:string;subject:string;messageId:string;thread:string};
+export type Round={serviceId?:string;closed?:boolean;account:string;task:string;operation:string;from:string;to:string;at:string;subject:string;messageId:string;thread:string};
 type Source={kind:'gmail';id:string}|{kind:'qq';uid:number;validity:string;folder?:string};
-export type Header={source?:Source;key:string;at:string;from:string;to:string[];subject:string;messageId:string;references:string[];thread:string;junk:boolean;automatic:boolean};
+export type Header={sent?:boolean;source?:Source;key:string;at:string;from:string;to:string[];subject:string;messageId:string;references:string[];thread:string;junk:boolean;automatic:boolean};
 export type Scan={items:Header[];partial:boolean};
 const fields=['From','To','Subject','Message-ID','References','In-Reply-To','Auto-Submitted','Precedence','Return-Path','Resent-From'];
 const limit=24;
@@ -88,7 +88,7 @@ export async function gmailHints(token:string,rounds:Round[],request:typeof fetc
      if(typeof h.name!=='string'||!fields.some(f=>f.toLowerCase()===h.name.toLowerCase())||typeof h.value!=='string'||/[\r\n]/u.test(h.value))throw Error('HEADERS');
      return h.name+': '+h.value;
     });
-    items.push({source:{kind:'gmail',id:row.id},...await parse(Buffer.from(lines.join('\r\n')+'\r\n\r\n'),hash('gmail:'+row.id),new Date(Number(data.internalDate)),data.labelIds.includes('SPAM'),data.threadId)});
+    items.push({...(data.labelIds.includes('SENT')?{sent:true}:{}),source:{kind:'gmail',id:row.id},...await parse(Buffer.from(lines.join('\r\n')+'\r\n\r\n'),hash('gmail:'+row.id),new Date(Number(data.internalDate)),data.labelIds.includes('SPAM'),data.threadId)});
    }catch{partial=true;}
   }
   if(!page.nextPageToken)break;

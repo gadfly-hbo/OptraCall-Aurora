@@ -141,6 +141,9 @@ function mount(root: string, lease: DatabaseSync, initialize: boolean) {
     }
     return Object.freeze({
       workspace: Object.freeze(workspace),
+      entrusted(input:Record<string,unknown>,check:()=>void){
+        active();check();return store.personalInbox(actor)(input);
+      },
       async outbox(input:Record<string,unknown>,check:()=>void){
         const pending=store.outboxForActor(actor,active())(input,'personal',check);
         writes.add(pending);

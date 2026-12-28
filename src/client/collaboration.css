@@ -33,3 +33,7 @@
 .collaboration-communication{overflow-wrap:anywhere}
 @media(max-width:600px){.collaboration-status,.dispatch-brief{padding:16px}.collaboration-panel>.packet-note,.collaboration-version-warning{margin-inline:16px}}
 .dispatch-return{margin-inline:22px}
+.entrusted-reply{flex:1 0 100%;min-width:0;overflow-wrap:anywhere}
+.entrusted-reply p{margin:4px 0}
+.entrusted-reply details{white-space:pre-wrap}
+.entrusted-reply textarea{width:100%;resize:vertical}

@@ -1,3 +1,4 @@
+import {entrusted} from './entrusted.ts';
 import {linkWork} from './link-work.ts';
 import {MEMORY_SCHEMA,validMemory} from './memory-schema.ts';
 import type {mailRecords} from './agent-mail-store.ts';
@@ -52,6 +53,7 @@ export interface WorkspaceStorage<Commands> {
   readonly workspace: WorkspaceInfo;
   readonly available: boolean;
   /** Trusted Host composition only; never populated from HTTP request fields. */
+  personalInbox(actor:LocalActor):ReturnType<typeof entrusted>['personal'];
   outboxForActor(actor:LocalActor,commands:CoreCommands):ReturnType<typeof buddyOutbox>;
   forActor(actor: LocalActor): Commands;
   contentsForActor(actor:LocalActor):ContentCommands;
@@ -293,6 +295,7 @@ export function openCoreStore(dataDir:string,records?:HostRecords):CoreStore {
       rootDir,dataDir,
       get workspace() { if(!closed&&openedDatabase.isOpen)lastWorkspace=readWorkspace(openedDatabase);return lastWorkspace; },
       get available() { return !closed && rootStorageAvailable(openedDatabase); },
+      personalInbox(actor){return entrusted(openedDatabase,workspace.id,actor).personal;},
       outboxForActor(actor,commands){return buddyOutbox(openedDatabase,workspace.id,actor,commands,contentsForActor(actor));},
       forActor(actor) {
         const contents=contentsForActor(actor);
