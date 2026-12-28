@@ -18,7 +18,7 @@ type App = {
   resource:{uri:string};
   content():object;
   tools:readonly {name:string}[];
-  call(name:string,args:Record<string,unknown>,reply:(result:object)=>boolean,error:(code:number)=>boolean,meta:Record<string,unknown>):boolean|Promise<boolean>;
+  call(name:string,args:Record<string,unknown>,reply:(result:object,afterFlush?:()=>Promise<void>)=>boolean,error:(code:number)=>boolean,meta:Record<string,unknown>):boolean|Promise<boolean>;
 };
 export function transport(input:Readable,output:Writable,app:App,
   signal?:(state:'protocol'|'panel'|'connected')=>void, release?:()=>Promise<void>) {
@@ -29,6 +29,7 @@ export function transport(input:Readable,output:Writable,app:App,
     return release?.();
   }
   let flush:Promise<boolean>|undefined;
+  let afterFlush:(()=>Promise<void>)|undefined;
   function dispatch(line: string) {
     const send = (message: object) => {
       const text=JSON.stringify({jsonrpc:'2.0',...message})+'\n';
@@ -81,7 +82,7 @@ export function transport(input:Readable,output:Writable,app:App,
     if (params.name === tool.name && !Object.keys(args).length) return send({id,result:app.status});
     if (!apps || !app.tools.some(t=>t.name===params.name)) return error(id,-32602);
     return app.call(String(params.name),args,
-      result=>send({id,result}),code=>error(id,code),record(params._meta)?params._meta:{});
+      (result,done)=>{afterFlush=done;return send({id,result})},code=>error(id,code),record(params._meta)?params._meta:{});
   }
 
   async function run() {
@@ -99,6 +100,10 @@ export function transport(input:Readable,output:Writable,app:App,
           if (i + 1 < parts.length) {
             flush=undefined;
             if(!await dispatch(line)||flush&&!await flush)return;
+            if(afterFlush){
+              const done=afterFlush;afterFlush=undefined;
+              await done();
+            }
             line='';discard=false;
           }
         }

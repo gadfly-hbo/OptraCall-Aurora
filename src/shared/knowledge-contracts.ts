@@ -35,7 +35,7 @@ export interface KnowledgeCommands {
  readonly management:KnowledgeManagementCommands;
  readonly sources:KnowledgeSources;
  nameMatches(workspaceId:string,name:string,excludeId:string):KnowledgeNameCheck;
- confirm(input:KnowledgeWriteInput,signal?:AbortSignal):Promise<KnowledgeReceipt>;
+ confirm(input:KnowledgeWriteInput,signal?:AbortSignal,beforePublish?:(fingerprint:string)=>void):Promise<KnowledgeReceipt>;
  get(workspaceId:string,id:string):KnowledgeAsset;
  version(workspaceId:string,id:string,version:number):KnowledgeDetail;
  directory(workspaceId:string,query?:Partial<KnowledgeQuery>):KnowledgeDirectory;

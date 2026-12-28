@@ -54,7 +54,7 @@ export function linkedLocal(db:DatabaseSync,w:string,actor:LocalActor,r:RootComm
    .get(w,actor.id,contract,agent,r.deliveries.metadata(w,id,d.id,d.version).operationId);
   return {...base,state:state==='supplement'&&(!gap||!writable)?'conflict':state,record:d.id,delivery:d.version,files,
    ...(answered?{answered:{version:answered.version,note:answered.note}}:{}),
-   summary:d.summary,note:review?.note,operation:op?.id,...(gap?{guard:{...guard,gap:gap.id,deliveryId:d.id,deliveryVersion:d.version}}:{})};
+   summary:d.summary,...(review?.decision==='accepted'&&files.some(f=>f.kind==='body'&&f.version===d.version)?{reviewId:review.id}:{}),note:review?.note,operation:op?.id,...(gap?{guard:{...guard,gap:gap.id,deliveryId:d.id,deliveryVersion:d.version}}:{})};
  }
  async function original(id:string,record:string,version:number,material:string,check:()=>void){
   function verify(){
@@ -100,7 +100,7 @@ export function linkedLocal(db:DatabaseSync,w:string,actor:LocalActor,r:RootComm
    ...('gap' in g?{respondsTo:g.gap,replaces:{deliveryId:g.deliveryId,version:g.deliveryVersion}}:{replaces:null})},
    {beforeCommit(){
     current();
-    runOperationInTransaction(db,w,actor,operation,request,()=>({contract,agent,task:id,deliveryOperation}),code=>{throw Error(code)});
+    runOperationInTransaction(db,w,actor,operation,request,()=>({contract,agent,task:id,deliveryOperation,...(a.methods?{methods:a.methods}:{})}),code=>{throw Error(code)});
    }});
   check();
   return prior(id,agent,operation,request)!;

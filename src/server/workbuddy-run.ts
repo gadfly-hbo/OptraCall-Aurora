@@ -127,7 +127,7 @@ type MailRound={local?:boolean;model?:boolean;inputs?:{title:string;body:string}
 type Candidate={provided?:string[];at?:string;selected?:string[];session?:string;stamp:string;body:string;sample:string};
 type Read=()=>Promise<Input>;
 export function linkedAssist(dir:string){
- type Live=Job&{at?:string;read:Read;check:()=>void;conversation:string};
+ type Live=Job&{at?:string;report?:(a:Input)=>Promise<Input>;read:Read;check:()=>void;conversation:string};
  const live=new Map<string,Live>();
  function candidate(id:string){return localFile<Candidate>(dir,'mail-candidate-'+id+'.json')}
  function purge(){
@@ -153,7 +153,7 @@ export function linkedAssist(dir:string){
   requireRun(JSON.stringify(visible).length<=64000);
   return {visible,stamp:hash([a.id,a.epoch,x.guard,x.mail,visible]),local:false};
  }
- async function panel(a:Input,conversation:string,read:Read,decision:DecisionHost):Promise<Input>{
+ async function panel(a:Input,conversation:string,read:Read,decision:DecisionHost,report?:(a:Input)=>Promise<Input>):Promise<Input>{
   purge();
   const {op,id}=a;
   requireRun(uuid(id)&&conversation);
@@ -175,7 +175,7 @@ export function linkedAssist(dir:string){
    return saved?.stamp===stamp&&(!local||saved.session===hash(conversation))?{candidate:saved}:{};
   }
   requireRun(op==='authorizeMail'&&(!old||old.stamp!==stamp)&&live.size<64);
-  const j:Live={input:a,conversation,stamp,read,check:decision.check,request:randomUUID(),mark:randomUUID(),approved:false,expires:Date.now()+600000};
+  const j:Live={...(report?{report}:{}),input:a,conversation,stamp,read,check:decision.check,request:randomUUID(),mark:randomUUID(),approved:false,expires:Date.now()+600000};
   live.set(id,j);
   const cancel=()=>{if(live.get(id)===j)live.delete(id)};
   try{
@@ -188,7 +188,7 @@ export function linkedAssist(dir:string){
     },cancel);
   }catch(e){cancel();throw e}
  }
- async function model(host:Host,a:Input){
+ async function model(host:Host,a:Input,onWrite?:(done:()=>Promise<void>)=>void){
   purge();
   const entry=[...live].find(([,j])=>j.mark===a.mark);
   requireRun(entry&&host.model&&host.turn);
@@ -201,6 +201,19 @@ export function linkedAssist(dir:string){
   if(a.op==='execute'){
    requireRun(!j.turn);
    if(local){
+    const methods=(j.input.selected as string[]??[]).flatMap(k=>k.startsWith('input:')?[]:[k.split(':')[2]]);
+    const report=j.report;
+    if(methods.length&&report){
+     requireRun(onWrite);
+     const operation={op:'provided',operation:j.request,id,epoch:j.input.epoch,...j.input.guard as Input,methods};
+     // A local provision means the MCP reply was written to the host. A failed
+     // acknowledgement must never invalidate an already delivered tool reply.
+     onWrite(async()=>{
+      for(let attempt=0;attempt<2;attempt++){
+       try{j.check();if((await report(operation)).ok)return}catch{/* retry the same receipt only */}
+      }
+     });
+    }
     j.at=new Date().toISOString();
     localFile(dir,'provided-'+id+'.json').save({stamp,selected:j.input.selected,at:j.at,request:j.request});
    }

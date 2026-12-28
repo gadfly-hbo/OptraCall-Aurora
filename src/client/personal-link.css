@@ -14,3 +14,11 @@
 .link-task {margin:24px 0}
 .link-task summary {cursor:pointer;color:var(--accent)}
 .link-task details .text-link {display:block;margin-block:8px}
+.six-layer.panel:has(>.sx-refine) {width:min(560px,100vw);max-height:94dvh}
+.sx-refine label {display:block;margin:12px 0}
+.link-box.sx-refine input[type=text] {width:100%;box-sizing:border-box;height:40px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:inherit;font:inherit}
+.sx-refine .sx-rule {background:#eef5ff;color:#1e427f;padding:13px 16px;border-radius:9px;margin:14px 0}
+.sx-refine .sx-rule p {margin:4px 0 0}
+.sx-refine details p {max-height:170px;overflow:auto}
+.sx-refine footer {display:flex;justify-content:flex-end;align-items:center;gap:16px;flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--line)}
+.sx-refine [role=alert] {color:var(--danger,#a33417)}

@@ -180,7 +180,7 @@ export function LinkTask({id,workspace}:{id:string;workspace:string}){
    try{const r=await request<{methods:Method[]}>({op:'methods',id});choose(r.methods);show('methods')}catch{tell(uiText("暂时无法获取方法"))}}
   }>{uiText("引用方法")}</button></div>
   {t.refs.map(m=><details key={m.id+':'+m.version}><summary>{m.name} · V{m.version}</summary>{m.summary}</details>)}
-  {!t.refs.length&&<small>{uiText("尚未引用方法。")}</small>}</section>
+  {t.unavailable?<small>{uiText('方法或来源已受限，保留历史，不能再用。')}</small>:!t.refs.length&&<small>{uiText("尚未引用方法。")}</small>}</section>
   <small role="status">{pending?uiText("保存结果待核"):message}</small>{pending&&<button onClick={check}>{uiText("核对结果")}</button>}
   {!!t.recent?.length&&<details><summary>{uiText('核对本任务最近操作')}</summary>
    {t.recent.map(e=><button className="text-link" key={e.operation} onClick={async()=>{
@@ -206,6 +206,6 @@ export function MethodUsage({id,version,go}:{id:string;version:number;go(path:st
  const {state}=useRead<{tasks:TaskChoice[]}>('usage',id,version);
  if(!state?.tasks.length)return null;
  return <details><summary>{uiText('联用任务引用')} · V{version}</summary>
-  {state.tasks.map(t=><button key={t.id} className="text-link" onClick={()=>go('/tasks/'+t.id)}>{t.code} · {t.name}</button>)}
+  {state.tasks.map(t=><button key={t.id} className="text-link" onClick={()=>go('/tasks/'+t.id)}>{t.code} · {t.name} · {uiText(({accepted:'独立验收',adopted:'已采纳',provided:'已提供',referenced:'已引用'})[t.use??'referenced'])}</button>)}
  </details>;
 }

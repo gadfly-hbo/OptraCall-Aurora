@@ -1,3 +1,4 @@
+import {linkedMethods} from './link-methods.ts';
 import {linkedLocal} from './linked-local.ts';
 import {linkPlans} from './link-plan.ts';
 import {buddyOutbox} from './buddy-outbox.ts';
@@ -28,12 +29,12 @@ type Entry={contract:typeof contract;rejected?:string;task:string;agent:string;r
 export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommands,contents:ContentCommands){
  const local=linkedLocal(db,w,actor,r,contents);
  const rounds=linkedRound(db,w,actor,r,contents);
- function getMethod(id:string,version:number,pinned=false):Method|undefined{
-  const {state,restricted,item}=r.knowledge.management.view(w,id);
+ function getMethod(id:string,version:number,pinned=false,desktop=false):Method|undefined{
+  const {state,restricted,item}=r.knowledge.management.view(w,id,version);
   if(restricted||state.archived||state.retired||state.outboundBlocked||!pinned&&item.currentVersion!==version)return;
   const {snapshot,fingerprint}=r.knowledge.version(w,id,version).version;
   if(snapshot.category!=='方法知识')return;
-  return {id,version,name:snapshot.name,summary:snapshot.summary,fingerprint};
+  return {id,version,name:snapshot.name,summary:snapshot.summary,fingerprint,...(desktop?{scope:snapshot.scope}:{})};
  }
  function methods(scope?:LinkScope,pinned=false){
   if(scope)return scope.methods.flatMap(m=>getMethod(m.id,m.version,pinned)??[]);
@@ -41,7 +42,7 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
   for(let offset:number|null=0;offset!==null;){
    const page=r.knowledge.directory(w,{category:'方法知识',offset,limit:50});
    for(const k of page.items){
-    const method=getMethod(k.id,k.currentVersion);
+    const method=getMethod(k.id,k.currentVersion,false,true);
     if(method)out.push(method);
    }
    offset=page.nextOffset;
@@ -84,6 +85,25 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
    return m?.fingerprint===k.fingerprint?[m]:[];
   });
  }
+ function references(id:string,scope?:LinkScope){
+  return visibleRefs(entries(id),scope);
+ }
+ // A provision is not an endorsement. Only an explicit adoption on the exact
+ // submission can be related to the current decision on that delivery.
+ function usage(task:string,m:Method){
+  const rows=db.prepare(`SELECT json_extract(result_json,'$.deliveryOperation') delivery
+   FROM root_operations WHERE workspace_id=? AND actor_id=? AND json_extract(result_json,'$.task')=?
+    AND json_extract(result_json,'$.contract') IN ('aurora.link-local/1','aurora.link-provided/1')
+    AND EXISTS(SELECT 1 FROM json_each(result_json,'$.methods') WHERE value=?)`).all(w,actor.id,task,m.fingerprint);
+  const adopted=rows.filter(x=>x.delivery);
+  if(!adopted.length)return rows.length?'provided':'referenced';
+  const source=r.knowledge.version(w,m.id,m.version).version.snapshot.outcomes?.some(o=>o.taskId===task);
+  if(!source&&adopted.some(x=>db.prepare(`SELECT 1 FROM delivery_versions d
+   WHERE d.workspace_id=? AND d.task_id=? AND d.operation_id=?
+   AND NOT EXISTS(SELECT 1 FROM delivery_versions n WHERE n.workspace_id=d.workspace_id AND n.task_id=d.task_id AND n.replaces_id=d.delivery_id AND n.replaces_version=d.version)
+   AND (SELECT decision FROM delivery_reviews v WHERE v.workspace_id=d.workspace_id AND v.task_id=d.task_id AND v.delivery_id=d.delivery_id AND v.version=d.version ORDER BY task_revision DESC LIMIT 1)='accepted'`).get(w,task,String(x.delivery))))return 'accepted';
+  return 'adopted';
+ }
  // A completed task alone does not prove acceptance of a particular delivery.
  function outcome(id:string,agent:string,recipient:string){
   const v=r.collaboration.view(w,id),round=v.currentHandoffId;
@@ -107,7 +127,15 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
    decision==='supplement'?'需要补交':decision==='rejected'?'未通过':'待本人验收';
   return text+' · 交付 V'+d.version+' · 详情见独立端';
  }
- function execute(a:Input,check:()=>void,agent:string,scope?:LinkScope,native=true){
+ function removed(scope:LinkScope,next:LinkScope,prior:string[]=[]){
+  const unseen=new Set(prior);
+  for(const t of r.list('task',w)){
+   if(!permitted(next,t)){unseen.delete(t.id);continue}
+   if(permitted(scope,t)&&references(t.id,scope).some(v=>!next.methods.some(m=>m.id===v.id&&m.version===v.version)))unseen.add(t.id);
+  }
+  return [...unseen];
+ }
+ function execute(a:Input,check:()=>void,agent:string,scope?:LinkScope,native=true,removedFrom:string[]=[],history=false){
   check();
   const allowedChoice=(task:Parameters<typeof choice>[0])=>choice(scope?.kind==='task'?{...task,caseId:null}:task);
   if(a.op==='locate'){
@@ -132,11 +160,16 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
    const method=getMethod(id,version,true);requireLink(method);
    const ids=new Set(db.prepare("SELECT json_extract(result_json,'$.task') task FROM root_operations WHERE workspace_id=? AND actor_id=? AND json_extract(result_json,'$.contract')=? AND json_extract(result_json,'$.method.id')=? AND json_extract(result_json,'$.method.version')=? AND json_extract(result_json,'$.method.fingerprint')=?")
     .all(w,actor.id,contract,id,version,method.fingerprint).map(row=>String(row.task)));
-   return {tasks:r.list('task',w).filter(t=>permitted(scope,t)&&ids.has(t.id)).map(allowedChoice)};
+   return {tasks:r.list('task',w).filter(t=>permitted(scope,t)&&ids.has(t.id)).map(t=>({...allowedChoice(t),use:usage(t.id,method)}))};
   }
   const task=r.get('task',w,id);
   requireLink(permitted(scope,task));
-  if(op==='methods'){fields(a,'op id');return {methods:methods(scope)}}
+  if(op==='methods'){
+   fields(a,'op id');
+   const active=methods(scope);
+   const historical=history?methods(scope,true).filter(x=>!active.some(m=>m.fingerprint===x.fingerprint)):[];
+   return {methods:active,...(historical.length?{historical}:{})};
+  }
   if(op==='read'){
    fields(a,'op id');
    const rows=entries(id),brief=r.briefs.view(w,id).current;
@@ -150,7 +183,8 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
    const round=(scope?.recipient?rounds.inspect(id,agent,scope.recipient,native):undefined)??
     (scope?.submitLocal?local.inspect(id,agent):undefined);
    const result=!round&&scope?.outgoing&&scope.recipient?outcome(id,agent,scope.recipient):undefined;
-   return {...allowedChoice(task),...(round?{round}:{}),...(result?{outcome:result}:{}),recent,brief:brief?.body??'',version:brief?.version??0,notes,refs,revision:notes.length,refRevision:refs.length};
+   const unavailable=rows.some(e=>e.method&&(!scope||removedFrom.includes(id)||scope.methods.some(m=>m.id===e.method!.id&&m.version===e.method!.version))&&!refs.some(m=>m.fingerprint===e.method!.fingerprint));
+   return {...allowedChoice(task),...(unavailable?{unavailable:true}:{}),...(round?{round}:{}),...(result?{outcome:result}:{}),recent,brief:brief?.body??'',version:brief?.version??0,notes,refs,revision:notes.length,refRevision:refs.length};
   }
   uid(operation);
   if(op==='result'){
@@ -202,7 +236,7 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
   if(next.kind==='all'||next.kind===previous.kind&&next.id===previous.id)return true;
   return previous.kind==='task'&&next.kind==='case'&&r.get('task',w,previous.id).caseId===next.id;
  }
- function cases(){return r.list('case',w).map(({id,name,code})=>({id,name,code}))}
+ function cases(){return r.list('case',w).map(({id,name,code,revision})=>({id,name,code,revision}))}
  function recipientEpochs(id:string,agents:{scope:LinkScope;epoch:string}[]){
   const task=r.get('task',w,id);
   return Object.fromEntries(agents.flatMap(({scope,epoch})=>scope.recipient&&permitted(scope,task)?[[scope.recipient,epoch]]:[]));
@@ -212,7 +246,7 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
   requireLink(scope.outgoing&&scope.recipient&&permitted(scope,r.get('task',w,a.id)));
   return buddyOutbox(db,w,actor,r,contents)(a,agent,check,scope.recipient);
  }
- function direct(a:Input,check:()=>void,agent:string,scope:LinkScope){
+ async function direct(a:Input,check:()=>void,agent:string,scope:LinkScope){
   check();uid(a.id);
   requireLink(scope.submitLocal&&permitted(scope,r.get('task',w,a.id)));
   if(a.op==='original'){
@@ -220,9 +254,26 @@ export function linkWork(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommand
    uid(a.record);uid(a.material);requireLink(typeof a.delivery==='number');
    return local.original(a.id,a.record,a.delivery,a.material,check);
   }
-  fields(a,'op id operation revision collaboration version gap deliveryId deliveryVersion body file');
+  function validate(){
+   check();
+   if(a.methods===undefined)return;
+   const methods=a.methods;
+   requireLink(Array.isArray(methods)&&methods.length>0&&new Set(methods).size===methods.length);
+   const refs=references(String(a.id),scope);
+   requireLink(methods.every(f=>refs.some(x=>x.fingerprint===f)),'STALE');
+  }
+  if(a.op==='provided'){
+   fields(a,'op id operation methods revision collaboration version gap deliveryId deliveryVersion');
+   const id=a.id;uid(a.operation);validate();
+   const x=local.inspect(id,agent);
+   requireLink(a.methods&&x?.model&&['working','supplement'].includes(x.state)&&Object.entries(x.guard).every(([k,v])=>a[k]===v),'STALE');
+   runOperation(db,w,actor,a.operation,{action:'linked-provided',agent,input:a},()=>({contract:'aurora.link-provided/1',task:id,agent,methods:a.methods}),code=>{throw Error(code)});
+   return {ok:true};
+  }
+  fields(a,'op id operation revision collaboration version gap deliveryId deliveryVersion body file methods');
   uid(a.operation);
-  return local.submit(a,a.id,agent,a.operation,check);
+  return local.submit(a,a.id,agent,a.operation,validate);
  }
- return {direct,plans:linkPlans(db,w,actor,r,methods,execute),outbox,scopeFor,methods,execute,covers,cases,handle,recipientEpochs};
+ const lessons=linkedMethods(db,w,actor,r,getMethod,references,(a,check)=>execute(a,check,'desktop'));
+ return {lessons,removed,direct,plans:linkPlans(db,w,actor,r,methods,execute),outbox,scopeFor,methods,execute,covers,cases,handle,recipientEpochs};
 }

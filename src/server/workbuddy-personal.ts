@@ -54,8 +54,9 @@ export async function personalConnector(base:string,input:Readable,output:Writab
    if(host.model){
     if(bridge?.linked()){
      if(name==='aurora_work'&&(args.op==='execute'||args.op==='deliver')){
-      const result=await bridge.model(host,args);
-      return reply({content:[{type:'text',text:JSON.stringify(result)}]});
+      let written:(()=>Promise<void>)|undefined;
+      const result=await bridge.model(host,args,fn=>{written=fn});
+      return reply({content:[{type:'text',text:JSON.stringify(result)}]},written);
      }
      throw Error('NOT_BOUND');
     }
