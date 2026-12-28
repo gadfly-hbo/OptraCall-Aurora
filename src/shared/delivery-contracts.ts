@@ -53,6 +53,7 @@ export interface DeliveryDetail {
  completeOriginal:boolean;
  supersededBy:DeliveryIdentity|null;
  body:{materialId:string;contentId:string;text:string;noticeOnly?:true}|null;
+ linkedSubmission?:true;
  relation:'current'|'historical'|'local-assessment';
 }
 export interface DeliveryReviewSummary {id:string;decision:'accepted'|'supplement'|'rejected';corrected:boolean;completeTask:boolean;stateEffect:'keep'|'reopen';actor:LocalActor;recordedAt:string;gapCount:number}
