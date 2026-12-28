@@ -276,13 +276,19 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
   const token=sessions.bind(target,history.length>0,{systemPrompt,tools,verify,restart,before,after,
    range:digest([range,saved.route,saved.provider,saved.model,saved.revision,...(selection?[digest(selection)]:[])])});
   if(!index.begin(c,revision,operationId,saved,range,intent,{restart,privateTurn:context.privateTurn,...(!automatic&&context.omitted?{omitted:context.omitted}:{})}))return;
-  if(background.length){
+  // A continued reply can rely on a method from an earlier system packet
+  // without another tool read. Bind its locator before dispatch so even
+  // interrupted replies retain the dependency. Do not resend its text.
+  const historyMethods=writing&&!restart?previous.at(-1)!.sources.filter(s=>s.key.startsWith('memory:insight:')):[];
+  if(background.length||historyMethods.length){
    context.passages.push(...packets);
    index.amend(c,operationId,turn=>{
     for(const x of background){
      context.carried.add(x.key);
      turn.sources.push({...metadata(x),...(x.text.length>720||x.key.startsWith('memory:insight:')&&JSON.parse(x.text).inference?{level:'excerpt' as const}:{})});
     }
+    for(const source of historyMethods)if(!turn.sources.some(x=>x.key===source.key))
+     turn.sources.push({...source,level:'metadata'});
    });
   }
   try{
@@ -326,7 +332,8 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
      current.verifyAccess();
      const extracting=thread.target.part==='extract'||thread.target.part==='reflection';
      const source=extracting?current.eligible.find(x=>/^(delivery|self):/u.test(x.key)):undefined;
-     if(turn.range!==current.digest||turn.model.revision!==api.modelSettings.read()?.revision)index.finish(c,op,'failed','SOURCE_CHANGED');
+     if(turn.range!==current.digest||turn.model.revision!==api.modelSettings.read()?.revision||
+        turn.sources.some(x=>x.key.startsWith('memory:insight:')&&!current.eligible.some(s=>s.key===x.key&&s.digest===x.digest)))index.finish(c,op,'failed','SOURCE_CHANGED');
      else if(extracting&&(!source||current.stale||index.coverage(c,op)!==digest([source.key,source.digest])))index.finish(c,op,'failed','EVIDENCE');
      else {
       const recovered=index.recover(c,op,current.learning,new Map(current.eligible.map(x=>[x.key,x.text])),inferences);

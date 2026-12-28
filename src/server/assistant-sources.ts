@@ -750,7 +750,11 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
  const coveredCase=t.kind==='case'&&!t.part&&!!processor&&!locked&&!stale&&policy.state==='active'&&
   grant?.mode==='workspace'&&grant.future&&grant.business&&!scope.temporary&&!scope.include.length&&
   !scope.exclude.length&&!policy.limits[owner]&&eligible.some(s=>s.key===owner);
- const range=digest([t,scope,processor,policy.epoch,...(t.part==='check'?[baseline]:[]),[...provided],eligible.map(x=>[x.key,x.digest,x.title])]);
+ // Discovery can finish between preview and send. A title hit is not a
+ // selected reference. Keep linked methods bound and validate actual reads
+ // by key and digest, including when continuing a previous turn.
+ const bound=writing&&learning?eligible.filter(x=>!x.key.startsWith('memory:insight:')||linkedMethods.has(x.key)):eligible;
+ const range=digest([t,scope,processor,policy.epoch,...(t.part==='check'?[baseline]:[]),[...provided],bound.map(x=>[x.key,x.digest,x.title])]);
  // On-demand reads keep the original authorization boundary. Rehydrate
  // only prior locators from the same range, checking the live original.
  function attach(hit:Pick<ReadSource,'key'|'title'|'link'|'text'>|undefined){
