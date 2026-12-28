@@ -10,6 +10,7 @@ import type {BriefDraftInput,BriefSaveInput,BriefSelection,BriefView,BriefVersio
 import type {TaskDetail} from '../shared/task-contracts.ts';
 import type {TaskRoot} from '../shared/root-contracts.ts';
 import {generation as workspaceGeneration} from './workspace-generation.ts';
+import {createTaskClient} from './task-api.ts';
 import {createBriefClient,briefSelection} from './brief-api.ts';
 import {ManagementClientError,managementValidation as v} from './management-api.ts';
 import {savePreference} from './ui.tsx';
@@ -100,14 +101,29 @@ export function useBrief(detail:TaskDetail,stale:boolean,onSaved:(item:TaskRoot)
   }catch{/* State retains the exact request and all text. */}finally{started.current=false;if(live(life))setBusy(false);}
  }
  // put() keeps the local editor durable. Do not replace the Host copy under review.
- // Only follow a local lifecycle or metadata receipt. A change observed on open still requires review.
+ // Follow a local receipt, or verify an uninterrupted delivery history on reopen.
  // Advance only an exact mirror of this same version, never a user's edits.
- const followingReceipt=!!(editor&&view?.current&&localUpdate&&localUpdate.from===editor.baseTaskRevision&&localUpdate.to===view.item.revision&&
-   !editing&&!pending&&!busy&&!readFailure&&!storageFailure&&
+ const mirror=!!(editor&&view?.current&&!pending&&!busy&&!readFailure&&!storageFailure&&
    (editor.workspaceGeneration??'')===workspaceGeneration&&editor.baseTaskRevision<view.item.revision&&
    editor.baseVersion===view.current.version&&editor.draftRevision===(view.draft?.revision??0)&&
    !editor.reason&&same(editor,{...editorFrom({...view,draft:null}),reason:''})&&
    (!view.draft||same(editor,view.draft)));
+ const followingReceipt=!!(mirror&&!editing&&localUpdate?.from===editor.baseTaskRevision&&localUpdate?.to===view.item.revision);
+ useEffect(()=>{
+  if(!mirror||!editor||!view||stale||failure||reviewing||localUpdate||recoveryId)return;
+  if(view.draft&&(view.draft.baseTaskRevision!==editor.baseTaskRevision||view.draft.baseVersion!==editor.baseVersion))return;
+  const ctrl=new AbortController();
+  void createTaskClient().history(w,id,undefined,ctrl.signal).then(({item,events})=>{
+   if(ctrl.signal.aborted||editorRef.current!==editor||viewRef.current!==view||pendingRef.current||
+      started.current||item.revision!==view.item.revision||item.caseId!==view.item.caseId)return;
+   const updates=events.filter(e=>e.revision>editor.baseTaskRevision);
+   if(updates.length!==item.revision-editor.baseTaskRevision||
+      !updates.every((e,i)=>e.revision===item.revision-i&&
+       ['gap_communicated','delivery_received','delivery_repaired','delivery_reviewed'].includes(e.action)))return;
+   put({...editor,baseTaskRevision:item.revision});
+  }).catch(()=>{/* Unverified history keeps the existing conflict protection. */});
+  return ()=>ctrl.abort();
+ },[mirror,editor,view,stale,failure,reviewing,localUpdate,recoveryId,w,id]);
  useEffect(()=>{
   if(!followingReceipt||stale||editorRef.current!==editor||viewRef.current!==view)return;
   put({...editor,baseTaskRevision:view.item.revision});

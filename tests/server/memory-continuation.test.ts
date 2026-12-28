@@ -1988,3 +1988,31 @@ test('N09 无长期许可可继续按原范围核读，但不提供留存工具'
  turn.finish('done');
  assert.equal(f.reopen().assistant.policy.insights('招商','',[]).length,0);
 });
+
+test('R7 前置出处的整段转引随原版本失效，不把独立同额或异源引文当作依赖',async t=>{
+ const f=fixture(t);grant(f);
+ const text='原计划首批发货两百件。实际发送一百件，其余已退回。';
+ const old=addSource(f,'北方物资调度',text,'调度单');
+ const copy=addSource(f,'周会纪要','以下是北方物资同一份调度单的转述，仅供存档。'+text,'同一调度单转述');
+ const independent=addSource(f,'补充订单','约定发送一百件，列入下月计划。','新签');
+ const other=addSource(f,'另一份纪要','北方物资调度已另行归档。以下是南方区域调度单的转述，仅供存档。'+text,'同一调度单转述');
+ const current=()=>[copy,independent,other].map(x=>f.policy.currentMemory(x.key));
+ assert.deepEqual(current(),[true,true,true]);
+ assert.ok(!f.policy.currentMemory(copy.key,[old.key]));
+ f.api.caseRecords.write({...f.op(),caseId:old.id,expectedRevision:f.api.get('case',f.w,old.id).revision,
+  recordId:old.r.id,expectedVersion:1,reason:'数量更正',action:'correct',content:'原数量撤回',detail:'修订',factAt:'2026-12-03T00:00:00Z'});
+ assert.deepEqual(current(),[false,true,true]);
+ assert.equal(f.policy.recalled(copy.key,[]),undefined);
+ const next=await open(f,independent,'核对本次发货');
+ assert.ok(!next.ctx.eligible.some(x=>x.key===copy.key));
+ assert.ok(next.ctx.eligible.some(x=>x.key===independent.raw));
+ next.finish();
+});
+
+test('R7 否定原出处并指明另一来源的引文不绑定',t=>{
+ const f=fixture(t);grant(f);
+ const text='本周发货数量为两百件，其余等下周。';
+ const old=addSource(f,'北方物资调度',text,'调度单');
+ const separate=addSource(f,'独立纪要','以下不是北方物资同一份调度单的转述，原文引自南方独立协议：'+text,'调度单另述');
+ assert.equal(f.policy.currentMemory(separate.key,[old.key]),true);
+});

@@ -58,7 +58,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
  const memories:string[]=[],directRecords:string[]=[];
  const linkedMethods=new Set<string>(),selectedRecords=new Set<string>();
  let parentKey='',parentRevision:number|undefined;
- let checkRevision:number|undefined;
+ let checkRevision:number|undefined,acceptedResponseKey:string|undefined;
  let writingVersion:string|undefined;
  const checkInputs=new Set<string>();
  const local=(key:string)=>policy.limits[key]?.mode==='local';
@@ -386,10 +386,33 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
    baseline=[x.revision,d.id,v,basis.handoffId,basis.adoptionFactId,c.currentId];
    stale=!!current.supersededBy||c.revision!==x.revision||current.relation==='historical';
    if(!stale&&c.basisState==='ready'&&report&&(!response||prior)){
+    // Only the selections actually sent with this adopted handoff. The
+    // manifest also lists unsent material and cannot itself authorize use.
+    const adopted=[];
+    if(hasReceipt&&policy.state==='active'&&policy.discovery&&grant?.mode==='workspace'&&grant.business&&grant.future){
+     const {snapshot}=api.collaboration.handoff(w,id,basis.handoffId!).handoff;
+     for(const m of snapshot.materials??[]){
+      const r=m.reference;
+      if(r.kind!=='case_record'||r.workspaceId!==w||m.origin?.kind==='package'||
+         (m.range.kind!=='full'&&m.range.kind!=='excerpt')||restrictedCaseRef(r))continue;
+      const manifest=snapshot.brief.materialManifest?.find(x=>canonical(x.reference)===canonical(r)&&
+       canonical(x.range)===canonical(m.range)&&x.sourceFingerprint===m.sourceFingerprint&&x.bodySha256===m.bodySha256);
+      if(!manifest)continue;
+      const source='memory:'+r.caseId+':'+r.recordId+':'+r.version;
+      if([materialSourceKey(manifest),'material:'+manifest.key,source,'record:'+r.recordId].some(k=>
+       policy.limits[k]||scope.exclude.includes(k)||grant.excluded?.includes(k))||
+       !api.assistant.policy.currentMemory(source,scope.exclude))continue;
+      const exact=await api.materials.read(w,r,m.range);
+      if(exact.state!=='ready'||exact.currentState!=='active'||exact.currentVersion!==r.version||
+         exact.snapshot.sourceFingerprint!==m.sourceFingerprint||exact.snapshot.bodySha256!==m.bodySha256||!exact.snapshot.body)continue;
+      memories.push(source);
+      adopted.push({version:r.version,range:m.range,body:exact.snapshot.body});
+     }
+    }
     add(key,(response?'补交':'交付')+' v'+v+' · '+(hasReceipt?'实际采用':'仅本地核对')+'说明书 v'+basis.brief.version,
      link+'?tab=delivery&delivery='+d.id+'&version='+v,'full',
      {basis:hasReceipt?'本轮实际采用':'仅本地核对，无采用事实',requirements:basis.brief.body,
-      briefVersion:basis.brief.version,kind:d.kind,prior,report});
+      briefVersion:basis.brief.version,kind:d.kind,prior,report,...(adopted.length?{handoffMaterials:adopted}:{})});
    }else add(key,'原件、采用依据或补交关系待核对','','unavailable','');
   }else if(t.part==='delivery'){
    const d=api.deliveries.metadata(w,id,t.record!,v);
@@ -639,13 +662,26 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
    if(parent&&writing)subject+=' '+JSON.parse(parent.text).name;
    if(t.kind==='task'&&grant.memory&&!privateTurn&&!stale&&!t.record&&!scope.exclude.length&&
       !thread.scope.exclude.length&&permitted(owner)&&(!writing||allowed.some(s=>s.key.startsWith('brief:'+id+':')&&permitted(s.key)&&s.level==='full'))){
-    const returned=api.deliveries.list(w,id).deliveries.find(d=>!d.supersededBy&&d.review?.decision==='supplement');
+    const deliveries=api.deliveries.list(w,id).deliveries;
+    const returned=deliveries.find(d=>!d.supersededBy&&d.review?.decision==='supplement');
     if(returned?.review){
      const key=['memory','outcome','delivery',id,returned.id,returned.version,'supplement',returned.review.id].join(':');
      const doc=permitted(key)&&await memoryDocument(api,w,key);
      if(doc){
       memories.push(key);
       add(key,'退回补充 · v'+returned.version,'/tasks/'+id,'full',{detail:doc.detail,body:doc.body,handoff:doc.handoff});
+     }
+    }
+    // A reviewed response is a task fact even if background learning skipped it.
+    // Only the current body belongs here, never the earlier handoff or private brief.
+    const response=deliveries.find(d=>!d.supersededBy&&d.response&&d.review?.decision==='accepted');
+    if(response){
+     const key=['memory','outcome','delivery',id,response.id,response.version].join(':');
+     const doc=permitted(key)&&await memoryDocument(api,w,key);
+     if(doc){
+      acceptedResponseKey=key;
+      memories.push(key);
+      add(key,'已验收补交 · v'+response.version,'/tasks/'+id,'full',doc.body);
      }
     }
    }
@@ -864,7 +900,8 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
    if(brief)background.push(brief);
    const parent=eligible.find(x=>x.key===parentKey);
    if(parent&&parent!==current)background.push(parent);
-   for(const item of eligible)if(item.key.startsWith('memory:outcome:delivery:'+id+':')&&item.key.includes(':supplement:'))background.push(item);
+   for(const item of eligible)if(item.key===acceptedResponseKey||
+     item.key.startsWith('memory:outcome:delivery:'+id+':')&&item.key.includes(':supplement:'))background.push(item);
    const direct=eligible.filter(x=>t.kind==='case'?x.key.startsWith('record:')&&x.level==='full'&&JSON.parse(x.text).state==='active':
      !!parentKey&&x.key.startsWith('memory:'+parentKey.slice(5)+':'));
    const references=eligible.filter(x=>selectedRecords.has(x.key));
