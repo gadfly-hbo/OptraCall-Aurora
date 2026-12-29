@@ -8,6 +8,8 @@ export function assistantClient(workspaceId:string,actorId:string){
   return result;
  }
  return {
+  learningStatus():Promise<import('../shared/assistant.ts').LearningStatus>{return post('','learning-status');},
+  directory():Promise<import('../shared/assistant.ts').OwnerMemory[]>{return post('','memory-directory');},
   memories():Promise<import('../shared/assistant.ts').OwnerMemory[]>{return post('','owner-memories');},
   async watchTasks(signal:AbortSignal,changed:()=>void){
    const response=await fetch('/api/assistant/task-watch',{method:'POST',signal,headers:{'X-Aurora-Request':'1','Content-Type':'application/json'},

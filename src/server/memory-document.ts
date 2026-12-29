@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import type {MaterialSnapshot} from '../shared/material-contracts.ts';
 import type {AssistantAccess} from './assistant-tools.ts';
 
-export type Document={attachment?:import('./case-insights.ts').Insight['attachment'];handoff?:{key:string;data:unknown}[];key:string;name:string;body:string;detail:string;kind:string};
+export type Document={wrappedContext?:true;attachment?:import('./case-insights.ts').Insight['attachment'];handoff?:{key:string;data:unknown}[];key:string;name:string;body:string;detail:string;kind:string};
 export async function memoryDocument(api:AssistantAccess,w:string,key:string,pending=false):Promise<Document|undefined>{
  const policy=api.assistant.policy;
  async function selected(materials:readonly Pick<MaterialSnapshot,'reference'|'range'|'sourceFingerprint'|'bodySha256'>[]){
@@ -26,10 +26,10 @@ export async function memoryDocument(api:AssistantAccess,w:string,key:string,pen
    if(!material)return;
    const {attachment,...content}=material;
    const detail=JSON.stringify({context:data.context,referencedFile:named.name,version:named.reference.version,...content});
-   return {key,name:item.title,body:data.observation,detail,kind:data.kind,attachment};
+   return {key,name:item.title,body:data.observation,detail,kind:data.kind,attachment,wrappedContext:true};
   }
   const detail=selections.length?JSON.stringify({context:data.context,decisionVersion:Number(key.split(':').at(-1)),referencedSelections:selections}):data.context;
-  return {key,name:item.title,body:data.observation,detail,kind:data.kind};
+  return {key,name:item.title,body:data.observation,detail,kind:data.kind,...(selections.length?{wrappedContext:true as const}:{})};
  }
  const row=policy.outcomeRight(key,[],pending);
  if(!row)return;

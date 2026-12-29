@@ -59,7 +59,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
  const linkedMethods=new Set<string>(),selectedRecords=new Set<string>();
  let parentKey='',parentRevision:number|undefined;
  let checkRevision:number|undefined,acceptedResponseKey:string|undefined;
- let writingVersion:string|undefined;
+ let writingVersion:string|undefined,impactText:string|undefined;
  const checkInputs=new Set<string>();
  const local=(key:string)=>policy.limits[key]?.mode==='local';
  const allowed:ReadSource[]=[],catalog:Source[]=[];
@@ -135,6 +135,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
   }
   if(canonical(api.assistant.read(thread.conversation).scope)!==canonical(thread.scope))throw new RootCommandError('REVISION_CONFLICT');
   if(api.assistant.policy.read().epoch!==policy.epoch||api.processor?.()!==processor)throw new RootCommandError('REVISION_CONFLICT');
+  if(impactText!==undefined&&impactText!==changes())throw new RootCommandError('REVISION_CONFLICT');
   if(parentRevision!==undefined&&api.get('case',w,parentKey.slice(5)).revision!==parentRevision)throw new RootCommandError('REVISION_CONFLICT');
   for(const key of directRecords)if(!api.assistant.policy.dependenciesCurrent(key,scope.exclude))throw new RootCommandError('REVISION_CONFLICT');
   for(const key of memories){
@@ -273,7 +274,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
    }catch(e){unavailable('case-actions','策略与行动',e);}
    try{
     for(const r of api.caseRecords.view(w,id).records)add('record:'+r.id+':'+r.version,r.code+' · v'+r.version,link+'?caseRecord='+r.id+'&version='+r.version,'full',
-     {kind:r.kind,state:r.state,content:r.content,detail:r.detail,factAt:r.factAt,recordedAt:r.recordedAt});
+     {kind:r.kind,state:r.state,...(r.state==='active'?{content:r.content,detail:r.detail}:{}),factAt:r.factAt,recordedAt:r.recordedAt});
    }catch(e){unavailable('case-records','决定与反馈',e);}
    try{
     const {definition:g}=api.goals.caseView(w,id);
@@ -750,6 +751,16 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
  const coveredCase=t.kind==='case'&&!t.part&&!!processor&&!locked&&!stale&&policy.state==='active'&&
   grant?.mode==='workspace'&&grant.future&&grant.business&&!scope.temporary&&!scope.include.length&&
   !scope.exclude.length&&!policy.limits[owner]&&eligible.some(s=>s.key===owner);
+ function changes(){
+  return api.assistant.policy.caseChanges(id,scope.exclude).join('\n');
+ }
+ // A status view, never a source for adoption. Bind its visible content to
+ // the original range for history, paging and each provider continuation.
+ if(coveredCase&&learning&&!privateTurn&&!t.record){
+  impactText=changes();
+  if(impactText&&permitted('impact:'+id))eligible.push({key:'impact:'+id,title:'本案依据变化与影响（可核记录）',
+   link:'/cases/'+id,level:'summary',text:impactText,digest:digest(impactText)});
+ }
  // Discovery can finish between preview and send. A title hit is not a
  // selected reference. Keep linked methods bound and validate actual reads
  // by key and digest, including when continuing a previous turn.
@@ -807,11 +818,14 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
   // resolve records committed by a previous turn in this conversation.
   const hits=api.assistant.policy.insights(query,'',scope.exclude,true);
   if(hits.length>1&&process.env.AURORA_SEMANTICA_PYTHON){
-   const subset=hits.slice(0,32).map(x=>{
+   const subset=hits.map(x=>{
     const data=JSON.parse(x.text);
     return {id:x.key,version:Number(x.key.split(':')[3]),terms:[data.ownerCorrection,data.inference?.method,data.inference?.boundary,data.inference?.counter,data.inference?.revisit,data.quote,data.condition].filter(Boolean)};
    });
-   const ranked=await rankMemory(subset,query,r=>api.assistant.policy.currentMemory(r.id,scope.exclude),undefined,signal);
+   const ranked=await rankMemory(subset,query,r=>{
+    const live=api.assistant.policy.insight(r.id,scope.exclude);
+    return !!live&&hits.some(x=>x.key===r.id&&x.text===live.text);
+   },undefined,signal);
    if(ranked.state==='stale')throw new RootCommandError('REVISION_CONFLICT');
    const exact=new Set(ranked.matches.map(m=>m.id));
    hits.sort((a,b)=>Number(b.priority)-Number(a.priority)||Number(exact.has(b.key))-Number(exact.has(a.key)));
@@ -856,6 +870,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
   if(/^memory:[a-f0-9-]{36}:/.test(x.key)&&JSON.parse(x.text).kind==='decision')return x.key.split(':')[1];
  }
  function use(x:ReadSource){
+  if(x.key.startsWith('impact:'))return '旧依据不可新用。仅列有记录的去向，未列出不代表无影响';
   if(x.key.includes(':supplement:'))return '退回事实与当时要求，未验收';
   if(linkedMethods.has(x.key))return '源自当前引用资料的既有方法及适用条件';
   const origin=choiceCase(x);
@@ -895,11 +910,53 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
   }
   if(x.key===owner||x.key===parentKey)return '本案资料';
  }
+ // Discover from this request even if the new Case title has no shared
+ // vocabulary. Keep these reads out of the durable range, as with expand().
+ const requested=new Set<string>();
+ const contextHits=new Set<string>();
+ if(coveredCase&&learning&&!privateTurn&&!t.record&&thread.input.trim()){
+  const current=eligible.find(x=>x.key===owner)!;
+  const {expectedOutcome,background}=JSON.parse(current.text);
+  // The title and an inferred method alone cannot establish relevance.
+  // Match against the authorized facts separately so a long background
+  // cannot push a direct user request out of the working set.
+  const facts=[expectedOutcome,background].filter(Boolean).join(' ').toLowerCase().slice(0,2400);
+  const terms=new Set([...facts.matchAll(/(?=(\p{Script=Han}{2}))|[a-z0-9]{3,}/gu)].map(m=>m[1]??m[0]));
+  // Background can disambiguate a reference to the current work. It must
+  // not by itself attach another case to an independent request. The Agent
+  // still has the same authorized search port for either kind of request.
+  const request=thread.input.slice(0,360).toLowerCase();
+  const contextual=/^(?:这次|本次|本案|此事|这个|这件事|当前事项)/u.test(instruction)||
+   [...terms].some(term=>request.includes(term));
+  for(const query of [request,...(contextual&&terms.size>1?[facts]:[])]){
+
+   const hits=[...api.assistant.policy.insights(query,thread.conversation,scope.exclude),
+    ...api.assistant.policy.recall(query,id,scope.exclude,undefined,true)];
+   for(const hit of hits){
+    if(hit.score<2||!permitted(hit.key))continue;
+    if(query===facts){
+     // Personal drafts are plain text, available through authorized search.
+     // They cannot attest structured Case facts, even if their text looks like JSON.
+     if(hit.key.startsWith('memory:personal:'))continue;
+     const data=JSON.parse(hit.text);
+     const source=[data.observation,data.context,data.quote,data.condition,data.detail].join(' ').toLowerCase();
+     let matches=0;
+     for(const term of terms)if(source.includes(term)&&++matches===2)break;
+     if(matches<2)continue;
+     contextHits.add(hit.key);
+    }
+    attach(hit);
+    requested.add(hit.key);
+   }
+  }
+ }
  const background:ReadSource[]=[];
  if(learning&&!privateTurn&&!stale&&!thread.scope.exclude.length&&!t.record&&(!t.part||writing)){
   const current=eligible.find(x=>x.key===owner);
   if(current){
    background.push(current);
+   const impact=eligible.find(x=>x.key.startsWith('impact:'));
+   if(impact)background.push(impact);
    const brief=writing&&eligible.find(x=>x.key.startsWith('brief:'+id+':')&&x.level==='full');
    if(brief)background.push(brief);
    const parent=eligible.find(x=>x.key===parentKey);
@@ -935,7 +992,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
     for(const phrase of phrases)anchors.add(phrase);
    }
    function relevant(x:ReadSource){
-    if(linkedMethods.has(x.key)||selectedRecords.has(x.key))return true;
+    if(linkedMethods.has(x.key)||selectedRecords.has(x.key)||contextHits.has(x.key))return true;
     if(!x.key.startsWith('memory:insight:')&&!/^memory:[a-f0-9-]{36}:/.test(x.key))return false;
     const note=JSON.parse(x.text),source=note.source??x.key;
     if(note.kind==='agreement'||note.caseOnly===caseId||caseId&&source.startsWith('memory:'+caseId+':')||
@@ -947,7 +1004,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
    const origins=new Set(primary.map(x=>x.key.startsWith('record:')?'memory:'+id+':'+x.key.slice(7):x.key));
    const priority:ReadSource[]=[],methods:ReadSource[]=[],other:ReadSource[]=[],decisions:ReadSource[]=[];
    for(const x of eligible){
-    if(!x.key.startsWith('memory:')||!catalog.some(row=>row.key===x.key)||!relevant(x))continue;
+    if(!x.key.startsWith('memory:')||(!requested.has(x.key)&&!catalog.some(row=>row.key===x.key))||!relevant(x))continue;
     const origin=choiceCase(x);
     if(!x.key.startsWith('memory:insight:')){
      if(origin&&origin!==caseId&&!x.key.includes('@'))decisions.push(x);
@@ -972,7 +1029,6 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
    // rendering of that source, without equating separate identical records.
    const linked=methods.filter(x=>linkedMethods.has(x.key));
    const selected=[...priority,...linked].slice(0,3),notes=[...methods.filter(x=>!linkedMethods.has(x.key)),...other];
-   const inferred=new Set(methods.map(x=>JSON.parse(x.text).source));
    const shownMethods=new Set(selected.filter(x=>JSON.parse(x.text).inference).map(x=>JSON.parse(x.text).source));
    for(const x of selected)origins.add(JSON.parse(x.text).source);
    function take(list:ReadSource[]){
@@ -980,11 +1036,29 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
      const item=list.shift()!;
      const note=item.key.startsWith('memory:insight:')?JSON.parse(item.text):undefined;
      const source=note?.retells??note?.source??item.key;
-     if(!note&&inferred.has(source))continue;
+     // Only a *selected* method can cover the original. An unshown
+     // whole-record quote cannot compensate for a prioritized excerpt.
+     if(!note){
+      const body=JSON.parse(item.text).observation;
+      const covers=(x:ReadSource)=>{
+       const data=JSON.parse(x.text);
+       return data.inference&&data.source===source&&data.quote===body;
+      };
+      if(selected.some(covers))continue;
+      if(!shownMethods.has(source)){
+       const full=notes.findIndex(covers);
+       if(full>=0){
+        selected.push(notes.splice(full,1)[0]!);
+        shownMethods.add(source);
+        origins.add(source);
+        break;
+       }
+      }
+     }
      if(note?.inference){
       if(shownMethods.has(source))continue;
       shownMethods.add(source);
-     }else if(origins.has(source)&&(!note||note.kind==='method'||note.kind==='observation'))continue;
+     }else if(origins.has(source)&&(note?note.kind==='method'||note.kind==='observation':!shownMethods.has(source)))continue;
      origins.add(source);
      selected.push(item);
      break;

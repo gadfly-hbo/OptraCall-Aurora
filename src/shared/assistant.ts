@@ -65,7 +65,13 @@ export interface Policy {
  notes:Record<string,string>;limits:Record<string,Limit>;
  grant?:Grant&{object:string;operation:string;processor:string;at:string;keys:string[]};
 }
-export type OwnerMemory={key:string;name:string;qualification:string;stopped?:boolean};
+export type OwnerMemory={key:string;name:string;qualification:string;stopped?:boolean;limited?:boolean;
+ detail?:{title:string;text:string;quote:string;boundary:string;kind:string;at:string;link:string;version?:number;uses:{title:string;link:string}[]}};
+export type LearningStatus={
+ state:'disabled'|'paused'|'changed'|'blocked'|'exhausted'|'ready';
+ requests?:number;sent:number;pending:number;failed:number;revised:number;lastRevision?:string;lastDispatch?:string;
+ backlog:'unknown'|'unprocessed'|'caughtUp';processed:boolean;
+};
 export type PolicyChange=
  |{type:'omitOnce';task:string;key:string;omit:boolean;version:number}
  |{type:'riskResponse';task:string;stamp:string;state:'known'|'later'|'resolved'}

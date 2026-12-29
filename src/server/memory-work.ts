@@ -17,8 +17,13 @@ type Stream=keyof typeof streams;
 const names:Stream[]=['repairs','arrivals','records','receipts','reviews','self'];
 export type Position=NonNullable<Policy['continuity']>['position'];
 export type Work={id:string;epoch:number;permission:string;from:Position;to:Position;receipt?:true;keys:string[]};
-export function watermark(db:DatabaseSync,w:string,actor:string):Position{
- const at=(name:Stream)=>Number(db.prepare(streams[name]+' WHERE workspace_id=? AND actor_id=? ORDER BY rowid DESC LIMIT 1').get(w,actor)?.seq??0);
+function unreviewed(n:Stream){
+ return n==='receipts'?` AND NOT EXISTS (SELECT 1 FROM delivery_reviews r WHERE
+   r.workspace_id=delivery_versions.workspace_id AND r.task_id=delivery_versions.task_id AND
+   r.delivery_id=delivery_versions.delivery_id AND r.version=delivery_versions.version)`:'';
+}
+export function watermark(db:DatabaseSync,w:string,actor:string,forStatus=false):Position{
+ const at=(name:Stream)=>Number(db.prepare(streams[name]+' WHERE workspace_id=? AND actor_id=?'+(forStatus?unreviewed(name):'')+' ORDER BY rowid DESC LIMIT 1').get(w,actor)?.seq??0);
  return {records:at('records'),repairs:at('repairs'),arrivals:at('arrivals'),receipts:at('receipts'),reviews:at('reviews'),self:at('self')};
 }
 export function authorized(p:Policy,processor:string){
@@ -59,10 +64,7 @@ export function nextWindow(db:DatabaseSync,w:string,actor:string,p:Policy,proces
   // A pre-upgrade grant has no authorized receipt cursor. Do not replay history.
   const start=from[n];
   if(start===undefined)continue;
-  const unreviewed=n==='receipts'?` AND NOT EXISTS (SELECT 1 FROM delivery_reviews r WHERE
-   r.workspace_id=delivery_versions.workspace_id AND r.task_id=delivery_versions.task_id AND
-   r.delivery_id=delivery_versions.delivery_id AND r.version=delivery_versions.version)`:'';
-  const rows=db.prepare(streams[n]+' WHERE workspace_id=? AND actor_id=? AND rowid>? AND rowid<=?'+unreviewed+' ORDER BY rowid LIMIT 12').all(w,actor,start,until?.[n]??Number.MAX_SAFE_INTEGER);
+  const rows=db.prepare(streams[n]+' WHERE workspace_id=? AND actor_id=? AND rowid>? AND rowid<=?'+unreviewed(n)+' ORDER BY rowid LIMIT 12').all(w,actor,start,until?.[n]??Number.MAX_SAFE_INTEGER);
   if(!rows.length)continue;
   const keys:string[]=[],unchanged=new Set<number>();
   for(const row of rows){

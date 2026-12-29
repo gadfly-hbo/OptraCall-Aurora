@@ -1,5 +1,5 @@
 import {originOf,outcomeRight} from './memory-outcomes.ts';
-import {summarizeEvidence,restorable,statementCase,marker,bodyMarker,type Insight,type Learning} from './case-insights.ts';
+import {annualScope,readInsights,summarizeEvidence,restorable,statementCase,marker,bodyMarker,type Insight,type Learning} from './case-insights.ts';
 import {canRetell,currentCaseMemory,currentEvidence} from './case-memory.ts';
 import {readPolicy} from './assistant-policy.ts';
 import {outcomeKey} from '../shared/knowledge-impact.ts';
@@ -372,7 +372,11 @@ export function commitInsights(db:DatabaseSync,w:string,actor:LocalActor,turn:st
  }
  if(batch.epoch!==policy.epoch)return;
  for(const change of batch.changes.values()){
-  if(change.action==='restore'?!restorable(db,...owner,policy,change.key,exclude):
+  // A stopped item can be removed locally by its owner without a
+  // transient restoration or any new permission for an assistant turn.
+  const ownerDelete=ownerEdit&&change.action==='delete';
+  if(ownerDelete&&!readInsights(db,...owner,policy,'','',exclude,change.key,false,undefined,1,'all').length)continue;
+  if(change.action==='restore'?!restorable(db,...owner,policy,change.key,exclude):!ownerDelete&&
      !currentCaseMemory(db,...owner,policy,change.key,exclude))continue;
   const [,,id,n]=change.key.split(':');
   if(!id||!n||!change.key.startsWith('memory:insight:'))continue;
@@ -406,7 +410,7 @@ export function commitInsights(db:DatabaseSync,w:string,actor:LocalActor,turn:st
     AND json_extract(data,'$.insight.kind')=? ORDER BY rowid DESC LIMIT 1`).get(...owner,insight.statement.caseId,insight.kind);
    if(last?.source===insight.source)continue;
   }else if(insight.agreement){
-   if(!policy.grant?.memory||!policy.discovery||policy.state!=='active'||insight.agreement.year!==new Date().getFullYear())continue;
+   if(!policy.grant?.memory||!policy.discovery||policy.state!=='active'||insight.agreement.year!==new Date().getFullYear()||!annualScope(insight.agreement.quote))continue;
   }else if(insight.review){
    if(insight.commission&&(!policy.auto||!policy.continuity?.review||policy.continuity.grant!==policy.grant.operation||policy.checks?.id!==insight.commission||
      policy.checks.processor!==policy.grant.processor))continue;
