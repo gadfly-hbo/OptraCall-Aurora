@@ -1,3 +1,4 @@
+import {linkedOwner} from './linked-round.ts';
 import {submissionRows} from './mail-receipts.ts';
 import {refreshGoogle,type GoogleDesktop} from './dispatch-gmail.ts';
 import type {GapIntent} from './dispatch-gap.ts';
@@ -194,7 +195,7 @@ export function dispatchDirectory(db:DatabaseSync,p:Owner,contents:ContentComman
      AND json_extract(i.result_json,'$.account')=? AND json_extract(o.result_json,'$.state')='rejected'
      AND unixepoch(json_extract(o.result_json,'$.at'),'subsec')+json_extract(o.result_json,'$.retrySeconds')>? LIMIT 1`).get(w,actor.id,account,Date.now()/1000);
  }
- return {gapResult,beginGap:beginGapOrSend,finishGap:finishGapOrSend,archive:replyArchive(db,p,contents),latestReview,priorMessages,review,check,read,change,reserve,contacts,saveContact,knownMessageIds,sentTasks,sends,submit,finish,reconcile,limited};
+ return {linked:(task:string,round:string)=>!!linkedOwner(db,w,task,round),gapResult,beginGap:beginGapOrSend,finishGap:finishGapOrSend,archive:replyArchive(db,p,contents),latestReview,priorMessages,review,check,read,change,reserve,contacts,saveContact,knownMessageIds,sentTasks,sends,submit,finish,reconcile,limited};
 }
 type Directory=ReturnType<typeof dispatchDirectory>;
 export function accounts(records:Directory,generation:string,vault:ReturnType<typeof mailVault>){

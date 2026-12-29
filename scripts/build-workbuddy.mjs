@@ -44,7 +44,15 @@ export async function buildWorkBuddy(dir,personal=false) {
       // The program is ASCII after extraction. CJK runs take two bytes per
       // character in UTF-16LE. Keep both in the same offline gzip stream.
       const program=packed.code.replace(/[^\x00-\x7f]+/gu,text=>{runs.push(text);return '\x01'});
-      const bytes=gzipSync(Buffer.concat([Buffer.from(program),Buffer.from(runs.join('\x02'),'utf16le')]),{level:9,memLevel:7});
+      // The high bit is free in the ASCII stream. Use it for repeated
+      // identifiers across the 32 KiB DEFLATE window. Keep a single gzip.
+      const scores=new Map(),word=/[a-zA-Z_0-9$]{3,}/g;
+      for(const token of program.match(word)??[])scores.set(token,(scores.get(token)??0)+token.length-1);
+      const words=[...scores].sort((a,b)=>b[1]-a[1]).slice(0,128).map(([token])=>token);
+      const codes=new Map(words.map((token,i)=>[token,String.fromCharCode(128+i)]));
+      const binary=Buffer.from(program.replace(word,token=>codes.get(token)??token),'latin1');
+      const dictionary=Buffer.from(words.join('\x02'));
+      const bytes=gzipSync(Buffer.concat([binary,dictionary,Buffer.from(runs.join('\x02'),'utf16le')]),{level:9,memLevel:6});
       let data='',bits=0,buffer=0;
       for(const byte of bytes){
         buffer|=byte<<bits;bits+=8;
@@ -66,8 +74,10 @@ export async function buildWorkBuddy(dir,personal=false) {
         const stream=new Blob([panelBytes]).stream().pipeThrough(new DecompressionStream('gzip'));
         new Response(stream).arrayBuffer().then(data=>{
           const script=document.createElement('script');
-          const program=new TextDecoder().decode(data.slice(0,${program.length}));
-          const runs=new TextDecoder('utf-16le',{ignoreBOM:true}).decode(data.slice(${program.length})).split('\\x02');
+          const words=new TextDecoder().decode(data.slice(${binary.length},${binary.length+dictionary.length})).split('\\x02');
+          let program='';
+          for(const byte of new Uint8Array(data,0,${binary.length}))program+=byte<128?String.fromCharCode(byte):words[byte-128];
+          const runs=new TextDecoder('utf-16le',{ignoreBOM:true}).decode(data.slice(${binary.length+dictionary.length})).split('\\x02');
           let cursor=0;
           script.textContent=program.replace(/\\x01/g,()=>runs[cursor++]);
           document.body.append(script);

@@ -370,6 +370,29 @@ test('A05–06 A09–12 actual Host/UI with memory credentials and captured subm
  assert.ok(await page.getByRole('button',{name:'外发任务',exact:true}).isEnabled());
  assert.equal(r.collaboration.view(workspaceId,unresolved.id).facts.length,0);
  assert.equal(captures.length,4);
+ // E05/E13: lose the UI receipt after the transport was invoked.
+ const notices=[];
+ const outgoing=submission(r,book,{},()=>false,async i=>{notices.push(i.raw);return {state:'accepted'};});
+ await page.route('**/api/dispatch/mail/*/notice/*',async route=>{
+  if(route.request().method()==='GET')return route.continue();
+  const payload=route.request().postDataJSON(),reviewId=route.request().url().split('/').at(-1);
+  await outgoing.gap.send({...payload,id:task.id,reviewId});
+  await route.abort();
+ });
+ await page.setViewportSize({width:1320,height:850});
+ await page.goto(host.origin+'/tasks/'+task.id+'#linked-task/'+newer.id+'/2');
+ await click('验收此份交付');
+ await click('通过并完成');
+ await page.getByText(/决定已保存，反馈尚未发出/).waitFor();
+ await shot('UX4-draft');
+ await click('稍后通知');assert.equal(notices.length,0);
+ await click('核对验收反馈');await click('确认通知对方');
+ await page.getByText(/决定已保存，发送待核/).waitFor();await shot('UX4-unknown');
+ await click('核对传达结果');await page.getByText(/反馈已提交至原邮箱/).waitFor();
+ await shot('UX4-verified');
+ assert.equal(notices.length,1);
+ assert.equal((await readDispatch(notices[0])).inReplyTo,'<extra@example.org>');
+ assert.equal(r.acceptance.view(workspaceId,task.id,newer.id,2).history.length,1);
  // Exercise a real account-state change, with the failed provider verification injected here only.
  await page.route('**/api/dispatch/accounts',async route=>{
   const req=route.request();

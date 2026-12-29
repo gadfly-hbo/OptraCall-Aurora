@@ -151,4 +151,8 @@ for(const loss of [false,true])test('F17a · 真实个人面板、Core、本机�
  assert.equal(messages.length,1);
  assert.deepEqual(errors,[]);
  await shot('accepted');
+ await click('核对验收反馈');await seen('核对验收反馈');
+ await f.locator('dialog').getByText(/成果 V2 · 通过并完成/).waitFor();await shot('UX4-proof');
+ await click('已核对原线程及已发正文');await seen('本人已核实发出，不代表对方实收。');
+ assert.equal(messages.length,1);await shot('UX4-proof-saved');
 });

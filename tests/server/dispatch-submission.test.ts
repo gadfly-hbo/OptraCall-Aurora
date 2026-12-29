@@ -830,7 +830,9 @@ test('F16 pending V1 must be resolved even if the owner requested V2 first',asyn
  assert.equal(read().delivery,2);assert.equal(read().reply,undefined);
 });
 
-test('F20 two isolated stores, loopback SMTP, explicit receipt and plain text return to the exact sender round',async t=>{
+for(const [verdict,transportState] of [['通过并完成','accepted'],['仅通过本份','accepted'],['不接受','accepted'],['要求补交','accepted'],
+ ['不接受','rejected'],['要求补交','unknown']] as const)
+test('E05 E13 '+verdict+' '+transportState+' F20 two isolated stores, loopback SMTP, explicit receipt and plain text return to the exact sender round',async t=>{
  const {createServer}=await import('node:net');
  const {createTransport}=await import('nodemailer');
  const {feedback}=await import('../../src/server/dispatch-feedback.ts');
@@ -856,9 +858,12 @@ test('F20 two isolated stores, loopback SMTP, explicit receipt and plain text re
  await new Promise<void>(ok=>server.listen(0,'127.0.0.1',ok));
  t.after(()=>server.close());
  const port=server.address();assert.ok(port&&typeof port!=='string');
+ let rejected=false;
  const transport=createTransport({host:'127.0.0.1',port:port.port,secure:false,ignoreTLS:true});
  const f=await setup(t,async raw=>{
+  if(messages.length===2&&transportState==='rejected'&&!rejected){rejected=true;return {state:'rejected'};}
   await transport.sendMail({raw,envelope:{from:'me@qq.com',to:['other@example.org']}});
+  if(messages.length===3&&transportState==='unknown')throw Error('lost after SMTP');
   return {state:'accepted'};
  });
  const api=f.api(),req=f.request(),preview=await api.preview(req);
@@ -913,4 +918,50 @@ test('F20 two isolated stores, loopback SMTP, explicit receipt and plain text re
  await feedback(f.r(),id,{workspaceId,key,digest,roundId,action:'final',verified:true,body:true});
  assert.equal(f.r().deliveries.list(workspaceId,id).deliveries.length,1);
  assert.equal(f.view().item.status,'review');assert.equal(messages.length,2);
+ const r=f.r(),delivery=r.deliveries.list(workspaceId,id).deliveries[0]!;
+ const decision=verdict==='要求补交'?'supplement':verdict==='不接受'?'rejected':'accepted';
+ const {record}=await r.acceptance.write({workspaceId,operationId:randomUUID(),taskId:id,deliveryId:delivery.id,version:1,
+  expectedRevision:f.view().item.revision,expectedCollaborationRevision:f.view().revision,decision,note:'内部验收依据，不得发出',
+  completeTask:verdict==='通过并完成',previousReviewId:null,correctionReason:null,stateEffect:'keep',supplementAndSend:false,opinions:[]});
+ const read=()=>{const row=inbox()({key:draft.key,step:'inspect'});assert.ok(!Array.isArray(row));return row};
+ assert.equal(read().verdict,undefined);
+ const plan=api.gap.decision(workspaceId,id,record.id);
+ assert.ok(plan?.target);assert.equal(plan.status,null);
+ assert.equal(messages.length,2);
+ const input={workspaceId,id,reviewId:record.id,target:plan.target,operationId:randomUUID(),previous:null,
+  note:plan.header,message:decision==='supplement'?'请补充第 2 关计分说明。':''};
+ await assert.rejects(api.gap.send({...input,note:input.note+'a'}));
+ await assert.rejects(api.gap.send({...input,message:'【内部背景】非公开'}));
+ await assert.rejects(api.gap.send({...input,target:{...input.target,to:'else@example.org'}}));
+ if(transportState==='rejected'){
+  const failed=await api.gap.send(input);assert.equal(failed.state,'rejected');
+  assert.equal(messages.length,2);
+  await assert.rejects(api.gap.send({...input,operationId:randomUUID()}));
+  Object.assign(input,{operationId:randomUUID(),previous:failed.operationId});
+ }
+ const sent=await api.gap.send(input);assert.equal(sent.state,transportState==='unknown'?'unknown':'accepted');
+ assert.deepEqual(api.gap.decision(workspaceId,id,record.id)?.status,sent);
+ assert.deepEqual(await api.gap.send(input),sent);
+ await assert.rejects(api.gap.send({...input,operationId:randomUUID()}));
+ assert.equal(messages.length,3);assert.equal(read().verdict,undefined);
+ const notice=await readDispatch(messages[2]!);
+ assert.equal(notice.inReplyTo,reply.messageId);assert.ok(!notice.attachments.length);
+ const body=notice.text!.trim();
+ assert.ok(body.includes(verdict));assert.doesNotMatch(body,/内部验收依据|local:|私人/);
+ const verify={key:draft.key,revision:3,checked:true,step:'feedback',body,from:notice.from!.address,to:notice.to![0]!.address,operation:randomUUID()};
+ for(const change of [{from:'other@invalid.test'},{to:'other@invalid.test'},{checked:false},{body:body.replace('成果 V1','成果 V2')},
+  {body:body.replace(draft.code,'000000000')},{body:body+'\n'+body}])assert.throws(()=>inbox()({...verify,...change}));
+ assert.equal(read().verdict,undefined);
+ const result=inbox()(verify);
+ assert.deepEqual(inbox()(verify),result);
+ assert.throws(()=>inbox()({...verify,operation:randomUUID(),revision:4}));
+ assert.equal(read().verdict,verdict);assert.equal(read().stage,decision==='supplement'?'working':'recorded');
+ assert.equal(read().gap,input.message);
+ if(decision==='supplement'){
+  inbox()({...submit,revision:4,operation:randomUUID(),body:'第 2 关计分显示已修复，实测 20 分。'});
+  inbox()({key:draft.key,revision:5,step:'record',checked:true,operation:randomUUID()});
+  assert.throws(()=>inbox()({...verify,operation:randomUUID(),revision:6}));
+  assert.equal(read().edition,2);assert.equal(read().verdict,undefined);
+ }
+ assert.equal(r.acceptance.view(workspaceId,id,delivery.id,1).history.length,1);
 });

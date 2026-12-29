@@ -2,6 +2,7 @@ import type {DatabaseSync} from 'node:sqlite';
 import type {LocalActor} from '../shared/root-contracts.ts';
 import type {ImportOrigin} from '../shared/dispatch.ts';
 import type {Assignment,Entrusted,EntrustedInput,Letter} from '../shared/entrusted.ts';
+import {feedbackFor} from './decision-notice.ts';
 import {address,hash} from './dispatch-files.ts';
 import {assertOutboundText} from './dispatch-package.ts';
 import {substantiveBody} from './delivery-body.ts';
@@ -35,22 +36,33 @@ export function entrusted(db:DatabaseSync,w:string,actor:LocalActor){
   const row=db.prepare("SELECT result_json "+scope+" AND json_extract(result_json,'$.key')=? ORDER BY rowid DESC LIMIT 1").get(w,actor.id,key);
   return row?JSON.parse(String(row.result_json)) as Entrusted:null;
  }
- function apply(origin:Assignment,a:EntrustedInput,guard?:()=>void):Entrusted{
+ function apply(origin:Assignment,a:EntrustedInput,guard?:()=>void,sender?:string):Entrusted{
   function current():Entrusted{
    const old=read(origin.key);
    if(old){need(old.digest===origin.digest&&old.task===origin.task);return old;}
    return {...origin,contract,revision:0,stage:'draft',kind:'take',body:'',edition:0,gap:''};
   }
   const {step,checked,operation,revision}=a;
-  if(step==='inspect')return current();
+  const senderInfo=sender&&/^[^@\s]+@[^@\s]+[.][^@\s]+$/u.test(sender)?{sender}:{};
+  if(step==='inspect')return {...current(),...senderInfo};
   need(typeof operation==='string'&&typeof step==='string'&&checked===true);
   const body=a.body??'',gap=a.gap??'';
-  return runOperation(db,w,actor,operation,{contract,origin,step,revision,checked,body,gap},()=>{
+  return runOperation(db,w,actor,operation,{contract,origin,step,revision,checked,body,gap,
+   ...(step==='feedback'?{from:a.from??'',to:a.to??''}:{})},()=>{
    guard?.();
    const prior=current();
    need(prior.revision===revision);
-   const next={...prior,revision:prior.revision+1};
-   if(step==='record'){
+   const next={...prior,...senderInfo,revision:prior.revision+1};
+   if(step==='feedback'){
+    need(prior.stage==='recorded'&&prior.kind==='result'&&!prior.verdict&&!gap);
+    // Manual attestation only. Never treat copied text as provider authentication.
+    need(address(text(a.from,254)).toLowerCase()===(origin.letter?.from??sender?.toLowerCase()));
+    if(origin.letter)need(address(text(a.to,254)).toLowerCase()===origin.letter.to);
+    const feedback=feedbackFor(prior,text(body,2200));
+    need(feedback);
+    Object.assign(next,feedback);
+    if(feedback.verdict==='要求补交'){next.gap=feedback.opinion;next.stage='working';}
+   }else if(step==='record'){
     need(prior.stage==='pending'&&!body&&!gap);
     next.stage='recorded';
    }else if(step==='result'){
@@ -58,9 +70,10 @@ export function entrusted(db:DatabaseSync,w:string,actor:LocalActor){
     next.body=text(body,12000);
     assertOutboundText(next.body);
     need(substantiveBody(next.body)&&next.body!==prior.body);
+    delete next.verdict;delete next.opinion;
     next.kind='result';next.stage='pending';next.edition++;
    }else if(step==='supplement'){
-    need(prior.kind==='result'&&prior.stage==='recorded'&&!body);
+    need(prior.kind==='result'&&prior.stage==='recorded'&&!prior.verdict&&!body);
     next.gap=text(gap,2000);next.stage='working';
    }else{
     need((prior.stage==='draft'||prior.stage==='recorded'&&prior.kind==='question')&&!gap);
@@ -78,7 +91,7 @@ export function entrusted(db:DatabaseSync,w:string,actor:LocalActor){
   imported(task:string,source:ImportOrigin,a:EntrustedInput,guard:()=>void){
    const {code,version,digest}=source;
    need(code&&version);
-   return apply({key:hash(JSON.stringify(['import',source.source,code,version])),task,code,version,digest,letter:null},a,guard);
+   return apply({key:hash(JSON.stringify(['import',source.source,code,version])),task,code,version,digest,letter:null},a,guard,source.source);
   },
   personal(a:Record<string,unknown>){
    if(a.step==='list'){
@@ -87,8 +100,8 @@ export function entrusted(db:DatabaseSync,w:string,actor:LocalActor){
      AND json_type(result_json,'$.letter')='object' GROUP BY json_extract(result_json,'$.key')
     ) ORDER BY rowid DESC`).all(w,actor.id);
     return rows.map(row=>{
-     const {key,letter,stage,kind}=JSON.parse(String(row.result_json)) as Entrusted;
-     return {key,subject:letter!.subject,from:letter!.from,stage,kind};
+     const {key,letter,stage,kind,verdict}=JSON.parse(String(row.result_json)) as Entrusted;
+     return {key,subject:letter!.subject,from:letter!.from,stage,kind,...(verdict?{verdict}:{})};
     });
    }
    if(a.letter){
