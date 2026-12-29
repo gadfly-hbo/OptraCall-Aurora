@@ -122,7 +122,11 @@ function Extract({w,actor,id,name,deliveryId,version,reviewId,text,close}:Source
  const body=draft??policy?.experiences?.[outcomeKey(o)]?.text??'';
  const cid=task.state?.caseId??'',agents=targets(space.state,cid);
  const refs=task.state?.refs.filter(x=>space.state?.methods.some(m=>x.fingerprint===m.fingerprint))??[];
- const prior=refs.find(x=>x.fingerprint===(selected??refs[0]?.fingerprint));
+ const first=refs[0]?.fingerprint??'';
+ useEffect(()=>{
+  if(selected===undefined&&space.state&&task.state)choose(first);
+ },[selected,space.state,task.state,first]);
+ const prior=refs.find(x=>x.fingerprint===selected);
  const ref=known??receipt;
  const published=space.state?.methods.find(x=>x.id===ref?.id&&x.version===ref.version);
  useEffect(()=>{let live=true;void api.confirmed(o).then(x=>{if(live)set(x.item)},()=>{if(live)tell(changed())});return()=>{live=false}},[api,id,deliveryId,version]);
@@ -165,19 +169,21 @@ function Extract({w,actor,id,name,deliveryId,version,reviewId,text,close}:Source
  {published&&[...task.state?.refs??[],published].map(v=><MethodUsage key={v.fingerprint+revision} id={v.id} version={v.version} go={path=>location.assign(path)}/>)}
  {ref&&<Reuse {...ref} {...(receipt?{method:receipt}:{})} initial={cid} onReturn={()=>{space.refresh();refresh(n=>n+1)}}/>}
  </>:<>
- <fieldset disabled={busy||known===undefined}>
- {refs.length>0&&<label>{uiText('提炼到')}<select value={prior?.fingerprint??''} onChange={e=>{choose(e.target.value);check(false)}}>
+ <fieldset disabled={busy||known===undefined||selected===undefined}>
+ {(refs.length>0||invalidPrior)&&<label>{uiText('提炼到')}<select value={invalidPrior?'expired':selected??''} onChange={e=>{choose(e.target.value);check(false);pick(undefined)}}>
+ {invalidPrior&&<option value="expired" disabled>{uiText('原版本已受限，重新选择')}</option>}
  {refs.map(x=><option key={x.fingerprint} value={x.fingerprint}>{x.name} · V{x.version}</option>)}
  <option value="">{uiText('新方法')}</option></select></label>}
- {invalidPrior&&<button onClick={()=>choose('')}>{uiText('原版本已受限，重新选择')}</button>}
- {prior?<Card m={prior}/>:<label>{uiText('方法名称')}<input type="text" value={title} onChange={e=>rename(e.target.value)}/></label>}
+ {invalidPrior?null:prior?<Card m={prior}/>:<label>{uiText('方法名称')}<input type="text" value={title} onChange={e=>rename(e.target.value)}/></label>}
  <label>{uiText('本次改进 · 可复用摘要')}<textarea data-focus rows={3} value={body} onChange={e=>{edit(e.target.value);note(false);check(false)}}/></label>
  <label>{uiText('适用范围（仅独立端）')}<input type="text" value={scope} onChange={e=>{limit(e.target.value);check(false)}}/></label>
+ <fieldset disabled={invalidPrior}>
  <label><input type="checkbox" checked={checked} onChange={e=>check(e.target.checked)}/>{uiText('已核对原文，移除报价和私人信息')}</label>
  <Permission agents={agents} grant={grant} pick={pick}/>
  </fieldset>
+ </fieldset>
  {saved&&!busy&&<p role="status">{uiText('仅保留本次经验，未发布。')}</p>}
  <footer><button disabled={busy} onClick={close}>{cancel()}</button><button disabled={busy||!policy||!body.trim()} onClick={()=>void submit(true)}>{uiText('仅留经验')}</button>
- <button className="sx-main" disabled={busy||invalidPrior||known!==null||!checked||!scope.trim()||!body.trim()||!text||!(prior||title.trim())||prior?.summary.trim()===body.trim()||!space.state||!task.state||!!grant&&grant.epoch!==target?.epoch} onClick={()=>void submit(false)}>{uiText('确认发布')} V{(prior?.version??0)+1}</button></footer></>}
+ <button className="sx-main" disabled={busy||selected===undefined||invalidPrior||known!==null||!checked||!scope.trim()||!body.trim()||!text||!(prior||title.trim())||prior?.summary.trim()===body.trim()||!space.state||!task.state||!!grant&&grant.epoch!==target?.epoch} onClick={()=>void submit(false)}>{uiText('确认发布')}{!invalidPrior&&' V'+((prior?.version??0)+1)}</button></footer></>}
  {(error||task.failed||space.failed)&&<p role="alert">{error||changed()}</p>}</div></Sheet>;
 }

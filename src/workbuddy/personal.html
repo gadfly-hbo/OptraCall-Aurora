@@ -10,6 +10,8 @@ html,body{margin:0;height:100%;font:14px/1.65 -apple-system,BlinkMacSystemFont,"
 body.dark{--paper:#1c2331;--sub:#151c29;--ink:#eef3fb;--dim:#a9bad2;--line:#343f51;--blue:#8bb4ff;--soft:#243959;--warm:#453722;--amber:#ffda88;--green:#81ddc1;color-scheme:dark}
 
 body{display:flex;flex-direction:column;overflow:hidden}
+body.rechecking *{visibility:hidden!important}
+body.rechecking::before{content:'正在核对联用权限…';padding:16px}
 button,input,select,textarea,a{color:inherit;font:inherit;max-width:100%}
 button,a,select,summary{cursor:pointer}
 button,a{display:inline-flex;align-items:center;gap:6px;justify-content:center;line-height:1.4;padding:7px 10px;border-radius:7px;text-decoration:none;font-weight:500;font-size:13px;border:1px solid transparent;background:none}
@@ -1964,10 +1966,10 @@ function knowledge(r,v){
 // Only the installed connector advertises the app-only channel.
 let hasLink=false,connection,heartbeat,linkedTask,draftOwner,activeSection=0,watching=false,watchPage='',viewSequence=0;
 function expiredPanel(){
- connection=null;linkedTask=null;presentLink(true);
+ manualDraft=null;connection=null;linkedTask=null;presentLink(true);
  linkedPane.append(node('h2','面板已过期'),node('p','请在 WorkBuddy 原会话重新调用 Aurora 面板。不会自动重做上次操作。'),node('small','可发送“仅打开 Aurora 面板”。宿主可能消耗模型额度。'));
 }
-let failures=0;
+let failures=0,manualDraft;
 function later(delay=1200){
  clearTimeout(heartbeat);
  if(!document.hidden)heartbeat=setTimeout(verifyLink,delay);
@@ -1994,14 +1996,17 @@ async function verifyLink(){
    const top=linkedPane.scrollTop;
    await run(async()=>{await linkedRead(seen.id,activeSection,true);linkedPane.scrollTop=top});
   }
+  if(!document.hidden)document.body.classList.remove('rechecking');
  }catch(e){
   if(c===connection&&!busy&&viewSequence===before){
    if(e.message==='STALE_VIEW')expiredPanel();
-   else await run(()=>linkLoad());
+   else await run(async()=>{presentLink(true);await linkLoad()});
+   document.body.classList.remove('rechecking');
   }
  }finally{
   watching=false;
-  if(connection?.epoch||['OFFLINE','BUSY'].includes(connection?.error)&&++failures<=8)later();
+  if(document.body.classList.contains('rechecking')&&connection?.epoch)later(0);
+  else if(connection?.epoch||['OFFLINE','BUSY'].includes(connection?.error)&&++failures<=8)later();
  }
 }
 
@@ -2038,14 +2043,23 @@ async function linkRPC(op,extra={}){
  }
  return JSON.parse(text);
 }
+function manualKey(t){
+ if(t?.round?.local&&['working','supplement'].includes(t.round.state))
+  return JSON.stringify([connection.agent,t.id,t.version,t.round.state,t.round.guard.gap]);
+}
 async function linkLoad(op='open'){
  clearTimeout(heartbeat);
+ // Only restore text from an empty manual form, never a candidate, source or selection.
+ if(mode==='手工填写'&&modal.open&&manualKey(linkedTask))
+  manualDraft={key:manualKey(linkedTask),body:$('#mailBody').value,csv:$('#mailCsv').value};
  linkedTask=undefined;
  try{connection=await linkRPC(op)}catch(e){
   if(e.message==='STALE_VIEW'){expiredPanel();return true}
   throw e;
  }
  const c=connection;
+ const draft=manualDraft;
+ if(!['OFFLINE','BUSY'].includes(c.error))manualDraft=null;
  if(!c.linked){
   presentLink(false);
   spaceBar.append(node('b','个人空间'));inboxActions();
@@ -2078,7 +2092,14 @@ async function linkLoad(op='open'){
  if(watchPage==='knowledge'&&!c.pending?.[c.task]&&c.capabilities?.includes('viewStatus')){await linkedNavigation(2);later();return true}
  const t=c.task?tasks.find(t=>t.id===c.task):tasks[0];
  if(c.caseId&&(!t||proposal||planning))await linkedCase(c.caseId);
- else if(t)await linkedRead(t.id,watchPage==='task'?activeSection:0);
+ else if(t){
+  await linkedRead(t.id,watchPage==='task'?activeSection:0);
+  if(draft&&draft.key===manualKey(linkedTask)){
+   mailSubmit(linkedTask);
+   $('#mailBody').value=draft.body;$('#mailCsv').value=draft.csv;
+   $('#error').textContent='已保留手写内容，请重新核对采纳项和附件。';
+  }
+ }
  else if(tasks.length)await linkedNavigation(0);
  else linkedPane.append(node('p','此范围暂无可用任务。'));
  }
@@ -2086,8 +2107,11 @@ async function linkLoad(op='open'){
  return true;
 }
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden)clearTimeout(heartbeat);
- else if(connection?.epoch||['OFFLINE','BUSY'].includes(connection?.error)){failures=0;later(0)}
+ if(document.hidden){viewSequence++;clearTimeout(heartbeat)}
+ else if(connection?.epoch||['OFFLINE','BUSY'].includes(connection?.error)){
+  if(connection.epoch)document.body.classList.add('rechecking');
+  failures=0;later(0);
+ }
 });
 async function backToPersonal(){
  await linkRPC('personal');target=undefined;

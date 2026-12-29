@@ -736,25 +736,30 @@ test('S42 F09 inspect the scope and cancel before granting model access',{timeou
  assert.deepEqual(errors,[]);
 });
 
-for(const mode of ['on publish','at reuse','recover at reuse'])test('S43 F12–13 accepted local outcome, explicit sharing '+mode,{timeout:60000},async t=>{
- const later=mode!=='on publish',recover=mode==='recover at reuse';
+for(const mode of ['on publish','at reuse','recover at reuse','retire default'])test('S43 F12–13 accepted local outcome, explicit sharing '+mode,{timeout:60000},async t=>{
+ const retire=mode==='retire default';
+ const later=!retire&&mode!=='on publish',recover=mode==='recover at reuse';
  const {a,b,host,hit,shot,buddy,r,w,errors,method}=await surfaces(t,true);
+ const second={...method,id:randomUUID(),operationId:randomUUID(),snapshot:{...method.snapshot,name:'维修分解方法'}};
+ if(retire)await r.knowledge.confirm(second);
  const task=r.list('task',w).find(x=>x.name==='复核两家供应商报价');
  await a.goto(host.origin);
  await hit(b,'进入任务信箱');await hit(b,'联用本机 Aurora');
  await hit(a,'任务');await a.getByText(task.name,{exact:true}).first().click();
  await hit(a,'管理联用');
  await a.getByLabel(/采购报价比较方法/).first().check();
+ if(retire)await a.getByLabel(/维修分解方法/).first().check();
  await a.getByLabel('允许提交本机成果与补交').check();
  await a.getByLabel('允许在此 Case 内创建任务').check();
  await hit(a,'确认联用');await hit(a.locator('dialog[open]'),'完成');
  await hit(b,'检查结果');
  await hit(b,'引用方法');await b.getByText(/采购报价比较方法/).first().click();await hit(b,'引用 V2');
+ if(retire){await hit(b,'引用方法');await b.getByText(/维修分解方法/).first().click();await hit(b,'引用 V1')}
  await hit(b,'成果与验收');
  for(const n of [1,2]){
   await hit(b,'手工填写');
   await b.getByLabel('成果正文').fill(n===1?'甲含税到场价 9800。':'甲含税到场价 9800，调试费 300，合计 10100。');
-  await b.getByLabel(/本次采纳/).check();
+  await b.getByLabel(/本次采纳.*采购报价比较方法/).check();
   await hit(b,n===1?'提交验收':'提交补交');
   await hit(b,'去独立端验收');
   await buddy.waitForFunction(()=>window.requestedLink);
@@ -783,6 +788,22 @@ for(const mode of ['on publish','at reuse','recover at reuse'])test('S43 F12–1
  assert.equal(r.knowledge.version(w,method.id,2).item.currentVersion,2);
  await d.getByLabel('适用范围').fill('设备采购比价');
  await d.getByLabel(/已核对原文/).check();if(!later||recover)await share.check();
+ if(retire){
+  const target=d.getByRole('combobox'),confirm=d.getByRole('button',{name:/确认发布/});
+  assert.match(await target.locator('option:checked').innerText(),/采购报价比较方法/);
+  assert.ok(await confirm.isEnabled());
+  await changeMethod(a,host,w,method,'retire',2);
+  await d.getByText(/原版本已受限/).waitFor({state:'attached',timeout:3000});
+  assert.equal(await target.inputValue(),'expired');
+  assert.ok(await d.getByLabel(/已核对原文/).isDisabled()&&await share.isDisabled());
+  assert.ok(await confirm.isDisabled());
+  assert.ok(!await d.getByLabel(/已核对原文/).isChecked()&&!await share.isChecked());
+  assert.equal(await input.inputValue(),'按含税到场价比较，逐项列明安装费，并加上调试费。');
+  await shot(a,'UX1-提炼失效');
+  await target.selectOption({label:'维修分解方法 · V1'});
+  assert.ok(await confirm.isDisabled());
+  assert.deepEqual(errors,[]);return;
+ }
  await shot(a,'提炼');
  let cut=!later||recover,loss=!later;
  await a.route('**/api/personal-link',async route=>{
@@ -844,6 +865,11 @@ for(const mode of ['on publish','at reuse','recover at reuse'])test('S43 F12–1
  assert.deepEqual(errors,[]);
 });
 
+async function changeMethod(a,host,w,method,action,expectedRevision){
+ const resp=await a.request.post(host.origin+'/api/knowledge/'+method.id+'/manage',{headers:{Origin:host.origin,'X-Aurora-Request':'1'},
+   data:{workspaceId:w,operationId:randomUUID(),expectedRevision,expectedVersion:2,baseVersion:2,action,text:'测试变动'}});
+  assert.ok(resp.ok(),await resp.text());
+}
 async function linkedPair(t,intercept){
  const env=await surfaces(t,!!intercept,intercept);
  const {a,b,host,hit,r,w}=env;
@@ -915,11 +941,7 @@ test('UX1 E06/E22 cross-window retirement hides scoped text without losing the o
  await dialog.getByRole('combobox').selectOption({index:1});
  await dialog.getByLabel('任务名称').fill('尚未提交的任务');
  await dialog.getByLabel('新任务要求与验收标准').fill('自写要求');
- const change=async(action,expectedRevision)=>{
-  const resp=await a.request.post(host.origin+'/api/knowledge/'+method.id+'/manage',{headers:{Origin:host.origin,'X-Aurora-Request':'1'},
-   data:{workspaceId:w,operationId:randomUUID(),expectedRevision,expectedVersion:2,baseVersion:2,action,text:'测试变动'}});
-  assert.ok(resp.ok(),await resp.text());
- };
+ const change=(action,revision)=>changeMethod(a,host,w,method,action,revision);
  assert.ok(await dialog.getByRole('button',{name:'创建并引用'}).isEnabled());
  await change('retire',2);
  await Promise.all([dialog.getByRole('alert').filter({hasText:/已停用/}).waitFor({timeout:3000}),
@@ -957,10 +979,7 @@ test('UX1 E03 hidden page stops checking and resumes with an unsubmitted draft',
  await hit(b,'追加说明');await b.getByLabel('办理说明').fill('尚未保存的说明');
  // Simulate the host iframe's visibility event. Headless Chromium does not
  // consistently propagate CDP lifecycle changes to embedded documents.
- const visibility=hidden=>b.locator('body').evaluate((_,value)=>{
-  Object.defineProperty(document,'hidden',{configurable:true,value});
-  document.dispatchEvent(new Event('visibilitychange'));
- },hidden);
+ const visibility=hidden=>changeVisibility(b,hidden);
  await visibility(true);
  const before=probes;
  await hit(a,'追加说明');await a.getByLabel('办理说明').fill('另一端已确认');
@@ -973,4 +992,51 @@ test('UX1 E03 hidden page stops checking and resumes with an unsubmitted draft',
  await hit(b,'保存说明');await b.getByText('另一端已追加说明，请比较后再保存。').waitFor();
  assert.equal(await b.getByLabel('办理说明').inputValue(),'尚未保存的说明');
  assert.equal(await a.getByText('尚未保存的说明',{exact:true}).count(),0);
+});
+
+function changeVisibility(b,hidden){
+ return b.locator('body').evaluate((_,value)=>{
+  Object.defineProperty(document,'hidden',{configurable:true,value});
+  document.dispatchEvent(new Event('visibilitychange'));
+ },hidden);
+}
+test('UX1 E03/E06 retain manual text and CSV without adopting unavailable methods',async t=>{
+ const {a,b,buddy,host,w,r,hit,method,shot,task}=await linkedPair(t);
+ await hit(b,'引用方法');await b.getByText(/采购报价比较方法/).first().click();await hit(b,'引用 V2');
+ await hit(b,'成果与验收');await hit(b,'手工填写');
+ await b.getByLabel('成果正文').fill('手写核对稿');
+ await b.getByLabel(/CSV 明细/).fill('名称,合计\n甲,9800');
+ await b.getByLabel(/本次采纳/).check();
+ await changeMethod(a,host,w,method,'retire',2);
+ await b.getByText(/已保留手写内容，请重新核对/).waitFor({timeout:3000});
+ assert.equal(await b.getByLabel('成果正文').inputValue(),'手写核对稿');
+ assert.equal(await b.getByLabel(/CSV 明细/).inputValue(),'名称,合计\n甲,9800');
+ assert.equal(await b.getByLabel(/本次采纳/).count(),0);
+ assert.equal(r.deliveries.list(w,task.id).deliveries.length,0);
+ await shot(buddy,'UX1-手写稿');
+});
+test('UX1 E06 foreground revalidation hides old task and open method dialog until checked',async t=>{
+ let hold=false,release,observed;
+ const barrier=new Promise(resolve=>release=resolve),started=new Promise(resolve=>observed=resolve);
+ const {a,b,hit,buddy,shot,ask,task}=await linkedPair(t,p=>{
+  if(hold&&p.arguments.action==='link'&&JSON.parse(p.arguments.body).op==='open'){
+   observed();return barrier.then(()=>ask('tools/call',p));
+  }
+ });
+ await hit(b,'引用方法');await b.getByText(/采购报价比较方法/).first().click();await hit(b,'引用 V2');
+ await b.getByRole('button',{name:/采购报价比较方法 · V2/}).click();
+ const summary=b.getByText(/单列安装费用/).first();
+ await summary.waitFor();
+ await changeVisibility(b,true);await hit(a,'管理联用');await hit(a,'暂停联用');
+ await a.getByRole('button',{name:'恢复联用'}).waitFor();
+ hold=true;
+ try{
+  await changeVisibility(b,false);
+  await Promise.race([started,buddy.waitForTimeout(3000).then(()=>{throw Error('missing check')})]);
+  assert.ok(!await summary.isVisible());
+  assert.ok(!await b.getByText(task.name,{exact:true}).first().isVisible());
+  await shot(buddy,'UX1-核权中');
+ }finally{hold=false;release()}
+ await b.getByText('联用已暂停',{exact:true}).waitFor({timeout:3000});
+ assert.equal(await summary.count(),0);
 });
