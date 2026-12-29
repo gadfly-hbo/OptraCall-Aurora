@@ -77,6 +77,11 @@ export function replyArchive(db:DatabaseSync,p:Owner,port:ContentCommands|undefi
    part.contentId=content.id;
   }
   value.briefVersion=e.briefVersion;
+  const proofRecord=attachment(e);
+  if(proofRecord){
+   if(proofRecord.task===task&&proofRecord.roundId===e.round&&proofRecord.key===key&&proofRecord.digest===e.digest)value.attached=true;
+   else value.identityConflict=true;
+  }
   const decision=feedbackFor(key);
   if(decision){
    const {action}=decision.input;
@@ -140,6 +145,7 @@ export function replyArchive(db:DatabaseSync,p:Owner,port:ContentCommands|undefi
  function plan(task:string,input:ReplyFeedback,base:()=>Pick<Plan,'revision'|'collaboration'|'accept'|'adopt'>){
   const e=find(input.workspaceId,task,input.key);
   ensure(e.round===input.roundId&&e.digest===input.digest&&input.verified);
+  ensure(!attachment(e));
   const identity=hash(JSON.stringify([e.header.messageId,e.header.from,e.header.to]));
   const row=db.prepare(`SELECT result_json FROM root_operations WHERE workspace_id=? AND actor_id=?
    AND json_extract(result_json,'$.contract')=? AND (json_extract(result_json,'$.identity')=?
@@ -161,5 +167,37 @@ export function replyArchive(db:DatabaseSync,p:Owner,port:ContentCommands|undefi
   return (await contents().save({workspaceId:w,operationId,name:'回信正文.txt',sizeBytes:bytes.length,
    sha256:hash(bytes),mediaType:'text/plain',representation:{kind:'text',coverage:'full'}},bytes)).content.id;
  }
- return {saved,stored,save,part,plan,body,threadItems,threadMessage};
+ // An owner annotation on the archived MIME. No delivery, review or
+ // handoff mutation. Serialize against feedback for this exact message.
+ async function checkBytes(workspace:string,id:string,digest:string){
+  p.scope(workspace);
+  const data=Buffer.from((await contents().read(w,id)).bytes);
+  ensure(hash(data)===digest);
+  return data;
+ }
+ const proof='aurora.reply-evidence/1';
+ function attachment(e:Entry){
+  const row=db.prepare(`SELECT result_json FROM root_operations WHERE workspace_id=? AND actor_id=?
+   AND json_extract(result_json,'$.contract')=? AND (json_extract(result_json,'$.key')=?
+    OR json_extract(result_json,'$.digest')=? OR json_extract(result_json,'$.identity')=?) LIMIT 1`)
+   .get(w,actor.id,proof,e.key,e.digest,hash(e.header.messageId));
+  return row&&JSON.parse(String(row.result_json)) as {stamp:string;task:string;roundId:string;key:string;digest:string};
+ }
+ function evidence(workspace:string,task:string,key:string,data:{stamp:string;roundId:string;digest:string;id:string;version:number;kind:string},save:boolean,validate:()=>void){
+  const e=find(workspace,task,key);
+  ensure(e.round===data.roundId&&e.digest===data.digest);
+  const prior=attachment(e);
+  if(prior){ensure(prior.stamp===data.stamp);return true;}
+  if(!save)return false;
+  return runOperation(db,w,actor,randomUUID(),{action:proof,task,key,data},()=>{
+   validate();
+   const identity=hash(JSON.stringify([e.header.messageId,e.header.from,e.header.to]));
+   ensure(!attachment(e)&&!db.prepare(`SELECT 1 FROM root_operations WHERE workspace_id=? AND actor_id=?
+    AND json_extract(result_json,'$.contract')=? AND (json_extract(result_json,'$.identity')=?
+    OR json_extract(result_json,'$.input.key')=? OR json_extract(result_json,'$.input.digest')=?) LIMIT 1`)
+    .get(w,actor.id,intent,identity,key,e.digest));
+   return {contract:proof,task,key,...data,identity:hash(e.header.messageId)};
+  },p.fail).stamp===data.stamp;
+ }
+ return {saved,stored,save,part,plan,body,threadItems,threadMessage,checkBytes,evidence};
 }

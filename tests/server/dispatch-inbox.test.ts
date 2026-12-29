@@ -193,3 +193,40 @@ test('F19 contradictory service rows never fall back to the thread, in either or
   }
  }
 });
+
+test('E07 QQ sent header is comparison evidence, not a substitute for the ledger',()=>{
+ const r={...round,thread:''};
+ const sent={sent:true,key:'s',from:r.from,to:[r.to],subject:r.subject,at,messageId:'<server@example.org>',thread:'',references:[],junk:false,automatic:false,
+  source:{kind:'qq' as const,folder:'Sent',uid:5,validity:'3'}};
+ const reply={...sent,sent:false,key:'r',messageId:'<reply@example.org>',from:r.to,to:[r.from],subject:'Re: '+r.subject,references:[sent.messageId],
+  source:{...sent.source,folder:'INBOX',uid:8}};
+ const match=(change:Partial<typeof reply>,copy=sent)=>associate([r],[copy,{...reply,...change}])[0]!;
+ const weak=match({});
+ assert.equal(weak.matched,false);assert.equal(weak.comparison?.server,'different');
+ assert.equal(weak.comparison?.reference,'sent');assert.equal(weak.blocked,false);
+ assert.equal(match({references:[r.messageId]}, {...sent,messageId:r.messageId}).matched,true);
+ assert.equal(match({references:[r.messageId]}).matched,false);
+ for(const change of [{automatic:true},{junk:true,from:'wrong@example.org'},{at:'2020-01-01T00:00:00Z'},
+   {subject:reply.subject+' v2'},{references:[r.messageId,sent.messageId]}])assert.equal(match(change).blocked,true);
+ assert.equal(match({junk:true}).matched,false);
+ assert.equal(associate([r],[sent,{...sent,key:'s2'},reply])[0]?.blocked,true);
+});
+
+test('E08 QQ identifies unqueried and failed folders without losing inbox headers',async()=>{
+ let path='';
+ const scan=await qqHints({connect:async()=>{},close(){},list:async()=>[{specialUse:'\\Junk',path:'Junk'},{specialUse:'\\Sent',path:'Sent'}],
+  mailboxOpen:async p=>{path=p;if(path==='Junk')throw Error();return {readOnly:true,uidValidity:1n};},
+  search:async()=>path==='Sent'?[]:[1],fetchOne:async()=>({uid:1,seq:1,internalDate:new Date(at),headers})},[round],()=>{},true);
+ assert.equal(scan.partial,true);assert.equal(scan.items.length,1);
+ assert.match(scan.scope!,/收件箱已查/);assert.match(scan.scope!,/垃圾邮件未查完/);assert.match(scan.scope!,/已发已查/);
+});
+
+test('E09 only empty lines in plain prose can be confirmed, no normalization of substantive edits',async()=>{
+ const {bodyDifference}=await import('../../src/server/dispatch-feedback.ts');
+ assert.equal(bodyDifference('同一份','同一份'),'exact');
+ assert.equal(bodyDifference('甲\n\n乙','甲\n乙'),'spacing');
+ for(const s of ['甲\n乙','甲|乙','甲,乙','甲\t乙','    x','```','~~~','<pre>','+ 1','> 1'])
+  assert.equal(bodyDifference('说明\n\n'+s,'说明\n'+s),s==='甲\n乙'?'spacing':'conflict');
+ for(const s of ['10元','-1元','1万元','1 元','1元。','1元\n新增'])
+  assert.equal(bodyDifference('1元',s),'conflict');
+});

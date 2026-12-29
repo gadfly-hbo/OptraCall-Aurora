@@ -97,12 +97,15 @@ for(const loss of [false,true])test('F17a · 真实个人面板、Core、本机�
  assert.equal(messages.length,1);
  await click('核对原结果');await shot('pending');
  await open({target:{kind:'task',id}},'recheck');
- await click('核对已发');await f.locator('#proof').check();await click('已核对已发原件');
+ await click('核对已发');
+ assert.match(await f.locator('dialog').innerText(),/说明书 V2/);await shot('UX3-sent');
+ await f.locator('#proof').check();await click('已核对已发原件');
  if(loss){
   const progress='运费已复核，待确认安装。';
   for(const count of [1,2]){
    await click('核对回信');
    await f.locator('#meaning').selectOption('progress');
+   await f.locator('#replyFolder').selectOption('inbox');
    await fill('replyBody',progress);await f.locator('#proof').check();await click('登记反馈');
    if(count===1){
     await seen('登记结果待核');await click('查询原操作');
@@ -126,6 +129,9 @@ for(const loss of [false,true])test('F17a · 真实个人面板、Core、本机�
    assert.equal(notified,1);
    await shot('UX2-notified');
   }
+  assert.equal(await f.locator('#replyFolder').inputValue(),'');
+  await f.locator('#replyFolder').selectOption(n===1?'spam':'inbox');
+  if(n===1)await f.locator('#verified').check();
   await fill('replyBody',n===1?'报价 100 元。':'报价 100 元，含运费共 110 元。');
   await f.locator('#proof').check();await shot('reply'+n);await click('登记并查看成果');
   if(loss){

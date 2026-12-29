@@ -206,7 +206,7 @@ export function DispatchDialog({c,b,original,kind,predecessor,history,onClose,on
  },[review]);
  useEffect(()=>{if(!sending.current)reviewMail(undefined);},[book.data?.revision]);
  useEffect(()=>{
-  if(suggested.current||!compact||manual||original||to||!account||blocked||draft.note||chosen.length||kind!=='initial')return;
+  if(suggested.current||!compact||manual||original||to||!account||available.length!==1||blocked||draft.note||chosen.length||kind!=='initial')return;
   let email;
   try{email=sessionStorage.getItem(recentKey)}catch{return}
   if(email?.startsWith('local:')){

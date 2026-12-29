@@ -5,7 +5,7 @@ import {readDispatch} from './dispatch-mime.ts';
 export type Round={serviceId?:string;closed?:boolean;account:string;task:string;operation:string;from:string;to:string;at:string;subject:string;messageId:string;thread:string};
 type Source={kind:'gmail';id:string}|{kind:'qq';uid:number;validity:string;folder?:string};
 export type Header={sent?:boolean;source?:Source;key:string;at:string;from:string;to:string[];subject:string;messageId:string;references:string[];thread:string;junk:boolean;automatic:boolean};
-export type Scan={items:Header[];partial:boolean};
+export type Scan={scope?:string;items:Header[];partial:boolean};
 const fields=['From','To','Subject','Message-ID','References','In-Reply-To','Auto-Submitted','Precedence','Return-Path','Resent-From'];
 const limit=24;
 const code=(r:Round)=>r.operation.slice(0,8).toUpperCase();
@@ -25,11 +25,11 @@ async function parse(raw:Buffer,key:string,date:Date,junk:boolean,thread=''):Pro
 
 // Fixed endpoint, bounded searches and an explicit header allowlist. No raw,
 // body, snippets, attachment IDs or writable mailbox operations in this path.
-export async function gmailHints(token:string,rounds:Round[],request:typeof fetch=fetch,valid=()=>{}):Promise<Scan>{
+export async function gmailHints(token:string,rounds:Round[],request:typeof fetch=fetch,valid=()=>{},signal?:AbortSignal):Promise<Scan>{
  const base='https://gmail.googleapis.com/gmail/v1/users/me/messages';
  async function get(path:string,params:URLSearchParams){
   valid();
-  const res=await request(base+path+'?'+params,{headers:{Authorization:'Bearer '+token},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)});
+  const res=await request(base+path+'?'+params,{headers:{Authorization:'Bearer '+token},cache:'no-store',redirect:'error',signal:signal?AbortSignal.any([signal,AbortSignal.timeout(12000)]):AbortSignal.timeout(12000)});
   valid();
   if(res.status===429){
    const after=res.headers.get('Retry-After')?.trim()??'';
@@ -106,22 +106,32 @@ type Reader={
  search(q:{since:Date;or:({from:string}|{subject:string})[]},o:{uid:true}):Promise<number[]|false|undefined>;
  fetchOne:ImapFlow['fetchOne'];
 };
-export async function qqHints(client:Reader,rounds:Round[],valid=()=>{}):Promise<Scan>{
+export async function qqHints(client:Reader,rounds:Round[],valid=()=>{},includeSent=false):Promise<Scan>{
  const items:Header[]=[];
  if(!rounds.length)throw Error('EMPTY');
  try{
-  await client.connect();
+  valid();await client.connect();valid();
   const folders=await client.list().catch(()=>[]);
   const spam=folders.filter(f=>f.specialUse==='\\Junk'||!f.specialUse&&/^(?:垃圾邮件|junk|spam)$/iu.test(f.path));
-  let partial=spam.length!==1;
+  const sent=folders.filter(f=>f.specialUse==='\\Sent'||!f.specialUse&&/^(?:已发送|已发邮件|sent|sent items)$/iu.test(f.path));
+  const coverage:string[]=[];
+  let partial=false;
   const or=rounds.flatMap(r=>[{from:r.to},{subject:code(r)}]);
-  for(const path of ['INBOX',...spam.slice(0,1).map(f=>f.path)]){
+  const locations=[['收件箱','INBOX'],['垃圾邮件',spam.length===1?spam[0]?.path:undefined],['已发',sent.length===1?sent[0]?.path:undefined]] as const;
+  for(const [label,path] of locations){
+   const out=label==='已发';
+   if(out&&!includeSent){coverage.push('已发未查');continue;}
+   if(!path||locations.filter(x=>x[1]===path).length!==1){
+    coverage.push(label+'未查');partial||=!out;continue;
+   }
+   const previous:boolean=partial;
+   partial=false;
    try{
     valid();
     const box=await client.mailboxOpen(path,{readOnly:true});
     if(!box.readOnly||!box.uidValidity)throw Error('UNVERIFIED');
     valid();
-    const ids=await client.search({since:since(rounds),or},{uid:true});
+    const ids=await client.search({since:since(rounds),or:out?rounds.map(r=>({subject:code(r)})):or},{uid:true});
     if(!Array.isArray(ids))throw Error('UNVERIFIED');
     if(ids.length>limit)partial=true;
     for(const uid of ids.slice(-limit)){
@@ -130,12 +140,15 @@ export async function qqHints(client:Reader,rounds:Round[],valid=()=>{}):Promise
      const msg=await client.fetchOne(String(uid),{uid:true,internalDate:true,headers:fields},{uid:true});
      if(!msg||msg.uid!==uid||!msg.headers||!msg.internalDate){partial=true;continue;}
      const key=hash(JSON.stringify(['qq',path,String(box.uidValidity),uid]));
-     try{const header=await parse(msg.headers,key,new Date(msg.internalDate),path!=='INBOX');
+     try{const header=await parse(msg.headers,key,new Date(msg.internalDate),label==='垃圾邮件');
+      if(out)header.sent=true;
       header.source={kind:'qq',uid,validity:String(box.uidValidity),folder:path};
       items.push(header);}catch{partial=true;}
     }
    }catch(error){if(path==='INBOX')throw error;partial=true;}
+   coverage.push(label+(partial?'未查完':'已查'));
+   partial||=previous;
   }
-  return {items,partial};
+  return {items,partial,scope:coverage.join("、")};
  }finally{client.close();}
 }

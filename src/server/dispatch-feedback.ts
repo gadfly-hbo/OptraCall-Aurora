@@ -2,7 +2,8 @@ import {validExternal} from '../shared/delivery-verification.ts';
 import {substantiveBody} from './delivery-body.ts';
 import {randomUUID} from 'node:crypto';
 import {dispatchText} from './dispatch-package.ts';
-import type {EmailIntent,ReplyOriginal,ReplyFeedback} from '../shared/dispatch.ts';
+import {hash} from './dispatch-files.ts';
+import type {ReplyComparison,EmailIntent,ReplyOriginal,ReplyFeedback} from '../shared/dispatch.ts';
 import type {ManualFactKind} from '../shared/collaboration-contracts.ts';
 import type {DeliveryMaterialInput} from '../shared/delivery-contracts.ts';
 import type {RootCommands} from './root-commands.ts';
@@ -109,4 +110,60 @@ export async function feedback(root:RootCommands,task:string,value:ReplyFeedback
  }
  if(action!=='accepted')await record(action,plan.fact);
  return {action,delivery:null,taskRevisions:{from:plan.revision,to:expectedRevision}};
+}
+
+// Never normalize either original. A difference is eligible for owner review
+// only when every non-empty line (including its whitespace) stays identical.
+export function bodyDifference(original:string,reply:string){
+ if(original===reply)return 'exact';
+ const structured=/[\t|`,\r]|^(?: |>|~~~|[-+*#] |\d+[.)] |---|[{}])|<\/?(?:pre|code|table)\b/imu;
+ const lines=(s:string)=>s.split('\n').filter(Boolean).join('\n');
+ if(!original.trim()||structured.test(original)||structured.test(reply)||lines(original)!==lines(reply))return 'conflict';
+ return 'spacing';
+}
+
+type ComparisonInput={workspaceId:string;key:string;digest:string;roundId:string;confirm?:string};
+export async function compareReply(root:RootCommands,task:string,input:ComparisonInput):Promise<ReplyComparison>{
+ const {workspaceId:w,key,digest,roundId,confirm}=input;
+ const records=root.dispatchDirectory,archive=records.archive;
+ const mail=await archive.stored(w,task,key);
+ const sent=records.sends(w,task,roundId)[0];
+ ensure(sent?.registered&&sent.outcome?.state==='accepted'&&!mail.identityConflict&&mail.digest===digest&&
+  archive.saved(w,task).some(x=>x.key===key&&x.operation===roundId&&x.digest===digest));
+ const current=()=>root.deliveries.list(w,task).deliveries.filter(d=>d.kind==='final'&&d.handoffId===roundId&&!d.supersededBy);
+ const rows=current(),row=rows[0];
+ if(!row||mail.registered){ensure(!confirm);return {kind:'none'};}
+ const {id,version}=row;
+ const delivery=root.deliveries.metadata(w,task,id,version);
+ const review=records.latestReview(w,key);
+ const validate=()=>{
+  const now=records.latestReview(w,key),list=current();
+  ensure(list.length===1&&list[0]?.id===id&&list[0].version===version&&now?.revision===review?.revision&&
+   (!now||now.action==='link'&&now.roundId===roundId&&now.task===task));
+ };
+ validate();
+ const incomplete=():ReplyComparison=>{ensure(!confirm);return {kind:'incomplete',version};};
+ const conflict=(issue:'files'|'body'|'round'):ReplyComparison=>{ensure(!confirm);return {kind:'conflict',version,issue};};
+ if(delivery.basis.brief.version!==mail.briefVersion||mail.from!==sent.intent.to.toLowerCase()||
+  mail.to!==sent.intent.from.toLowerCase()||mail.subject!=='Re: '+sent.intent.subject)return conflict('round');
+ const [body,...files]=delivery.materials;
+ if(!body||body.kind!=='body'||!body.originalContentId||!body.expected||body.expected.sizeBytes>262144)return incomplete();
+ if(files.length!==mail.files.length)return conflict('files');
+ for(const [i,m] of files.entries()){
+  const f=mail.files[i]!;
+  if(!f.contentId||!m.originalContentId||!m.expected)return incomplete();
+  if(m.kind!=='file'||m.name!==f.name||m.expected.sha256!==f.sha256||m.expected.sizeBytes!==f.size)return conflict('files');
+  await archive.checkBytes(w,m.originalContentId,f.sha256);
+  await archive.checkBytes(w,f.contentId,f.sha256);
+ }
+ const data=await archive.checkBytes(w,body.originalContentId,body.expected.sha256);
+ validate();
+ const original=data.toString('utf8'),reply=receiptBody(sent.intent,mail);
+ if(!Buffer.from(original).equals(data))return incomplete();
+ const kind=bodyDifference(original,reply);
+ if(kind==='conflict')return conflict('body');
+ const stamp=hash(JSON.stringify([w,task,roundId,key,digest,id,version,delivery.operationId,review?.revision,kind]));
+ if(confirm!==undefined)ensure(confirm===stamp);
+ const attached=archive.evidence(w,task,key,{stamp,roundId,digest,id,version,kind},confirm!==undefined,validate);
+ return {kind,version,difference:original.length-reply.length,original,stamp,attached};
 }

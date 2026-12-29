@@ -150,6 +150,31 @@ test('A04 A12 only an explicit check reaches the original mailbox, shared clicks
  assert.equal(calls,3);assert.equal(f.view().facts.length,1);
 });
 
+test('E08 closing a check stops its own scan but leaves an active shared check intact',async t=>{
+ const f=await setup(t,async()=>({state:'accepted'}));
+ const service=f.api(),req=f.request(),preview=await service.preview(req);
+ await service.confirm({workspaceId:f.workspaceId,id:f.id,operationId:req.packet.operationId,token:preview.token});
+ for(const shared of [true,false]){
+  let start!:()=>void,release!:()=>void;
+  const started=new Promise<void>(r=>{start=r;}),finish=new Promise<void>(r=>{release=r;}),cancel=new AbortController();
+  let calls=0,completed=0;
+  const inbox=replies(f.r(),f.book(),{clientId:'',clientSecret:''},async(_c,_rounds,_client,valid,signal)=>{
+   calls++;start();
+   await finish;
+   assert.equal(signal.aborted,!shared);
+   valid();completed++;
+   return {items:[],partial:false};
+  });
+  const first=inbox.check(f.workspaceId,undefined,cancel.signal);
+  await started;
+  const second=shared?inbox.check(f.workspaceId,f.id):undefined;
+  cancel.abort();release();
+  await assert.rejects(first,{name:'AbortError'});
+  if(second)assert.equal((await second).results[0]?.state,'checked');
+  assert.equal(calls,1);assert.equal(completed,shared?1:0);
+ }
+});
+
 test('A09 A10 spam requires independent verification, correction is durable and never updates task facts',async t=>{
  const f=await setup(t,async()=>({state:'accepted'}));
  const api=f.api(),req=f.request(),p=await api.preview(req);
@@ -660,7 +685,7 @@ for(const action of ['question','awaiting_reply'] as const)test('A10 '+action+' 
  assert.equal(f.r().deliveries.list(workspaceId,id).deliveries.length,0);
 });
 
-for(const arrival of ['local','reply','mismatch','local-v2','reply-v2','local-v2-no-gap','native','native-v2','native-first','native-first-v2','native-edited','native-extra'])test('F18 one original across linked and verified MIME paths: '+arrival,async t=>{
+for(const arrival of ['native-spacing','local','reply','mismatch','local-v2','reply-v2','local-v2-no-gap','native','native-v2','native-first','native-first-v2','native-edited','native-extra'])test('F18 one original across linked and verified MIME paths: '+arrival,async t=>{
  const {feedback}=await import('../../src/server/dispatch-feedback.ts');
  const {createTransport}=await import('nodemailer');
  const f=await setup(t,async()=>({state:'accepted'}));
@@ -669,7 +694,7 @@ for(const arrival of ['local','reply','mismatch','local-v2','reply-v2','local-v2
  const p=await api.preview(req);
  const {workspaceId,id}=f,roundId=req.packet.operationId;
  const wrong=['mismatch','native-edited','native-extra'].includes(arrival);
- const original='确认承接并采用 v1。交付的试玩记录见附件。';
+ const original=arrival==='native-spacing'?'确认承接并采用 v1。\n交付的试玩记录见附件。':'确认承接并采用 v1。交付的试玩记录见附件。';
  const quote='\n\n\n---------- Original ----------\nFrom: '+p.from+'\nSubject: '+p.subject+'\n\n'+p.text.replaceAll(' ','\u00a0')+
   '\n\n   \n   \n此邮件由'+req.to+'通过Agent Mail自动发送。举报退订';
  await api.confirm({workspaceId,id,operationId:roundId,token:p.token});
@@ -699,13 +724,47 @@ for(const arrival of ['local','reply','mismatch','local-v2','reply-v2','local-v2
  }
  const guard=read().round.guard;
  const response=supplement&&!arrival.endsWith('no-gap')?{gapId:guard.gap,deliveryId:guard.deliveryId,version:guard.deliveryVersion}:undefined;
- const report={...guard,body:original+(arrival==='mismatch'?'不同正文':''),file:{name:'result.txt',data:Buffer.from('first').toString('base64')}};
+ const report={...guard,body:arrival==='native-spacing'?original.replace('\n','\n'.repeat(5)):original+(arrival==='mismatch'?'不同正文':''),file:{name:'result.txt',data:Buffer.from('first').toString('base64')}};
  const local=()=>send('submit',report);
  const apply=()=>feedback(f.r(),id,{workspaceId,key,digest,roundId,action:'final',verified:true,body:true,...(response?{response}:{})});
  if(arrival.startsWith('reply')||arrival.startsWith('native-first')){
   await apply();assert.equal((await local()).state,'committed');
  }else{
   await local();
+  if(arrival==='native-spacing'){
+   const {compareReply}=await import('../../src/server/dispatch-feedback.ts');
+   const info={workspaceId,key,digest,roundId};
+   const rev=f.view().item.revision;
+   const compared=await compareReply(f.r(),id,info);
+   assert.equal(compared.kind,'spacing');assert.equal(compared.difference,4);
+   await assert.rejects(compareReply(f.r(),id,{...info,confirm:'wrong'}));
+   const proof={...info,confirm:compared.stamp!};
+   assert.equal((await compareReply(f.r(),id,proof)).attached,true);
+   assert.equal((await compareReply(f.r(),id,proof)).attached,true);
+   assert.equal((await compareReply(f.r(),id,info)).attached,true);
+   await assert.rejects(apply());assert.equal(f.view().item.revision,rev);
+   assert.equal((await inbox.stored(workspaceId,id,key)).attached,true);
+   // A different message reusing a Message-ID must never inherit this receipt.
+   const other=f.r().createTask({workspaceId,operationId:randomUUID(),name:'第二单',initialBrief:{body:'比较价格',references:[],providedBy:''}}).id;
+   const current=f.r().collaboration.view(workspaceId,other),args=f.request(),rnd=args.packet.operationId;
+   Object.assign(args.packet,{id:other,expectedRevision:current.item.revision,expectedCollaborationRevision:current.revision});
+   args.to='other@example.org';
+   const second=await api.preview(args);
+   await api.confirm({workspaceId,id:other,operationId:rnd,token:second.token});
+   const ref=f.r().dispatchDirectory.sends(workspaceId,other)[0]!.intent.messageId;
+   const subject='Re: '+second.subject;
+   const raw=await createTransport({streamTransport:true,buffer:true}).sendMail({from:args.to,to:second.from,messageId:mid,subject,inReplyTo:ref,text:'另一封'});
+   const bytes=raw.message;assert.ok(Buffer.isBuffer(bytes));
+   const box=replies(f.r(),f.book(),{clientId:'',clientSecret:''},async(_cred,[r])=>({partial:false,
+    items:[{key:'other',from:r!.to,to:[r!.from],at:r!.at,junk:false,automatic:false,thread:'',messageId:mid,subject,references:[ref]}]}),async()=>bytes);
+   const hint=(await box.check(workspaceId,other)).results[0]!.items[0]!;
+   if(!hint.matched)box.review(other,{workspaceId,key:hint.key,roundId:rnd,operationId:randomUUID(),expectedRevision:0,action:'link',verified:true,reason:''});
+   const next=await box.original(workspaceId,other,rnd,hint.key);
+   const saved=await box.save(workspaceId,other,rnd,hint.key,next.digest);
+   assert.equal(saved.attached,undefined);assert.equal(saved.identityConflict,true);
+   assert.equal(f.r().deliveries.list(workspaceId,other).deliveries.length,0);
+   assert.equal(f.r().deliveries.list(workspaceId,id).deliveries.length,1);return;
+  }
   if(wrong)await assert.rejects(apply());
   else await apply();
  }
@@ -815,6 +874,7 @@ test('F20 two isolated stores, loopback SMTP, explicit receipt and plain text re
  assert.notEqual(workspaceId,second.workspace.id);
  assert.throws(()=>second.forActor(actor).collaboration.view(second.workspace.id,id));
  const letter={from:m.from!.address,to:m.to![0]!.address,subject:m.subject,requirements:m.text,folder:'inbox'};
+ for(const name of ['postmaster','mailer-daemon'])assert.throws(()=>inbox()({letter:{...letter,from:name+'@example.org'},step:'inspect'}));
  const draft=inbox()({letter,step:'inspect'});assert.ok(!Array.isArray(draft));
  assert.deepEqual(inbox()({step:'list'}),[]);
  const take={letter,step:'take',revision:0,operation:randomUUID(),checked:true};

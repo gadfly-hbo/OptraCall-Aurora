@@ -34,9 +34,9 @@ export async function buildWorkBuddy(dir,personal=false) {
     const html=shell.replace(/<script>([\s\S]+)<\/script>/,(_,script)=>{
       const mount='document.querySelector("#message").outerHTML='+JSON.stringify(markup)+';';
       const packed=transformSync(mount+'document.querySelector("style").textContent='+JSON.stringify(transformSync(css,{loader:'css',minify:true,target:'chrome120',charset:'utf8'}).code)+';\n'+script,{format:'iife',minify:true,target:'es2022',charset:'utf8',legalComments:'inline'});
-      // Five printable digits per four bytes. Exclude quotes, backslash and
-      // '<' so the embedded payload cannot end the script or grow in JSON.
-      const alphabet='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-:+=^!/*?&_>()[]{}@%$#';
+      // Two printable digits carry 13 bits (91² > 8192). No quotes,
+      // backslash or '<' in the offline script and JSON transport.
+      const alphabet=' !#$%&()*+,-./0123456789:;=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvwxyz{|}~';
       // Group localized text with adjacent ASCII in the same DEFLATE
       // window. The two reserved delimiters never occur in the source.
       if(/[\x01\x02]/u.test(packed.code))throw Error('Reserved panel delimiter');
@@ -45,22 +45,24 @@ export async function buildWorkBuddy(dir,personal=false) {
       // character in UTF-16LE. Keep both in the same offline gzip stream.
       const program=packed.code.replace(/[^\x00-\x7f]+/gu,text=>{runs.push(text);return '\x01'});
       const bytes=gzipSync(Buffer.concat([Buffer.from(program),Buffer.from(runs.join('\x02'),'utf16le')]),{level:9,memLevel:7});
-      const padded=Buffer.alloc(Math.ceil(bytes.length/4)*4);
-      bytes.copy(padded);
-      let data='';
-      for(let i=0;i<padded.length;i+=4){
-        let v=padded.readUInt32BE(i),block='';
-        for(let j=0;j<5;j++){block=alphabet[v%85]+block;v=Math.floor(v/85);}
-        data+=block;
-      }
-      const loader=`
-        const encoded='${data}', view=new DataView(new ArrayBuffer(encoded.length/5*4));
-        for(let i=0;i<encoded.length;i+=5){
-          let v=0;
-          for(let j=0;j<5;j++)v=v*85+'${alphabet}'.indexOf(encoded[i+j]);
-          view.setUint32(i/5*4,v);
+      let data='',bits=0,buffer=0;
+      for(const byte of bytes){
+        buffer|=byte<<bits;bits+=8;
+        if(bits>=13){
+          const v=buffer&8191;
+          data+=alphabet[v%91]+alphabet[Math.floor(v/91)];
+          buffer>>>=13;bits-=13;
         }
-        const panelBytes=new Uint8Array(view.buffer,0,${bytes.length});
+      }
+      if(bits)data+=alphabet[buffer%91]+alphabet[Math.floor(buffer/91)];
+      const loader=`
+        const encoded='${data}',alphabet='${alphabet}',panelBytes=new Uint8Array(${bytes.length});
+        let buffer=0,bits=0,n=0;
+        for(let i=0;i<encoded.length;i+=2){
+          buffer|=(alphabet.indexOf(encoded[i])+91*alphabet.indexOf(encoded[i+1]))<<bits;
+          bits+=13;
+          while(bits>=8&&n<panelBytes.length){panelBytes[n++]=buffer;buffer>>>=8;bits-=8}
+        }
         const stream=new Blob([panelBytes]).stream().pipeThrough(new DecompressionStream('gzip'));
         new Response(stream).arrayBuffer().then(data=>{
           const script=document.createElement('script');
