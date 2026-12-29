@@ -98,6 +98,22 @@ for(const loss of [false,true])test('F17a · 真实个人面板、Core、本机�
  await click('核对原结果');await shot('pending');
  await open({target:{kind:'task',id}},'recheck');
  await click('核对已发');await f.locator('#proof').check();await click('已核对已发原件');
+ if(loss){
+  const progress='运费已复核，待确认安装。';
+  for(const count of [1,2]){
+   await click('核对回信');
+   await f.locator('#meaning').selectOption('progress');
+   await fill('replyBody',progress);await f.locator('#proof').check();await click('登记反馈');
+   if(count===1){
+    await seen('登记结果待核');await click('查询原操作');
+    assert.match(await f.locator('#message').innerText(),/最近反馈.*[\s\S]*运费已复核/);
+    await shot('UX2-progress-recovered');
+   }else{
+    await click('取消');
+   }
+   assert.equal((await task()).chat.facts.filter(x=>x.kind==='progress').length,1);
+  }
+ }
  for(const n of [1,2]){
   if(n===1)await click('核对回信');else await click('核对补交回信');
   if(n===2){
@@ -117,7 +133,7 @@ for(const loss of [false,true])test('F17a · 真实个人面板、Core、本机�
    await click('查询原操作');
   }
   await seen('通过并完成任务');await shot('delivery'+n);
-  assert.equal(received,n);
+  assert.equal(received,n+Number(loss));
   const v=await task(),d=v.deliveries.find(x=>!x.supersededBy);
   assert.equal(d.version,n);
   await assert.rejects(run({action:'review',key:key(),id,rev:v.item.revision,collab:v.chat.revision,

@@ -690,7 +690,17 @@ test('S42 F11 linked local delivery, precise review, supplement and readback wit
   const page=await browser.newPage({viewport:{width:1440,height:900}});
   page.setDefaultTimeout(5000);
   if(n===2){
+   const newer='**/api/tasks/*/deliveries/*/2';
+   await page.route(newer,r=>r.fulfill({status:403,json:{problem:'FORBIDDEN'}}));
+   const refused=page.waitForResponse(r=>r.url().endsWith('/2')&&r.status()===403);
    await page.goto(url.replace(/\/2$/,'/1'));
+   await refused;
+   await page.getByText(/历史版本仅供查看/).waitFor();
+   assert.equal(await page.getByRole('button',{name:'查看当前 V2'}).count(),0);
+   await page.getByRole('button',{name:'查看交付与原件'}).waitFor();
+   await shot(page,'UX2-旧版可读新版受限');
+   await page.unroute(newer);
+   await page.reload();
    await page.getByText(/这是 V1，已补交 V2/).waitFor();
    assert.equal(await page.getByRole('button',{name:'验收此份交付'}).count(),0);
    await shot(page,'UX2-历史');

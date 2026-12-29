@@ -51,8 +51,8 @@ export function LatestDelivery({slot,task,collaboration,blocked,saved,refresh,hi
     next=rows.find(x=>x.id===ref.deliveryId&&x.version===ref.version);
    }
    if(detail?.supersededBy&&next&&!next.supersededBy&&latest){
-    const current=await api.detail(w,id,next.id,next.version,a.signal);
-    if(!a.signal.aborted&&!current.supersededBy&&current.integrity==='complete')
+    const current=await api.detail(w,id,next.id,next.version,a.signal).catch(()=>null);
+    if(!a.signal.aborted&&current&&!current.supersededBy&&current.integrity==='complete')
      setSuccessor('#linked-task/'+next.id+'/'+next.version);
    }
   }).catch(()=>{if(!a.signal.aborted){show(undefined);fail(true)}});
