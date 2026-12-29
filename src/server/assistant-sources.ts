@@ -1,6 +1,6 @@
 import {outcomeKey} from '../shared/knowledge-impact.ts';
 import {memoryDocument} from './memory-document.ts';
-import {rankMemory} from './memory-projection.ts';
+import {discoverMemory,discoveryLimit} from './memory-projection.ts';
 import type {Learning} from './case-insights.ts';
 import {handoffBody} from '../shared/handoff-body.ts';
 import type {AssistantAccess} from './assistant-tools.ts';
@@ -125,8 +125,14 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
  const attachedOnly=grant?.mode==='custom'&&grant.source==='attached';
  // Material and goal resolution can yield. Recheck transitive restrictions
  // synchronously at the point of use, including inside the draft transaction.
+ // A returned precedent may depend on a witness outside the result page.
+ const discoveryProof=new Map<string,string>();
  const historicalReads=new Map<string,{key:string;at:string;hash:string}>();
  function verifyAccess(){
+  for(const [key,hash] of discoveryProof){
+   const live=api.assistant.policy.insight(key,scope.exclude,false,true);
+   if(!live||digest(live.text)!==hash)throw new RootCommandError('REVISION_CONFLICT');
+  }
   for(const {key,at,hash} of historicalReads.values()){
    if(digest(api.assistant.policy.asOf(key,at,scope.exclude)??null)!==hash)throw new RootCommandError('REVISION_CONFLICT');
   }
@@ -806,7 +812,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
    }
   }
  }
- async function expand(query:string,start:number,signal?:AbortSignal){
+ async function expand(query:string,start:number,signal?:AbortSignal,sourceStart=0){
   if(!learning||t.part==='check'||query.length<2||query.includes(':'))return;
   if(query==='@experience'){
    const candidates=api.assistant.policy.explore(scope.exclude,start);
@@ -816,23 +822,60 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
     const item=eligible.find(s=>s.key===hit.key&&s.text===hit.text);
     if(item)page.push(item);
    }
-   return {page,total:start+page.length,more:candidates.length>8};
+   return {page,total:start+page.length,discovery:undefined,basis:undefined,more:candidates.length>8};
   }
   // Keep the initial range stable, but an explicit lookup can also
   // resolve records committed by a previous turn in this conversation.
   const hits=api.assistant.policy.insights(query,'',scope.exclude,true);
-  if(hits.length>1&&process.env.AURORA_SEMANTICA_PYTHON){
-   const subset=hits.map(x=>{
-    const data=JSON.parse(x.text);
-    return {id:x.key,version:Number(x.key.split(':')[3]),terms:[data.ownerCorrection,data.inference?.method,data.inference?.boundary,data.inference?.counter,data.inference?.revisit,data.quote,data.condition].filter(Boolean)};
-   });
-   const ranked=await rankMemory(subset,query,r=>{
-    const live=api.assistant.policy.insight(r.id,scope.exclude);
-    return !!live&&hits.some(x=>x.key===r.id&&x.text===live.text);
-   },undefined,signal);
-   if(ranked.state==='stale')throw new RootCommandError('REVISION_CONFLICT');
-   const exact=new Set(ranked.matches.map(m=>m.id));
-   hits.sort((a,b)=>Number(b.priority)-Number(a.priority)||Number(exact.has(b.key))-Number(exact.has(a.key)));
+  let discovery:{state:string;complete:boolean;next?:number}|undefined;
+  const additions:typeof hits=[];
+  const witnesses=new Map<string,string>();
+  if(!privateTurn&&process.env.AURORA_SEMANTICA_PYTHON){
+   verifyAccess();
+   // Reserve part of the same 64-row budget for exact endpoints. Otherwise a
+   // page boundary alone would break a declared evidence edge. Never recurse.
+   const window=()=>{
+    const size=discoveryLimit-16;
+    const initial=api.assistant.policy.discoverable('',scope.exclude,sourceStart,size+1).filter(x=>permitted(x.key));
+    const seeds=initial.slice(0,size),rows=new Map(seeds.map(x=>[x.key,x]));
+    for(const seed of seeds){
+     if(rows.size===discoveryLimit)break;
+     for(const key of references(seed.text)){
+      if(rows.has(key)||!permitted(key))continue;
+      const endpoint=api.assistant.policy.insight(key,scope.exclude,false,true);
+      if(endpoint)rows.set(key,endpoint);
+      if(rows.size===discoveryLimit)break;
+     }
+    }
+    return {pool:[...rows.values()],next:initial.length>size?sourceStart+size:undefined};
+   };
+   function references(text:string){
+    const d=JSON.parse(text);
+    return [d.target,d.revises,...(d.inference?.bases??[])].filter((k):k is string=>typeof k==='string'&&k.startsWith('memory:insight:'));
+   }
+   const initial=window(),{pool,next}=initial;
+   const before=digest(initial);
+   if(pool.length){
+    const subset=pool.map(x=>{
+     const d=JSON.parse(x.text),m=d.inference;
+     return {id:x.key,version:Number(x.key.split(':')[3]),
+      terms:[d.ownerCorrection,m?.method,m?.boundary,m?.counter,m?.revisit,d.quote,d.condition,d.detail].filter(Boolean),
+      sources:references(x.text)};
+    });
+    const ranked=await discoverMemory(subset,query,()=>digest(window())===before,signal);
+    if(ranked.state==='stale')throw new RootCommandError('REVISION_CONFLICT');
+    discovery={state:ranked.state,complete:sourceStart===0&&ranked.complete&&next===undefined,
+     ...(next===undefined?{}:{next})};
+    const exact=new Set(ranked.matches.map(m=>m.id));
+    hits.sort((a,b)=>Number(b.priority)-Number(a.priority)||Number(exact.has(b.key))-Number(exact.has(a.key)));
+    const known=new Set(hits.map(x=>x.key));
+    for(const link of ranked.links)witnesses.set(link.id,link.from);
+    for(const {id} of [...ranked.matches,...ranked.related,...ranked.links]){
+     if(known.has(id))continue;
+     const item=pool.find(x=>x.key===id);
+     if(item){additions.push(item);known.add(id);}
+    }
+   }
   }
   signal?.throwIfAborted();
   verifyAccess();
@@ -849,9 +892,12 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
   }
   // Only materialize this directory page in the live session. Prior pages
   // stay readable by key. Rebuild ordering independently of previous reads.
-  const matched=new Set([...originals,...hits.map(x=>x.key)]);
+  const matched=new Set([...originals,...hits.map(x=>x.key),...additions.map(x=>x.key)]);
   const base=eligible.filter(x=>!matched.has(x.key)&&(relatedKeys.has(x.key)||x.title.toLowerCase().includes(query)||x.text.toLowerCase().includes(query)));
   const ordered=[...base,...hits.filter(x=>permitted(x.key)),...originals.map(key=>({key,text:''}))];
+  // Reserve space within the existing page, without outranking the first Core result.
+  ordered.splice(1,0,...additions.slice(0,1));
+  ordered.push(...additions.slice(1));
   const page=ordered.slice(start,start+16);
   for(const item of page){
    if(!matched.has(item.key))continue;
@@ -860,11 +906,23 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
     await attachOutcome(item.key);
     continue;
    }
-   const fresh=api.assistant.policy.insight(item.key,scope.exclude);
+   const added=additions.some(x=>x.key===item.key);
+   if(added){
+    discoveryProof.set(item.key,digest(item.text));
+    const from=witnesses.get(item.key);
+    if(from){
+     const witness=hits.find(x=>x.key===from)??additions.find(x=>x.key===from);
+     if(!witness)throw new RootCommandError('REVISION_CONFLICT');
+     discoveryProof.set(from,digest(witness.text));
+    }
+   }
+   const fresh=api.assistant.policy.insight(item.key,scope.exclude,false,added);
    if(!fresh||fresh.text!==item.text)throw new RootCommandError('REVISION_CONFLICT');
    attach(fresh);
   }
-  return {total:ordered.length,page:page.flatMap(y=>eligible.filter(x=>x.key===y.key))};
+  verifyAccess();
+  const basis=new Map(additions.map(x=>[x.key,witnesses.has(x.key)?'来自匹配条目的有向依据，需核适用性':'获准条件或原文片段匹配，需核反例']));
+  return {total:ordered.length,discovery,basis,page:page.flatMap(y=>eligible.filter(x=>x.key===y.key))};
 
  }
  // Supply only the current object and a small, verifiable working set.
@@ -945,7 +1003,8 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
   for(let i=words.length-2;i>=0;i--){
    const word=words[i]!,verb=words[i+1]!;
    if(!/^(如何|怎么|怎样)$/u.test(word.segment)||verb.index!==word.index+word.segment.length)continue;
-   object=words[i+2]?remainder.slice(verb.index+verb.segment.length):remainder.slice(0,word.index);
+   const prefix=remainder.slice(0,word.index);
+   object=words[i+2]?(/[,，。；;]\s*$/u.test(prefix)?prefix:'')+remainder.slice(verb.index+verb.segment.length):prefix;
    break;
   }
   object=object.trim();
@@ -1014,6 +1073,8 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
     }
     for(const phrase of phrases)anchors.add(phrase);
    }
+   const topic=t.kind==='case'||t.kind==='task'?
+    [...title.toLowerCase().matchAll(/(?=(\p{Script=Han}{2}))|[a-z0-9]{3,}/gu)].map(m=>m[1]??m[0]):[];
    function relevant(x:ReadSource){
     if(linkedMethods.has(x.key)||selectedRecords.has(x.key)||contextHits.has(x.key))return true;
     if(!x.key.startsWith('memory:insight:')&&!/^memory:[a-f0-9-]{36}:/.test(x.key))return false;
@@ -1022,7 +1083,14 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
        source.startsWith('memory:outcome:delivery:'+id+':')||source.startsWith('memory:outcome:self:'+id+':'))return true;
     // The wording of a suggested method cannot establish its own relevance.
     const text=[note.observation,note.quote].join(' ').toLowerCase();
-    return [...anchors].some(term=>text.includes(term));
+    // A Case name plus one incidental bigram is too weak for an unsolicited
+    // cross-Case suggestion. Keep the original accessible through search.
+    let matched=0;
+    for(const term of anchors)if(text.includes(term)&&
+     (brief||term.length>=3||workText.includes(term)||++matched===2||
+      topic.some(a=>x.title.toLowerCase().includes(a))||
+      [note.inference?.method,note.inference?.boundary,note.context,note.condition].some(s=>s?.toLowerCase().includes(term))))return true;
+    return false;
    }
    const origins=new Set(primary.map(x=>x.key.startsWith('record:')?'memory:'+id+':'+x.key.slice(7):x.key));
    const priority:ReadSource[]=[],methods:ReadSource[]=[],other:ReadSource[]=[],decisions:ReadSource[]=[];

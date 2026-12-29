@@ -1459,9 +1459,27 @@ test('R3 另一个协议仍可比较有条件方法，旧问题不串案，撤�
  });
  const methods=()=>f.policy.insights('合同','',[]).map(r=>JSON.parse(r.text).inference?.method);
  assert.ok(methods().includes('核到期名单，核签约实际季度'));
+ const findBase=async(split=false)=>{
+  const c=randomUUID(),other=f.api.createCase({...f.op(),name:'新业务'});
+  const a=f.api.assistant.create(c,{kind:'case',object:other.id,version:other.revision});
+  // Force the parent onto a different slice without changing Core rights.
+  const host=f.host;
+  const access=split?{...host,assistant:{...host.assistant,policy:{...f.policy,
+   discoverable:(...args:Parameters<typeof f.policy.discoverable>)=>f.policy.discoverable(...args)
+    .filter(x=>!x.text.includes('滚动续约另核'))}}}:host;
+  const ctx=await collectSources(access,f.w,f.api.assistant.edit(c,1,{input:'另一期怎么核？',scope:a.scope}));
+  const found=await ctx.expand('核签约',0);
+  return found?.page.some(x=>x.text.includes('滚动续约另核'));
+ };
+ if(process.env.AURORA_SEMANTICA_PYTHON){
+  assert.ok(!f.policy.insights('核签约','',[],true).some(x=>x.text.includes('滚动续约另核')));
+  assert.equal(await findBase(),true);
+  assert.equal(await findBase(true),true);
+ }
  f.withdraw(seed.id);
  f.reopen();
  assert.deepEqual(methods(),['单列滚动合同观察期']);
+ if(process.env.AURORA_SEMANTICA_PYTHON)assert.equal(await findBase(),false);
 });
 
 test('R2 问题已限定协议时，原件旁及的另一协议不能召回或回答该问题',async t=>{
@@ -1553,4 +1571,89 @@ test('S3 后台仅余一次遇前台，释放后并发唤醒只预留一次，�
  assert.equal(f.policy.learningStatus(f.processor).pending,1);
  assert.equal(f.policy.read().continuity?.requests,0);
  assert.equal(f.policy.nextWork(f.processor),undefined);
+});
+
+async function seasonal(t:TestContext){
+ t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-02T12:00:00Z')});
+ const f=fixture(t);f.enable(12);
+ const r=f.record('积压货品由供方购回，曾产生大额损失。');
+ const work=f.policy.nextWork(f.processor)!;
+ await processWork(f.host,f.w,work,async v=>{
+  v.before();v.after(200);
+  await v.tools[1]!.run({key:work.keys[0]!,method:'先核回购条件再备货',boundary:'限供方承担余货',counter:'买断除外',revisit:'换约时再看'});
+ });
+ t.mock.timers.setTime(Date.parse('2029-12-02T12:00:00Z'));
+ f.reopen();
+ const other=f.api.createCase({...f.op(),name:'新渠道'});
+ return {f,r,read:(input:string)=>{
+  const c=randomUUID(),a=f.api.assistant.create(c,{kind:'case',object:other.id,version:other.revision});
+  return collectSources(f.host,f.w,f.api.assistant.edit(c,1,{input,scope:a.scope}));
+ }};
+}
+test('K15 独立范围不取决于文字命中，按现权重建，撤回不复活',async t=>{
+ const {f,r}=await seasonal(t);
+ assert.equal(f.policy.insights('新店陈列','',[]).length,0);
+ const [hit]=f.policy.discoverable('',[],0,8);
+ assert.equal(JSON.parse(hit!.text).inference.counter,'买断除外');
+ assert.deepEqual(f.policy.discoverable('',[hit!.key],0,8),[]);
+ assert.deepEqual(f.policy.discoverable('',[JSON.parse(hit!.text).source],0,8),[]);
+ assert.deepEqual(f.policy.discoverable('',[],1,8),[]);
+ assert.equal(f.api.assistant.list().length,0);
+ f.withdraw(r.id);f.reopen();
+ assert.deepEqual(f.policy.discoverable('',[],0,8),[]);
+});
+test('K15 跨案旧例仅有泛词与案名不占首包，条件重现可从冷恢复',async t=>{
+ const {read}=await seasonal(t);
+ const incidental=await read('区域合作的货品照片在哪里？');
+ assert.ok(!incidental.background.some(x=>x.text.includes('回购条件')||x.text.includes('积压货品')));
+ const short=await read('区域货品照片？');
+ assert.ok(!short.background.some(x=>x.text.includes('积压货品')));
+ const related=await read('现有积压货品由供方购回，如何备货？');
+ assert.ok(related.background.some(x=>x.text.includes('回购条件')));
+});
+
+test('K15 A 空回，获准原件条件仍可找到方法，取回前重核', {skip:!process.env.AURORA_SEMANTICA_PYTHON},async t=>{
+ const {f,r,read}=await seasonal(t);
+ const ctx=await read('本次新渠道如何安排？');
+ assert.equal(f.policy.insights('实绩待核','',[]).length,0);
+ const result=await ctx.expand('实绩待核',0);
+ assert.ok(result?.page.some(x=>x.text.includes('回购条件')));
+ assert.equal(result?.discovery?.state,'ready');
+ const second=ctx.expand('实绩待核',0);
+ f.withdraw(r.id);
+ await assert.rejects(second);
+});
+
+test('K15 同权分片超过旧名单上限，能沿有向依据查回，移除中转不借道', {skip:!process.env.AURORA_SEMANTICA_PYTHON},async()=>{
+ const {discoverMemory}=await import('../../src/server/memory-projection.ts');
+ const pool=Array.from({length:40},(_,i)=>({id:'v'+i,version:1,terms:[i===38?'当季余额由供方承接':'普通结算'],sources:i===38?['v39']:[]}));
+ const g=await discoverMemory(pool,'供方承接',()=>true);
+ assert.deepEqual(g.related.map(x=>x.id),['v38']);
+ assert.deepEqual(g.links,[{id:'v39',from:'v38'}]);
+ const cut=await discoverMemory(pool.filter(x=>x.id!=='v38'),'供方承接',()=>true);
+ assert.deepEqual(cut.links,[]);
+ assert.deepEqual(cut.related,[]);
+ const stop=AbortSignal.abort();
+ await assert.rejects(discoverMemory(pool,'供方承接',()=>true,stop));
+});
+
+test('K43 已办后暂停，另案新增条件在决定的说明中，无需打扰或重复写',async t=>{
+ const {f}=await seasonal(t);
+ assert.equal(f.policy.nextWork(f.processor),undefined);
+ const a=f.api.createCase({...f.op(),name:'春季排期'});
+ f.api.caseRecords.write({...f.op(),caseId:a.id,expectedRevision:a.revision,action:'create',kind:'decision',
+  content:'维持每月复核',detail:'换约时再看',person:'本人',factAt:'2029-11-29T00:00:00Z'});
+ const work=f.policy.nextWork(f.processor)!;
+ const before=f.policy.ownerMemories(true).length;
+ await processWork(f.host,f.w,work,async v=>{
+  const {changes,related,requestsAtStart}=JSON.parse(v.input);
+  assert.equal(requestsAtStart,f.policy.read().continuity!.requests);
+  assert.equal(changes.length,1);
+  assert.ok(related.some((r:{data:{inference?:{revisit?:string}}})=>r.data.inference?.revisit==='换约时再看'));
+  v.before();v.after(200);
+ });
+ f.reopen();
+ assert.equal(f.policy.ownerMemories(true).length,before);
+ assert.equal(f.policy.nextWork(f.processor),undefined);
+ assert.equal(f.api.assistant.list().length,0);
 });
