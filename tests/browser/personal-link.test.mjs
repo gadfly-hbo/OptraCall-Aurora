@@ -13,7 +13,7 @@ import {installer} from '../../src/server/workbuddy-install.ts';
 import {startLocalHost} from '../../src/server/local-host.ts';
 import {emptyKnowledgeSnapshot} from '../../src/shared/knowledge-contracts.ts';
 
-async function surfaces(t,conversation=false,intercept){
+async function surfaces(t,conversation=false,intercept,brief){
  const home=realpathSync(mkdtempSync(join(tmpdir(),'as1-')));
  const base=join(home,'.aurora-workbuddy-personal'),source=join(home,'package');
  const cleanup=[()=>rmSync(home,{recursive:true,force:true})];
@@ -23,7 +23,7 @@ async function surfaces(t,conversation=false,intercept){
  const w=host.workspace.id,r=host.management;
  const ca=r.createCase({workspaceId:w,operationId:randomUUID(),name:'年度设备续约'});
  for(const name of ['复核两家供应商报价','复核仓储设备报价'])r.createTask({workspaceId:w,operationId:randomUUID(),name,caseId:ca.id,
-  initialBrief:{body:'统一含税、含安装的报价口径，比较到场总价。',references:[],providedBy:''}});
+  initialBrief:{body:brief??'统一含税、含安装的报价口径，比较到场总价。',references:[],providedBy:''}});
  r.createTask({workspaceId:w,operationId:randomUUID(),name:'另一案任务'});
  const method={workspaceId:w,id:randomUUID(),operationId:randomUUID(),expectedRevision:0,expectedVersion:0,baseVersion:0,
   snapshot:{...emptyKnowledgeSnapshot(),name:'采购报价比较方法',category:'方法知识',summary:'费用分项列出',body:'限制正文'},reason:''};
@@ -914,8 +914,8 @@ async function changeMethod(a,host,w,method,action,expectedRevision){
    data:{workspaceId:w,operationId:randomUUID(),expectedRevision,expectedVersion:2,baseVersion:2,action,text:'测试变动'}});
   assert.ok(resp.ok(),await resp.text());
 }
-async function linkedPair(t,intercept){
- const env=await surfaces(t,!!intercept,intercept);
+async function linkedPair(t,intercept,brief){
+ const env=await surfaces(t,!!intercept,intercept,brief);
  const {a,b,host,hit,r,w}=env;
  const task=r.list('task',w).find(x=>x.name==='复核两家供应商报价');
  await a.goto(host.origin);
@@ -1170,4 +1170,43 @@ test('UX1 E06 foreground revalidation hides old task and open method dialog unti
  }finally{hold=false;release()}
  await b.getByText('联用已暂停',{exact:true}).waitFor({timeout:3000});
  assert.equal(await summary.count(),0);
+});
+
+test('E24 linked panel observes the original operation and checks editable text without another launch',async t=>{
+ const request=randomUUID(),ops=[];
+ let state='claimed';
+ const body='到场 10 元',sample='项目,费用\n"运费,含税",10\n安装';
+ const brief='比较到场成本，4 字以内。';
+ const {b,hit,buddy,shot,r,w,task}=await linkedPair(t,p=>{
+  if(p.arguments.action!=='link')return;
+  const {op,request:id}=JSON.parse(p.arguments.body);
+  ops.push(op);
+  if(op==='peekRun')return {_meta:{data:{state,request}}};
+  if(op==='collectMail'){
+   assert.equal(id,request);
+   return {_meta:{data:{candidate:{request,source:brief,body,sample}}}};
+  }
+ },brief);
+ await hit(b,'成果与验收');
+ await hit(b,'查询原操作');
+ const seen=text=>b.getByText(text,{exact:true}).first().waitFor();
+ await seen('已发起，尚未确认取材。请勿重复启动。');
+ state='executing';
+ await seen('已取材，正在等待候选。停止不会撤回已提供的材料。');
+ state='candidate';await hit(b.locator('dialog[open]'),'查询原操作');
+ await seen('正文 5 / 4 字，多 1 字');
+ await seen('CSV 第 3 行有 1 列，表头为 2 列。');
+ assert.equal(await b.getByLabel('成果正文').inputValue(),body);
+ const csv=b.getByLabel(/CSV 明细/);
+ assert.equal(await csv.inputValue(),sample);
+ await shot(buddy,'E24-格式');
+ await csv.fill('项目,费用\n"上门""安装\n费",10');
+ await b.getByLabel('成果正文').fill('到场 10');
+ await seen('正文 4 / 4 字');
+ assert.equal(await b.getByText(/CSV 第/).count(),0);
+ await shot(buddy,'E24-修订');
+ await csv.fill('标题,金额\n"未结束,1');
+ await seen('请核对 CSV 引号。');
+ assert.ok(!ops.some(op=>['authorizeMail','claimRun','submitLocal'].includes(op)));
+ assert.equal(r.deliveries.list(w,task.id).deliveries.length,0);
 });

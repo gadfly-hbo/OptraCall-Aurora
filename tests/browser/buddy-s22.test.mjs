@@ -101,6 +101,8 @@ test('S2-2 · 真实个人面板、Core、本机确认页，模拟宿主',{timeo
  };
  await confirm(true);await click('开始办理');
  await p.waitForFunction(()=>document.querySelector('iframe').contentDocument.querySelector('dialog[open]'));
+ await seen('已发起，尚未确认取材。请勿重复启动。');
+ await shot('E24-待取材');
  const mark=messages.at(-1).text.match(/[a-f0-9-]{36}/)[0];
  const model=personalSession(base,host('do',true));
  const packet=await model({op:'execute',mark});
@@ -109,7 +111,10 @@ test('S2-2 · 真实个人面板、Core、本机确认页，模拟宿主',{timeo
  assert.match(packet.next,/不调用其他工具/);
  assert.match(packet.next,/持平不判优/);
  assert.doesNotMatch(JSON.stringify(packet),/PRIVATE-ONLY/);
+ await seen('已取材，正在等待候选。停止不会撤回已提供的材料。');
+ await shot('E24-已取材');
  await model({op:'deliver',mark,body:'到货成本 10100',sample:'林桥,10100'});
+ await seen('正文 9 字');
  await seen('提交验收');assert.equal(await f.getByText('核对办理结果',{exact:true}).count(),0);await shot('candidate');
  await f.getByText('核对原文与费用依据',{exact:true}).click();
  assert.match(await f.locator('dialog[open]').innerText(),/林桥 10000 运费100/);

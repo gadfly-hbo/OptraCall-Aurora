@@ -200,6 +200,9 @@ test('UX2 E14–17 read does not claim, panel-bound single claim, stopped run an
  const reopen=(op:string)=>restart.panel({id,epoch,guard,op,selected:[]},'c',read,ctrl,undefined,'new');
  assert.deepEqual(await reopen('peekRun'),{state:'unknown'});
  await assert.rejects(reopen('authorizeMail'));
+ await assert.rejects(job.model(host,{op:'execute',mark:'wrong'}));
+ assert.equal((await call('peekRun',next)).state,'claimed');
+ assert.deepEqual(await call('claimRun',next),{state:'claimed'});
  const r=await job.model(host,{op:'execute',mark});
  assert.match(String(r.next),/未知/);
  assert.match(String(r.next),/未说明归属/);
@@ -211,8 +214,12 @@ test('UX2 E14–17 read does not claim, panel-bound single claim, stopped run an
  assert.match(String(r.next),/列数/);
  assert.match(String(r.next),/op="deliver"/);
  assert.match(String(r.next),/代入.*总额/);
+ assert.match(String(r.next),/不.*变价/);
+ assert.match(String(r.next),/保存成功.*停止/);
  assert.equal((await call('peekRun',next)).state,'executing');
  await job.model(host,{op:'deliver',mark,body:'报价'});
+ await assert.rejects(job.model(host,{op:'deliver',mark,body:'反向改写'}));
+ assert.equal(((await call('collectMail',next)).candidate as {body:string}).body,'报价');
  assert.equal((await call('peekRun',next)).state,'candidate');
  assert.match(String(((await call('collectMail',next)).candidate as {source:string}).source),/keep/);
  assert.equal((await reopen('peekRun')).state,'candidate');

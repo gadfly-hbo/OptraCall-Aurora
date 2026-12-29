@@ -853,19 +853,40 @@ async function materialText({reference,range}){
  try{return (await call('material',{reference,range})).snapshot.body||'仅出处'}
  catch{return '资料暂不可用，请移出编辑稿后保存正式版。'}
 }
+function progressText(state){
+ return state==='executing'?'已取材，正在等待候选。停止不会撤回已提供的材料。':'已发起，尚未确认取材。请勿重复启动。';
+}
 function watchCandidate(line,check){
  let count=0;
  const poll=async()=>{
   if(!modal.open||!line.isConnected)return;
-  if(++count>90){line.textContent='未收到确定结果，请查询原操作，不要再次启动。';return}
-  if(!busy&&!document.hidden)await run(check);
+  if(!busy&&!document.hidden){
+   if(++count>90){line.textContent='未收到确定结果，请查询原操作，不要再次启动。';return}
+   await run(check);
+  }
   if(line.isConnected)setTimeout(poll,1600);
  };
  setTimeout(poll,800);
 }
+function waitPersonal(v,prior,state){
+ const id=v.item.id;
+ const lookup=async()=>{
+  const r=await call('inspectRun',{...taskRef(v),gap:prior?.gap});
+  if(!modal.open||!line.isConnected)return;
+  if(r.state==='candidate')return collect(v,prior);
+  if(['claimed','executing'].includes(r.state))line.textContent=progressText(r.state);
+  else await updated('请核对原会话与任务版本，不要重复启动。');
+ };
+ sheet('本次办理','<p></p>',[button('停止办理',async()=>{await call('cancelRun',{id});await updated('已停止办理。')}),button('查询原操作',lookup,true)]);
+ const line=$('.inner p');
+ line.textContent=progressText(state);
+ watchCandidate(line,lookup);
+ return line;
+}
 function runButton(state,v,prior){
  if(state==='unknown')return button('查询原操作',()=>updated('请核对原会话，不要重复启动。'),true);
- if(state==='candidate'||state==='claimed')return button(state==='candidate'?'查看候选':'核对办理结果',()=>collect(v,prior),true);
+ if(state==='candidate')return button('查看候选',()=>collect(v,prior),true);
+ if(['claimed','executing'].includes(state))return button('查询原操作',()=>waitPersonal(v,prior,state),true);
  return button('交给 WorkBuddy',()=>{
   if(!prior&&($('#brief').value!==v.current.body||copies.has(v.item.id)&&!copies.get(v.item.id).memoOnly))throw Error('REVISION_CONFLICT');
   return runSheet(v,prior);
@@ -890,16 +911,10 @@ async function runSheet(v,prior){
     [button('取消办理',cancel),button('开始办理',async()=>{
      const {mark}=await call('collectResult',{id});
      if(!mark)throw Error('NOT_BOUND');
-     const text='办理校验值 '+mark+'。只用 Aurora 的 aurora_work execute(mark) 读取本次要求，然后用 deliver(mark,body,sample) 交回候选正文与 CSV 明细。不要做其他操作。';
-     sheet('本次办理','<p>在 WorkBuddy 完成后核对候选。取消不撤回已提供的材料。</p>',[button('取消办理',cancel),button('核对办理结果',()=>collect(v,prior),true)]);
-     const messageLine=$('.inner p');
-     watchCandidate(messageLine,async()=>{
-       const r=await call('inspectRun',{...taskRef(v),gap:prior?.gap});
-       if(r.state==='candidate')await collect(v,prior);
-       if(r.state==='idle')sheet('结果待核','<p>办理已结束或原要求已变化。请核对原任务。</p>',[button('返回',close)]);
-     });
+     const text=runMessage(mark);
+     const messageLine=waitPersonal(v,prior,'claimed');
      void send('ui/message',{role:'user',content:[{type:'text',text,annotations:{audience:['assistant']}}]}).catch(()=>{
-      messageLine.textContent='未收到确定回执，请核对办理结果，不要重复启动。';
+      messageLine.textContent='回执待核，请查询原操作。';
      });
     },true)]);
    sheetBack=()=>run(cancel);
@@ -913,6 +928,48 @@ async function runSheet(v,prior){
   more.ontoggle=async()=>{part.textContent=more.open?await materialText(m):''};
   more.append(node('summary','查看所选片段'),part);$('.inner').append(label,more);
  }
+}
+function runMessage(mark){
+ return '本次办理仅用当前面板所属连接器的 aurora_work。先完整照抄参数取材 {"op":"execute","mark":"'+mark+'"}。按返回要求交回一次，保存即停。不发信，不调用其他工具。';
+}
+function csvIssue(text){
+ let width=0,row=1,cols=1,start=0,quoted=false,closed=false;
+ for(let i=0;i<=text.length;i++){
+  const c=text[i];
+  if(quoted){
+   if(c==='"'){
+    if(text[i+1]==='"')i++;
+    else{quoted=false;closed=true}
+   }
+  }else if(c===','||c==='\n'||c===undefined){
+   if(c===',')cols++;
+   else{
+    if(cols>1||i>start||closed){
+     if(!width)width=cols;
+     if(width!==cols)return 'CSV 第 '+row+' 行有 '+cols+' 列，表头为 '+width+' 列。';
+    }
+    row++;cols=1;
+   }
+   start=i+1;closed=false;
+  }else if(c==='"'&&i===start)quoted=true;
+  else if(closed||c==='"')return '请核对 CSV 引号。';
+ }
+ return quoted?'请核对 CSV 引号。':'';
+}
+function checkDraft(brief,body,csv,anchor){
+ const count=node('small'),issue=node('small');
+ anchor.after(count);
+ (typeof body==='string'?count:csv).after(issue);
+ const matches=[...brief.matchAll(/(?:^|[，,。；;\n])\s*(?:正文\s*)?(?:不超过\s*([1-9]\d{0,5})\s*字|([1-9]\d{0,5})\s*字以内)(?=[。；;，,\s]|$)/gu)];
+ const limit=matches.length===1&&Number(matches[0][1]||matches[0][2]);
+ function check(){
+  const n=[...(body.value??body).replace(/\s/g,'')].length;
+  count.textContent='正文 '+n+(limit?' / '+limit:'')+' 字'+(limit&&n>limit?'，多 '+(n-limit)+' 字':'');
+  issue.textContent=csvIssue((csv?.value??csv??'').replace(/\r\n?/g,'\n'));
+  issue.hidden=!issue.textContent;
+ }
+ if(typeof body!=='string')body.oninput=csv.oninput=check;
+ check();
 }
 async function collect(v,prior){
  const id=v.item.id,r=await call('collectResult',{id});
@@ -933,6 +990,7 @@ async function collect(v,prior){
  }
  sheet(r.stale?'要求已变更 · 仅供核对':'WorkBuddy 候选成果','<p class="paper"></p>',buttons);
  $('.inner p').textContent=r.body;
+ checkDraft(r.stale?'':v.current.body,r.body,r.file,$('.inner p'));
  const original=node('details');
  original.append(node('summary','核对原文与费用依据'),node('p',r.source,'paper'));if(r.source)$('.inner').append(original);
  if(file){
@@ -2467,10 +2525,11 @@ function runStatus(t,request,state){
   const r=await linkedCall('peekRun',ref);
   if(r.state==='candidate')return collectMail(t,request);
   if(!['claimed','executing'].includes(r.state)){
+   if(r.state==='unknown')return wait('结果待核，请查询原操作。');
    await linkedRead(t.id,1);
    message('本次授权已取消、已过期或要求已变化。请核对原操作。');return;
   }
-  wait(r.state==='executing'?'已取用本次材料。正在等待候选。':'已领取，发送结果待核。请勿再次启动。');
+  wait(progressText(r.state));
  };
  function wait(text){
   sheet('本次办理','<p></p>',[button('停止办理',cancel),button('查询原操作',lookup,true)]);
@@ -2479,11 +2538,12 @@ function runStatus(t,request,state){
     const r=await linkedCall('peekRun',ref);
     if(!modal.open||!status.isConnected)return;
     if(r.state==='candidate')return collectMail(t,request);
-    if(r.state==='executing')status.textContent='已取用本次材料。正在等待候选。';
+    if(['claimed','executing'].includes(r.state))status.textContent=progressText(r.state);
+    if(r.state==='unknown')status.textContent='结果待核，请查询原操作。';
     if(r.state==='idle')return linkedRead(t.id,1);
   });
  }
- if(state==='claimed'||state==='executing')return wait('正在核对原操作，不会重复启动。');
+ if(state==='claimed'||state==='executing')return wait(progressText(state));
  sheet('请在本机页授权','<p>授权后请返回当前会话，点一次开始办理。授权 10 分钟有效。</p>',
   [button('取消办理',cancel),button('开始办理',async()=>{
    const status=await linkedCall('peekRun',ref);
@@ -2492,8 +2552,8 @@ function runStatus(t,request,state){
    wait('正在核对领取结果，请勿重复启动。');
    const {mark}=await linkedCall('claimRun',ref);
    if(!mark)return lookup();
-   const text='办理校验值 '+mark+'。仅用当前面板所属连接器的 aurora_work execute(mark) 读取本次要求，然后 deliver(mark,body,sample) 交回候选正文和可选 CSV 明细。不发邮件，不调用其他工具。';
-   wait('已领取，正在等待候选。停止不会撤回已提供的材料。');
+   const text=runMessage(mark);
+   wait(progressText('claimed'));
    // A host may deliver the tool result before acknowledging ui/message.
    const statusLine=$('.inner p');
    void send('ui/message',{role:'user',content:[{type:'text',text,annotations:{audience:['assistant']}}]}).catch(()=>{
@@ -2609,6 +2669,7 @@ function mailSubmit(t,candidate){
  }
  if(local&&candidate?.provided) $('.inner p').append(node('small','本次已提供 · '+date(candidate.at)+' · '+['说明书 V'+t.version,...(r.note?['补充意见']:[]),...candidate.provided].join('、')));
  $('#mailBody').value=candidate?.body||'';$('#mailCsv').value=candidate?.sample||'';
+ if(candidate)checkDraft(local?t.brief:r.mail.body,$('#mailBody'),$('#mailCsv'),$('#mailBody'));
 }
 async function prepareReply(t){
  await receipt(t,'pending');
