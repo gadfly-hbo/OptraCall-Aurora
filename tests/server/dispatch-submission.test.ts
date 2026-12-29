@@ -743,6 +743,26 @@ for(const arrival of ['native-spacing','local','reply','mismatch','local-v2','re
    assert.equal((await compareReply(f.r(),id,proof)).attached,true);
    assert.equal((await compareReply(f.r(),id,info)).attached,true);
    await assert.rejects(apply());assert.equal(f.view().item.revision,rev);
+   assert.equal((await inbox.stored(workspaceId,id,key)).attached,true);
+   // A different message reusing a Message-ID must never inherit this receipt.
+   const other=f.r().createTask({workspaceId,operationId:randomUUID(),name:'第二单',initialBrief:{body:'比较价格',references:[],providedBy:''}}).id;
+   const current=f.r().collaboration.view(workspaceId,other),args=f.request(),rnd=args.packet.operationId;
+   Object.assign(args.packet,{id:other,expectedRevision:current.item.revision,expectedCollaborationRevision:current.revision});
+   args.to='other@example.org';
+   const second=await api.preview(args);
+   await api.confirm({workspaceId,id:other,operationId:rnd,token:second.token});
+   const ref=f.r().dispatchDirectory.sends(workspaceId,other)[0]!.intent.messageId;
+   const subject='Re: '+second.subject;
+   const raw=await createTransport({streamTransport:true,buffer:true}).sendMail({from:args.to,to:second.from,messageId:mid,subject,inReplyTo:ref,text:'另一封'});
+   const bytes=raw.message;assert.ok(Buffer.isBuffer(bytes));
+   const box=replies(f.r(),f.book(),{clientId:'',clientSecret:''},async(_cred,[r])=>({partial:false,
+    items:[{key:'other',from:r!.to,to:[r!.from],at:r!.at,junk:false,automatic:false,thread:'',messageId:mid,subject,references:[ref]}]}),async()=>bytes);
+   const hint=(await box.check(workspaceId,other)).results[0]!.items[0]!;
+   if(!hint.matched)box.review(other,{workspaceId,key:hint.key,roundId:rnd,operationId:randomUUID(),expectedRevision:0,action:'link',verified:true,reason:''});
+   const next=await box.original(workspaceId,other,rnd,hint.key);
+   const saved=await box.save(workspaceId,other,rnd,hint.key,next.digest);
+   assert.equal(saved.attached,undefined);assert.equal(saved.identityConflict,true);
+   assert.equal(f.r().deliveries.list(workspaceId,other).deliveries.length,0);
    assert.equal(f.r().deliveries.list(workspaceId,id).deliveries.length,1);return;
   }
   if(wrong)await assert.rejects(apply());

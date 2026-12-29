@@ -128,7 +128,7 @@ export async function compareReply(root:RootCommands,task:string,input:Compariso
  const records=root.dispatchDirectory,archive=records.archive;
  const mail=await archive.stored(w,task,key);
  const sent=records.sends(w,task,roundId)[0];
- ensure(sent?.registered&&sent.outcome?.state==='accepted'&&mail.digest===digest&&
+ ensure(sent?.registered&&sent.outcome?.state==='accepted'&&!mail.identityConflict&&mail.digest===digest&&
   archive.saved(w,task).some(x=>x.key===key&&x.operation===roundId&&x.digest===digest));
  const current=()=>root.deliveries.list(w,task).deliveries.filter(d=>d.kind==='final'&&d.handoffId===roundId&&!d.supersededBy);
  const rows=current(),row=rows[0];

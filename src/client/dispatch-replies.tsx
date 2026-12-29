@@ -115,7 +115,7 @@ function Feedback({workspaceId,task,hint,message,changed}:{workspaceId:string;ta
  </div>;
 }
 function isOriginal(value:unknown):value is ReplyOriginal{
- return v.record(value)&&(value.attached===undefined||value.attached===true)&&(value.briefVersion===undefined||v.integer(value.briefVersion))&&(value.registered===undefined||v.str(value.registered)&&Object.hasOwn(meanings,value.registered))&&v.str(value.digest)&&v.str(value.from)&&v.str(value.to)&&v.instant(value.at)&&v.str(value.subject)&&v.str(value.text)&&
+ return v.record(value)&&(value.identityConflict===undefined||value.identityConflict===true)&&(value.attached===undefined||value.attached===true)&&(value.briefVersion===undefined||v.integer(value.briefVersion))&&(value.registered===undefined||v.str(value.registered)&&Object.hasOwn(meanings,value.registered))&&v.str(value.digest)&&v.str(value.from)&&v.str(value.to)&&v.instant(value.at)&&v.str(value.subject)&&v.str(value.text)&&
   Array.isArray(value.files)&&value.files.every(f=>v.record(f)&&v.str(f.name)&&v.integer(f.size)&&v.integer(f.part)&&v.str(f.sha256)&&(f.contentId===undefined||v.id(f.contentId)));
 }
 function Original({workspaceId,task,hint,local=false,refresh,changed}:{workspaceId:string;task:string;hint:ReplyHint|SavedReply;local?:boolean;refresh?():void}&Changed){
@@ -152,9 +152,10 @@ function Original({workspaceId,task,hint,local=false,refresh,changed}:{workspace
   </div>)}
   {!saved&&<button className="btn secondary small" disabled={busy} onClick={()=>read()}>{uiText("保存原信")}{message.files.length?uiText('（含附件）'):''}</button>}
   {saved&&<><p>{uiText("原信已保存 · 可离线查看")}</p>{message.attached&&<p role="status">{uiText('已补充邮件证据，原交付不变。')}</p>}
-   {!!message.briefVersion&&!message.attached&&!message.registered&&message.files.every(f=>f.contentId)&&
+   {message.identityConflict&&<p role="alert">{uiText('原信标识冲突，请在邮箱核对')}</p>}
+   {!!message.briefVersion&&!message.identityConflict&&!message.attached&&!message.registered&&message.files.every(f=>f.contentId)&&
    <Evidence attached={()=>show({...message,attached:true})} key={message.digest} workspaceId={workspaceId} task={task} hint={hint} message={message}/>}
-   {message.briefVersion&&!message.attached&&<Feedback workspaceId={workspaceId} task={task} hint={hint} message={message} changed={changed}/>}</>}
+   {message.briefVersion&&!message.identityConflict&&!message.attached&&<Feedback workspaceId={workspaceId} task={task} hint={hint} message={message} changed={changed}/>}</>}
   {failed&&<p role="alert">{saved?uiText('此件未收取，请核对文件和格式。已收原件保留。'):uiText('无法确认原信一致或保存结果，请先核对已收原信。')}</p>}
  </div>;
 }

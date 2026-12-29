@@ -1,5 +1,6 @@
 // English UI catalog. Keys are the original Simplified Chinese system copy.
 export const english:Readonly<Record<string,string>>={
+ "原信标识冲突，请在邮箱核对": "Message identifier conflict. Check your mailbox.",
  "重新检查时同时核对本任务 QQ 已发邮件头": "Include this task's QQ sent headers when checking again",
  "附件名称、数量或内容不符，请核对原件。": "Attachment names, count or contents differ. Check the originals.",
  "正文有实质差异，请按补交或新要求处理。": "Text differs. Request a supplement or new requirements.",

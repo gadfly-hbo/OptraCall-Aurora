@@ -77,7 +77,11 @@ export function replyArchive(db:DatabaseSync,p:Owner,port:ContentCommands|undefi
    part.contentId=content.id;
   }
   value.briefVersion=e.briefVersion;
-  if(attachment(e))value.attached=true;
+  const proofRecord=attachment(e);
+  if(proofRecord){
+   if(proofRecord.task===task&&proofRecord.roundId===e.round&&proofRecord.key===key&&proofRecord.digest===e.digest)value.attached=true;
+   else value.identityConflict=true;
+  }
   const decision=feedbackFor(key);
   if(decision){
    const {action}=decision.input;
@@ -177,7 +181,7 @@ export function replyArchive(db:DatabaseSync,p:Owner,port:ContentCommands|undefi
    AND json_extract(result_json,'$.contract')=? AND (json_extract(result_json,'$.key')=?
     OR json_extract(result_json,'$.digest')=? OR json_extract(result_json,'$.identity')=?) LIMIT 1`)
    .get(w,actor.id,proof,e.key,e.digest,hash(e.header.messageId));
-  return row&&JSON.parse(String(row.result_json)) as {stamp:string};
+  return row&&JSON.parse(String(row.result_json)) as {stamp:string;task:string;roundId:string;key:string;digest:string};
  }
  function evidence(workspace:string,task:string,key:string,data:{stamp:string;roundId:string;digest:string;id:string;version:number;kind:string},save:boolean,validate:()=>void){
   const e=find(workspace,task,key);

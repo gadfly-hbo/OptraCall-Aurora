@@ -79,7 +79,7 @@ export type ReplyCheck={
 };
 export type SavedReply=Pick<ReplyHint,'key'|'operation'|'subject'|'from'|'at'>&{digest:string};
 export type ReplyOriginal={
- briefVersion?:number;registered?:ReplyFeedback['action'];supplement?:true;attached?:true;
+ briefVersion?:number;registered?:ReplyFeedback['action'];supplement?:true;attached?:true;identityConflict?:true;
  digest:string;
  from:string;to:string;at:string;subject:string;text:string;
  files:{name:string;size:number;part:number;sha256:string;contentId?:string}[];
