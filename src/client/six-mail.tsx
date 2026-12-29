@@ -1,3 +1,4 @@
+import {useLinkChanges} from './link-changes.ts';
 import {uiText} from './language.ts';
 import {Sheet} from './six-layer.tsx';
 import {MailAccounts} from './dispatch-accounts.tsx';
@@ -23,10 +24,12 @@ const api=createDeliveryClient();
 export function LatestDelivery({slot,task,collaboration,blocked,saved,refresh,history}:{
  slot:HTMLElement|null;task:TaskRoot;collaboration:CollaborationView|null;blocked:boolean;saved(t:TaskRoot):void;refresh():void;history():void
 }){
+ const [evidence,refreshEvidence]=useState(0);
+ useLinkChanges(true,k=>{if(k==='work'||k==='ready')refreshEvidence(n=>n+1)});
  const [item,show]=useState<DeliveryDetail|null>(),[failed,fail]=useState(false),[reading,read]=useState(false);
  const w=task.workspaceId,id=task.id,revision=task.revision,adopted=collaboration?.adoptedHandoffId;
  useEffect(()=>{
-  const a=new AbortController();show(undefined);fail(false);
+  const a=new AbortController();fail(false);
   void api.list(w,id,a.signal).then(async list=>{
    if(list.item.revision!==revision)throw Error();
    const [,record,version]=location.hash.split('/');
@@ -36,9 +39,9 @@ export function LatestDelivery({slot,task,collaboration,blocked,saved,refresh,hi
    if(pinned&&!latest)throw Error();
    const detail=latest?await api.detail(w,id,latest.id,latest.version,a.signal):null;
    if(!a.signal.aborted)show(detail)
-  }).catch(()=>{if(!a.signal.aborted)fail(true)});
+  }).catch(()=>{if(!a.signal.aborted){show(undefined);fail(true)}});
   return()=>a.abort()
- },[w,id,revision,adopted,collaboration?.revision]);
+ },[w,id,revision,adopted,collaboration?.revision,evidence]);
  const d=item?.delivery;
  return <section className="sx-latest">
  {failed&&<p role="alert">{uiText("交付暂不可读，请在全部往来核对。")}</p>}

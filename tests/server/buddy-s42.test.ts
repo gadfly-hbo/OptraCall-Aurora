@@ -105,6 +105,11 @@ test('F09 explicit input selection, current conversation only, no private or exc
  assert.deepEqual(resultCard.provided,['报价']);
  assert.ok(Date.parse(resultCard.at)>0);
  assert.ok(!(await job.panel(collect,'other',read,control)).candidate);
+ // The check must survive a connector restart and run before opening the approval page.
+ const restarted=linkedAssist(dir);
+ for(const change of [{selected:[]},{id:randomUUID()},{epoch:randomUUID()}]){
+  await assert.rejects(restarted.panel({...start,...change},'c',read,{...control,open(){throw Error('unexpected approval')}}),/NEW_CONVERSATION/);
+ }
  live=false;
  await assert.rejects(job.panel(collect,'c',read,control));
 });

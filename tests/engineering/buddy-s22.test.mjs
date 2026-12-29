@@ -216,12 +216,23 @@ test('U7 取消本机页可以重办，取消第二次不串回第一次',async 
  const {mark}=await collect(),ask=personalSession(f.base,{...h,model:true});
  await ask({op:'execute',mark});await ask({op:'deliver',mark,body:'此前结果'});
  assert.equal((await collect()).body,'此前结果');
+ // Repeat in the same authorized scope. A cancelled second run cannot return the first candidate.
+ await start();await confirm(f.pages);
+ await run({action:'cancelRun',id});
+ await assert.rejects(collect());
+ await start();await confirm(f.pages);
+ const retry=await collect();
+ await ask({op:'execute',mark:retry.mark});await ask({op:'deliver',mark:retry.mark,body:'修正结果'});
+ assert.equal((await collect()).body,'修正结果');
  await f.cmd('publish',id,{body:'新要求'});
  assert.equal((await collect()).stale,true);
  const next={...await f.ref(id),selected:[]};
  const updated=await run({...next,action:'previewRun'});
- await run({...next,action:'authorizeRun',stamp:updated.stamp});
+ await assert.rejects(run({...next,action:'authorizeRun',stamp:updated.stamp}),/NEW_CONVERSATION/);
+ const fresh=personalSession(f.base,{...h,conversation:'fresh'},{check(){},open:url=>f.pages.push(url)});
+ const {stamp:freshStamp}=await fresh({...next,action:'previewRun'});
+ await fresh({...next,action:'authorizeRun',stamp:freshStamp});
  await confirm(f.pages);
- await run({action:'cancelRun',id});
- await assert.rejects(collect());
+ await fresh({action:'cancelRun',id});
+ await assert.rejects(fresh({action:'collectResult',id}));
 });

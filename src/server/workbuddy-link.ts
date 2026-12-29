@@ -7,7 +7,7 @@ import {createHash,randomUUID} from 'node:crypto';
 import {linkCall,localFile} from './link-channel.ts';
 import {cardEpoch} from './workbuddy-install.ts';
 
-const capabilities=[...linkActions,...roundActions,...mailActions,'outbox','planning','submitLocal','methodUse'];
+const capabilities=[...linkActions,...roundActions,...mailActions,'outbox','planning','submitLocal','methodUse','viewStatus'];
 type Saved={install:string;key:string;linked:boolean;token:string;task?:string;pending?:Record<string,{id:string;operation:string}>};
 type Input=Record<string,unknown>;
 
@@ -97,7 +97,7 @@ export function buddyLink(base:string,install:string){
    check();
    if(op==='open'||op==='request'){
     learn=Array.isArray(result.capabilities)&&result.capabilities.includes('methodUse');
-    const {task,pending}=x;
+    const {task,pending}=state()!;
     return {...result,linked:true,task,pending};
    }
    const latest=state()!;

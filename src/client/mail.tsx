@@ -1,3 +1,4 @@
+import {useLinkChanges} from './link-changes.ts';
 import {uiText,uiLabel,locale} from './language.ts';
 import {TaskDesk} from './task-desk.tsx';
 import {ReplyButton} from './dispatch-replies.tsx';
@@ -133,6 +134,8 @@ function ThreadRow({thread:t,active,onClick,checked}:{thread:MailThread;checked:
 }
 export function MailTaskReader({compact,initial,incoming,round,stale,navigate,form,onSaved,back}:{compact?:{fromCalendar?:boolean;returnToMore():void;directory:ManagementDirectory;read(id:string):void;children:TaskRoot[]};initial:TaskDetail;incoming:boolean;round:string;stale:boolean;navigate(path:string):void;form(r:TaskFormRequest):void;onSaved():void;back():void}){
  const [detail,setDetail]=useState(initial),[verified,setVerified]=useState<string|null>(null),[failed,setFailed]=useState(false),[epoch,setEpoch]=useState(0);
+ const [remote,reread]=useState(0);
+ useLinkChanges(!!compact,kind=>{if(kind==='work'||kind==='ready')reread(n=>n+1)});
  const [readBrief,setReadBrief]=useState<number|null>(null),[readHandoff,setReadHandoff]=useState<string|null>(null);
  const [localUpdate,record]=useState<{from:number;to:number}>();
  const correspondence=useRef<{item:TaskRoot;to:number}|null>(null);
@@ -154,10 +157,11 @@ export function MailTaskReader({compact,initial,incoming,round,stale,navigate,fo
    if(!abort.signal.aborted&&receipt===correspondence.current)correspondence.current=null;
   });
   return()=>abort.abort();
- },[readKey]);
+ },[readKey,remote]);
  const saved=(next:TaskRoot)=>{if(compact)record({from:item.revision,to:next.revision});setDetail(old=>({...old,item:next}));setEpoch(n=>n+1);onSaved();};
  const readonly=stale||failed||verified!==readKey;
  const b=useBrief(detail,readonly,saved,undefined,localUpdate),c=useCollaboration(item,readonly,saved);
+ useEffect(()=>{if(remote)c.refresh()},[remote]);
  const closed=detail.parent.state==='ready'&&detail.parent.item.status==='closed';
  const recipient=c.view?.handoffs.find(h=>h.id===c.view?.currentHandoffId)??c.view?.handoffs.find(h=>h.id===c.view?.adoptedHandoffId)??c.view?.handoffs.at(-1);
  const canNew=!readonly&&(detail.parent.state==='none'||detail.parent.state==='ready'&&!closed)&&!['done','terminated'].includes(item.status);

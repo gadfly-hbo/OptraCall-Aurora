@@ -1,3 +1,4 @@
+import {checkSpace} from './workbuddy-run.ts';
 import {buddyLink} from './workbuddy-link.ts';
 import type {Readable,Writable} from 'node:stream';
 import type {ResolveDelegation} from './workbuddy-personal-agent.ts';
@@ -65,6 +66,7 @@ export async function personalConnector(base:string,input:Readable,output:Writab
      if(args.scope==='general')return reply({content:[{type:'text',text:JSON.stringify({skipped:true,items:[],next:'仅给通用建议，不查阅或引用个人资料。'})}]});
      if(args.scope!=='personal'||!host.conversation||!host.turn)return error(-32602);
     }else if(args.op==='decision')return error(-32602);
+    if(bridge&&host.conversation)checkSpace(base,host.conversation,'personal',true);
     const result=await personalSession(base,resolveDelegation?{...host,resolveDelegation}:host)(name==='aurora_decision'?{op:'decision',name:args.topic}:args);
     return reply({content:[{type:'text',text:JSON.stringify(result)}]});
    }
@@ -121,7 +123,7 @@ export async function personalConnector(base:string,input:Readable,output:Writab
      return reply({content:[{type:'text',text}]});
     }
     const code=(e as NodeJS.ErrnoException).code==='ENOSPC'?'NO_SPACE':
-     ['BUSY','PENDING_REVIEW','ACTIVE_EXECUTOR','NOT_BOUND','OUTBOUND_BLOCKED','NO_SPACE','STALE_VIEW','STALE_PREVIEW','INVALID_INPUT','INVALID_REFERENCE','OPERATIONS_CHANGED','INVALID_BACKUP',
+     ['NEW_CONVERSATION','BUSY','PENDING_REVIEW','ACTIVE_EXECUTOR','NOT_BOUND','OUTBOUND_BLOCKED','NO_SPACE','STALE_VIEW','STALE_PREVIEW','INVALID_INPUT','INVALID_REFERENCE','OPERATIONS_CHANGED','INVALID_BACKUP',
      'REVISION_CONFLICT','INVALID_STATE','MATERIAL_UNAVAILABLE','OPERATION_CONFLICT','SPACE_CHANGED'].includes(cause)?cause:
      cause.startsWith('空间正在使用')?'BUSY':'UNAVAILABLE';
     return reply({isError:true,content:[{type:'text',text:code}]});

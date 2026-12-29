@@ -12,10 +12,10 @@ import {readPolicy} from './assistant-policy.ts';
 const contract='aurora.link-method/1';
 export function linkedMethods(db:DatabaseSync,w:string,actor:LocalActor,r:RootCommands,
  method:(id:string,version:number)=>Method|undefined,read:(id:string)=>Method[],attach:(a:Input,check:()=>void)=>void){
- function current(a:Input){
+ function current(a:Input,reason='STALE'){
   uid(a.method);requireLink(typeof a.version==='number');
   const m=method(a.method,a.version);
-  requireLink(m&&m.fingerprint===a.fingerprint,'STALE');
+  requireLink(m&&m.fingerprint===a.fingerprint,reason);
   return m;
  }
  function stored(key:string){
@@ -48,7 +48,7 @@ export function linkedMethods(db:DatabaseSync,w:string,actor:LocalActor,r:RootCo
   uid(caseId);uid(operation);uid(ref);
   requireLink(typeof revision==='number'&&typeof name==='string'&&!!name.trim()&&typeof body==='string'&&!!body.trim()&&operation!==ref);
   check();
-  const m=current(a);
+  const m=current(a,stored(operation)?'STALE':'METHOD_UNAVAILABLE');
   const keys=runOperation(db,w,actor,operation,{action:'method-reuse',input:a},()=>({contract:'aurora.method-reuse/1',create:randomUUID(),ref,caseId,fingerprint:m.fingerprint}),code=>{throw Error(code)});
   const task=r.createTask({workspaceId:w,operationId:keys.create,caseId,expectedCaseRevision:revision,name,initialBrief:{body,references:[],providedBy:''}});
   const live=r.get('task',w,task.id);
