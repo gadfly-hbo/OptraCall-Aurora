@@ -357,6 +357,8 @@ test('六组 · 只改修订原因不会遗失已采用的原文，当前任务�
  const read=turnTools(host,w,thread,id,ctx).find(x=>x.name==='aurora_search_sources')!;
  const r=JSON.parse(await read.run({query:source,offset:'0'}));
  assert.equal(r.usage[0].version,2);
+ assert.ok(Number.isFinite(Date.parse(r.usage[0].adoptedAt)));
+ assert.equal(r.usage[0].adoptedAt,trace()[0]?.adoptedAt);
  assert.equal(r.usage[0].businessEffect,'unknown');
 });
 
@@ -1093,7 +1095,9 @@ test('深化 3 · 晚到反馈只回答一店，撤回后问题仍在',async t=>
  const answer=(condition:string)=>a.tool('aurora_case_insight').run({kind:'finding',key:src,quote:r.content,condition,target:question.key});
  await assert.rejects(answer('全部门店'));await answer(r.detail);a.finish('done');
  const status=()=>JSON.parse(f.policy.insight(question.key,[])!.text).progress;
- assert.deepEqual(status(),[{state:'partial',coverage:'北京一店',finding:'已到账',source:src}]);
+ const recorded=status()[0].recorded;
+ assert.ok(Date.parse(recorded)>=Date.parse(r.recordedAt));
+ assert.deepEqual(status(),[{effective:r.factAt,known:r.recordedAt,recorded,state:'partial',coverage:'北京一店',finding:'已到账',source:src}]);
  f.api.caseRecords.write({...f.op(),caseId:c.id,expectedRevision:f.api.get('case',f.w,c.id).revision,action:'inactivate',recordId:r.id,expectedVersion:1,reason:'款项退回'});
  assert.deepEqual(status(),[]);
 });
@@ -2342,4 +2346,131 @@ for(const keep of [false,true])test('C2 撤回旧稿后只保留仍被使用的�
  await tool('aurora_withdraw_draft').run({ref,replacement});
  finish('done');
  assert.equal(f.policy.recall('降低试错成本','',[]).length,keep?1:0);
+});
+
+test('R1 指向本案的省略问法可用目标，同句式的独立问题不夹带历史',async t=>{
+ const f=fixture(t,false,false);
+ const b=f.api.createCase({...f.op(),name:'季度讨论',expectedOutcome:'确定经销商是否分批引入',background:'经销商如何安排签约'});
+ const inputs=['这次会议室彩纸分给三组，每组四种颜色各两张，一共需要多少张？','如何安排会议室座位？',
+  '在当前事项上，该选哪种方案？','这次该选哪一个？','如何安排经销商？'];
+ const actual=[];
+ for(const input of inputs){
+  const turn=await open(f,b,input);
+  actual.push(turn.ctx.background.some(x=>x.key===f.source));
+  turn.finish();
+ }
+ assert.deepEqual(actual,[false,false,true,true,true]);
+});
+
+test('R1 问法相同、业务对象不同，不向模型自动传递另一案的签约细则',async t=>{
+ const f=fixture(t,false,false);
+ const old=f.api.createCase({...f.op(),name:'旧讨论'});
+ const record=f.api.caseRecords.write({...f.op(),caseId:old.id,expectedRevision:old.revision,action:'create',kind:'decision',
+  content:'这次讨论如何安排经销商分批引入，另见签约细则',detail:'可退货区域',person:'本人',factAt:'2026-12-01T00:00:00Z'}).records[0]!;
+ const b=f.api.createCase({...f.op(),name:'季度讨论',expectedOutcome:'确定经销商是否分批引入',background:'经销商如何安排签约'});
+ const actual=[];
+ for(const input of ['如何安排会议室座位？','如何安排下周值班？','请问如何安排会议室座位？','我们如何安排下周值班？',
+  '下周值班如何安排？','今天要讨论如何安排食堂菜单？','这件事你建议怎么选？','如何安排经销商？']){
+  const turn=await open(f,b,input);
+  actual.push(turn.ctx.background.some(x=>x.key.includes(record.id)));
+  turn.finish();
+ }
+ assert.deepEqual(actual,[false,false,false,false,false,false,true,true]);
+});
+
+test('S1 同一原件按当时获知回看，当前修订、独立结清与现权各自成立',async t=>{
+ t.mock.timers.enable({apis:['Date'],now:Date.parse('2025-12-02T00:00:00Z')});
+ const {api,op,w,host}=fixture(t);
+ const a=api.createCase({...op(),name:'北区续约'});
+ const base=()=>({...op(),caseId:a.id,expectedRevision:api.get('case',w,a.id).revision});
+ const at=(s:string)=>'2026-'+s+'T00:00:00.000Z';
+ const advance=(s:string)=>t.mock.timers.setTime(Date.parse(at(s)));
+ const create=(content:string,day:string,kind:'decision'|'feedback'='feedback')=>
+  api.caseRecords.write({...base(),action:'create',kind,content,detail:'北区试点',factAt:at(day),
+   ...(kind==='decision'?{person:'本人'}:{})}).records.find(r=>r.content===content)!;
+ advance('01-12');
+ const decision=create('建议3%，决定只让利2%，10家目标80%，季末收齐','01-12','decision');
+ advance('04-12');
+ const paid=create('已收齐','03-30');
+ advance('04-18');
+ const count=create('8家签约','03-31');
+ advance('04-25');
+ const fix=api.caseRecords.write({...base(),action:'correct',recordId:count.id,expectedVersion:1,
+  content:'7家签约',detail:'北区试点',reason:'另1家跨季',factAt:at('03-31')}).records.find(r=>r.id===count.id)!;
+ const c=key(),th=api.assistant.create(c,{kind:'case',object:a.id,version:base().expectedRevision});
+ const thread=api.assistant.edit(c,th.revision,{input:'复盘先前决定的依据和后续变化',scope:th.scope});
+ const ctx=await collectSources(host,w,thread),nonce=key();
+ api.assistant.begin(c,thread.revision,nonce,api.modelSettings.read()!,ctx.digest);
+ const search=turnTools(host,w,thread,nonce,ctx).find(x=>x.name==='aurora_search_sources')!;
+ const read=async(r:typeof paid,when:string)=>JSON.parse(await search.run({query:'@asof '+at(when)+' record:'+r.id+':'+r.version,offset:'0'}));
+ assert.equal((await read(decision,'01-12')).evidence.content,decision.content);
+ assert.equal((await read(paid,'03-31')).evidence,undefined);
+ assert.equal((await read(fix,'01-12')).evidence,undefined);
+ assert.equal((await read(paid,'04-12')).evidence.effective,at('03-30'));
+ assert.equal((await read(paid,'04-25')).evidence.known,at('04-12'));
+ const earlier=await read(fix,'04-18');
+ assert.equal(earlier.evidence.content,'8家签约');
+ assert.equal(earlier.evidence.version,1);
+ assert.ok(!JSON.stringify(earlier).includes('跨季'));
+ assert.equal((await read(fix,'04-25')).evidence.content,'7家签约');
+ assert.equal((await read(fix,'04-25')).evidence.reason,'另1家跨季');
+ assert.equal(ctx.passages.length,0);
+ const current='memory:'+a.id+':'+fix.id+':2';
+ assert.equal(api.assistant.policy.asOf(current,at('04-18'),['record:'+fix.id+':1']),undefined);
+ api.caseRecords.write({...base(),action:'inactivate',recordId:fix.id,expectedVersion:2,reason:'核对'});
+ assert.equal(api.assistant.policy.asOf(current,at('04-18'),[]),undefined);
+ assert.throws(()=>ctx.verifyAccess(),/REVISION_CONFLICT/);
+});
+
+test('S3 历史回看不把旧正文写入派发回执，停用后校验旧答失效',async t=>{
+ const f=fixture(t),{api,op,w,host}=f;
+ const a=api.createCase({...op(),name:'复盘试点'});
+ const base=()=>({...op(),caseId:a.id,expectedRevision:api.get('case',w,a.id).revision});
+ const factAt='2026-01-01T00:00:00Z',detail='到期名单';
+ const prior=api.caseRecords.write({...base(),action:'create',kind:'feedback',content:'原稿8家',detail,factAt}).records[0]!;
+ while(Date.now()<=Date.parse(prior.recordedAt))await new Promise(resolve=>setTimeout(resolve,1));
+ api.caseRecords.write({...base(),action:'correct',recordId:prior.id,expectedVersion:1,content:'改为7家',reason:'跨期',detail,factAt});
+ const c=key(),topic=api.assistant.create(c,{kind:'case',object:a.id,version:base().expectedRevision});
+ const thread=api.assistant.edit(c,topic.revision,{input:'复盘当初依据',scope:topic.scope});
+ const preview=await collectSources(host,w,thread);
+ const actorId='local:701',sessions=createManagementSessions(f.dir,w,actorId,()=>{throw Error('unexpected model')});
+ const bind=sessions.bind;
+ let run:Parameters<typeof bind>[2];
+ sessions.bind=(...args)=>{if(args[2]?.tools)run=args[2];return bind(...args);};
+ const rows:{operationId:string;question:string;answer:string}[]=[];
+ sessions.history=async(_,outcomes)=>{for(const row of rows)outcomes?.set(row.operationId,'stop');return rows;};
+ sessions.port={...sessions.port,start:async(_,operationId,question)=>{
+  const output=await run!.tools!.find(x=>x.name==='aurora_search_sources')!.run({query:'@asof '+prior.recordedAt+' record:'+prior.id+':2',offset:'0'});
+  assert.match(output,/原稿8家/);
+  run!.verify!();run!.before!({input:[{type:'function_call_output',output}]});run!.after!(200);
+  rows.push({operationId,question,answer:'原稿8家'});return {text:'原稿8家'};
+ }};
+ const handler=assistantHandler(host,w,actorId,sessions),server=createServer(handler);
+ await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));
+ t.after(()=>{handler.disconnect();server.close();});
+ const address=server.address();assert.ok(address&&typeof address!=='string');
+ const origin='http://127.0.0.1:'+address.port;
+ async function request(action:string,data:object={}){
+  const response=await fetch(origin+'/api/assistant/'+action,{method:'POST',headers:{origin,'content-type':'application/json','x-aurora-request':'1'},
+   body:JSON.stringify({conversation:c,workspaceId:w,actorId,...data})});
+  assert.equal(response.status,200);return response.json();
+ }
+ const result=await request('send',{revision:thread.revision,operationId:key(),modelRevision:1,range:preview.digest});
+ assert.equal(result.exchanges.at(-1).answer,'原稿8家');
+ api.caseRecords.write({...base(),action:'inactivate',recordId:prior.id,expectedVersion:2,reason:'撤回'});
+ assert.ok(!JSON.stringify(await request('usage')).includes('原稿8家'));
+ assert.ok(!JSON.stringify((await request('view')).exchanges).includes('原稿8家'));
+ assert.ok(!JSON.stringify(f.policy.history()).includes('原稿8家'));
+});
+
+test('S1 获知时钟倒序时不以新版本倒填过去',t=>{
+ t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-04-25T00:00:00Z')});
+ const {api,op,w,policy}=fixture(t);
+ const a=api.createCase({...op(),name:'复盘'});
+ const base=()=>({...op(),caseId:a.id,expectedRevision:api.get('case',w,a.id).revision});
+ const detail='当季',factAt='2026-03-31T00:00:00Z';
+ const r=api.caseRecords.write({...base(),action:'create',kind:'feedback',content:'初稿',detail,factAt}).records[0]!;
+ t.mock.timers.setTime(Date.parse('2026-04-18T00:00:00Z'));
+ api.caseRecords.write({...base(),action:'correct',recordId:r.id,expectedVersion:1,content:'更正',reason:'跨期',detail,factAt});
+ assert.equal(policy.asOf('memory:'+a.id+':'+r.id+':2','2026-04-20T00:00:00.000Z',[]),undefined);
 });

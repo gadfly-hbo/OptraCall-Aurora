@@ -4,7 +4,7 @@ import type {Policy} from '../shared/assistant.ts';
 import {outcomeRight,originOf} from './memory-outcomes.ts';
 import {createHash} from 'node:crypto';
 import {checksum} from './memory-schema.ts';
-import {retainedExcerpt,namedDelivery,currentCaseMemory,mayRecall,origins} from './case-memory.ts';
+import {retainedExcerpt,namedDelivery,currentCaseMemory,mayRecall,origins,recalledRecord} from './case-memory.ts';
 
 // The year-only contract cannot encode a second expiry. A unit in a
 // metric (e.g. a monthly average) is not itself a deadline.
@@ -44,21 +44,31 @@ function progress(db:DatabaseSync,w:string,actor:string,p:Policy,parent:string,e
  const [,,id,revision]=parent.split(':');
  const findings=new Map<string,{state:string;coverage:string;finding:string;source:string}>();
  const scopes=new Map<string,Scope>(),items:Comparison[]=[];
+ const evidence=new Map<string,{source:string;quote:string;position:string;effective:string|undefined;known:string|undefined;recorded:string|undefined}[]>();
  const rows=db.prepare("SELECT id,version FROM memory_links WHERE workspace_id=? AND actor_id=? AND target=? AND revision=? AND relation='answer'").all(w,actor,id!,revision!);
  for(const row of rows){
   const hit=readInsights(db,w,actor,p,'','',exclude,'memory:insight:'+row.id+':'+row.version,true)[0];
   if(!hit)continue;
   const value=JSON.parse(hit.text);
   if(value.kind==='finding'||value.kind==='hypothesis'){
-   const part={state:value.kind==='finding'?'partial':'hypothesis',coverage:value.condition,
+   const source=original(db,w,actor,p,value.source,exclude);
+   const part={...(source?{effective:source.fact_at,known:source.recorded_at,recorded:hit.recorded}:{}),state:value.kind==='finding'?'partial':'hypothesis',coverage:value.condition,
     finding:value.quote,source:value.source,...(value.ownerCorrection?{ownerCorrection:value.ownerCorrection}:{})};
-   findings.set(JSON.stringify(part),part);
+   findings.set(JSON.stringify({...part,recorded:undefined}),part);
   }
   const e=value.comparison as Comparison|undefined;
   if(!e)continue;
   const {population,measure,baseline,window}=e;
   const scope={population,measure,baseline,window};
-  scopes.set(JSON.stringify(scope),scope);
+  const scopeId=JSON.stringify(scope);
+  scopes.set(scopeId,scope);
+  const record=original(db,w,actor,p,value.source,exclude);
+  if(record){
+   const parts=evidence.get(scopeId)??[];
+   parts.push({source:value.source,quote:value.quote,position:e.position,effective:record.fact_at,
+    known:record.recorded_at,recorded:hit.recorded,...(value.ownerCorrection?{ownerCorrection:value.ownerCorrection}:{})});
+   evidence.set(scopeId,parts);
+  }
   // Links may have been learned after the comparison was recorded.
   // Ambiguous or cyclic lineage cannot supply independent corroboration.
   let source=value.source;
@@ -78,7 +88,7 @@ function progress(db:DatabaseSync,w:string,actor:string,p:Policy,parent:string,e
    source=parents[0]!;
   }
  }
- return [...findings.values(),...[...scopes.values()].map(scope=>({...scope,...summarizeEvidence(scope,items)}))];
+ return [...findings.values(),...[...scopes.values()].map(scope=>({...scope,...summarizeEvidence(scope,items),evidence:evidence.get(JSON.stringify(scope))}))];
 }
 const names={choice:'本案决定，不推断长期偏好',finding:'已核实的局部结果',alternative:'当时未选方案与原因',agreement:'本人年度约定',observation:'个案观察',method:'方法线索',question:'待核问题',hypothesis:'待验证假设',counter:'待核反例',support:'待核支持'};
 export type Kind=keyof typeof names;
@@ -87,7 +97,7 @@ type Inference={origins?:string[];method:string;boundary:string;counter?:string;
 export type Insight={attachment?:{content:string;key:string;limit:string};commission?:string;handoff?:string[];review?:true;retells?:string;revises?:string;statement?:{caseId:string;quote:string};inference?:Inference;comparison?:Comparison;agreement?:{quote:string;year:number};delivery?:{quote:string;condition:string;hash:string};source:string;kind:Kind;excerpt:Span;condition?:Span;turn:string;target?:string;qualification?:string;changedBy?:string};
 export type Change={relearn?:"allow"|"case";key:string;action:'stop'|'correct'|'archive'|'restore'|'delete';qualification:string};
 export type Learning={risks?:Map<string,string>;epoch:number;items:Map<string,Insight>;changes:Map<string,Change>};
-type Row={kind?:string;content:string;detail:string;name:string;case_id:string};
+type Row={kind?:string;fact_at?:string;recorded_at?:string;content:string;detail:string;name:string;case_id:string};
 export function sourceKey(key:string,caseId:string){
  return key.startsWith('record:')&&caseId?'memory:'+caseId+':'+key.slice(7):key;
 }
@@ -95,7 +105,7 @@ function original(db:DatabaseSync,w:string,actor:string,p:Policy,source:string,e
  if(!/^memory:[a-f0-9-]{36}:[a-f0-9-]{36}:[1-9]\d*$/u.test(source)||
     !(currentCaseMemory(db,w,actor,p,source,exclude)||retained&&retainedExcerpt(db,w,actor,p,source,exclude)))return;
  const [,id,ref,v]=source.split(':');
- return db.prepare(`SELECT r.content,r.detail,r.case_id,c.name,t.kind FROM case_record_versions r
+ return db.prepare(`SELECT r.content,r.detail,r.case_id,c.name,t.kind,r.fact_at,r.recorded_at FROM case_record_versions r
   JOIN case_records t ON t.id=r.record_id AND t.workspace_id=r.workspace_id
   JOIN cases c ON c.workspace_id=r.workspace_id AND c.id=r.case_id
   WHERE r.workspace_id=? AND r.actor_id=? AND r.case_id=? AND r.record_id=? AND r.version=?`)
@@ -152,9 +162,34 @@ export function statementCase(db:DatabaseSync,w:string,actor:string,p:Policy,not
  const row=db.prepare('SELECT name FROM cases WHERE workspace_id=? AND creator_id=? AND id=?').get(w,actor,id);
  return row?{name:String(row.name),case_id:id,content:note.statement!.quote,detail:'本人原话，仅代表当时情境'}:undefined;
 }
+// A conflicting reference from the same series rules out automatic
+// attribution. An overlap is only a discovery cue, never proof of identity.
+export function conflictingReferences(left:string,right:string,focus:string,selected?:string){
+ function references(text:string){
+  const groups=new Map<string,Set<string>>();
+  for(const [id,series] of text.toLowerCase().matchAll(/(?<![a-z0-9])([a-z]{2,}[-_]?)\d{2,}(?![a-z0-9])/gu)){
+   const ids=groups.get(series!)??new Set<string>();
+   ids.add(id);groups.set(series!,ids);
+  }
+  return groups;
+ }
+ // An explicit subject overrides incidental references elsewhere in its source.
+ const targets=references(right);
+ for(const [series,ids] of references(focus))targets.set(series,ids);
+ const selection=selected===undefined?undefined:references(selected);
+ for(const [series,ids] of references(left)){
+  const goal=targets.get(series);
+  if(!goal)continue;
+  if(![...ids].some(id=>goal.has(id)))return true;
+  if(!selection)continue;
+  const chosen=selection.get(series)??ids;
+  if(goal.size!==1||chosen.size!==1||![...chosen].every(id=>goal.has(id)))return true;
+ }
+ return false;
+}
 type Hit={recorded?:string;reusable?:boolean;stopped?:boolean;key:string;title:string;text:string;link:string;score:number;priority:boolean};
 export function readInsights(db:DatabaseSync,w:string,actor:string,p:Policy,query:string,conversation:string,
- exclude:readonly string[],exact?:string,parentOnly=false,subject?:{kind:string;quote:string},limit=6,ownerList:false|'active'|'all'=false):Hit[]{
+ exclude:readonly string[],exact?:string,parentOnly=false,subject?:{kind:string;quote:string},limit=6,ownerList:false|'active'|'all'=false,results=false):Hit[]{
  if(!mayRecall(p))return [];
  const rows=db.prepare(`SELECT v.id,v.version,v.data,v.recorded FROM memory_versions v
   WHERE v.workspace_id=? AND v.actor_id=? AND json_type(v.data,'$.insight')='object'
@@ -189,16 +224,27 @@ export function readInsights(db:DatabaseSync,w:string,actor:string,p:Policy,quer
    if(found.length===2)break;
    continue;
   }
-  const hay=([note.inference?.method,note.inference?.boundary,note.inference?.counter,note.inference?.revisit].join(' ')+' '+source.name+' '+quote+' '+condition+' '+(note.qualification??'')+' '+(parent?.title??'')).toLowerCase();
+  // Only an authorized original may extend the match beyond a quoted
+  // question. A title, earlier answer or derived method is not evidence
+  // that a new result concerns the same business object.
+  const subjectRecord=results&&(note.kind==='question'||note.kind==='hypothesis')&&
+   !note.statement&&!note.attachment&&!o?recalledRecord(db,w,actor,p,note.source,exclude):undefined;
+  const originalData=subjectRecord?JSON.parse(subjectRecord.text):undefined;
+  const method=note.inference;
+  const hay=results?[quote,condition,originalData?.observation,originalData?.context,
+   method?.method,method?.boundary,method?.counter,method?.revisit,note.qualification].join(' ').toLowerCase():
+   ([note.inference?.method,note.inference?.boundary,note.inference?.counter,note.inference?.revisit].join(' ')+' '+source.name+' '+quote+' '+condition+' '+(note.qualification??'')+' '+(parent?.title??'')).toLowerCase();
   const priority=!!note.revises||!!note.statement||!!note.qualification||note.kind==='counter'||!!note.inference?.counter&&[...terms].some(t=>note.inference!.counter!.toLowerCase().includes(t));
   const score=[...terms].filter(t=>hay.includes(t)).length;
   if(!ownerList&&!exact&&!score)continue;
-  found.push({key,recorded:String(row.recorded),reusable:note.kind==='method'||note.kind==='agreement',...(data.blocked?{stopped:true}:{}),priority,title:names[note.kind]+' · '+source.name,text:JSON.stringify({comparison:parentOnly?note.comparison:note.comparison&&{...note.comparison,observation:undefined},progress:!parentOnly&&['question','hypothesis'].includes(note.kind)?progress(db,w,actor,p,key,exclude):undefined,year:owner?.year,statedAt:note.statement?row.recorded:undefined,kind:note.kind,quote,condition,
+  if(results&&!method&&conflictingReferences(query,hay,quote+' '+condition))continue;
+  if(results&&score===1&&![...terms].some(t=>quote.toLowerCase().includes(t)||t.length>=3&&hay.includes(t)))continue;
+  found.push({key,recorded:String(row.recorded),reusable:note.kind==='method'||note.kind==='agreement',...(data.blocked?{stopped:true}:{}),priority,title:names[note.kind]+' · '+source.name,text:JSON.stringify({original:originalData,comparison:parentOnly?note.comparison:note.comparison&&{...note.comparison,observation:undefined},progress:!parentOnly&&['question','hypothesis'].includes(note.kind)?progress(db,w,actor,p,key,exclude):undefined,year:owner?.year,statedAt:note.statement?row.recorded:undefined,kind:note.kind,quote,condition,
    revises:note.revises,retells:note.retells,caseOnly:note.kind==='choice'?source.case_id:undefined,inference:note.inference,source:note.source,detail:source.detail,ownerCorrection:note.qualification,target:note.target,review:o?.review?.decision==='supplement'?'supplement':undefined}),link:owner?'/':o?'/tasks/'+o.origin.taskId:'/cases/'+source.case_id,score});
  }
  // Active corrections and counterexamples retain a place regardless
  // of age. Other matches stay in Core, accessible by a narrower query.
- return found.sort((a,b)=>Number(b.priority)-Number(a.priority)||Number(!!b.reusable)-Number(!!a.reusable)||b.score-a.score).slice(0,limit);
+ return found.sort((a,b)=>(results?b.score-a.score:0)||Number(b.priority)-Number(a.priority)||Number(!!b.reusable)-Number(!!a.reusable)||b.score-a.score).slice(0,limit);
 }
 // An explicit owner instruction can restore a stopped item, but never
 // supplies authority to retrieve its old text or revive withdrawn evidence.

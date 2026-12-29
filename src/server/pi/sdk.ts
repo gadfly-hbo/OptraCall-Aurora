@@ -199,7 +199,7 @@ export function managementTool(tool:import('./port.ts').ManagementTool,ctx:Conte
       if(tool.name==='aurora_prepare_draft')throw Error('参数错误，未执行。核对候选类型、非空标题和正文。无稿可直接回答。');
       if(tool.name==='aurora_cite_source')throw Error('参数错误，未执行。仅接受已完整读取的 knowledge: 或 memory: 原件键。');
       if(tool.name==='aurora_derive_method'||tool.name==='aurora_qualify_method')throw Error('本次未执行。核对已读原件及引文，方法和边界各 1–600 字。附加依据仅限其他已读观察或原文方法的经验键。');
-      if(tool.name==='aurora_record_finding')throw Error('未执行。核对问题键、已读反馈和范围原文。');
+      if(tool.name==='aurora_record_finding'||tool.name==='aurora_compare_result')throw Error('未执行。核对问题键、已读反馈和范围原文。');
       if(tool.name==='aurora_keep_evidence'||tool.name==='aurora_case_insight'){
        const hint=data.key==='@owner'?'核对本轮本人完整原话和用途。'+(tool.name==='aurora_keep_evidence'?tool.description:''):
         data.kind==='finding'?'目标须为已读的独立问题或假设键。结果与覆盖范围 condition 各取同一反馈的连续原文。':

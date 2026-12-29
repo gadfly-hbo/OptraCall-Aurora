@@ -125,7 +125,11 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
  const attachedOnly=grant?.mode==='custom'&&grant.source==='attached';
  // Material and goal resolution can yield. Recheck transitive restrictions
  // synchronously at the point of use, including inside the draft transaction.
+ const historicalReads=new Map<string,{key:string;at:string;hash:string}>();
  function verifyAccess(){
+  for(const {key,at,hash} of historicalReads.values()){
+   if(digest(api.assistant.policy.asOf(key,at,scope.exclude)??null)!==hash)throw new RootCommandError('REVISION_CONFLICT');
+  }
   const current=day();
   if(current<from||until&&current>until)throw new RootCommandError('REVISION_CONFLICT');
   if(checkRevision!==undefined&&api.get('task',w,id).revision!==checkRevision)throw new RootCommandError('REVISION_CONFLICT');
@@ -914,6 +918,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
  // vocabulary. Keep these reads out of the durable range, as with expand().
  const requested=new Set<string>();
  const contextHits=new Set<string>();
+ let discoveryText=thread.input;
  if(coveredCase&&learning&&!privateTurn&&!t.record&&thread.input.trim()){
   const current=eligible.find(x=>x.key===owner)!;
   const {expectedOutcome,background}=JSON.parse(current.text);
@@ -925,11 +930,29 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
   // Background can disambiguate a reference to the current work. It must
   // not by itself attach another case to an independent request. The Agent
   // still has the same authorized search port for either kind of request.
-  const request=thread.input.slice(0,360).toLowerCase();
-  const contextual=/^(?:这次|本次|本案|此事|这个|这件事|当前事项)/u.test(instruction)||
-   [...terms].some(term=>request.includes(term));
-  for(const query of [request,...(contextual&&terms.size>1?[facts]:[])]){
-
+  const request=instruction.slice(0,360).toLowerCase();
+  // A reference can stand in for the topic only if the rest of the
+  // utterance supplies no independent subject. Otherwise require a
+  // common anchor in the request, current facts and the actual source.
+  const reference=instruction.match(/^(?:在|就|对|关于|针对)?(?:这次|本次|本案|此事|这个|这件事|当前事项|当前案例|此案|本事项)(?:上|中)?/u);
+  const remainder=request.slice(reference?.[0].length??0).trim();
+  const words=[...new Intl.Segmenter('zh',{granularity:'word'}).segment(remainder)].filter(x=>x.isWordLike);
+  const elliptical=reference&&words.length<=10&&words.every(x=>/^(?:我|你|我们|该|应该|要|能|可以|可|否|如何|怎么|怎样|哪|一个|一|种|个|方案|选择|选|做|处理|决定|建议|比较|好|更|办|吗|呢|合适)$/u.test(x.segment));
+  // Shared interrogative predicates do not establish a shared subject.
+  // Use the object of the question, or a preceding subject if omitted.
+  // Explicit lookup retains the unmodified text.
+  let object=remainder;
+  for(let i=words.length-2;i>=0;i--){
+   const word=words[i]!,verb=words[i+1]!;
+   if(!/^(如何|怎么|怎样)$/u.test(word.segment)||verb.index!==word.index+word.segment.length)continue;
+   object=words[i+2]?remainder.slice(verb.index+verb.segment.length):remainder.slice(0,word.index);
+   break;
+  }
+  object=object.trim();
+  const shared=[...terms].filter(term=>object.includes(term));
+  discoveryText=elliptical?'':object;
+  const contextual=elliptical||shared.length>0;
+  for(const query of [...(discoveryText?[discoveryText]:[]),...(contextual&&terms.size>1?[facts]:[])]){
    const hits=[...api.assistant.policy.insights(query,thread.conversation,scope.exclude),
     ...api.assistant.policy.recall(query,id,scope.exclude,undefined,true)];
    for(const hit of hits){
@@ -942,7 +965,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
      const source=[data.observation,data.context,data.quote,data.condition,data.detail].join(' ').toLowerCase();
      let matches=0;
      for(const term of terms)if(source.includes(term)&&++matches===2)break;
-     if(matches<2)continue;
+     if(matches<2||!elliptical&&!shared.some(term=>source.includes(term)))continue;
      contextHits.add(hit.key);
     }
     attach(hit);
@@ -981,7 +1004,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
    // A brief-edit request often shares just the editing action with an old
    // record. Support short terms within a longer attested phrase, without
    // expanding to any other words in that record or narrowing active search.
-   if(!brief)addTerms(thread.input);
+   if(!brief)addTerms(discoveryText);
    else{
     const phrases=new Set([...thread.input.toLowerCase().matchAll(/(?=(\p{Script=Han}{3}))|[a-z0-9]{3,}/gu)].map(m=>m[1]??m[0]));
     for(const x of eligible){
@@ -1074,5 +1097,5 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
    background.push(...selected.filter(x=>!adjacent.includes(x)));
   }
  }
- return {omitted,use,background,decisionReferences,coveredCase,privateTurn,restore,focus:focus?.key,expand,staleHistory,learning,associations:new Map<string,'background'|'conflict'>(),carried:new Set<string>(),dependencyKeys,passages:[] as string[],locked,title,stale,catalog,allowed,eligible,manualOnly,verifyAccess,reviewedBaseline,mirrorsSaved,baseline:digest([t,baseline]),digest:range};
+ return {historicalReads,omitted,use,background,decisionReferences,coveredCase,privateTurn,restore,focus:focus?.key,expand,staleHistory,learning,associations:new Map<string,'background'|'conflict'>(),carried:new Set<string>(),dependencyKeys,passages:[] as string[],locked,title,stale,catalog,allowed,eligible,manualOnly,verifyAccess,reviewedBaseline,mirrorsSaved,baseline:digest([t,baseline]),digest:range};
 }
