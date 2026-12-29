@@ -31,20 +31,23 @@ function Card({m}:{m:Method}){
 }
 export function Reuse({id,version,initial='',method,onReturn}:{id:string;version:number;initial?:string;method?:Method;onReturn?:()=>void}){
  const [open,show]=useState(false);
- const {state,failed}=useRead<LinkManagement>(open||!method?'manage':null);
- const m=(state?.methods??(method?[method]:[])).find(x=>x.id===id&&x.version===version);
- if(!m&&!open)return null;
- return <><button className="text-link" onClick={()=>show(true)}>{reuseLabel()}</button>
- {open&&(state&&m?<Create space={state} initial={initial} m={m} close={()=>{show(false);onReturn?.()}}/>:
+ const {state,failed,refresh}=useRead<LinkManagement>('manage');
+ const m=state?.methods.find(x=>x.id===id&&x.version===version&&(!method||x.fingerprint===method.fingerprint));
+ const [chosen,select]=useState<Method>();
+ if(!state&&!open)return null;
+ return <><button className="text-link" disabled={!m} onClick={()=>{select(m);show(true);refresh()}}>{reuseLabel()}</button>
+ {!m&&state&&<small>{uiText('此版本已停用或受限，不能新建引用。')}</small>}
+ {open&&(state&&chosen?<Create space={state} initial={initial} m={chosen} allowed={m?.fingerprint===chosen.fingerprint} close={()=>{show(false);onReturn?.()}}/>:
  <Sheet title={reuseLabel()} style="panel" close={()=>show(false)}>{failed||state?changed():uiText('核对中…')}</Sheet>)}</>;
 }
-function Create({space,initial,m,close}:{space:LinkManagement;initial:string;m:Method;close():void}){
+function Create({space,initial,m,close,allowed}:{allowed:boolean;space:LinkManagement;initial:string;m:Method;close():void}){
  const [id,choose]=useState(initial),[name,title]=useState(''),[body,edit]=useState(''),[error,tell]=useState(''),[busy,lock]=useState(false);
  type Receipt={id:string;state:'reference'|'committed';caseId?:string;name?:string};
  const [grant,pick]=useState<LinkedAgent>(),[result,set]=useState<Receipt>();
  const key=['linked-method',generation,m.fingerprint].join('.');
  const [pending,remember]=useState(()=>localStorage.getItem(key)??'');
  const [sharing,needsShare]=useState(false);
+ const outdated=!!grant&&!targets(space,id).some(g=>g.agent===grant.agent&&g.epoch===grant.epoch);
  const c=space.cases.find(x=>x.id===id);
  function clear(){
   if(localStorage.getItem(key)===pending)localStorage.removeItem(key);
@@ -65,7 +68,7 @@ function Create({space,initial,m,close}:{space:LinkManagement;initial:string;m:M
  }
  useEffect(()=>{if(pending)void verify(pending)},[]);
  async function create(){
-  if(!c||pending)return;
+  if(!c||pending||!allowed||outdated)return;
   const existing=localStorage.getItem(key);
   if(existing){remember(existing);await verify(existing);return}
   const operation=crypto.randomUUID();
@@ -75,13 +78,19 @@ function Create({space,initial,m,close}:{space:LinkManagement;initial:string;m:M
    const task=await request<Receipt>({op:'reuseMethod',operation,attach:crypto.randomUUID(),name,body,caseId:id,revision:c.revision,...keys(m)});
    set(task);
    if(task.state==='committed'&&grant)await authorize(grant);
-  }catch{tell(uiText('建单结果待核，请查询原操作。'))}finally{lock(false)}
+  }catch(e){
+   if(e instanceof Error&&e.message==='METHOD_UNAVAILABLE'){
+    if(localStorage.getItem(key)===operation)localStorage.removeItem(key);
+    remember('');tell(changed());
+   }else tell(uiText('建单结果待核，请查询原操作。'));
+  }finally{lock(false)}
  }
  const done=result?.state==='committed';
  function leave(){if(!busy){if(done&&!sharing)clear();close()}}
  return <Sheet style="panel" title={reuseLabel()} close={leave}>
- <div className="link-box sx-refine"><Card m={m}/>
- {!pending?<fieldset disabled={busy}>
+ <div className="link-box sx-refine">{allowed?<Card m={m}/>:<p role="alert">{uiText('此版本已停用或受限，不能新建引用。')}</p>}
+ {outdated&&!pending&&<button onClick={()=>pick(undefined)}>{uiText('授权已变化，清除旧选择')}</button>}
+ {!pending?<fieldset disabled={busy||!allowed}>
  <label>Case<select value={id} onChange={e=>{choose(e.target.value);pick(undefined)}}><option value="">—</option>{space.cases.map(x=><option key={x.id} value={x.id}>{x.name} · {x.code}</option>)}</select></label>
  <label>{uiText('任务名称')}<input data-focus type="text" value={name} onChange={e=>title(e.target.value)}/></label>
  <label>{uiText('新任务要求与验收标准')}<textarea rows={4} value={body} onChange={e=>edit(e.target.value)}/></label>
@@ -90,9 +99,9 @@ function Create({space,initial,m,close}:{space:LinkManagement;initial:string;m:M
  {result&&<p role="status">{done?uiText('任务已创建并引用'):uiText('已建任务，引用待补')} · V{m.version}　<a className="text-link" onClick={()=>{if(done&&!sharing)clear()}} href={'/tasks/'+result.id}>{uiText('打开任务')}</a></p>}
  {error&&<p role="alert">{error}</p>}
  <footer><button onClick={leave} disabled={busy}>{done?uiText('完成'):cancel()}</button>
- {!pending?<button className="sx-main" disabled={busy||!c||!name.trim()||!body.trim()} onClick={()=>void create()}>{uiText('创建并引用')}</button>:
- !done?<button className="sx-main" disabled={busy} onClick={()=>void verify(pending,!!result)}>{result?uiText('只补引用'):uiText('查询原操作')}</button>:
- sharing&&grant&&<button disabled={busy} onClick={()=>void authorize(grant)}>{uiText('重试授权')}</button>}</footer>
+ {!pending?<button className="sx-main" disabled={busy||!allowed||outdated||!c||!name.trim()||!body.trim()} onClick={()=>void create()}>{uiText('创建并引用')}</button>:
+ !done?<button className="sx-main" disabled={busy||!!result&&!allowed} onClick={()=>void verify(pending,!!result)}>{result?uiText('只补引用'):uiText('查询原操作')}</button>:
+ sharing&&grant&&<button disabled={busy||!allowed||outdated} onClick={()=>void authorize(grant)}>{uiText('重试授权')}</button>}</footer>
  </div></Sheet>;
 }
 export function Refine(p:Source){
@@ -113,8 +122,13 @@ function Extract({w,actor,id,name,deliveryId,version,reviewId,text,close}:Source
  const body=draft??policy?.experiences?.[outcomeKey(o)]?.text??'';
  const cid=task.state?.caseId??'',agents=targets(space.state,cid);
  const refs=task.state?.refs.filter(x=>space.state?.methods.some(m=>x.fingerprint===m.fingerprint))??[];
- const prior=refs.find(x=>x.fingerprint===(selected??refs[0]?.fingerprint));
- const published=space.state?.methods.find(x=>x.id===known?.id&&x.version===known.version)??(!known?receipt:undefined);
+ const first=refs[0]?.fingerprint??'';
+ useEffect(()=>{
+  if(selected===undefined&&space.state&&task.state)choose(first);
+ },[selected,space.state,task.state,first]);
+ const prior=refs.find(x=>x.fingerprint===selected);
+ const ref=known??receipt;
+ const published=space.state?.methods.find(x=>x.id===ref?.id&&x.version===ref.version);
  useEffect(()=>{let live=true;void api.confirmed(o).then(x=>{if(live)set(x.item)},()=>{if(live)tell(changed())});return()=>{live=false}},[api,id,deliveryId,version]);
  async function authorize(g:LinkedAgent,m:Method){
   try{await share(g,m);space.refresh();again(false);tell('')}
@@ -137,6 +151,10 @@ function Extract({w,actor,id,name,deliveryId,version,reviewId,text,close}:Source
  }
  const active=receipt??published;
  const target=agents.find(g=>g.agent===grant?.agent);
+ const invalidPrior=!!selected&&!prior;
+ useEffect(()=>{
+  if(!active&&!known&&!busy&&(invalidPrior||grant&&grant.epoch!==target?.epoch)){check(false);pick(undefined)}
+ },[active,known,busy,invalidPrior,grant,target?.epoch]);
  const nowShared=!!published&&target?.scope.methods.some(x=>x.id===published.id&&x.version===published.version);
  useEffect(()=>{
   if(revision&&retry&&nowShared){again(false);tell('')}
@@ -149,20 +167,23 @@ function Extract({w,actor,id,name,deliveryId,version,reviewId,text,close}:Source
  {published&&!retry&&<p>{agents.filter(g=>g.scope.methods.some(m=>m.id===published.id&&m.version===published.version)).length?uiText('本案 Buddy 已获准使用此版摘要'):uiText('本案尚未共享此版摘要')}</p>}
  {retry&&target&&published&&<button disabled={busy} onClick={async()=>{lock(true);await authorize(target,published);lock(false)}}>{uiText('重试授权')} · {target.agent.slice(0,6)}</button>}
  {published&&[...task.state?.refs??[],published].map(v=><MethodUsage key={v.fingerprint+revision} id={v.id} version={v.version} go={path=>location.assign(path)}/>)}
- {published&&<Reuse {...published} method={published} initial={cid} onReturn={()=>{space.refresh();refresh(n=>n+1)}}/>}
+ {ref&&<Reuse {...ref} {...(receipt?{method:receipt}:{})} initial={cid} onReturn={()=>{space.refresh();refresh(n=>n+1)}}/>}
  </>:<>
- <fieldset disabled={busy||known===undefined}>
- {refs.length>0&&<label>{uiText('提炼到')}<select value={prior?.fingerprint??''} onChange={e=>{choose(e.target.value);check(false)}}>
+ <fieldset disabled={busy||known===undefined||selected===undefined}>
+ {(refs.length>0||invalidPrior)&&<label>{uiText('提炼到')}<select value={invalidPrior?'expired':selected??''} onChange={e=>{choose(e.target.value);check(false);pick(undefined)}}>
+ {invalidPrior&&<option value="expired" disabled>{uiText('原版本已受限，重新选择')}</option>}
  {refs.map(x=><option key={x.fingerprint} value={x.fingerprint}>{x.name} · V{x.version}</option>)}
  <option value="">{uiText('新方法')}</option></select></label>}
- {prior?<Card m={prior}/>:<label>{uiText('方法名称')}<input type="text" value={title} onChange={e=>rename(e.target.value)}/></label>}
+ {invalidPrior?null:prior?<Card m={prior}/>:<label>{uiText('方法名称')}<input type="text" value={title} onChange={e=>rename(e.target.value)}/></label>}
  <label>{uiText('本次改进 · 可复用摘要')}<textarea data-focus rows={3} value={body} onChange={e=>{edit(e.target.value);note(false);check(false)}}/></label>
  <label>{uiText('适用范围（仅独立端）')}<input type="text" value={scope} onChange={e=>{limit(e.target.value);check(false)}}/></label>
+ <fieldset disabled={invalidPrior}>
  <label><input type="checkbox" checked={checked} onChange={e=>check(e.target.checked)}/>{uiText('已核对原文，移除报价和私人信息')}</label>
  <Permission agents={agents} grant={grant} pick={pick}/>
  </fieldset>
+ </fieldset>
  {saved&&!busy&&<p role="status">{uiText('仅保留本次经验，未发布。')}</p>}
  <footer><button disabled={busy} onClick={close}>{cancel()}</button><button disabled={busy||!policy||!body.trim()} onClick={()=>void submit(true)}>{uiText('仅留经验')}</button>
- <button className="sx-main" disabled={busy||known!==null||!checked||!scope.trim()||!body.trim()||!text||!(prior||title.trim())||prior?.summary.trim()===body.trim()||!space.state||!task.state||!!grant&&grant.epoch!==target?.epoch} onClick={()=>void submit(false)}>{uiText('确认发布')} V{(prior?.version??0)+1}</button></footer></>}
+ <button className="sx-main" disabled={busy||selected===undefined||invalidPrior||known!==null||!checked||!scope.trim()||!body.trim()||!text||!(prior||title.trim())||prior?.summary.trim()===body.trim()||!space.state||!task.state||!!grant&&grant.epoch!==target?.epoch} onClick={()=>void submit(false)}>{uiText('确认发布')}{!invalidPrior&&' V'+((prior?.version??0)+1)}</button></footer></>}
  {(error||task.failed||space.failed)&&<p role="alert">{error||changed()}</p>}</div></Sheet>;
 }

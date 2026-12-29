@@ -1,3 +1,4 @@
+import {useLinkChanges} from './link-changes.ts';
 import {uiText} from './language.ts';
 import {generation} from './workspace-generation.ts';
 import {createContext,useContext,useEffect,useState} from 'react';
@@ -23,6 +24,10 @@ export function useRead<T>(op:string|null,id='',version?:number){
  const visible=useContext(TaskVisible);
  const [state,set]=useState<T>(),[rev,bump]=useState(0),[failed,fail]=useState(false);
  const refresh=()=>bump(n=>n+1);
+ useLinkChanges(visible&&!!op,kind=>{
+  if(kind==='notes'&&op!=='read'&&op!=='usage')return;
+  refresh();
+ });
  useEffect(()=>{
   if(!visible||!op)return;
   let live=true;
@@ -57,8 +62,11 @@ export function LinkManager({caseId='',task='',close}:{caseId?:string;task?:stri
  }
  if(!state)return <p>{failed?uiText("本机联用暂不可用，请检查独立端和版本。"):uiText("正在读取…")}<button onClick={refresh}>{uiText("重新检查")}</button></p>;
  const label=(s:LinkScope)=>s.kind==='all'?uiText("全部个人工作空间"):(s.kind==='case'?cases:ids).get(s.id)||uiText("请重新选择");
- const historical=editing?.authorized?.filter(m=>!state.methods.some(k=>k.id===m.id&&k.version===m.version))??[];
+ if(editing&&!state.agents.some(a=>a.agent===editing.agent&&a.epoch===editing.epoch))
+  return <p role="alert">{uiText('授权已变化，请重新核对。')}<button onClick={()=>{edit(undefined);select(undefined)}}>{uiText('返回')}</button></p>;
+ const historical=state.agents.find(a=>a.agent===editing?.agent)?.authorized?.filter(m=>!state.methods.some(k=>k.id===m.id&&k.version===m.version))??[];
  const available=[...state.methods,...historical];
+ const invalid=scope.methods.some(k=>!available.some(m=>m.id===k.id&&m.version===k.version));
  const options:[LinkScope['kind'],string,string][]=[['case',uiText("当前 Case"),uiText("包括以后加入的任务")],['task',uiText("指定任务"),uiText("仅这一项及允许的引用")],['all',uiText("全部个人工作空间"),uiText("包含后续任务，仍排除受限资料")]];
  if(!managing&&!editing&&applicant&&!state.requests.some(p=>p.request===applicant))return <p>{uiText("申请已失效。")}<button onClick={()=>{pick('');select(undefined);refresh()}}>{uiText("检查申请")}</button></p>;
  if(editing||applicant&&!managing)return <div className="link-box">
@@ -107,7 +115,8 @@ export function LinkManager({caseId='',task='',close}:{caseId?:string;task?:stri
   <small>{uiText("仅适用于本人专用的系统账户。更换 WorkBuddy 登录账号后仍可能访问。同一系统用户下能读取配对凭据的程序也可能使用这些权限。")}</small>
   <p role="status">{message}</p>
   <div className="sx-end"><button disabled={busy} onClick={()=>editing?(edit(undefined),select(undefined)):void act('cancel')}>{uiText("取消")}</button>
-  <button className="sx-main" disabled={busy||scope.recipient!==undefined&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(scope.recipient)||scope.kind!=='all'&&!choices.has(scope.id)} onClick={()=>void act(editing?'change':'approve',editing)}>{editing?uiText("保存范围"):uiText("确认联用")}</button></div>
+  {invalid&&<button onClick={()=>select({...scope,methods:scope.methods.filter(k=>available.some(m=>m.id===k.id&&m.version===k.version))})}>{uiText('移除已受限方法')}</button>}
+  <button className="sx-main" disabled={busy||invalid||scope.recipient!==undefined&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(scope.recipient)||scope.kind!=='all'&&!choices.has(scope.id)} onClick={()=>void act(editing?'change':'approve',editing)}>{editing?uiText("保存范围"):uiText("确认联用")}</button></div>
  </div>;
  return <div className="link-box">
   {state.agents.map(a=><section key={a.agent}>
@@ -137,7 +146,9 @@ export function LinkTask({id,workspace}:{id:string;workspace:string}){
  const {state:t,refresh,failed}=useRead<LinkDetail>('read',id);
  const [panel,show]=useState(''),[draft,set]=useState(saved??''),[revision,base]=useState(Number(sessionStorage.getItem(key+'.revision'))||0),[message,tell]=useState('');
  const [audit,review]=useState('');
- const [methods,choose]=useState<Method[]>([]),[busy,lock]=useState(false),[pending,hold]=useState(sessionStorage.getItem(key+'.pending')??'');
+ const {state:available}=useRead<{methods:Method[]}>(panel==='methods'?'methods':null,id);
+ const methods=available?.methods??[];
+ const [busy,lock]=useState(false),[pending,hold]=useState(sessionStorage.getItem(key+'.pending')??'');
  useEffect(()=>{
   if(draft){sessionStorage.setItem(key+'.draft',draft);sessionStorage.setItem(key+'.revision',String(revision))}
   else sessionStorage.removeItem(key+'.draft');
@@ -177,7 +188,7 @@ export function LinkTask({id,workspace}:{id:string;workspace:string}){
   {t.notes.map((n,i)=><div key={i}>{n.briefVersion&&<div className="link-tip">{uiText("修订建议 · 原说明书 V")}{n.briefVersion} · {uiText("当前版本")} V{t.version}<p>{t.brief}</p></div>}<p>{n.text}</p><small>{uiText(n.from)} · {new Date(n.at).toLocaleString()}</small></div>)}
   {!t.notes.length&&<small>{uiText("暂无说明。只在获准范围内共享。")}</small>}</section>
   <section><div className="link-row"><b>{uiText("知识引用")}</b><button className="text-link" disabled={!!pending} onClick={async()=>{
-   try{const r=await request<{methods:Method[]}>({op:'methods',id});choose(r.methods);show('methods')}catch{tell(uiText("暂时无法获取方法"))}}
+   show('methods')}
   }>{uiText("引用方法")}</button></div>
   {t.refs.map(m=><details key={m.id+':'+m.version}><summary>{m.name} · V{m.version}</summary>{m.summary}</details>)}
   {t.unavailable?<small>{uiText('方法或来源已受限，保留历史，不能再用。')}</small>:!t.refs.length&&<small>{uiText("尚未引用方法。")}</small>}</section>

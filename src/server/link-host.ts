@@ -15,7 +15,7 @@ type Waiting={request:string;install:string;digest:string;expires:number;client:
 async function protocol(run:()=>object){
  try{return await run()}catch(e){
   const c=e instanceof Error?('code' in e?String(e.code):e.message):'';
-  return {error:['RECIPIENT','OUTBOUND_BLOCKED','MATERIAL_UNAVAILABLE','STORAGE_UNKNOWN','OPERATION_CONFLICT','REVISION_CONFLICT','INVALID_INPUT','ALREADY_LINKED','PAUSED','STALE','REVOKED','BUSY','EXPIRED','INCOMPATIBLE'].includes(c)?c:'FORBIDDEN'};
+  return {error:['METHOD_UNAVAILABLE','RECIPIENT','OUTBOUND_BLOCKED','MATERIAL_UNAVAILABLE','STORAGE_UNKNOWN','OPERATION_CONFLICT','REVISION_CONFLICT','INVALID_INPUT','ALREADY_LINKED','PAUSED','STALE','REVOKED','BUSY','EXPIRED','INCOMPATIBLE'].includes(c)?c:'FORBIDDEN'};
  }
 }
 async function packet(stream:IncomingMessage|Socket){
@@ -56,7 +56,7 @@ export async function startLink(dir:string,current:()=>State,origin:string){
  function save(list:Agent[]){
   requireLink(list.length<=16);
   const retired=[...new Set([...revoked,...agents.filter(a=>!list.some(b=>b.digest===a.digest)).map(a=>a.digest)])];
-  book.save({space,agents:list,revoked:retired});agents=list;revoked=retired;
+  book.save({space,agents:list,revoked:retired});agents=list;revoked=retired;changed('access');
  }
  function recipients(work:ReturnType<typeof active>['work'],id:string){
   const epochs=work.recipientEpochs(id,agents.filter(a=>!a.paused));
@@ -98,11 +98,27 @@ export async function startLink(dir:string,current:()=>State,origin:string){
    const handling=roundActions.every(k=>capabilities.includes(k));
    const native=handling&&agent.scope.recipient&&mailActions.every(op=>capabilities.includes(op));
    const outgoing=native&&agent.scope.outgoing&&capabilities.includes('outbox');
+   const viewStatus=capabilities.includes('viewStatus');
+   const {recipient,outgoing:permission,submitLocal,...base}=agent.scope;
+   const legacy=direct?{...base,submitLocal:true}:base;
+   const projection=handling&&recipient?(outgoing?{...legacy,recipient,outgoing:true}:{...legacy,recipient}):legacy;
+   function status(value:object){
+    return createHash('sha256').update(JSON.stringify(value)).digest('hex');
+   }
+   const availability=()=>status([work.methods(agent!.scope),work.methods(agent!.scope,true)].map(rows=>rows.map(m=>m.fingerprint)));
    if(action.op==='open'||action.op==='request'){
     const {kind,id}=agent.scope;
     requireLink(sessions.size<256||sessions.has(session),'BUSY');
     sessions.set(session,{agent,client,until:Date.now()+90000});
-    return {...(planning&&kind!=='task'?kind==='case'?{caseId:id}:{cases:true}:{}),capabilities:[...(learn?['methodUse']:[]),...(direct?['submitLocal']:[]),...(planning?['planning']:[]),...(handling&&agent.scope.recipient?[...linkActions,...roundActions,...(native?mailActions:[]),...(outgoing?['outbox']:[])]:linkActions)],agent:agent.agent,range:agent.range,epoch:agent.epoch,scope:kind==='all'?'全部个人空间':current().label(kind,id)};
+    const markers:{assets?:string;content?:string}={};
+    if(viewStatus){
+     markers.assets=availability();
+     if(action.watch&&epoch===agent.epoch){
+      const detail=work.execute({op:'read',id:action.watch},verify,agent.agent,projection,!!native,agent.removed,learn);
+      markers.content=status(detail);
+     }
+    }
+    return {...markers,...(planning&&kind!=='task'?kind==='case'?{caseId:id}:{cases:true}:{}),capabilities:[...(viewStatus?['viewStatus']:[]),...(learn?['methodUse']:[]),...(direct?['submitLocal']:[]),...(planning?['planning']:[]),...(handling&&agent.scope.recipient?[...linkActions,...roundActions,...(native?mailActions:[]),...(outgoing?['outbox']:[])]:linkActions)],agent:agent.agent,range:agent.range,epoch:agent.epoch,scope:kind==='all'?'全部个人空间':current().label(kind,id)};
    }
    const check=()=>{
     const live=sessions.get(session);
@@ -167,12 +183,10 @@ export async function startLink(dir:string,current:()=>State,origin:string){
     return work.handle(action,check,agent.agent,agent.scope).then(value=>{check();return value});
    }
    requireLink(linkActions.some(op=>op===action.op)||native&&action.op==='locate');
-   const {recipient,outgoing:permission,submitLocal,...base}=agent.scope;
-   const legacy=direct?{...base,submitLocal:true}:base;
-   const result=work.execute(action,check,agent.agent,handling&&recipient?(outgoing?{...legacy,recipient,outgoing:true}:{...legacy,recipient}):legacy,!!native,agent.removed,learn);
+   const result=work.execute(action,check,agent.agent,projection,!!native,agent.removed,learn);
    check();
    if(action.op==='read'&&'id' in result){
-    const value={...result,url:origin+'/tasks/'+result.id+'#linked-task'};
+    const value={...result,...(viewStatus?{content:status(result)}:{}),url:origin+'/tasks/'+result.id+'#linked-task'};
     const round='round' in result?result.round:undefined;
     if(round&&'reviewId' in round&&typeof round.reviewId==='string'&&'record' in round&&typeof round.record==='string'&&'delivery' in round&&typeof round.delivery==='number'){
      const {reviewId,...plain}=round;
@@ -252,12 +266,24 @@ export async function startLink(dir:string,current:()=>State,origin:string){
    }
   }
  }
+ // Desktop only. Invalidation never carries task data or grants permission.
+ const observers=new Set<ServerResponse>();
+ function changed(kind:'work'|'notes'|'access'='work'){
+  for(const res of observers)if(!res.write(kind+'\n')){observers.delete(res);res.end()}
+ }
+ async function handle(a:Input,local:boolean){
+  const result=await protocol(()=>dispatch(a,local));
+  if(['append','attach','provided'].includes(String(a.op)))changed('notes');
+  if(['take','submit','submitLocal','reply','outbox','reuseMethod','finishReference','confirmPlan'].includes(String(a.op)))changed();
+  if(['publishMethod','cancel','request'].includes(String(a.op)))changed('access');
+  return result;
+ }
  const sockets=new Set<Socket>();
  const server=createServer({allowHalfOpen:true},s=>{
   sockets.add(s);s.once('close',()=>sockets.delete(s));s.on('error',()=>s.destroy());
   s.setTimeout(5000,()=>s.destroy());
   void packet(s).then(async a=>{
-   if(!s.destroyed)s.end(JSON.stringify(await protocol(()=>dispatch(a,false))));
+   if(!s.destroyed)s.end(JSON.stringify(await handle(a,false)));
   }).catch(()=>s.destroy());
  });
  const path=join(dir,'link.sock');
@@ -267,6 +293,7 @@ export async function startLink(dir:string,current:()=>State,origin:string){
   server.listen(path,()=>{server.off('error',reject);resolve()});
  });
  return {
+  changed,
   allowsMail(id:string,to:string,epoch:string){
    const {work}=active();
    return relay(epoch,id)?.to===to||recipients(work,id).epochs[to]===epoch;
@@ -277,11 +304,20 @@ export async function startLink(dir:string,current:()=>State,origin:string){
    }
    try{
     const a=await packet(req);
+    if(a.op==='observe'){
+     fields(a,'op');
+     if(observers.size>=5||res.destroyed){res.writeHead(503).end();return}
+     res.writeHead(200,{'Content-Type':'text/plain','Cache-Control':'no-store'});
+     observers.add(res);res.once('close',()=>observers.delete(res));
+     res.write('ready\n');
+     return;
+    }
     res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
-    res.end(JSON.stringify(await protocol(()=>dispatch(a,true))));
+    res.end(JSON.stringify(await handle(a,true)));
    }catch{res.end(JSON.stringify({error:'INVALID_INPUT'}))}
   },
   close(){
+   for(const res of observers)res.end();
    for(const s of sockets)s.destroy();
    return new Promise<void>(resolve=>server.close(()=>resolve()));
   }

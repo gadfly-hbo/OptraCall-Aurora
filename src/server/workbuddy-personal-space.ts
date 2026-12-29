@@ -76,7 +76,7 @@ export function personalSession(base:string,host?:Host,decision?:DecisionHost){
     renameSync(tmp,path);syncPath(dir);
    }
    if(a.action==='previewRun'||a.action==='authorizeRun'||a.action==='collectResult'||a.action==='cancelRun')
-    return await runOnce(dir,host,space,log,save,decision).panel(a);
+    return await runOnce(dir,host,space,log,save,decision,[],base).panel(a);
    if(a.action==='assist'&&host)return await assist(a,host,base,dir,space,log,save);
    if(a.action==='list'){
     fields(a,[]);

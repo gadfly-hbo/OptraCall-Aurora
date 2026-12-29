@@ -1,4 +1,5 @@
 import {uiText,uiLabel,inEnglish} from './language.ts';
+import {useLinkChanges} from './link-changes.ts';
 import {TaskVisible} from './personal-link.tsx';
 import {LanguageButton} from './language-button.tsx';
 import {GoalDialog,OpenGoal,type FocusGoal} from './five-goals.tsx';
@@ -56,6 +57,8 @@ export function SixWorkspace({caseForm,refresh,topic,setTopic,caseAction,directo
  const landing=root&&!params.has('view')&&!params.has('restored');
  const calendar=root&&layout==='calendar';
  const atHome=root&&!landing&&!calendar||!!target;
+ // The task rail has its own local directory, independent of the open detail.
+ useLinkChanges(atHome,kind=>{if(kind==='work'||kind==='ready')box.retry()});
  const context=atHome?topic?'任务':'快记':path.startsWith('/knowledge')?'知识':path.startsWith('/starmap')?'星图':path.startsWith('/cases')?'Case':path.startsWith('/mail')?'协作':'任务';
  const [goals,shelf]=useState(''),positions=useRef(new Map<string,number>()),focus=useRef(''),rows=useRef(new Map<string,string>()),origin=useRef('');
  const [map,start]=useState<{id:string;temporary:boolean;source:string}|null>(null);

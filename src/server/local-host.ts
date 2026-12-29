@@ -303,6 +303,11 @@ export async function startLocalHost(options: { linkDir?:string; dataDir: string
     } finally {
       if(entered)leave();
       if(ownsBackup)exclusive=false;
+      if(entered&&request.method==='POST'&&response.statusCode<400&&!stopping&&link){
+        const path=request.url??'';
+        if(/^(?:\/api\/knowledge\/|.*\/(?:restore|policy-save)(?:\/|$))/u.test(path))link.changed('access');
+        else if(/^\/api\/(?:tasks|cases|dispatch)\//u.test(path))link.changed();
+      }
       if(entered&&request.method==='POST'&&response.statusCode<400&&!stopping&&!exclusive&&!maintenance&&runtime.store.available&&
         /\/(records|self-completions|deliveries|model\/save|review|acceptance|restore)(?:\/|$)/u.test(request.url??''))
        runtime.pi.wake?.();

@@ -10,6 +10,8 @@ html,body{margin:0;height:100%;font:14px/1.65 -apple-system,BlinkMacSystemFont,"
 body.dark{--paper:#1c2331;--sub:#151c29;--ink:#eef3fb;--dim:#a9bad2;--line:#343f51;--blue:#8bb4ff;--soft:#243959;--warm:#453722;--amber:#ffda88;--green:#81ddc1;color-scheme:dark}
 
 body{display:flex;flex-direction:column;overflow:hidden}
+body.rechecking *{visibility:hidden!important}
+body.rechecking::before{content:'正在核对联用权限…';padding:16px}
 button,input,select,textarea,a{color:inherit;font:inherit;max-width:100%}
 button,a,select,summary{cursor:pointer}
 button,a{display:inline-flex;align-items:center;gap:6px;justify-content:center;line-height:1.4;padding:7px 10px;border-radius:7px;text-decoration:none;font-weight:500;font-size:13px;border:1px solid transparent;background:none}
@@ -214,6 +216,11 @@ let originFocus;
 modal.onclose=()=>{if(!modal.open&&originFocus?.isConnected)originFocus.focus({preventScroll:true})};
 function close(){modal.close();mode=''}
 function fail(e){
+ if(e.message==='STALE_VIEW'&&hasLink&&connection?.linked)return expiredPanel();
+ if(e.message==='NEW_CONVERSATION'){
+  sheet('请改用新会话','<p>当前会话可能保留先前提供的资料。请在 WorkBuddy 新建会话，重新打开 Aurora 面板，或返回手工办理。</p>',[button('返回',close,true)]);
+  return;
+ }
  const reasons={RECIPIENT:'该收件地址已配置、保留或停用。请选择其他地址或人工交接。',UNKNOWN:'请先核对原结果，不要重复提交。',STORAGE_UNKNOWN:'请先核对原结果，不要重复提交。',PENDING_REVIEW:'请重新选择备份，先处理待核操作。',INVALID_REFERENCE:'请确认来源可用。直接引用请选全文或唯一原文。',ACTIVE_EXECUTOR:'请先核对旧轮并登记停止，再更换执行人。',INVALID_STATE:'当前状态不允许，请刷新后核对。',OUTBOUND_BLOCKED:'含不可外发的内容或来源，请先核对并移除。',NOT_BOUND:'无法核实当前会话，请从目标任务重新发起。',REVISION_CONFLICT:'版本已变化。已保留本窗口的手写内容，请对照后再保存。',MATERIAL_UNAVAILABLE:'请检查原件是否完整。',NO_SPACE:'本机可用空间不足。请腾出空间后重试，原记录未替换。',BUSY:'仍有操作正在进行，请稍后重试。',STALE_VIEW:'面板已过期，请在 WorkBuddy 重新打开 Aurora。',INVALID_INPUT:'请核对名称和内容。',
   STALE_PREVIEW:'记录或备份已变化，请重新预览。',OPERATIONS_CHANGED:'当前有较新的原件或业务回执，不能用旧备份覆盖。',
   SPACE_CHANGED:'无法确认原空间，请保留原目录并检查本机数据。',TIMEOUT:'连接中断或结果待核。请检查连接后重试。',INVALID_BACKUP:'备份不完整或不兼容，未替换记录。'};
@@ -223,6 +230,7 @@ function fail(e){
 }
 async function run(fn){
  if(busy)return;
+ viewSequence++;
  if(!modal.open)originFocus=document.activeElement;
  busy=true;$('#panel').inert=true;$('#error').textContent='';modal.setAttribute('aria-busy','true');
  try{await fn()}catch(e){fail(e)}finally{busy=false;$('#panel').inert=false;modal.removeAttribute('aria-busy')}
@@ -1956,7 +1964,52 @@ function knowledge(r,v){
  else if(r.retired)actions.append(button('恢复使用',()=>askFor('核对有效性','<p>请先核实正文、条件及原件。恢复不增加外发权限。</p>',()=>manage('restore'),'已核对，恢复')));
 }
 // Only the installed connector advertises the app-only channel.
-let hasLink=false,connection,heartbeat,linkedTask,draftOwner;
+let hasLink=false,connection,heartbeat,linkedTask,draftOwner,activeSection=0,watching=false,watchPage='',viewSequence=0;
+function expiredPanel(){
+ manualDraft=null;connection=null;linkedTask=null;presentLink(true);
+ linkedPane.append(node('h2','面板已过期'),node('p','请在 WorkBuddy 原会话重新调用 Aurora 面板。不会自动重做上次操作。'),node('small','可发送“仅打开 Aurora 面板”。宿主可能消耗模型额度。'));
+}
+let failures=0,manualDraft;
+function later(delay=1200){
+ clearTimeout(heartbeat);
+ if(!document.hidden)heartbeat=setTimeout(verifyLink,delay);
+}
+async function verifyLink(){
+ const c=connection;
+ if(document.hidden||!c?.linked||watching)return;
+ if(busy)return later(300);
+ watching=true;
+ const before=viewSequence;
+ try{
+  const seen=watchPage==='task'&&linkedTask?.content?linkedTask:null;
+  const next=await linkRPC('open',seen?{watch:seen.id}:{});
+  if(c!==connection||busy||before!==viewSequence)return;
+  if(!next.error)failures=0;
+  if(next.error||c.error||next.epoch!==c.epoch){
+   if(next.error!==c.error||next.epoch!==c.epoch)await run(()=>linkLoad());
+  }else if(c.assets!==next.assets){
+   linkedReports.clear();
+   if(watchPage==='knowledge'){
+    close();await run(()=>linkedNavigation(2));c.assets=next.assets;
+   }else await run(()=>linkLoad());
+  }else if(seen&&next.content!==seen.content){
+   const top=linkedPane.scrollTop;
+   await run(async()=>{await linkedRead(seen.id,activeSection,true);linkedPane.scrollTop=top});
+  }
+  if(!document.hidden)document.body.classList.remove('rechecking');
+ }catch(e){
+  if(c===connection&&!busy&&viewSequence===before){
+   if(e.message==='STALE_VIEW')expiredPanel();
+   else await run(async()=>{presentLink(true);await linkLoad()});
+   document.body.classList.remove('rechecking');
+  }
+ }finally{
+  watching=false;
+  if(document.body.classList.contains('rechecking')&&connection?.epoch)later(0);
+  else if(connection?.epoch||['OFFLINE','BUSY'].includes(connection?.error)&&++failures<=8)later();
+ }
+}
+
 const personalButtons=[...buttons,$('#search'),$('#more')];
 let originalClicks;
 const spaceBar=node('div','','flex s1-bar'),linkedPane=node('div','','s1-pane scroll');
@@ -1990,11 +2043,33 @@ async function linkRPC(op,extra={}){
  }
  return JSON.parse(text);
 }
+function manualKey(t){
+ if(t?.round?.local&&['working','supplement'].includes(t.round.state))
+  return JSON.stringify([connection.agent,t.id,t.version,t.round.state,t.round.guard.gap]);
+}
+function captureManual(){
+ // Never retain model candidates, file handles, sources or prior selections.
+ if(mode==='手工填写'&&modal.open&&manualKey(linkedTask))
+  return {key:manualKey(linkedTask),body:$('#mailBody').value,csv:$('#mailCsv').value};
+}
+function restoreManual(draft){
+ if(draft&&draft.key===manualKey(linkedTask)){
+  mailSubmit(linkedTask);
+  $('#mailBody').value=draft.body;$('#mailCsv').value=draft.csv;
+  $('#error').textContent='已保留手写内容，请重新核对采纳项和附件。';
+ }
+}
 async function linkLoad(op='open'){
  clearTimeout(heartbeat);
+ manualDraft=captureManual()??manualDraft;
  linkedTask=undefined;
- connection=await linkRPC(op);
+ try{connection=await linkRPC(op)}catch(e){
+  if(e.message==='STALE_VIEW'){expiredPanel();return true}
+  throw e;
+ }
  const c=connection;
+ const draft=manualDraft;
+ if(!['OFFLINE','BUSY'].includes(c.error))manualDraft=null;
  if(!c.linked){
   presentLink(false);
   spaceBar.append(node('b','个人空间'));inboxActions();
@@ -2005,8 +2080,9 @@ async function linkLoad(op='open'){
   return false;
  }
  presentLink(true);
- if(c.agent&&draftOwner!==c.range||c.error==='REVOKED'){drafts.clear();linkedReports.clear();planning=null;draftOwner=c.range}
+ if(c.agent&&draftOwner!==c.range||c.error==='REVOKED'){drafts.clear();linkedReports.clear();planning=null;draftOwner=c.range;watchPage=''}
  if(c.request||c.error){
+  if(['OFFLINE','BUSY'].includes(c.error))later();
   const title=c.request?'等待独立端确认':({PAUSED:'联用已暂停',REVOKED:'联用已撤销',OFFLINE:'请打开独立端',INCOMPATIBLE:'请更新两端版本'})[c.error]||'暂时无法连接';
   linkedPane.append(node('h2',title),node('p',c.request?'打开独立端的「设置 → 本机 Agent」，核对申请 '+c.request.slice(0,8)+' 和联用范围。':'已停止访问联用空间，不会切换到个人库。'));
   linkedPane.append(button(c.request?'检查结果':'重新检查',()=>linkLoad(),true));
@@ -2023,29 +2099,25 @@ async function linkLoad(op='open'){
   if(receive){const letter=incomingLetter;incomingLetter=null;await identify(letter)}
  }else{
  const tasks=await linkedTasks();
+ if(watchPage==='knowledge'&&!c.pending?.[c.task]&&c.capabilities?.includes('viewStatus')){await linkedNavigation(2);later();return true}
  const t=c.task?tasks.find(t=>t.id===c.task):tasks[0];
  if(c.caseId&&(!t||proposal||planning))await linkedCase(c.caseId);
- else if(t)await linkedRead(t.id);
+ else if(t){
+  await linkedRead(t.id,watchPage==='task'?activeSection:0);
+  restoreManual(draft);
+ }
  else if(tasks.length)await linkedNavigation(0);
  else linkedPane.append(node('p','此范围暂无可用任务。'));
  }
- // While visible, only verify the local lease. No mailbox or model call.
- async function verify(){
-  if(connection!==c)return;
-  if(!busy){
-   try{
-    const next=await linkRPC('open');
-    if(connection!==c)return;
-    if(next.epoch!==c.epoch||next.error){await run(()=>linkLoad());return}
-   }catch{presentLink(true);linkedPane.append(node('p','面板已过期，请重新打开 Aurora。'));return}
-  }
-  heartbeat=setTimeout(verify,2000);
- }
- heartbeat=setTimeout(verify,2000);
+ later();
  return true;
 }
 document.addEventListener('visibilitychange',()=>{
- if(!document.hidden&&!busy&&!modal.open&&connection?.epoch)void run(()=>linkLoad());
+ if(document.hidden){viewSequence++;clearTimeout(heartbeat)}
+ else if(connection?.epoch||['OFFLINE','BUSY'].includes(connection?.error)){
+  if(connection.epoch)document.body.classList.add('rechecking');
+  failures=0;later(0);
+ }
 });
 async function backToPersonal(){
  await linkRPC('personal');target=undefined;
@@ -2062,7 +2134,8 @@ async function linkedCall(op,input){
    const receipt=await linkRPC('result',{id:input.id,operation:input.operation});
    if(receipt.state!=='committed')data={error:'UNKNOWN'};
   }
- }catch{
+ }catch(e){
+  if(['STALE_VIEW','NEW_CONVERSATION','NOT_BOUND'].includes(e.message))throw e;
   presentLink(true);linkedPane.append(button('重新检查',()=>linkLoad(),true));
   throw Error('UNKNOWN');
  }
@@ -2083,6 +2156,7 @@ function linkedTab(i){
 }
 let proposal,planning;
 async function linkedCase(id){
+ watchPage='case';
  const v=await linkedCall('overview',{id}),tasks=(await linkedTasks()).filter(t=>t.caseId===id);
  const {item,goal,allowed}=v;
  clearList();linkedTab(1);close();
@@ -2138,6 +2212,7 @@ async function openPlan(url){
 }
 async function linkedNavigation(i){
  if(i===4||!connection?.epoch)return linkMenu();
+ watchPage=i===2?'knowledge':'list';
  const tasks=await linkedTasks();clearList();
  if(i===2){
   linkedTab(i);linkedPane.replaceChildren(node('h2','知识资产'));
@@ -2555,7 +2630,8 @@ function roundPanel(t){
  }
  linkedPane.append(box);
 }
-async function linkedRead(id,sectionIndex=0){
+async function linkedRead(id,sectionIndex=0,passive=false){
+ watchPage='';
  const pending=connection.pending?.[id];
  if(pending){
   clearList();
@@ -2571,8 +2647,16 @@ async function linkedRead(id,sectionIndex=0){
  }
  const t=await linkedCall('read',{id});
  const tasks=t.round?.mail?await linkedTasks():[];
+ // unavailable includes historical entries. An unrelated edit does not revoke
+ // a still-visible reference or invalidate the open form's original guard.
+ const lost=passive&&linkedTask?.refs.some(old=>!t.refs.some(m=>m.fingerprint===old.fingerprint));
+ const draft=lost&&captureManual();
  clearList();linkedTask=t;linkedPane.scrollTop=0;
- linkedTab(0);close();message('');
+ watchPage='task';activeSection=sectionIndex;
+ linkedTab(0);
+ if(!passive||!modal.open||mode==='引用方法'||mode==='本次交给 WorkBuddy'||lost)close();
+ if(draft)restoreManual(draft);
+ message('');
  const top=node('div','','flex');
  top.append(link('← 全部任务',()=>linkedNavigation(0)),node('span','','gap'),link('切换任务',()=>linkedNavigation(0)));
  linkedPane.replaceChildren(top,link(t.group||connection.scope,()=>linkedNavigation(1)),node('h1',t.name),node('p',t.code+' · '+(states[t.status]||t.status)+(t.version?' · 说明书 V'+t.version:''),'tag'));

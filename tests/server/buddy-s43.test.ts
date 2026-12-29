@@ -132,6 +132,10 @@ test('S43 exact review, scoped version, reuse after lost replies, adoption and r
  const last=await owner({...reuse,revision:r.get('case',w,c.id).revision,operation:randomUUID(),attach:randomUUID(),method:made.id,version:1,fingerprint:made.fingerprint});
  assert.equal((await read(last.id)).refs.length,1);
  r.knowledge.management.write({...base(),id:made.id,expectedRevision:1,expectedVersion:1,baseVersion:1,action:'retire',text:'停止使用'});
+ const count=r.list('task',w).length;
+ const denied=await owner({...reuse,revision:r.get('case',w,c.id).revision,operation:randomUUID(),attach:randomUUID(),method:made.id,version:1,fingerprint:made.fingerprint});
+ assert.equal(denied.error,'METHOD_UNAVAILABLE');
+ assert.equal(r.list('task',w).length,count);
  const retired=await read(last.id);
  assert.ok(retired.unavailable);
  assert.equal(retired.refs.length,0);

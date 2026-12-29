@@ -265,7 +265,7 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
  const omit=model&&fingerprint?limits?.omit:undefined;
  const excluded=omit?[...thread.exclude,...omit]:thread.exclude;
  if(model){
-  const session=runOnce(dir,host,space,log,save,undefined,excluded);
+  const session=runOnce(dir,host,space,log,save,undefined,excluded,base);
   if(session.handles(a)){
    requireValue(restrictions!=='off','NOT_BOUND');
    return await session.model(a);
