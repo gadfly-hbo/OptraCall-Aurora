@@ -274,6 +274,9 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
   return work('kTask',{key:a.key,name:text(a.name,200),body:a.body??'',reference:v.reference,range:m.range,selection}) as Promise<{id:string}>;
  }
 
+ function outsideScope(error:unknown){
+  return error instanceof Error&&['INVALID_REFERENCE','OUTBOUND_BLOCKED','REVISION_CONFLICT'].includes(error.message);
+ }
  async function discover(q:string,t:Library,brief=false,offset=0){
   check(Number.isSafeInteger(offset)&&offset>=0,'INVALID_INPUT');
   const start=Date.now(),seen=t.seen??={};
@@ -291,7 +294,7 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
    try{return await read();}
    catch(error){
     reportReads=reads;verifiedFiles=files;
-    if(!(error instanceof Error&&['INVALID_REFERENCE','OUTBOUND_BLOCKED','REVISION_CONFLICT'].includes(error.message)))incomplete=true;
+    if(!outsideScope(error))incomplete=true;
     return undefined;
    }
   }
@@ -425,15 +428,20 @@ export function library(space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:
    // As with discover, the host limits candidates. Only the Agent decides
    // whether an analogy or a counterexample matters to this decision.
    const items:Input[]=[],seen=t.seen??={};
-   let more=false,incomplete=false;
+   let more=false,incomplete=false,visible=0;
    const rows=latest.filter(x=>inPeriod(x)&&!x.archived&&!x.retired&&!exclude.includes(x.id)&&(!t.use.length||t.use.includes(x.id))&&
     !x.sources.some(s=>exclude.includes(s.id)||exclude.includes(s.caseId??s.taskId)))
     .sort((a,b)=>b.at.localeCompare(a.at)||a.id.localeCompare(b.id));
-   for(let i=offset;i<rows.length;i++){
-    if(i>=offset+4){more=true;break}
-    const x=rows[i]!;
+   // Offsets and lookahead count only rows whose upstream rights still hold.
+   for(const x of rows){
+    try{await effective(x)}
+    catch(error){
+     if(!outsideScope(error))incomplete=true;
+     continue;
+    }
+    if(visible++<offset)continue;
+    if(items.length===4){more=true;break}
     try{
-     await effective(x);
      const ref={kind:'experience',id:x.id,version:x.version};
      viewed(ref);seen[x.id]=ref;
      const clip=(value:string)=>[...value].slice(0,80).join('');

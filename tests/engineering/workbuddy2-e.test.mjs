@@ -1345,3 +1345,23 @@ test('K15 WorkBuddy 仅受限经验衍生的正式知识不可由计数推断',a
  assert.equal(result.candidates,0);
  assert.equal(result.incomplete,false);
 });
+
+test('K15 WorkBuddy 经验目录按获准条目分页，受限上游不产生缺口或下一页',async t=>{
+ const {agent,from,k,exp}=await journey(t);
+ const ids=[exp.id];
+ for(let i=1;i<=4;i++){
+  const lesson=await agent('learn',{...note,id:from.reportId,name:'不同观察'+i});
+  ids.push(lesson.id);
+ }
+ const page=(offset=0)=>agent('discover',{name:'@experience',offset},'directory');
+ const first=await page();
+ assert.equal(first.nextOffset,4);
+ const last=await page(first.nextOffset);
+ assert.equal(last.nextOffset,undefined);
+ assert.deepEqual([...first.items,...last.items].map(x=>x.id).sort(),ids.sort());
+ await agent('exclude',{id:k.id},'directory');
+ for(const offset of [0,4]){
+  const hidden=await page(offset);
+  assert.deepEqual([hidden.items,hidden.incomplete,hidden.nextOffset],[[],false,undefined]);
+ }
+});
