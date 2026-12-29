@@ -45,7 +45,12 @@ test('WB2-D · 杭州选址 · 真实面板与 Core，宿主模拟及手工对�
   }catch(e){console.log(input.action,e.message);return {isError:true,content:[{text:e.message}]}}
  });
  async function open(meta,turn){
-  wire=personalWire(base,host(turn));
+  // The real panel binds its current view even for a read-only outbox lookup.
+  const card=personalWire(base,host(turn),{
+   check(){if(wire!==card)throw Error('STALE_VIEW')},
+   open(){assert.fail('Manual handoff must not open an owner decision page')},
+  });
+  wire=card;
   await p.goto('about:blank');
   await p.evaluate(({srcdoc,meta})=>{
    const frame=document.createElement('iframe');
@@ -82,7 +87,9 @@ test('WB2-D · 杭州选址 · 真实面板与 Core，宿主模拟及手工对�
  await seen('比较建议');await click('比较建议');await shot('compare');
  await fill('proposal','预算一万，统计工作日及周末晚高峰');await click('采用到编辑稿');
  await edit.fill((await edit.inputValue())+'\n【内部背景】租金底线');await click('保存正式版');
- await seen('说明书 V2');await click('准备交接');await fill('recipient','陈宁');await fill('until','2027-02-10');
+ await seen('说明书 V2');
+ await assert.rejects(run({action:'outbox',id,step:'state'}),/NOT_BOUND/);
+ await seen('外发任务');await click('准备交接');await fill('recipient','陈宁');await fill('until','2027-02-10');
  await f.locator('#attach').setInputFiles({name:'范围.csv',mimeType:'text/csv',buffer:Buffer.from('地点,滨江')});
  await f.locator('#omit').check();await click('核对内容');await seen('确认准备');
  assert.doesNotMatch(await f.locator('.inner').innerText(),/底线/);await shot('preview');

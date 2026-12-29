@@ -1,5 +1,12 @@
 // English UI catalog. Keys are the original Simplified Chinese system copy.
 export const english:Readonly<Record<string,string>>={
+ "通过并完成将直接保存本人决定并结束此任务，不改变目标或 Case。": "Approve and complete saves your decision and closes this task. The goal and Case stay unchanged.",
+ "未找到原交付，请核对原链接与任务。": "Delivery not found. Check the original link and task.",
+ "这是 V": "This is V",
+ "，已补交 V": ". Replaced by V",
+ "。旧版仅供查看。": ". This version is read-only.",
+ "查看当前 V": "View current V",
+ "历史版本仅供查看，请核对当前版本的权限及原件。": "Older versions are read-only. Check access and the original files for the current version.",
  "本案任务": "Case tasks",
  "在 Buddy 规划": "Plan in Buddy",
  "打开 WorkBuddy 中的 Aurora 面板，在「Case 总览」拆解本案。已有授权无需重新连接。": "Open Aurora in WorkBuddy and plan in Case overview. Existing access remains valid.",

@@ -216,6 +216,12 @@ test('U7 取消本机页可以重办，取消第二次不串回第一次',async 
  const {mark}=await collect(),ask=personalSession(f.base,{...h,model:true});
  await ask({op:'execute',mark});await ask({op:'deliver',mark,body:'此前结果'});
  assert.equal((await collect()).body,'此前结果');
+ // Declining before consent never starts a replacement.
+ await start();const decline=new URL(f.pages.at(-1));
+ await assert.rejects(run({action:'approveRun',id,request:key()}),/NOT_BOUND/);
+ await fetch(decline.origin+'/local',{method:'POST',headers:{origin:decline.origin,authorization:'Bearer '+decline.hash.slice(1),'content-type':'application/json'},body:'{"action":"close"}'});
+ assert.equal((await run({...args,action:'inspectRun'})).state,'candidate');
+ assert.equal((await collect()).body,'此前结果');
  // Repeat in the same authorized scope. A cancelled second run cannot return the first candidate.
  await start();await confirm(f.pages);
  await run({action:'cancelRun',id});

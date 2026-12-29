@@ -37,12 +37,14 @@ export async function buildWorkBuddy(dir,personal=false) {
       // Five printable digits per four bytes. Exclude quotes, backslash and
       // '<' so the embedded payload cannot end the script or grow in JSON.
       const alphabet='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-:+=^!/*?&_>()[]{}@%$#';
-      // Group non-ASCII runs to keep localized text in the same DEFLATE
+      // Group localized text with adjacent ASCII in the same DEFLATE
       // window. The two reserved delimiters never occur in the source.
       if(/[\x01\x02]/u.test(packed.code))throw Error('Reserved panel delimiter');
       const runs=[];
+      // The program is ASCII after extraction. CJK runs take two bytes per
+      // character in UTF-16LE. Keep both in the same offline gzip stream.
       const program=packed.code.replace(/[^\x00-\x7f]+/gu,text=>{runs.push(text);return '\x01'});
-      const bytes=gzipSync([program,...runs].join('\x02'),{level:9,memLevel:7});
+      const bytes=gzipSync(Buffer.concat([Buffer.from(program),Buffer.from(runs.join('\x02'),'utf16le')]),{level:9,memLevel:7});
       const padded=Buffer.alloc(Math.ceil(bytes.length/4)*4);
       bytes.copy(padded);
       let data='';
@@ -60,9 +62,10 @@ export async function buildWorkBuddy(dir,personal=false) {
         }
         const panelBytes=new Uint8Array(view.buffer,0,${bytes.length});
         const stream=new Blob([panelBytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-        new Response(stream).text().then(text=>{
+        new Response(stream).arrayBuffer().then(data=>{
           const script=document.createElement('script');
-          const [program,...runs]=text.split('\\x02');
+          const program=new TextDecoder().decode(data.slice(0,${program.length}));
+          const runs=new TextDecoder('utf-16le',{ignoreBOM:true}).decode(data.slice(${program.length})).split('\\x02');
           let cursor=0;
           script.textContent=program.replace(/\\x01/g,()=>runs[cursor++]);
           document.body.append(script);

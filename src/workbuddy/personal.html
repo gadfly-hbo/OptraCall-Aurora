@@ -228,11 +228,11 @@ function fail(e){
  if(modal.open)$('#error').textContent=text;
  else{message(text);const retry=button('重新检查',load);$('#message').append(retry)}
 }
-async function run(fn){
+async function run(fn,passive=false){
  if(busy)return;
  viewSequence++;
  if(!modal.open)originFocus=document.activeElement;
- busy=true;$('#panel').inert=true;$('#error').textContent='';modal.setAttribute('aria-busy','true');
+ busy=true;$('#panel').inert=true;if(!passive)$('#error').textContent='';modal.setAttribute('aria-busy','true');
  try{await fn()}catch(e){fail(e)}finally{busy=false;$('#panel').inert=false;modal.removeAttribute('aria-busy')}
 }
 function button(label,fn,primary=false){
@@ -625,14 +625,29 @@ function prepare(v){
  });
 }
 const facts={prepared:'已准备',sent:'已发送',received:'收到',accepted:'承接',adopted:'采用新版',started:'开始',running:'执行中',stopped:'停止',withdrawn:'撤回',declined:'拒绝',blocked:'受阻',unblocked:'解除受阻',progress:'进展',exported:'已导出'};
-async function outbox(id,v){
- const request=(step,data={})=>v?call('outbox',{id,step,...data}):linkedCall('outbox',{id,step,...data});
- const s=await request('state');
- const {guard,state,from,to,subject}=s;
+function dispatchLabel(s){
+ if(s.state==='pending')return '核对已发';
+ if(s.state==='sent')return '核对回信';
+ if(s.state==='supplement')return s.notified?'核对补交回信':'核对补交通知';
+ if(s.state==='ready')return '外发任务';
+ return '邮件往来';
+}
+async function outbox(id,v,lookup=false){
+ const request=async(step,data={})=>{
+  try{return await (v?call('outbox',{id,step,...data}):linkedCall('outbox',{id,step,...data}))}
+  catch(e){
+   if(!['TIMEOUT','UNKNOWN','STORAGE_UNKNOWN','UNAVAILABLE'].includes(e.message))throw e;
+   sheet(step==='notified'?'补交通知待核':'登记结果待核','<p>请核对原单，不要重复提交。</p>',
+    [button('返回原任务',()=>back('请先核对原记录。')),button('查询原操作',()=>outbox(id,v,lookup||step==='receive'),true)]);
+   throw Error('UNKNOWN');
+  }
+ };
  const back=async(text,tab=2)=>{
   if(v)return updated(text,{...pos,tab});
   close();await linkedRead(id,1);message(text);
  };
+ const s=await request('state',{lookup});
+ const {guard,state,from,to,subject}=s;
  async function readFile(name){
   const f=$(name).files[0];
   if(!f)return;
@@ -710,6 +725,7 @@ async function outbox(id,v){
   $('#unsent').append(button('确认未提交',()=>record(false)));
   return;
  }
+ if(lookup&&state!=='review')return back(s.feedback?'最近反馈 · '+s.feedback:'请核对原任务往来。');
  if(state==='sent'||state==='supplement'){
   askFor('核对交付回信','<div class="note" id="mailRound"></div>'+field('replyFrom','原信发件人','email')+field('replyTo','原信收件人','email')+
    field('replySubject','回信主题')+'<label for="replyFolder">原信位置</label><select id="replyFolder"><option value="inbox">收件箱</option><option value="spam">垃圾邮件</option></select>'+
@@ -737,20 +753,22 @@ async function outbox(id,v){
     '<label><input type="checkbox" id="notified">本人已核对原线程和已发正文</label>',
     [button('返回',()=>outbox(id,v)),button('登记已传达',async()=>{
      if(!$('#notified').checked)throw Error('INVALID_INPUT');
-     await request('notified',{guard,from,to,subject,checked:true});await outbox(id,v);
+     await request('notified',{guard,from,to,subject,checked:true});
+     await outbox(id,v);
     },true)]);
    $('.inner .paper').textContent=title+'\n\n'+s.note;
   }));
   return;
  }
- const labels={review:'待本人验收',done:'已通过并完成',accepted:'已通过本份',rejected:'未通过'};
+ if(state==='review')return back(v?'已登记，请核对成果。':'已登记到原任务，请到独立端验收。',1);
+ const labels={done:'已通过并完成',accepted:'已通过本份',rejected:'未通过'};
  sheet('邮件往来','<p></p>',[button('关闭',close)]);
  $('.inner p').textContent=labels[state]?labels[state]+' · V'+s.delivery+(v?'，请查看成果与验收。':'，请在独立端查看原任务。'):'当前不可重复外发。请核对原任务、授权和往来。';
 }
-function contacts(v){
+async function contacts(v){
  const ref=taskRef(v),a=v.chat.handoffs.find(h=>h.id===v.chat.adoptedHandoffId);
  detail.append(node('small',a?'当前采用 · '+a.recipient+' / 要求 V'+a.briefVersion:'尚未确认执行人'));
- if(writable(v)&&v.current?.body)actions.append(button(v.native?'邮件往来':'外发任务',()=>outbox(v.item.id,v),true),button('准备交接',()=>prepare(v)));
+ if(writable(v)&&v.current?.body)actions.append(button(dispatchLabel(await call('outbox',{id:v.item.id,step:'state'})),()=>outbox(v.item.id,v),true),button('准备交接',()=>prepare(v)));
  for(const h of v.chat.handoffs.slice().reverse()){
   const step=h.state.external,round='第 '+h.sequence+' 轮 · '+h.recipient+' · 要求 V'+h.briefVersion;
   const args={...ref,handoff:h.id},bar=node('div','','wrap');
@@ -835,9 +853,49 @@ async function materialText({reference,range}){
  try{return (await call('material',{reference,range})).snapshot.body||'仅出处'}
  catch{return '资料暂不可用，请移出编辑稿后保存正式版。'}
 }
-function runSheet(v,prior){
+function progressText(state){
+ return state==='executing'?'已取材，正在等待候选。停止不会撤回已提供的材料。':'已发起，尚未确认取材。请勿重复启动。';
+}
+function watchCandidate(line,check){
+ let count=0;
+ const poll=async()=>{
+  if(!modal.open||!line.isConnected)return;
+  if(!busy&&!document.hidden){
+   if(++count>90){line.textContent='结果待核，请查询原操作。';return}
+   await run(check);
+  }
+  if(line.isConnected)setTimeout(poll,1600);
+ };
+ setTimeout(poll,800);
+}
+function waitPersonal(v,prior,state){
  const id=v.item.id;
- const materials=v.current.materials||[],chosen=new Set(materials.map(m=>m.key));
+ const lookup=async()=>{
+  const r=await call('inspectRun',{...taskRef(v),gap:prior?.gap});
+  if(!modal.open||!line.isConnected)return;
+  if(r.state==='candidate'){await go({...pos});return collect(v,prior)}
+  if(['claimed','executing'].includes(r.state))line.textContent=progressText(r.state);
+  else await updated('请核对原会话，不要重复启动。');
+ };
+ sheet('本次办理','<p></p>',[button('停止办理',async()=>{await call('cancelRun',{id});await updated('已停止办理。')}),button('查询原操作',lookup,true)]);
+ sheetBack=()=>run(()=>updated(''));
+ const line=$('.inner p');
+ line.textContent=progressText(state);
+ watchCandidate(line,lookup);
+ return line;
+}
+function runButton(state,v,prior){
+ if(state==='unknown')return button('查询原操作',()=>updated('请核对原会话，不要重复启动。'),true);
+ if(state==='candidate')return button('查看候选',()=>collect(v,prior),true);
+ if(['claimed','executing'].includes(state))return button('查询原操作',()=>waitPersonal(v,prior,state),true);
+ return button('交给 WorkBuddy',()=>{
+  if(!prior&&($('#brief').value!==v.current.body||copies.has(v.item.id)&&!copies.get(v.item.id).memoOnly))throw Error('REVISION_CONFLICT');
+  return runSheet(v,prior);
+ },!prior);
+}
+async function runSheet(v,prior){
+ const id=v.item.id;
+ const materials=v.current.materials||[],chosen=new Set(prior?(await call('prepareRun',taskRef(v))).selected.filter(k=>materials.some(m=>m.key===k)):[]);
  const missing=materials.filter(m=>m.unavailable);
  if(missing.length){
   sheet('请先更新说明书','<p></p><small>打开说明书，移出不可用的资料或换用新资料，再保存正式版。</small>',[button('返回',close)]);
@@ -845,7 +903,7 @@ function runSheet(v,prior){
   return;
  }
  const cancel=async()=>{await call('cancelRun',{id});close()};
- sheet('交给 WorkBuddy','<small>本次不提供私人备注、历史原件或其他任务。WorkBuddy 可能在同一会话中再次发送已提供的内容。</small><p class="paper"></p>'+field('runExtra','本次补充材料（可选）','area'),
+ sheet('交给 WorkBuddy','<small>请确认本次材料，可能消耗模型额度。本次不提供私人备注、历史原件或其他任务。WorkBuddy 可能在同一会话中再次发送已提供的内容。</small><p class="paper"></p>'+field('runExtra','本次补充材料（可选）','area'),
   [button('取消',close),button('改为手工',()=>localForm(v,prior)),button('核对授权',async()=>{
    const input={...taskRef(v),selected:[...chosen],extra:val('runExtra'),previous:prior&&{deliveryId:prior.id,version:prior.version},gap:prior?.gap};
    const {stamp}=await call('previewRun',input);
@@ -854,21 +912,65 @@ function runSheet(v,prior){
     [button('取消办理',cancel),button('开始办理',async()=>{
      const {mark}=await call('collectResult',{id});
      if(!mark)throw Error('NOT_BOUND');
-     const text='办理校验值 '+mark+'。只用 Aurora 的 aurora_work execute(mark) 读取本次要求，然后用 deliver(mark,body,sample) 交回候选正文与 CSV 明细。不要做其他操作。';
-     sheet('本次办理','<p>在 WorkBuddy 完成后核对候选。取消不撤回已提供的材料。</p>',[button('取消办理',cancel),button('核对办理结果',()=>collect(v,prior),true)]);
-     await send('ui/message',{role:'user',content:[{type:'text',text,annotations:{audience:['assistant']}}]});
+     const text=runMessage(mark);
+     const messageLine=waitPersonal(v,prior,'claimed');
+     void send('ui/message',{role:'user',content:[{type:'text',text,annotations:{audience:['assistant']}}]}).catch(()=>{
+      messageLine.textContent='结果待核，请查询原操作。';
+     });
     },true)]);
    sheetBack=()=>run(cancel);
   },true)]);
  $('.inner p').textContent=[v.current.body,prior?.note].filter(Boolean).join('\n');
  for(const m of materials){
   const label=node('label'),box=node('input'),more=node('details');
-  box.type='checkbox';box.checked=true;box.onchange=()=>box.checked?chosen.add(m.key):chosen.delete(m.key);
+  box.type='checkbox';box.checked=chosen.has(m.key);box.onchange=()=>box.checked?chosen.add(m.key):chosen.delete(m.key);
   label.append(box,' 本次选用 '+m.title+' · '+m.versionLabel);
   const part=node('p','','paper');
   more.ontoggle=async()=>{part.textContent=more.open?await materialText(m):''};
   more.append(node('summary','查看所选片段'),part);$('.inner').append(label,more);
  }
+}
+function runMessage(mark){
+ return '本次办理仅用当前面板所属连接器的 aurora_work。先完整照抄参数取材 {"op":"execute","mark":"'+mark+'"}。按返回要求交回一次，保存即停。不发信，不调用其他工具。';
+}
+function csvIssue(text){
+ let width=0,row=1,cols=1,start=0,quoted=false,closed=false;
+ for(let i=0;i<=text.length;i++){
+  const c=text[i];
+  if(quoted){
+   if(c==='"'){
+    if(text[i+1]==='"')i++;
+    else{quoted=false;closed=true}
+   }
+  }else if(c===','||c==='\n'||c===undefined){
+   if(c===',')cols++;
+   else{
+    if(cols>1||i>start||closed){
+     if(!width)width=cols;
+     if(width!==cols)return 'CSV 第 '+row+' 行有 '+cols+' 列，表头为 '+width+' 列。';
+    }
+    row++;cols=1;
+   }
+   start=i+1;closed=false;
+  }else if(c==='"'&&i===start)quoted=true;
+  else if(closed||c==='"')return '请核对 CSV 引号。';
+ }
+ return quoted?'请核对 CSV 引号。':'';
+}
+function checkDraft(brief,body,csv,anchor){
+ const count=node('small'),issue=node('small');
+ anchor.after(count);
+ (typeof body==='string'?count:csv).after(issue);
+ const matches=[...brief.matchAll(/(?:^|[，,。；;\n])\s*(正文\s*)?(?:(?:不超过|限)\s*([1-9]\d{0,5})\s*字|([1-9]\d{0,5})\s*字以内)(?=[。；;，,\s]|$)/gu)];
+ const limit=matches.length===1&&!/正文\s*不限/.test(brief)&&(matches[0][1]||!/标题|摘要|附表/.test(brief))&&Number(matches[0][2]||matches[0][3]);
+ function check(){
+  const n=[...(body.value??body).replace(/\s/g,'')].length;
+  count.textContent='正文 '+n+(limit?' / '+limit:'')+' 字'+(limit&&n>limit?'，多 '+(n-limit)+' 字':'');
+  issue.textContent=csvIssue((csv?.value??csv??'').replace(/\r\n?/g,'\n'));
+  issue.hidden=!issue.textContent;
+ }
+ if(typeof body!=='string')body.oninput=csv.oninput=check;
+ check();
 }
 async function collect(v,prior){
  const id=v.item.id,r=await call('collectResult',{id});
@@ -889,6 +991,9 @@ async function collect(v,prior){
  }
  sheet(r.stale?'要求已变更 · 仅供核对':'WorkBuddy 候选成果','<p class="paper"></p>',buttons);
  $('.inner p').textContent=r.body;
+ checkDraft(r.stale?'':v.current.body,r.body,r.file,$('.inner p'));
+ const original=node('details');
+ original.append(node('summary','核对原文与费用依据'),node('p',r.source,'paper'));if(r.source)$('.inner').append(original);
  if(file){
   const more=node('details');more.append(node('summary','核对原件 · '+file.name),node('p',r.file,'paper'));$('.inner').append(more);
  }
@@ -1017,7 +1122,11 @@ async function deliveries(v){
      await updated('已定位本次验收经验。',{kind:'knowledge',id:x.draftId});
     },'保存经验'),true),button('整理成方法',()=>knowledgeForm(null,{from,title:'',text:''})));
    }
-   if(local&&live&&ctx.current.decision==='supplement')actions.append(button('交给 WorkBuddy',()=>runSheet(v,{...d,gap:ctx.gaps[0]?.id,note:ctx.current.note})),link('核对办理结果',()=>collect(v,{...d,gap:ctx.gaps[0]?.id})));
+   if(local&&live&&ctx.current.decision==='supplement'){
+    const prior={...d,gap:ctx.gaps[0]?.id,note:ctx.current.note};
+    const {state}=await call('inspectRun',{...taskRef(v),gap:prior.gap});
+    actions.append(runButton(state,v,prior));
+   }
    if(live&&ctx.current.decision==='supplement'){
     const prior={previous:{deliveryId:d.id,version:d.version},gap:ctx.gaps[0]?.id,title:selected.title};
     if(local)actions.append(button('按缺口补交',()=>localForm(v,{...d,gap:prior.gap,note:ctx.current.note}),true),
@@ -1354,18 +1463,16 @@ async function brief(v){
  }
  editor.publish=()=>save('publish');
  if(v.localEligible){
-  actions.append(button('交给 WorkBuddy',()=>{
-   if(editor.value!==v.current.body||copies.has(id)&&!copies.get(id).memoOnly)throw Error('REVISION_CONFLICT');
-   return runSheet(v);
-  },true),button('手工办理',()=>localForm(v)));
-  detail.append(link('核对办理结果',()=>collect(v)));
+  const run=await call('inspectRun',taskRef(v));
+  actions.append(runButton(run.state,v),button('手工办理',()=>localForm(v)));
  }
  if(v.current?.body){
   detail.append(link('准备交接',()=>prepare(v)));
-  actions.prepend(button(v.native?'邮件往来':'外发任务',()=>{
+  const route=await call('outbox',{id,step:'state'});
+  actions.prepend(button(dispatchLabel(route),()=>{
    if(editor.value!==v.current.body)throw Error('REVISION_CONFLICT');
    return outbox(id,v);
-  },true));
+  },!v.localEligible));
  }
  if(cooperate){
   const b=button('智能起草',()=>begin(v,editor));b.id='smart';actions.append(b);
@@ -1713,7 +1820,7 @@ async function paint(r,v){
  if(tab===0){
   if(pos.tab===0)await brief(v);
   if(pos.tab===1)await outcomes(v);
-  if(pos.tab===2)contacts(v);
+  if(pos.tab===2)await contacts(v);
   if(pos.tab===3){
    for(const h of v.history)detail.append(link('说明书 V'+h.version+' · '+date(h.savedAt),()=>go({...pos,version:h.version,tab:0}),'row'));
    for(const h of v.self.history)detail.append(node('p',(h.reason?'纠正 · '+h.reason:'自办完成 · '+(h.note||''))+' · '+date(h.recordedAt),'line'));
@@ -1994,7 +2101,7 @@ async function verifyLink(){
    }else await run(()=>linkLoad());
   }else if(seen&&next.content!==seen.content){
    const top=linkedPane.scrollTop;
-   await run(async()=>{await linkedRead(seen.id,activeSection,true);linkedPane.scrollTop=top});
+   await run(async()=>{await linkedRead(seen.id,activeSection,true);linkedPane.scrollTop=top},true);
   }
   if(!document.hidden)document.body.classList.remove('rechecking');
  }catch(e){
@@ -2406,31 +2513,68 @@ async function identify(letter){
  $('#trust').onchange=change;change();
 }
 const workInput=t=>({id:t.id,guard:t.round.guard});
-async function beginMail(t,selected){
- const input={...workInput(t),selected};
- await linkedCall('authorizeMail',input);
- const cancel=async()=>{await linkedCall('stopMail',input);close()};
- sheet('请在本机页授权','<p>返回后开始办理。只提供确认页列出的内容。本轮授权 10 分钟有效。</p>',
+// The host doesn't attest foreground state. Approval alone must not start a model.
+async function beginMail(t,selected,materials){
+ const input={...workInput(t),selected,materials};
+ const {request}=await linkedCall('authorizeMail',input);
+ runStatus(t,request,'pending');
+}
+function runStatus(t,request,state){
+ const ref={...workInput(t),request};
+ const cancel=async()=>{await linkedCall('stopMail',ref);await linkedRead(t.id,1)};
+ const back=()=>linkedRead(t.id,activeSection);
+ const lookup=async line=>{
+  const r=await linkedCall('peekRun',ref);
+  if(line&&(!modal.open||!line.isConnected))return;
+  if(r.state==='candidate')return collectMail(t,request);
+  if(['claimed','executing','unknown'].includes(r.state)){
+   const text=r.state==='unknown'?'结果待核，请查询原操作。':progressText(r.state);
+   if(line)line.textContent=text;
+   else wait(text);
+   return;
+  }
+  await back();
+  message('本次授权已取消、已过期或要求已变化。请核对原操作。');
+ };
+ function wait(text){
+  sheet('本次办理','<p></p>',[button('停止办理',cancel),button('查询原操作',lookup,true)]);
+  sheetBack=()=>run(back);
+  const status=$('.inner p');status.textContent=text;
+  watchCandidate(status,()=>lookup(status));
+ }
+ if(state==='claimed'||state==='executing')return wait(progressText(state));
+ sheet('请在本机页授权','<p>授权后请返回当前会话，点一次开始办理。授权 10 分钟有效。</p>',
   [button('取消办理',cancel),button('开始办理',async()=>{
-   const {mark}=await linkedCall('collectMail',input);
-   if(!mark)throw Error('NOT_BOUND');
-   const text='办理校验值 '+mark+'。仅用当前面板所属连接器的 aurora_work execute(mark) 读取本次要求，然后 deliver(mark,body,sample) 提交候选正文和 CSV 明细。不发邮件，不调用其他工具。';
-   sheet('本次办理','<p>正在等待候选。停止不会撤回已提供的材料。</p>',[button('停止办理',cancel),button('核对办理结果',()=>collectMail(t),true)]);
-   let n=0;
-   const poll=async()=>{
-    if(mode!=='本次办理'||!modal.open||!$('#title').isConnected||++n>90)return;
-    if(!busy&&!document.hidden)await run(()=>collectMail(t,true));
-    if(mode==='本次办理')setTimeout(poll,2000);
-   };
-   setTimeout(poll,2000);
-   await send('ui/message',{role:'user',content:[{type:'text',text,annotations:{audience:['assistant']}}]});
+   const status=await linkedCall('peekRun',ref);
+   if(status.state==='pending'){$('#error').textContent='请先在本机页授权。';return}
+   if(status.state!=='approved')return lookup();
+   wait('正在核对领取结果，请勿重复启动。');
+   const {mark}=await linkedCall('claimRun',ref);
+   if(!mark)return lookup();
+   const text=runMessage(mark);
+   wait(progressText('claimed'));
+   // A host may deliver the tool result before acknowledging ui/message.
+   const statusLine=$('.inner p');
+   void send('ui/message',{role:'user',content:[{type:'text',text,annotations:{audience:['assistant']}}]}).catch(()=>{
+    if(statusLine.isConnected)statusLine.textContent='结果待核，请查询原操作。';
+   });
   },true)]);
  sheetBack=()=>run(cancel);
 }
-async function collectMail(t,automatic=false){
- const result=await linkedCall('collectMail',workInput(t));
+async function collectMail(t,request){
+ const result=await linkedCall('collectMail',{...workInput(t),request});
  if(result.candidate){mailSubmit(t,result.candidate);return}
- if(!automatic)message('尚未收到候选。请先核对原会话。');
+ await linkedRead(t.id,1);message('未找到当前候选，请核对原会话与任务版本。');
+}
+function resumeRun(t,box){
+ const {state,request}=t.run||{};
+ if(state==='unknown'){
+  box.append(node('small','请核对原会话，不要重复启动。'),button('查询原操作',()=>linkedRead(t.id,1),true));return true;
+ }
+ if(!request)return false;
+ if(state==='candidate')box.append(button('查看候选',()=>collectMail(t,request),true));
+ else box.append(button(['pending','approved'].includes(state)?'核对本次授权':'查询原操作',()=>runStatus(t,request,state),true));
+ return true;
 }
 const replyRef=({id,round:r})=>{
  const {round,revision,collaboration,version}=r.guard;
@@ -2502,9 +2646,11 @@ function mailSubmit(t,candidate){
   if(!local&&linkedTask?.id===t.id&&linkedTask.round?.state==='review'&&linkedTask.round.guard.round===r.guard.round&&
     linkedTask.round.delivery===(r.delivery||0)+1)await prepareReply(linkedTask);
  };
+ const back=candidate?.request?()=>linkedRead(t.id,activeSection):close;
  askFor(local?(candidate?.brief?'编辑保留稿':candidate?'核对候选成果':'手工填写'):'提交成果并回复','<p class="paper"></p>'+field('mailBody','成果正文','area')+
   field('mailCsv','CSV 明细（可选）','area')+field('mailFile','或选一份原件（最大 256 KiB）','file')+
-  (local?'<small>仅提交至本机原任务，不发送邮件。</small>':'<small>先保存至本机原单，再准备原信回复。需在 WorkBuddy 确认发信。请勿包含私人备注。</small>'),confirm,local?label:'确认提交并准备回复');
+  (local?'<small>仅提交至本机原任务，不发送邮件。</small>':'<small>先保存至本机原单，再准备原信回复。需在 WorkBuddy 确认发信。请勿包含私人备注。</small>'),confirm,local?label:'确认提交并准备回复',back);
+ if(candidate?.request)sheetBack=()=>run(back);
  $('#mailCsv').maxLength=30000;
  if(local&&connection.capabilities.includes('methodUse'))for(const m of t.refs){
   const row=node('label'),box=node('input','','adopt');
@@ -2512,8 +2658,19 @@ function mailSubmit(t,candidate){
   row.append(box,' 本次采纳 '+m.name+' · V'+m.version);$('.inner').append(row);
  }
  $('.inner p').textContent=local?[t.name+' · 说明书 V'+t.version,r.summary,r.note].filter(Boolean).join('\n'):r.recipient+' → '+r.mail.from+'\nRe: '+r.mail.subject;
+ if(candidate?.request){
+  const source=node('details');
+  source.append(node('summary','核对原文与费用依据'),node('p',candidate.source,'paper'));
+  $('.inner p').after(source);
+  $('.inner p').append(node('small','请区分原文、计算和待核项。费用已含不代表计入某一分项。'));
+  if(local)$('dialog footer').prepend(button('暂存草稿',async()=>{
+   linkedReports.set(t.id,{version:t.version,brief:t.brief,note:r.note,body:val('mailBody'),sample:val('mailCsv'),file:$('#mailFile').files[0]?.name});
+   close();await linkedRead(t.id,1);
+  }));
+ }
  if(local&&candidate?.provided) $('.inner p').append(node('small','本次已提供 · '+date(candidate.at)+' · '+['说明书 V'+t.version,...(r.note?['补充意见']:[]),...candidate.provided].join('、')));
  $('#mailBody').value=candidate?.body||'';$('#mailCsv').value=candidate?.sample||'';
+ if(candidate)checkDraft(local?t.brief:r.mail.body,$('#mailBody'),$('#mailCsv'),$('#mailBody'));
 }
 async function prepareReply(t){
  await receipt(t,'pending');
@@ -2527,9 +2684,8 @@ function mailActions(t,box){
  }else if(r.state==='supplement'&&r.reply?.state==='pending'){
   box.append(node('p','请先核对 V'+r.delivery+' 的回复结果，再提交补交成果。'));
  }else if(['working','supplement'].includes(r.state)){
-  if(cooperate)box.append(button('交给 WorkBuddy',()=>beginMail(t)),link('查看候选',()=>collectMail(t)),
-   link('停止办理',async()=>{await linkedCall('stopMail',workInput(t));message('已停止本次办理。')}));
-  box.append(button('提交成果并回复',()=>mailSubmit(t),true));
+  if(cooperate&&!resumeRun(t,box))box.append(button(r.state==='supplement'?'按要求补交':'交给 WorkBuddy',()=>beginMail(t),true));
+  box.append(button('提交成果并回复',()=>mailSubmit(t),!cooperate));
  }
  if(r.reply?.state==='pending'){
   box.append(node('p','回复结果待核 · 请核对已发原件，不要重发。'),button('核对回复',()=>checkReply(t)));
@@ -2557,26 +2713,31 @@ function localPanel(t,box){
    if(!body){message('已核对下载 · '+x.name);return}
    sheet(label,'<p class="paper"></p>',[button('关闭',close)]);
    $('.inner p').textContent=x.body;
+   if(m.version!==r.delivery){
+    $('.inner').prepend(node('b','历史版本 · 已补交 V'+r.delivery));
+    $('dialog footer').append(button('查看当前 V'+r.delivery,()=>linkedRead(t.id,1),true));
+   }
   },'s1-row'));
  }
  reviewAction(t,box);
  if(!['working','supplement'].includes(r.state))return;
  const can=cooperate&&r.model;
- if(can)box.append(button(r.state==='supplement'?'按要求补交':'交给 WorkBuddy',()=>{
+ if(can&&!resumeRun(t,box))box.append(button(r.state==='supplement'?'按要求补交':'交给 WorkBuddy',async()=>{
+  const prior=await linkedCall('prepareRun',workInput(t));
   const options=[...r.inputs.map((m,i)=>['input:'+i,m.title,m.body]),...t.refs.map(m=>[m.id+':'+m.version+':'+m.fingerprint,m.name+' · V'+m.version,m.summary])];
-  const selected=new Set(options.map(x=>x[0]));
-  sheet('本次交给 WorkBuddy','<p class="paper"></p>',[button('取消',close),button('授权并办理',()=>beginMail(t,[...selected]),true)]);
+  const selected=new Set(prior.selected);
+  sheet('本次交给 WorkBuddy','<p class="paper"></p>',[button('取消',close),button('授权并办理',()=>beginMail(t,[...selected],prior.materials),true)]);
   const pane=$('.inner');
   $('.inner p').textContent=[t.brief,r.note].filter(Boolean).join('\n');
   for(const [key,title,text] of options){
-   const label=node('label',title),check=node('input');check.type='checkbox';check.checked=true;
+   const label=node('label',title+(selected.has(key)?' · 沿用选择':prior.excluded.includes(key)?' · 上次已排除':' · 请确认')),check=node('input');check.type='checkbox';check.checked=selected.has(key);
    check.onchange=()=>check.checked?selected.add(key):selected.delete(key);
    label.prepend(check);pane.append(label,node('small',text,'paper'));
   }
   pane.append(node('p','仅本次使用，可能消耗模型额度。私人备注、未选资料和原件不提供。'+(r.excluded?'已排除其他来源 '+r.excluded+' 项。':'')));
  },true));
  box.append(button('手工填写',()=>mailSubmit(t),!can));
- if(can)box.append(link('查看候选',()=>collectMail(t)),link('停止办理',async()=>{await linkedCall('stopMail',workInput(t));message('已停止本次办理。')}));
+
 }
 function roundPanel(t){
  const r=t.round,{id}=t;
@@ -2639,13 +2800,17 @@ async function linkedRead(id,sectionIndex=0,passive=false){
    const result=await linkRPC('result',pending);
    if(result.state==='committed'||result.state==='rejected'){
     if(result.kind==='note')drafts.delete(id);
-    delete connection.pending[id];await linkedRead(id);
+    delete connection.pending[id];await linkedRead(id,['reply','submit','submitLocal'].includes(result.kind)?1:0);
     message(result.state==='committed'?'原操作已保存。':'原操作未保存，请核对草稿。');
    }else message('未取得原结果，请在独立端核对。');
   }),link('切换任务',()=>linkedNavigation(0)));
   return;
  }
  const t=await linkedCall('read',{id});
+ if(cooperate&&(t.round?.mail||t.round?.model)&&['working','supplement'].includes(t.round.state))
+  t.run=await linkedCall('peekRun',workInput(t));
+ if(connection.capabilities?.includes('outbox')&&t.version&&(!t.round||t.round.local)&&t.status!=='done')
+  t.route=await linkedCall('outbox',{id,step:'state'});
  const tasks=t.round?.mail?await linkedTasks():[];
  // unavailable includes historical entries. An unrelated edit does not revoke
  // a still-visible reference or invalidate the open form's original guard.
@@ -2690,8 +2855,8 @@ async function linkedRead(id,sectionIndex=0,passive=false){
    const current=await linkedCall('read',{id});
    await openPlan(current.url)
   }));
-  if(connection.capabilities?.includes('outbox')&&t.version&&(!t.round||t.round.local)&&t.status!=='done')
-   foot.prepend(button(t.outcome?'邮件往来':'外发任务',()=>outbox(id),true));
+  if(t.route&&t.route.state!=='blocked')foot.prepend(button(dispatchLabel(t.route),()=>outbox(id),!linkedPane.mailButtons));
+  else if(t.route?.state==='blocked'&&!t.round)linkedPane.append(node('small','请在独立端核对外发记录和权限，勿重复派发。'));
   linkedPane.append(node('hr'),foot,link('刷新联用',()=>linkedRead(id,sectionIndex)));
   if(linkedPane.mailButtons)linkedPane.append(linkedPane.mailButtons);
  }

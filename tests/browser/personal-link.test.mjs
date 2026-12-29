@@ -13,7 +13,7 @@ import {installer} from '../../src/server/workbuddy-install.ts';
 import {startLocalHost} from '../../src/server/local-host.ts';
 import {emptyKnowledgeSnapshot} from '../../src/shared/knowledge-contracts.ts';
 
-async function surfaces(t,conversation=false,intercept){
+async function surfaces(t,conversation=false,intercept,brief){
  const home=realpathSync(mkdtempSync(join(tmpdir(),'as1-')));
  const base=join(home,'.aurora-workbuddy-personal'),source=join(home,'package');
  const cleanup=[()=>rmSync(home,{recursive:true,force:true})];
@@ -23,7 +23,7 @@ async function surfaces(t,conversation=false,intercept){
  const w=host.workspace.id,r=host.management;
  const ca=r.createCase({workspaceId:w,operationId:randomUUID(),name:'年度设备续约'});
  for(const name of ['复核两家供应商报价','复核仓储设备报价'])r.createTask({workspaceId:w,operationId:randomUUID(),name,caseId:ca.id,
-  initialBrief:{body:'统一含税、含安装的报价口径，比较到场总价。',references:[],providedBy:''}});
+  initialBrief:{body:brief??'统一含税、含安装的报价口径，比较到场总价。',references:[],providedBy:''}});
  r.createTask({workspaceId:w,operationId:randomUUID(),name:'另一案任务'});
  const method={workspaceId:w,id:randomUUID(),operationId:randomUUID(),expectedRevision:0,expectedVersion:0,baseVersion:0,
   snapshot:{...emptyKnowledgeSnapshot(),name:'采购报价比较方法',category:'方法知识',summary:'费用分项列出',body:'限制正文'},reason:''};
@@ -245,13 +245,20 @@ test('F18 linked original, supplement and owner decision on the installed panel'
   assert.equal(new URL(url).hash,'#linked-task/'+r.deliveries.list(w,id).deliveries[0].id+'/'+n);
   const page=await browser.newPage({viewport:{width:1360,height:860}});
   page.setDefaultTimeout(5000);
-  await page.goto(url);
+  if(n===2){
+   await page.goto(url.replace(/\/2$/,'/1'));
+   await page.getByText(/这是 V1，已补交 V2/).waitFor();
+   assert.equal(await page.getByRole('button',{name:'验收此份交付'}).count(),0);
+   await shot(page,'UX2-历史');
+   await hit(page,'查看当前 V2');
+  }else await page.goto(url);
   await hit(page,'验收此份交付');
   const dialog=page.locator('dialog[open]').last();
+  if(n===2)await shot(dialog.page(),'UX2-直接决定');
   await hit(dialog,n===1?'要求补充':'通过并完成');
   if(n===1)await dialog.getByRole('textbox',{name:'验收说明',exact:true}).fill('请核对甲方运费。');
-  await shot(page,'S31-decision'+n);
-  await hit(dialog,'确认验收结论');
+  if(n===1)await shot(page,'S31-decision'+n);
+  if(n===1)await hit(dialog,'确认验收结论');
   await dialog.waitFor({state:'hidden'});
   await page.close();
   await hit(b,'刷新联用');
@@ -304,6 +311,7 @@ test('F14–16 linked mail selection, spam check, handoff and uncertain native r
  await hit(a,'确认联用');await hit(a.locator('dialog[open]'),'完成');
  await hit(b,'检查结果');
  await a.getByRole('button',{name:'外发任务'}).waitFor();
+ await changeVisibility(b,true);
  await shot(a,'F14-entry');
  await hit(a,'外发任务');
  const recipientChoice=a.getByRole('button',{name:/本机 WorkBuddy/});
@@ -342,6 +350,10 @@ test('F14–16 linked mail selection, spam check, handoff and uncertain native r
  await b.getByLabel('发件邮箱').fill('owner@qq.com');await b.getByLabel('收件邮箱').fill(recipient);
  await b.getByLabel('原信主题').fill('Fwd: '+subject);await hit(b,'识别任务');
  await b.getByText(/没有唯一匹配/).waitFor();
+ // A foreground recheck observes the sent task underneath an unrelated form.
+ await changeVisibility(b,false);
+ await b.locator('body:not(.rechecking)').waitFor();
+ assert.match(await b.locator('#error').innerText(),/没有唯一匹配/);
  await b.getByLabel('原信主题').fill(subject);
  await b.getByLabel('来源目录').selectOption('spam');await hit(b,'识别任务');
  await shot(buddy,'F15-spam');
@@ -480,6 +492,15 @@ test('F08 empty linked case, two tasks in one owner decision, pinned reference, 
  for(const [i,name] of ['核算落地价','核对交期'].entries()){
   await b.getByLabel('任务名称 '+(i+1)).fill(name);
   await b.getByLabel('任务要求 '+(i+1)).fill(i?'列明交期和施工窗口。':'列出运费、安装费和含税总价。');
+ }
+ for(const [i,text] of ['列出运费、安装费和含税总价。','列明交期和施工窗口。'].entries()){
+  const area=b.getByLabel('任务要求 '+(i+1));
+  const toggle=b.locator('dialog details').filter({has:area}).locator('summary').first();
+  await toggle.click();assert.ok(await area.isHidden());await toggle.click();
+  assert.equal(await area.inputValue(),text);
+  await area.fill(text+'核对');await toggle.press('Enter');assert.ok(await area.isHidden());
+  await toggle.press('Space');assert.ok(await area.isVisible());assert.equal(await area.inputValue(),text+'核对');
+  await area.fill(text);
  }
  await b.getByLabel('引用方法 1').selectOption({index:1});
  await shot(buddy,'计划');
@@ -673,15 +694,32 @@ test('S42 F11 linked local delivery, precise review, supplement and readback wit
   assert.equal(new URL(url).hash,'#linked-task/'+r.deliveries.list(w,id).deliveries[0].id+'/'+n);
   const page=await browser.newPage({viewport:{width:1440,height:900}});
   page.setDefaultTimeout(5000);
-  await page.goto(url);
+  if(n===2){
+   const newer='**/api/tasks/*/deliveries/*/2';
+   await page.route(newer,r=>r.fulfill({status:403,json:{problem:'FORBIDDEN'}}));
+   const refused=page.waitForResponse(r=>r.url().endsWith('/2')&&r.status()===403);
+   await page.goto(url.replace(/\/2$/,'/1'));
+   await refused;
+   await page.getByText(/历史版本仅供查看/).waitFor();
+   assert.equal(await page.getByRole('button',{name:'查看当前 V2'}).count(),0);
+   await page.getByRole('button',{name:'查看交付与原件'}).waitFor();
+   await shot(page,'UX2-旧版可读新版受限');
+   await page.unroute(newer);
+   await page.reload();
+   await page.getByText(/这是 V1，已补交 V2/).waitFor();
+   assert.equal(await page.getByRole('button',{name:'验收此份交付'}).count(),0);
+   await shot(page,'UX2-历史');
+   await hit(page,'查看当前 V2');
+  }else await page.goto(url);
   await hit(page,'验收此份交付');
   const dialog=page.locator('dialog[open]').last();
   await dialog.getByText(report,{exact:true}).waitFor();
   if(n===2)await dialog.getByText('请核对甲方运费。',{exact:true}).waitFor();
+  if(n===2)await shot(dialog.page(),'UX2-直接决定');
   await hit(dialog,n===1?'要求补充':'通过并完成');
   if(n===1)await dialog.getByRole('textbox',{name:'验收说明',exact:true}).fill('请核对甲方运费。');
-  await shot(page,'验收'+n);
-  await hit(dialog,'确认验收结论');
+  if(n===1)await shot(page,'验收'+n);
+  if(n===1)await hit(dialog,'确认验收结论');
   await dialog.waitFor({state:'hidden'});
   if(n===1){
    await page.getByText('待本机补交 · 无需外发',{exact:true}).waitFor();
@@ -717,6 +755,8 @@ test('S42 F09 inspect the scope and cancel before granting model access',{timeou
  await hit(b,'检查结果');
  await hit(b,'引用方法');await hit(b,'采购报价比较方法 · V2');await hit(b,'引用 V2');
  await hit(b,'交给 WorkBuddy');
+ assert.equal(await b.getByRole('checkbox',{name:/采购报价比较方法/}).isChecked(),false);
+ await b.getByRole('checkbox',{name:/采购报价比较方法/}).check();
  await b.getByRole('checkbox',{name:/采购报价比较方法/}).uncheck();
  await shot(buddy,'办理范围');
  await hit(b,'取消');
@@ -770,9 +810,10 @@ for(const mode of ['on publish','at reuse','recover at reuse','retire default'])
   await a.goto(url);await a.reload();
   await hit(a,'验收此份交付');
   const dialog=a.locator('dialog[open]').last();
+  if(n===2)await shot(dialog.page(),'UX2-直接决定');
   await hit(dialog,n===1?'要求补充':'通过并完成');
   if(n===1)await dialog.getByRole('textbox',{name:'验收说明',exact:true}).fill('补核调试费');
-  await hit(dialog,'确认验收结论');await dialog.waitFor({state:'hidden'});
+  if(n===1)await hit(dialog,'确认验收结论');await dialog.waitFor({state:'hidden'});
   await a.getByText(n===1?/待本机补交/:/从成果提炼/).first().waitFor();
   await hit(b,'刷新联用');
  }
@@ -873,8 +914,8 @@ async function changeMethod(a,host,w,method,action,expectedRevision){
    data:{workspaceId:w,operationId:randomUUID(),expectedRevision,expectedVersion:2,baseVersion:2,action,text:'测试变动'}});
   assert.ok(resp.ok(),await resp.text());
 }
-async function linkedPair(t,intercept){
- const env=await surfaces(t,!!intercept,intercept);
+async function linkedPair(t,intercept,brief){
+ const env=await surfaces(t,!!intercept,intercept,brief);
  const {a,b,host,hit,r,w}=env;
  const task=r.list('task',w).find(x=>x.name==='复核两家供应商报价');
  await a.goto(host.origin);
@@ -923,9 +964,10 @@ for(const restart of [false,true])test('UX1 E03–04 visible notes, V1, owner ga
   await hit(a,'验收此份交付');
   const dialog=a.locator('dialog[open]').last();
   await dialog.getByText(report,{exact:true}).waitFor();
+  if(n===2)await shot(dialog.page(),'UX2-直接决定');
   await hit(dialog,n===1?'要求补充':'通过并完成');
   if(n===1)await dialog.getByLabel('验收说明',{exact:true}).fill('请补充甲的运费');
-  await hit(dialog,'确认验收结论');await dialog.waitFor({state:'hidden'});
+  if(n===1)await hit(dialog,'确认验收结论');await dialog.waitFor({state:'hidden'});
   await b.getByText(n===1?/请补充甲的运费/:/已通过并完成/).first().waitFor({timeout:3000});
   if(n===1)await row.getByText('需要补充',{exact:true}).waitFor({timeout:3000});
   else await row.waitFor({state:'detached',timeout:3000});
@@ -1044,6 +1086,7 @@ test('UX1 E23 app-only denial is not an unknown write and retains manual fallbac
   if(p.arguments.action==='link'&&JSON.parse(p.arguments.body).op==='authorizeMail')
    return {isError:true,content:[{type:'text',text:'NEW_CONVERSATION'}]};
  });
+ assert.equal(await b.getByRole('button',{name:/停止办理|查看候选/}).count(),0);
  await hit(b,'交给 WorkBuddy');await hit(b,'授权并办理');
  await b.getByText('请改用新会话',{exact:true}).waitFor();
  await shot(buddy,'UX1-会话');await hit(b,'返回');await hit(b,'手工填写');
@@ -1127,4 +1170,80 @@ test('UX1 E06 foreground revalidation hides old task and open method dialog unti
  }finally{hold=false;release()}
  await b.getByText('联用已暂停',{exact:true}).waitFor({timeout:3000});
  assert.equal(await summary.count(),0);
+});
+
+test('E24 linked panel observes the original operation and checks editable text without another launch',async t=>{
+ const request=randomUUID(),ops=[];
+ let state='claimed';
+ const body='到场 10 元',sample='项目,费用\n"运费,含税",10\n安装';
+ const brief='比较到场成本，4 字以内。';
+ const {b,hit,buddy,shot,r,w,task}=await linkedPair(t,p=>{
+  if(p.arguments.action!=='link')return;
+  const {op,request:id}=JSON.parse(p.arguments.body);
+  ops.push(op);
+  if(op==='peekRun')return {_meta:{data:{state,request}}};
+  if(op==='collectMail'){
+   assert.equal(id,request);
+   return {_meta:{data:{candidate:{request,source:brief,body,sample}}}};
+  }
+ },brief);
+ await hit(b,'成果与验收');
+ await hit(b,'查询原操作');
+ const seen=text=>b.getByText(text,{exact:true}).first().waitFor();
+ await seen('已发起，尚未确认取材。请勿重复启动。');
+ state='executing';
+ await seen('已取材，正在等待候选。停止不会撤回已提供的材料。');
+ state='candidate';await hit(b.locator('dialog[open]'),'查询原操作');
+ await seen('正文 5 / 4 字，多 1 字');
+ await seen('CSV 第 3 行有 1 列，表头为 2 列。');
+ assert.equal(await b.getByLabel('成果正文').inputValue(),body);
+ const csv=b.getByLabel(/CSV 明细/);
+ assert.equal(await csv.inputValue(),sample);
+ await shot(buddy,'E24-格式');
+ await csv.fill('项目,费用\n"上门""安装\n费",10');
+ await b.getByLabel('成果正文').fill('到场 10');
+ await seen('正文 4 / 4 字');
+ assert.equal(await b.getByText(/CSV 第/).count(),0);
+ await shot(buddy,'E24-修订');
+ await csv.fill('标题,金额\n"未结束,1');
+ await seen('请核对 CSV 引号。');
+ assert.ok(!ops.some(op=>['authorizeMail','claimRun','submitLocal'].includes(op)));
+ assert.equal(r.deliveries.list(w,task.id).deliveries.length,0);
+});
+
+for(const [brief,notice] of [
+ ['拟一个标题，10 字以内。正文不限字数。','正文 12 字'],
+ ['正文限 10 字。','正文 12 / 10 字，多 2 字']
+])test('E24 closing a linked run only reopens the original · '+brief,async t=>{
+ const request=randomUUID(),ops=[],body='核对正文'.repeat(3);
+ let state='idle';
+ const {b,hit,buddy,shot}=await linkedPair(t,p=>{
+  if(p.arguments.action!=='link')return;
+  const {op,request:id}=JSON.parse(p.arguments.body);
+  ops.push(op);
+  if(op==='peekRun')return {_meta:{data:state==='idle'?{state}:{state,request}}};
+  if(op==='authorizeMail'){state='approved';return {_meta:{data:{pending:true,request}}}}
+  if(op==='claimRun'){state='claimed';return {_meta:{data:{mark:randomUUID()}}}}
+  if(op==='collectMail'){
+   assert.equal(id,request);
+   return {_meta:{data:{candidate:{request,body,source:brief,sample:''}}}};
+  }
+ },brief);
+ const dialog=b.locator('dialog[open]');
+ await hit(b,'交给 WorkBuddy');await hit(b,'授权并办理');await hit(b,'开始办理');
+ await dialog.getByText(/已发起，尚未确认/).waitFor();
+ if(brief.startsWith('正文')){
+  await buddy.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
+  await hit(b,'查询原操作');
+ }
+ state='candidate';
+ await hit(dialog,'查询原操作');
+ await dialog.getByText(notice,{exact:true}).waitFor();
+ await hit(dialog,'取消');await dialog.waitFor({state:'hidden'});
+ await b.getByRole('button',{name:'查看候选',exact:true}).waitFor();
+ assert.equal(await b.getByRole('button',{name:'交给 WorkBuddy'}).count(),0);
+ await shot(buddy,'E24-联用返回');
+ await hit(b,'查看候选');
+ assert.equal(await b.getByLabel('成果正文').inputValue(),body);
+ assert.deepEqual(ops.filter(op=>['authorizeMail','claimRun','submitLocal'].includes(op)),['authorizeMail','claimRun']);
 });
