@@ -1,3 +1,6 @@
+import {teamCopies} from './team-copies.ts';
+import {teamService} from './pi/host.ts';
+import type {TeamAuthority} from './team.ts';
 import {startLink} from './link-host.ts';
 import {accountHttp} from './dispatch-accounts-http.ts';
 import {mountChannels} from './channel-host.ts';
@@ -40,6 +43,8 @@ export interface LocalHost {
   readonly workspace: WorkspaceInfo;
   /** Host-bound capability; HTTP exposes only explicitly supported management commands. */
   readonly management: RootCommands;
+  readonly team?:ReturnType<typeof teamService>['bind'];
+  readonly teamWork?:Pick<ReturnType<typeof teamService>,'wake'|'idle'>;
   readonly contents:ContentCommands;
   /** Private product launcher only. No HTTP maintenance endpoint. */
   recheckAfterUpdate():void;
@@ -93,7 +98,7 @@ function headerCount(request: IncomingMessage, name: string): number {
   return count;
 }
 
-export async function startLocalHost(options: { linkDir?:string; dataDir: string; port?: number; host?: '127.0.0.1'; cloudEnvironment?:NodeJS.ProcessEnv; modelEnvironment?:NodeJS.ProcessEnv }): Promise<LocalHost> {
+export async function startLocalHost(options: { team?:TeamAuthority; linkDir?:string; dataDir: string; port?: number; host?: '127.0.0.1'; cloudEnvironment?:NodeJS.ProcessEnv; modelEnvironment?:NodeJS.ProcessEnv }): Promise<LocalHost> {
   const dataDir = validateDataDirectory(options.dataDir);
   const port = validatePort(options.port ?? 4319);
   if (options.host !== undefined && options.host !== '127.0.0.1') throw new Error('Aurora local host must bind to 127.0.0.1.');
@@ -118,13 +123,27 @@ export async function startLocalHost(options: { linkDir?:string; dataDir: string
     const contents=store.contentsForActor(actor);
     const packages=store.packagesForActor(actor),handlePackages=createKnowledgePackageHttp(packages,store.workspace.id,receptions);
     const {cloud,legacy,legacyBusy}=mountChannels(store,actor,management,options.cloudEnvironment??process.env);
+    const copies=teamCopies(root);
+    const team=options.team&&teamService({...store.team,copies},store.workspace.id,
+     ():string|null=>ready&&!stopping&&!exclusive&&!maintenance&&runtime.store===store&&store.available?token:null,
+     options.team,pi.management,pi.processor,async run=>{
+      requests++;try{return await run();}finally{leave();}
+     });
+    if(team){
+     const write=management.acceptance.write;
+     management.acceptance.write=async(...args)=>{
+      const result=await write(...args);
+      team.wake();
+      return result;
+     };
+    }
     const {view,prepareReview,context,write,communicate}=management.acceptance;
     const acceptanceHttp={view,prepareReview,context,write,communicate};
     const deliveryHttp={list:management.deliveries.list,detail:management.deliveries.detail,caseFacts:management.deliveries.caseFacts,receive:management.deliveries.receive,repair:management.deliveries.repair};
     const knowledgeSourceHttp={read:management.knowledge.sources.read,directory:management.knowledge.sources.directory};
     const handleAccounts=accountHttp(management,store.workspace.id,actor.id,dataDir,process.env,store.rootDir,
       (id,to,epoch)=>runtime.store===store&&link?.allowsMail(id,to,epoch)===true);
-    return {work:store.linkForActor(actor,management),handleAccounts,acceptanceHttp,knowledgeSourceHttp,deliveryHttp,store,management,http:managementAccess(management),legacyBusy,legacy,cloud,pi,semantic,contents,handlePackages};
+    return {team,copies,work:store.linkForActor(actor,management),handleAccounts,acceptanceHttp,knowledgeSourceHttp,deliveryHttp,store,management,http:managementAccess(management),legacyBusy,legacy,cloud,pi,semantic,contents,handlePackages};
    }catch(error){store.close();throw error;}
   }
   // A restored generation belongs to its parent, including while it is being prepared.
@@ -168,6 +187,7 @@ export async function startLocalHost(options: { linkDir?:string; dataDir: string
       }
     }
     runtime=mount(root);
+    runtime.copies.sweep();
   }catch(error){lease.close();throw error;}
   const backup=backupHttp(root);
   let requests=0,exclusive=false,stopping=false,ready=false;
@@ -220,6 +240,7 @@ export async function startLocalHost(options: { linkDir?:string; dataDir: string
    // Publish authority before retiring the old components. No callback from
    // the previous generation may commit a result into the new one.
    runtime=next;token=id;
+   old.copies.close();next.copies.sweep();
    await retire(old);
    return durable;
   }
@@ -354,7 +375,7 @@ export async function startLocalHost(options: { linkDir?:string; dataDir: string
       const results=await Promise.allSettled([listener,handlers,semantic.close(),pi.close()]);
       if(results.some(r=>r.status==='rejected'))throw Error('Host cleanup failed.');
     }finally{
-      try{store.close();}finally{lease.close();}
+      try{runtime.copies.close();store.close();}finally{lease.close();}
     }
   }
   try {
@@ -371,6 +392,7 @@ export async function startLocalHost(options: { linkDir?:string; dataDir: string
     allowedHosts.add(`127.0.0.1:${address.port}`);
     allowedHosts.add(`localhost:${address.port}`);
     ready=true;
+    runtime.team?.wake();
     runtime.pi.wake?.();
     if(options.linkDir){
       try{
@@ -384,6 +406,7 @@ export async function startLocalHost(options: { linkDir?:string; dataDir: string
     const host:LocalHost={
       origin: `http://127.0.0.1:${address.port}`,
       get workspace(){return runtime.store.workspace;},
+      ...(options.team&&{team:(key:object)=>runtime.team!.bind(key),teamWork:{wake:()=>runtime.team!.wake(),idle:()=>runtime.team!.idle()}}),
       get management(){return runtime.management;},
       get contents(){return runtime.contents;},
       beginUpdate,recheckAfterUpdate(){ /* Old launchers may still ping. */ },close(){return closing??=shutdown();},

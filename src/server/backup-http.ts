@@ -1,3 +1,4 @@
+import {personalSnapshot,retainTeamHistory} from './team-backup.ts';
 import {randomUUID} from 'node:crypto';
 import {chmodSync,createWriteStream,mkdirSync,mkdtempSync,readFileSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
@@ -58,7 +59,7 @@ export function backupHttp(root:string){
     if(personal){
      ensure(validPersonal(personal,w,actor.id));
      const source=new DatabaseSync(from,{readOnly:true});
-     try{source.prepare('VACUUM main INTO ?').run(file);}finally{source.close();}
+     try{personalSnapshot(source,from,file);}finally{source.close();}
      chmodSync(file,0o600);
      const result=await pack(dir,file,ctx,personal);
      lock.exec('ROLLBACK');
@@ -76,6 +77,7 @@ export function backupHttp(root:string){
     mkdirSync(target,{mode:0o700});
     if(confirm)staged=target;
     const result=await unpack(file,target,lock,ctx);
+    retainTeamHistory(lock,target);
     if(!confirm){
      const details=await ctx.previewDetails?.(target);
      preview={token,current:fingerprint,file:fileHash,expires:Date.now()+15*60_000};

@@ -42,7 +42,7 @@ function checkedDir(dir:string){
 export function counts(db:DatabaseSync,personal?:WorkspacePersonal):BackupCounts{
  const count=(table:string)=>Number(db.prepare('SELECT count(*) n FROM '+table).get()!.n);
  return {cases:count('cases'),tasks:count('tasks'),goals:count('goals'),knowledge:count('knowledge_assets'),
-  versions:count('knowledge_versions'),operations:count('root_operations'),drafts:count('brief_drafts'),
+  versions:count('knowledge_versions'),operations:count("root_operations WHERE id NOT GLOB 'team/v1/*'"),drafts:count('brief_drafts'),
   contents:count('stored_contents'),bytes:Number(db.prepare('SELECT coalesce(sum(size_bytes),0) n FROM stored_contents').get()!.n),
   threads:count('assistant_threads WHERE target IS NOT NULL'),sessions:0,unavailable:0,
   damaged:0,pendingFiles:count('content_intents')-count('stored_contents'),receipts:count('knowledge_reception_mappings'),
@@ -53,6 +53,8 @@ export function counts(db:DatabaseSync,personal?:WorkspacePersonal):BackupCounts
 export function verifyDatabase(db:DatabaseSync,w:string,actor:LocalActor,expected=SCHEMA_VERSION){
  const {version,workspace}=validateDatabase(db);
  ensure((expected===32||expected===33||expected===34||expected===35||expected===SCHEMA_VERSION)&&version===expected&&workspace.id===w&&db.prepare('PRAGMA integrity_check(1)').get()?.integrity_check==='ok');
+ // No personal archive may supply even a self-attributed team operation.
+ ensure(!db.prepare("SELECT 1 FROM root_operations WHERE id GLOB 'team/v1/*' LIMIT 1").get());
  // A local archive may not give the importing operator another user's history.
  for(const table of ['root_operations','content_intents','assistant_threads','local_settings','cloud_knowledge','market_intents']){
   ensure(!db.prepare('SELECT 1 FROM '+table+' WHERE workspace_id<>? OR actor_id<>? LIMIT 1').get(w,actor.id));
