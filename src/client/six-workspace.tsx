@@ -1,6 +1,5 @@
 import {uiText,uiLabel,inEnglish} from './language.ts';
-import {useLinkChanges} from './link-changes.ts';
-import {TaskVisible} from './personal-link.tsx';
+import {TaskVisible,useLinkChanges} from './link-changes.ts';
 import {LanguageButton} from './language-button.tsx';
 import {GoalDialog,OpenGoal,type FocusGoal} from './five-goals.tsx';
 import {TaskCalendar} from './task-calendar.tsx';

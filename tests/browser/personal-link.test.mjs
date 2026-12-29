@@ -952,19 +952,45 @@ test('UX1 E02 busy retries only observe, hidden cancels and denial stops',async 
  assert.ok(operations.includes('read'));
  const count=operations.length;
  await next();
+ await Promise.all([next(),a.evaluate(()=>window.dispatchEvent(new Event('focus')))]);
  await changeVisibility(a,true);
  await wait(2200);
- assert.equal(attempts,3);
- assert.equal(operations.length,count);
+ assert.equal(attempts,4);
+ // Explicit focus refreshes once. Another busy response must not repeat lost.
+ assert.equal(operations.length,count+1);
  status=403;
  await Promise.all([next(),changeVisibility(a,false)]);
  await wait(2200);
- assert.equal(attempts,4);
+ assert.equal(attempts,5);
  await a.unroute('**/api/personal-link');
  await hit(b,'追加说明');await b.getByLabel('办理说明').fill('订阅中断期间已保存');await hit(b,'保存说明');
  await b.getByText('订阅中断期间已保存',{exact:true}).first().waitFor();
  await changeVisibility(a,true);await changeVisibility(a,false);
  await a.getByText('订阅中断期间已保存',{exact:true}).first().waitFor({timeout:3000});
+});
+test('UX1 E03 leaving a cached task cancels retries until the task is visible',async t=>{
+ const {a,b,hit}=await linkedPair(t);
+ await hit(b,'成果与验收');await hit(b,'手工填写');
+ await b.getByLabel('成果正文').fill('切回时应读到的原件');await hit(b,'提交验收');
+ await a.getByText('切回时应读到的原件',{exact:true}).first().waitFor();
+ let probes=0;
+ await a.route('**/api/personal-link',route=>{
+  if(route.request().postDataJSON().op!=='observe')return route.continue();
+  probes++;
+  return route.fulfill({status:503});
+ });
+ await changeVisibility(a,true);
+ await Promise.all([a.waitForResponse(res=>res.status()===503),changeVisibility(a,false)]);
+ await hit(a,'首页');
+ const before=probes;
+ await new Promise(resolve=>setTimeout(resolve,2200));
+ assert.equal(probes,before);
+ await a.unroute('**/api/personal-link');
+ await hit(b,'说明书');await hit(b,'追加说明');await b.getByLabel('办理说明').fill('离开时的新说明');
+ await hit(b,'保存说明');
+ await hit(a,'任务');
+ await a.getByText('离开时的新说明',{exact:true}).first().waitFor({timeout:3000});
+ await a.getByRole('button',{name:'验收此份交付',exact:true}).waitFor({timeout:3000});
 });
 test('UX1 E02 recover on restart with scoped task, E01 retire obsolete panel',{timeout:60000},async t=>{
  const {b,home,host,task,open,shot,buddy}=await linkedPair(t);
