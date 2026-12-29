@@ -24,3 +24,4 @@
 - [x] [用户确认 C9 界面和工程能力](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/278#issuecomment-8181569030)，授权 PR、CI 与工程交付。保留 C5 对 E14–21 的确认。C9 bbeedf3ad8161c6e22f757e6217ecacc4f0d5a4e 的本地检查 1444 项和浏览器 30 项通过。C9 未追加模型试验。非作者复核、真实截图与回放见私有 UX2/E24-C9。面板计入 JSON 后为 62990/63000 字节。
 - [x] 整合 main c3378d3ffec656a0ce469d1928af7efef684ea27。整合提交 4049a6c137d32b0ced00453b96be4c926f0da9ad 相对 main 的补丁与 C9 相对任务基线一致。交付检查与远端回执按最终提交记录于 #278 和私有 UX2/交付。
 - [ ] 后续专项 E24 首答质量。C8 业务内容 8/12，字数 9/12，交集 6/12。保留费用归属、等值判断及超长失败，原目标 12/12 未达到。用户同意移出本批工程结案范围，未授权继续调用模型或进入第 3 批。
+- [x] 首次集成 3c7b586969303f01b0bccf9d7e3f43047ee4a3f2 的[分支 CI](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/52495536845) 浏览器 535/536。WB2-D 的模拟面板漏传当前视图校验，读取派发状态被拒，杭州选址流程未到准备交接。本机复现后仅修测试宿主，增加未绑定仍被拒绝及已绑定入口可见的断言。原端到端流程本机复测通过，未改产品、权限或 UI。保留失败，后续提交与完整 CI 见 [PR #281](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/281)。
