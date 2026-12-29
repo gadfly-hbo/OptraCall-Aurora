@@ -81,8 +81,17 @@ export function runOnce(dir:string,host:Host|undefined,space:ReturnType<typeof o
   requireRun(job&&job.approved&&job.expires>Date.now()&&job.input.id===id&&host?.conversation);
   return job;
  }
- async function panel(a:Input){
+ async function panel(a:Input,approve:(request:string)=>Promise<void>){
   requireRun(!host?.model&&(uuid(a.id)||assignment(a.id)));
+  if(a.action==='approveRun'){
+   requireRun(job&&job.owner===decision&&job.request===a.request&&job.input.id===a.id&&!job.approved);
+   requireRun((await preview(job.input)).stamp===job.stamp&&jobs.get(identity)===job&&job.expires>Date.now());
+   decision!.check();
+   log[job.request]={digest:job.stamp,steps:[],result:{started:{id:a.id,identity}}};
+   save();
+   job.approved=true;
+   return {};
+  }
   if(a.action==='prepareRun'){
    // Personal material keys come from the immutable brief, not list indexes.
    const prior=Object.values(log).findLast(e=>{
@@ -164,18 +173,13 @@ export function runOnce(dir:string,host:Host|undefined,space:ReturnType<typeof o
   requireRun(Object.keys(a).every(k=>['id','action','rev','collab','version','draft','selected','stamp','extra','previous','gap'].includes(k)));
   if(base)provision(base,host.conversation,'personal',[dir,a.id,a.version,visible.body,visible.materials,visible.extra]);
   const request=randomUUID();
-  log[request]={digest:stamp,steps:[],result:{started:{id:a.id,identity}}};
-  save();
   const j:Job={owner:decision,request,input:structuredClone(a),mark:randomUUID(),expires:Date.now()+600000,stamp,approved:false};
   jobs.set(identity,j);
   try{
    return await openDecision(decision,{operation:'本次办理',title:(assignment(a.id)?'受托来信 V':'说明书 V')+a.version,subtitle:'仅当前 WorkBuddy 会话 · 有效期 10 分钟',
     notice:'可能消耗模型额度。仅授权本次取用。WorkBuddy 可能在同一会话中再次发送以下内容。结果仅作候选，不自动提交。',button:'授权本次办理',
     body:sources(visible)},
-    async()=>{
-     requireRun(jobs.get(identity)===j&&j.expires>Date.now()&&j.stamp===stamp);
-     j.approved=true;
-    },()=>{if(jobs.get(identity)===j)jobs.delete(identity)});
+    ()=>approve(request),()=>{if(jobs.get(identity)===j)jobs.delete(identity)});
   }catch(e){jobs.delete(identity);throw e}
  }
  async function model(a:Input){
@@ -300,7 +304,7 @@ export function linkedAssist(dir:string){
    (!local||!card||a.materials===materials)&&hash([valid])===hash([selected]));
   provision(dir,conversation,'linked',scope(a,visible,local));
   const j:Live={card,...(report?{report}:{}),input:a,conversation,stamp,read,check:decision.check,request:randomUUID(),mark:randomUUID(),approved:false,expires:Date.now()+600000};
-  latest.save(j.request);
+  const previous=latest.read();
   live.set(id,j);
   const cancel=()=>{if(live.get(id)===j)live.delete(id)};
   try{
@@ -311,7 +315,8 @@ export function linkedAssist(dir:string){
      requireRun((await preview(a,read)).stamp===stamp&&live.get(id)===j);
      decision.check();provision(dir,conversation,'linked',scope(a,visible,local));
      requireRun(j.expires>Date.now());
-     requireRun(latest.read()===j.request);
+     requireRun(latest.read()===previous);
+     latest.save(j.request);
      if(choices)selection.save({round,include:choices.filter(m=>m.selected).map(m=>m.identity),exclude:choices.filter(m=>!m.selected).map(m=>m.identity)});
      j.approved=true;
     },cancel);

@@ -224,6 +224,13 @@ test('UX2 E14–17 read does not claim, panel-bound single claim, stopped run an
  assert.match(String(((await call('collectMail',next)).candidate as {source:string}).source),/keep/);
  assert.equal((await reopen('peekRun')).state,'candidate');
  assert.equal((await call('peekRun',next,'other')).state,'idle');
+ const declined=await call('authorizeMail',{materials:(await call('prepareRun')).materials,selected:['input:1','input:2']});
+ const decline=new URL(url);
+ await fetch(decline.origin+'/local',{method:'POST',headers:{origin:decline.origin,authorization:'Bearer '+decline.hash.slice(1),'content-type':'application/json'},body:'{"action":"close"}'});
+ assert.equal((await call('peekRun')).state,'candidate');
+ assert.equal((await reopen('peekRun')).state,'candidate');
+ assert.equal(((await call('collectMail',next)).candidate as {body:string}).body,'报价');
+ await assert.rejects(call('claimRun',{request:declined.request}));
  round.state='supplement';round.guard={...guard,revision:3};round.inputs=[d,b,a,{...c,body:'changed'}];
  assert.deepEqual((await call('prepareRun')).selected,['input:0']);
  assert.equal((await call('peekRun',next)).state,'idle');

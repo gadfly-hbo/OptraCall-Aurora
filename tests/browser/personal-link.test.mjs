@@ -1210,3 +1210,40 @@ test('E24 linked panel observes the original operation and checks editable text 
  assert.ok(!ops.some(op=>['authorizeMail','claimRun','submitLocal'].includes(op)));
  assert.equal(r.deliveries.list(w,task.id).deliveries.length,0);
 });
+
+for(const [brief,notice] of [
+ ['拟一个标题，10 字以内。正文不限字数。','正文 12 字'],
+ ['正文限 10 字。','正文 12 / 10 字，多 2 字']
+])test('E24 closing a linked run only reopens the original · '+brief,async t=>{
+ const request=randomUUID(),ops=[],body='核对正文'.repeat(3);
+ let state='idle';
+ const {b,hit,buddy,shot}=await linkedPair(t,p=>{
+  if(p.arguments.action!=='link')return;
+  const {op,request:id}=JSON.parse(p.arguments.body);
+  ops.push(op);
+  if(op==='peekRun')return {_meta:{data:state==='idle'?{state}:{state,request}}};
+  if(op==='authorizeMail'){state='approved';return {_meta:{data:{pending:true,request}}}}
+  if(op==='claimRun'){state='claimed';return {_meta:{data:{mark:randomUUID()}}}}
+  if(op==='collectMail'){
+   assert.equal(id,request);
+   return {_meta:{data:{candidate:{request,body,source:brief,sample:''}}}};
+  }
+ },brief);
+ const dialog=b.locator('dialog[open]');
+ await hit(b,'交给 WorkBuddy');await hit(b,'授权并办理');await hit(b,'开始办理');
+ await dialog.getByText(/已发起，尚未确认/).waitFor();
+ if(brief.startsWith('正文')){
+  await buddy.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
+  await hit(b,'查询原操作');
+ }
+ state='candidate';
+ await hit(dialog,'查询原操作');
+ await dialog.getByText(notice,{exact:true}).waitFor();
+ await hit(dialog,'取消');await dialog.waitFor({state:'hidden'});
+ await b.getByRole('button',{name:'查看候选',exact:true}).waitFor();
+ assert.equal(await b.getByRole('button',{name:'交给 WorkBuddy'}).count(),0);
+ await shot(buddy,'E24-联用返回');
+ await hit(b,'查看候选');
+ assert.equal(await b.getByLabel('成果正文').inputValue(),body);
+ assert.deepEqual(ops.filter(op=>['authorizeMail','claimRun','submitLocal'].includes(op)),['authorizeMail','claimRun']);
+});
