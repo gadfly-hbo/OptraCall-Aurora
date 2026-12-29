@@ -86,7 +86,19 @@ export function buddyLink(base:string,install:string){
    }
    let result;
    if(['authorizeMail','collectMail','stopMail','prepareRun','peekRun','claimRun'].includes(String(op))){
-    result=await assist.panel(action,conversation,()=>remote({op:'read',id:action.id,epoch:action.epoch}),{
+    // A background card can miss the 90s view refresh during a 10min run.
+    // Renew only the read session, never the run, grant, or a business write.
+    const read=async()=>{
+     const query={op:'read',id:action.id,epoch:action.epoch};
+     const task=await remote(query);
+     if(task.error!=='STALE'||typeof query.epoch!=='string')return task;
+     check();
+     const active=await remote({op:'open'});
+     check();
+     if(active.error||active.epoch!==query.epoch)return task;
+     return remote(query);
+    };
+    result=await assist.panel(action,conversation,read,{
      check,open:url=>new Promise<void>((ok,fail)=>execFile('/usr/bin/open',[url],err=>err?fail(Error('UNAVAILABLE')):ok()))
     },learn?remote:undefined,session);
    }else try{result=await remote(action)}
