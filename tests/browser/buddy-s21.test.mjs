@@ -78,6 +78,8 @@ test('S2-1 · 真实个人面板、Core、本机确认页，模拟宿主',{timeo
    });
    frame.srcdoc=srcdoc;document.body.append(frame);
   },{srcdoc:readFileSync('src/workbuddy/personal.html','utf8'),meta});
+  // The editor can render before the host's initial state unlocks the panel.
+  await f.locator('#panel:not([inert]) #heading h1').waitFor();
  }
  const fill=(id,text)=>f.locator('#'+id).fill(text);
  const seen=text=>f.getByText(text,{exact:true}).first().waitFor();
@@ -85,7 +87,9 @@ test('S2-1 · 真实个人面板、Core、本机确认页，模拟宿主',{timeo
  const id=(await run({action:'task',name:'复核三家到货报价',key:key()})).id;
  const task=()=>run({action:'taskView',id});
  await open({target:{kind:'task',id}},'first');
- await f.locator('#brief').fill('比较含税到货价，单列运费并说明预算差额。');
+ const brief='比较含税到货价，单列运费并说明预算差额。';
+ await f.locator('#brief').fill(brief);
+ assert.equal(await f.locator('#brief').inputValue(),brief);
  await click('保存正式版');await seen('说明书 V2');
  await click('成果与验收');await click('手工办理');
  await fill('localBody','推荐林桥，到货价 10,100 元，低于预算 100 元。');
