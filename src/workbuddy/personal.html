@@ -2047,11 +2047,21 @@ function manualKey(t){
  if(t?.round?.local&&['working','supplement'].includes(t.round.state))
   return JSON.stringify([connection.agent,t.id,t.version,t.round.state,t.round.guard.gap]);
 }
+function captureManual(){
+ // Never retain model candidates, file handles, sources or prior selections.
+ if(mode==='手工填写'&&modal.open&&manualKey(linkedTask))
+  return {key:manualKey(linkedTask),body:$('#mailBody').value,csv:$('#mailCsv').value};
+}
+function restoreManual(draft){
+ if(draft&&draft.key===manualKey(linkedTask)){
+  mailSubmit(linkedTask);
+  $('#mailBody').value=draft.body;$('#mailCsv').value=draft.csv;
+  $('#error').textContent='已保留手写内容，请重新核对采纳项和附件。';
+ }
+}
 async function linkLoad(op='open'){
  clearTimeout(heartbeat);
- // Only restore text from an empty manual form, never a candidate, source or selection.
- if(mode==='手工填写'&&modal.open&&manualKey(linkedTask))
-  manualDraft={key:manualKey(linkedTask),body:$('#mailBody').value,csv:$('#mailCsv').value};
+ manualDraft=captureManual()??manualDraft;
  linkedTask=undefined;
  try{connection=await linkRPC(op)}catch(e){
   if(e.message==='STALE_VIEW'){expiredPanel();return true}
@@ -2094,11 +2104,7 @@ async function linkLoad(op='open'){
  if(c.caseId&&(!t||proposal||planning))await linkedCase(c.caseId);
  else if(t){
   await linkedRead(t.id,watchPage==='task'?activeSection:0);
-  if(draft&&draft.key===manualKey(linkedTask)){
-   mailSubmit(linkedTask);
-   $('#mailBody').value=draft.body;$('#mailCsv').value=draft.csv;
-   $('#error').textContent='已保留手写内容，请重新核对采纳项和附件。';
-  }
+  restoreManual(draft);
  }
  else if(tasks.length)await linkedNavigation(0);
  else linkedPane.append(node('p','此范围暂无可用任务。'));
@@ -2641,10 +2647,15 @@ async function linkedRead(id,sectionIndex=0,passive=false){
  }
  const t=await linkedCall('read',{id});
  const tasks=t.round?.mail?await linkedTasks():[];
+ // unavailable includes historical entries. An unrelated edit does not revoke
+ // a still-visible reference or invalidate the open form's original guard.
+ const lost=passive&&linkedTask?.refs.some(old=>!t.refs.some(m=>m.fingerprint===old.fingerprint));
+ const draft=lost&&captureManual();
  clearList();linkedTask=t;linkedPane.scrollTop=0;
  watchPage='task';activeSection=sectionIndex;
  linkedTab(0);
- if(!passive||!modal.open||mode==='引用方法'||mode==='本次交给 WorkBuddy'||t.unavailable)close();
+ if(!passive||!modal.open||mode==='引用方法'||mode==='本次交给 WorkBuddy'||lost)close();
+ if(draft)restoreManual(draft);
  message('');
  const top=node('div','','flex');
  top.append(link('← 全部任务',()=>linkedNavigation(0)),node('span','','gap'),link('切换任务',()=>linkedNavigation(0)));

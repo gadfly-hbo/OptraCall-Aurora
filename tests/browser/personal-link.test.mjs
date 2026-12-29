@@ -1003,7 +1003,7 @@ function changeVisibility(b,hidden){
 test('UX1 E03/E06 retain manual text and CSV without adopting unavailable methods',async t=>{
  const {a,b,buddy,host,w,r,hit,method,shot,task}=await linkedPair(t);
  await hit(b,'引用方法');await b.getByText(/采购报价比较方法/).first().click();await hit(b,'引用 V2');
- await hit(b,'成果与验收');await hit(b,'手工填写');
+ await hit(b,'手工填写');
  await b.getByLabel('成果正文').fill('手写核对稿');
  await b.getByLabel(/CSV 明细/).fill('名称,合计\n甲,9800');
  await b.getByLabel(/本次采纳/).check();
@@ -1013,7 +1013,17 @@ test('UX1 E03/E06 retain manual text and CSV without adopting unavailable method
  assert.equal(await b.getByLabel(/CSV 明细/).inputValue(),'名称,合计\n甲,9800');
  assert.equal(await b.getByLabel(/本次采纳/).count(),0);
  assert.equal(r.deliveries.list(w,task.id).deliveries.length,0);
+ await b.getByLabel('成果正文').fill('手写核对稿，已补税额');
+ await b.getByLabel(/CSV 明细/).fill('名称,合计\n甲,10100');
+ await hit(a,'追加说明');await a.getByLabel('办理说明').fill('请核实税额');
+ await hit(a,'保存说明');await a.getByText('请核实税额',{exact:true}).first().waitFor();
+ await b.getByText('请核实税额',{exact:true}).first().waitFor({state:'attached',timeout:3000});
+ assert.equal(await b.getByLabel('成果正文').inputValue({timeout:1000}),'手写核对稿，已补税额');
+ assert.equal(await b.getByLabel(/CSV 明细/).inputValue(),'名称,合计\n甲,10100');
+ assert.equal(await b.getByLabel(/本次采纳/).count(),0);
  await shot(buddy,'UX1-手写稿');
+ await hit(b,'取消');
+ await b.getByText('请核实税额',{exact:true}).first().waitFor();
 });
 test('UX1 E06 foreground revalidation hides old task and open method dialog until checked',async t=>{
  let hold=false,release,observed;
