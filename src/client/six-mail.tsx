@@ -68,8 +68,8 @@ export function LatestDelivery({slot,task,collaboration,blocked,saved,refresh,hi
  <button className="text-link" onClick={()=>read(true)}>{uiText("查看交付与原件")}</button>
  {reading&&<DeliveryReader task={task} id={d.id} version={d.version} onClose={()=>read(false)}/>}
  {item.supersededBy?<div className="callout">
-   {successor?<><p>这是 V{d.version}，已补交 V{successor.split('/')[2]}。旧版仅供查看。</p>
-   <button className="text-link" onClick={()=>{location.hash=successor}}>查看当前 V{successor.split('/')[2]}</button></>:uiText('历史版本仅供查看，请核对当前版本的权限及原件。')}
+   {successor?<><p>{uiText("这是 V")}{d.version}{uiText("，已补交 V")}{successor.split('/')[2]}{uiText("。旧版仅供查看。")}</p>
+   <button className="text-link" onClick={()=>{location.hash=successor}}>{uiText("查看当前 V")}{successor.split('/')[2]}</button></>:uiText('历史版本仅供查看，请核对当前版本的权限及原件。')}
  </div>:<AcceptanceFacts detail={item} slot={slot} key={d.id+':'+d.version} actor={collaboration?.actor.id??''} current={!item.supersededBy} task={task}
   source={{taskId:id,deliveryId:d.id,version:d.version}} collaborationRevision={collaboration?.revision??null}
   blocked={blocked} saved={saved} refresh={refresh}/>}
