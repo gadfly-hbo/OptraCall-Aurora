@@ -1,12 +1,10 @@
-import {useLinkChanges} from './link-changes.ts';
+import {TaskVisible,useLinkChanges} from './link-changes.ts';
 import {uiText} from './language.ts';
 import {generation} from './workspace-generation.ts';
-import {createContext,useContext,useEffect,useState} from 'react';
+import {useContext,useEffect,useState} from 'react';
 import type {TaskChoice,LinkManagement,LinkedAgent,LinkScope,LinkDetail,Method} from '../shared/personal-link.ts';
 import {Sheet,Option} from './six-layer.tsx';
 import './personal-link.css';
-
-export const TaskVisible=createContext(true);
 
 export async function request<T>(a:object):Promise<T>{
  const response=await fetch('/api/personal-link',{method:'POST',headers:{'content-type':'application/json','x-aurora-link':'1'},body:JSON.stringify(a)});
@@ -24,7 +22,7 @@ export function useRead<T>(op:string|null,id='',version?:number){
  const visible=useContext(TaskVisible);
  const [state,set]=useState<T>(),[rev,bump]=useState(0),[failed,fail]=useState(false);
  const refresh=()=>bump(n=>n+1);
- useLinkChanges(visible&&!!op,kind=>{
+ useLinkChanges(!!op,kind=>{
   if(kind==='notes'&&op!=='read'&&op!=='usage')return;
   refresh();
  });

@@ -889,8 +889,10 @@ async function linkedPair(t,intercept){
  await b.getByText(task.name,{exact:true}).first().waitFor();
  return {...env,task};
 }
-test('UX1 E03–04 visible notes, V1, owner gap, V2, completion without manual reload',{timeout:60000},async t=>{
- const {a,b,hit,shot,buddy,r,w,task,errors}=await linkedPair(t);
+for(const restart of [false,true])test('UX1 E03–04 visible notes, V1, owner gap, V2, completion without manual reload'+(restart?' after long outage':''),{timeout:60000},async t=>{
+ const {a,b,hit,shot,buddy,host,home,w,task,errors}=await linkedPair(t);
+ let current=host;
+ const prefix=restart?'UX1-restart-':'UX1-';
  const visible=async(p,text)=>p.getByText(text,{exact:true}).first().waitFor({timeout:3000});
  await hit(b,'追加说明');await b.getByLabel('办理说明').fill('请列出运费');await hit(b,'保存说明');
  await visible(a,'请列出运费');
@@ -898,6 +900,17 @@ test('UX1 E03–04 visible notes, V1, owner gap, V2, completion without manual r
  await visible(b,'每件 300 元');
  await hit(b,'成果与验收');
  for(const n of [1,2]){
+  if(restart&&n===2){
+   const port=Number(new URL(host.origin).port);
+   await host.close();
+   await b.getByText('请打开独立端',{exact:true}).waitFor();
+   // Exceed both original retry windows. Only the Buddy panel may be resumed by hand.
+   await new Promise(resolve=>setTimeout(resolve,14000));
+   current=await startLocalHost({dataDir:join(home,'work'),port,linkDir:join(home,'.aurora-link')});
+   t.after(()=>current.close());
+   await hit(b,'重新检查');
+   await b.getByText(/需要补交/).first().waitFor();
+  }
   const report=n===1?'初交合计 10000 元':'补交合计 10300 元';
   await hit(b,'手工填写');
   await b.getByLabel('成果正文').fill(report);
@@ -906,7 +919,7 @@ test('UX1 E03–04 visible notes, V1, owner gap, V2, completion without manual r
   await Promise.all([visible(a,report),row.getByText('等你验收',{exact:true}).waitFor({timeout:3000}),
    a.getByRole('button',{name:'验收此份交付',exact:true}).waitFor({timeout:3000})]);
   if(n===2)assert.equal(await a.getByText('初交合计 10000 元',{exact:true}).count(),0);
-  await shot(a,'UX1-V'+n);
+  await shot(a,prefix+'V'+n);
   await hit(a,'验收此份交付');
   const dialog=a.locator('dialog[open]').last();
   await dialog.getByText(report,{exact:true}).waitFor();
@@ -916,10 +929,68 @@ test('UX1 E03–04 visible notes, V1, owner gap, V2, completion without manual r
   await b.getByText(n===1?/请补充甲的运费/:/已通过并完成/).first().waitFor({timeout:3000});
   if(n===1)await row.getByText('需要补充',{exact:true}).waitFor({timeout:3000});
   else await row.waitFor({state:'detached',timeout:3000});
-  await shot(buddy,'UX1-决定'+n);
+  await shot(buddy,prefix+'决定'+n);
  }
- assert.equal(r.deliveries.list(w,task.id).deliveries.length,2);
+ assert.equal(current.management.deliveries.list(w,task.id).deliveries.length,2);
  assert.deepEqual(errors,[]);
+});
+test('UX1 E02 busy retries only observe, hidden cancels and denial stops',async t=>{
+ const {a,b,hit}=await linkedPair(t);
+ let status=503,attempts=0;
+ const operations=[];
+ await a.route('**/api/personal-link',route=>{
+  const {op}=route.request().postDataJSON();
+  if(op!=='observe'){operations.push(op);return route.continue()}
+  attempts++;
+  return route.fulfill({status});
+ });
+ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ const next=()=>a.waitForResponse(res=>res.url().endsWith('/api/personal-link')&&res.status()===status);
+ await changeVisibility(a,true);
+ await Promise.all([next(),changeVisibility(a,false)]);
+ await next();
+ assert.ok(operations.includes('read'));
+ const count=operations.length;
+ await next();
+ await Promise.all([next(),a.evaluate(()=>window.dispatchEvent(new Event('focus')))]);
+ await changeVisibility(a,true);
+ await wait(2200);
+ assert.equal(attempts,4);
+ // Explicit focus refreshes once. Another busy response must not repeat lost.
+ assert.equal(operations.length,count+1);
+ status=403;
+ await Promise.all([next(),changeVisibility(a,false)]);
+ await wait(2200);
+ assert.equal(attempts,5);
+ await a.unroute('**/api/personal-link');
+ await hit(b,'追加说明');await b.getByLabel('办理说明').fill('订阅中断期间已保存');await hit(b,'保存说明');
+ await b.getByText('订阅中断期间已保存',{exact:true}).first().waitFor();
+ await changeVisibility(a,true);await changeVisibility(a,false);
+ await a.getByText('订阅中断期间已保存',{exact:true}).first().waitFor({timeout:3000});
+});
+test('UX1 E03 leaving a cached task cancels retries until the task is visible',async t=>{
+ const {a,b,hit}=await linkedPair(t);
+ await hit(b,'成果与验收');await hit(b,'手工填写');
+ await b.getByLabel('成果正文').fill('切回时应读到的原件');await hit(b,'提交验收');
+ await a.getByText('切回时应读到的原件',{exact:true}).first().waitFor();
+ let probes=0;
+ await a.route('**/api/personal-link',route=>{
+  if(route.request().postDataJSON().op!=='observe')return route.continue();
+  probes++;
+  return route.fulfill({status:503});
+ });
+ await changeVisibility(a,true);
+ await Promise.all([a.waitForResponse(res=>res.status()===503),changeVisibility(a,false)]);
+ await hit(a,'首页');
+ const before=probes;
+ await new Promise(resolve=>setTimeout(resolve,2200));
+ assert.equal(probes,before);
+ await a.unroute('**/api/personal-link');
+ await hit(b,'说明书');await hit(b,'追加说明');await b.getByLabel('办理说明').fill('离开时的新说明');
+ await hit(b,'保存说明');
+ await hit(a,'任务');
+ await a.getByText('离开时的新说明',{exact:true}).first().waitFor({timeout:3000});
+ await a.getByRole('button',{name:'验收此份交付',exact:true}).waitFor({timeout:3000});
 });
 test('UX1 E02 recover on restart with scoped task, E01 retire obsolete panel',{timeout:60000},async t=>{
  const {b,home,host,task,open,shot,buddy}=await linkedPair(t);
