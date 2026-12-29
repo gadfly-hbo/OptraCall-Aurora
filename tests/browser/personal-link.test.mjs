@@ -899,7 +899,9 @@ test('UX1 E03–04 visible notes, V1, owner gap, V2, completion without manual r
   await hit(b,'手工填写');
   await b.getByLabel('成果正文').fill(report);
   await hit(b,n===1?'提交验收':'提交补交');
-  await visible(a,report);
+  const row=a.locator('.sx-row[aria-pressed="true"]');
+  await Promise.all([visible(a,report),row.getByText('等你验收',{exact:true}).waitFor({timeout:3000}),
+   a.getByRole('button',{name:'验收此份交付',exact:true}).waitFor({timeout:3000})]);
   if(n===2)assert.equal(await a.getByText('初交合计 10000 元',{exact:true}).count(),0);
   await shot(a,'UX1-V'+n);
   await hit(a,'验收此份交付');
@@ -909,6 +911,8 @@ test('UX1 E03–04 visible notes, V1, owner gap, V2, completion without manual r
   if(n===1)await dialog.getByLabel('验收说明',{exact:true}).fill('请补充甲的运费');
   await hit(dialog,'确认验收结论');await dialog.waitFor({state:'hidden'});
   await b.getByText(n===1?/请补充甲的运费/:/已通过并完成/).first().waitFor({timeout:3000});
+  if(n===1)await row.getByText('需要补充',{exact:true}).waitFor({timeout:3000});
+  else await row.waitFor({state:'detached',timeout:3000});
   await shot(buddy,'UX1-决定'+n);
  }
  assert.equal(r.deliveries.list(w,task.id).deliveries.length,2);
