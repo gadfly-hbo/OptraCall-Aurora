@@ -127,10 +127,6 @@ test('S1 packaged connector + real local Host, two browser surfaces', {timeout:6
  await a.getByText('安装费请单列',{exact:true}).waitFor();
  await a.getByText(/采购报价比较方法/).first().waitFor();
  await shot(a,'A2');
- await hit(b,'切换任务');
- assert.equal(await b.getByText('另一案任务',{exact:false}).count(),0);
- await b.getByText(/复核仓储设备报价/).first().click();
- assert.equal(await b.getByText('安装费请单列').count(),0);
  const model=async(name,args)=>ask('tools/call',{name,arguments:args,_meta:{'workbuddy.ai/conversationId':'synthetic','workbuddy.ai/requestId':'s1'}});
  const usePanel=(view,action)=>ask('tools/call',{name:'aurora_personal',arguments:{view,...action}});
  for(const [name,args] of [
@@ -163,9 +159,16 @@ test('S1 packaged connector + real local Host, two browser surfaces', {timeout:6
  assert.equal(await v2.count(),0);
  assert.ok(await v3.isChecked());
  await hit(a.locator('dialog[open]'),'取消');
+ // 等 Buddy 收到 V2 缩权再开始下一份草稿，避免把前一次授权切换当作后一次任务移除。
+ await b.getByText(/方法或来源已受限/).first().waitFor({timeout:3000});
+ await hit(b,'切换任务');
+ assert.equal(await b.getByText('另一案任务',{exact:false}).count(),0);
+ await b.getByText(/复核仓储设备报价/).first().click();
+ assert.equal(await b.getByText('安装费请单列').count(),0);
  await hit(b,'追加说明');
  await b.locator('textarea:visible').fill('原范围草稿');
  await hit(b,'暂存草稿');
+ await b.getByRole('button',{name:'继续草稿',exact:true}).waitFor();
  await hit(a,'调整联用范围');
  await a.getByRole('radio',{name:/指定任务/}).check();
  await hit(a,'保存范围');
