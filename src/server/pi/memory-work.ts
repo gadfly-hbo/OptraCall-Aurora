@@ -29,7 +29,12 @@ export async function processWork(api:AssistantAccess,w:string,work:Work,run:Run
  // Match business content, not a coincidentally reused case or task name.
  const feedback=docs.filter(d=>d.kind==='feedback'||d.kind==='self'||d.kind==='delivery'&&!d.key.includes(':supplement:')).map(d=>d.key);
  const matching=!work.receipt&&feedback.length>0;
- const previous=docs.length?p.insights(docs.map(d=>matching?d.body.slice(0,2400)+' '+d.detail.slice(0,800):d.body.slice(0,180)).join(' '),'',[],false,matching):[];
+ // A change in terms can be confined to the decision's explanation.
+ // Match within the same visible bounds. Do not search embedded material
+ // or turn a decision into evidence that a result occurred.
+ const query=docs.map(d=>matching||d.kind==='decision'&&!d.wrappedContext?
+  d.body.slice(0,2400)+' '+d.detail.slice(0,800):d.body.slice(0,180)).join(' ');
+ const previous=docs.length?p.insights(query,'',[],false,matching):[];
  const subjects=work.receipt?[]:previous.filter(x=>['question','hypothesis'].includes(JSON.parse(x.text).kind));
  const verify=()=>{
   const policy=p.read(),grant=authorized(policy,processor());
@@ -44,7 +49,9 @@ export async function processWork(api:AssistantAccess,w:string,work:Work,run:Run
  if(!docs.length&&!risks.length){p.complete(work,processor());return;}
  const keys=docs.map(d=>d.key);
  const seen=new Map<string,number>();
- const input=JSON.stringify({...(risks.length?{risks}:{}),changes:docs.map(d=>{
+ // Context only. The Host still reserves each actual dispatch atomically.
+ const requestsAtStart=authorized(p.read(),processor())?.requests;
+ const input=JSON.stringify({requestsAtStart,...(risks.length?{risks}:{}),changes:docs.map(d=>{
   const body=d.body.slice(0,2400);
   seen.set(d.key,body.length);
   const {wrappedContext,...visible}=d;
