@@ -590,3 +590,42 @@ test('C2-04 legacy inline copies cannot ride a personal export, be copied during
  try{assert(teamJournal(after,owner.workspace).entries().some(x=>x.event.kind==='share'&&x.event.snapshot===text));}
  finally{after.close();}
 });
+
+test('T5-15/C2-04 personal restore cannot undo local retirement of a published standard',async t=>{
+ const {host,owner,team,bind}=await contributed(t);
+ const w=owner.workspace,k=host.management.knowledge,id=key(),now=Date.now();
+ const v=await k.confirm({workspaceId:w,id,operationId:key(),expectedRevision:0,expectedVersion:0,baseVersion:0,
+  reason:'发布核额规则',snapshot:{...emptyKnowledgeSnapshot(),name:'核额规则',body:'按全季合计。'}});
+ const approval={op:key(),id,version:1,revision:1,fingerprint:v.version.fingerprint,rule:'额度',from:now-1,
+  until:owner.until,audience:owner.audience,purpose:owner.purpose,basis:'正式批准',replaces:null};
+ const {ref}=bind({...owner,actor:'publisher',rights:['publish'],approval}).port.publish(approval);
+ const reader=(generation='')=>bind({...owner,actor:'member',generation,standard:{rule:'额度',day:now}}).port;
+ assert.equal(reader().read(ref)?.kind,'standard');
+ const personal={contract:'aurora.personal/1',workspaceId:w,actorId:owner.actor,revision:1,pins:[],notifications:{},recommendation:{collapsed:false,hiddenUntil:null},intro:'seen'};
+ const post=(action:string,file?:Uint8Array,headers:Record<string,string>={})=>fetch(host.origin+'/api/workspace/backup/'+action,{method:'POST',
+  headers:{Origin:host.origin,'X-Aurora-Request':'1','Content-Type':file?'application/octet-stream':'application/json',...headers},
+  body:file?new Uint8Array(file):JSON.stringify(personal)});
+ async function snapshot(){
+  const response=await post('export');assert.equal(response.status,200);
+  return Buffer.from(await response.arrayBuffer());
+ }
+ const old=await snapshot();
+ const preview=await post('preview',old);assert.equal(preview.status,200);
+ const previous=await preview.json();
+ k.management.write({workspaceId:w,id,operationId:key(),expectedRevision:1,expectedVersion:1,baseVersion:1,action:'retire',text:'停用'});
+ assert.equal(reader().read(ref),undefined);
+ const confirm=(file:Buffer,token:string)=>post('restore',file,{'X-Aurora-Preview':token,'X-Aurora-Confirm':'replace'});
+ assert.equal((await confirm(old,previous.token)).status,409);
+ const conflict=await post('preview',old);
+ assert.equal(conflict.status,409);
+ assert.equal((await conflict.json()).error,'OPERATIONS_CHANGED');
+ k.management.write({workspaceId:w,id,operationId:key(),expectedRevision:2,expectedVersion:1,baseVersion:1,action:'restore',text:'仅恢复个人'});
+ assert.equal(reader().read(ref),undefined);
+ assert.equal((await post('preview',old)).status,409);
+ const current=await snapshot();
+ const ready=await post('preview',current);assert.equal(ready.status,200);
+ const {token}=await ready.json();
+ assert.equal((await confirm(current,token)).status,200);
+ team.reconciled=(_,gen)=>gen===token;
+ assert.equal(reader(token).read(ref),undefined);
+});

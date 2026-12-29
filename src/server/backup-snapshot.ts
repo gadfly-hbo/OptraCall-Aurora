@@ -191,6 +191,13 @@ export function protectOperations(current:DatabaseSync,incoming:DatabaseSync){
  }
  retain('knowledge_outbound_events');
  retain('knowledge_management_events','WHERE id IN (SELECT event_id FROM knowledge_outbound_events)');
+ // Restoring a personal archive preserves local publications. It must also
+ // preserve their retirement history, even after personal use resumes.
+ retain('knowledge_management_events',`WHERE action='retire' AND knowledge_id IN (
+  SELECT json_extract(result_json,'$.event.terms.id') FROM root_operations
+  WHERE id GLOB 'team/v1/*' AND actor_id GLOB 'team/v1/*'
+   AND json_extract(result_json,'$.event.kind')='published'
+ )`);
  for(const table of ['cloud_knowledge','market_intents','market_receipts','cloud_connections',
   'collaboration_facts','collaboration_requests','collaboration_request_events','delivery_versions','delivery_materials',
   'delivery_material_receipts','gap_communications','gap_responses','review_opinions','professional_review_sources'])retain(table);
