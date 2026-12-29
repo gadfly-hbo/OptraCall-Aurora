@@ -6,7 +6,7 @@ import {currentCaseMemory,changedEvidence,mayRecall} from './case-memory.ts';
 
 // Start at the owner's actual adoption receipt. Only a save of that exact
 // draft can carry the link into an immutable version. No title or time joins.
-const adopted=`SELECT t.id,t.case_id,json_extract(r.result_json,'$.draft.id') draftId,
+const adopted=`SELECT t.id,t.case_id,json_extract(a.payload,'$.at') adoptedAt,json_extract(r.result_json,'$.draft.id') draftId,
  json_extract(r.result_json,'$.draft.revision') draft,json_extract(r.result_json,'$.draft.body') body,
  substr(json_extract(r.result_json,'$.draft.body'),1+coalesce(json_extract(a.payload,'$.priorCharacters'),0)) affected,
  json_extract(a.payload,'$.retained') retained,json_extract(a.payload,'$.adoption') adoption,json_extract(a.payload,'$.background') background
@@ -80,7 +80,7 @@ export function memoryImpact(db:DatabaseSync,w:string,actor:string,p:Policy,sour
   const receipt=saved.get(w,actor,id,r.draftId!,draft+1,r.body!,draft+1,r.body!);
   const version=receipt?Number(receipt.version):null;
   const retained:{start:number;end:number}[]=r.retained&&JSON.parse(String(r.background)).length===1?JSON.parse(String(r.retained)):[];
-  return [{id,draft,version,...(retained.length?{retained}:{}),adoption:String(r.adoption),...consequences(db,w,actor,id,version)}];
+  return [{id,draft,version,...(typeof r.adoptedAt==='string'?{adoptedAt:r.adoptedAt}:{}),...(retained.length?{retained}:{}),adoption:String(r.adoption),...consequences(db,w,actor,id,version)}];
  });
 }
 
