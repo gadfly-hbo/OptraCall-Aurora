@@ -2465,7 +2465,7 @@ async function receive(source){
  }
 }
 let incomingLetter;
-function incomingForm(letter={}){
+function incomingForm(letter={},excerpt=''){
  sheet('核对来信','<p>在 WorkBuddy「我的邮箱」打开原信。以下为本人提供的线索，不自动收信。</p>'+
   '<details><summary>粘贴原信</summary>'+field('pasteLetter','发件人、收件人、主题和正文','area')+'<div id="importLetter"></div></details>'+
   field('mailFrom','发件邮箱','email')+field('mailTo','收件邮箱','email')+
@@ -2474,7 +2474,7 @@ function incomingForm(letter={}){
   (connection?.linked?'':field('needs','原信要求与获准材料摘录','area')+'<small>仅办理异机或外部委托。同机任务请返回联用空间办理。</small>'),
   [button('取消',close),button('识别任务',()=>{
    const input={from:val('mailFrom'),to:val('mailTo'),subject:val('mailSubject'),folder:val('mailFolder')};
-   return connection?.linked?identify(input):receive({letter:{...input,requirements:val('needs')}});
+   return connection?.linked?identify(input,excerpt):receive({letter:{...input,requirements:val('needs')}});
   },true)]);
  $('#importLetter').append(button('带入原信',()=>{
   const [head,...body]=val('pasteLetter').split(/\r?\n\r?\n/);
@@ -2486,18 +2486,22 @@ function incomingForm(letter={}){
   };
   const from=read('发件人|From'),to=read('收件人|To'),subject=read('主题|Subject');
   if(!from&&!to&&!subject||lines.some(l=>/^(Auto-Submitted|Resent-From|Return-Path:\s*<>)/i.test(l)))throw Error('INVALID_INPUT');
-  $('#mailFrom').value=from;$('#mailTo').value=to;$('#mailSubject').value=subject;
-  $('#mailFolder').value='unknown';$('#pasteLetter').closest('details').open=false;
-  if($('#needs'))$('#needs').value=body.join('\n\n');
+  const fields={mailFrom:from,mailTo:to,mailSubject:subject},text=body.join('\n\n');
+  const prior=$('#needs')?.value||excerpt;
+  if(Object.entries(fields).some(([id,v])=>v&&val(id)&&val(id)!==v)||text&&prior&&text!==prior)throw Error('INVALID_INPUT');
+  for(const [id,v] of Object.entries(fields))if(v)$('#'+id).value=v;
+  $('#pasteLetter').closest('details').open=false;
+  excerpt=text||prior;
+  if($('#needs'))$('#needs').value=excerpt;
  }));
  $('#mailFrom').value=letter.from||'';$('#mailTo').value=letter.to||'';$('#mailSubject').value=letter.subject||'';
- $('#mailFolder').value=letter.folder||'unknown';
+ $('#mailFolder').value=letter.folder||'unknown';if($('#needs'))$('#needs').value=excerpt;
 }
-async function identify(letter){
+async function identify(letter,excerpt){
  const {match,ambiguous}=await linkedCall('locate',letter);
  if(!match){
-  incomingForm(letter);
-  if(!ambiguous)$('dialog footer').prepend(button('转个人空间核对',async()=>{await backToPersonal();if(!connection?.linked)incomingForm(letter)}));
+  incomingForm(letter,excerpt);
+  if(!ambiguous)$('dialog footer').prepend(button('转个人空间核对',async()=>{await backToPersonal();if(!connection?.linked)incomingForm(letter,excerpt)}));
   $('#error').textContent='没有唯一匹配。核对原信双方、完整主题、要求版和独立端办理授权。不会新建任务。';return;
  }
  await linkedRead(match);
@@ -2513,13 +2517,13 @@ async function identify(letter){
  };
  const accept=button('承接并办理',()=>take(true),true),manual=button('手工承接',()=>take(false));
  const answer=type=>{
-  sheet(type,'<p>在 WorkBuddy 原信中回复。不会承接或创建任务。</p>'+field('answer','回复草稿','area'),[button('返回',()=>identify(letter))]);
+  sheet(type,'<p>在 WorkBuddy 原信中回复。不会承接或创建任务。</p>'+field('answer','回复草稿','area'),[button('返回',()=>identify(letter,excerpt))]);
   $('#answer').value=type==='先澄清'?'开始前请确认：':'这次无法承接，原因是：';
  };
  sheet('核对原任务','<strong></strong><p class="paper"></p><p id="requirement" class="paper"></p><small></small>'+
   '<label><input type="checkbox" id="trust">'+(sensitive?'已通过独立渠道核对发件人、原件和要求':'已核对原信双方、说明书和附件')+'</label>'+
   '<p>仅办理本轮。可手工完成，也可在本机确认授权 WorkBuddy 处理外发正文，可能消耗模型额度。不会自动回复。</p>',
-  [button('返回',()=>incomingForm(letter)),button('先澄清',()=>answer('先澄清')),button('拒绝',()=>answer('拒绝')),manual,accept]);
+  [button('返回',()=>incomingForm(letter,excerpt)),button('先澄清',()=>answer('先澄清')),button('拒绝',()=>answer('拒绝')),manual,accept]);
  $('.inner strong').textContent=(letter.folder==='spam'?'垃圾邮件 · ':sensitive?'来源待核 · ':'')+'已匹配原任务 · 第 '+r.sequence+' 轮';
  $('.inner .paper').textContent=letter.from+' → '+letter.to+'\n'+letter.subject;
  $('#requirement').textContent=[r.mail.body,r.mail.note].filter(Boolean).join('\n');

@@ -80,7 +80,12 @@ test('F20 · 真实个人面板与 Core，隔离受托来信',{timeout:90000},as
  await shot('UX3-paste');
  assert.equal((await run({action:'board'})).tasks.length,0);
  await open({linkVersion:1,incoming:letter},'incoming');
- await fill('needs','比较甲乙两家到货报价。甲含税 9500 元，运费 300 元。乙包邮 10200 元。');
+ await f.getByText('粘贴原信').click();
+ await paste.fill('Subject: '+letter.subject+'\n\n比较甲乙两家到货报价。甲含税 9500 元，运费 300 元。乙包邮 10200 元。');
+ await click('带入原信');
+ assert.equal(await f.locator('#mailFrom').inputValue(),letter.from);
+ assert.equal(await f.locator('#mailFolder').inputValue(),'spam');
+ assert.equal(await f.locator('#needs').inputValue(),'比较甲乙两家到货报价。甲含税 9500 元，运费 300 元。乙包邮 10200 元。');
  await click('识别任务');
  assert.ok(await button('承接并办理').isDisabled());
  assert.match(await f.locator('#origin').innerText(),/垃圾邮件/);
