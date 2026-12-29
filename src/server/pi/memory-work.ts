@@ -43,7 +43,8 @@ export async function processWork(api:AssistantAccess,w:string,work:Work,run:Run
  const input=JSON.stringify({...(risks.length?{risks}:{}),changes:docs.map(d=>{
   const body=d.body.slice(0,2400);
   seen.set(d.key,body.length);
-  return {...d,body,length:d.body.length,detail:d.detail.slice(0,800),
+  const {wrappedContext,...visible}=d;
+  return {...visible,body,length:d.body.length,detail:d.detail.slice(0,800),
    ...(d.detail.length>800?{contextLength:d.detail.length}:{})};
  }),related:previous.map(({key,text})=>({key,data:JSON.parse(text)}))});
  // Separate strict schemas keep irrelevant parameters out of a normal extract.
@@ -57,22 +58,44 @@ export async function processWork(api:AssistantAccess,w:string,work:Work,run:Run
    return save(args);
   }
  };
- async function save({key,kind,quote,method,condition,target,bases}:Record<string,string>){
+ async function save({key,kind,quote,method,condition,target,bases,counter,revisit}:Record<string,string>){
    verify();
    const d=docs.find(r=>r.key===key);
    if(!d||!key||!kind||!['observation','method','question','hypothesis','derive','finding'].includes(kind))invalid();
    const inferred=kind==='derive',result=kind==='finding',span=quote||d.body;
-   if(!d.body.slice(0,seen.get(key)).includes(span)||!condition?.trim()&&inferred||inferred&&(!method?.trim()||method.length>600||condition!.length>600)||
+   if(!condition?.trim()&&inferred||inferred&&(!method?.trim()||method.length>600||condition!.length>600)||
     !inferred&&method||result&&!subjects.some(r=>r.key===target)||!result&&target)invalid();
    if(!inferred&&!result&&condition)invalid();
-   if(result&&(!condition?.trim()||!d.body.slice(0,seen.get(key)).includes(condition)&&!d.detail.slice(0,800+Math.max(0,(seen.get(key)??0)-d.body.length)).includes(condition)))invalid();
+   if(result&&!condition?.trim())invalid();
+   if([counter,revisit].some(x=>x&&(!x.trim()||x.length>600)))invalid();
    const note=p.select(key,inferred?'method':kind,span,inferred?'':condition??'',[],d.body,work.receipt);
    if(!note)invalid();
+   // Core resolves the actual original. Check that exact position, never the
+   // concatenation of fields or the metadata of an attached document.
+   const read=seen.get(key)??0;
+   const visible=(at:typeof note.excerpt,text:string,whole=false)=>{
+    const detail=at.field==='detail';
+    const context:string=d.wrappedContext?JSON.parse(d.detail).context:d.detail;
+    const value=detail?context:d.body;
+    const end=detail?800+Math.max(0,read-d.body.length):read;
+    const stop=at.start+at.length;
+    if(value.slice(at.start,stop)!==text)return false;
+    // In a material envelope the first field is the original explanation.
+    // Count its encoded prefix, including escapes, against the read cursor.
+    if(detail&&d.wrappedContext){
+     const prefix=JSON.stringify({context:value.slice(0,stop)}).slice(0,-2);
+     if(prefix.length>end||!d.detail.startsWith(prefix))return false;
+    }else if(stop>end)return false;
+    if(whole)return !detail&&at.start===0&&text===d.body;
+    return value.indexOf(text)===value.lastIndexOf(text)&&!(detail?d.body:context).includes(text);
+   };
+   if(!visible(note.excerpt,span,!quote)||note.condition&&!visible(note.condition,condition!))invalid();
    // Only dependencies actually named by the Agent travel with an inference.
    // Legacy clients omitting the field can prove independence by exact quotation.
    const basis=inferred?bases===undefined?
     (d.body.includes(method!)&&d.body.includes(condition!)?[]:[...keys.filter(k=>k!==key),...previous.map(r=>r.key)]):
     [...new Set(bases.split(',').map(k=>k.trim()).filter(k=>k&&k!==key))]:[];
+   basis.sort();
    const origins=new Set<string>();
    for(const id of basis){
     if(keys.includes(id)||d.handoff?.some(h=>h.key===id)){origins.add(id);continue;}
@@ -84,16 +107,17 @@ export async function processWork(api:AssistantAccess,w:string,work:Work,run:Run
     for(const origin of data.inference?.origins??[])origins.add(origin);
    }
    const item={...note,...(d.attachment?{attachment:d.attachment}:{}),...(work.receipt?{review:true as const}:{}),...(target?{target}:{}),...(inferred?{inference:{method:method!,boundary:condition!,bases:basis,
+    ...(counter?{counter}:{}),...(revisit?{revisit}:{}),
     ...(origins.size?{origins:[...origins]}:{})}}:{})};
    batch.items.set(digest(item),{...item,turn:work.id});
    return '已暂存，完成后生效';
  }
  const tools:ManagementTool[]=[keep,{
-  name:'aurora_derive_method',description:'从当前事实归纳对后续决策有用的做法和适用条件。',preferStrictParameters:true,
-  allowed:{key:keys},fields:{key:'依据',method:'下次工作可直接采用的行动与待核事项',boundary:'适用条件与例外',...(previous.length||keys.length>1||docs.some(d=>d.handoff?.length)?{bases:'还依据或更新了哪些变化或已有经验，填对应 key，多个用逗号分隔，独立时留空'}:{}),...(docs.some(d=>d.body.length>800)?{quote:'长交付须选连续原文，最多800字'}:{})},
-  async run({key,method,boundary,quote,bases}){
+  name:'aurora_derive_method',description:'归纳有依据、对其他决策有用的做法、原因和边界。已有内容没有增量时可不写。',preferStrictParameters:true,
+  allowed:{key:keys},fields:{key:'依据',method:'下次工作可直接采用的行动与待核事项',boundary:'成立条件与范围',counter:'有据的例外或留空',revisit:'会改变判断的证据或留空',...(previous.length||keys.length>1||docs.some(d=>d.handoff?.length)?{bases:'还依据或更新了哪些变化或已有经验，填对应 key，多个用逗号分隔，独立时留空'}:{}),...(docs.some(d=>d.body.length>800)?{quote:'长交付须选连续原文，最多800字'}:{})},
+  async run({key,method,boundary,quote,bases,counter,revisit}){
    if(!key||!method||!boundary)invalid();
-   return save({key,kind:'derive',...(bases!==undefined?{bases}:{}),quote:quote??'',condition:boundary,method,target:''});
+   return save({key,kind:'derive',...(counter?{counter}:{}),...(revisit?{revisit}:{}),...(bases!==undefined?{bases}:{}),quote:quote??'',condition:boundary,method,target:''});
   }
  }];
  const feedback=docs.filter(d=>d.kind==='feedback'||d.kind==='self'||d.kind==='delivery'&&!d.key.includes(':supplement:')).map(d=>d.key);

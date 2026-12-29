@@ -1,9 +1,9 @@
 import {authorized,nextWindow,watermark,type Work} from './memory-work.ts';
 import {materialSourceKey} from './assistant-source-key.ts';
 import {commitInsights} from './business-memory.ts';
-import {outcomeRight,outcomeKeys} from './memory-outcomes.ts';
-import {restorable,readInsights,selectInsight} from './case-insights.ts';
-import {memoryImpact,memoryChanges,independentText} from './memory-impact.ts';
+import {originOf,outcomeRight,outcomeKeys} from './memory-outcomes.ts';
+import {annualScope,restorable,readInsights,selectInsight} from './case-insights.ts';
+import {caseChanges,memoryImpact,memoryChanges,independentText} from './memory-impact.ts';
 import {restrictedOutcome} from './memory-schema.ts';
 import {namedDelivery,canRetell,dependenciesCurrent,currentCaseMemory,exploreMemory,relatedDecisions,recalledRecord} from './case-memory.ts';
 import {savedExperience} from './legacy-experience.ts';
@@ -86,12 +86,27 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
   return db.prepare('SELECT payload FROM assistant_usage WHERE workspace_id=? AND actor_id=? ORDER BY rowid DESC LIMIT 100').all(w,actor).map(x=>JSON.parse(String(x.payload)));
  }
  // Private settings only. No changed grant is stored or passed to tools.
- function ownerMemories(includeStopped=false):import('../shared/assistant.ts').OwnerMemory[]{
+ function ownerMemories(includeStopped=false,details=false):import('../shared/assistant.ts').OwnerMemory[]{
   const p=read();
   if(!p.grant)return [];
   return readInsights(db,w,actor,{...p,state:'active',discovery:true},'','',[],undefined,false,undefined,Infinity,includeStopped?'all':'active').map(hit=>{
    const item=JSON.parse(hit.text);
-   return {key:hit.key,...(hit.stopped?{stopped:true}:{}),name:(hit.stopped?'已停用 · ':'')+hit.title+' · '+(item.inference?.method??item.quote),qualification:item.ownerCorrection??''};
+   const limited=item.kind==='agreement'&&!annualScope(item.quote);
+   const outcome=originOf(String(item.source));
+   const source=String(item.source).split('@')[0]!.split(':');
+   const direct=source.length===4&&source[0]==='memory'&&source[1]!=='insight';
+   const link=outcome?hit.link+(outcome.kind==='self'?'?completion='+outcome.record:
+    '?tab=delivery&delivery='+outcome.record+'&version='+outcome.version):
+    direct?hit.link+'?caseRecord='+source[2]+'&version='+source[3]:hit.link;
+   const uses=details&&!hit.stopped?memoryImpact(db,w,actor,p,hit.key,[]).flatMap(r=>{
+    if(!r.version||p.limits['brief:'+r.id+':'+r.version]||p.grant?.excluded?.includes('brief:'+r.id+':'+r.version))return [];
+    const task=db.prepare('SELECT name FROM tasks WHERE workspace_id=? AND creator_id=? AND id=?').get(w,actor,r.id);
+    return task?[{title:task.name+' · 说明书 v'+r.version,link:'/tasks/'+r.id+'?tab=brief&version='+r.version}]:[];
+   }):[];
+   const detail=details?{title:hit.title,text:item.inference?.method??item.quote,quote:item.quote,
+    boundary:item.inference?.boundary??item.condition??'',kind:item.inference?'inference':item.kind,at:hit.recorded!,link,
+    ...(direct?{version:Number(source[3])}:outcome?{version:outcome.version}:{}),uses}:undefined;
+   return {key:hit.key,...(limited?{limited:true}:{}),...(detail?{detail}:{}),...(hit.stopped?{stopped:true}:{}),name:(hit.stopped?'已停用 · ':'')+hit.title+' · '+(item.inference?.method??item.quote),qualification:item.ownerCorrection??''};
   });
  }
  function save(revision:number,x:PolicyChange,processor:string,object='',keys:string[]=[]){
@@ -121,7 +136,7 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
      if(!['correct','stop','restore','delete'].includes(action)||typeof qualification!=='string'||qualification.length>800||
         (action!=='correct'?qualification!=='':!qualification.trim()))invalid();
      const old=ownerMemories(true).find(item=>item.key===key);
-     if(!old||!!old.stopped!==(action==='restore')||action==='correct'&&qualification.trim()===old.qualification)throw new RootCommandError('REVISION_CONFLICT');
+     if(!old||action!=='delete'&&(old.limited||!!old.stopped!==(action==='restore'))||action==='correct'&&qualification.trim()===old.qualification)throw new RootCommandError('REVISION_CONFLICT');
      const id=randomUUID();
      commitInsights(db,w,owner,id,{epoch:p.epoch,items:new Map(),changes:new Map([[key,{key,action,qualification:qualification.trim(),...(x.relearn==='allow'?{relearn:'allow' as const}:{})}]])},
       [],code=>{throw new RootCommandError(code)},true);
@@ -237,6 +252,43 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
    checks.requests--;
    db.prepare('UPDATE assistant_preferences SET settings=? WHERE workspace_id=? AND actor_id=?').run(JSON.stringify(p),w,actor);
   },code=>{throw new RootCommandError(code);});
+ }
+ // Never call nextWork here: it can advance over empty receipt windows.
+ // A later successful window can supersede the live pending pointer. Count
+ // unresolved request receipts independently of the UI's recent history.
+ function learningStatus(processor:string):import('../shared/assistant.ts').LearningStatus{
+  const p=read(),c=p.continuity,live=authorized(p,processor);
+  const state=!c?'disabled':p.state==='paused'?'paused':!live?'changed':
+   c.pending&&!c.pendingTo?'blocked':!c.requests?'exhausted':'ready';
+  const status:import('../shared/assistant.ts').LearningStatus={state,sent:0,pending:0,failed:0,revised:0,processed:false,backlog:'unknown'};
+  if(!c)return status;
+  status.requests=c.requests;
+  status.processed=!!c.last;
+  const rows=db.prepare(`WITH events AS (
+    SELECT json_extract(payload,'$.requestId') id,json_extract(payload,'$.state') state,json_extract(payload,'$.at') at,
+     row_number() OVER (PARTITION BY json_extract(payload,'$.requestId') ORDER BY rowid DESC) n
+    FROM assistant_usage WHERE workspace_id=? AND actor_id=? AND json_extract(payload,'$.purpose')='后台学习'
+     AND json_extract(payload,'$.grantId')=? AND json_extract(payload,'$.processor')=?)
+    SELECT count(*) sent,sum(state='提交待核对') pending,sum(state='服务返回错误') failed,max(at) latest
+    FROM events WHERE n=1 AND id IS NOT NULL`).get(w,actor,c.grant,c.processor)!;
+  status.sent=Number(rows.sent);status.pending=Math.max(Number(rows.pending),c.pending?1:0);status.failed=Number(rows.failed);
+  if(rows.latest)status.lastDispatch=String(rows.latest);
+  if(!live||state==='blocked')return status;
+  const visible=new Set(ownerMemories().map(x=>x.key));
+  const revisions=db.prepare(`SELECT v.id,v.version,v.recorded FROM memory_versions v
+    WHERE v.workspace_id=? AND v.actor_id=? AND json_extract(v.data,'$.insight.changedBy') IS NULL
+     AND json_extract(v.data,'$.insight.turn') IN (
+      SELECT json_extract(payload,'$.operation') FROM assistant_usage WHERE workspace_id=? AND actor_id=?
+       AND json_extract(payload,'$.purpose')='后台学习' AND json_extract(payload,'$.grantId')=? AND json_extract(payload,'$.processor')=?)
+    ORDER BY v.recorded DESC`).iterate(w,actor,w,actor,c.grant,c.processor);
+  for(const row of revisions)if(visible.has('memory:insight:'+row.id+':'+row.version)){
+   status.revised++;status.lastRevision??=String(row.recorded);
+  }
+  if(Object.keys(p.limits).length||p.grant?.excluded?.length)return status;
+  const head=watermark(db,w,actor,true),from=c.pendingTo??c.position;
+  const newer=Object.entries(from).some(([k,v])=>Number(head[k as keyof typeof head])>v);
+  status.backlog=newer?'unprocessed':'caughtUp';
+  return status;
  }
  function nextWork(processor:string){
   for(;;){
@@ -376,7 +428,7 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
    }
    return hits;
   },
-  nextWork,charge:(work:Work,processor:string,keys?:readonly string[])=>handleWork(work,processor,'start',undefined,200,keys),
+  learningStatus,nextWork,charge:(work:Work,processor:string,keys?:readonly string[])=>handleWork(work,processor,'start',undefined,200,keys),
   reply:(work:Work,processor:string,status?:number)=>handleWork(work,processor,'reply',undefined,status),
   complete:(work:Work,processor:string,learning?:import('./case-insights.ts').Learning)=>handleWork(work,processor,'finish',learning),
   preferences(){scope(w);return preferences(storedPolicy(db,w,actor));},
@@ -397,6 +449,7 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
     db.prepare('UPDATE assistant_preferences SET settings=? WHERE workspace_id=? AND actor_id=?').run(JSON.stringify(p),w,actor);
    }
   },
+  caseChanges:(id:string,exclude:readonly string[])=>caseChanges(db,w,actor,read(),id,exclude),
   ownerMemories,changes:(exclude:readonly string[]=[],task?:string)=>memoryChanges(db,w,actor,read(),exclude,task).map(({origin,...c})=>c),insight,insights,select,recall,recalled,focus,restoreKey,uniqueSubject,controlReceipt,currentMemory,storedExperience,memoryImpact:(source:string,exclude:string[]=[])=>memoryImpact(db,w,actor,read(),source,exclude),confirmed(o:Outcome){scope(w);return confirmedMethod(db,w,actor,o);},outcomes(){scope(w);return availableOutcomes(db,w,actor);},fact(o:Outcome){scope(w);return outcomeFact(db,w,actor,o);},
   impact(ids:string[]){return methodImpact(db,w,actor,ids,read().limits);},read,save,record,history,assets,dependencies,consume};
 }

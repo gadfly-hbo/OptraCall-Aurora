@@ -349,25 +349,50 @@ export function relatedDecisions(db:DatabaseSync,w:string,actor:string,p:Policy,
 // Distinguish an actual correction/withdrawal from a change of visibility.
 // Only the first may produce a reminder. Never infer it from a failed read.
 export function changedEvidence(db:DatabaseSync,w:string,actor:string,p:Policy,key:string,exclude:readonly string[]){
- if(!mayRecall(p)||excluded(p,exclude,key))return;
- let change:string|undefined;
- if(key.startsWith('memory:insight:')){
-  const [,,insight,n]=key.split(':');
-  const row=db.prepare(`SELECT json_extract(data,'$.insight.source') source FROM memory_versions
-   WHERE workspace_id=? AND actor_id=? AND id=? AND version=?`).get(w,actor,insight!,n!);
-  if(!row?.source)return;
-  const latest=db.prepare(`SELECT version,recorded,json_extract(data,'$.blocked') blocked,json_extract(data,'$.archived') archived
-   FROM memory_versions WHERE workspace_id=? AND actor_id=? AND id=? ORDER BY version DESC LIMIT 1`).get(w,actor,insight!);
-  if(!latest||latest.archived||latest.blocked&&latest.blocked!=='stop'||excluded(p,exclude,'memory:insight:'+insight+':'+latest.version))return;
-  if(Number(latest.version)>Number(n))change=String(latest.recorded);
-  key=String(row.source);
+ type Change={at:string;origin:string};
+ if(!mayRecall(p))return [];
+ const changes=new Map<string,Change>(),seen=new Set<string>();
+ const pending=[key];
+ // Walk only explicit versioned dependencies. A hidden or unverifiable
+ // co-basis must not reveal a relationship through the visible endpoint.
+ while(pending.length){
+  let origin=pending.pop()!;
+  if(seen.has(origin))continue;
+  seen.add(origin);
+  if(excluded(p,exclude,origin))return [];
+  let change:string|undefined;
+  if(origin.startsWith('memory:insight:')){
+   if(!p.grant?.memory)return [];
+   const [,,insight,n]=origin.split(':');
+   const row=db.prepare(`SELECT json_extract(data,'$.insight.source') source,
+     json_extract(data,'$.insight.inference.bases') bases FROM memory_versions
+     WHERE workspace_id=? AND actor_id=? AND id=? AND version=?`).get(w,actor,insight!,n!);
+   if(!row?.source)return [];
+   const latest=db.prepare(`SELECT version,recorded,json_extract(data,'$.blocked') blocked,json_extract(data,'$.archived') archived
+    FROM memory_versions WHERE workspace_id=? AND actor_id=? AND id=? ORDER BY version DESC LIMIT 1`).get(w,actor,insight!);
+   if(!latest||latest.archived||latest.blocked&&latest.blocked!=='stop'||excluded(p,exclude,'memory:insight:'+insight+':'+latest.version))return [];
+   if(Number(latest.version)>Number(n))change=String(latest.recorded);
+   if(row.bases)pending.push(...JSON.parse(String(row.bases)));
+   origin=String(row.source);
+  }
+  if(origin.startsWith('memory:outcome:')){
+   if(!currentCaseMemory(db,w,actor,p,origin,exclude))return [];
+   continue;
+  }
+  const [,id,record,v]=origin.split('@')[0]!.split(':');
+  if(!id||!record||!v||id==='personal'||!permitted(p,exclude,id,record+':'+v))return [];
+  const row=db.prepare(`SELECT version,actor_id,recorded_at FROM case_record_versions
+    WHERE workspace_id=? AND case_id=? AND record_id=? ORDER BY version DESC LIMIT 1`).get(w,id,record);
+  if(!row||row.actor_id!==actor||!permitted(p,exclude,id,record+':'+row.version))return [];
+  if(Number(row.version)===Number(v)&&!currentCaseMemory(db,w,actor,p,origin,exclude))return [];
+  // A superseded record cannot itself be current. Its explicit upstream
+  // evidence still has to be visible before disclosing any downstream use.
+  if(Number(row.version)>Number(v)&&origins(db,w,actor,origin.split('@')[0]!).some(
+   source=>!currentCaseMemory(db,w,actor,p,source,exclude)))return [];
+  const at=Number(row.version)>Number(v)?String(row.recorded_at):change;
+  if(at&&at>(changes.get(origin)?.at??''))changes.set(origin,{at,origin});
  }
- const [,id,record,v]=key.split('@')[0]!.split(':');
- if(!id||!record||!v||id==='personal'||!permitted(p,exclude,id,record+':'+v))return;
- const row=db.prepare(`SELECT version,actor_id,recorded_at FROM case_record_versions
-   WHERE workspace_id=? AND case_id=? AND record_id=? ORDER BY version DESC LIMIT 1`).get(w,id,record);
- if(!row||row.actor_id!==actor||!permitted(p,exclude,id,record+':'+row.version))return;
- return Number(row.version)>Number(v)?String(row.recorded_at):change;
+ return [...changes.values()].sort((a,b)=>b.at.localeCompare(a.at));
 }
 
 // An unambiguous local filename and its exact business owner are a lookup,

@@ -103,7 +103,38 @@ function publication(db:DatabaseSync){
 
 // This projection is for the owner only. It deliberately returns no old
 // wording, source identifiers, recipients or out-of-scope counts.
-export function memoryChanges(db:DatabaseSync,w:string,actor:string,p:Policy,exclude:readonly string[],task?:string,bySource=false){
+type Occurrence={id:string;origin:string;state:'needsEvidence'|'replacementDraft'|'replaced';history:boolean;
+ current:number;version:number|null;draft?:number;retained?:{start:number;end:number}[];referenceOnly?:true};
+
+// A private projection over receipts, before notification grouping. Only
+// changes from this Case are in scope. No withdrawn text or internal keys.
+export function caseChanges(db:DatabaseSync,w:string,actor:string,p:Policy,caseId:string,exclude:readonly string[]){
+ if(!mayRecall(p)||p.grant?.excerpt)return [];
+ if(!db.prepare(`SELECT 1 FROM case_record_versions WHERE workspace_id=? AND actor_id=? AND case_id=?
+  AND (state<>'active' OR version>1) LIMIT 1`).get(w,actor,caseId))return [];
+ const record=db.prepare(`SELECT r.code FROM case_records r JOIN case_record_versions v
+  ON v.workspace_id=r.workspace_id AND v.case_id=r.case_id AND v.record_id=r.id
+  WHERE r.workspace_id=? AND r.case_id=? AND r.id=? AND v.version=? AND v.actor_id=?`);
+ const task=db.prepare('SELECT code,name FROM tasks WHERE workspace_id=? AND creator_id=? AND id=?');
+ const rows:string[]=[];
+ const blocked=new Set([...exclude,...p.grant?.excluded??[],...Object.keys(p.limits)]);
+ memoryChanges(db,w,actor,p,exclude,undefined,false,x=>{
+  const [,origin,id,v]=x.origin.split('@')[0]!.split(':');
+  if(origin!==caseId||!id||!v||blocked.has('brief:'+x.id+':'+x.current)||
+    x.version!==null&&blocked.has('brief:'+x.id+':'+x.version))return;
+  const r=record.get(w,caseId,id,v,actor),t=task.get(w,actor,x.id);
+  if(!r||!t)return;
+  const state=x.referenceOnly?'仅引用，使用待核':x.state==='replaced'?'已保存替代版，新依据另核':
+   x.state==='replacementDraft'?'仅有替代稿，未正式替换':'仍缺有效依据';
+  const part=x.retained?.length?'，原稿位置 '+x.retained.map(s=>s.start+'–'+s.end).join('、'):'';
+  const target=x.referenceOnly?'引用':('采用稿 r'+x.draft+part);
+  rows.push(r.code+' v'+v+' → '+t.name+' '+t.code+' · '+target+
+   (x.version===null?'（未证实保存）':' v'+x.version)+'，现 v'+x.current+'，'+state+(x.history?'，曾交接，历史保留':''));
+ },caseId);
+ return rows;
+}
+
+export function memoryChanges(db:DatabaseSync,w:string,actor:string,p:Policy,exclude:readonly string[],task?:string,bySource=false,detail?:(row:Occurrence)=>void,originCase?:string){
  type Change={origin?:string;referenceOnly?:true;id:string;state:'needsEvidence'|'replacementDraft'|'replaced';history:boolean;stamp:string;at:string};
  const result=new Map<string,Change>();
  if(!mayRecall(p))return [];
@@ -118,9 +149,13 @@ export function memoryChanges(db:DatabaseSync,w:string,actor:string,p:Policy,exc
   const id=String(r.id);
   if(['task:'+id,'case:'+r.case_id,'focus:'+r.case_id].some(blocked))continue;
   for(const key of JSON.parse(String(r.background)) as string[]){
+   if(originCase&&!key.startsWith('memory:'+originCase+':')&&
+      !(p.grant?.memory&&key.startsWith('memory:insight:')))continue;
    if(!key.startsWith('memory:')||blocked(key)||currentCaseMemory(db,w,actor,p,key,exclude))continue;
-   const change=changedEvidence(db,w,actor,p,key,exclude);
-   if(!change)continue;
+   const evidence=changedEvidence(db,w,actor,p,key,exclude)
+    .filter(e=>!originCase||e.origin.startsWith('memory:'+originCase+':'));
+   if(!evidence.length)continue;
+   const change=evidence[0]!.at;
    const doc=current.get(actor,w,id);
    if(!doc||doc.actor_id!==actor)continue;
    const from=saved.get(w,actor,id,r.draftId!,Number(r.draft)+1,r.body!,Number(r.draft)+1,r.body!);
@@ -133,6 +168,10 @@ export function memoryChanges(db:DatabaseSync,w:string,actor:string,p:Policy,exc
    const state=from&&Number(doc.current_version)>Number(from.version)&&!stillInUse&&
     (!draft||independentText(r.affected,String(doc.draft)))?'replaced':
     draft&&independentText(r.affected,String(doc.draft))?'replacementDraft':'needsEvidence';
+   if(detail){
+    const spans=r.retained&&JSON.parse(String(r.background)).length===1?JSON.parse(String(r.retained)):[];
+    for(const {origin} of evidence)detail({id,origin,state,history,current:Number(doc.current_version),version:from?Number(from.version):null,draft:Number(r.draft),retained:spans});
+   }
    const group=bySource?id+key:id;
    const before=result.get(group);
    if(!before||before.state==='replaced'&&state!=='replaced'||before.state==='replacementDraft'&&state==='needsEvidence')
@@ -149,20 +188,21 @@ export function memoryChanges(db:DatabaseSync,w:string,actor:string,p:Policy,exc
  const materials=db.prepare('SELECT reference_json FROM brief_version_materials WHERE workspace_id=? AND document_id=? AND version=?');
  for(const row of selected.iterate(w,actor,actor,...(task?[task]:[]))){
   const id=String(row.id),prior=result.get(id);
-  if(prior?.state==='needsEvidence'||['task:'+id,'case:'+row.case_id,'focus:'+row.case_id,'brief:'+id+':'+row.version].some(blocked))continue;
+  if(!detail&&prior?.state==='needsEvidence'||['task:'+id,'case:'+row.case_id,'focus:'+row.case_id,'brief:'+id+':'+row.version].some(blocked))continue;
   const refs=JSON.parse(String(row.references_json)).filter((r:{kind:string})=>r.kind==='decision');
   for(const input of materials.all(w,row.doc!,row.version!)){
    const m=JSON.parse(String(input.reference_json));
    if(m.reference.kind==='case_record'&&m.range.kind!=='metadata'&&!blocked('material:'+m.key)&&!blocked(materialSourceKey(m)))refs.push(m.reference);
   }
   for(const r of refs){
-   if(r.workspaceId!==w)continue;
+   if(r.workspaceId!==w||originCase&&r.caseId!==originCase)continue;
    const key=['memory',r.caseId,r.recordId,r.version].join(':');
-   const at=changedEvidence(db,w,actor,p,key,exclude);
+   const at=changedEvidence(db,w,actor,p,key,exclude)[0]?.at;
    if(!at)continue;
    const history=consequences(db,w,actor,id,Number(row.version)).handoffs.some(h=>h.facts.includes('sent'));
+   detail?.({id,origin:key,state:'needsEvidence',history,current:Number(row.version),version:Number(row.version),referenceOnly:true});
    result.set(bySource?id+key:id,{id,origin:key,state:'needsEvidence',referenceOnly:true,history,stamp:checksum(w,actor,id,key,at),at});
-   if(!bySource)break;
+   if(!bySource&&!detail)break;
   }
  }
  return [...result.values()];

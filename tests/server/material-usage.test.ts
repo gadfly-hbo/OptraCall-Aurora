@@ -26,3 +26,30 @@ test('K06-6 only the selected exact knowledge links back to each preparation, on
  assert.equal(m.usage(w,{...a,fingerprint:b.fingerprint}).counts.tasks,0);
  assert.doesNotMatch(JSON.stringify(used),/接收人|仅原交接可见的正文/);
 });
+
+test('KM2 · 两份说明书的实际选段可由终版决定双向核实，未选文字不随反查带出',async t=>{
+ const dir=mkdtempSync(join(tmpdir(),'aurora-two-sources-'));
+ const store=openWorkspaceStore(dir);
+ t.after(()=>{store.close();rmSync(dir,{recursive:true,force:true})});
+ const w=store.workspace.id,api=store.forActor({kind:'local',id:'synthetic-usage',name:'合成使用者'});
+ const op=()=>({workspaceId:w,operationId:randomUUID()});
+ const a=api.createCase({...op(),name:'联合审阅'});
+ const materials=['核实数量','核实期限'].map(name=>{
+  const task=api.createTask({...op(),name,initialBrief:{body:name+'未选背景',references:[],providedBy:''}});
+  return {reference:{kind:'task_brief' as const,workspaceId:w,taskId:task.id,version:1},
+   range:{kind:'excerpt' as const,start:0,end:name.length}};
+ });
+ const decision=await api.caseRecords.writeWithMaterials({...op(),caseId:a.id,expectedRevision:a.revision,
+  action:'create',kind:'decision',content:'第一份用于计量，第二份确定期间。',detail:'',person:'本人',
+  factAt:'2026-12-01T00:00:00Z',materials});
+ for(const {reference,range} of materials){
+  const usage=api.materials.usage(w,reference);
+  const item=usage.items.find(x=>x.kind==='case'&&x.id===a.id)!;
+  const use=item.uses.find(x=>x.slot==='case_record')!;
+  assert.equal(use.recordId,decision.records[0]!.id);
+  const record=api.caseRecords.view(w,item.id).records.find(x=>x.id===use.recordId&&x.version===use.version)!;
+  const picked=record.materials!.find(m=>m.reference.kind==='task_brief'&&m.reference.taskId===reference.taskId)!;
+  assert.deepEqual(picked.range,range);
+  assert.doesNotMatch(JSON.stringify([usage,picked]),/未选背景/);
+ }
+});

@@ -5,6 +5,11 @@ import type {DecisionHelp} from '../shared/assistant.ts';
 import {inEnglish} from './language.ts';
 const label=(zh:string,en:string)=>inEnglish()?en:zh;
 
+export const memoryDeletionNotice=()=>label(
+ '这条经验和直接或间接依赖它的个人记忆都将删除，无法恢复。原件、正式知识、历史交接和必要回执保留。外部已读内容无法收回，其他副本清理情况未知。默认阻止从同一来源重新学习。',
+ 'This permanently deletes this insight and all personal memories that depend on it, directly or indirectly. Originals, formal knowledge, past handoffs and required receipts remain. Content already read elsewhere cannot be recalled. Other copies are unverified. Relearning from the same source is blocked by default.'
+);
+
 export function Continuity({state}:{state:ReturnType<typeof usePolicy>}){
  const p=state.policy!,c=p.continuity;
  const [risk,optIn]=useState(c?.risk??false);
@@ -104,7 +109,7 @@ export function TaskHelp({w,actor,id,revision,notice}:{w:string;actor:string;id:
  <button type="button" disabled={busy} onClick={()=>void control(help.key,'stop')}>{label('停用','Stop using')}</button>
  <button type="button" disabled={busy} onClick={()=>{relearn(false);edit(undefined);confirm(help.key)}}>{label('删除经验','Delete insight')}</button>
  {deleting===help.key&&<div>
- <p>{label('仅删除这条经验，保留原件和正式知识。默认阻止从同源重新学习。','Keep the original and formal knowledge. Block relearning from this source by default.')}</p>
+ <p>{memoryDeletionNotice()}</p>
  <label><input type="checkbox" checked={allow} disabled={busy} onChange={e=>relearn(e.target.checked)}/>{label('允许从原件重新学习','Allow relearning from the original')}</label>
  <button type="button" disabled={busy} onClick={()=>confirm(undefined)}>{label('取消','Cancel')}</button>
  <button type="button" className="td-confirm-delete" disabled={busy} onClick={()=>void control(help.key,'delete')}>{label('确认删除','Confirm deletion')}</button>
