@@ -227,8 +227,9 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
      query=resolved;
     }
     const term=query.trim().toLowerCase(),start=Number(offset);
-    const q=scope.learning?term.replace(/^@experience\s+/u,''):term;
-    const directory=q&&scope.learning?await scope.expand(q,start,signal):undefined;
+    const continuation=scope.learning&&term.match(/^@experience\+(\d{1,8})\s+/u);
+    const q=continuation?term.slice(continuation[0].length):scope.learning?term.replace(/^@experience\s+/u,''):term;
+    const directory=q&&scope.learning?await scope.expand(q,start,signal,continuation?Number(continuation[1]):0):undefined;
     scope.verifyAccess();
     const exact=scope.eligible.find(x=>x.key===query);
     if(scope.learning&&!exact&&/^(?:memory|record|brief|task):/u.test(q))
@@ -250,7 +251,11 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
         const preview=[data.ownerCorrection,data.inference?.method??data.quote??data.observation,data.inference?.boundary??data.condition??data.context].filter(Boolean).join(' · ');
         return {key:x.key,ref:reference(x.key),title:x.title,use:scope.use(x),preview:[...preview].slice(0,96).join(''),truncated:[...preview].length>96};
        })}
-     :{total:directory?.total??matches.length,start,items:found.map(x=>({key:x.key,ref:reference(x.key),title:x.title,use:scope.use(x),level:x.level}))};
+     :{total:directory?.total??matches.length,start,
+       ...(directory?.discovery&&!directory.discovery.complete?{
+        notice:'仅为当前可核范围内的线索，补查不完整，不代表不存在。按需查阅原件或浏览 @experience。',
+        ...(directory.discovery.next?{nextQuery:'@experience+'+directory.discovery.next+' '+q}:{})}:{}),
+       items:found.map(x=>({key:x.key,ref:reference(x.key),title:x.title,use:scope.use(x),level:x.level,basis:directory?.basis?.get(x.key)}))};
     store.amend(c,op,turn=>{
      requirePending(turn);
      for(const x of found){

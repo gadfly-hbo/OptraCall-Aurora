@@ -1321,3 +1321,47 @@ test('A-01 X45-W X46-W X47-W · 失权、改稿和越权均不可套用原决定
  assert.equal(result.version,4);
  assert.equal((await view(result)).snapshot.body,'先查直营，再查加盟');
 });
+
+test('K15 WorkBuddy 同权查找先于文字截断，排除上游后不再返回', {skip:!process.env.AURORA_SEMANTICA_PYTHON},async t=>{
+ const {agent,k,exp,discover}=await journey(t);
+ const q='⽬的'; // compatibility ideograph, absent from literal matches
+ const result=await discover('pool',q);
+ assert.ok(result.items.some(x=>x.id===exp.id));
+ await agent('exclude',{id:k.id},'pool');
+ assert.ok(!(await discover('pool',q)).items.some(x=>x.id===exp.id));
+ const hidden=await discover('pool','目的型商圈');
+ assert.equal(hidden.candidates,0);
+ assert.equal(hidden.incomplete,false);
+});
+
+test('K15 WorkBuddy 仅受限经验衍生的正式知识不可由计数推断',async t=>{
+ const {run,confirm,agent,exp,from,k,discover}=await journey(t);
+ const name='衍生独有内容';
+ const four=await confirm(await run({action:'kSave',key:key(),name:'标准',body:name,from,experience:exp,target:k}));
+ assert.ok((await discover('permitted',name)).items.some(x=>x.id===four.id));
+ await agent('exclude',{id:exp.id},'fresh');
+ const result=await discover('fresh',name);
+ assert.ok(!result.items.some(x=>x.id===four.id));
+ assert.equal(result.candidates,0);
+ assert.equal(result.incomplete,false);
+});
+
+test('K15 WorkBuddy 经验目录按获准条目分页，受限上游不产生缺口或下一页',async t=>{
+ const {agent,from,k,exp}=await journey(t);
+ const ids=[exp.id];
+ for(let i=1;i<=4;i++){
+  const lesson=await agent('learn',{...note,id:from.reportId,name:'不同观察'+i});
+  ids.push(lesson.id);
+ }
+ const page=(offset=0)=>agent('discover',{name:'@experience',offset},'directory');
+ const first=await page();
+ assert.equal(first.nextOffset,4);
+ const last=await page(first.nextOffset);
+ assert.equal(last.nextOffset,undefined);
+ assert.deepEqual([...first.items,...last.items].map(x=>x.id).sort(),ids.sort());
+ await agent('exclude',{id:k.id},'directory');
+ for(const offset of [0,4]){
+  const hidden=await page(offset);
+  assert.deepEqual([hidden.items,hidden.incomplete,hidden.nextOffset],[[],false,undefined]);
+ }
+});

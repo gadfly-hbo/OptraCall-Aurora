@@ -189,7 +189,7 @@ export function conflictingReferences(left:string,right:string,focus:string,sele
 }
 type Hit={recorded?:string;reusable?:boolean;stopped?:boolean;key:string;title:string;text:string;link:string;score:number;priority:boolean};
 export function readInsights(db:DatabaseSync,w:string,actor:string,p:Policy,query:string,conversation:string,
- exclude:readonly string[],exact?:string,parentOnly=false,subject?:{kind:string;quote:string},limit=6,ownerList:false|'active'|'all'=false,results=false):Hit[]{
+ exclude:readonly string[],exact?:string,parentOnly=false,subject?:{kind:string;quote:string},limit=6,ownerList:false|'active'|'all'=false,results=false,poolOffset?:number):Hit[]{
  if(!mayRecall(p))return [];
  const rows=db.prepare(`SELECT v.id,v.version,v.data,v.recorded FROM memory_versions v
   WHERE v.workspace_id=? AND v.actor_id=? AND json_type(v.data,'$.insight')='object'
@@ -202,6 +202,8 @@ export function readInsights(db:DatabaseSync,w:string,actor:string,p:Policy,quer
  for(const row of rows){
   const key='memory:insight:'+row.id+':'+row.version;
   const data=JSON.parse(String(row.data)),note:Insight=data.insight;
+  // Discovery is scoped separately from exact reads and the owner's management list.
+  if(poolOffset!==undefined&&(!p.grant?.memory||data.archived||note.agreement||note.statement||note.kind==='choice'))continue;
   if(data.blocked&&!restorable(db,w,actor,p,key,exclude))continue;
   if(exact&&exact!==key||!exact&&data.archived||exclude.includes(key)||p.limits[key]||p.grant?.excluded?.includes(key))continue;
   if(parentOnly&&data.archived)continue;
@@ -236,12 +238,16 @@ export function readInsights(db:DatabaseSync,w:string,actor:string,p:Policy,quer
    ([note.inference?.method,note.inference?.boundary,note.inference?.counter,note.inference?.revisit].join(' ')+' '+source.name+' '+quote+' '+condition+' '+(note.qualification??'')+' '+(parent?.title??'')).toLowerCase();
   const priority=!!note.revises||!!note.statement||!!note.qualification||note.kind==='counter'||!!note.inference?.counter&&[...terms].some(t=>note.inference!.counter!.toLowerCase().includes(t));
   const score=[...terms].filter(t=>hay.includes(t)).length;
-  if(!ownerList&&!exact&&!score)continue;
+  if(poolOffset!==undefined){
+   if(poolOffset>0){poolOffset--;continue;}
+  }else if(!ownerList&&!exact&&!score)continue;
   if(results&&!method&&conflictingReferences(query,hay,quote+' '+condition))continue;
   if(results&&score===1&&![...terms].some(t=>quote.toLowerCase().includes(t)||t.length>=3&&hay.includes(t)))continue;
   found.push({key,recorded:String(row.recorded),reusable:note.kind==='method'||note.kind==='agreement',...(data.blocked?{stopped:true}:{}),priority,title:names[note.kind]+' · '+source.name,text:JSON.stringify({original:originalData,comparison:parentOnly?note.comparison:note.comparison&&{...note.comparison,observation:undefined},progress:!parentOnly&&['question','hypothesis'].includes(note.kind)?progress(db,w,actor,p,key,exclude):undefined,year:owner?.year,statedAt:note.statement?row.recorded:undefined,kind:note.kind,quote,condition,
    revises:note.revises,retells:note.retells,caseOnly:note.kind==='choice'?source.case_id:undefined,inference:note.inference,source:note.source,detail:source.detail,ownerCorrection:note.qualification,target:note.target,review:o?.review?.decision==='supplement'?'supplement':undefined}),link:owner?'/':o?'/tasks/'+o.origin.taskId:'/cases/'+source.case_id,score});
+  if(poolOffset!==undefined&&found.length===limit)break;
  }
+ if(poolOffset!==undefined)return found;
  // Active corrections and counterexamples retain a place regardless
  // of age. Other matches stay in Core, accessible by a narrower query.
  return found.sort((a,b)=>(results?b.score-a.score:0)||Number(b.priority)-Number(a.priority)||Number(!!b.reusable)-Number(!!a.reusable)||b.score-a.score).slice(0,limit);
