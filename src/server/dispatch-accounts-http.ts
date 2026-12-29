@@ -1,4 +1,4 @@
-import {feedback} from './dispatch-feedback.ts';
+import {compareReply,feedback} from './dispatch-feedback.ts';
 import type {ReplyDecision,ReplyFeedback} from '../shared/dispatch.ts';
 import {replies} from './dispatch-replies.ts';
 import {submission} from './dispatch-submission.ts';
@@ -32,7 +32,7 @@ export function accountHttp(root:RootCommands,workspace:string,actor:string,dir:
  const mail=mailHttp(dispatch,workspace);
  const handle=async(req:IncomingMessage,res:ServerResponse)=>{
   if(await mail(req,res))return true;
-  const check=/^\/api\/dispatch\/replies(?:\/([a-f0-9-]{36})(\/(?:original|review|save|saved|stored|part|feedback))?)?$/u.exec(req.url??'');
+  const check=/^\/api\/dispatch\/replies(?:\/([a-f0-9-]{36})(\/(?:original|review|save|saved|stored|part|compare|feedback))?)?$/u.exec(req.url??'');
   const contacts=req.url==='/api/dispatch/contacts';
   if(!check&&!contacts&&req.url!=='/api/dispatch/accounts')return false;
   const cancel=new AbortController();
@@ -45,6 +45,13 @@ export function accountHttp(root:RootCommands,workspace:string,actor:string,dir:
     }
     if(req.method!=='POST')throw new RequestError(405,'METHOD_NOT_ALLOWED');
     const data=await body(req,check[2]==='/feedback'?65536:2048);
+    if(check[2]==='/compare'){
+     const {key,digest,roundId,confirm}=data;
+     if(!uuid(check[1])||data.workspaceId!==workspace||!uuid(roundId)||typeof key!=='string'||typeof digest!=='string'||
+      ![key,digest].every(x=>/^[a-f0-9]{64}$/u.test(x))||Object.keys(data).filter(k=>k!=='confirm').sort().join()!=='digest,key,roundId,workspaceId'||
+      confirm!==undefined&&(typeof confirm!=='string'||!/^[a-f0-9]{64}$/u.test(confirm)))throw Error('INVALID_INPUT');
+     json(res,200,await compareReply(root,check[1],{workspaceId:workspace,key,digest,roundId,...(confirm?{confirm}:{})}));return true;
+    }
     if(check[2]==='/feedback'){
      if(!uuid(check[1])||data.workspaceId!==workspace||
       Object.keys(data).filter(k=>k!=='external'&&k!=='response').sort().join()!=='action,body,digest,key,roundId,verified,workspaceId')throw Error('INVALID_INPUT');

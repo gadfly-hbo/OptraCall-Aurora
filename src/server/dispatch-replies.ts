@@ -30,6 +30,16 @@ export function associate(rounds:Round[],headers:Header[],known=new Set(rounds.m
  // the service submission id. Never learn a new original id from a reply.
  const originals=new Map<Round,Header|null>();
  for(const r of rounds){
+  // QQ can rewrite Message-ID. A matching sent copy explains the
+  // discrepancy but cannot silently supersede the dispatch ledger.
+  const qq=messages.filter(m=>m.source?.kind==='qq'&&m.sent&&m.subject===r.subject);
+  if(qq.length){
+   const m=qq[0]!;
+   originals.set(r,qq.length===1&&m.key&&!conflicts.has(m.key)&&m.messageId&&!duplicates.has(m.messageId)&&
+    (m.messageId===r.messageId||!known.has(m.messageId))&&!m.junk&&!m.automatic&&m.from===r.from.toLowerCase()&&
+    m.to.length===1&&m.to[0]===r.to.toLowerCase()&&Date.parse(m.at)>=Date.parse(r.at)-60000?m:null);
+   continue;
+  }
   if(!r.serviceId)continue;
   const service=(m:Header)=>m.source?.kind==='gmail'&&m.source.id===r.serviceId;
   // Overlapping batches can observe different labels for the same provider
@@ -54,7 +64,8 @@ export function associate(rounds:Round[],headers:Header[],known=new Set(rounds.m
   for(const r of candidates){
    const original=originals.get(r);
    const exact=!!original&&h.references.includes(original.messageId);
-   const reason=r.closed?'原轮次已结束，请核对历史记录':h.junk?'垃圾邮件，需独立核实':h.automatic?/^(?:mailer-daemon|postmaster)@/iu.test(h.from)?'疑似退信，请核对原邮箱':'自动通知或转发':candidates.length!==1||new Set(h.references).size>1?'涉及多个轮次':
+   const rewritten=original?.source?.kind==='qq'&&original.messageId!==r.messageId;
+   const conflict=r.closed?'原轮次已结束，请核对历史记录':h.automatic?/^(?:mailer-daemon|postmaster)@/iu.test(h.from)?'疑似退信，请核对原邮箱':'自动通知或转发':candidates.length!==1||new Set(h.references).size>1?'涉及多个轮次':
     h.references.some(ref=>known.has(ref)&&ref!==r.messageId)?'涉及多个轮次':
     !h.key||conflicts.has(h.key)?'原信标识冲突，请在邮箱核对':
     !h.messageId||known.has(h.messageId)||duplicates.has(h.messageId)?'原信标识缺失或重复':
@@ -62,9 +73,14 @@ export function associate(rounds:Round[],headers:Header[],known=new Set(rounds.m
     original===null||original&&(Date.parse(h.at)<Date.parse(original.at)||h.references.length&&!exact)?'已发原件与引用冲突':
     !Number.isFinite(Date.parse(h.at))||!Number.isFinite(Date.parse(r.at))?'收发时间待核':
     Date.parse(h.at)<Date.parse(r.at)?'时间早于发出':subject!==r.subject?'主题或版次变化':
-    r.thread&&h.thread!==r.thread&&(h.thread||!exact)?'会话不一致':
-    !exact&&!h.references.includes(r.messageId)&&(!r.thread||r.thread!==h.thread)?'原信引用不足':'';
+    r.thread&&h.thread&&h.thread!==r.thread?'会话不一致':'';
+   const reason=conflict||(h.junk?'垃圾邮件，需独立核实':
+    r.thread&&!h.thread&&!exact?'会话不一致':
+    rewritten?'QQ 已发标识与派发记录不同，请本人核对':
+    !exact&&!h.references.includes(r.messageId)&&(!r.thread||r.thread!==h.thread)?'原信引用不足':'');
    items.push({key:hash(r.account+':'+h.key),task:r.task,operation:r.operation,at:h.at,from:h.from,
+    blocked:!!conflict,comparison:{sentAt:r.at,to:r.to,server:original===null?'conflict':!original?'missing':original.messageId===r.messageId?'same':'different',
+     reference:exact?'sent':h.references.includes(r.messageId)?'ledger':h.references.length?'other':'none'},
     originalSubject:r.subject,recipient:r.from,subject:h.subject.slice(0,500),junk:h.junk,matched:!reason,reason:reason||(exact?'双方、版次与服务已发原件相符':'双方、版次与原信线索相符')});
   }
  }
@@ -96,10 +112,10 @@ export function replies(root:RootCommands,book:ReturnType<typeof accounts>,clien
  const records=root.dispatchDirectory;
  const selections=new Map<string,{item:ReplyHint;h:Header;round:Round;expires:number;revision:number}>();
  function project(workspace:string,item:ReplyHint,h:Header,moved:boolean):ReplyHint{
-  if(item.reason==='原信标识冲突，请在邮箱核对'||item.reason==='原轮次已结束，请核对历史记录'||item.reason==='已发原件与引用冲突')return item;
+  if(item.blocked)return item;
   const last=records.latestReview(workspace,item.key);
   if(!last)return moved?{...item,matched:false,reason:'疑似跨目录或标识变化，请核对已收原信'}:item;
-  if(last.fingerprint!==fingerprint(h))return {...item,matched:false,reason:'原信标识冲突，请在邮箱核对'};
+  if(last.fingerprint!==fingerprint(h))return {...item,blocked:true,matched:false,reason:'原信标识冲突，请在邮箱核对'};
   const {revision,action,at,reason,roundId}=last;
   const matched=action==='link'&&roundId===item.operation&&last.task===item.task;
   return {...item,matched,review:{revision,action,roundId,at,reason},
@@ -153,18 +169,21 @@ export function replies(root:RootCommands,book:ReturnType<typeof accounts>,clien
       validate();
       if(!credential.entry.read)throw Error('REAUTHORIZE');
       const items:Header[]=[];
+      const coverage=new Set<string>();
       let partial=false;
       for(let i=0;i<rounds.length;i+=8){
        validate();
        const batch=await scan(credential,rounds.slice(i,i+8),client,validate);
+       if(batch.scope)coverage.add(batch.scope);
        items.push(...batch.items);partial||=batch.partial;
       }
-      return {items,partial};
+      return {items,partial,scope:[...coverage].join('；')};
      })().finally(()=>pending.delete(key));
      pending.set(key,{operations:new Set(rounds.map(r=>r.operation)),scan:current});
     }
     const found=await current;
     validate();
+    if(found.scope)result.scope=found.scope;
     const byKey=new Map(found.items.map(h=>[hash(account+':'+h.key),h]));
     const moved=records.priorMessages(workspaceId,account);
     result.items=associate(rounds,found.items,records.knownMessageIds(workspaceId)).map(item=>{
@@ -197,7 +216,9 @@ export function replies(root:RootCommands,book:ReturnType<typeof accounts>,clien
  }
  function review(task:string,input:ReplyDecision){
   const {item,h}=choose(input.workspaceId,task,input.roundId,input.key);
-  if(input.action==='link'&&(h.automatic||h.to.length!==1||!h.messageId))throw Error('CHECK_ORIGINAL');
+  if(input.action==='link'&&(item.blocked||h.automatic||h.to.length!==1||!h.messageId))throw Error('CHECK_ORIGINAL');
+  const last=records.latestReview(input.workspaceId,input.key);
+  if(last&&last.fingerprint!==fingerprint(h))throw Error('CHECK_ORIGINAL');
   records.review(input,task,fingerprint(h),hash(h.messageId));
   return project(input.workspaceId,item,h,false);
  }

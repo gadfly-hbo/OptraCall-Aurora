@@ -17,6 +17,7 @@ function selected(l:Letter):Assignment{
  need(l&&['inbox','spam','unknown'].includes(l.folder));
  const from=address(l.from).toLowerCase(),to=address(l.to).toLowerCase(),subject=text(l.subject,600);
  const match=/^〔协作 ([A-F0-9]{8})〕(.+) · v([1-9]\d{0,8})$/u.exec(subject);
+ need(!/^(?:postmaster|mailer-daemon)@/iu.test(from));
  need(match&&from!==to&&!/[\p{C}]/u.test(subject));
  const code=match[1]!,version=Number(match[3]),requirements=text(l.requirements,12000);
  const letter={from,to,subject,folder:l.folder,requirements};

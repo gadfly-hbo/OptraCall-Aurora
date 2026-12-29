@@ -660,7 +660,7 @@ for(const action of ['question','awaiting_reply'] as const)test('A10 '+action+' 
  assert.equal(f.r().deliveries.list(workspaceId,id).deliveries.length,0);
 });
 
-for(const arrival of ['local','reply','mismatch','local-v2','reply-v2','local-v2-no-gap','native','native-v2','native-first','native-first-v2','native-edited','native-extra'])test('F18 one original across linked and verified MIME paths: '+arrival,async t=>{
+for(const arrival of ['native-spacing','local','reply','mismatch','local-v2','reply-v2','local-v2-no-gap','native','native-v2','native-first','native-first-v2','native-edited','native-extra'])test('F18 one original across linked and verified MIME paths: '+arrival,async t=>{
  const {feedback}=await import('../../src/server/dispatch-feedback.ts');
  const {createTransport}=await import('nodemailer');
  const f=await setup(t,async()=>({state:'accepted'}));
@@ -669,7 +669,7 @@ for(const arrival of ['local','reply','mismatch','local-v2','reply-v2','local-v2
  const p=await api.preview(req);
  const {workspaceId,id}=f,roundId=req.packet.operationId;
  const wrong=['mismatch','native-edited','native-extra'].includes(arrival);
- const original='确认承接并采用 v1。交付的试玩记录见附件。';
+ const original=arrival==='native-spacing'?'确认承接并采用 v1。\n交付的试玩记录见附件。':'确认承接并采用 v1。交付的试玩记录见附件。';
  const quote='\n\n\n---------- Original ----------\nFrom: '+p.from+'\nSubject: '+p.subject+'\n\n'+p.text.replaceAll(' ','\u00a0')+
   '\n\n   \n   \n此邮件由'+req.to+'通过Agent Mail自动发送。举报退订';
  await api.confirm({workspaceId,id,operationId:roundId,token:p.token});
@@ -699,13 +699,27 @@ for(const arrival of ['local','reply','mismatch','local-v2','reply-v2','local-v2
  }
  const guard=read().round.guard;
  const response=supplement&&!arrival.endsWith('no-gap')?{gapId:guard.gap,deliveryId:guard.deliveryId,version:guard.deliveryVersion}:undefined;
- const report={...guard,body:original+(arrival==='mismatch'?'不同正文':''),file:{name:'result.txt',data:Buffer.from('first').toString('base64')}};
+ const report={...guard,body:arrival==='native-spacing'?original.replace('\n','\n'.repeat(5)):original+(arrival==='mismatch'?'不同正文':''),file:{name:'result.txt',data:Buffer.from('first').toString('base64')}};
  const local=()=>send('submit',report);
  const apply=()=>feedback(f.r(),id,{workspaceId,key,digest,roundId,action:'final',verified:true,body:true,...(response?{response}:{})});
  if(arrival.startsWith('reply')||arrival.startsWith('native-first')){
   await apply();assert.equal((await local()).state,'committed');
  }else{
   await local();
+  if(arrival==='native-spacing'){
+   const {compareReply}=await import('../../src/server/dispatch-feedback.ts');
+   const info={workspaceId,key,digest,roundId};
+   const rev=f.view().item.revision;
+   const compared=await compareReply(f.r(),id,info);
+   assert.equal(compared.kind,'spacing');assert.equal(compared.difference,4);
+   await assert.rejects(compareReply(f.r(),id,{...info,confirm:'wrong'}));
+   const proof={...info,confirm:compared.stamp!};
+   assert.equal((await compareReply(f.r(),id,proof)).attached,true);
+   assert.equal((await compareReply(f.r(),id,proof)).attached,true);
+   assert.equal((await compareReply(f.r(),id,info)).attached,true);
+   await assert.rejects(apply());assert.equal(f.view().item.revision,rev);
+   assert.equal(f.r().deliveries.list(workspaceId,id).deliveries.length,1);return;
+  }
   if(wrong)await assert.rejects(apply());
   else await apply();
  }
@@ -815,6 +829,7 @@ test('F20 two isolated stores, loopback SMTP, explicit receipt and plain text re
  assert.notEqual(workspaceId,second.workspace.id);
  assert.throws(()=>second.forActor(actor).collaboration.view(second.workspace.id,id));
  const letter={from:m.from!.address,to:m.to![0]!.address,subject:m.subject,requirements:m.text,folder:'inbox'};
+ for(const name of ['postmaster','mailer-daemon'])assert.throws(()=>inbox()({letter:{...letter,from:name+'@example.org'},step:'inspect'}));
  const draft=inbox()({letter,step:'inspect'});assert.ok(!Array.isArray(draft));
  assert.deepEqual(inbox()({step:'list'}),[]);
  const take={letter,step:'take',revision:0,operation:randomUUID(),checked:true};

@@ -63,7 +63,7 @@ test('A05–06 A09–12 actual Host/UI with memory credentials and captured subm
   if(interruption==='partial')return {items:[],partial:true};
   const header={at:new Date().toISOString(),from:original.to,to:[original.from],subject:'Re: '+original.subject,
    thread:'',automatic:false,key:'regular',messageId:'<first@example.org>',references:[original.messageId],junk:false};
-  return {items:[header,{...header,junk:true,subject:'<img src=x> '+original.subject,key:'other',messageId:'<second@example.org>'}],partial:false};
+  return {items:[header,{...header,junk:true,subject:'<img src=x> '+original.subject,key:'unsafe',messageId:'<third@example.org>'},{...header,junk:true,key:'other',messageId:'<second@example.org>'}],partial:false};
  },async(_,h)=>{
   reads++;
   return cached??=(await createTransport({streamTransport:true,buffer:true}).sendMail({from:h.from,to:h.to,subject:h.subject,
@@ -71,7 +71,7 @@ test('A05–06 A09–12 actual Host/UI with memory credentials and captured subm
  });
  await page.route('**/api/dispatch/replies**',async route=>{
   const req=route.request();
-  if(/\/(?:saved|stored|part|feedback)$/.test(req.url()))return route.continue();
+  if(/\/(?:saved|stored|part|compare|feedback)$/.test(req.url()))return route.continue();
   assert.equal(req.method(),'POST');
   if(req.url().endsWith('/save')){
    const {roundId,key,digest}=req.postDataJSON();
@@ -139,7 +139,7 @@ test('A05–06 A09–12 actual Host/UI with memory credentials and captured subm
  await page.reload();await page.getByText('已发送 · 待承接',{exact:true}).first().waitFor();
  assert.equal(checks,0);
  await click('收取回信');
- await page.getByText('2 封线索 · 1 封待核').waitFor();
+ await page.getByText('3 封线索 · 2 封待核').waitFor();
  assert.equal(await page.locator('dialog img').count(),0);
  await shot('replies-390');
  assert.equal(reads,0);
@@ -151,9 +151,17 @@ test('A05–06 A09–12 actual Host/UI with memory credentials and captured subm
  await page.getByText(/原始说明/).first().waitFor();await shot('original-390');
  await click('保存原信（含附件）');
  await page.getByText('原信已保存 · 可离线查看').waitFor();
+ await page.locator('article').filter({hasText:'<img src=x>'}).getByRole('button',{name:'核对回信'}).click();
+ await page.getByText('请回邮箱核对冲突，不能直接关联。').waitFor();
+ assert.equal(await page.locator('dialog img').count(),0);
+ assert.equal(await page.getByRole('button',{name:'关联到本轮'}).count(),0);
+ await shot('blocked-390');await click('暂不登记');
  await click('核对回信');
  const trust=page.getByRole('checkbox',{name:/已独立核实身份/});
- await trust.waitFor();assert.equal(await trust.isChecked(),false);
+ await trust.waitFor();
+ assert.equal(await page.getByText('本轮派发',{exact:true}).count(),1);
+ assert.equal(await page.getByText('回复原信',{exact:true}).count(),1);
+ assert.equal(await page.locator('dialog img').count(),0);assert.equal(await trust.isChecked(),false);
  assert.equal(await page.getByRole('button',{name:'关联到本轮'}).isEnabled(),false);
  await shot('verify-390');await page.setViewportSize({width:1440,height:940});await shot('verify');
  await trust.check();await click('关联到本轮');
@@ -168,6 +176,8 @@ test('A05–06 A09–12 actual Host/UI with memory credentials and captured subm
  await page.setViewportSize({width:1440,height:940});
  await page.reload();
  await click('已收原信（1）');await click('查看已收原信');await click('收取此件');
+ await page.getByRole('button',{name:'对照已交付版本'}).click({timeout:2000});
+ await page.getByText('本轮尚无可附证的正式交付。').waitFor({timeout:3000});
  const link=page.getByRole('link',{name:'下载原件',exact:true});
  await link.waitFor();await shot('saved');
  const file=await page.request.get(new URL(await link.getAttribute('href'),host.origin).href);

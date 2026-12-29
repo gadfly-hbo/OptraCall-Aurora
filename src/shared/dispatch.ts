@@ -68,6 +68,8 @@ export type ReplyDecision={
 };
 export type ReplyReview={revision:number;action:'link'|'exclude';roundId:string;at:string;reason:string};
 export type ReplyHint={
+ blocked?:boolean;
+ comparison?:{sentAt:string;to:string;server:'missing'|'same'|'different'|'conflict';reference:'sent'|'ledger'|'other'|'none'};
  review?:ReplyReview;originalSubject?:string;recipient?:string;
  key:string;task:string;operation:string;subject:string;at:string;from:string;junk:boolean;matched:boolean;reason:string;
 };
@@ -77,7 +79,7 @@ export type ReplyCheck={
 };
 export type SavedReply=Pick<ReplyHint,'key'|'operation'|'subject'|'from'|'at'>&{digest:string};
 export type ReplyOriginal={
- briefVersion?:number;registered?:ReplyFeedback['action'];supplement?:true;
+ briefVersion?:number;registered?:ReplyFeedback['action'];supplement?:true;attached?:true;
  digest:string;
  from:string;to:string;at:string;subject:string;text:string;
  files:{name:string;size:number;part:number;sha256:string;contentId?:string}[];
@@ -100,3 +102,8 @@ export type RequestSend=Omit<GapSend,'message'|'gapId'|'deliveryId'|'version'>&{
 export interface GapStatus{
  operationId:string;state:'accepted'|'unknown'|'rejected';at:string;to:string;retrySeconds?:number;
 }
+
+export type ReplyComparison={
+ kind:'none'|'exact'|'spacing'|'conflict'|'incomplete';
+ version?:number;difference?:number;stamp?:string;attached?:boolean;original?:string;
+};

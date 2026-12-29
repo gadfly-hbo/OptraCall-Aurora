@@ -79,3 +79,7 @@
 .external-verification small{color:var(--muted)}
 .external-verification p{margin:5px 0}
 .external-verification code{white-space:normal}
+
+.reply-pair {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;overflow-wrap:anywhere}
+.reply-pair section,.reply-proof {padding:12px;border:1px solid var(--line);border-radius:8px}
+.reply-proof {margin-block:10px}

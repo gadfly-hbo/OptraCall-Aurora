@@ -711,7 +711,7 @@ async function outbox(id,v,lookup=false){
   };
   return edit();
  }
- const title=from+' → '+to+'\n'+subject;
+ const title='说明书 V'+s.version+' · '+from+' → '+to+'\n'+subject;
  if(state==='pending'){
   const record=async sent=>{
    if(!$('#proof').checked||!sent&&!val('basis'))throw Error('INVALID_INPUT');
@@ -2425,7 +2425,7 @@ async function receive(source){
   await call('entrusted',{...source,step,revision:r.revision,operation:uid(),checked:true,...data});
   await again();
  };
- const label=l.subject+'\n'+l.from+' → '+l.to;
+ const label=(l.folder==='spam'?'垃圾邮件':l.folder==='inbox'?'收件箱':'来源待核')+' · 本人提供\n'+l.subject+'\n'+l.from+' → '+l.to;
  function show(title,content,actions){
   sheet(title,'<div class="paper" id="origin"></div>'+content,actions);
   $('#origin').textContent=label;
@@ -2435,7 +2435,7 @@ async function receive(source){
    [button('返回',()=>receive(source)),button('准备原信回复',()=>save(step,{body:val('answer')}),true)]);
   const actions=[button('拒绝',()=>answer('decline','拒绝')),button('先澄清',()=>answer('question','先澄清')),button('承接并办理',()=>save('take'),true)];
   show('核对受托来信','<p class="paper" id="requirements"></p><p>个人空间 · 本人提供。仅使用核对过的材料。承接不调用模型、不发信。可另行授权 WorkBuddy 办理。</p>'+
-   (l.folder!=='inbox'?'<p class="warn">垃圾邮件或目录待核，请先通过其他渠道核实发件人。</p>':'')+
+   (l.folder!=='inbox'?'<p class="warn">请先通过其他渠道核实发件人和原件。</p>':'')+
    '<label><input type="checkbox" id="trust"> 我已核实双方、要求、原件与版本，确认是独立委托</label>',actions);
   $('#requirements').textContent=l.requirements;
   actions.forEach(b=>b.disabled=true);
@@ -2466,7 +2466,8 @@ async function receive(source){
 }
 let incomingLetter;
 function incomingForm(letter={}){
- sheet('核对来信','<p>在 WorkBuddy「我的邮箱」打开原信。添加到对话后宿主可能看到原信。这里仅核对本人提供的线索，不自动收取或移动邮件。</p>'+
+ sheet('核对来信','<p>在 WorkBuddy「我的邮箱」打开原信。以下为本人提供的线索，不自动收信。</p>'+
+  '<details><summary>粘贴原信</summary>'+field('pasteLetter','发件人、收件人、主题和正文','area')+'<div id="importLetter"></div></details>'+
   field('mailFrom','发件邮箱','email')+field('mailTo','收件邮箱','email')+
   '<label for="mailSubject">原信主题</label><input id="mailSubject" maxlength="600">'+
   '<label for="mailFolder">来源目录</label><select id="mailFolder"><option value="unknown">待核实</option><option value="inbox">收件箱</option><option value="spam">垃圾邮件</option></select>'+
@@ -2475,6 +2476,20 @@ function incomingForm(letter={}){
    const input={from:val('mailFrom'),to:val('mailTo'),subject:val('mailSubject'),folder:val('mailFolder')};
    return connection?.linked?identify(input):receive({letter:{...input,requirements:val('needs')}});
   },true)]);
+ $('#importLetter').append(button('带入原信',()=>{
+  const [head,...body]=val('pasteLetter').split(/\r?\n\r?\n/);
+  const lines=head.split(/\r?\n/);
+  const read=key=>{
+   const found=lines.filter(l=>new RegExp('^('+key+')[：:]','i').test(l));
+   if(found.length>1)throw Error('INVALID_INPUT');
+   return found[0]?.replace(/^[^：:]+[：:]\s*/,'')||'';
+  };
+  const from=read('发件人|From'),to=read('收件人|To'),subject=read('主题|Subject');
+  if(!from&&!to&&!subject||lines.some(l=>/^(Auto-Submitted|Resent-From|Return-Path:\s*<>)/i.test(l)))throw Error('INVALID_INPUT');
+  $('#mailFrom').value=from;$('#mailTo').value=to;$('#mailSubject').value=subject;
+  $('#mailFolder').value='unknown';$('#pasteLetter').closest('details').open=false;
+  if($('#needs'))$('#needs').value=body.join('\n\n');
+ }));
  $('#mailFrom').value=letter.from||'';$('#mailTo').value=letter.to||'';$('#mailSubject').value=letter.subject||'';
  $('#mailFolder').value=letter.folder||'unknown';
 }
