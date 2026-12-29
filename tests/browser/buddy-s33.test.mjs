@@ -8,7 +8,7 @@ import {chromium} from 'playwright';
 import {personalWire} from '../../src/server/workbuddy-personal-wire.ts';
 import {personalSession} from '../../src/server/workbuddy-personal-space.ts';
 
-test('F17a · 真实个人面板、Core、本机确认页，模拟宿主',{timeout:90000},async t=>{
+for(const loss of [false,true])test('F17a · 真实个人面板、Core、本机确认页，模拟宿主'+(loss?' · E20 回执丢失':''),{timeout:90000},async t=>{
  const root=realpathSync(mkdtempSync(join(tmpdir(),'wb-d-panel-')));
  const base=join(root,'.aurora-workbuddy-personal');
  mkdirSync(join(root,'Downloads'));
@@ -34,12 +34,17 @@ test('F17a · 真实个人面板、Core、本机确认页，模拟宿主',{timeo
   await f.getByRole('button',{name,exact:true}).first().click();
   await f.locator('#panel:not([inert])').waitFor();
  };
- let wire,url;
+ let wire,url,notified=0;
  await p.exposeFunction('message',params=>messages.push(params.content[0]));
  await p.exposeFunction('tool',async params=>{
   const {view,...input}=params.arguments;
   try{
-   return {_meta:{data:await serialize(()=>wire(input))}};
+   const data=await serialize(()=>wire(input));
+   if(input.action==='request'&&JSON.parse(input.body).step==='notified'){
+    notified++;
+    if(loss)throw Error('TIMEOUT');
+   }
+   return {_meta:{data}};
   }catch(e){console.log(input.action,e.message);return {isError:true,content:[{text:e.message}]}}
  });
  async function open(meta,turn){
@@ -88,12 +93,18 @@ test('F17a · 真实个人面板、Core、本机确认页，模拟宿主',{timeo
  assert.equal(messages.length,1);
  await click('核对原结果');await shot('pending');
  await open({target:{kind:'task',id}},'recheck');
- await click('邮件往来');await f.locator('#proof').check();await click('已核对已发原件');
+ await click('核对已发');await f.locator('#proof').check();await click('已核对已发原件');
  for(const n of [1,2]){
-  if(n===1)await click('邮件往来');else await click('核对补交回信');
+  if(n===1)await click('核对回信');else await click('核对补交回信');
   if(n===2){
    await click('核对补交通知');await f.locator('#notified').check();await click('登记已传达');
+   if(loss){
+    await seen('补交通知待核');await shot('UX2-notified-unknown');
+    await click('查询原操作');
+   }
    await f.getByText(/补交 · 请列明运费 · 已传达/).waitFor();
+   assert.equal(notified,1);
+   await shot('UX2-notified');
   }
   await fill('replyBody',n===1?'报价 100 元。':'报价 100 元，含运费共 110 元。');
   await f.locator('#proof').check();await shot('reply'+n);await click('登记并查看成果');

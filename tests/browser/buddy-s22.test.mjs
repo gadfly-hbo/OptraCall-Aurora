@@ -107,7 +107,7 @@ test('S2-2 · 真实个人面板、Core、本机确认页，模拟宿主',{timeo
  assert.equal(packet.extra,'林桥 10000 运费100');
  assert.doesNotMatch(JSON.stringify(packet),/PRIVATE-ONLY/);
  await model({op:'deliver',mark,body:'到货成本 10100',sample:'林桥,10100'});
- await f.locator('dialog[open]').getByRole('button',{name:'核对办理结果'}).click();await seen('提交验收');await shot('candidate');await click('提交验收');await click('确认提交');
+ await seen('提交验收');assert.equal(await f.getByText('核对办理结果',{exact:true}).count(),0);await shot('candidate');await click('提交验收');await click('确认提交');
  await click('通过并完成任务');await confirm();await click('核对原操作');
  await click('保留经验');await fill('lesson','先算运费，再比较到货价');await click('保存经验');
  await click('整理成方法');await fill('name','采购比较法');await fill('conditions','报价未含运费');await click('保留修订稿');

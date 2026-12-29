@@ -80,11 +80,11 @@ test('S43 exact review, scoped version, reuse after lost replies, adoption and r
   if(reports===1)throw Error('lost receipt');
   return ack;
  };
- await job.panel({...env,op:'authorizeMail',selected:[asset+':3:'+receipt.fingerprint]},context.conversation,()=>read(result.id),control,report);
+ const {request:runId}=await job.panel({...env,op:'authorizeMail',selected:[asset+':3:'+receipt.fingerprint]},context.conversation,()=>read(result.id),control,report);
  const page=new URL(url);
  const approval=await fetch(page.origin+'/local',{method:'POST',headers:{origin:page.origin,authorization:'Bearer '+page.hash.slice(1),'content-type':'application/json'},body:JSON.stringify({action:'confirm',note:''})});
  assert.ok(approval.ok);
- const {mark}=await job.panel({...env,op:'collectMail'},context.conversation,()=>read(result.id),control);
+ const {mark}=await job.panel({...env,op:'claimRun',request:runId},context.conversation,()=>read(result.id),control);
  assert.ok(mark);
  await assert.rejects(job.model(context,{op:'execute',mark}));
  await assert.rejects(job.model(context,{op:'deliver',mark,body:'无效'}));

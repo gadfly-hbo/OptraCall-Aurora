@@ -85,10 +85,10 @@ export function buddyLink(base:string,install:string){
     file.save(x);
    }
    let result;
-   if(['authorizeMail','collectMail','stopMail'].includes(String(op))){
+   if(['authorizeMail','collectMail','stopMail','prepareRun','peekRun','claimRun'].includes(String(op))){
     result=await assist.panel(action,conversation,()=>remote({op:'read',id:action.id,epoch:action.epoch}),{
      check,open:url=>new Promise<void>((ok,fail)=>execFile('/usr/bin/open',[url],err=>err?fail(Error('UNAVAILABLE')):ok()))
-    },learn?remote:undefined);
+    },learn?remote:undefined,session);
    }else try{result=await remote(action)}
    catch{
     check();
