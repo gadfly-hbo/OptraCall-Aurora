@@ -219,3 +219,28 @@ test('B5 Core 关系写入失败与原业务同回滚，原号重试只建立一
  await assert.rejects(m.withBackground(w,operationId,{items:[],background:{id:key(),version:1}},false,
   async()=>api.createTask(input)),/OPERATION_CONFLICT/);
 });
+
+test('KM2 · 投影某个版本失效即中止，包括组件失败期间撤权',async()=>{
+ const {rankMemory}=await import('../../src/server/memory-projection.ts');
+ const candidates=['核对','改选'].map(term=>({id:key(),version:1,terms:[term]}));
+ const offline='/missing-semantic-engine';
+ const prior=await rankMemory(candidates,'核对',x=>x===candidates[0],offline);
+ assert.equal(prior.state,'stale');
+ let count=0;
+ const during=await rankMemory(candidates,'核对',()=>++count<=2,offline);
+ assert.equal(during.state,'stale');
+ assert.equal((await rankMemory(candidates,'核对',()=>true,offline)).state,'unavailable');
+});
+
+test('专项 · 语义投影不把截掉限制的前缀算作完全相等，明确披露覆盖不足',async t=>{
+ const python=process.env.AURORA_SEMANTICA_PYTHON;
+ if(!python)return t.skip('需已核验的官方组件');
+ const {rankMemory}=await import('../../src/server/memory-projection.ts');
+ const prefix='内场计数'.repeat(40);
+ const pool=Array.from({length:35},(_,i)=>({id:key(),version:1,terms:[i===0?prefix+'仅在试点生效':i===34?prefix:'其他依据'+i]}));
+ const r=await rankMemory(pool,prefix,()=>true,python);
+ assert.equal(r.state,'ready');
+ assert.deepEqual(r.matches,[]);
+ assert.equal(r.related.length,1);
+ assert.equal(r.complete,false);
+});

@@ -4,6 +4,7 @@ import {KnowledgeActions} from './six-knowledge.tsx';
 import {WritingContext} from './six-writing.tsx';
 import {Spark} from './six-layer.tsx';
 import './six-knowledge.css';
+import {KnowledgeMemory,memoryTabs,memoryLabel} from './knowledge-memory.tsx';
 import {useHub} from './workspace-hub-state.ts';
 import {FindOutcomes} from './knowledge-work.tsx';
 import {useImpact,useLibrary,RecentKnowledge,summary} from './knowledge-questions.tsx';
@@ -62,6 +63,7 @@ export function KnowledgePage({workspaceId,path,navigate,refresh,verified}:{work
  const [tab,show]=useState('全部知识'),[hits,setHits]=useState<{id:string;version:number}[]>([]);
  const ai=useLibrary(workspaceId,search,query,semantic||history?hits:null,data);
  const impact=useImpact(workspaceId,compact?[]:data?.items.map(x=>x.id)??[],tick+refresh);
+ const personal=compact&&memoryTabs.includes(tab);
  const pendingDrafts=drafts.filter(x=>!x.state.pendingOperation&&(!x.state.method||x.state.method.actor===ai.actor));
  function clearFilters(){setMethod('keyword');setSearch('');try{clearKnowledgePreference(workspaceId);setPreferenceError('');}catch{setPreferenceError('设备筛选偏好未能清除，原记录保持；本次页面已使用默认筛选。');}navigate('/knowledge');}
  function manage(detail:KnowledgeDetail,action:KnowledgeManagementAction){try{const key=knowledgeManagementDraftKey(workspaceId,knowledgeWindow(),detail.item.id,action),saved=readKnowledgeManagementDraft(key,workspaceId);setManager({key,state:saved??{workspaceId,id:detail.item.id,name:detail.version.snapshot.name,action,text:'',expectedRevision:detail.item.revision,expectedVersion:detail.item.currentVersion,baseVersion:detail.version.version,pendingOperation:null}});}catch{setNotice('管理稿或窗口信息暂不可读，原稿保持，未派发操作。');}}
@@ -91,23 +93,25 @@ export function KnowledgePage({workspaceId,path,navigate,refresh,verified}:{work
  <div ref={catalog} className={compact?'sk-catalog':undefined} style={compact?undefined:{display:'contents'}}>
  {compact?<header className="sk-head">
  <button className="sx-icon sx-mobile" aria-label={uiText("打开导航")} onClick={actions?.menu}><Icon name="menu"/></button>
- <button aria-expanded={menu} onClick={()=>toggle(!menu)}>{tab==='全部知识'?uiText('知识'):tab} <small>⌄</small></button>
+ <button aria-expanded={menu} onClick={()=>toggle(!menu)}>{personal||tab==='全部知识'?uiText('知识'):tab} <small>⌄</small></button>
  <button className="sx-main" disabled={!verified} onClick={()=>{toggle(false);open()}}>{uiText("接收")}</button>
  </header>:
   <header className="knowledge-page-heading"><div><span className="eyebrow">KNOWLEDGE &amp; CONTEXT</span><h1>{uiText("知识资产")}</h1><p>{uiText("保存已确认的业务上下文，让协作者按准确版本理解背景、口径与适用条件。")}</p></div><div className="knowledge-heading-actions"><ReadButton c={cloud}/><button className="btn secondary" onClick={()=>navigate("/settings")}>{uiText("知识云设置")}</button><button className="btn primary" disabled={!verified} onClick={()=>open()}><Icon name="plus"/>{uiText("接收知识")}</button></div></header>}
   {preparedDraftError&&<div className="callout warning" role="alert"><p>{uiText("原接收稿和准确定位保持，未使用空稿替代。")}</p><button className="text-link" onClick={()=>setPreparedDraftRetry(n=>n+1)}>{uiText("重读原接收稿")}</button></div>}
   {notice&&<p className={notice.startsWith('本地知识 v')||notice.startsWith('正式字段没有变化')?'knowledge-toast':'callout warning'} role="status">{uiLabel(notice)}</p>}
   {preferenceError&&<p className="callout warning" role="alert">{uiText(preferenceError)}<button className="text-link" onClick={clearFilters}>{uiText("清除本设备知识筛选偏好")}</button></p>}
-  <KnowledgeManagementDrafts workspaceId={workspaceId} onOpen={(key,state)=>setManager({key,state})}/>
+  {!personal&&<><KnowledgeManagementDrafts workspaceId={workspaceId} onOpen={(key,state)=>setManager({key,state})}/>
   {draftError&&<p className="callout warning" role="alert">{uiText("本地知识稿暂不可读，未覆盖已有原始数据。")}<button className="text-link" onClick={()=>setTick(x=>x+1)}>{uiText("重试读取本地知识稿")}</button></p>}
   {!!drafts.length&&<details className="knowledge-drafts"><summary>{uiText("本地保留 ")}{drafts.length}{uiText(" 份知识接收／修订稿")}</summary>{drafts.slice(0,draftLimit).map(draft=><article key={draft.key}><div><strong>{draft.state.snapshot.name||uiText('未命名知识稿')}</strong><small>{draft.own?uiText('本窗口稿'):uiText('其他窗口保留稿')} · {draft.state.expectedVersion?`${uiText("基于准确 v")}${draft.state.baseVersion}`:uiText('尚未建立确认版')}{draft.state.pendingOperation?uiText(' · 结果待核对'):''}</small></div><button className="btn secondary small" onClick={()=>resume(draft)}>{draft.own?uiText('继续本稿'):uiText('复制并继续')}</button><button className="text-link" disabled={!draft.own||!!draft.state.pendingOperation} title={!draft.own?uiText('保留其他窗口稿，当前可复制继续'):undefined} onClick={()=>{try{discardKnowledgeDraft(draft.key,workspaceId);setTick(x=>x+1);}catch{setNotice('原确认结果尚待核对，未丢弃原稿。');}}}>{uiText("丢弃本稿")}</button></article>)}{drafts.length>draftLimit&&<button className="text-link" onClick={()=>setDraftLimit(n=>n+10)}>{uiText("显示更多保留稿")}</button>}</details>}
+  </>}
   {parsed.error?<p className="callout warning" role="alert">{uiText("知识定位或查询参数无效，未改读其他内容。")}<button className="text-link" onClick={()=>navigate('/knowledge')}>{uiText("返回知识目录")}</button></p>:query&&<>
-   {(!compact||menu)&&<>
-   <nav className="kw-line kw-tabs" aria-label={uiText("知识视图")}><FindOutcomes w={workspaceId}/>{['全部知识','最近使用','待处理'].map(x=><button key={x} aria-pressed={tab===x} className="text-link" onClick={()=>{show(x);toggle(false);if(selected||parsed.value?.receptionId||parsed.value?.packageId||parsed.value?.provisionOp)navigate(link(query,undefined,undefined,history,semantic))}}>{uiText(x)}</button>)}</nav>
+   {(!compact||menu||personal)&&<>
+   <nav className="kw-line kw-tabs" aria-label={uiText("知识视图")}>{(!personal||menu)&&<FindOutcomes w={workspaceId}/>}{['全部知识',...(personal&&!menu?[]:['最近使用','待处理']),...(compact?memoryTabs:[])].map(x=><button key={x} aria-pressed={tab===x} className="text-link" onClick={()=>{show(x);toggle(false);if(selected||parsed.value?.receptionId||parsed.value?.packageId||parsed.value?.provisionOp)navigate(link(query,undefined,undefined,history,semantic))}}>{memoryLabel(x)}</button>)}</nav>
 
-   {compact&&<div className="sk-links"><button onClick={()=>{show('材料与接收记录');toggle(false);selectPack(true)}}>{uiText("接收规范包")}</button>
+   {compact&&(!personal||menu)&&<div className="sk-links"><button onClick={()=>{show('材料与接收记录');toggle(false);selectPack(true)}}>{uiText("接收规范包")}</button>
    <button onClick={()=>{toggle(false);show('材料与接收记录')}}>{uiText("材料与接收记录")}</button>
    <button onClick={()=>{toggle(false);show('共享记录')}}>{uiText("共享记录")}</button><ReadButton c={cloud}/></div>}</>}
+   {personal?actor&&<KnowledgeMemory key={workspaceId+actor+tab} w={workspaceId} actor={actor} status={tab===memoryTabs[1]}/>:<>
    {(!compact||!tab.endsWith('记录'))&&<form className="knowledge-search card" onSubmit={e=>{e.preventDefault();show('全部知识');ai.reset(search.trim());if(method==='semantic')setAttempt(n=>n+1);filters({q:search,body:method==='body'},history,method==='semantic');}}>
     <div className="knowledge-search-line"><Icon name="search"/><input aria-label={uiText("搜索知识")} onKeyDown={e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();void ai.ask();}}} placeholder={method==='semantic'?uiText('查询概念、别名或适用范围'):uiText('搜索名称、摘要或标签，也可输入问题')} maxLength={200} value={search} onChange={e=>setSearch(e.target.value)}/>
     {compact&&<>
@@ -136,6 +140,7 @@ export function KnowledgePage({workspaceId,path,navigate,refresh,verified}:{work
     <strong>{item.name}</strong><time>{new Date(item.updatedAt).toLocaleDateString(locale(),{month:'short',day:'numeric'})}</time>
     <span>{[item.management.retired?uiText('已停用'):item.management.outboundBlocked?uiText('禁止外发'):'',item.summary||item.tags.join(' · ')||uiText(item.category)].filter(Boolean).join(' · ')}</span></button>)}</div>:<div className="knowledge-directory card"><table><caption className="sr-only">{uiText("本地知识目录")}</caption><thead><tr><th>{uiText("知识与适用背景")}</th><th>{uiText("本地确认")}</th><th>{uiText("云端提供")}</th><th>{uiText("负责人")}</th><th>{uiText("操作")}</th></tr></thead><tbody>{data.items.map(item=><tr key={item.id}><td><button className="knowledge-name" onClick={()=>navigate(link(query,item.id,item.currentVersion,history,semantic))}>{item.name}</button><div className="small muted" title={item.id}>{knowledgeCode(item.id)}</div><div className="small muted">{summary(impact.result?.find(i=>i.id===item.id))}</div>{item.summary&&<p>{item.summary}</p>}<span className="badge">{uiText(item.category)}</span>{item.management.archived&&<span className="badge">{uiText("已归档")}</span>}{item.management.outboundBlocked&&<span className="badge">{uiText("禁止外发")}</span>}{item.management.retired&&<span className="badge">{uiText("已停用")}</span>}</td><td><button className="knowledge-version" onClick={()=>navigate(link(query,item.id,item.currentVersion,history,semantic))}>v{item.currentVersion}</button><small>{uiText("已确认")}</small></td><td><span className="badge">{uiText(cloudSummary(cloud,item.id))}</span><ProvisionVersions c={cloud} id={item.id}/>{query.provision==='failed'&&<FailedOperation c={cloud} id={item.id} enabled={verified&&!item.management.retired&&!item.management.outboundBlocked}/>}</td><td>{item.owner??uiText('待指定')}</td><td><button className="btn secondary small" onClick={()=>navigate(link(query,item.id,item.currentVersion,history,semantic))}>{uiText("查看")}</button> <PublishButton c={cloud} id={item.id} version={item.currentVersion} enabled={verified&&!item.management.retired&&!item.management.outboundBlocked}/></td></tr>)}</tbody></table></div>}
    {data&&data.matched>0&&(!compact||query.offset>0||data.nextOffset!==null)&&<nav className="knowledge-pagination" aria-label={uiText("知识目录分页")}><button className="btn secondary small" disabled={!query.offset} onClick={()=>filters({offset:Math.max(0,query.offset-query.limit)})}>{uiText("上一页知识")}</button><span>{uiText("第 ")}{Math.floor(query.offset/query.limit)+1}{uiText(" 页")}</span><button className="btn secondary small" disabled={data.nextOffset===null} onClick={()=>filters({offset:data.nextOffset!})}>{uiText("下一页知识")}</button></nav>}</section>}
+   </>}
   </>}
   {!compact&&<p className="knowledge-directory-note">{uiText("引用锁定准确版本；接收新版不会自动替换已有工作材料。打开详情的「更多管理」可归档或停用。")}</p>}
   {(!compact||parsed.value?.provisionOp||tab==='共享记录')&&<section className="knowledge-local-banner"><Icon name="book" size={25}/><div><strong>{uiText("本地保存完整知识，云端仅提供选定范围")}</strong><p>{uiText("普通接收与准确阅读可离线使用；本地修订不会自动发布。")}</p><ProvisionBar key={parsed.value?.provisionOp??''} c={cloud} focus={parsed.value?.provisionOp??undefined}/></div></section>}

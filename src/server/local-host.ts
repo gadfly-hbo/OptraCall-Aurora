@@ -309,7 +309,7 @@ export async function startLocalHost(options: { linkDir?:string; dataDir: string
         else if(/^\/api\/(?:tasks|cases|dispatch)\//u.test(path))link.changed();
       }
       if(entered&&request.method==='POST'&&response.statusCode<400&&!stopping&&!exclusive&&!maintenance&&runtime.store.available&&
-        /\/(records|self-completions|deliveries|policy-save|model\/save|review|acceptance|restore)(?:\/|$)/u.test(request.url??''))
+        /\/(records|self-completions|deliveries|model\/save|review|acceptance|restore)(?:\/|$)/u.test(request.url??''))
        runtime.pi.wake?.();
       if(entered&&request.method==='POST'&&response.statusCode<400&&!stopping&&!exclusive&&!maintenance&&
          /\/(records|self-completions|deliveries|policy-save|model\/save|review|acceptance|restore|brief|collaboration|goals|send|forget)(?:\/|$)/u.test(request.url??''))

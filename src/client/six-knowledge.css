@@ -69,3 +69,17 @@ body:has(.six) .dialog:is(.sk-history,.knowledge-comparison,.knowledge-reception
 body:has(.six) .dialog.knowledge-reception-form .package-item{padding:12px 0;border:none;border-bottom:1px solid var(--border)}
 body:has(.six) .dialog.knowledge-reception-form .package-item summary{font-size:13px}
 body:has(.six) .dialog.knowledge-comparison .knowledge-diff-columns{grid-template-columns:minmax(0,1fr)}
+.km{margin-top:22px;overflow-wrap:anywhere;line-height:1.65}
+.km h2{font-size:18px;margin:18px 0 10px}
+.km p,.km dt,.km blockquote{color:var(--muted);margin:8px 0}
+.km dl{display:grid;grid-template-columns:minmax(84px,25%) 1fr;align-items:baseline}
+.km dd{margin:0}
+.km summary,.km a{color:var(--accent);cursor:pointer}
+.km fieldset{display:flex;flex-wrap:wrap;gap:12px;align-items:center;border:0;border-top:1px solid var(--line);padding:16px 0;margin:18px 0;min-width:0}
+.km fieldset.km-delete{padding:16px;border:0;border-radius:9px;background:var(--surface)}
+.km-delete h3,.km-delete p{flex-basis:100%;margin:0}
+.km-delete .km-confirm-delete{color:var(--red)}
+.km textarea{width:100%;min-height:100px}
+.km .knowledge-search-line select{width:auto;max-width:42%;color:inherit;background:var(--paper);border:0;font:inherit}
+.km .sk-row time,.km small{color:var(--muted)}
+@media(max-width:540px){.sk-page .km .sk-row{grid-template-columns:minmax(0,1fr)}}

@@ -169,7 +169,7 @@ test('Learn from authorized outcome directly, reach another Case via its actual 
  const {api,op,w}=f;
  const {contents}=f;
  const task=api.createTask({...op(),name:'结算',caseId:f.a.id,initialBrief:{body:'原要求',references:[],providedBy:''}});
- const bytes=Buffer.from('文'.repeat(2401)+'每季各店共享额度，核查各店本季已用');
+ const bytes=Buffer.from('序'+'文'.repeat(2400)+'每季各店共享额度，核查各店本季已用');
  const c=(await contents.save({...op(),name:'正文.md',mediaType:'text/markdown',representation:{kind:'text',coverage:'full'},
   sizeBytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')},bytes)).content;
  const received=await api.deliveries.receive({...op(),taskId:task.id,expectedRevision:1,expectedCollaborationRevision:0,
@@ -204,6 +204,9 @@ test('Learn from authorized outcome directly, reach another Case via its actual 
   assert.doesNotMatch(JSON.stringify(JSON.parse(v.input).changes),/文文|核查各店/);
   assert.match(v.input,/仅用于比较/);
   v.before();v.after(200);sent=true;
+  const record=(quote:string)=>v.tools[0]!.run({key:selection.keys[0]!,kind:'observation',quote});
+  await record('仅用于比较');
+  await assert.rejects(record('每季各店共享额度'));
   await v.tools[1]!.run({key:selection.keys[0]!,method:'核适用范围',boundary:'仅限本次比较'});
  });
  assert.ok(sent);
@@ -267,7 +270,7 @@ test('N02/N04/N10 跨案共享同一协议，未验只作线索，撤回立即�
  const {api,op,w}=f;
  const {contents}=f;
  const task=await api.createTaskWithMaterials({...op(),name:'结算',caseId:f.a.id,initialBrief:{body:'原要求',materials,references:[],providedBy:''}});
- const bytes=Buffer.from('文'.repeat(2401)+'每季各店共享额度，核查各店本季已用');
+ const bytes=Buffer.from('序'+'文'.repeat(2400)+'每季各店共享额度，核查各店本季已用');
  const c=(await contents.save({...op(),name:'正文.md',mediaType:'text/markdown',representation:{kind:'text',coverage:'full'},
   sizeBytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')},bytes)).content;
  const received=await api.deliveries.receive({...op(),taskId:task.id,expectedRevision:1,expectedCollaborationRevision:0,
@@ -278,7 +281,9 @@ test('N02/N04/N10 跨案共享同一协议，未验只作线索，撤回立即�
  await processWork(f.host,w,pending,async v=>{
   assert.match(v.input,/未验收/);
   v.before();v.after(200);
-  await v.tools[0]!.run({key:pending.keys[0]!,kind:'observation',quote:'文'});
+  const key=pending.keys[0]!;
+  await assert.rejects(v.tools[0]!.run({key,kind:'observation',quote:'文'}));
+  await v.tools[0]!.run({key,kind:'observation',quote:'序文'});
  });
  assert.equal(f.policy.insights('结算','',[]).length,0);
  await api.acceptance.write({...op(),taskId:task.id,deliveryId:received.delivery.id,version:1,expectedRevision:received.item.revision,
@@ -545,7 +550,7 @@ test('Y2 only the selected fragment accompanies the outcome, not unselected text
  const materials=[{reference,range:{kind:'excerpt' as const,start,end:start+4}}];
  f.enable();
  const task=await api.createTaskWithMaterials({...op(),name:'结算',caseId:f.a.id,initialBrief:{body:'原要求',materials,references:[{kind:'input',workspaceId:w,id:randomUUID(),title:'补充要求',note:'核实季末余额',url:''}],providedBy:''}});
- const bytes=Buffer.from('文'.repeat(2401)+'每季各店共享额度，核查各店本季已用');
+ const bytes=Buffer.from('序'+'文'.repeat(2400)+'每季各店共享额度，核查各店本季已用');
  const c=(await contents.save({...op(),name:'正文.md',mediaType:'text/markdown',representation:{kind:'text',coverage:'full'},
   sizeBytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')},bytes)).content;
  const received=await api.deliveries.receive({...op(),taskId:task.id,expectedRevision:1,expectedCollaborationRevision:0,
@@ -582,7 +587,7 @@ test('Z2 N02.06 N07.04 explicit page selection authorizes neither the whole pend
  const {api,op,w}=f;
  const {contents}=f;
  const task=api.createTask({...op(),name:'结算',caseId:f.a.id,initialBrief:{body:'原要求',references:[],providedBy:''}});
- const bytes=Buffer.from('文'.repeat(2401)+'每季各店共享额度，核查各店本季已用');
+ const bytes=Buffer.from('序'+'文'.repeat(2400)+'每季各店共享额度，核查各店本季已用');
  const c=(await contents.save({...op(),name:'正文.md',mediaType:'text/markdown',representation:{kind:'text',coverage:'full'},
   sizeBytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')},bytes)).content;
  const received=await api.deliveries.receive({...op(),taskId:task.id,expectedRevision:1,expectedCollaborationRevision:0,
@@ -717,7 +722,7 @@ test('Z2 signed decision consumes only the selected late material receipt withou
  const {api,op,w}=f;
  const {contents}=f;
  const task=api.createTask({...op(),name:'结算',caseId:f.a.id,initialBrief:{body:'原要求',references:[],providedBy:''}});
- const bytes=Buffer.from('文'.repeat(2401)+'每季各店共享额度，核查各店本季已用');
+ const bytes=Buffer.from('序'+'文'.repeat(2400)+'每季各店共享额度，核查各店本季已用');
  const c=(await contents.save({...op(),name:'正文.md',mediaType:'text/markdown',representation:{kind:'text',coverage:'full'},
   sizeBytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')},bytes)).content;
  const total=Buffer.from('早期汇总，不得作为比较页');
@@ -756,7 +761,7 @@ for(const late of ['inStore','late','replaced'] as const)test('Z2 named task fil
  const {api,op,w}=f;
  const {contents}=f;
  const task=api.createTask({...op(),name:'结算',caseId:f.a.id,initialBrief:{body:'原要求',references:[],providedBy:''}});
- const bytes=Buffer.from('文'.repeat(2401)+'每季各店共享额度，核查各店本季已用');
+ const bytes=Buffer.from('序'+'文'.repeat(2400)+'每季各店共享额度，核查各店本季已用');
  const c=(await contents.save({...op(),name:'V3比较页.md',mediaType:'text/markdown',representation:{kind:'text',coverage:'full'},
   sizeBytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')},bytes)).content;
  const total=Buffer.from('早期汇总，不得作为比较页');
@@ -1064,6 +1069,7 @@ test('收敛 N02 实际交接退回、已传达、补件验收各自留证',asyn
  await processWork(f.host,w,next,async v=>{final=v.input;v.before();v.after(200)});
  assert.match(final,/补件东区/);assert.match(final,/已收到分区数/);
  assert.match(final,/请补各区数/);assert.match(final,/第一稿只有汇总/);
+ assert.equal(f.policy.learningStatus(f.processor).backlog,'caughtUp');
  assert.equal(f.policy.nextWork(f.processor),undefined);
 });
 
@@ -1239,4 +1245,77 @@ test('R6 按目标取回的同一条记录被排除后，交接选段不可复�
  sc.verifyAccess();
  assert.equal(f.policy.currentMemory(base),false);
  assert.equal(JSON.stringify(sc.eligible).includes('共用年度'),false);
+});
+
+test('KM2 · 学习状态读取无推进，后窗办结仍保留前窗未决，迟到只结算原号',t=>{
+ const f=fixture(t);f.enable(3);f.record();
+ const first=f.policy.nextWork(f.processor)!;
+ f.policy.charge(first,f.processor);
+ f.record('另一项独立决定');
+ const before=f.policy.read();
+ const status=()=>f.policy.learningStatus(f.processor);
+ assert.equal(status().pending,1);
+ assert.equal(status().backlog,'unprocessed');
+ assert.deepEqual(f.policy.read(),before);
+ const second=f.policy.nextWork(f.processor)!;
+ f.policy.charge(second,f.processor);
+ f.policy.reply(second,f.processor);
+ f.policy.complete(second,f.processor);
+ f.reopen();
+ assert.equal(status().pending,1);
+ assert.equal(status().requests,1);
+ assert.equal(status().backlog,'caughtUp');
+ f.policy.reply(first,f.processor);
+ assert.equal(status().pending,0);
+ assert.equal(status().sent,2);
+ assert.equal(status().revised,0);
+ assert.equal(f.policy.nextWork(f.processor),undefined);
+});
+
+test('专项 · 无助手学习保留适用例外和重核条件，同一结论不按重复提交增信',async t=>{
+ const f=fixture(t);f.enable();
+ const r=f.record('只按本期启用日计算。暂停期不计，变更时重新对账。');
+ const work=f.policy.nextWork(f.processor)!;
+ await processWork(f.host,f.w,work,async v=>{
+  v.before();v.after(200);
+  const key=JSON.parse(v.input).changes[0].key;
+  const derive=v.tools.find(x=>x.name==='aurora_derive_method')!;
+  const args={key,method:'核算启用日',boundary:'限本期',counter:'暂停期不计',revisit:'变更时重新对账'};
+  await derive.run(args);await derive.run(args);
+ });
+ f.reopen();
+ const hits=f.policy.insights('暂停期','',[]);
+ assert.equal(hits.length,1);
+ const method=JSON.parse(hits[0]!.text).inference;
+ assert.equal(method.counter,'暂停期不计');
+ assert.equal(method.revisit,'变更时重新对账');
+ assert.equal(f.api.assistant.list().length,0);
+ f.withdraw(r.id);
+ assert.equal(f.policy.insights('暂停期','',[]).length,0);
+});
+
+test('C1 已读说明独立定位。拒绝跨字段、重复与不可见后缀，续读后可摘',async t=>{
+ const f=fixture(t);f.enable();
+ const detail='共同依据，上季度漏算在途物料导致超额。'+'甲'.repeat(800)+'例外只限同季';
+ const rec=f.api.caseRecords.write({...f.op(),caseId:f.a.id,expectedRevision:f.a.revision,action:'create',kind:'decision',
+  content:'共同依据，先确认未结订单',detail,person:'本人',factAt:'2026-12-01T00:00:00Z'}).records[0]!;
+ const work=f.policy.nextWork(f.processor)!;
+ await processWork(f.host,f.w,work,async v=>{
+  v.before();v.after(200);
+  const {key,detail:shown}=JSON.parse(v.input).changes[0];
+  assert.equal(shown,detail.slice(0,800));
+  const save=(quote:string)=>v.tools[0]!.run({key,kind:'observation',quote});
+  await save('先确认未结订单');
+  await save('上季度漏算在途物料导致超额');
+  for(const q of ['共同依据','未结订单共同','例外只限同季','甲甲'])await assert.rejects(save(q));
+  const more=await v.tools.find(x=>x.name==='aurora_search_sources')!.run({key});
+  assert.equal(JSON.parse(String(more)).field,'detail');
+  await save('例外只限同季');
+ });
+ f.reopen();
+ const hits=f.policy.insights('超额','',[]);
+ assert.ok(hits.some(h=>JSON.parse(h.text).quote==='上季度漏算在途物料导致超额'));
+ assert.ok(f.policy.insights('同季','',[]).some(h=>JSON.parse(h.text).quote==='例外只限同季'));
+ f.withdraw(rec.id);
+ assert.equal(f.policy.currentMemory(hits[0]!.key),false);
 });

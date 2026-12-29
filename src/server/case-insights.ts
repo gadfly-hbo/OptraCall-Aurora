@@ -6,6 +6,15 @@ import {createHash} from 'node:crypto';
 import {checksum} from './memory-schema.ts';
 import {retainedExcerpt,namedDelivery,currentCaseMemory,mayRecall,origins} from './case-memory.ts';
 
+// The year-only contract cannot encode a second expiry. A unit in a
+// metric (e.g. a monthly average) is not itself a deadline.
+export function annualScope(quote:string){
+ if(!quote.startsWith('今年')||quote.length<=2||quote.length>800)return false;
+ if(/[?？\n“”「」『』"]|是否|假如|如果|本次|这次|暂时|他说|她说|对方说|客户说|转述|别人/u.test(quote))return false;
+ return !/(?:[上下本这首末]|[一二三四五六七八九十两0-9]+)(?:月|季|周|天|日|个月|星期)/u.test(quote)&&
+  !/截至|截止|到期|为止|有效期|期间|期内|阶段内|结束|完成前|试点期|试行期|[上下前后]半年|(?:仅|只)(?:在|到|限)[^，。！？]{1,32}内/u.test(quote);
+}
+
 type Scope={population:string;measure:string;baseline:string;window:string};
 type Comparison=Scope&{observation:string;position:'support'|'counter'|'unknown'};
 export function summarizeEvidence(scope:Scope,evidence:Comparison[]){
@@ -143,7 +152,7 @@ export function statementCase(db:DatabaseSync,w:string,actor:string,p:Policy,not
  const row=db.prepare('SELECT name FROM cases WHERE workspace_id=? AND creator_id=? AND id=?').get(w,actor,id);
  return row?{name:String(row.name),case_id:id,content:note.statement!.quote,detail:'本人原话，仅代表当时情境'}:undefined;
 }
-type Hit={reusable?:boolean;stopped?:boolean;key:string;title:string;text:string;link:string;score:number;priority:boolean};
+type Hit={recorded?:string;reusable?:boolean;stopped?:boolean;key:string;title:string;text:string;link:string;score:number;priority:boolean};
 export function readInsights(db:DatabaseSync,w:string,actor:string,p:Policy,query:string,conversation:string,
  exclude:readonly string[],exact?:string,parentOnly=false,subject?:{kind:string;quote:string},limit=6,ownerList:false|'active'|'all'=false):Hit[]{
  if(!mayRecall(p))return [];
@@ -169,7 +178,7 @@ export function readInsights(db:DatabaseSync,w:string,actor:string,p:Policy,quer
   if(checkParent&&!parent)continue;
   const o=outcomeRight(db,w,actor,p,note.source,exclude);
   const owner=note.agreement;
-  if(owner&&(!p.grant?.memory||owner.year!==new Date().getFullYear()))continue;
+  if(owner&&(!p.grant?.memory||owner.year!==new Date().getFullYear()||ownerList!=='all'&&!annualScope(owner.quote)))continue;
   const source=note.statement?statementCase(db,w,actor,p,note,exclude):owner?{name:'本人约定',content:owner.quote,detail:'',case_id:''}:o?{name:o.name,content:o.text,detail:'',case_id:''}:original(db,w,actor,p,note.source,exclude,true);
   if(o?.hash!==note.delivery?.hash)continue;
   if(!source)continue;
@@ -184,7 +193,7 @@ export function readInsights(db:DatabaseSync,w:string,actor:string,p:Policy,quer
   const priority=!!note.revises||!!note.statement||!!note.qualification||note.kind==='counter'||!!note.inference?.counter&&[...terms].some(t=>note.inference!.counter!.toLowerCase().includes(t));
   const score=[...terms].filter(t=>hay.includes(t)).length;
   if(!ownerList&&!exact&&!score)continue;
-  found.push({key,reusable:note.kind==='method'||note.kind==='agreement',...(data.blocked?{stopped:true}:{}),priority,title:names[note.kind]+' · '+source.name,text:JSON.stringify({comparison:parentOnly?note.comparison:note.comparison&&{...note.comparison,observation:undefined},progress:!parentOnly&&['question','hypothesis'].includes(note.kind)?progress(db,w,actor,p,key,exclude):undefined,year:owner?.year,statedAt:note.statement?row.recorded:undefined,kind:note.kind,quote,condition,
+  found.push({key,recorded:String(row.recorded),reusable:note.kind==='method'||note.kind==='agreement',...(data.blocked?{stopped:true}:{}),priority,title:names[note.kind]+' · '+source.name,text:JSON.stringify({comparison:parentOnly?note.comparison:note.comparison&&{...note.comparison,observation:undefined},progress:!parentOnly&&['question','hypothesis'].includes(note.kind)?progress(db,w,actor,p,key,exclude):undefined,year:owner?.year,statedAt:note.statement?row.recorded:undefined,kind:note.kind,quote,condition,
    revises:note.revises,retells:note.retells,caseOnly:note.kind==='choice'?source.case_id:undefined,inference:note.inference,source:note.source,detail:source.detail,ownerCorrection:note.qualification,target:note.target,review:o?.review?.decision==='supplement'?'supplement':undefined}),link:owner?'/':o?'/tasks/'+o.origin.taskId:'/cases/'+source.case_id,score});
  }
  // Active corrections and counterexamples retain a place regardless
@@ -206,7 +215,7 @@ export function restorable(db:DatabaseSync,w:string,actor:string,p:Policy,key:st
  if(note.target&&!currentCaseMemory(db,w,actor,p,note.target,exclude))return false;
  if(!attachmentValid(db,w,actor,p,note,exclude))return false;
  if(note.statement)return !!statementCase(db,w,actor,p,note,exclude);
- return note.agreement?!!p.grant?.memory&&note.agreement.year===new Date().getFullYear():
+ return note.agreement?!!p.grant?.memory&&note.agreement.year===new Date().getFullYear()&&annualScope(note.agreement.quote):
   currentCaseMemory(db,w,actor,p,note.source,exclude);
 }
 
