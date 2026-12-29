@@ -633,13 +633,21 @@ function dispatchLabel(s){
  return '邮件往来';
 }
 async function outbox(id,v){
- const request=(step,data={})=>v?call('outbox',{id,step,...data}):linkedCall('outbox',{id,step,...data});
- const s=await request('state');
- const {guard,state,from,to,subject}=s;
+ const request=async(step,data={})=>{
+  try{return await (v?call('outbox',{id,step,...data}):linkedCall('outbox',{id,step,...data}))}
+  catch(e){
+   if(!['TIMEOUT','UNKNOWN','STORAGE_UNKNOWN','UNAVAILABLE'].includes(e.message))throw e;
+   sheet(step==='notified'?'补交通知待核':'登记结果待核','<p>请核对原单，不要重复提交。</p>',
+    [button('返回原任务',()=>back('请先核对原记录。')),button('查询原操作',()=>outbox(id,v),true)]);
+   throw Error('UNKNOWN');
+  }
+ };
  const back=async(text,tab=2)=>{
   if(v)return updated(text,{...pos,tab});
   close();await linkedRead(id,1);message(text);
  };
+ const s=await request('state');
+ const {guard,state,from,to,subject}=s;
  async function readFile(name){
   const f=$(name).files[0];
   if(!f)return;
@@ -744,18 +752,15 @@ async function outbox(id,v){
     '<label><input type="checkbox" id="notified">本人已核对原线程和已发正文</label>',
     [button('返回',()=>outbox(id,v)),button('登记已传达',async()=>{
      if(!$('#notified').checked)throw Error('INVALID_INPUT');
-     try{
-      await request('notified',{guard,from,to,subject,checked:true});
-      await outbox(id,v);
-     }catch{
-      sheet('补交通知待核','<p>请核对原单登记结果，不要重新发送。</p>',[button('返回原任务',()=>back('请先核对原记录。')),button('查询原操作',()=>outbox(id,v),true)]);
-     }
+     await request('notified',{guard,from,to,subject,checked:true});
+     await outbox(id,v);
     },true)]);
    $('.inner .paper').textContent=title+'\n\n'+s.note;
   }));
   return;
  }
- const labels={review:'待本人验收',done:'已通过并完成',accepted:'已通过本份',rejected:'未通过'};
+ if(state==='review')return back(v?'已登记，请核对成果。':'已登记到原任务，请到独立端验收。',1);
+ const labels={done:'已通过并完成',accepted:'已通过本份',rejected:'未通过'};
  sheet('邮件往来','<p></p>',[button('关闭',close)]);
  $('.inner p').textContent=labels[state]?labels[state]+' · V'+s.delivery+(v?'，请查看成果与验收。':'，请在独立端查看原任务。'):'当前不可重复外发。请核对原任务、授权和往来。';
 }
@@ -847,6 +852,14 @@ async function materialText({reference,range}){
  try{return (await call('material',{reference,range})).snapshot.body||'仅出处'}
  catch{return '资料暂不可用，请移出编辑稿后保存正式版。'}
 }
+function runButton(state,v,prior){
+ if(state==='unknown')return button('查询原操作',()=>updated('请核对原会话，不要重复启动。'),true);
+ if(state==='candidate'||state==='claimed')return button(state==='candidate'?'查看候选':'核对办理结果',()=>collect(v,prior),true);
+ return button('交给 WorkBuddy',()=>{
+  if(!prior&&($('#brief').value!==v.current.body||copies.has(v.item.id)&&!copies.get(v.item.id).memoOnly))throw Error('REVISION_CONFLICT');
+  return runSheet(v,prior);
+ },!prior);
+}
 async function runSheet(v,prior){
  const id=v.item.id;
  const materials=v.current.materials||[],chosen=new Set(prior?(await call('prepareRun',taskRef(v))).selected.filter(k=>materials.some(m=>m.key===k)):[]);
@@ -917,7 +930,7 @@ async function collect(v,prior){
  sheet(r.stale?'要求已变更 · 仅供核对':'WorkBuddy 候选成果','<p class="paper"></p>',buttons);
  $('.inner p').textContent=r.body;
  const original=node('details');
- original.append(node('summary','核对原文与费用依据'),node('p',v.current.body,'paper'));$('.inner').append(original);
+ original.append(node('summary','核对原文与费用依据'),node('p',r.source,'paper'));if(r.source)$('.inner').append(original);
  if(file){
   const more=node('details');more.append(node('summary','核对原件 · '+file.name),node('p',r.file,'paper'));$('.inner').append(more);
  }
@@ -1046,7 +1059,11 @@ async function deliveries(v){
      await updated('已定位本次验收经验。',{kind:'knowledge',id:x.draftId});
     },'保存经验'),true),button('整理成方法',()=>knowledgeForm(null,{from,title:'',text:''})));
    }
-   if(local&&live&&ctx.current.decision==='supplement')actions.append(button('交给 WorkBuddy',()=>runSheet(v,{...d,gap:ctx.gaps[0]?.id,note:ctx.current.note})),link('核对办理结果',()=>collect(v,{...d,gap:ctx.gaps[0]?.id})));
+   if(local&&live&&ctx.current.decision==='supplement'){
+    const prior={...d,gap:ctx.gaps[0]?.id,note:ctx.current.note};
+    const {state}=await call('inspectRun',{...taskRef(v),gap:prior.gap});
+    actions.append(runButton(state,v,prior));
+   }
    if(live&&ctx.current.decision==='supplement'){
     const prior={previous:{deliveryId:d.id,version:d.version},gap:ctx.gaps[0]?.id,title:selected.title};
     if(local)actions.append(button('按缺口补交',()=>localForm(v,{...d,gap:prior.gap,note:ctx.current.note}),true),
@@ -1383,12 +1400,8 @@ async function brief(v){
  }
  editor.publish=()=>save('publish');
  if(v.localEligible){
-  actions.append(button('交给 WorkBuddy',()=>{
-   if(editor.value!==v.current.body||copies.has(id)&&!copies.get(id).memoOnly)throw Error('REVISION_CONFLICT');
-   return runSheet(v);
-  },true),button('手工办理',()=>localForm(v)));
   const run=await call('inspectRun',taskRef(v));
-  if(run.state==='candidate'||run.state==='claimed')detail.append(link(run.state==='candidate'?'查看候选':'核对办理结果',()=>collect(v)));
+  actions.append(runButton(run.state,v),button('手工办理',()=>localForm(v)));
  }
  if(v.current?.body){
   detail.append(link('准备交接',()=>prepare(v)));
@@ -1396,7 +1409,7 @@ async function brief(v){
   actions.prepend(button(dispatchLabel(route),()=>{
    if(editor.value!==v.current.body)throw Error('REVISION_CONFLICT');
    return outbox(id,v);
-  },true));
+  },!v.localEligible));
  }
  if(cooperate){
   const b=button('智能起草',()=>begin(v,editor));b.id='smart';actions.append(b);
@@ -2499,6 +2512,9 @@ async function collectMail(t,request){
 }
 function resumeRun(t,box){
  const {state,request}=t.run||{};
+ if(state==='unknown'){
+  box.append(node('small','请核对原会话，不要重复启动。'),button('查询原操作',()=>linkedRead(t.id,1),true));return true;
+ }
  if(!request)return false;
  if(state==='candidate')box.append(button('查看候选',()=>collectMail(t,request),true));
  else box.append(button(['pending','approved'].includes(state)?'核对本次授权':'查询原操作',()=>runStatus(t,request,state),true));
@@ -2586,7 +2602,7 @@ function mailSubmit(t,candidate){
  $('.inner p').textContent=local?[t.name+' · 说明书 V'+t.version,r.summary,r.note].filter(Boolean).join('\n'):r.recipient+' → '+r.mail.from+'\nRe: '+r.mail.subject;
  if(candidate?.request){
   const source=node('details');
-  source.append(node('summary','核对原文与费用依据'),node('p',local?t.brief:t.round.mail.body,'paper'));
+  source.append(node('summary','核对原文与费用依据'),node('p',candidate.source,'paper'));
   $('.inner p').after(source);
   $('.inner p').append(node('small','请区分原文、计算和待核项。费用已含不代表计入某一分项。'));
   if(local)$('dialog footer').prepend(button('暂存草稿',async()=>{

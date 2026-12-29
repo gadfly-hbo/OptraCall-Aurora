@@ -195,11 +195,18 @@ test('UX2 E14–17 read does not claim, panel-bound single claim, stopped run an
  assert.equal(pair.filter(x=>x.mark).length,1);
  const mark=pair.find(x=>x.mark)!.mark,host={conversation:'c',turn:'a',model:true};
  assert.equal((await call('peekRun',next)).state,'claimed');
+ assert.deepEqual(await call('peekRun',{},'c','new'),{state:'unknown'});
+ const restart=linkedAssist(dir);
+ const reopen=(op:string)=>restart.panel({id,epoch,guard,op,selected:[]},'c',read,ctrl,undefined,'new');
+ assert.deepEqual(await reopen('peekRun'),{state:'unknown'});
+ await assert.rejects(reopen('authorizeMail'));
  const r=await job.model(host,{op:'execute',mark});
  assert.match(String(r.next),/未知/);
  assert.equal((await call('peekRun',next)).state,'executing');
  await job.model(host,{op:'deliver',mark,body:'报价'});
  assert.equal((await call('peekRun',next)).state,'candidate');
+ assert.match(String(((await call('collectMail',next)).candidate as {source:string}).source),/keep/);
+ assert.equal((await reopen('peekRun')).state,'candidate');
  assert.equal((await call('peekRun',next,'other')).state,'idle');
  round.state='supplement';round.guard={...guard,revision:3};round.inputs=[d,b,a,{...c,body:'changed'}];
  assert.deepEqual((await call('prepareRun')).selected,['input:0']);

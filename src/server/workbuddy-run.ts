@@ -37,6 +37,10 @@ function provision(base:string,conversation:string,space:string,scope:unknown,co
  bind(base,conversation,'provided',scope,commit);
 }
 
+function sources(v:{body:string;gap?:unknown;extra:string;materials:{title:string;version:unknown;body?:string}[]}){
+ return [v.body,v.gap,v.extra,...v.materials.map(m=>m.title+' · '+m.version+'\n'+(m.body??''))].filter(Boolean).join('\n\n');
+}
+
 export function runOnce(dir:string,host:Host|undefined,space:ReturnType<typeof openWorkBuddy>,log:WorkLog,save:()=>void,decision?:DecisionHost,exclude:string[]=[],base?:string){
  const identity=hash([dir,space.workspace.id,host?.conversation]);
  for(const [id,j] of jobs)if(j.expires<Date.now())jobs.delete(id);
@@ -81,13 +85,21 @@ export function runOnce(dir:string,host:Host|undefined,space:ReturnType<typeof o
    const last=(prior?.result as {candidate?:{input:Input}})?.candidate;
    return {selected:last?.input.selected??[]};
   }
+  const pending=Object.values(log).findLast(e=>{
+   const claim=(e.result as {claim?:string})?.claim;
+   return claim&&claim===hash([a.id,a.version,a.gap,a.rev,a.collab]);
+  });
   if(a.action==='cancelRun'){
    requireRun(!job||job.owner===decision);
-   if(job?.input.id===a.id)jobs.delete(identity);
+   if(job?.input.id===a.id){
+    if(job.sent){delete (log[job.request]!.result as Input).claim;save()}
+    jobs.delete(identity);
+   }
    return {};
   }
   if(a.action==='inspectRun'){
    if(job&&job.input.id===a.id&&job.owner===decision)return {state:job.sent?'claimed':job.approved?'approved':'pending'};
+   if(pending)return {state:'unknown'};
    const latest=Object.values(log).findLast(e=>{
     const run=(e.result as {started?:Input})?.started;
     return run?.id===a.id&&run?.identity===identity;
@@ -111,8 +123,12 @@ export function runOnce(dir:string,host:Host|undefined,space:ReturnType<typeof o
    if(!job||job.input.id!==a.id){
     requireRun(result);
     const input=result.input as Input;
-    let stale=true;
-    try{stale=(await preview(input)).stamp!==result.stamp}
+    let stale=true,source='';
+    try{
+     const current=await preview(input);
+     stale=current.stamp!==result.stamp;
+     if(!stale)source=sources(current.visible);
+    }
     catch(e){
      if(!(e instanceof Error)||e.message!=='REVISION_CONFLICT')throw e;
      const brief=await space.work({op:'briefVersion',key:randomUUID(),id:a.id,version:input.version},log,save) as
@@ -120,7 +136,7 @@ export function runOnce(dir:string,host:Host|undefined,space:ReturnType<typeof o
      const kb=library(space,log,save);
      for(const m of brief.materials??[])if(m.reference.kind==='knowledge')await kb.asset(m.reference,false);
     }
-    return {body:result.body,file:result.file,request:result.request,gap:input.gap,stale};
+    return {source,body:result.body,file:result.file,request:result.request,gap:input.gap,stale};
    }
    const j=active(a.id);
    requireRun(j.owner===decision);
@@ -129,12 +145,15 @@ export function runOnce(dir:string,host:Host|undefined,space:ReturnType<typeof o
    requireRun(jobs.get(identity)===j&&j.expires>Date.now());
    if(j.sent)return {waiting:true};
    if(base&&host)provision(base,host.conversation,'personal',[dir,j.input.id,j.input.version,current.visible.body,current.visible.materials,current.visible.extra]);
+   const {id,version,gap,rev,collab}=j.input;
+   (log[j.request]!.result as Input).claim=hash([id,version,gap,rev,collab]);
+   save();
    j.sent=true;
    return {mark:j.mark};
   }
   const {visible,stamp}=await preview(a);
   if(a.action==='previewRun')return {...visible,stamp};
-  requireRun(a.stamp===stamp&&host?.conversation&&decision&&!job&&jobs.size<64);
+  requireRun(!pending&&a.stamp===stamp&&host?.conversation&&decision&&!job&&jobs.size<64);
   requireRun(Object.keys(a).every(k=>['id','action','rev','collab','version','draft','selected','stamp','extra','previous','gap'].includes(k)));
   if(base)provision(base,host.conversation,'personal',[dir,a.id,a.version,visible.body,visible.materials,visible.extra]);
   const request=randomUUID();
@@ -144,8 +163,8 @@ export function runOnce(dir:string,host:Host|undefined,space:ReturnType<typeof o
   jobs.set(identity,j);
   try{
    return await openDecision(decision,{operation:'本次办理',title:(assignment(a.id)?'受托来信 V':'说明书 V')+a.version,subtitle:'仅当前 WorkBuddy 会话 · 有效期 10 分钟',
-    notice:'仅授权本次取用。WorkBuddy 可能在同一会话中再次发送以下内容。结果仅作候选，不自动提交。',button:'授权本次办理',
-    body:[visible.body,visible.gap,visible.extra,...visible.materials.map(m=>m.title+' · '+m.version+'\n'+(m.body??''))].filter(Boolean).join('\n\n')},
+    notice:'可能消耗模型额度。仅授权本次取用。WorkBuddy 可能在同一会话中再次发送以下内容。结果仅作候选，不自动提交。',button:'授权本次办理',
+    body:sources(visible)},
     async()=>{
      requireRun(jobs.get(identity)===j&&j.expires>Date.now()&&j.stamp===stamp);
      j.approved=true;
@@ -171,7 +190,7 @@ export function runOnce(dir:string,host:Host|undefined,space:ReturnType<typeof o
    return {saved:false,next:'CSV 含公式前缀，未保存。正数不加前导加号，单元格请勿以 =、+、@ 开头。只用同一校验值修正后再 deliver 一次，不重新取材。'};
   const request=j.request;
   requireRun(log[request]?.result);
-  log[request]={digest:stamp,steps:[],result:{...log[request]!.result,candidate:{request,identity,id:j.input.id,input:j.input,stamp,body:a.body,file}}};
+  log[request]={digest:stamp,steps:[],result:{started:(log[request]!.result as Input).started,candidate:{request,identity,id:j.input.id,input:j.input,stamp,body:a.body,file}}};
   save();jobs.delete(identity);
   return {saved:true,next:'候选已返回。请本人在面板核对，未送验。'};
  }
@@ -221,14 +240,18 @@ export function linkedAssist(dir:string){
   const {op,id}=a;
   requireRun(uuid(id)&&conversation);
   const old=live.get(id);
+  // Only the operation and revision survive a restart. Never persist a launch mark.
+  const claim=localFile<{request:string;revision:string}|null>(dir,'run-claim-'+id+'.json');
+  const revision=hash([a.epoch,a.guard]);
   const owns=old&&old.card===card&&old.conversation===conversation&&old.request===a.request;
   if(op==='stopMail'){
    requireRun(owns);
+   if(claim.read()?.request===old.request)claim.save(null);
    live.delete(id);return {state:'cancelled'};
   }
   const query=op==='collectMail'||op==='peekRun'||op==='claimRun';
   const latest=localFile<string>(dir,'run-current-'+id+'.json');
-  const saved=query&&!old?candidate(id).read():undefined;
+  const saved=!old?candidate(id).read():undefined;
   const selected=query?(old?.input.selected??saved?.selected):a.selected;
   const task=await read();
   decision.check();
@@ -248,21 +271,25 @@ export function linkedAssist(dir:string){
    return {materials,selected:stable.filter(m=>match?.include.includes(m.identity)).map(m=>m.key),
     excluded:stable.filter(m=>match?.exclude.includes(m.identity)).map(m=>m.key)};
   }
+  const claimed=claim.read();
+  const unresolved=claimed?.revision===revision&&claimed.request===latest.read()&&saved?.request!==claimed.request;
   if(query){
    if(op==='claimRun'){
     requireRun(owns&&old.stamp===stamp&&old.approved&&old.expires>Date.now()&&latest.read()===old.request);
     if(old.sent)return {state:'claimed'};
     provision(dir,conversation,'linked',scope(old.input,visible,local));
+    claim.save({request:old.request,revision});
     old.sent=true;
     return {mark:old.mark};
    }
    if(old&&old.stamp===stamp&&old.card===card&&old.conversation===conversation&&(!a.request||owns))
     return {state:old.turn?'executing':old.sent?'claimed':old.approved?'approved':'pending',request:old.request};
    if(saved?.stamp===stamp&&saved.request===latest.read()&&saved.session===hash(conversation)&&(!a.request||saved.request===a.request))
-    return op==='collectMail'?{candidate:saved}:{state:'candidate',request:saved.request};
+    return op==='collectMail'?{candidate:{...saved,source:Object.values(visible).filter(Boolean).join('\n\n')}}:{state:'candidate',request:saved.request};
+   if(unresolved||old&&old.stamp===stamp)return {state:'unknown'};
    return {state:'idle'};
   }
-  requireRun(op==='authorizeMail'&&(!old||hash(old.input.guard)!==hash(a.guard)||old.input.epoch!==a.epoch)&&live.size<64&&
+  requireRun(!unresolved&&op==='authorizeMail'&&(!old||hash(old.input.guard)!==hash(a.guard)||old.input.epoch!==a.epoch)&&live.size<64&&
    (!local||!card||a.materials===materials)&&hash([valid])===hash([selected]));
   provision(dir,conversation,'linked',scope(a,visible,local));
   const j:Live={card,...(report?{report}:{}),input:a,conversation,stamp,read,check:decision.check,request:randomUUID(),mark:randomUUID(),approved:false,expires:Date.now()+600000};

@@ -34,7 +34,7 @@ for(const loss of [false,true])test('F17a · 真实个人面板、Core、本机�
   await f.getByRole('button',{name,exact:true}).first().click();
   await f.locator('#panel:not([inert])').waitFor();
  };
- let wire,url,notified=0;
+ let wire,url,notified=0,received=0;
  await p.exposeFunction('message',params=>messages.push(params.content[0]));
  await p.exposeFunction('tool',async params=>{
   const {view,...input}=params.arguments;
@@ -42,6 +42,10 @@ for(const loss of [false,true])test('F17a · 真实个人面板、Core、本机�
    const data=await serialize(()=>wire(input));
    if(input.action==='request'&&JSON.parse(input.body).step==='notified'){
     notified++;
+    if(loss)throw Error('TIMEOUT');
+   }
+   if(input.action==='request'&&JSON.parse(input.body).step==='receive'){
+    received++;
     if(loss)throw Error('TIMEOUT');
    }
    return {_meta:{data}};
@@ -108,7 +112,12 @@ for(const loss of [false,true])test('F17a · 真实个人面板、Core、本机�
   }
   await fill('replyBody',n===1?'报价 100 元。':'报价 100 元，含运费共 110 元。');
   await f.locator('#proof').check();await shot('reply'+n);await click('登记并查看成果');
+  if(loss){
+   await seen('登记结果待核');await shot('UX2-receive-unknown'+n);
+   await click('查询原操作');
+  }
   await seen('通过并完成任务');await shot('delivery'+n);
+  assert.equal(received,n);
   const v=await task(),d=v.deliveries.find(x=>!x.supersededBy);
   assert.equal(d.version,n);
   await assert.rejects(run({action:'review',key:key(),id,rev:v.item.revision,collab:v.chat.revision,
