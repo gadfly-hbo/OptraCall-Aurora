@@ -1101,7 +1101,7 @@ test('P5 extract selection does not include adjacent draft text, edit then undo 
 });
 
 test('P5 extraction binds only @primary to the authorized outcome and returns its exact revision',async t=>{
- const {p,btn,host,post,queue,seen}=await writingHost(t);
+ const {p,btn,host,post,queue,seen,answer}=await writingHost(t);
  const {item}=await post('/api/tasks',{name:'封存规则'});
  const path='/api/tasks/'+item.id+'/self-completions',note='试行组封存要求：每套必须封存三张。';
  await post(path,{action:'complete',expectedRevision:1,note});
@@ -1124,6 +1124,8 @@ test('P5 extraction binds only @primary to the authorized outcome and returns it
 
  const initial=await (await sent).json(),before=seen.length;
  assert(!seen.some(raw=>raw.includes('本轮只回答问题')));
+ // The first turn clears the question after its HTTP response, when the reply renders.
+ await p.getByText(answer,{exact:true}).waitFor();
  await p.getByLabel('提问或调整知识稿').fill('适用范围是什么？其他组呢？');
  queue.push(['aurora_search_sources',{query:'@primary',offset:'0'}]);
  const follow=p.waitForResponse(r=>r.url().endsWith('/api/assistant/send'));
