@@ -38,7 +38,9 @@ test('A01 A05–07 standalone unbound email, copy, exact Markdown, ZIP and later
   await shot('email-unbound');await click('人工交接');await shot('manual');
   const view=button('查看');
   await view.focus();await page.keyboard.press('Enter');
-  const viewed=await page.locator('dialog dialog pre').textContent();
+  const preview=page.locator('dialog[open] dialog[open] pre');
+  await preview.waitFor({state:'visible'});
+  const viewed=await preview.textContent();
   await page.keyboard.press('Escape');
   await page.waitForFunction(()=>document.activeElement?.textContent==='查看');
   await page.keyboard.press('Tab');
