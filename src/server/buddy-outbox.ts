@@ -59,7 +59,8 @@ export function buddyOutbox(db:DatabaseSync,w:string,actor:LocalActor,r:CoreComm
    const state=record&&!row?.result?own?'pending':'blocked':own&&v.currentHandoffId===own.round?
     d?gap?'supplement':review?.decision==='accepted'?(v.item.status==='done'?'done':d.kind==='stage'?'sent':'accepted'):review?.decision??'review':'sent':eligible?'ready':'blocked';
    const guard=hash(JSON.stringify([w,task,agent,bound,v.item.revision,v.revision,b?.version,record?.round,d?.id,d?.version,review?.id,gap?.id,state]));
-   const info={state,guard,version:b?.version,from:bound??own?.from,
+   const feedback=a.lookup&&own?v.facts.findLast(f=>f.handoffId===own.round&&['accepted','declined','question','progress'].includes(f.kind)&&f.evidence.startsWith('本人核对 WorkBuddy ')):undefined;
+   const info={state,guard,...(feedback?{feedback:feedback.evidence}:{}),version:b?.version,from:bound??own?.from,
     ...(own&&state!=='ready'?{from:own.from,to:own.to,subject:own.subject,version:own.version}:{}),
     ...(state==='pending'&&own?{body:own.body,attachment:own.attachment}:{}),
     ...(d?{deliveryId:d.id,delivery:d.version,stage:d.kind==='stage'}:{}),...(gap?{note:gap.note,
@@ -143,8 +144,9 @@ export function buddyOutbox(db:DatabaseSync,w:string,actor:LocalActor,r:CoreComm
   if(meaning==='accepted'||meaning==='declined'||meaning==='question'||meaning==='progress'){
    need(!part&&!a.missing&&body.trim()&&body.length<=3900&&
     (!info.adopted||meaning!=='accepted'&&meaning!=='declined'));
-   await r.collaboration.fact({...fact,kind:meaning,materialsProvided:false,rightsDisposition:'',
-    evidence:'本人核对 WorkBuddy '+(a.folder==='spam'?'垃圾邮件':'收件箱')+' · '+own.subject+'\n'+body},{beforeCommit:check});
+   const evidence='本人核对 WorkBuddy '+(a.folder==='spam'?'垃圾邮件':'收件箱')+' · '+own.subject+'\n'+body;
+   need(!v.facts.some(f=>f.handoffId===own.round&&f.kind===meaning&&f.evidence===evidence),'REVISION_CONFLICT');
+   await r.collaboration.fact({...fact,kind:meaning,materialsProvided:false,rightsDisposition:'',evidence},{beforeCommit:check});
    return now().info;
   }
   need((meaning==='final'||meaning==='stage')&&(!gap||d?.kind===meaning));

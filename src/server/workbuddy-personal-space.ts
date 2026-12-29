@@ -75,8 +75,10 @@ export function personalSession(base:string,host?:Host,decision?:DecisionHost){
     writeFileSync(tmp,bytes,{flag:'wx',mode:0o600,flush:true});
     renameSync(tmp,path);syncPath(dir);
    }
-   if(a.action==='previewRun'||a.action==='authorizeRun'||a.action==='collectResult'||a.action==='cancelRun')
-    return await runOnce(dir,host,space,log,save,decision,[],base).panel(a);
+   // Reopen the current ledger under its lease when the owner responds.
+   if(a.action==='approveRun'&&proof!==ownerDecision)throw Error('NOT_BOUND');
+   if(a.action==='approveRun'||a.action==='prepareRun'||a.action==='inspectRun'||a.action==='previewRun'||a.action==='authorizeRun'||a.action==='collectResult'||a.action==='cancelRun')
+    return await runOnce(dir,host,space,log,save,decision,[],base).panel(a,async request=>{await run({action:'approveRun',request,id:a.id},ownerDecision)});
    if(a.action==='assist'&&host)return await assist(a,host,base,dir,space,log,save);
    if(a.action==='list'){
     fields(a,[]);

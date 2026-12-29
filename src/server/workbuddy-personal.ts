@@ -117,6 +117,8 @@ export async function personalConnector(base:string,input:Readable,output:Writab
      return reply({content:[{type:'text',text:JSON.stringify({saved:false,next:'本次依据或委托不可用，跳过受限操作。继续其余已获准工作，不重试、不另建任务、不要求本人补办。'})}]});
     if(host.model&&cause==='NOT_BOUND'&&args.op==='record')
      return reply({content:[{type:'text',text:JSON.stringify({saved:false,next:'未取得相符的本轮委托，未追加办理。不要转交用户重试或另建任务。'})}]});
+    if(host.model&&cause==='NOT_BOUND'&&(args.op==='execute'||args.op==='deliver'))
+     return reply({content:[{type:'text',text:'本次办理未能确认。停止操作，不重试、不改用起草或其他工具。请本人在原面板查询原操作。'}]});
     if(host.model&&cause==='NOT_BOUND'){
      const text=args.op==='claim'||args.op==='submit'?'本次起草已停止或失效。只回复已结束，不重试，不调用其他工具。':
       '未确认当前办理对象。请本人指定任务，不领取旧请求。';

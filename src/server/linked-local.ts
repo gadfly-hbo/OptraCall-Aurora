@@ -34,7 +34,7 @@ export function linkedLocal(db:DatabaseSync,w:string,actor:LocalActor,r:RootComm
    const rules=sourceRules(r,w,access,(b.materials??[]).map(m=>m.reference));
    model=![...adoptedSources(db,w,actor.id,id,b.body)].some(rules.blocked)&&!rules.limited&&!rules.blocked('task:'+id)&&!rules.blocked('case:'+t.caseId);
   }catch{/* Unresolved sources never qualify for model use. */}
-  const base={local:true,guard,model,inputs:b.references.flatMap(x=>x.kind==='input'&&x.note?[{title:x.title,body:x.note}]:[]),
+  const base={local:true,guard,model,inputs:b.references.flatMap(x=>x.kind==='input'&&x.note?[{id:x.id,title:x.title,body:x.note}]:[]),
    excluded:(b.materials?.length??0)+b.references.filter(x=>x.kind!=='input'||!x.note).length};
   const current=local.filter(d=>!d.supersededBy&&d.kind==='final');
   if(current.length>1)return {...base,state:'conflict'};

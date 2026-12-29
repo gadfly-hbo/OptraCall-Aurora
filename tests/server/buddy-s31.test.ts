@@ -117,13 +117,13 @@ test('F15 no model access without a live conversation, exact approved mail and c
  await assert.rejects(job.panel({...env,op:'authorizeMail'},host.conversation,read,control));
  await assert.rejects(job.model(host,{op:'execute',mark:'unknown'}));
  let url='';
- await job.panel({...env,op:'authorizeMail'},host.conversation,read,{check(){},open(s:string){url=s}});
+ const {request}=await job.panel({...env,op:'authorizeMail'},host.conversation,read,{check(){},open(s:string){url=s}});
  assert.ok(url.startsWith('http://127.0.0.1:'));
  assert.equal((await job.panel({...env,op:'collectMail'},host.conversation,read,control)).mark,undefined);
  const page=new URL(url);
  const call=await fetch(page.origin+'/local',{method:'POST',headers:{origin:page.origin,authorization:'Bearer '+page.hash.slice(1),'content-type':'application/json'},body:JSON.stringify({action:'confirm',note:''})});
  assert.equal(call.ok,true);
- const {mark}=await job.panel({...env,op:'collectMail'},host.conversation,read,control);
+ const {mark}=await job.panel({...env,op:'claimRun',request},host.conversation,read,control);
  assert.ok(mark);
  await assert.rejects(job.model({...host,conversation:'other'},{op:'execute',mark}));
  const result=await job.model(host,{op:'execute',mark});
