@@ -4,7 +4,10 @@ import {useEffect,useRef} from 'react';
 // It conveys no ids, grants or payloads. Consumers re-read as the desktop owner.
 const listeners=new Set<(change:string)=>void>();
 let active:AbortController|undefined;
+let reconnect:number|undefined;
+const fastRetries=5;
 function connect(retry=0){
+ window.clearTimeout(reconnect);
  active?.abort();active=undefined;
  if(document.hidden||!listeners.size)return;
  const controller=active=new AbortController(),signal=controller.signal;
@@ -25,8 +28,13 @@ function connect(retry=0){
    }
   }catch{/* only retry reads */}
   if(!signal.aborted){
-   emit('lost');
-   if(retry<5)window.setTimeout(()=>{if(active===controller)connect(retry+1)},1500);
+   // Notify readers once per outage. After the fast retries keep just the
+   // visible document's subscription alive; ready will catch up missed changes.
+   if(!retry)emit('lost');
+   if(signal.aborted)return;
+   reconnect=window.setTimeout(()=>{
+    if(active===controller)connect(Math.min(retry+1,fastRetries));
+   },retry<fastRetries?1500:2000);
   }
  }
  void follow();
