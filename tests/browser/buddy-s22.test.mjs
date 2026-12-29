@@ -105,6 +105,9 @@ test('S2-2 · 真实个人面板、Core、本机确认页，模拟宿主',{timeo
  const model=personalSession(base,host('do',true));
  const packet=await model({op:'execute',mark});
  assert.equal(packet.extra,'林桥 10000 运费100');
+ assert.match(packet.next,/op="deliver"/);
+ assert.match(packet.next,/不调用其他工具/);
+ assert.match(packet.next,/持平不判优/);
  assert.doesNotMatch(JSON.stringify(packet),/PRIVATE-ONLY/);
  await model({op:'deliver',mark,body:'到货成本 10100',sample:'林桥,10100'});
  await seen('提交验收');assert.equal(await f.getByText('核对办理结果',{exact:true}).count(),0);await shot('candidate');

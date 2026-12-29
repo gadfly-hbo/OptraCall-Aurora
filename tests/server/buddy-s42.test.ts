@@ -209,6 +209,8 @@ test('UX2 E14–17 read does not claim, panel-bound single claim, stopped run an
  assert.match(String(r.next),/持平/);
  assert.match(String(r.next),/不.*计字/);
  assert.match(String(r.next),/列数/);
+ assert.match(String(r.next),/op="deliver"/);
+ assert.match(String(r.next),/代入.*总额/);
  assert.equal((await call('peekRun',next)).state,'executing');
  await job.model(host,{op:'deliver',mark,body:'报价'});
  assert.equal((await call('peekRun',next)).state,'candidate');
