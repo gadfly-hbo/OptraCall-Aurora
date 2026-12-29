@@ -632,7 +632,7 @@ function dispatchLabel(s){
  if(s.state==='ready')return '外发任务';
  return '邮件往来';
 }
-async function outbox(id,v,lookup=false){
+async function outbox(id,v,lookup=false,review){
  const request=async(step,data={})=>{
   try{return await (v?call('outbox',{id,step,...data}):linkedCall('outbox',{id,step,...data}))}
   catch(e){
@@ -726,7 +726,8 @@ async function outbox(id,v,lookup=false){
   return;
  }
  if(lookup&&state!=='review')return back(s.feedback?'最近反馈 · '+s.feedback:'请核对原任务往来。');
- if(state==='sent'&&!s.notice||state==='supplement'){
+ if(review&&(!s.notice||review!==s.deliveryId))return back('请按原信人工核对交付与更正，不能唯一对应通知。',1);
+ if(state==='sent'&&!review||state==='supplement'){
   askFor('核对交付回信','<div class="note" id="mailRound"></div>'+field('replyFrom','原信发件人','email')+field('replyTo','原信收件人','email')+
    field('replySubject','回信主题')+'<label for="replyFolder">原信位置</label><select id="replyFolder"><option value="">来源待核，请选择</option><option value="inbox">收件箱</option><option value="spam">垃圾邮件</option></select>'+
    '<div id="risk" hidden><label><input type="checkbox" id="verified">已另行核实发件人和原件安全</label></div>'+
@@ -748,15 +749,16 @@ async function outbox(id,v,lookup=false){
   $('#replySubject').maxLength=600;$('#replyBody').maxLength=12000;
   $('#replyFolder').onchange=()=>{$('#risk').hidden=val('replyFolder')!=='spam';$('#verified').checked=false};
   $('#mailRound').textContent=s.note?'补交 · '+s.note+(s.notified?' · 已传达':' · 请在原信中通知对方。'):'对照 WorkBuddy 收件原件，按实际含义登记。';
-  if(s.note&&!s.notified)$('#mailRound').append(link('核对补交通知',()=>{
-   sheet('传达原意见','<p>请在 WorkBuddy 回复本轮原信。仅传达下列意见，未确认时保留原决定，不重复发送。</p><div class="paper"></div>'+
+  if(s.notice&&s.note&&!s.notified)$('#mailRound').append(link('核对补交通知',()=>{
+   sheet('核对补交通知','<p>请在原信回复下列结论和公开要求。勿重复发送。</p><div class="paper"></div>'+field('public','公开补交要求（最多 2000 字）','area')+
     '<label><input type="checkbox" id="notified">本人已核对原线程和已发正文</label>',
     [button('返回',()=>outbox(id,v)),button('登记已传达',async()=>{
-     if(!$('#notified').checked)throw Error('INVALID_INPUT');
-     await request('notified',{guard,from,to,subject,checked:true});
+     if(!$('#notified').checked||!val('public'))throw Error('INVALID_INPUT');
+     await request('notified',{guard,from,to,subject,checked:true,body:val('public')});
      await outbox(id,v);
     },true)]);
-   $('.inner .paper').textContent=title+'\n\n'+(s.notice||'')+'\n'+s.note;
+   $('#public').maxLength=2000;
+   $('.inner .paper').textContent=title+'\n\n'+s.notice;
   }));
   return;
  }
@@ -764,9 +766,10 @@ async function outbox(id,v,lookup=false){
   sheet('核对验收反馈','<p class="paper"></p><small></small>'+(s.notified?'':field('public','对方可见的意见（选填）','area')),[button(s.notified?'关闭':'稍后通知',close)]);
   $('.inner .paper').textContent=title+'\n\n'+s.notice;
   $('.inner small').textContent=s.notified?'本人已核实发出，不代表对方实收。':'决定已保存。请在原信回复结论与公开意见。发送待核时勿重发。';
+  if(!s.notified)$('#public').maxLength=2000;
   if(!s.notified) $('dialog footer').append(button('已核对原线程及已发正文',async()=>{
    await request('proof',{guard,from,to,subject,checked:true,body:[s.notice,val('public')].filter(Boolean).join('\n')});
-   await outbox(id,v);
+   await outbox(id,v,false,s.deliveryId);
   },true));
   return;
  }
@@ -1126,7 +1129,7 @@ async function deliveries(v){
   if(ctx.current){
    detail.append(node('p',decisions[ctx.current.decision]+(ctx.current.note?' · '+ctx.current.note:''),'line'));
    if(native&&!ctx.detail.supersededBy&&ctx.current.decision!=='supplement')
-    actions.append(button('核对验收反馈',()=>outbox(id,v),true));
+    actions.append(button('核对验收反馈',()=>outbox(id,v,false,d.id),true));
    if((local||native)&&ctx.current.decision==='accepted'&&!ctx.detail.supersededBy){
     const from={kind:'delivery',taskId:id,deliveryId:d.id,version:d.version,reviewId:ctx.current.id};
     actions.append(button('保留经验',()=>askFor('保留本机经验',field('lesson','可复用的经验（不复制报价或原件）','area'),async key=>{
@@ -2332,7 +2335,16 @@ async function openPlan(url){
 async function linkedNavigation(i){
  if(i===4||!connection?.epoch)return linkMenu();
  watchPage=i===2?'knowledge':'list';
- const tasks=await linkedTasks();clearList();
+ const before=connection;
+ let tasks;
+ try{tasks=await linkedTasks()}
+ catch(e){
+  // A stale list read already reopened the link and rendered the new
+  // knowledge scope. Do not mask that successful read with an old error.
+  if(i===2&&e.message==='STALE'&&connection!==before&&connection?.epoch&&watchPage==='knowledge')return;
+  throw e;
+ }
+ clearList();
  if(i===2){
   linkedTab(i);linkedPane.replaceChildren(node('h2','知识资产'));
   if(!tasks.length)return;

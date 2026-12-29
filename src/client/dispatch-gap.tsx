@@ -91,14 +91,14 @@ export function GapMail({gap,active,disabled,onResult,slot}:{slot?:HTMLElement|n
  </>;
 }
 
-type Notice={target:GapTarget|null;header:string;status:GapStatus|null};
+type Notice={earlier:boolean;target:GapTarget|null;header:string;status:GapStatus|null};
 export function DecisionNotice({review:r,disabled}:{review:AcceptanceRecord;disabled:boolean}){
  const [plan,set]=useState<Notice|null>(),[message,edit]=useState(''),[later,defer]=useState(false);
  const [busy,wait]=useState(false),[error,fail]=useState(false),[tick,reload]=useState(0);
  const url=path(r.taskId)+'/notice/'+r.id,round=r.basis.handoffId!;
  useEffect(()=>{
   const c=new AbortController();
-  void api.request(url,(x):x is {value:Notice|null}=>v.record(x)&&(x.value===null||v.record(x.value)&&v.str(x.value.header)&&
+  void api.request(url,(x):x is {value:Notice|null}=>v.record(x)&&(x.value===null||v.record(x.value)&&typeof x.value.earlier==='boolean'&&v.str(x.value.header)&&
    (x.value.target===null||targetValid(x.value.target,round))&&(x.value.status===null||valid(x.value.status))),undefined,c.signal)
    .then(x=>{if(!c.signal.aborted){set(x.value);fail(false);}}).catch(()=>{if(!c.signal.aborted)fail(true);});
   return ()=>c.abort();
@@ -114,6 +114,8 @@ export function DecisionNotice({review:r,disabled}:{review:AcceptanceRecord;disa
    set({...plan,status:result});
   }catch{fail(true);}finally{wait(false);}
  }
+ if(plan?.earlier&&!error)return <p role="status">{status?.state==='unknown'?uiText('更正已保存，原通知发送待核，请勿重发。'):uiText('原通知已提交，更正未发出，请核对原线程。')}
+  <button className="text-link" onClick={()=>reload(n=>n+1)}>{uiText('核对传达结果')}</button></p>;
  if(error||status?.state==='unknown')return <p role="alert">{uiText('决定已保存，发送待核。请核对原邮箱，勿重发。')}
   <button className="text-link" onClick={()=>reload(n=>n+1)}>{uiText('核对传达结果')}</button></p>;
  if(!plan)return null;

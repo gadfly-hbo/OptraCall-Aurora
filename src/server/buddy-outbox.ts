@@ -51,8 +51,9 @@ export function buddyOutbox(db:DatabaseSync,w:string,actor:LocalActor,r:CoreComm
     AND json_extract(i.result_json,'$.task')=? ORDER BY i.rowid DESC LIMIT 1`).get(w,actor.id,task);
    const record=row?JSON.parse(String(row.original)) as Round:undefined;
    const own=record?.agent===agent&&(!bound||record.from===bound)?record:undefined;
-   const d=own&&r.deliveries.list(w,task).deliveries.find(x=>x.handoffId===own.round&&!x.supersededBy);
-   const pendingLocal=r.deliveries.list(w,task).deliveries.some(x=>!x.supersededBy&&x.basisKind==='local-assessment'&&(!x.review||x.review.decision==='supplement'));
+   const deliveries=r.deliveries.list(w,task).deliveries;
+   const d=own&&deliveries.find(x=>x.handoffId===own.round&&!x.supersededBy);
+   const pendingLocal=deliveries.some(x=>!x.supersededBy&&x.basisKind==='local-assessment'&&(!x.review||x.review.decision==='supplement'));
    const view=d&&r.acceptance.view(w,task,d.id,d.version),review=view?.current;
    const gap=view?.gaps.find(g=>g.reviewId===review?.id&&!view.responses.some(z=>z.gapId===g.id));
    const prior=v.handoffs.at(-1);
@@ -62,7 +63,7 @@ export function buddyOutbox(db:DatabaseSync,w:string,actor:LocalActor,r:CoreComm
     d?gap?'supplement':review?.decision==='accepted'?(v.item.status==='done'?'done':d.kind==='stage'?'sent':'accepted'):review?.decision??'review':'sent':eligible?'ready':'blocked';
    const notice=own&&review&&review.basis.handoffId===own.round&&v.currentHandoffId===own.round&&
     v.adoptedHandoffId===own.round&&v.item.status!=='terminated'&&!linkedOwner(db,w,task,own.round)&&
-    !review.correctsId&&noticeHeader(own.subject,review);
+    !review.correctsId&&!deliveries.some(x=>x.handoffId===own.round&&x.id!==d?.id&&x.version===d?.version)&&noticeHeader(own.subject,review);
    const proof=notice&&db.prepare(`SELECT json_extract(result_json,'$.body') body FROM root_operations WHERE workspace_id=? AND actor_id=?
     AND json_extract(result_json,'$.contract')='aurora.native-notice/1'
     AND json_extract(result_json,'$.review')=?`).get(w,actor.id,review!.id);
@@ -147,9 +148,11 @@ export function buddyOutbox(db:DatabaseSync,w:string,actor:LocalActor,r:CoreComm
    return now().info;
   }
   if(step==='notified'){
-   need(gap&&info.state==='supplement'&&!info.notified&&a.from===own.from&&a.to===own.to&&a.subject===own.subject);
+   need(gap&&info.notice&&typeof a.body==='string'&&a.body.trim()&&a.body.length<=2000&&!/协作 .* · 要求 V/u.test(a.body));
+   releasable(a.body);
+   need(info.state==='supplement'&&!info.notified&&a.from===own.from&&a.to===own.to&&a.subject===own.subject);
    r.acceptance.communicate({workspaceId:w,taskId:id,operationId:common.operationId,expectedRevision:v.item.revision,
-    gapId:gap.id,kind:'sent',occurredAt:null,evidence:'本人核对 WorkBuddy 原线程已传达本次补交意见 · '+own.subject});
+    gapId:gap.id,kind:'sent',occurredAt:null,evidence:'本人核对 WorkBuddy 原线程已传达本次补交意见 · '+own.subject+'\n'+a.body.trim()});
    return now().info;
   }
   need(step==='receive'&&(info.state==='sent'||info.state==='supplement')&&

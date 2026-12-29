@@ -964,4 +964,17 @@ test('E05 E13 '+verdict+' '+transportState+' F20 two isolated stores, loopback S
   assert.equal(read().edition,2);assert.equal(read().verdict,undefined);
  }
  assert.equal(r.acceptance.view(workspaceId,id,delivery.id,1).history.length,1);
+ if(transportState==='unknown'){
+  const corrected=await r.acceptance.write({workspaceId,taskId:id,deliveryId:delivery.id,version:1,operationId:randomUUID(),
+   expectedRevision:f.view().item.revision,expectedCollaborationRevision:f.view().revision,decision,note:'更正内部说明',
+   completeTask:false,previousReviewId:record.id,correctionReason:'核准内部措辞',stateEffect:'keep',supplementAndSend:false,opinions:[]});
+  const reviewId=corrected.record.id;
+  const after=api.gap.decision(workspaceId,id,reviewId);
+  assert.equal(after?.target,null);
+  assert.deepEqual(after?.status,sent);
+  await assert.rejects(api.gap.send({...input,operationId:randomUUID(),reviewId}));
+  await assert.rejects(api.gap.send({workspaceId,id,operationId:randomUUID(),target:plan.target,deliveryId:delivery.id,
+   version:1,gapId:corrected.gap!.id,note:corrected.record.note,previous:null}));
+  assert.equal(messages.length,3);
+ }
 });

@@ -1,6 +1,7 @@
 import {noticeHeader} from './decision-notice.ts';
 import {assertOutboundText} from './dispatch-package.ts';
 import {randomUUID} from 'node:crypto';
+import type {AcceptanceView} from '../shared/acceptance-contracts.ts';
 import type {RootCommands} from './root-commands.ts';
 import type {accounts} from './dispatch-accounts.ts';
 import type {deliverDispatch} from './dispatch-deliver.ts';
@@ -68,6 +69,16 @@ export function gapMail(root:RootCommands,book:ReturnType<typeof accounts>,clien
   return {operationId:intent.operationId,state:outcome?.state??'unknown',at:outcome?.at??intent.at,
    to:intent.target.to,...(outcome?.retrySeconds!==undefined?{retrySeconds:outcome.retrySeconds}:{})};
  }
+ // A correction changes the decision id, not the external delivery. An
+ // earlier pending/accepted message still owns this delivery's send slot.
+ function priorNotice(w:string,id:string,view:AcceptanceView){
+  for(const r of view.history.slice(1)){
+   const key=view.gaps.find(g=>g.reviewId===r.id)?.id??r.id;
+   const prior=status(w,id,key);
+   if(prior&&prior.state!=='rejected')return prior;
+  }
+  return null;
+ }
  // Supplement messages and the original gap form share one transmission lock.
  function decision(w:string,id:string,reviewId:string){
   check(uuid(reviewId));
@@ -80,10 +91,11 @@ export function gapMail(root:RootCommands,book:ReturnType<typeof accounts>,clien
   const gap=view.gaps.find(g=>g.reviewId===reviewId);
   const key=gap?.id??reviewId;
   const ambiguous=all.some(x=>x.handoffId===d.handoffId&&x.id!==d.id&&x.version===d.version);
-  const communicated=gap&&view.communications.some(c=>c.gapId===key&&c.kind!=='copied');
+  const earlier=priorNotice(w,id,view);
+  const communicated=view.communications.some(c=>c.kind!=='copied');
   const delivery=root.deliveries.metadata(w,id,d.id,d.version);
-  const target=ambiguous||communicated||review.decision==='supplement'&&!gap?null:routeFor(w,id,d.handoffId,undefined,delivery);
-  return {key,header:noticeHeader(source.intent.subject,review),target,status:status(w,id,key)};
+  const target=earlier||ambiguous||communicated||review.decision==='supplement'&&!gap?null:routeFor(w,id,d.handoffId,undefined,delivery);
+  return {key,header:noticeHeader(source.intent.subject,review),target,earlier:!!earlier,status:earlier??status(w,id,key)};
  }
  async function send(input:GapSend|NoticeSend|RequestSend,signal?:AbortSignal){
   const i=structuredClone(input);
@@ -121,8 +133,8 @@ export function gapMail(root:RootCommands,book:ReturnType<typeof accounts>,clien
     const {deliveryId,version}=i;
     const review=root.acceptance.view(w,id,deliveryId,version);
     const gap=review.gaps.find(g=>g.id===gapId&&g.reviewId===review.current?.id);
-    check(gap&&gap.note===note&&gap.basis.handoffId===i.target.round&&
-     !review.responses.some(r=>r.gapId===gapId)&&!review.communications.some(r=>r.gapId===gapId&&r.kind!=='copied'));
+    check(!priorNotice(w,id,review)&&gap&&gap.note===note&&gap.basis.handoffId===i.target.round&&
+     !review.responses.some(r=>r.gapId===gapId)&&!review.communications.some(r=>r.kind!=='copied'));
     check(root.deliveries.list(w,id).deliveries.some(d=>d.id===deliveryId&&d.version===version&&!d.supersededBy));
    }
    if(!notice)route=routeFor(w,id,i.target.round,request?gapId:undefined);

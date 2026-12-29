@@ -1,5 +1,7 @@
 // English UI catalog. Keys are the original Simplified Chinese system copy.
 export const english:Readonly<Record<string,string>>={
+ "更正已保存，原通知发送待核，请勿重发。": "Correction saved. Check the earlier notice before proceeding. Do not resend.",
+ "原通知已提交，更正未发出，请核对原线程。": "Original notice submitted. The correction has not been sent. Check the original thread.",
  "决定已保存，通知渠道待核。": "Decision saved. Check the notification channel.",
  "决定已保存，发送待核。请核对原邮箱，勿重发。": "Decision saved. Check the original mailbox before doing anything else. Do not resend.",
  "反馈已提交至原邮箱，尚未确认对方实收。": "Feedback submitted. Receipt by the other party is unconfirmed.",
