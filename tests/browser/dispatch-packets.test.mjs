@@ -38,7 +38,9 @@ test('A01 A05–07 standalone unbound email, copy, exact Markdown, ZIP and later
   await shot('email-unbound');await click('人工交接');await shot('manual');
   const view=button('查看');
   await view.focus();await page.keyboard.press('Enter');
-  const viewed=await page.locator('dialog dialog pre').textContent();
+  const preview=page.locator('dialog[open] dialog[open] pre');
+  await preview.waitFor({state:'visible'});
+  const viewed=await preview.textContent();
   await page.keyboard.press('Escape');
   await page.waitForFunction(()=>document.activeElement?.textContent==='查看');
   await page.keyboard.press('Tab');
@@ -108,7 +110,7 @@ test('A01 A05–07 standalone unbound email, copy, exact Markdown, ZIP and later
   await button('已在原邮箱回复并核实原件').waitFor();
   await page.reload();
   await click('已在原邮箱回复并核实原件');
-  await page.getByText('已登记本人回信，等待原派发方验收。').waitFor();
+  await page.getByText('已回复，尚未收到反馈。').waitFor();
   if(process.env.AURORA_DISPATCH_EVIDENCE)await page.screenshot({path:join(process.env.AURORA_DISPATCH_EVIDENCE,'import-recorded.png')});
   await load('/mail',bytes,'交接包.zip');await click('打开原草稿');
   await page.waitForURL(host.origin+'/tasks/'+task);
@@ -141,6 +143,8 @@ test('F20 five-entry task inbox imports an unclaimed draft and resumes the origi
  await p.goto(host.origin+'/?view=tasks');await p.getByPlaceholder('记一件事').click();
  await click('输入选项');await click('导入说明书');
  await p.getByPlaceholder('粘贴对方发来的任务说明书').fill('# 比较两家到货价\n\n协作编号：0813FAEF\n任务：T-000003 · 说明书 v2\n\n甲报价 9500 元，运费 300 元。乙包邮 10200 元。');
+ await p.getByText('补录来源、编号和版本（选填）').click();
+ await p.getByPlaceholder('人工交接',{exact:true}).fill('buyer@example.org');
  await click('预览导入');await click('创建本地草稿');
  const verified=p.getByLabel('已核对原信和要求');
  await verified.waitFor();await shot('07-独立端受托');
@@ -161,5 +165,9 @@ test('F20 five-entry task inbox imports an unclaimed draft and resumes the origi
  await click('更多操作');await click('外发与往来');
  await p.getByRole('heading',{name:'受托任务'}).waitFor();
  await p.locator('#mail-correspondence').getByRole('button',{name:record}).click();
- await p.getByText('已登记本人回信，等待原派发方验收。').waitFor();await shot('09-独立端登记');
+ await p.getByText('已回复，尚未收到反馈。').waitFor();await shot('09-独立端登记');
+ await click('核对验收反馈');await p.getByLabel('原发件邮箱').fill('buyer@example.org');
+ await p.getByLabel('回复内容').fill('协作 0813FAEF · 要求 V2 · 成果 V1 · 仅通过本份');
+ await click('核实并登记');
+ await p.getByText('对方反馈 · 仅通过本份').first().waitFor();await shot('UX4-received');
 });

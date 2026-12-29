@@ -127,7 +127,7 @@ export function personalSession(base:string,host?:Host,decision?:DecisionHost){
    }
    if(a.action==='entrusted'){
     if(!decision||host?.model)throw Error('NOT_BOUND');
-    fields(a,['step','operation','revision','checked','letter','key','body','gap']);
+    fields(a,['step','operation','revision','checked','letter','key','body','gap','from','to']);
     return space.entrusted(a,decision.check);
    }
    if(a.action==='outbox'){

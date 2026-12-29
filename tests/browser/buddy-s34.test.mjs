@@ -125,6 +125,10 @@ test('F20 · 真实个人面板与 Core，隔离受托来信',{timeout:90000},as
  await click('办理补交');await fill('gap','请补充两家差价比例。');await click('确认并办理');
  await fill('workBody','甲到货价 9800 元，比乙低 400 元，节省约 3.92%。建议选择甲。');
  await click('提交成果并回复');await shot('06-手机');
+ await click('已在原邮箱回复并核实原件');
+ await click('核对验收反馈');
+ await fill('sender',letter.from);await fill('notice','协作 439FBDA2 · 要求 V2 · 成果 V2 · 通过并完成');
+ await shot('UX4-check');await click('核实并登记');await seen('对方已通过并完成');await shot('UX4-result');
  assert.ok(await f.locator('dialog').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
  assert.equal(messages.length,1);assert.deepEqual(errors,[]);
 });

@@ -4,7 +4,7 @@ import {createPortal} from 'react-dom';
 import {Sheet} from './six-layer.tsx';
 import {Writing,WritingContext} from './six-writing.tsx';
 import {useEffect,useState} from 'react';
-import type {GapRecord} from '../shared/acceptance-contracts.ts';
+import type {AcceptanceRecord,GapRecord} from '../shared/acceptance-contracts.ts';
 import type {GapStatus,GapTarget} from '../shared/dispatch.ts';
 import {createManagementClient,managementValidation as v} from './management-api.ts';
 import {formatWorkspaceTime as time} from './workspace-time.ts';
@@ -89,6 +89,50 @@ export function GapMail({gap,active,disabled,onResult,slot}:{slot?:HTMLElement|n
     <button className="btn primary small" disabled={busy||disabled} onClick={()=>void send()}>{uiText("确认并回复")}</button>
    </details>}
  </>;
+}
+
+type Notice={earlier:boolean;target:GapTarget|null;header:string;status:GapStatus|null};
+export function DecisionNotice({review:r,disabled}:{review:AcceptanceRecord;disabled:boolean}){
+ const [plan,set]=useState<Notice|null>(),[message,edit]=useState(''),[later,defer]=useState(false);
+ const [busy,wait]=useState(false),[error,fail]=useState(false),[tick,reload]=useState(0);
+ const url=path(r.taskId)+'/notice/'+r.id,round=r.basis.handoffId!;
+ useEffect(()=>{
+  const c=new AbortController();
+  void api.request(url,(x):x is {value:Notice|null}=>v.record(x)&&(x.value===null||v.record(x.value)&&typeof x.value.earlier==='boolean'&&v.str(x.value.header)&&
+   (x.value.target===null||targetValid(x.value.target,round))&&(x.value.status===null||valid(x.value.status))),undefined,c.signal)
+   .then(x=>{if(!c.signal.aborted){set(x.value);fail(false);}}).catch(()=>{if(!c.signal.aborted)fail(true);});
+  return ()=>c.abort();
+ },[url,round,tick]);
+ const target=plan?.target,status=plan?.status;
+ async function notify(){
+  if(!plan||busy||disabled||!target||status&&status.state!=='rejected')return;
+  wait(true);
+  const operationId=crypto.randomUUID();
+  try{
+   const result=await api.request(url,(x):x is GapStatus=>valid(x)&&x.operationId===operationId&&x.to===target.to,
+    {workspaceId:r.workspaceId,operationId,target,previous:status?.operationId??null,note:plan.header,message});
+   set({...plan,status:result});
+  }catch{fail(true);}finally{wait(false);}
+ }
+ if(plan?.earlier&&!error)return <p role="status">{status?.state==='unknown'?uiText('更正已保存，原通知发送待核，请勿重发。'):uiText('原通知已提交，更正未发出，请核对原线程。')}
+  <button className="text-link" onClick={()=>reload(n=>n+1)}>{uiText('核对传达结果')}</button></p>;
+ if(error||status?.state==='unknown')return <p role="alert">{uiText('决定已保存，发送待核。请核对原邮箱，勿重发。')}
+  <button className="text-link" onClick={()=>reload(n=>n+1)}>{uiText('核对传达结果')}</button></p>;
+ if(!plan)return null;
+ if(status?.state==='accepted')return <p role="status">{uiText('反馈已提交至原邮箱，尚未确认对方实收。')} {status.to} · {time(status.at)}</p>;
+ return <section className="callout">
+  <strong>{!target?uiText('决定已保存，通知渠道待核。'):status?uiText('决定已保存，反馈未提交。'):uiText('决定已保存，反馈尚未发出。')}</strong>
+  {later&&target?<button className="text-link" onClick={()=>defer(false)}>{uiText('核对验收反馈')}</button>:<>
+   <p>{plan.header}</p>
+   {target?<><small>{target.from} → {target.to}<br/>{target.subject}</small>
+    <label className="field">{r.decision==='supplement'?uiText('公开补交要求'):uiText('对方可见的意见（选填）')}
+     <textarea rows={2} maxLength={2000} disabled={busy} value={message} onChange={e=>edit(e.target.value)}/></label>
+    <small>{uiText('只发送上方结论和公开内容，不附内部验收说明。')}</small>
+    <div className="acceptance-actions"><button className="text-link" disabled={busy} onClick={()=>defer(true)}>{uiText('稍后通知')}</button>
+     <button className="btn primary small" disabled={disabled||busy||r.decision==='supplement'&&!message.trim()} onClick={()=>void notify()}>{uiText('确认通知对方')}</button></div>
+   </>:<p>{uiText('请核对原邮箱和本轮交接，无法直接通知。')}</p>}
+  </>}
+ </section>;
 }
 
 export function RequestMail({request:r,disabled,refresh}:{

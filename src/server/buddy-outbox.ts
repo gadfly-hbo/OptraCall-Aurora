@@ -7,7 +7,9 @@ import type {DeliveryMaterialInput} from '../shared/delivery-contracts.ts';
 import type {PrepareHandoffInput} from '../shared/collaboration-contracts.ts';
 import {missingMailItems} from '../shared/agent-mail.ts';
 import {address,file,hash} from './dispatch-files.ts';
-import {runOperationInTransaction} from './reliable-operations.ts';
+import {noticeHeader} from './decision-notice.ts';
+import {linkedOwner} from './linked-round.ts';
+import {runOperation,runOperationInTransaction} from './reliable-operations.ts';
 import {assertOutboundText} from './dispatch-package.ts';
 import {substantiveBody} from './delivery-body.ts';
 
@@ -49,8 +51,9 @@ export function buddyOutbox(db:DatabaseSync,w:string,actor:LocalActor,r:CoreComm
     AND json_extract(i.result_json,'$.task')=? ORDER BY i.rowid DESC LIMIT 1`).get(w,actor.id,task);
    const record=row?JSON.parse(String(row.original)) as Round:undefined;
    const own=record?.agent===agent&&(!bound||record.from===bound)?record:undefined;
-   const d=own&&r.deliveries.list(w,task).deliveries.find(x=>x.handoffId===own.round&&!x.supersededBy);
-   const pendingLocal=r.deliveries.list(w,task).deliveries.some(x=>!x.supersededBy&&x.basisKind==='local-assessment'&&(!x.review||x.review.decision==='supplement'));
+   const deliveries=r.deliveries.list(w,task).deliveries;
+   const d=own&&deliveries.find(x=>x.handoffId===own.round&&!x.supersededBy);
+   const pendingLocal=deliveries.some(x=>!x.supersededBy&&x.basisKind==='local-assessment'&&(!x.review||x.review.decision==='supplement'));
    const view=d&&r.acceptance.view(w,task,d.id,d.version),review=view?.current;
    const gap=view?.gaps.find(g=>g.reviewId===review?.id&&!view.responses.some(z=>z.gapId===g.id));
    const prior=v.handoffs.at(-1);
@@ -58,18 +61,25 @@ export function buddyOutbox(db:DatabaseSync,w:string,actor:LocalActor,r:CoreComm
     (!prior||['withdrawn','declined','expired','stopped'].includes(prior.state.external));
    const state=record&&!row?.result?own?'pending':'blocked':own&&v.currentHandoffId===own.round?
     d?gap?'supplement':review?.decision==='accepted'?(v.item.status==='done'?'done':d.kind==='stage'?'sent':'accepted'):review?.decision??'review':'sent':eligible?'ready':'blocked';
-   const guard=hash(JSON.stringify([w,task,agent,bound,v.item.revision,v.revision,b?.version,record?.round,d?.id,d?.version,review?.id,gap?.id,state]));
+   const notice=own&&review&&review.basis.handoffId===own.round&&v.currentHandoffId===own.round&&
+    v.adoptedHandoffId===own.round&&v.item.status!=='terminated'&&!linkedOwner(db,w,task,own.round)&&
+    !review.correctsId&&!deliveries.some(x=>x.handoffId===own.round&&x.id!==d?.id&&x.version===d?.version)&&noticeHeader(own.subject,review);
+   const proof=notice&&db.prepare(`SELECT json_extract(result_json,'$.body') body FROM root_operations WHERE workspace_id=? AND actor_id=?
+    AND json_extract(result_json,'$.contract')='aurora.native-notice/1'
+    AND json_extract(result_json,'$.review')=?`).get(w,actor.id,review!.id);
+   const notified=!!proof;
+   const guard=hash(JSON.stringify([w,task,agent,bound,v.item.revision,v.revision,b?.version,record?.round,d?.id,d?.version,review?.id,gap?.id,state,notified]));
    const feedback=a.lookup&&own?v.facts.findLast(f=>f.handoffId===own.round&&['accepted','declined','question','progress'].includes(f.kind)&&f.evidence.startsWith('本人核对 WorkBuddy ')):undefined;
    const info={state,guard,...(feedback?{feedback:feedback.evidence}:{}),version:b?.version,from:bound??own?.from,
     ...(own&&state!=='ready'?{from:own.from,to:own.to,subject:own.subject,version:own.version}:{}),
     ...(state==='pending'&&own?{body:own.body,attachment:own.attachment}:{}),
-    ...(d?{deliveryId:d.id,delivery:d.version,stage:d.kind==='stage'}:{}),...(gap?{note:gap.note,
+    ...(notice?{notice:proof?String(proof.body):notice,notified}:{}),...(d?{deliveryId:d.id,delivery:d.version,stage:d.kind==='stage'}:{}),...(gap?{note:gap.note,
      notified:view?.communications.some(c=>c.gapId===gap.id&&c.kind==='sent')}:{}),
     ...(own&&v.adoptedHandoffId===own.round?{adopted:true}:{})};
-   return {info,own,v,b,d,gap,prior};
+   return {info,own,v,b,d,gap,prior,review};
   }
   const now=()=>inspect(id);
-  const {info,own,v,b,d,gap,prior}=now();
+  const {info,own,v,b,d,gap,prior,review}=now();
   if(step==='state')return info;
   function current(){need(now().info.guard===a.guard,'REVISION_CONFLICT');}
   current();
@@ -128,10 +138,21 @@ export function buddyOutbox(db:DatabaseSync,w:string,actor:LocalActor,r:CoreComm
     beforeCommit:()=>write(own.resolution,{contract:'aurora.buddy-proof/1',round:own.round,state:step})});
    return now().info;
   }
+  if(step==='proof'){
+   need(review&&info.notice&&!gap&&!info.notified&&a.from===own.from&&a.to===own.to&&a.subject===own.subject);
+   need(typeof a.body==='string'&&(a.body===info.notice||a.body.startsWith(info.notice+'\n'))&&
+    a.body.length<=info.notice.length+2001&&!/\n协作 .* · 要求 V/u.test(a.body));
+   releasable(a.body);
+   const proof={contract:'aurora.native-notice/1',review:review.id,round:own.round,body:a.body,at:new Date().toISOString()};
+   runOperation(db,w,actor,common.operationId,proof,()=>{check();current();return proof},code=>{throw Error(code)});
+   return now().info;
+  }
   if(step==='notified'){
-   need(gap&&info.state==='supplement'&&!info.notified&&a.from===own.from&&a.to===own.to&&a.subject===own.subject);
+   need(gap&&info.notice&&typeof a.body==='string'&&a.body.trim()&&a.body.length<=2000&&!/协作 .* · 要求 V/u.test(a.body));
+   releasable(a.body);
+   need(info.state==='supplement'&&!info.notified&&a.from===own.from&&a.to===own.to&&a.subject===own.subject);
    r.acceptance.communicate({workspaceId:w,taskId:id,operationId:common.operationId,expectedRevision:v.item.revision,
-    gapId:gap.id,kind:'sent',occurredAt:null,evidence:'本人核对 WorkBuddy 原线程已传达本次补交意见 · '+own.subject});
+    gapId:gap.id,kind:'sent',occurredAt:null,evidence:'本人核对 WorkBuddy 原线程已传达本次补交意见 · '+own.subject+'\n'+a.body.trim()});
    return now().info;
   }
   need(step==='receive'&&(info.state==='sent'||info.state==='supplement')&&

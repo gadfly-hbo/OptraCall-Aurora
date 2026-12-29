@@ -40,7 +40,7 @@ export async function handleCollaborationRequest(r:IncomingMessage,response:Serv
   }else if(r.method==='POST'&&!part){
    const data=await body(r),input={...data,id};
    if(dispatch&&action==='entrusted'&&!recordId){
-    if(data.workspaceId!==workspace.id||Object.keys(data).some(k=>!['step','operation','checked','body','gap','revision','workspaceId'].includes(k)))throw new RequestError(400,'INVALID_INPUT');
+    if(data.workspaceId!==workspace.id||Object.keys(data).some(k=>!['step','operation','checked','body','gap','from','revision','workspaceId'].includes(k)))throw new RequestError(400,'INVALID_INPUT');
     c.view(workspace.id,id);
     json(response,200,dispatch.entrusted(workspace.id,id,data));
    }else if(dispatch&&action==='packets'&&!recordId)json(response,201,await dispatch.prepare(input as unknown as PacketInput,abort.signal));

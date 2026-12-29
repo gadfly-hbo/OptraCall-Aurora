@@ -199,5 +199,11 @@ export function replyArchive(db:DatabaseSync,p:Owner,port:ContentCommands|undefi
    return {contract:proof,task,key,...data,identity:hash(e.header.messageId)};
   },p.fail).stamp===data.stamp;
  }
- return {saved,stored,save,part,plan,body,threadItems,threadMessage,checkBytes,evidence};
+ function deliveryMail(task:string,delivery:string){
+  const row=db.prepare(`SELECT result_json FROM root_operations WHERE workspace_id=? AND actor_id=?
+   AND json_extract(result_json,'$.contract')=? AND json_extract(result_json,'$.task')=?
+   AND json_extract(result_json,'$.delivery')=? LIMIT 1`).get(w,actor.id,intent,task,delivery);
+  return row?(JSON.parse(String(row.result_json)) as Plan).input:null;
+ }
+ return {saved,stored,save,part,plan,body,deliveryMail,threadItems,threadMessage,checkBytes,evidence};
 }

@@ -785,9 +785,10 @@ test('S42 F09 inspect the scope and cancel before granting model access',{timeou
  assert.deepEqual(errors,[]);
 });
 
-for(const mode of ['on publish','at reuse','recover at reuse','retire default'])test('S43 F12–13 accepted local outcome, explicit sharing '+mode,{timeout:60000},async t=>{
+for(const mode of ['immediate','on publish','at reuse','recover at reuse','retire default'])test('S43 F12–13 accepted local outcome, explicit sharing '+mode,{timeout:60000},async t=>{
  const retire=mode==='retire default';
- const later=!retire&&mode!=='on publish',recover=mode==='recover at reuse';
+ const immediate=mode==='immediate';
+ const later=!immediate&&!retire&&mode!=='on publish',recover=mode==='recover at reuse';
  const {a,b,host,hit,shot,buddy,r,w,errors,method}=await surfaces(t,true);
  const second={...method,id:randomUUID(),operationId:randomUUID(),snapshot:{...method.snapshot,name:'维修分解方法'}};
  if(retire)await r.knowledge.confirm(second);
@@ -855,7 +856,7 @@ for(const mode of ['on publish','at reuse','recover at reuse','retire default'])
   assert.deepEqual(errors,[]);return;
  }
  await shot(a,'提炼');
- let cut=!later||recover,loss=!later;
+ let cut=!immediate&&(!later||recover),loss=!immediate&&!later;
  await a.route('**/api/personal-link',async route=>{
   if(loss&&route.request().postDataJSON().op==='reuseMethod'){
    loss=false;await route.fetch();await route.abort();return;
@@ -872,7 +873,7 @@ for(const mode of ['on publish','at reuse','recover at reuse','retire default'])
   await b.getByText(/采购报价比较方法 · V2 · 历史引用/).waitFor();
   assert.doesNotMatch(await b.locator('body').innerText(),/调试费|在新任务复用|V3/);
   await shot(buddy,recover?'授权失败保留历史':'只读历史');
- }else{
+ }else if(!immediate){
  await d.getByText(/授权未完成/).waitFor();await shot(a,'只补授权');
  await d.getByRole('button',{name:/重试授权/}).click();
  await d.getByText(/授权未完成/).waitFor({state:'hidden'});
@@ -895,15 +896,19 @@ for(const mode of ['on publish','at reuse','recover at reuse','retire default'])
   assert.deepEqual(errors,[]);
   return;
  }
- await d.getByRole('alert').waitFor();
- await a.keyboard.press('Escape');await a.reload();
- await hit(d,'在新任务复用');
+ if(!immediate){
+  await d.getByRole('alert').waitFor();
+  await a.keyboard.press('Escape');await a.reload();
+  await hit(d,'在新任务复用');
+ }
  await d.getByText(/任务已创建并引用/).waitFor();
  assert.equal(r.list('task',w).filter(t=>t.name==='三店设备比价').length,1);
  await shot(a,'回查原任务');
  assert.equal(r.knowledge.version(w,method.id,3).item.currentVersion,3);
- await hit(b,'刷新联用');
+ if(!immediate)await hit(b,'刷新联用');
  await hit(b,'知识资产');
+ await b.locator('#panel:not([inert])').waitFor();
+ assert.doesNotMatch(await b.locator('#message').innerText(),/无法核实/);
  await b.getByText(/采购报价比较方法 · V3/).first().waitFor();
  await b.getByText(/采购报价比较方法 · V2 · 历史引用/).waitFor();
  await hit(b,'当前范围内的引用');

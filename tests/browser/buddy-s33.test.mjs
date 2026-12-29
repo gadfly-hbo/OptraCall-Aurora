@@ -8,7 +8,8 @@ import {chromium} from 'playwright';
 import {personalWire} from '../../src/server/workbuddy-personal-wire.ts';
 import {personalSession} from '../../src/server/workbuddy-personal-space.ts';
 
-for(const loss of [false,true])test('F17a · 真实个人面板、Core、本机确认页，模拟宿主'+(loss?' · E20 回执丢失':''),{timeout:90000},async t=>{
+for(const mode of ['normal','loss','stage'])test('F17a · 真实个人面板、Core、本机确认页，模拟宿主'+mode,{timeout:90000},async t=>{
+ const loss=mode==='loss';
  const root=realpathSync(mkdtempSync(join(tmpdir(),'wb-d-panel-')));
  const base=join(root,'.aurora-workbuddy-personal');
  mkdirSync(join(root,'Downloads'));
@@ -117,10 +118,26 @@ for(const loss of [false,true])test('F17a · 真实个人面板、Core、本机�
    assert.equal((await task()).chat.facts.filter(x=>x.kind==='progress').length,1);
   }
  }
+ if(mode==='stage'){
+  await click('核对回信');await f.locator('#meaning').selectOption('stage');
+  await f.locator('#replyFolder').selectOption('inbox');await fill('replyBody','最新报价 100 元。');
+  await f.locator('#proof').check();await click('登记并查看成果');
+  await seen('仅通过本份');await decide('仅通过本份','');
+  await click('核对验收反馈');await click('已核对原线程及已发正文');
+  await seen('本人已核实发出，不代表对方实收。');
+  await open({target:{kind:'task',id}},'reopened');
+  await click('核对回信');await f.locator('#meaning').selectOption('final');
+  await f.locator('#replyFolder').selectOption('inbox');await fill('replyBody','最终含运费报价 110 元。');
+  await f.locator('#proof').check();await click('登记并查看成果');
+  await seen('通过并完成任务');await shot('UX4-stage-to-final');
+  assert.equal((await task()).deliveries.length,2);assert.deepEqual(errors,[]);return;
+ }
  for(const n of [1,2]){
   if(n===1)await click('核对回信');else await click('核对补交回信');
   if(n===2){
-   await click('核对补交通知');await f.locator('#notified').check();await click('登记已传达');
+   await click('核对补交通知');
+   assert.equal(await f.locator('#public').inputValue(),'');
+   await fill('public','请列明运费');await f.locator('#notified').check();await click('登记已传达');
    if(loss){
     await seen('补交通知待核');await shot('UX2-notified-unknown');
     await click('查询原操作');
@@ -151,4 +168,8 @@ for(const loss of [false,true])test('F17a · 真实个人面板、Core、本机�
  assert.equal(messages.length,1);
  assert.deepEqual(errors,[]);
  await shot('accepted');
+ await click('核对验收反馈');await seen('核对验收反馈');
+ await f.locator('dialog').getByText(/成果 V2 · 通过并完成/).waitFor();await shot('UX4-proof');
+ await click('已核对原线程及已发正文');await seen('本人已核实发出，不代表对方实收。');
+ assert.equal(messages.length,1);await shot('UX4-proof-saved');
 });

@@ -98,6 +98,7 @@ export interface GapSend{
  workspaceId:string;id:string;operationId:string;gapId:string;deliveryId:string;version:number;
  note:string;message?:string;target:GapTarget;previous:string|null;
 }
+export type NoticeSend=Omit<GapSend,'gapId'|'deliveryId'|'version'>&{reviewId:string;message:string};
 export type RequestSend=Omit<GapSend,'message'|'gapId'|'deliveryId'|'version'>&{requestId:string};
 export interface GapStatus{
  operationId:string;state:'accepted'|'unknown'|'rejected';at:string;to:string;retrySeconds?:number;
