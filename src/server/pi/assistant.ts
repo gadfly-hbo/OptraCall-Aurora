@@ -259,6 +259,13 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
      if(frame.role==='user')continue;
      try{
       const tool=JSON.parse(text);
+      // A retrospective read has its own authority and is never a
+      // current excerpt. Keep the dependency, not a copy in usage.
+      if(typeof tool?.historySource==='string'&&tool.asOf){
+       passages.delete(text);
+       if(context.eligible.some(s=>s.key===tool.historySource))context.carried.add(tool.historySource);
+       continue;
+      }
       if(evidence&&tool?.key===evidence.key&&Number.isInteger(tool.start)&&tool.start>=0&&typeof tool.text==='string'&&
          tool.text===evidence.text.slice(tool.start,tool.start+6000))spans.set(tool.start,tool.text.length);
       if(tool?.key&&typeof tool.text==='string'&&context.eligible.some(x=>x.key===tool.key))context.carried.add(tool.key);

@@ -1319,3 +1319,238 @@ test('C1 已读说明独立定位。拒绝跨字段、重复与不可见后缀�
  f.withdraw(rec.id);
  assert.equal(f.policy.currentMemory(hits[0]!.key),false);
 });
+
+test('R1 无案号迟到反馈从有权原件找回问题，不以同名 Case 代替内容',async t=>{
+ const f=fixture(t);f.enable(8);
+ const record=f.record('经销商海潮，协议 HX2026，甲区试点。是否在约定日期结清？');
+ const work=f.policy.nextWork(f.processor)!;
+ await processWork(f.host,f.w,work,async v=>{
+  v.before();v.after(200);
+  await v.tools[0]!.run({key:work.keys[0]!,kind:'question',quote:'是否在约定日期结清？'});
+ });
+ const other=f.api.createCase({...f.op(),name:'归档'});
+ async function feedback(content:string){
+  f.api.caseRecords.write({...f.op(),caseId:other.id,expectedRevision:f.api.get('case',f.w,other.id).revision,
+   action:'create',kind:'feedback',content,detail:'到账凭证',factAt:'2026-12-07T00:00:00Z'});
+  const next=f.policy.nextWork(f.processor)!;
+  let data:any;
+  await processWork(f.host,f.w,next,async v=>{v.before();v.after(200);data=JSON.parse(v.input);});
+  return data.related;
+ }
+ const hit=await feedback('海潮 HX2026 已足额付款。');
+ assert.equal(hit.length,1);
+ assert.equal(hit[0].data.quote,'是否在约定日期结清？');
+ assert.match(hit[0].data.original.observation,/甲区试点/);
+ assert.deepEqual(await feedback('乙区试点，经销商惊涛，协议 HX1999 已付款'),[]);
+ assert.deepEqual(await feedback('区域合作办公室设备领用结束'),[]);
+ f.withdraw(record.id);
+ await processWork(f.host,f.w,f.policy.nextWork(f.processor)!,async()=>assert.fail('撤回本身不应派发'));
+ assert.deepEqual(await feedback('海潮 HX2026 本期对账完成'),[]);
+});
+
+test('R2 一份实绩分别回应问题，跨季更正后仅剩当前依据，撤销不复活，保留独立结清',async t=>{
+ const f=fixture(t);f.enable(10);
+ const {w}=f;
+ const base=()=>({...f.op(),caseId:f.a.id,expectedRevision:f.api.get('case',w,f.a.id).revision});
+ const learn=async(run:(v:Parameters<Parameters<typeof processWork>[3]>[0],key:string)=>Promise<void>)=>{
+  const next=f.policy.nextWork(f.processor)!;
+  await processWork(f.host,w,next,async v=>{v.before();v.after(200);await run(v,next.keys[0]!);});
+ };
+ f.record('东岸 HX2026。季度续约达到目标？是否按期结清？');
+ await learn(async(v,key)=>{
+  for(const quote of ['季度续约达到目标？','是否按期结清？'])
+   await v.tools[0]!.run({key,kind:'question',quote});
+ });
+ const subject=(text:string)=>f.policy.insights(text,'',[]).find(x=>JSON.parse(x.text).quote===text)!.key;
+ const goal=subject('季度续约达到目标？'),paid=subject('是否按期结清？');
+ const state=(key:string)=>JSON.parse(f.policy.insight(key,[])!.text).progress;
+ const factAt='2026-03-31T12:00:00Z';
+ const content='东岸 HX2026 一季度 10家试点 续约率 目标80%，实绩8家。当期货款全部付清。';
+ const row=f.api.caseRecords.write({...base(),action:'create',kind:'feedback',factAt,content,detail:'凭据'}).records.find(x=>x.content===content)!;
+ const scope={target:goal,population:'10家试点',measure:'续约率',baseline:'目标80%',window:'一季度'};
+ await learn(async(v,key)=>{
+  await v.tools.find(x=>x.name==='aurora_record_finding')!.run({key,target:paid,quote:'全部付清',condition:'当期货款'});
+  const compare=v.tools.find(x=>x.name==='aurora_compare_result')!;
+  assert.ok(compare);
+  const data={key,...scope,quote:'实绩8家',position:'support'};
+  for(const change of [{baseline:'90%'},{target:'虚构问题'},{position:'confirmed'}])
+   await assert.rejects(compare.run({...data,...change}));
+  await compare.run(data);
+ });
+ assert.equal(state(goal)[0].supports,1);
+ assert.equal(state(goal)[0].evidence[0].quote,'实绩8家');
+ assert.equal(Date.parse(state(goal)[0].evidence[0].effective),Date.parse(factAt));
+ assert.ok(Date.parse(state(goal)[0].evidence[0].known)>Date.parse(factAt));
+ assert.equal(state(paid)[0].finding,'全部付清');
+ // Keep an independent settlement receipt before the combined statement changes.
+ f.api.caseRecords.write({...base(),action:'create',kind:'feedback',factAt,content:'东岸 HX2026 当期货款已足额到账',detail:'银行'});
+ await learn(async(v,key)=>{
+  await v.tools.find(x=>x.name==='aurora_record_finding')!.run({key,target:paid,quote:'已足额到账',condition:'当期货款'});
+ });
+ f.api.caseRecords.write({...base(),action:'correct',recordId:row.id,expectedVersion:1,reason:'一户四月续约',
+  factAt,content:'东岸 HX2026 一季度 10家试点 续约率 目标80%，实绩7家。',detail:'跨季更正'});
+ await learn(async(v,key)=>{
+  await v.tools.find(x=>x.name==='aurora_compare_result')!.run({key,...scope,quote:'实绩7家',position:'counter'});
+ });
+ f.reopen();
+ assert.equal(state(goal)[0].supports,0);
+ assert.equal(state(goal)[0].counters,1);
+ assert.equal(state(goal)[0].evidence[0].quote,'实绩7家');
+ f.api.caseRecords.write({...base(),action:'create',kind:'feedback',factAt,content:'东岸 HX2026 对账',detail:'核对'});
+ await assert.rejects(learn(async v=>{
+  assert.ok(v.input.includes('实绩7家'));
+  f.api.caseRecords.write({...base(),action:'inactivate',recordId:row.id,expectedVersion:2,reason:'等待复核'});
+  assert.throws(()=>v.before(),/INVALID_INPUT/);
+ }),/INVALID_INPUT/);
+ assert.deepEqual(state(goal),[]);
+ assert.deepEqual(state(paid).map((x:any)=>x.finding),['已足额到账']);
+});
+
+test('R2 混合反馈的时间和归属分别核对，错协议不能形成局部答复',async t=>{
+ const f=fixture(t);f.enable(8);
+ f.record('海潮 HX2026 是否如期付款？');
+ const start=f.policy.nextWork(f.processor)!;
+ await processWork(f.host,f.w,start,async v=>{
+  v.before();v.after(200);
+  await v.tools[0]!.run({key:start.keys[0]!,kind:'question',quote:'是否如期付款？'});
+ });
+ for(const code of ['HX1999','HX2026','海潮 HX2026 尚未到账，海潮 HX1999']){
+  f.api.caseRecords.write({...f.op(),caseId:f.a.id,expectedRevision:f.api.get('case',f.w,f.a.id).revision,
+   action:'create',kind:'feedback',content:code+' 如期付款',detail:'当月',factAt:'2026-03-01T00:00:00Z'});
+ }
+ const work=f.policy.nextWork(f.processor)!;
+ await processWork(f.host,f.w,work,async v=>{
+  v.before();v.after(200);
+  const {changes,related}=JSON.parse(v.input);
+  assert.equal(changes.length,3);
+  const target=related[0].key,tool=v.tools.find(t=>t.name==='aurora_record_finding')!;
+  const args={quote:'如期付款',condition:'当月',target};
+  await assert.rejects(tool.run({...args,key:changes[0].key}));
+  await assert.rejects(tool.run({...args,key:changes[2].key,quote:'海潮 HX1999 如期付款'}));
+  await assert.rejects(tool.run({...args,key:changes[2].key}));
+  await tool.run({...args,key:changes[1].key});
+  assert.equal(Date.parse(changes[1].effective),Date.parse('2026-03-01T00:00:00Z'));
+  assert.ok(Date.parse(changes[1].known)>Date.parse(changes[1].effective));
+ });
+});
+
+test('R3 另一个协议仍可比较有条件方法，旧问题不串案，撤回共同依据后独立经验保留',async t=>{
+ const f=fixture(t);f.enable(10);
+ const seed=f.record('海潮 HX2026 以实际续约日核对一季度续约率。仅限到期门店。续约率达标吗？');
+ const work=f.policy.nextWork(f.processor)!;
+ await processWork(f.host,f.w,work,async v=>{
+  v.before();v.after(200);
+  const key=work.keys[0]!;
+  await v.tools[0]!.run({kind:'question',quote:'续约率达标吗？',key});
+  await v.tools.find(x=>x.name==='aurora_derive_method')!.run({key,method:'按到期名单排除跨季续约',boundary:'仅季度到期合同',counter:'滚动续约另核'});
+ });
+ const b=f.api.createCase({...f.op(),name:'第二波试点'});
+ f.api.caseRecords.write({...f.op(),action:'create',kind:'feedback',caseId:b.id,expectedRevision:b.revision,
+  factAt:'2026-11-30T00:00:00Z',content:'HX2099 南区季度到期合同续约率按到期名单核算。滚动续约另设观察期。',detail:'仅南区'});
+ await processWork(f.host,f.w,f.policy.nextWork(f.processor)!,async v=>{
+  v.before();v.after(200);
+  const {changes,related}=JSON.parse(v.input);
+  assert.ok(related.some((x:any)=>x.data.inference?.counter==='滚动续约另核'));
+  assert.ok(!related.some((x:any)=>x.data.kind==='question'));
+  const method=v.tools.find(x=>x.name==='aurora_derive_method')!;
+  const key=changes[0].key;
+  await method.run({key,method:'核到期名单，核签约实际季度',boundary:'季度到期',counter:'滚动合同另计',bases:related[0].key});
+  await method.run({key,method:'单列滚动合同观察期',boundary:'南区',bases:''});
+ });
+ const methods=()=>f.policy.insights('合同','',[]).map(r=>JSON.parse(r.text).inference?.method);
+ assert.ok(methods().includes('核到期名单，核签约实际季度'));
+ f.withdraw(seed.id);
+ f.reopen();
+ assert.deepEqual(methods(),['单列滚动合同观察期']);
+});
+
+test('R2 问题已限定协议时，原件旁及的另一协议不能召回或回答该问题',async t=>{
+ const f=fixture(t);f.enable(8);
+ const quote='海潮 HX2026 是否如期付款？';
+ f.record(quote+'另案 HX1999 已结束。');
+ const start=f.policy.nextWork(f.processor)!;
+ await processWork(f.host,f.w,start,async v=>{
+  v.before();v.after(200);
+  await v.tools[0]!.run({key:start.keys[0]!,kind:'question',quote});
+ });
+ const add=(code:string)=>f.api.caseRecords.write({...f.op(),caseId:f.a.id,expectedRevision:f.api.get('case',f.w,f.a.id).revision,
+  action:'create',kind:'feedback',content:'海潮 '+code+' 如期付款',detail:'当月',factAt:'2026-03-01T00:00:00Z'});
+ add('HX1999');
+ await processWork(f.host,f.w,f.policy.nextWork(f.processor)!,async v=>{
+  v.before();v.after(200);
+  assert.equal(JSON.parse(v.input).related.length,0);
+ });
+ add('HX1999');add('HX2026');
+ await processWork(f.host,f.w,f.policy.nextWork(f.processor)!,async v=>{
+  v.before();v.after(200);
+  const {changes,related}=JSON.parse(v.input);
+  const tool=v.tools.find(t=>t.name==='aurora_record_finding')!;
+  const args={quote:'如期付款',condition:'当月',target:related[0].key};
+  await assert.rejects(tool.run({...args,key:changes[0].key}));
+  await tool.run({...args,key:changes[1].key});
+ });
+});
+
+test('S2 重复口径只在唯一已读实绩选段中定位，保留旧原文拒绝边界',async t=>{
+ const f=fixture(t);f.enable(8);
+ f.record('海潮 HX2026 一季度10家试点，续约率能否达到目标80%？');
+ const first=f.policy.nextWork(f.processor)!;
+ await processWork(f.host,f.w,first,async v=>{
+  v.before();v.after(200);
+  await v.tools[0]!.run({key:first.keys[0]!,kind:'question',quote:'续约率能否达到目标80%？'});
+ });
+ const base=()=>({...f.op(),caseId:f.a.id,expectedRevision:f.api.get('case',f.w,f.a.id).revision});
+ const factAt='2026-03-31T12:00:00Z';
+ const start='海潮 HX2026 一季度 10家试点 续约率 目标80%，已按2%执行，同时增加上门服务。';
+ const quote='一户4月才续约，更正一季度实际续约7家，续约率为70%。';
+ const row=f.api.caseRecords.write({...base(),action:'create',kind:'feedback',factAt,content:start+'一季度已续约8家。',detail:'季度初稿'}).records[0]!;
+ const initial=f.policy.nextWork(f.processor)!;
+ await processWork(f.host,f.w,initial,async v=>{v.before();v.after(200);});
+ f.api.caseRecords.write({...base(),action:'correct',recordId:row.id,expectedVersion:1,reason:'剔除跨季',factAt,content:start+quote,detail:'重核'});
+ const work=f.policy.nextWork(f.processor)!;
+ const target=f.policy.insights('续约率','',[])[0]!.key;
+ await processWork(f.host,f.w,work,async v=>{
+  v.before();v.after(200);
+  const run=v.tools.find(x=>x.name==='aurora_compare_result')!.run;
+  const args={key:work.keys[0]!,target,population:'海潮 HX2026 一季度 10家试点',measure:'续约率',baseline:'目标80%',window:'一季度',quote,position:'counter'};
+  await assert.rejects(run({...args,quote:'实际续约7家'}));
+  await assert.rejects(run({...args,quote:start+quote}));
+  await assert.rejects(run({...args,quote:'续约率'}));
+  await assert.rejects(run({...args,quote:quote+'重核'}));
+  await run(args);
+ });
+ f.reopen();
+ const progress=()=>JSON.parse(f.policy.insight(target,[])!.text).progress;
+ assert.equal(progress()[0].counters,1);
+ assert.equal(progress()[0].evidence[0].quote,quote);
+ assert.equal(progress()[0].evidence[0].source,work.keys[0]);
+ f.api.caseRecords.write({...base(),action:'inactivate',recordId:row.id,expectedVersion:2,reason:'撤回'});
+ assert.deepEqual(progress(),[]);
+});
+
+test('S3 后台仅余一次遇前台，释放后并发唤醒只预留一次，未决不重放',async t=>{
+ const f=fixture(t);f.enable(1);f.record('本季限试点');
+ let sent=0;
+ const sessions={
+  bind(_id:unknown,_resume:boolean,guard:{before():void}){return guard},
+  port:{async start(g:{before():void}){
+   g.before();sent++;
+   worker.wake();
+   throw Error('receipt unavailable');
+  }}
+ };
+ const worker=memoryWorker(f.host,f.w,sessions as unknown as Parameters<typeof memoryWorker>[2]);
+ t.after(()=>worker.close());
+ const idle=()=>new Promise(resolve=>setImmediate(resolve));
+ await worker.prioritize(async()=>{
+  worker.wake();worker.wake();await idle();
+  assert.equal(sent,0);
+  assert.equal(f.policy.read().continuity?.requests,1);
+ });
+ await idle();worker.wake();await idle();
+ assert.equal(sent,1);
+ f.reopen();
+ assert.equal(f.policy.learningStatus(f.processor).pending,1);
+ assert.equal(f.policy.read().continuity?.requests,0);
+ assert.equal(f.policy.nextWork(f.processor),undefined);
+});

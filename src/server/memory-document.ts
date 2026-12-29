@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import type {MaterialSnapshot} from '../shared/material-contracts.ts';
 import type {AssistantAccess} from './assistant-tools.ts';
 
-export type Document={wrappedContext?:true;attachment?:import('./case-insights.ts').Insight['attachment'];handoff?:{key:string;data:unknown}[];key:string;name:string;body:string;detail:string;kind:string};
+export type Document={effective?:string;known?:string;wrappedContext?:true;attachment?:import('./case-insights.ts').Insight['attachment'];handoff?:{key:string;data:unknown}[];key:string;name:string;body:string;detail:string;kind:string};
 export async function memoryDocument(api:AssistantAccess,w:string,key:string,pending=false):Promise<Document|undefined>{
  const policy=api.assistant.policy;
  async function selected(materials:readonly Pick<MaterialSnapshot,'reference'|'range'|'sourceFingerprint'|'bodySha256'>[]){
@@ -20,16 +20,17 @@ export async function memoryDocument(api:AssistantAccess,w:string,key:string,pen
   const data=JSON.parse(item.text);
   const selections=await selected('selections' in item&&item.selections?item.selections:[]);
   if(!selections)return;
+  const timing='known' in item&&item.known?{known:item.known,effective:data.at}:{};
   const named=data.kind==='decision'&&!selections.length&&policy.named(key);
   if(named){
    const material=await api.deliveries.decisionMaterial?.(w,key);
    if(!material)return;
    const {attachment,...content}=material;
    const detail=JSON.stringify({context:data.context,referencedFile:named.name,version:named.reference.version,...content});
-   return {key,name:item.title,body:data.observation,detail,kind:data.kind,attachment,wrappedContext:true};
+   return {key,...timing,name:item.title,body:data.observation,detail,kind:data.kind,attachment,wrappedContext:true};
   }
   const detail=selections.length?JSON.stringify({context:data.context,decisionVersion:Number(key.split(':').at(-1)),referencedSelections:selections}):data.context;
-  return {key,name:item.title,body:data.observation,detail,kind:data.kind,...(selections.length?{wrappedContext:true as const}:{})};
+  return {key,...timing,name:item.title,body:data.observation,detail,kind:data.kind,...(selections.length?{wrappedContext:true as const}:{})};
  }
  const row=policy.outcomeRight(key,[],pending);
  if(!row)return;

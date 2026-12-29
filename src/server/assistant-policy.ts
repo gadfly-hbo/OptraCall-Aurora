@@ -5,7 +5,7 @@ import {originOf,outcomeRight,outcomeKeys} from './memory-outcomes.ts';
 import {annualScope,restorable,readInsights,selectInsight} from './case-insights.ts';
 import {caseChanges,memoryImpact,memoryChanges,independentText} from './memory-impact.ts';
 import {restrictedOutcome} from './memory-schema.ts';
-import {namedDelivery,canRetell,dependenciesCurrent,currentCaseMemory,exploreMemory,relatedDecisions,recalledRecord} from './case-memory.ts';
+import {recordAsOf,namedDelivery,canRetell,dependenciesCurrent,currentCaseMemory,exploreMemory,relatedDecisions,recalledRecord} from './case-memory.ts';
 import {savedExperience} from './legacy-experience.ts';
 import {confirmedMethod,availableOutcomes,methodImpact,outcomeFact} from './knowledge-impact.ts';
 import {outcomeKey} from '../shared/knowledge-impact.ts';
@@ -358,14 +358,14 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
  }
  function recall(query:string,skip:string,exclude:string[],task?:string,workingSet=false){return relatedDecisions(db,w,actor,read(),query,skip,exclude,task,workingSet)}
  function currentMemory(key:string,exclude:string[]=[]){return currentCaseMemory(db,w,actor,read(),key,exclude)}
- function insights(query:string,conversation:string,exclude:readonly string[],directory=false){
-  return readInsights(db,w,actor,read(),query,conversation,exclude,undefined,false,undefined,directory?Number.MAX_SAFE_INTEGER:6);
+ function insights(query:string,conversation:string,exclude:readonly string[],directory=false,results=false){
+  return readInsights(db,w,actor,read(),query,conversation,exclude,undefined,false,undefined,directory?Number.MAX_SAFE_INTEGER:6,false,results);
  }
  function select(source:string,kind:string,quote:string,condition:string,exclude:readonly string[],body?:string,pending=false){
   return selectInsight(db,w,actor,read(),source,kind,quote,condition,exclude,body,pending);
  }
- function insight(key:string,exclude:readonly string[]){
-  return readInsights(db,w,actor,read(),'','',exclude,key)[0];
+ function insight(key:string,exclude:readonly string[],results=false){
+  return readInsights(db,w,actor,read(),'','',exclude,key,false,undefined,1,false,results)[0];
  }
  function uniqueSubject(key:string,kind:string,quote:string,exclude:readonly string[]){
   const matches=readInsights(db,w,actor,read(),'', '',exclude,undefined,false,{kind,quote});
@@ -450,7 +450,8 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
    }
   },
   caseChanges:(id:string,exclude:readonly string[])=>caseChanges(db,w,actor,read(),id,exclude),
-  ownerMemories,changes:(exclude:readonly string[]=[],task?:string)=>memoryChanges(db,w,actor,read(),exclude,task).map(({origin,...c})=>c),insight,insights,select,recall,recalled,focus,restoreKey,uniqueSubject,controlReceipt,currentMemory,storedExperience,memoryImpact:(source:string,exclude:string[]=[])=>memoryImpact(db,w,actor,read(),source,exclude),confirmed(o:Outcome){scope(w);return confirmedMethod(db,w,actor,o);},outcomes(){scope(w);return availableOutcomes(db,w,actor);},fact(o:Outcome){scope(w);return outcomeFact(db,w,actor,o);},
+  ownerMemories,changes:(exclude:readonly string[]=[],task?:string)=>memoryChanges(db,w,actor,read(),exclude,task).map(({origin,...c})=>c),insight,insights,select,recall,recalled,
+  asOf:(key:string,at:string,exclude:readonly string[])=>recordAsOf(db,w,actor,read(),key,at,exclude),focus,restoreKey,uniqueSubject,controlReceipt,currentMemory,storedExperience,memoryImpact:(source:string,exclude:string[]=[])=>memoryImpact(db,w,actor,read(),source,exclude),confirmed(o:Outcome){scope(w);return confirmedMethod(db,w,actor,o);},outcomes(){scope(w);return availableOutcomes(db,w,actor);},fact(o:Outcome){scope(w);return outcomeFact(db,w,actor,o);},
   impact(ids:string[]){return methodImpact(db,w,actor,ids,read().limits);},read,save,record,history,assets,dependencies,consume};
 }
 

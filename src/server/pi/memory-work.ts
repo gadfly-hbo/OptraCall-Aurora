@@ -2,7 +2,7 @@ import {RootCommandError} from '../root-commands.ts';
 import {randomUUID} from 'node:crypto';
 import {memoryDocument,type Document} from '../memory-document.ts';
 import type {AssistantAccess} from '../assistant-tools.ts';
-import type {Learning} from '../case-insights.ts';
+import {conflictingReferences,type Learning} from '../case-insights.ts';
 import type {Work} from '../memory-work.ts';
 import {authorized} from '../memory-work.ts';
 import {digest} from '../assistant-sources.ts';
@@ -27,14 +27,18 @@ export async function processWork(api:AssistantAccess,w:string,work:Work,run:Run
  const risks=work.keys.some(k=>!k.startsWith('memory:outcome:'))?p.risks(work):[];
  const batch:Learning={epoch:work.epoch,items:new Map(),changes:new Map()};
  // Match business content, not a coincidentally reused case or task name.
- const previous=docs.length?p.insights(docs.map(d=>d.body.slice(0,180)).join(' '),'',[]):[];
+ const feedback=docs.filter(d=>d.kind==='feedback'||d.kind==='self'||d.kind==='delivery'&&!d.key.includes(':supplement:')).map(d=>d.key);
+ const matching=!work.receipt&&feedback.length>0;
+ const previous=docs.length?p.insights(docs.map(d=>matching?d.body.slice(0,2400)+' '+d.detail.slice(0,800):d.body.slice(0,180)).join(' '),'',[],false,matching):[];
  const subjects=work.receipt?[]:previous.filter(x=>['question','hypothesis'].includes(JSON.parse(x.text).kind));
  const verify=()=>{
   const policy=p.read(),grant=authorized(policy,processor());
   if(!available()||grant?.id!==work.permission||policy.epoch!==work.epoch||
     docs.some(d=>d.attachment&&digest(p.named(d.key)??null)!==d.attachment.content)||
     docs.some(d=>d.handoff?.some(h=>!p.currentMemory(h.key)))||
-    docs.some(d=>work.receipt?!p.outcomeRight(d.key,[],true):!p.currentMemory(d.key))||previous.some(h=>!p.currentMemory(h.key)))invalid();
+    docs.some(d=>work.receipt?!p.outcomeRight(d.key,[],true):!p.currentMemory(d.key))||
+    // A still-current question can lose a nested answer or its evidence.
+    previous.some(h=>p.insight(h.key,[],matching)?.text!==h.text))invalid();
  };
  verify();
  if(!docs.length&&!risks.length){p.complete(work,processor());return;}
@@ -61,12 +65,17 @@ export async function processWork(api:AssistantAccess,w:string,work:Work,run:Run
  async function save({key,kind,quote,method,condition,target,bases,counter,revisit}:Record<string,string>){
    verify();
    const d=docs.find(r=>r.key===key);
-   if(!d||!key||!kind||!['observation','method','question','hypothesis','derive','finding'].includes(kind))invalid();
-   const inferred=kind==='derive',result=kind==='finding',span=quote||d.body;
+   if(!d||!key||!kind||!['observation','method','question','hypothesis','derive','finding','support','counter'].includes(kind))invalid();
+   const comparison=kind==='support'||kind==='counter';
+   const inferred=kind==='derive',result=kind==='finding'||comparison,span=quote||d.body;
    if(!condition?.trim()&&inferred||inferred&&(!method?.trim()||method.length>600||condition!.length>600)||
     !inferred&&method||result&&!subjects.some(r=>r.key===target)||!result&&target)invalid();
    if(!inferred&&!result&&condition)invalid();
-   if(result&&!condition?.trim())invalid();
+   if(result){
+    const parent=JSON.parse(subjects.find(x=>x.key===target)!.text);
+    const original=[parent.quote,parent.condition,parent.original?.observation,parent.original?.context].join(' ');
+    if(!condition?.trim()||parent.source===key||conflictingReferences(d.body+' '+d.detail,original,[parent.quote,parent.condition].join(' '),span+' '+condition))invalid();
+   }
    if([counter,revisit].some(x=>x&&(!x.trim()||x.length>600)))invalid();
    const note=p.select(key,inferred?'method':kind,span,inferred?'':condition??'',[],d.body,work.receipt);
    if(!note)invalid();
@@ -90,6 +99,18 @@ export async function processWork(api:AssistantAccess,w:string,work:Work,run:Run
     return value.indexOf(text)===value.lastIndexOf(text)&&!(detail?d.body:context).includes(text);
    };
    if(!visible(note.excerpt,span,!quote)||note.condition&&!visible(note.condition,condition!))invalid();
+   if(comparison){
+    if(!note.comparison)invalid();
+    for(const part of ['population','measure','baseline','window'] as const){
+     const text=note.comparison[part];
+     // The exact excerpt above is already unique, version-bound and read.
+     // A term localized inside it needs no search for a first global match.
+     const index=span.indexOf(text);
+     if(index>=0&&index===span.lastIndexOf(text))continue;
+     const selected=p.select(key,'observation',text,'',[],d.body);
+     if(!selected||!visible(selected.excerpt,text))invalid();
+    }
+   }
    // Only dependencies actually named by the Agent travel with an inference.
    // Legacy clients omitting the field can prove independence by exact quotation.
    const basis=inferred?bases===undefined?
@@ -120,7 +141,6 @@ export async function processWork(api:AssistantAccess,w:string,work:Work,run:Run
    return save({key,kind:'derive',...(counter?{counter}:{}),...(revisit?{revisit}:{}),...(bases!==undefined?{bases}:{}),quote:quote??'',condition:boundary,method,target:''});
   }
  }];
- const feedback=docs.filter(d=>d.kind==='feedback'||d.kind==='self'||d.kind==='delivery'&&!d.key.includes(':supplement:')).map(d=>d.key);
  if(subjects.length&&feedback.length)tools.push({
   name:'aurora_record_finding',description:'把实绩接回已有问题或假设。',preferStrictParameters:true,
   fields:{key:'反馈来源',quote:'结果连续原文',condition:'反馈中范围原文',target:'对应问题键'},
@@ -128,6 +148,18 @@ export async function processWork(api:AssistantAccess,w:string,work:Work,run:Run
   async run(args){
    if(!args.key||!feedback.includes(args.key)||!args.quote?.trim())invalid();
    return save({...args,kind:'finding'});
+  }
+ });
+ // A scoped comparison uses the existing Core evidence contract.
+ // No inference from a payment alone, and no obligation to take a position.
+ const records=docs.filter(d=>d.kind==='feedback').map(d=>d.key);
+ if(subjects.length&&records.length)tools.push({
+  name:'aurora_compare_result',description:'以口径可比的实绩支持或反驳某一问题或假设。各口径和证据分别取反馈连续原文。重复口径可在唯一的实绩选段内定位，作用仅限所选部分。',
+  preferStrictParameters:true,allowed:{key:records,target:subjects.map(s=>s.key),position:['support','counter']},
+  fields:{key:'反馈',target:'对应问题或假设',position:'证据立场',quote:'实际结果',population:'样本',measure:'指标',baseline:'比较基准',window:'期间'},
+  async run({key,target,position,quote,population,measure,baseline,window}){
+   if(!key||!records.includes(key)||!target||!quote?.trim()||position!=='support'&&position!=='counter')invalid();
+   return save({key,target,quote,kind:position,condition:JSON.stringify({population,measure,baseline,window})});
   }
  });
  if(!docs.length)tools.length=0;

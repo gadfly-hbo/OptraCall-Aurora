@@ -240,6 +240,38 @@ export function currentCaseMemory(db:DatabaseSync,w:string,actor:string,p:Policy
   dependenciesCurrent(db,w,actor,key,p,exclude)&&
   !!decisionSource(db,w,actor,p,id,record,version,exclude);
 }
+// A time-bound read is never an eligible current source. Follow only an
+// uninterrupted, presently authorized chain of plain local corrections.
+export function recordAsOf(db:DatabaseSync,w:string,actor:string,p:Policy,key:string,asOf:string,exclude:readonly string[]){
+ if(!p.grant?.memory||!/^memory:[a-f0-9-]{36}:[a-f0-9-]{36}:[1-9]\d*$/u.test(key)||
+    !currentCaseMemory(db,w,actor,p,key,exclude)||!Number.isFinite(Date.parse(asOf))||
+    new Date(asOf).toISOString()!==asOf)return;
+ const [,id,record,current]=key.split(':');
+ const rows=db.prepare(`SELECT v.version,v.recorded_at,v.fact_at,v.content,v.detail,v.change_reason,v.change_kind,r.kind
+  FROM case_record_versions v JOIN case_records r ON r.workspace_id=v.workspace_id AND r.id=v.record_id
+  JOIN cases c ON c.workspace_id=v.workspace_id AND c.id=v.case_id
+  WHERE v.workspace_id=? AND v.case_id=? AND v.record_id=? AND v.actor_id=? AND c.creator_id=?
+  AND r.kind IN ('decision','feedback') AND v.state='active'
+  AND NOT EXISTS (SELECT 1 FROM case_record_materials m WHERE m.workspace_id=v.workspace_id
+   AND m.case_id=v.case_id AND m.record_id=v.record_id AND m.version=v.version)
+  ORDER BY v.version DESC`).iterate(w,id!,record!,actor,actor);
+ let expected=Number(current),later=Infinity;
+ let snapshot;
+ for(const row of rows){
+  const known=String(row.recorded_at),time=Date.parse(known);
+  if(row.version!==expected||!Number.isFinite(time)||time>=later||
+     !permitted(p,exclude,id!,record+':'+expected)||String(row.detail).includes('依据 · ')||
+     origins(db,w,actor,['memory',id,record,expected].join(':')).length)return;
+  if(!snapshot&&time<=Date.parse(asOf))snapshot={version:expected,kind:row.kind,known,effective:row.fact_at,
+   content:row.content,detail:row.detail,reason:row.change_reason};
+  // A clock rollback can precede the selected revision. Check the chain
+  // before releasing even a matching snapshot.
+  if(expected===1)return snapshot;
+  if(row.change_kind!=='corrected')return;
+  expected--;later=time;
+ }
+}
+
 // Resolve a locator from an earlier authorized tool call without persisting
 // its query, an inferred synonym, or a second copy of the underlying text.
 export function recalledRecord(db:DatabaseSync,w:string,actor:string,p:Policy,key:string,exclude:readonly string[],paged=false){
@@ -252,7 +284,7 @@ export function recalledRecord(db:DatabaseSync,w:string,actor:string,p:Policy,ke
  const evidence=decisionSource(db,w,actor,p,id!,record!,version!,exclude);
  const row=evidence?.row;
  if(!row||!paged&&String(row.content).length+String(row.detail).length>3000)return;
- return {key,...(paged&&evidence.selections.length?{selections:evidence.selections}:{}),title:'历史个案 · '+row.name+' · v'+version+(via?' · 关联线索，待核适用性':''),
+ return {key,...(paged?{known:String(row.recorded_at)}:{}),...(paged&&evidence.selections.length?{selections:evidence.selections}:{}),title:'历史个案 · '+row.name+' · v'+version+(via?' · 关联线索，待核适用性':''),
   link:'/cases/'+id+'?caseRecord='+record+'&version='+version,
   text:JSON.stringify({kind:row.kind,at:row.fact_at,observation:row.content,context:row.detail})};
 }
