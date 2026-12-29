@@ -1,5 +1,8 @@
 // English UI catalog. Keys are the original Simplified Chinese system copy.
 export const english:Readonly<Record<string,string>>={
+ "重新检查时同时核对本任务 QQ 已发邮件头": "Include this task's QQ sent headers when checking again",
+ "附件名称、数量或内容不符，请核对原件。": "Attachment names, count or contents differ. Check the originals.",
+ "正文有实质差异，请按补交或新要求处理。": "Text differs. Request a supplement or new requirements.",
  "对照已交付版本": "Compare with delivery",
  "结果待核，请重新对照，不要重复登记。": "Check the result again before recording anything else.",
  "本轮尚无可附证的正式交付。": "No final delivery to annotate for this round.",
@@ -7,7 +10,7 @@ export const english:Readonly<Record<string,string>>={
  "请收齐原件后再对照。": "Collect all originals first.",
  "正文或附件不符，请核对原件。不会覆盖交付。": "Text or attachments differ. Check the originals. The delivery will stay unchanged.",
  "正文与附件一致": "Text and attachments match",
- "仅空行位置或数量不同，换行数差值（交付减回信）": "Only blank lines differ. Line break count difference (delivery minus reply)",
+ "附件一致，仅空行位置或数量不同，换行数差值（交付减回信）": "Attachments match. Only blank lines differ. Line break count difference (delivery minus reply)",
  "查看交付原文": "View delivered text",
  "已补充邮件证据，原交付不变。": "Email evidence added. Delivery unchanged.",
  "确认仅补充证据": "Attach as evidence only",

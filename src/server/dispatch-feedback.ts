@@ -143,16 +143,16 @@ export async function compareReply(root:RootCommands,task:string,input:Compariso
  };
  validate();
  const incomplete=():ReplyComparison=>{ensure(!confirm);return {kind:'incomplete',version};};
- const conflict=():ReplyComparison=>{ensure(!confirm);return {kind:'conflict',version};};
+ const conflict=(issue:'files'|'body'|'round'):ReplyComparison=>{ensure(!confirm);return {kind:'conflict',version,issue};};
  if(delivery.basis.brief.version!==mail.briefVersion||mail.from!==sent.intent.to.toLowerCase()||
-  mail.to!==sent.intent.from.toLowerCase()||mail.subject!=='Re: '+sent.intent.subject)return conflict();
+  mail.to!==sent.intent.from.toLowerCase()||mail.subject!=='Re: '+sent.intent.subject)return conflict('round');
  const [body,...files]=delivery.materials;
  if(!body||body.kind!=='body'||!body.originalContentId||!body.expected||body.expected.sizeBytes>262144)return incomplete();
- if(files.length!==mail.files.length)return conflict();
+ if(files.length!==mail.files.length)return conflict('files');
  for(const [i,m] of files.entries()){
   const f=mail.files[i]!;
   if(!f.contentId||!m.originalContentId||!m.expected)return incomplete();
-  if(m.kind!=='file'||m.name!==f.name||m.expected.sha256!==f.sha256||m.expected.sizeBytes!==f.size)return conflict();
+  if(m.kind!=='file'||m.name!==f.name||m.expected.sha256!==f.sha256||m.expected.sizeBytes!==f.size)return conflict('files');
   await archive.checkBytes(w,m.originalContentId,f.sha256);
   await archive.checkBytes(w,f.contentId,f.sha256);
  }
@@ -161,7 +161,7 @@ export async function compareReply(root:RootCommands,task:string,input:Compariso
  const original=data.toString('utf8'),reply=receiptBody(sent.intent,mail);
  if(!Buffer.from(original).equals(data))return incomplete();
  const kind=bodyDifference(original,reply);
- if(kind==='conflict')return conflict();
+ if(kind==='conflict')return conflict('body');
  const stamp=hash(JSON.stringify([w,task,roundId,key,digest,id,version,delivery.operationId,review?.revision,kind]));
  if(confirm!==undefined)ensure(confirm===stamp);
  const attached=archive.evidence(w,task,key,{stamp,roundId,digest,id,version,kind},confirm!==undefined,validate);

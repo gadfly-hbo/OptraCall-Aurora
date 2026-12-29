@@ -216,7 +216,7 @@ test('E08 QQ identifies unqueried and failed folders without losing inbox header
  let path='';
  const scan=await qqHints({connect:async()=>{},close(){},list:async()=>[{specialUse:'\\Junk',path:'Junk'},{specialUse:'\\Sent',path:'Sent'}],
   mailboxOpen:async p=>{path=p;if(path==='Junk')throw Error();return {readOnly:true,uidValidity:1n};},
-  search:async()=>path==='Sent'?[]:[1],fetchOne:async()=>({uid:1,seq:1,internalDate:new Date(at),headers})},[round]);
+  search:async()=>path==='Sent'?[]:[1],fetchOne:async()=>({uid:1,seq:1,internalDate:new Date(at),headers})},[round],()=>{},true);
  assert.equal(scan.partial,true);assert.equal(scan.items.length,1);
  assert.match(scan.scope!,/收件箱已查/);assert.match(scan.scope!,/垃圾邮件未查完/);assert.match(scan.scope!,/已发已查/);
 });

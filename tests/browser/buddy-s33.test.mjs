@@ -105,6 +105,7 @@ for(const loss of [false,true])test('F17a · 真实个人面板、Core、本机�
   for(const count of [1,2]){
    await click('核对回信');
    await f.locator('#meaning').selectOption('progress');
+   await f.locator('#replyFolder').selectOption('inbox');
    await fill('replyBody',progress);await f.locator('#proof').check();await click('登记反馈');
    if(count===1){
     await seen('登记结果待核');await click('查询原操作');
@@ -128,6 +129,9 @@ for(const loss of [false,true])test('F17a · 真实个人面板、Core、本机�
    assert.equal(notified,1);
    await shot('UX2-notified');
   }
+  assert.equal(await f.locator('#replyFolder').inputValue(),'');
+  await f.locator('#replyFolder').selectOption(n===1?'spam':'inbox');
+  if(n===1)await f.locator('#verified').check();
   await fill('replyBody',n===1?'报价 100 元。':'报价 100 元，含运费共 110 元。');
   await f.locator('#proof').check();await shot('reply'+n);await click('登记并查看成果');
   if(loss){

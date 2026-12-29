@@ -51,9 +51,9 @@ function Evidence({workspaceId,task,hint,message,attached}:{attached():void;work
   {c?.kind==='none'&&<p>{uiText('本轮尚无可附证的正式交付。')}</p>}
   {c?.version&&<strong>{uiText('交付 V')}{c.version}</strong>}
   {c?.kind==='incomplete'&&<p>{uiText('请收齐原件后再对照。')}</p>}
-  {c?.kind==='conflict'&&<p role="alert">{uiText('正文或附件不符，请核对原件。不会覆盖交付。')}</p>}
+  {c?.kind==='conflict'&&<p role="alert">{c.issue==='files'?uiText('附件名称、数量或内容不符，请核对原件。'):c.issue==='body'?uiText('正文有实质差异，请按补交或新要求处理。'):uiText('正文或附件不符，请核对原件。不会覆盖交付。')}</p>}
   {c?.stamp&&<>
-   <p>{c.kind==='exact'?uiText('正文与附件一致'):uiText('仅空行位置或数量不同，换行数差值（交付减回信）')+' '+c.difference}</p>
+   <p>{c.kind==='exact'?uiText('正文与附件一致'):uiText('附件一致，仅空行位置或数量不同，换行数差值（交付减回信）')+' '+c.difference}</p>
    <details><summary>{uiText('查看交付原文')}</summary><div className="reply-text">{c.original}</div></details>
    {c.attached?<p role="status">{uiText('已补充邮件证据，原交付不变。')}</p>:
     <button className="btn primary small" disabled={busy} onClick={()=>compare(c.stamp)}>{uiText('确认仅补充证据')}</button>}
@@ -248,13 +248,21 @@ export function ReplyButton({workspaceId,task,navigate,changed,sender}:{workspac
   show(next);select(undefined);
  }
  const title=uiText(task?'收取回信':'检查新回复');
+ const active=useRef<AbortController|null>(null);
+ const [includeSent,include]=useState(false);
+ useEffect(()=>()=>{active.current?.abort();},[workspaceId,task]);
+ function close(){active.current?.abort();active.current=null;wait(false);toggle(false);include(false);}
  async function check(){
+  if(active.current)return;
+  const controller=new AbortController();
+  active.current=controller;
   wait(true);warn(false);toggle(true);
   try{
-   const result=await api.request('/api/dispatch/replies'+(task?'/'+task:''),valid,{workspaceId});
+   const result=await api.request('/api/dispatch/replies'+(task?'/'+task:''),valid,{workspaceId,...(includeSent?{includeSent:true}:{})},controller.signal);
+   if(controller.signal.aborted)return;
    show(result);
    if(result.results.every(r=>r.state==='checked'))keep(result);
-  }catch{warn(true);show(undefined);}finally{wait(false);}
+  }catch{if(!controller.signal.aborted){warn(true);show(undefined);}}finally{if(active.current===controller){active.current=null;wait(false);}}
  }
  function list(check:ReplyCheck){
   return <><p>{uiText("截至 ")}{new Date(check.at).toLocaleString()}{uiText(" · 仅查邮件头，未改变已读状态")}</p>
@@ -285,15 +293,16 @@ export function ReplyButton({workspaceId,task,navigate,changed,sender}:{workspac
   {task&&sender?.account?<MailAccounts workspace={workspaceId} original={{id:sender.account,email:sender.from,receive}}/>:receive}
   {task&&<Saved workspaceId={workspaceId} task={task} version={version} changed={changed}/>}
   {open&&selected&&<Verify workspaceId={workspaceId} hint={selected} close={()=>select(undefined)} save={update}/>}
-  {open&&!selected&&<Dialog opener={trigger.current} title={title} className="dispatch-sheet" onClose={()=>toggle(false)}>
+  {open&&!selected&&<Dialog opener={trigger.current} title={title} className="dispatch-sheet" onClose={close}>
    <div className="dialog-body reply-check">
     {busy?<p role="status">{uiText("正在检查原发件邮箱…")}</p>:<>
      {error&&<p role="alert">{uiText("检查未完成，请稍后重试。")}</p>}
+     {task&&sender?.from.toLowerCase().endsWith('@qq.com')&&<label><input type="checkbox" checked={includeSent} onChange={e=>include(e.target.checked)}/>{uiText('重新检查时同时核对本任务 QQ 已发邮件头')}</label>}
      {data&&list(data)}
      {previous&&previous!==data&&<details><summary>{uiText("上次完整检查")}</summary>{list(previous)}</details>}
     </>}
    </div>
-   <footer className="dialog-footer"><button className="btn secondary" onClick={()=>toggle(false)}>{uiText("关闭")}</button>
+   <footer className="dialog-footer"><button className="btn secondary" onClick={close}>{uiText("关闭")}</button>
     <button className="btn primary" disabled={busy} onClick={check}>{uiText("重新检查")}</button></footer>
   </Dialog>}
  </>;

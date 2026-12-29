@@ -105,5 +105,5 @@ export interface GapStatus{
 
 export type ReplyComparison={
  kind:'none'|'exact'|'spacing'|'conflict'|'incomplete';
- version?:number;difference?:number;stamp?:string;attached?:boolean;original?:string;
+ issue?:'files'|'body'|'round';version?:number;difference?:number;stamp?:string;attached?:boolean;original?:string;
 };

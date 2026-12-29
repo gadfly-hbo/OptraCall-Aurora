@@ -86,8 +86,9 @@ export function accountHttp(root:RootCommands,workspace:string,actor:string,dir:
       typeof key!=='string'||!/^([a-f0-9]{64})$/u.test(key))throw Error('INVALID_INPUT');
      json(res,200,await inbox.original(workspace,check[1],operationId,key));return true;
     }
-    if(data.workspaceId!==workspace||Object.keys(data).length!==1||check[1]&&!uuid(check[1]))throw Error('INVALID_INPUT');
-    json(res,200,await inbox.check(workspace,check[1]));return true;
+    const sent=data.includeSent===true&&!!check[1];
+    if(data.workspaceId!==workspace||Object.keys(data).length!==(sent?2:1)||check[1]&&!uuid(check[1]))throw Error('INVALID_INPUT');
+    json(res,200,await inbox.check(workspace,check[1],cancel.signal,sent));return true;
    }
    if(req.method==='GET'){json(res,200,contacts?{items:directory.contacts()}:book.read());return true;}
    if(req.method!=='POST')throw new RequestError(405,'METHOD_NOT_ALLOWED');

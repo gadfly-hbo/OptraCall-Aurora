@@ -25,11 +25,11 @@ async function parse(raw:Buffer,key:string,date:Date,junk:boolean,thread=''):Pro
 
 // Fixed endpoint, bounded searches and an explicit header allowlist. No raw,
 // body, snippets, attachment IDs or writable mailbox operations in this path.
-export async function gmailHints(token:string,rounds:Round[],request:typeof fetch=fetch,valid=()=>{}):Promise<Scan>{
+export async function gmailHints(token:string,rounds:Round[],request:typeof fetch=fetch,valid=()=>{},signal?:AbortSignal):Promise<Scan>{
  const base='https://gmail.googleapis.com/gmail/v1/users/me/messages';
  async function get(path:string,params:URLSearchParams){
   valid();
-  const res=await request(base+path+'?'+params,{headers:{Authorization:'Bearer '+token},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)});
+  const res=await request(base+path+'?'+params,{headers:{Authorization:'Bearer '+token},cache:'no-store',redirect:'error',signal:signal?AbortSignal.any([signal,AbortSignal.timeout(12000)]):AbortSignal.timeout(12000)});
   valid();
   if(res.status===429){
    const after=res.headers.get('Retry-After')?.trim()??'';
@@ -106,11 +106,11 @@ type Reader={
  search(q:{since:Date;or:({from:string}|{subject:string})[]},o:{uid:true}):Promise<number[]|false|undefined>;
  fetchOne:ImapFlow['fetchOne'];
 };
-export async function qqHints(client:Reader,rounds:Round[],valid=()=>{}):Promise<Scan>{
+export async function qqHints(client:Reader,rounds:Round[],valid=()=>{},includeSent=false):Promise<Scan>{
  const items:Header[]=[];
  if(!rounds.length)throw Error('EMPTY');
  try{
-  await client.connect();
+  valid();await client.connect();valid();
   const folders=await client.list().catch(()=>[]);
   const spam=folders.filter(f=>f.specialUse==='\\Junk'||!f.specialUse&&/^(?:垃圾邮件|junk|spam)$/iu.test(f.path));
   const sent=folders.filter(f=>f.specialUse==='\\Sent'||!f.specialUse&&/^(?:已发送|已发邮件|sent|sent items)$/iu.test(f.path));
@@ -120,6 +120,7 @@ export async function qqHints(client:Reader,rounds:Round[],valid=()=>{}):Promise
   const locations=[['收件箱','INBOX'],['垃圾邮件',spam.length===1?spam[0]?.path:undefined],['已发',sent.length===1?sent[0]?.path:undefined]] as const;
   for(const [label,path] of locations){
    const out=label==='已发';
+   if(out&&!includeSent){coverage.push('已发未查');continue;}
    if(!path||locations.filter(x=>x[1]===path).length!==1){
     coverage.push(label+'未查');partial||=!out;continue;
    }

@@ -98,9 +98,14 @@ async function connection({entry,secret,google}:Credential,client:GoogleDesktop,
  imap.on('error',()=>imap.close());
  return imap;
 }
-async function lookup(cred:Credential,rounds:Round[],client:GoogleDesktop,valid:()=>void){
+async function lookup(cred:Credential,rounds:Round[],client:GoogleDesktop,valid:()=>void,signal:AbortSignal,includeSent:boolean){
+ valid();
  const port=await connection(cred,client,valid);
- return typeof port==='string'?gmailHints(port,rounds,fetch,valid):qqHints(port,rounds,valid);
+ if(typeof port==='string')return gmailHints(port,rounds,fetch,valid,signal);
+ const close=()=>port.close();
+ signal.addEventListener('abort',close,{once:true});
+ try{return await qqHints(port,rounds,valid,includeSent);}
+ finally{signal.removeEventListener('abort',close);}
 }
 async function fetchOriginal(cred:Credential,h:SelectedHeader,client:GoogleDesktop,valid:()=>void){
  const port=await connection(cred,client,valid);
@@ -108,7 +113,7 @@ async function fetchOriginal(cred:Credential,h:SelectedHeader,client:GoogleDeskt
 }
 type Result=ReplyCheck['results'][number];
 export function replies(root:RootCommands,book:ReturnType<typeof accounts>,client:GoogleDesktop,scan:typeof lookup=lookup,read:typeof fetchOriginal=fetchOriginal){
- const pending=new Map<string,{operations:Set<string>;scan:Promise<Scan>}>();
+ const pending=new Map<string,{operations:Set<string>;scan:Promise<Scan>;controller:AbortController;readers:number}>();
  const records=root.dispatchDirectory;
  const selections=new Map<string,{item:ReplyHint;h:Header;round:Round;expires:number;revision:number}>();
  function project(workspace:string,item:ReplyHint,h:Header,moved:boolean):ReplyHint{
@@ -143,12 +148,13 @@ export function replies(root:RootCommands,book:ReturnType<typeof accounts>,clien
   }
   return groups;
  }
- async function check(workspaceId:string,id?:string):Promise<ReplyCheck>{
+ async function check(workspaceId:string,id?:string,signal?:AbortSignal,includeSent=false):Promise<ReplyCheck>{
   const at=new Date().toISOString(),results:Result[]=[];
   purge();
   const groups=targets(workspaceId,id);
   if(id)for(const [key,value] of selections)if(value.round.task===id)selections.delete(key);
   for(const [account,rounds] of groups){
+   signal?.throwIfAborted();
    const {revision,accounts}=book.read();
    const original=accounts.find(a=>a.id===account&&a.active&&a.read&&rounds.every(r=>r.from===a.email));
    const scope=original?.provider==='gmail'?'Gmail 常规与垃圾邮件，不含已删除':original?'QQ 收件箱和垃圾邮件':'未查询';
@@ -156,32 +162,47 @@ export function replies(root:RootCommands,book:ReturnType<typeof accounts>,clien
    results.push(result);
    if(!original)continue;
    const validate=()=>{if(book.read().revision!==revision)throw Error('REAUTHORIZE');};
-   const key=account+':'+revision+':'+hash(JSON.stringify([workspaceId,rounds.map(r=>r.operation).sort()]));
+   const prefix=account+':'+revision+':'+includeSent+':';
+   const key=prefix+hash(JSON.stringify([workspaceId,rounds.map(r=>r.operation).sort()]));
    try{
     // A simultaneous task check can reuse the containing mailbox scan.
     // Only this request's own rounds participate in the response.
-    let current=pending.get(key)?.scan;
+    let current=pending.get(key);
+    if(current?.controller.signal.aborted)current=undefined;
     if(!current&&id)current=[...pending.entries()].find(([k,group])=>
-     k.startsWith(account+':'+revision+':')&&rounds.every(r=>group.operations.has(r.operation)))?.[1].scan;
+     k.startsWith(prefix)&&!group.controller.signal.aborted&&rounds.every(r=>group.operations.has(r.operation)))?.[1];
     if(!current){
-     current=(async()=>{
+     const controller=new AbortController();
+     const active=()=>{controller.signal.throwIfAborted();validate();};
+     const job=(async()=>{
       const credential=await book.credential({workspaceId,expectedRevision:revision,operationId:randomUUID()},account);
-      validate();
+      active();
       if(!credential.entry.read)throw Error('REAUTHORIZE');
       const items:Header[]=[];
       const coverage=new Set<string>();
       let partial=false;
       for(let i=0;i<rounds.length;i+=8){
-       validate();
-       const batch=await scan(credential,rounds.slice(i,i+8),client,validate);
+       active();
+       const batch=await scan(credential,rounds.slice(i,i+8),client,active,controller.signal,includeSent);
        if(batch.scope)coverage.add(batch.scope);
        items.push(...batch.items);partial||=batch.partial;
       }
       return {items,partial,scope:[...coverage].join('；')};
-     })().finally(()=>pending.delete(key));
-     pending.set(key,{operations:new Set(rounds.map(r=>r.operation)),scan:current});
+     })().finally(()=>{if(pending.get(key)?.controller===controller)pending.delete(key);});
+     current={operations:new Set(rounds.map(r=>r.operation)),scan:job,controller,readers:0};
+     pending.set(key,current);
     }
-    const found=await current;
+    const group=current;
+    group.readers++;
+    const leave=()=>{if(!--group.readers)group.controller.abort();};
+    signal?.addEventListener('abort',leave,{once:true});
+    let found:Scan;
+    try{found=await group.scan;}
+    finally{
+     signal?.removeEventListener('abort',leave);
+     if(!signal?.aborted)group.readers--;
+    }
+    signal?.throwIfAborted();
     validate();
     if(found.scope)result.scope=found.scope;
     const byKey=new Map(found.items.map(h=>[hash(account+':'+h.key),h]));
@@ -195,6 +216,7 @@ export function replies(root:RootCommands,book:ReturnType<typeof accounts>,clien
     purge();
     result.state=found.partial?'partial':'checked';
    }catch(e){
+    signal?.throwIfAborted();
     const code=e instanceof Error?e.message:'';
     if(code==='RATE_LIMIT'&&e instanceof Error&&'retryAt' in e&&typeof e.retryAt==='string'&&Number.isFinite(Date.parse(e.retryAt))){
      result.retryAt=new Date(e.retryAt).toISOString();

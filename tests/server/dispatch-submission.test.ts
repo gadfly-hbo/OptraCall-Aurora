@@ -150,6 +150,31 @@ test('A04 A12 only an explicit check reaches the original mailbox, shared clicks
  assert.equal(calls,3);assert.equal(f.view().facts.length,1);
 });
 
+test('E08 closing a check stops its own scan but leaves an active shared check intact',async t=>{
+ const f=await setup(t,async()=>({state:'accepted'}));
+ const service=f.api(),req=f.request(),preview=await service.preview(req);
+ await service.confirm({workspaceId:f.workspaceId,id:f.id,operationId:req.packet.operationId,token:preview.token});
+ for(const shared of [true,false]){
+  let start!:()=>void,release!:()=>void;
+  const started=new Promise<void>(r=>{start=r;}),finish=new Promise<void>(r=>{release=r;}),cancel=new AbortController();
+  let calls=0,completed=0;
+  const inbox=replies(f.r(),f.book(),{clientId:'',clientSecret:''},async(_c,_rounds,_client,valid,signal)=>{
+   calls++;start();
+   await finish;
+   assert.equal(signal.aborted,!shared);
+   valid();completed++;
+   return {items:[],partial:false};
+  });
+  const first=inbox.check(f.workspaceId,undefined,cancel.signal);
+  await started;
+  const second=shared?inbox.check(f.workspaceId,f.id):undefined;
+  cancel.abort();release();
+  await assert.rejects(first,{name:'AbortError'});
+  if(second)assert.equal((await second).results[0]?.state,'checked');
+  assert.equal(calls,1);assert.equal(completed,shared?1:0);
+ }
+});
+
 test('A09 A10 spam requires independent verification, correction is durable and never updates task facts',async t=>{
  const f=await setup(t,async()=>({state:'accepted'}));
  const api=f.api(),req=f.request(),p=await api.preview(req);
