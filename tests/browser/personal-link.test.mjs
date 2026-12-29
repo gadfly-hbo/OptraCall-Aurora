@@ -767,8 +767,14 @@ test('S42 F09 inspect the scope and cancel before granting model access',{timeou
  const draft=r.briefs.saveDraft({...base(),expectedDraftRevision:0,baseVersion:1,baseTaskRevision:r.briefs.view(w,id).item.revision,
   body:'新要求，请再核对培训费。',references:[],reason:'调整范围',providedBy:''});
  r.briefs.save({...base(),expectedRevision:draft.item.revision,expectedVersion:1,draftRevision:draft.draft.revision});
- await hit(b,'提交验收');
- await b.getByText('新要求，请再核对培训费。',{exact:true}).first().waitFor();
+ // The background refresh can show V2 behind the still-open V1 form.
+ const updated='新要求，请再核对培训费。';
+ await b.locator('.s1-pane').getByText(updated,{exact:true}).waitFor();
+ const dialog=b.locator('dialog[open]:not([aria-busy])');
+ assert.equal(await dialog.getByLabel('成果正文').inputValue(),before);
+ await hit(dialog,'提交验收');
+ await dialog.getByText('任务已更新 · 核对保留稿',{exact:true}).waitFor();
+ await dialog.getByText(updated,{exact:true}).waitFor();
  await shot(buddy,'冲突');
  await hit(b,'稍后核对');
  await hit(b,'刷新联用');
