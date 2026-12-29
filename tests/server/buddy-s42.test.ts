@@ -202,6 +202,9 @@ test('UX2 E14–17 read does not claim, panel-bound single claim, stopped run an
  await assert.rejects(reopen('authorizeMail'));
  const r=await job.model(host,{op:'execute',mark});
  assert.match(String(r.next),/未知/);
+ assert.match(String(r.next),/未说明归属/);
+ assert.match(String(r.next),/正文和 CSV/);
+ assert.match(String(r.next),/不提前推荐/);
  assert.equal((await call('peekRun',next)).state,'executing');
  await job.model(host,{op:'deliver',mark,body:'报价'});
  assert.equal((await call('peekRun',next)).state,'candidate');

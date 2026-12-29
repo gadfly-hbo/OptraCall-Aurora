@@ -311,6 +311,7 @@ test('F14–16 linked mail selection, spam check, handoff and uncertain native r
  await hit(a,'确认联用');await hit(a.locator('dialog[open]'),'完成');
  await hit(b,'检查结果');
  await a.getByRole('button',{name:'外发任务'}).waitFor();
+ await changeVisibility(b,true);
  await shot(a,'F14-entry');
  await hit(a,'外发任务');
  const recipientChoice=a.getByRole('button',{name:/本机 WorkBuddy/});
@@ -349,6 +350,10 @@ test('F14–16 linked mail selection, spam check, handoff and uncertain native r
  await b.getByLabel('发件邮箱').fill('owner@qq.com');await b.getByLabel('收件邮箱').fill(recipient);
  await b.getByLabel('原信主题').fill('Fwd: '+subject);await hit(b,'识别任务');
  await b.getByText(/没有唯一匹配/).waitFor();
+ // A foreground recheck observes the sent task underneath an unrelated form.
+ await changeVisibility(b,false);
+ await b.locator('body:not(.rechecking)').waitFor();
+ assert.match(await b.locator('#error').innerText(),/没有唯一匹配/);
  await b.getByLabel('原信主题').fill(subject);
  await b.getByLabel('来源目录').selectOption('spam');await hit(b,'识别任务');
  await shot(buddy,'F15-spam');

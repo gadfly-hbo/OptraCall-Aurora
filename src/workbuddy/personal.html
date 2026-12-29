@@ -228,11 +228,11 @@ function fail(e){
  if(modal.open)$('#error').textContent=text;
  else{message(text);const retry=button('重新检查',load);$('#message').append(retry)}
 }
-async function run(fn){
+async function run(fn,passive=false){
  if(busy)return;
  viewSequence++;
  if(!modal.open)originFocus=document.activeElement;
- busy=true;$('#panel').inert=true;$('#error').textContent='';modal.setAttribute('aria-busy','true');
+ busy=true;$('#panel').inert=true;if(!passive)$('#error').textContent='';modal.setAttribute('aria-busy','true');
  try{await fn()}catch(e){fail(e)}finally{busy=false;$('#panel').inert=false;modal.removeAttribute('aria-busy')}
 }
 function button(label,fn,primary=false){
@@ -2042,7 +2042,7 @@ async function verifyLink(){
    }else await run(()=>linkLoad());
   }else if(seen&&next.content!==seen.content){
    const top=linkedPane.scrollTop;
-   await run(async()=>{await linkedRead(seen.id,activeSection,true);linkedPane.scrollTop=top});
+   await run(async()=>{await linkedRead(seen.id,activeSection,true);linkedPane.scrollTop=top},true);
   }
   if(!document.hidden)document.body.classList.remove('rechecking');
  }catch(e){
