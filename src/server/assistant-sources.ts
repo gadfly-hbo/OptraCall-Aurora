@@ -935,6 +935,9 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
    for(const hit of hits){
     if(hit.score<2||!permitted(hit.key))continue;
     if(query===facts){
+     // Personal drafts are plain text, available through authorized search.
+     // They cannot attest structured Case facts, even if their text looks like JSON.
+     if(hit.key.startsWith('memory:personal:'))continue;
      const data=JSON.parse(hit.text);
      const source=[data.observation,data.context,data.quote,data.condition,data.detail].join(' ').toLowerCase();
      let matches=0;

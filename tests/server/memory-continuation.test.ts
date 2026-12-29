@@ -2297,6 +2297,24 @@ test('C2 本轮可自主撤回错误稿并指向新稿，保护本人和独立�
  assert.ok(turn.activity.some(a=>a.before==='候选 1'&&a.after==='候选 3'));
 });
 
+test('C3 首问命中本人纯文本经验时不作结构化原件供给，仍可按权限补查',async t=>{
+ const f=fixture(t),{api,op,policy}=f;
+ const task=api.createTask({...op(),name:'门店培训'});
+ const {record}=api.selfCompletions.write({...op(),taskId:task.id,expectedRevision:1,action:'complete',note:'完成第一批培训'});
+ const origin={kind:'self' as const,taskId:task.id,record:record.id,version:record.taskRevision};
+ const text='下次按岗位分班培训质检人员';
+ policy.save(policy.read().revision,{type:'experience',origin,text,ignored:true},'');
+ const background='分班培训质检人员';
+ const b=api.createCase({...op(),name:'新计划',background});
+ const hit=policy.recall(background,b.id,[],undefined,true).find(x=>x.key.startsWith('memory:personal:'))!;
+ assert.equal(hit.text,text);
+ const turn=await open(f,b,'这次该怎么做？');
+ assert.ok(!turn.ctx.background.some(x=>x.key===hit.key));
+ await turn.ctx.expand(background,0);
+ assert.ok(turn.ctx.eligible.some(x=>x.key===hit.key&&x.text===text));
+ turn.finish();
+});
+
 test('C3 同一事项的独立请求不因目标、背景命中而夹带旧案，仍可自主补查',async t=>{
  const f=fixture(t,false,false);
  const b=f.api.createCase({...f.op(),name:'季度讨论',expectedOutcome:'确定经销商是否分批引入',background:'经销商如何安排签约'});
