@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Aurora for Buddy · 极简交互评审 v0.1</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#162439;--dim:#5c6d84;--line:#e1e7ef;--soft:#edf4ff;--blue:#1559cf;--sub:#f6f8fb;--paper:white;--ok:#08725e;--warm:#975412;--wash:#fff7e9;color-scheme:light}
+body{margin:0;background:#eff3f8;font:14px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+button,input,textarea,select{font:inherit;color:inherit;border:0;min-width:0;max-width:100%;background:none}
+button,select,summary{cursor:pointer}button{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:6px 9px;border-radius:7px;line-height:1.5;font-size:13px;transition:background .12s,color .12s;overflow-wrap:anywhere}
+button:hover{background:var(--soft);color:var(--blue)}button:disabled{opacity:.48;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:1px}button svg{pointer-events:none}
+svg{display:inline-block;width:17px;height:17px;flex:none;vertical-align:middle}h1,h2,h3,p{margin:0;overflow-wrap:anywhere}h1{font-size:22px;letter-spacing:-.45px;font-weight:650;line-height:1.43;margin:12px 0 6px}h2{font-size:18px;line-height:1.45;margin:4px 0 12px}h3{font-size:14px;margin:18px 0 8px;font-weight:610}p{margin:7px 0}small,.muted{color:var(--dim);font-size:12px}strong,b{font-weight:610}hr{height:1px;border:0;background:var(--line);margin:17px 0}
+.row,.between,.wrap,.group,.mast,.bar,.brand,.tools,.tabs,.dock,.split,.layout{display:flex;align-items:center;gap:9px}.between{justify-content:space-between}.wrap{flex-wrap:wrap;gap:6px}.grow{flex:1;min-width:0}.left{justify-content:flex-start;text-align:left}.block{display:block}.full{width:100%}.tight{line-height:1.45}
+.mast{height:60px;padding:0 clamp(18px,3vw,54px);background:#f9fbfd;border-bottom:1px solid #dce4ed;gap:14px}.mast strong{font-size:16px;letter-spacing:-.35px}.mast .logo{background:#185bce;color:white;width:30px;height:30px;display:grid;place-items:center;border-radius:9px}.mast .logo svg{width:20px;height:20px}.vline{height:16px;width:1px;background:#d4dfeb}.sim{display:flex;align-items:center;gap:6px;font-size:12px;color:#52677e}.sim:before{content:'';width:6px;height:6px;border-radius:50%;background:#149777}.tools{gap:4px}.tools button{font-size:13px;color:#52647d}
+.group{display:flex;gap:2px;padding:3px;border-radius:9px;background:#e5ebf3}.group button{flex:1;color:#596a80;white-space:nowrap;padding:6px 13px}.group .sel{background:white;color:#142c4d;box-shadow:0 1px 3px #233c6119;font-weight:600}
+.layout{justify-content:center;align-items:stretch;height:calc(100dvh - 60px);max-height:990px;min-height:620px;gap:clamp(36px,6vw,102px);padding:clamp(15px,3.5vh,44px) 22px;margin:auto}
+.review{width:287px;flex:none;display:flex;flex-direction:column;gap:14px;min-height:0;padding:6px 0}.review .group button{padding:8px 5px}.rhead{font-size:12px;letter-spacing:.5px;color:#60718a;display:flex;align-items:center;justify-content:space-between}.rhead button{padding:4px}.rhead b{color:#1b55b8;font-size:13px}
+.rail{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;padding-right:5px}.rail h3{font-size:12px;color:#63748d;margin:14px 10px 6px}.rail h3:first-child{margin-top:0}
+.step{position:relative;display:flex;gap:14px;width:100%;text-align:left;justify-content:flex-start;padding:9px 12px;color:#32455e;border-radius:10px;font-size:14px;min-height:52px;line-height:1.42}.step:hover{background:#e6ecf5}.step small{display:block;margin-top:3px;color:#677991;font-size:12px}.step .dot{display:grid;place-items:center;flex:none;border-radius:50%;border:1px solid #b5c4d6;width:23px;height:23px;font:12px/1 -apple-system,sans-serif;color:#61748e;background:#eff3f8;z-index:1}
+.flow .step:before{content:"";position:absolute;left:23px;top:0;bottom:0;width:1px;background:#ccd6e4}.flow .step:first-child:before{top:50%}.flow .step:last-child:before{bottom:50%}.step.on{background:#fff;color:#124fbf;box-shadow:inset 0 0 0 1px #c9dbfa}.step.on .dot{background:var(--blue);color:white;border-color:transparent}.step.on b{font-weight:650}.on small{color:#466797}.pages .step{min-height:37px;padding:7px 9px;font-size:13px}.pages .step .dot{background:transparent;border:0;border-radius:0;width:20px}.pages .on .dot{color:#1255ce}.hint{font-size:13px;color:#4f627e;border-top:1px solid #d7e0eb;padding:14px 3px 0;line-height:1.65}.hint b{display:block;margin-bottom:4px;color:#253a58}.hint button{margin-top:6px}
+.device{position:relative;width:476px;flex:none;overflow:hidden;border-radius:15px;box-shadow:0 12px 40px #334b6a12,0 2px 6px #334b6a0a;border:1px solid #d6e0ec;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);container-type:inline-size;isolation:isolate}
+.device.dark{--ink:#e5edf9;--paper:#192231;--dim:#a6b6ca;--line:#334358;--sub:#202e40;--soft:#253f62;--blue:#91baff;--ok:#60d5af;--wash:#433326;--warm:#ffce8d;color-scheme:dark}
+.wide .device{width:min(934px,calc(100vw - 408px))}.wide .layout{gap:38px}.solo .review{display:none}.solo .device{max-width:100%}.solo.wide .device{width:min(100%,1000px)}
+.product-brand{--accent:#2563eb;--accent-soft:#e5edff;display:flex;align-items:center;gap:10px;flex:none;white-space:nowrap;line-height:1.4}
+.product-brand .brand-mark{position:relative;width:26px;height:29px;flex:none}
+.product-brand .brand-mark>span,.product-brand .brand-mark>i{position:absolute;border:2px solid var(--accent);border-radius:50%}
+.product-brand .brand-mark>span{inset:0 1px 2px 0}
+.product-brand .brand-mark>i{right:0;bottom:0;width:12px;height:12px;background:var(--paper)}
+.product-brand strong{display:block;font-size:18px;font-weight:700;letter-spacing:-.6px}
+.product-brand em{font-style:normal;display:inline-block;border:1px solid #bdd0ff;color:var(--accent);font-size:10px;letter-spacing:.6px;padding:1px 5px;border-radius:4px;vertical-align:middle;background:var(--accent-soft)}
+.product-brand small{display:block;font-size:11px;letter-spacing:.4px;color:var(--dim);margin-top:3px}
+body.dark .product-brand{--accent:#80aaff;--accent-soft:#263e66}
+
+.dark .product-brand{--accent:#86afff;--accent-soft:#263e66}
+.bar{padding:16px 21px 7px;gap:4px}.tabs{border-bottom:1px solid var(--line);padding:0 20px;gap:28px}.tabs button{position:relative;padding:11px 0;border-radius:0;font-size:14px;color:var(--dim);font-weight:500}.tabs button:hover{background:none;color:var(--blue)}.tabs .active{color:var(--blue);font-weight:620}.tabs .active:after{content:'';position:absolute;bottom:-1px;height:2px;left:0;right:0;background:var(--blue)}
+.spaces{padding:5px 15px;border-bottom:1px solid var(--line);background:var(--sub)}.spaces button{font-size:12px;padding:5px 6px}.spaces svg{width:15px;height:15px}.icon{padding:7px;color:var(--dim)}.txt{color:var(--blue);padding:5px 4px}.plain{padding:5px 2px;color:var(--dim)}.btn,.primary{min-height:38px;font-weight:550;padding:8px 15px;border-radius:8px}.btn{box-shadow:inset 0 0 0 1px var(--line);background:var(--paper)}.primary{background:#195add;color:#fff}.primary:hover{background:#114bc0;color:#fff}.major{font-weight:600;color:var(--blue)}.green{color:var(--ok)}.amber{color:var(--warm)}.status{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:550;color:var(--blue)}.status:before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}.status.done{color:var(--ok)}.status.wait{color:var(--warm)}
+.split{align-items:stretch;flex:1;overflow:hidden;gap:0;min-height:0}.side{width:285px;border-right:1px solid var(--line);overflow:auto;padding:17px;display:none}.pane{min-width:0;display:flex;flex-direction:column;flex:1;overflow:hidden}.scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:15px 23px 26px;scrollbar-width:thin;scrollbar-color:#ccd6e4 transparent}.dock{padding:13px 22px;flex:none;border-top:1px solid var(--line);justify-content:flex-end;flex-wrap:wrap;background:var(--paper);gap:8px}.dock:empty{display:none}.dock .primary:only-child{width:100%;min-height:41px}.dock small{flex:1}.dock .primary svg{width:16px}.back{color:var(--dim);padding:4px 0}.back:hover{background:none}
+.note{background:var(--sub);border-radius:8px;padding:12px 14px;margin:10px 0;overflow-wrap:anywhere}.quote{border-left:2px solid #93b4ee;padding:1px 0 1px 13px;margin:8px 0 15px;color:var(--dim)}.warn{background:var(--wash);color:var(--warm)}.facts{display:grid;grid-template-columns:1fr auto;gap:8px 14px;padding:14px 0;border:1px solid var(--line);border-width:1px 0;margin:12px 0}.facts b{text-align:right;font-weight:550}.facts .big{font-size:19px;font-weight:640}.item{width:100%;line-height:1.55;justify-content:flex-start;text-align:left;min-height:46px;gap:10px;padding:13px 0;border-radius:0;border-bottom:1px solid var(--line);font-size:14px}.item:hover,.item.active{background:var(--sub);color:var(--blue)}.item .grow{overflow-wrap:anywhere}.item small{display:block;margin-top:4px;font-weight:400}.item svg{color:var(--dim)}.item>.status{white-space:nowrap}.item .accent{color:var(--blue)}.stamp{font-size:12px;white-space:nowrap;color:var(--dim)}.item .stamp{align-self:flex-start}.chip{font-size:12px;border-radius:5px;background:var(--soft);color:var(--blue);padding:3px 8px}.light{color:var(--dim);font-size:13px}.bodycopy{white-space:pre-wrap;line-height:1.85}.heading{margin:3px 0 16px}.heading button{font-size:18px;font-weight:620;padding:4px 0}.heading button.txt{font-size:13px}
+input:not([type=checkbox]):not([type=radio]),textarea,select{width:100%;border:1px solid var(--line);padding:10px 12px;border-radius:8px;background:var(--paper);display:block}textarea{resize:vertical;min-height:100px;line-height:1.65}input::placeholder,textarea::placeholder{color:var(--dim);opacity:.9}label{display:block;font-size:13px;font-weight:500;margin:14px 0 6px}.check{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:14px;font-weight:400;overflow-wrap:anywhere}input[type=checkbox],input[type=radio]{accent-color:#215cdc;width:16px;height:16px;margin:4px 0 0;flex:none}.quick{border:1px solid var(--line);border-radius:8px;padding:5px 9px;margin:12px 0;gap:5px}.quick input:not([type=checkbox]){border:0;padding:6px 3px}.quick:focus-within{border-color:var(--blue)}.quick input:focus{outline:0}.quick button{padding:5px}.quick svg{color:var(--blue)}
+details{margin:12px 0}summary{font-size:13px;font-weight:500;color:var(--blue)}.dual{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dual button{min-height:44px}.veil{position:absolute;inset:0;background:#10284242;display:flex;align-items:flex-end;z-index:3}.sheet{width:100%;max-width:520px;margin:auto auto 0;background:var(--paper);border-radius:17px 17px 0 0;max-height:94%;box-shadow:0 -8px 34px #12254914;display:flex;flex-direction:column;min-height:0}.sheet>.between{padding:17px 21px 12px;border-bottom:1px solid var(--line)}.sheet h2{margin:0;font-size:17px}.sheet .scroll{flex:auto;padding-top:12px}.sheet .scroll>h3:first-child{margin-top:4px}.sheet .scroll>label:first-child{margin-top:0}.toast{position:absolute;bottom:78px;left:50%;transform:translateX(-50%);z-index:6;width:max-content;max-width:90%;overflow-wrap:anywhere;text-align:center;color:white;background:#192d49;padding:9px 15px;border-radius:8px;box-shadow:0 3px 12px #0002;font-size:13px;pointer-events:none}.toast:empty{display:none}.none{padding:32px 12px;text-align:center;color:var(--dim)}.none h2{color:var(--ink)}.none svg{width:29px;height:29px;color:var(--blue);margin-bottom:10px}
+@container(min-width:710px){.side{display:block}.bar{padding-top:12px}.sheet{margin:auto;border-radius:14px}.scroll{padding:20px 30px}.bar{padding-inline:24px}.tabs{padding-inline:25px}}
+@container(max-width:400px){.scroll{padding:11px 16px 18px}.dock{padding:12px 15px}.tabs{gap:23px;padding:0 16px}.bar{padding:12px 15px 5px}.spaces{padding:4px 10px}.item{font-size:13px}.bar .product-brand{transform:scale(.94);transform-origin:left center}h1{font-size:20px}}
+@media(max-height:800px){.step{min-height:39px;padding:6px 12px}.step small{display:none}.layout{padding-block:14px}.review{gap:9px}.hint{padding-top:8px}.mast{height:50px}.layout{height:calc(100dvh - 50px)}}
+@media(max-width:885px){.mast{height:49px;padding:0 12px;gap:8px}.mast strong{font-size:14px}.mast .vline,.mast .desktop,.mast .group,.sim{display:none}.mast .tools button{font-size:0;gap:0}.layout,.wide .layout{height:calc(100dvh - 49px);min-height:0;padding:0;gap:0;align-items:center;flex-direction:column;max-height:none}.review{width:min(100%,530px);padding:6px 10px;gap:6px;flex-direction:row;flex-wrap:wrap}.review .group{width:100%}.review .group button{padding:5px}.review .rhead{width:100%}.review .hint{display:none}.review .rail{display:flex;overflow:auto;width:100%;flex:auto;gap:5px;scrollbar-width:none;padding:0}.rail h3,.step small,.step:before,.step .dot,.step svg{display:none}.step,.pages .step{min-height:29px;width:auto;flex:none;font-size:12px;padding:5px 9px;background:#e2eaf5;border-radius:6px}.step.on{background:#fff}.device,.wide .device,.solo.wide .device{width:min(100%,530px);flex:1;min-height:0;border-radius:12px 12px 0 0}.mast .logo{width:26px;height:26px}.review .rhead button{font-size:12px}.rhead{height:24px}.dock .btn,.dock .primary{padding:8px 10px}}
+@media(min-width:886px) and (max-height:820px){.review .flow .step{min-height:clamp(36px,6.15vh,50px)}.review .flow .step small{display:block;font-size:11px}.review .flow .step{padding-block:4px}}
+@media(max-width:885px){.sim{display:inline-flex;font-size:11px}.review .rhead>span:first-child{font-size:0}.review .rhead>span:first-child b{font-size:12px}.review .rhead>span:first-child b:before{content:'切换重置示例 · '}.review .rhead>span:first-child b{font-weight:500}}
+</style>
+<body><header class="mast" id="mast"></header><div class="layout"><aside class="review" id="review"></aside><main id="device" class="device" aria-label="Aurora for Buddy 预览"><div id="screen" class="pane"></div><div id="overlay"></div><div id="toast" class="toast" role="status"></div></main></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const paths={panel:'M3 3h18v18H3z M14 3v18 M6 7h4 M6 11h2',down:'M6 9l6 6 6-6',right:'M9 5l7 7-7 7',left:'M15 5l-7 7 7 7',arrow:'M4 12h16m-6-6 6 6-6 6',more:'M4 12h.1m7.9 0h.1m7.9 0h.1',search:'M20 20l-5-5 M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0',link:'M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2 M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2',user:'M4 21a8 7 0 0 1 16 0 M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0',check:'M5 12l4 4L19 6',plus:'M12 5v14M5 12h14',close:'M6 6l12 12M6 18L18 6',reset:'M4 6v5h5 M4 11a8 8 0 1 1 1 6',focus:'M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6',doc:'M6 3h8l4 4v14H6z M14 3v5h4M9 12h6M9 16h5',mail:'M3 5h18v14H3z M3 6l9 7 9-7',list:'M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2',book:'M3 4q5-2 9 1 4-3 9-1v15q-5-2-9 1-4-3-9-1z M12 5v15',box:'M3 6h7l2 2h9v12H3z',edit:'M4 16L16 4l4 4L8 20H4z M13 7l4 4',alert:'M12 4L2 21h20z M12 10v4m0 3v.1',filter:'M3 6h18M6 12h12M10 18h4',send:'M3 4l18 8-18 8 3-8zM6 12h15',up:'M12 20V4m-7 7 7-7 7 7'};
+const ic=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(k==='more'?3:1.7)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[k]+'"/></svg>';
+const b=(a,t,c='',label='')=>'<button type="button" class="'+c+'" data-act="'+esc(a)+'" '+(label?'aria-label="'+esc(label)+'" title="'+esc(label)+'"':'')+'>'+t+'</button>', pri=(a,t)=>b(a,t,'primary'),sec=(a,t)=>b(a,t,'btn'),txt=(a,t)=>b(a,t,'txt'),icon=(a,i,t)=>b(a,ic(i),'icon',t);
+const row=(a,t,sub='',end='',i='')=>b(a,(i?ic(i):'')+'<span class="grow">'+t+(sub?'<small>'+sub+'</small>':'')+'</span>'+(end||ic('right')),'item');
+const note=(t,w=false)=>'<div class="note '+(w?'warn':'')+'">'+t+'</div>', h=t=>'<h3>'+t+'</h3>', p=t=>'<p class="bodycopy">'+t+'</p>',check=(id,t,on=true)=>'<label class="check"><input type="checkbox" id="'+id+'" '+(on?'checked':'')+'>'+t+'</label>',field=(id,t,v='',area=false)=>'<label for="'+id+'">'+t+'</label>'+(area?'<textarea id="'+id+'">'+esc(v)+'</textarea>':'<input id="'+id+'" value="'+esc(v)+'" maxlength="180">'),val=id=>$('#'+id)?.value.trim()||'',checked=id=>!!$('#'+id)?.checked;
+const brand='<div class="product-brand"><span class="brand-mark"><span></span><i></i></span><div><strong>OptraCall <em>Aurora</em></strong><small>持续做出更好的决策</small></div></div>';
+let toastTimer;
+function toast(t){clearTimeout(toastTimer);$('#toast').textContent=t;toastTimer=setTimeout(()=>$('#toast').textContent='',2550)}
+const steps=['待完善','可办理','办理中','候选待核','待补交','待验收','等待对方','已完成','结果待核'];
+const cues=['写要求，保存正式版','选自己办或交给宿主','查看进度，可停止','核对正文后正式提交','按原意见补交 V2','对照原件与补交内容','区分交付与传达','保留经验或提炼方法','查原操作，避免重复'];
+const focus=['标题和要求直接可写，保存草稿不会启动办理。','先看原要求和可用材料。打开办理方式后才决定是否交给模型。','只在确有办理时显示停止。模拟结果需手动推进，不会调用模型。','先核对候选，正式提交才形成交付。','首屏直接回应缺口。可沿用原材料修改 V1，提交后进入 V2。','上次意见、补交内容和原件在一起。试试要求补交或确认完成。','外部委托由对方验收。可以模拟收到对方的原信反馈。','先呈现本人结论。经验、发布方法与分享分别决定。','结果不明时只核对原操作，避免重复提交。'];
+const titles=['首次进入','空间与授权','查找与返回','任务列表','快记与新建','任务详情与说明书','办理与授权','候选与补交','本人验收','往来与记录','来信与受托记录','外发与原信回复','验收反馈','Case 列表','目标与进展','计划拆解','决定与复看','知识列表','知识使用与版本','提炼与分享','外观与数据','异常与恢复'];
+const walks=['单装 · 自己办理','联用 · 补交与验收','邮件 · 接受委托'];
+const baseTitle='比较两份设备报价',brief='按含税到场总价比较甲、乙两份报价，核对运费与安装费，说明差额和建议。',gap='乙方的安装费是否已包含？请补充依据，并按同一口径重新计算。',answer='乙方确认安装费已含在总价内，不再另收。乙方合计 10,000 元，比甲方低 160 元，建议选乙方。',oldText='甲方 10,160 元，乙方 10,000 元。乙方报价未明确安装费，暂不作最终推荐。';
+let spaces={},mailBySpace={};let mode=0,index=5,wide=false,solo=false,theme='light',linked=false,route='detail',stack=[],tasks,T,cases,C,books,K,filter='在办',cf='全部',kf='全部',ctx=null,mail,notice,review,plan=[],runMode,orig,curSheet='',temp={},seq=30,backups,delta='';const media=matchMedia('(prefers-color-scheme:dark)');
+function task(name,st=0,id=++seq,body=''){return {name,st,id,body,linked,log:[],v:1,report:'',comment:'',files:[true,true],refs:[]}}
+function sample(st){const x=task(baseTitle,st,1,brief);x.sample=true;x.v=[5,6,7,8].includes(st)?2:1;x.comment=st>=4?gap:'';x.report=st>=5?answer:st>=3?oldText:'';x.decision=st===7?'通过并完成任务':'';x.caseId=1;x.log=st>=4?['已提交交付 V1','本人要求补交']:st>0?['已保存说明书 V1']:['已保存草稿'];if(st>=5&&st!==8)x.log.push('已提交交付 V2');if(st===7)x.log.push('通过并完成任务');if(st===6){x.external=true;x.incoming=true}return x}
+function init(st=5,l=false){spaces={};mailBySpace={};linked=l;stack=[];filter='在办';cf=kf='全部';ctx=null;delta='';seq=30;temp={};mail={};notice=false;backups=null;plan=[];runMode='';T=sample(st);tasks=[T];cases=[{name:'新办公室设备采购',id:1,goal:'在预算内确定到场总价最低的方案',criterion:'总价不高于 10,500 元，安装费用明确。',log:[],state:'推进中',linked}];books=[{name:'设备报价比较法',body:'将两份报价统一到含税到场口径。分别核对货款、运费和安装费，未明确的费用保留为待核项。',ver:2,kind:'方法',linked,source:'设备采购复盘',history:['统一比较含税货款与运费。']}];if(!linked){
+ let x=task('确认样机交货时间',1,2,'向供应方确认样机到货时间及签收安排。');x.star=true;x.caseId=1;x.due='今天';tasks.push(x,task('整理下季度采购清单',0,3),{...task('归档上月费用明细',7,4),decision:'自办完成'},{...task('跟进物流回执',6,5,'请提供物流回执。'),external:true,outgoing:true,report:''});
+ cases.push({name:'仓储空间调整',goal:'复核仓库容量',criterion:'预留 15% 空间',id:2,state:'待观察',log:['下周三复看'],linked});
+ books.push({name:'到货前确认安装条件',kind:'经验',ver:1,body:'提前确认进场时间、楼层和电源要求，避免二次运输。',source:'设备到货记录',linked});
+}C=cases[0];K=books[0];route='detail';}
+function shell(){
+ document.body.className=(wide?'wide ':'')+(solo?'solo':'');
+ $('#mast').innerHTML='<span class="logo">'+ic('panel')+'</span><strong>Aurora for Buddy</strong><span class="vline"></span><span class="desktop light">交互评审 · v0.1</span><span class="grow"></span><span class="sim">本地模拟</span><div class="group">'+b('narrow','窄面板',wide?'':'sel')+b('wide','宽面板',wide?'sel':'')+'</div><div class="tools">'+b('solo',ic('focus')+(solo?'退出专注':'专注'),'',solo?'显示评审导航':'仅看面板')+b('reset',ic('reset')+'重置','','重置示例')+'</div>';
+ const arr=[steps,titles,walks][mode],pos=mode===0&&route==='detail'&&T.st<9?T.st:index;
+ const names={0:'入口与空间',3:'任务',10:'协作',13:'Case',17:'知识',20:'设置与异常'};
+ const stepButtons=arr.map((n,i)=>(mode===1&&names[i]?'<h3>'+names[i]+'</h3>':'')+b('jump:'+i,'<span class="dot">'+String(i+1).padStart(2,'0')+'</span><span class="grow">'+(i===pos?'<b>'+n+'</b>':n)+(mode===0?'<small>'+cues[i]+'</small>':'')+'</span>'+(i===pos?ic('right'):''),'step '+(i===pos?'on':''))).join('');
+ let hint=mode===0?focus[pos]:mode===1?'每页从独立样例开始。可在面板内继续操作，再按右箭头看下一页。':['在列表快记，写下要求并定稿。选择自己办，手工提交、验收并保留经验。','从补交意见开始，修改并提交。进入独立端模拟页验收，再提炼方法。','承接第二轮委托，选自己办，核对并提交。回复时可模拟回执丢失，再查原件、看反馈。'][pos];
+ $('#review').innerHTML='<div class="group">'+['任务进度','逐页体验','完整旅程'].map((n,i)=>b('mode:'+i,n,i===mode?'sel':'')).join('')+'</div><div class="rhead"><span>'+['切换示例进度','选择页面','选择起点'][mode]+'　<b>'+(pos+1)+'</b> / '+arr.length+'</span><span>'+icon('prev','left','上一项')+icon('next','right','下一项')+'</span></div><div class="rail '+['flow','pages',''][mode]+'">'+stepButtons+'</div><div class="hint"><b>'+(mode===2?'试走流程':'体验提示')+'</b>'+hint+'<div class="muted" style="margin-top:9px">切换示例会重置本次操作。无真实调用、发送或写入。</div></div>';
+ const active=$('.rail .on');if(active)active.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function openSheet(title,content,foot='',key=''){
+ curSheet=key;$('#screen').inert=true;$('#overlay').innerHTML='<div class="veil"><section role="dialog" aria-modal="true" aria-labelledby="sheetTitle" class="sheet"><div class="between"><h2 id="sheetTitle">'+title+'</h2>'+icon('close','close','关闭')+'</div><div class="scroll">'+content+'</div><div class="dock">'+foot+'</div></section></div>';$('#overlay .icon').focus({preventScroll:true});
+}
+function close(){curSheet='';$('#screen').inert=false;$('#overlay').innerHTML=''}
+function state(){return {route,T,C,K,ctx,top:$('#body')?.scrollTop||0}}
+function go(r,save=true){if(save)stack.push(state());route=r;draw()}
+function back(){const a=stack.pop();if(!a){route=['case','plan'].includes(route)?'cases':route==='book'?'books':'list';draw();return}({route,T,C,K,ctx}=a);draw();$('#body').scrollTop=a.top}
+function title(t){return '<h1>'+esc(t)+'</h1>'}
+function badge(t){const i=t.st;return '<span class="status '+(i===7?'done':[4,8].includes(i)?'wait':'')+'">'+(t.decision==='仅通过本份'?'本份已通过':i===5&&t.incoming?'待回复原信':i===5&&linked?'待本人验收':i===6?(t.outgoing?'等待交付':'等待对方验收'):steps[i])+'</span>'}
+const tid=t=>'T-'+String(t.id).padStart(6,'0');
+function backbar(t='返回',right=''){return '<div class="between">'+b('back',ic('left')+t,'back')+right+'</div>'}
+function draw(){
+ close();shell();
+ $('#device').classList.toggle('dark',theme==='dark'||theme==='system'&&media.matches);
+ const tab=['cases','case','plan'].includes(route)?1:['books','book'].includes(route)?2:0;
+ let html='',foot='',side='';
+ if(route==='list')html=taskList();
+ if(route==='detail'){[html,foot]=detail();side=taskList(true)}
+ if(route==='cases')html=caseList();
+ if(route==='case'){[html,foot]=caseDetail();side=caseList()}
+ if(route==='books')html=bookList();
+ if(route==='book'){[html,foot]=bookDetail();side=bookList()}
+ if(route==='mail')html=mailList();
+ if(route==='fault'){[html,foot]=fault()}
+ if(route==='welcome'){html='<div style="padding-top:28px">'+title('在 WorkBuddy 里使用 Aurora')+h('资料只保存在本机')+p('个人空间独立保存任务、知识和附件。其他产品不会自动同步。')+h('由你决定何时交给模型')+p('阅读和手工编辑无需调用模型。正式使用时，交给 WorkBuddy 的资料可能留在会话中并消耗额度。')+note('此 Demo 仅使用本页模拟数据，刷新后重置。')+'</div>';foot=pri('nav:0','进入任务')}
+ $('#screen').innerHTML='<div class="bar">'+brand+'<span class="grow"></span>'+icon('search','search','查找')+icon('settings','more','更多')+'</div><nav class="tabs">'+['任务','Case','知识'].map((n,i)=>b('nav:'+i,n,i===tab?'active':'')).join('')+'</nav><div class="between spaces">'+b('space',ic(linked?'link':'user')+(linked?(route==='fault'?'联用待核':'联用中 · 设备采购'):'个人空间')+ic('down'))+(linked?txt('personal','查看个人空间'):txt('linked','返回联用空间'))+'</div><div class="split">'+(side?'<aside class="side">'+side+'</aside>':'')+'<div class="pane"><div id="body" class="scroll">'+html+'</div><div class="dock">'+foot+'</div></div></div>';
+}
+const none=(t,x)=>'<div class="none">'+ic('box')+'<h2>'+t+'</h2>'+x+'</div>';
+const filters=['在办','待我处理','待验收','到期','关注','收件箱','草稿箱','已外发','全部任务','已归档'];
+function taskList(side=false){
+ const a=tasks.filter(t=>t.linked===linked&&([t.st!==7&&!t.archived,![2,6,7].includes(t.st),t.st===5,!!t.due,t.star,t.external&&t.incoming,!t.st,t.external&&!t.incoming,true,t.archived][filters.indexOf(filter)]??(t.caseId===Number(filter.split('#')[1]))));
+ return '<div class="between heading">'+b('filters',esc(filter.split('#')[0])+ic('down'))+txt('mail',ic('mail')+'来信')+'</div>'+(linked?note('仅显示本案已授权任务。'):'<div class="quick row">'+ic('plus')+'<input id="quick" placeholder="记一件事" aria-label="记一件事">'+icon('quick','arrow','记下')+'</div>')+(filter!=='在办'?txt('filter:0','清除筛选 ×'):'')+a.map(t=>row('task:'+t.id,esc(t.name),[t.due,t.st===5?'交付 V'+t.v:'',t.star?'已关注':''].filter(Boolean).join(' · '),badge(t))).join('')+(!a.length?none('没有匹配的任务',txt('filter:0','返回在办')):'');
+}
+function detail(){
+ const s=T.st,source=stack.at(-1)?.route;
+ let html=backbar(source==='case'?'返回 Case':source==='mail'?'返回来信':'任务列表',b('directory',ic('list')+'本单目录','plain'))+title(T.name)+'<div class="wrap">'+badge(T)+'<small>·　'+tid(T)+(s>=3&&T.report?'　·　'+(s===3?'候选':s===4?'上次交付':'交付')+' V'+T.v:'')+'</small></div>',foot='';
+ if(s===0){html+=field('brief','任务要求',T.body,true)+txt('materials',ic('plus')+'添加资料')+p('<small>先记下来即可，随时可以补充验收标准。</small>');foot=sec('saveDraft','保存草稿')+pri('finalize','保存正式版')}
+ if(s===1){html+=h('任务要求')+p(esc(T.body))+txt('edit','修改要求')+(T.decision?note('上次决定 · '+T.decision+'，任务继续保留。'+(T.decision==='不接受'?esc(T.comment):'')):'')+row('materials','本次资料',T.sample?'报价原件与知识引用':'选择或查看资料',null,'doc');foot=(T.incoming?'':txt('self','自办完成'))+pri('ways','选择办理方式'+ic('right'))}
+ if(s===2){html+=h('正在核对材料')+p('WorkBuddy 正在按本次要求准备候选。')+note('模拟办理，点击下方按钮查看候选。')+row('requirements','查看本次要求');foot=sec('stop','停止办理')+pri('candidate','模拟候选返回')}
+ if(s===3){html+=h('候选正文')+p(esc(T.report))+note('尚未交付。请核对原件及未确认的费用。',true)+row('requirements','核对原要求')+txt('editReport','修改候选');foot=pri('submitPreview','核对并提交')}
+ if(s===4){html+=h('需要补充')+'<div class="quote">'+esc(T.comment)+'</div>'+h('上一版 · V'+T.v)+p(esc(T.report))+row('requirements','原要求与资料','本轮仍沿用原要求');foot=pri('supplement','按要求补交'+ic('arrow'))}
+ if(s===5||s===7||s===6){if(T.limits)html+=note('未完成项与限制 · '+esc(T.limits),true);
+ if(s===7)html+=h(T.decision||'已完成')+p(T.decision==='自办完成'?'由本人记录，无正式验收结论。':T.incoming?'已记录对方的验收反馈。':'本人决定已保存。');
+ if(s===6)html+=T.outgoing?h('已委托 · 等待交付')+p(esc(T.body))+note('发件记录已核对。收到回复后先核对归属。'):h('等待对方验收')+note('已回复原信 · 已核对发件记录。等待对方反馈。');
+ if(T.comment&&s===5)html+=h('上次意见')+'<div class="quote">'+esc(T.comment)+'</div>';
+ if(T.report)html+=h(T.comment&&s===5?'本次回应':'成果正文')+p(esc(T.report));
+ if(T.sample&&T.report===answer)html+='<div class="facts"><span>甲方 · 含运费和安装</span><b>¥10,160</b><span>乙方 · 含运费和安装</span><b>¥10,000</b><span class="green">乙方节省</span><b class="green">¥160</b></div>';
+ if(T.sample)html+=row('proof','核对报价原件','甲方报价单 · 乙方报价与补充说明',null,'doc');
+ if(s===5&&!T.sample)html+=row('requirements','查看原要求');
+ if(s===5)foot=pri('judge',(T.incoming?'核对并回复原信':linked?'去独立端验收':'本人验收')+ic('arrow'));
+ if(s===6)foot=T.outgoing?pri('arrival','模拟收到交付'):pri('feedback','模拟收到对方反馈');
+ if(s===7)foot=T.decision==='自办完成'?sec('undoSelf','纠正自办完成'):T.incoming?sec('history','查看记录'):txt('experience','保留经验')+pri('extract',linked?'去独立端提炼':'提炼方法');
+ if(s===7&&T.outgoing)html+=row('notify',T.notified?'已通知对方':'尚未通知对方',T.notified?'查看回执':'核对通知或稍后处理');
+ }
+ if(s===8){html+=h(T.mailPending?'邮件发送结果待核':'提交结果待核')+note('暂未获得可靠回执。请先查原操作，避免重复。',true)+p(esc(T.report));foot=pri(T.mailPending?'checkSent':'checkReceipt',T.mailPending?'查已发原件':'核对原操作')}
+ if(T.caseId){const at=cases.findIndex(c=>c.id===T.caseId&&c.linked===linked);if(at!==-1&&!linked&&s!==5)html+=row('case:'+at,esc(cases[at].name),'所属 Case',null,'box')}if(T.refs?.length)html+=h('知识引用')+T.refs.map(x=>row('ref:'+T.refs.indexOf(x),esc(x.name)+' · V'+x.ver,esc(x.use))).join('');
+ return [html,foot];
+}
+
+function head(a,t,right){return '<div class="between heading">'+b(a,esc(t)+ic('down'))+right+'</div>'}
+function caseList(){return head('caseFilter',cf==='全部'?'Case':cf,linked?'':txt('newCase',ic('plus')+'新建'))+cases.map((c,i)=>c.linked===linked&&(cf==='全部'||c.state===cf)?row('case:'+i,esc(c.name),esc(c.log.at(-1)||c.goal||'待设目标'),'<small>'+c.state+'</small>','box'):'').join('')}
+function caseDetail(){
+ let list=tasks.filter(t=>t.caseId===C.id&&t.linked===linked);
+ return [backbar('Case 列表',txt('caseManage','管理'))+title(C.name)+'<small>'+C.state+' · '+(linked?'授权范围内':'本案')+'已完成 '+list.filter(t=>t.st===7).length+' / '+list.length+' 项任务</small>'+h('主目标')+p(esc(C.goal||'可稍后补充目标'))+'<small>'+esc(C.criterion)+'</small>'+row('goal','目标判断',esc(C.judge||'待本人判断'))+h('任务')+list.map(t=>row('task:'+t.id,esc(t.name),'',badge(t))).join('')+(!list.length?p('尚无任务'):'')+row('decisions','决定与复看',esc(C.log.at(-1)||'查看依据、记录反馈'))+row('caseInfo','策略与资料'), C.state==='已结束'?sec('resume','重新推进'):pri('plan','拆解任务')];
+}
+function bookList(){
+ return head('bookFilter',kf==='全部'?'知识':kf,linked?'':txt('newBook',ic('plus')+'新建'))+'<div class="quick row">'+ic('search')+'<input id="bookQuery" aria-label="搜索知识" placeholder="搜索名称或正文"></div><div class="bookRows">'+bookRows('')+'</div>';
+}
+function bookRows(q){return books.map((k,i)=>k.linked===linked&&!k.unshared&&(kf==='全部'?!k.retired:kf==='已停用'?k.retired:k.kind===kf&&!k.retired)&&(k.name+k.body).includes(q)?row('book:'+i,esc(k.name),esc(k.body.slice(0,46)), '<span class="stamp">'+k.kind+' · V'+k.ver+'</span>'):'').join('')||none(q?'没有匹配的知识':linked?'当前未授权可用知识':'暂无内容',txt('bookFilter','切换范围'))}
+function bookDetail(){if(linked&&K.unshared)return [backbar('返回原单')+h('独立端 · 模拟发布结果')+title(K.name)+p(esc(K.body))+note('已保存到独立端，尚未授权给联用空间。原任务的引用不变。'),sec('back','暂不分享')+pri('share','分享给本案')];return [backbar(stack.at(-1)?.route==='detail'?'返回任务':'知识列表',txt('bookEdit','管理'))+title(K.name)+'<small>'+K.kind+' · V'+K.ver+' · '+esc(K.source)+'</small>'+h('正文')+p(esc(K.body))+(K.retired?note('此版本已停用，原有引用保留。',true):'')+row('versions','版本与使用记录')+(K.shared?note('已分享给本案。'):''),
+ K.retired?'':K.kind==='草稿'?pri('publish','核对正式版'):txt('use','用于已有任务')+pri('useNew','据此新建')]}
+function mailList(){return backbar('返回任务')+title('来信')+h('核对来信')+row('letter:2','设备报价复核 · 第二轮',mail.incoming?'已承接 · 来自收件箱':(mail.action||'待核对')+' · 采购组 · 收件箱',null,'mail')+row('letter:1','设备报价复核 · 第一轮','历史邮件 · 已归档',null,'mail')+h('受托记录')+(mail.incoming?row('task:'+mail.incoming.id,esc(mail.incoming.name),mail.incoming.st===7?'对方已通过':'已承接'):p('<small>尚无受托记录</small>'))+txt('paste','手动核对原信')}
+const faults=[['暂时离线','请打开独立端后重新检查。本单保留在原空间。','模拟服务恢复'],['原面板过期','请在 WorkBuddy 重新打开 Aurora。若需发送新消息，可能使用额度。','模拟重新打开'],['授权已缩小','当前不能读取原任务。仅保留有权查看的内容。','查看个人空间'],['正在核对原任务','内容尚未就绪。本次输入已留在模拟草稿中。','模拟核对完成'],['结果待核','没有收到提交回执。先检查原操作。','查看待核任务'],['决定已保存','通知未发出，原验收决定仍然有效。','只处理通知']];
+let failure=0;
+function fault(){const f=faults[failure];return [title(f[0])+note(f[1],true)+(failure===3?'<button disabled class="btn">暂不可提交</button>':'')+h('切换异常示例')+faults.map((x,i)=>row('fault:'+i,x[0],'',failure===i?ic('check'):'')).join(''),pri('recover',f[2])]}
+function navigation(i){stack=[];ctx=null;route=['list','cases','books'][i];draw()}
+function switchSpace(l){
+ if(l===linked)return close();
+ spaces[linked]={...state(),stack,filter,cf,kf};mailBySpace[linked]=mail;
+ if(!tasks.some(t=>t.linked===l)){
+ const data={tasks,cases,books,mail,backups,seq,spaces,mailBySpace};
+ init(l?4:5,l);tasks.forEach(t=>t.id+=100);tasks.push(...data.tasks);cases.push(...data.cases);books.push(...data.books);spaces=data.spaces;mailBySpace=data.mailBySpace;backups=data.backups;seq=data.seq;
+ }
+ linked=l;mail=mailBySpace[l]||{};temp={};if(spaces[l]){({T,C,K,ctx,route,stack,filter,cf,kf}=spaces[l]);draw();$('#body').scrollTop=spaces[l].top;return}T=tasks.find(x=>x.linked===l);C=cases.find(x=>x.linked===l);K=books.find(x=>x.linked===l);filter='在办';cf=kf='全部';ctx=null;stack=[];route=l?'detail':'list';draw();
+}
+function lookup(q){return tasks.map(t=>t.linked===linked&&(t.name+(linked?'':t.body)+tid(t)).includes(q)?row('task:'+t.id,esc(t.name),tid(t)):'').join('')+(linked?'':cases.map((c,i)=>c.linked===linked&&c.name.includes(q)?row('case:'+i,esc(c.name),'Case'):'').join('')+books.map((k,i)=>k.linked===linked&&(k.name+k.body).includes(q)?row('book:'+i,esc(k.name),'知识'):'').join(''))||none('没有匹配的记录','请尝试其他关键词')}
+function transition(st,msg){T.st=st;if(mode===0)index=st;if(msg)T.log.push(msg);route='detail';draw();if(msg)toast(msg)}
+function createTask(name,body='',cid){let t=task(name,0,undefined,body);t.caseId=cid;tasks.unshift(t);return t}
+function openTask(t){if(!t)return;stack.push(state());T=t;route='detail';draw()}
+function planSheet(){
+ const form=plan.map((x,i)=>'<div class="note">'+check('plan'+i,esc(x.name),x.on)+'<details><summary>调整要求</summary>'+field('pn'+i,'名称',x.name)+field('pb'+i,'要求',x.body,true)+'</details></div>').join('');
+ openSheet('核对任务计划',p(esc(C.name))+form+txt('addLine','＋ 添加一项')+note(linked?'选中项将送独立端本人确认。':'在个人空间创建草稿，不调用模型或外发。'),pri('submitPlan',linked?'前往独立端确认':'创建所选项'));
+}
+function readPlan(){plan=plan.map((x,i)=>({name:val('pn'+i),body:val('pb'+i),on:checked('plan'+i)}))}
+function previewMail(reply=false,notify=false){
+ temp.reply=reply;temp.notify=notify;
+ let text=notify?'交付 V'+T.v+' · '+T.decision:reply?T.report:T.body;
+ openSheet(reply?'回复原信':notify?'核对验收通知':'外发任务',field('to','收件人',T.recipient||'采购组 · 模拟邮箱')+field('subject','主题',(reply||notify?'回复 · ':'')+T.name+' · 第'+(T.incoming?'二':'一')+'轮')+field('letterBody','正文',text,true)+note('WorkBuddy 原生邮箱 · 无附件。仅演示，不会发信。'),sec('manual','人工交接')+pri('mailPreview','核对预览'));
+}
+function knowledgeForm(src='new'){
+ temp.bookAction=src;const edit=src==='edit',extract=src==='extract';
+ openSheet(edit?'修订知识':extract?(linked?'独立端 · 提炼方法':'提炼方法'):'新建知识', (extract?note(esc(T.name)+' · 交付 V'+T.v+' · 已验收'):'')+field('kn','标题',edit?K.name:extract?'报价中的费用核对':'')+field('kb','内容与适用条件',edit?K.body:extract?'比较设备报价时，核对安装费是否另收；缺少依据时标为待核。':'',true),sec('keepDraft','保存草稿')+pri('confirmBook','核对正式版'));
+}
+function jump(n){
+ index=n;const i=n+1;
+ if(mode===0){init(n);draw();return}
+ if(mode===2){init([0,4,1][n],n===1);route=['list','detail','mail'][n];draw();return}
+ init(({6:1,7:1,8:3,9:5,10:5,12:1,13:7,20:7})[i]??5,i===22);
+ if(i===1)route='welcome';
+ if([3,4,5].includes(i))route='list';if(i===11)route='mail';
+ if(i===13){T.outgoing=true;T.external=false}
+ if(i===14)route='cases';if([15,16,17].includes(i))route='case';
+ if(i===18)route='books';if(i===19)route='book';
+ if(i===22){route='fault';failure=0}
+ draw();
+ const act={2:'space',3:'search',7:'run',9:'judge',10:'history',12:'send',13:'notify',16:'plan',17:'decisions',20:'extract',21:'settings'}[i];
+ if(act)action(act);
+ if(i===5){$('#quick').value='周五核对两份报价';$('#quick').focus()}
+}
+function action(cmd){
+ const [a,v]=cmd.split(':'),n=Number(v),S=openSheet;
+ switch(a){
+ case 'mode':mode=n;jump(n===0?5:0);break;
+ case 'jump':jump(n);break;
+ case 'prev':case 'next':{const size=[9,22,3][mode],at=mode===0&&route==='detail'?T.st:index;jump((at+(a==='next'?1:-1)+size)%size);break}
+ case 'reset':mode=0;theme='light';jump(5);toast('示例已重置');break;
+ case 'narrow':case 'wide':wide=a==='wide';shell();break;
+ case 'solo':solo=!solo;shell();break;
+ case 'close':close();break;
+ case 'nav':navigation(n);break;
+ case 'back':back();break;
+ case 'space':S('工作空间',h(linked?'联用中 · 设备采购':'个人空间')+p(linked?'只查看本案授权范围。长期授权在独立端的「设置 → 本机 Agent」管理。':'本机独立保存。切换空间不会合并任何记录。')+row('rights','查看联用范围')+row('fault:0','查看联用异常示例'),pri(linked?'personal':'linked',linked?'查看个人空间':'返回联用空间'));break;
+ case 'rights':S('联用范围 · 示例',p('设备采购 Case · 本案任务及已授权方法')+note('调整范围、暂停或撤销由独立端本人决定。演示不会改变授权。'),sec('space','返回'));break;
+ case 'linked':case 'personal':switchSpace(a==='linked');break;
+ case 'search':S(linked?'查找授权任务':'搜个人空间','<input id="q" placeholder="'+(linked?'按任务名称查找':'任务、Case 或知识')+'" aria-label="查找内容"><div id="hits">'+lookup('')+'</div>');$('#q').focus();break;
+ case 'settings':S('更多',h('外观')+'<div class="wrap">'+['亮色','暗色','跟随系统'].map((s,i)=>b('theme:'+['light','dark','system'][i],s,theme===['light','dark','system'][i]?'primary':'btn')).join('')+'</div>'+h('最近办理')+tasks.filter(x=>x.linked===linked).slice(0,2).map(x=>row('task:'+x.id,esc(x.name))).join('')+row('space','工作空间')+(linked?'':row('data','本机数据'))+row('fault:0','连接与恢复')+note('离线评审版 · 仅在当前页面保留操作。刷新后重置。'));break;
+ case 'theme':theme=v;draw();action('settings');break;
+ case 'data':S('本机数据',note('仅模拟当前个人空间的备份。不会访问文件、账号和宿主对话。')+(backups?row('restore','查看备份影响',backups.tasks.length+' 项任务'):'暂未创建示例备份'),pri('backup','创建模拟备份'));break;
+ case 'backup':backups=structuredClone({tasks:tasks.filter(x=>!x.linked),books:books.filter(x=>!x.linked),cases:cases.filter(x=>!x.linked)});action('data');break;
+ case 'restore':S('预览恢复影响',note('仅重置演示中的个人任务、Case 和知识。现有模拟编辑会被替换。',true),sec('data','取消')+pri('restored','确认模拟恢复'));break;
+ case 'restored':{const x=structuredClone(backups);tasks=[...x.tasks,...tasks.filter(t=>t.linked)];cases=[...x.cases,...cases.filter(t=>t.linked)];books=[...x.books,...books.filter(t=>t.linked)];T=tasks[0];C=cases[0];K=books[0];mail={};navigation(0);break}
+ case 'fault':failure=n;go('fault',route!=='fault');break;
+ case 'recover':if(failure===2){if(linked)switchSpace(false);else navigation(0)}else if(failure===4){init(8);draw()}else if(failure===5){init(7);T.outgoing=true;draw();action('notify')}else{route='detail';draw();toast('已回到原单，未重复提交')}break;
+ case 'filters':S('任务范围',filters.map((x,i)=>row('filter:'+i,x,'',filter===x?ic('check'):'')).join('')+h('所属 Case')+cases.map((c,i)=>c.linked===linked?row('byCase:'+i,esc(c.name)):'').join(''));break;
+ case 'filter':case 'byCase':filter=a==='filter'?filters[n]:cases[n].name+'#'+cases[n].id;navigation(0);break;
+ case 'quick':if(!val('quick'))return $('#quick').focus();openTask(createTask(val('quick')));break;
+ case 'task':openTask(tasks.find(t=>t.id===n&&t.linked===linked));break;
+ case 'directory':S('本单目录',row('requirements','要求与资料','说明书与引用版本',null,'doc')+row('results','成果与验收',T.report?'V'+T.v:'暂无交付',null,'check')+row('correspondence','往来',T.external?'外部邮件':'本机记录',null,'mail')+row('history','记录','历史版本与操作回执',null,'clock')+h('管理')+row('star',T.star?'取消关注':'关注任务')+row('archive',T.archived?'移出归档':'归档任务'));break;
+ case 'star':T.star=!T.star;draw();toast(T.star?'已关注':'已取消关注');break;
+ case 'archive':T.archived=!T.archived;navigation(0);toast('已调整归档，任务状态未变');break;
+ case 'requirements':S('任务要求',p(esc(T.body||'尚未填写'))+(T.sample?row('proof','查看报价原件'):'')+T.refs.map((x,i)=>row('ref:'+i,esc(x.name)+' · V'+x.ver)).join(''),sec('close','回到原单'));break;
+ case 'results':S('成果与验收',p(esc(T.report||'暂无成果'))+note(esc(T.decision||steps[T.st]))+(T.v>1?row('old','查看上一版') :''),T.st===5?pri('judge',linked?'去独立端验收':'本人验收'):sec('close','回到原单'));break;
+ case 'correspondence':S('往来',p(esc(T.comment||'暂无补充意见。'))+(T.external?p(esc(T.recipient||'采购组')+' · '+(T.mailPending?'原信待核':'邮件协作')):'')+row('mail','核对来信与受托记录'),sec('close','返回'));break;
+ case 'history':S('操作记录',T.log.slice().reverse().map(x=>p(esc(x))).join('<hr>')+(T.v>1?row('old','交付 V'+(T.v-1),'历史只读'):'')+row('requirements','查看原要求'),pri('close','回到当前版'));break;
+ case 'old':S('交付 V'+(T.v-1)+' · 历史只读',p(esc(T.previous||oldText))+h('当时意见')+p(esc(T.comment)),pri('close','回到当前 V'+T.v));break;
+ case 'proof':S('报价原件 · 示例',h('甲方报价单')+p('货款 9,500 元，运费 180 元，安装费 480 元。含税总计 10,160 元。')+h('乙方报价单')+p('货款 9,900 元，运费 100 元。含税总计 10,000 元。')+(T.v>1||T.st===4?h('乙方补充说明')+p('安装已含，不再另收费。'):'')+note('模拟原件 · 不推断安装费计入哪个分项。'),sec('close','回到原单'));break;
+ case 'saveDraft':case 'finalize':T.body=val('brief');if(a==='finalize'&&!T.body)return toast('请先写下要求');transition(a==='finalize'?1:0,a==='finalize'?'正式版已保存':'草稿已保存');break;
+ case 'edit':T.st=0;draw();break;
+ case 'materials':if($('#brief'))T.body=val('brief');S('本次资料',(T.sample?row('proof','两份报价原件'):'')+h('选择知识')+books.map((x,i)=>x.linked===linked&&!x.retired&&x.kind!=='草稿'?row('pickBook:'+i,esc(x.name),'V'+x.ver):'').join('')+note('这里只添加引用，不会把内容交给模型。'));break;
+ case 'ways':S('选择办理方式',row('manualWork','自己办','手工填写成果，无模型调用',null,'edit')+row('run','交给 WorkBuddy','核对本次提供的资料',null,'panel')+(T.incoming?'':row('send','外发任务','预览后由本人决定是否发送',null,'mail')));break;
+ case 'run':S('本次交给 WorkBuddy',h('用途')+p(esc(T.body))+h('本次提供')+check('f0',T.sample?'甲方报价单':'已保存的任务要求',T.files[0])+check('f1',T.sample?'乙方报价单':'随附说明',T.files[1])+T.refs.map((k,i)=>check('useRef'+i,esc(k.name)+' · V'+k.ver,false)).join('')+note('当前会话 · 实际使用可能消耗额度，排除项不影响历史会话。此处只模拟授权。',true),sec('manualWork','改为手工')+pri('authorize','模拟授权并开始'));break;
+ case 'authorize':T.files=[checked('f0'),checked('f1')];transition(2,'已开始模拟办理');break;
+ case 'stop':transition(1,'已停止模拟办理');break;
+ case 'candidate':T.report=T.sample&&T.files.every(Boolean)?oldText:'已按现有要求整理，资料仍需核实。';transition(3,'候选已返回，尚未提交');break;
+ case 'self':S('自办完成',note('仅记录本人已办完，不产生正式验收结论。'),sec('close','取消')+pri('selfDone','确认自办完成'));break;
+ case 'selfDone':T.decision='自办完成';transition(7,'自办完成');break;
+ case 'undoSelf':T.decision='';transition(1,'已纠正自办完成');break;
+
+ case 'manualWork':case 'supplement':case 'editReport':
+ temp.isSupplement=a==='supplement'||T.st===4;
+ S(temp.isSupplement?'按要求补交':'编辑成果',(temp.isSupplement?note(esc(T.comment))+(T.sample&&T.comment===gap?'<small>已提供可修改的补交示例稿。</small>':'')+'<details><summary>对照上一版</summary>'+p(esc(T.report))+'</details>':'')+field('report','成果正文',T.draftReport??(temp.isSupplement&&T.sample&&T.comment===gap?answer:T.report),true)+field('limits','未完成项与限制（可选）',T.limits||'')+check('stage','仅作阶段成果，暂不完成任务',!!T.stage),sec('saveReport','保存草稿')+pri('submitPreview','核对成果'));break;
+ case 'saveReport':T.draftReport=val('report');T.limits=val('limits');T.stage=checked('stage');close();toast('已留在本单草稿');break;
+ case 'submitPreview':{
+ const form=!!$('#report');const draft=form?val('report'):T.report;if(!draft)return toast('请填写成果正文');
+ T.draftReport=draft;T.limits=val('limits');T.stage=checked('stage');temp.version=(T.st===4||T.decision==='仅通过本份'||T.decision==='不接受')?T.v+1:T.v;
+ S('核对'+(T.st===4?'补交':'提交'),h((T.stage?'阶段':'最终')+'成果 · V'+temp.version)+p(esc(draft))+(T.limits?note(esc(T.limits),true):'')+note(T.incoming?'登记后还需本人核对并回复原信。':'正式提交后进入本人验收，不会自动通过。'),sec(T.st===4?'supplement':'editReport','返回修改')+pri('submit',T.st===4?'确认补交':'确认提交'));break}
+ case 'submit':if(T.v<temp.version)T.previous=T.report;T.v=temp.version;T.report=T.draftReport;delete T.draftReport;T.decision='';transition(5,'已提交交付 V'+T.v);if(T.incoming)previewMail(true);break;
+ case 'checkReceipt':transition(5,'已查到原交付，未重复提交');break;
+ case 'judge':if(T.incoming)return previewMail(true);
+ S(linked?'独立端 · 本人验收':'本人验收 · 个人空间',h(esc(T.name)+' · '+(T.stage?'阶段':'最终')+'交付 V'+T.v)+(T.comment?'<div class="quote">'+esc(T.comment)+'</div>':'')+p(esc(T.report))+(T.limits?note(esc(T.limits),true):'')+'<details><summary>对照原要求</summary>'+p(esc(T.body))+'</details>'+h('本次决定')+(T.stage?note('阶段成果仅可通过本份，不结束任务。'):'')+'<div class="dual">'+(T.stage?'':sec('verdict:0','通过并完成任务'))+sec('verdict:1','仅通过本份')+sec('verdict:2','要求补交')+sec('verdict:3','不接受')+'</div>'+p('<small>模拟本人决定 · 不通知外部收件人</small>'));break;
+ case 'verdict':if(n===0){T.decision='通过并完成任务';transition(7,'通过并完成任务')}else if(n===1){T.decision='仅通过本份';transition(1,'仅通过本份，保留任务')}else S(n===2?'要求补交':'不接受',field('opinion',n===2?'请说明还缺什么':'请填写原因',n===2?(T.sample?gap:'请补充相关依据。'):'',true),sec('judge','返回')+pri('decide:'+n,n===2?'确认要求补交':'确认不接受'));break;
+ case 'decide':if(!val('opinion'))return toast('请填写意见');T.comment=val('opinion');T.decision=n===2?'要求补交':'不接受';transition(n===2?4:1,T.decision+' · '+T.comment);break;
+ case 'mail':go('mail');break;
+ case 'letter':if(n===1){S('第一轮 · 历史只读',note('已归档。不能用这封邮件推进第二轮。',true)+p('请核对设备报价。'),sec('close','返回来信'));break}
+ if(mail.incoming)return openTask(mail.incoming);
+ S('核对第二轮原信',p('采购组 · 收件箱 · 12 月 30 日 10:20')+h('设备报价复核 · 第二轮')+p('请复核两家含税报价及安装费，原信回复。')+note('第一轮已归档。本轮在受托空间单独留账。')+check('confirmLetter','已核实发件人、原件与轮次',false),txt('mailDecision:0','拒绝')+sec('mailDecision:1','澄清')+pri('receive','承接'));break;
+ case 'paste':S('手工核对原信',note('仅使用虚构示例信息。')+field('sender','发件人','采购组')+field('excerpt','获准摘录','请复核两家含税报价及安装费。',true)+check('confirmLetter','已核实发件人及原件',false),pri('receive','确认承接'));break;
+ case 'mailDecision':mail.action=n?'已请求澄清':'已拒绝';draw();toast(mail.action+' · 模拟记录');break;
+ case 'receive':if(!checked('confirmLetter'))return toast('请先核实原信');{
+ const t=createTask('设备报价复核 · 第二轮',val('excerpt')||'请复核两家含税报价及安装费，原信回复。');t.recipient=val('sender')||'采购组';t.external=t.incoming=t.sample=true;t.st=1;t.report=answer;mail.incoming=t;openTask(t);toast('已承接，手工办理可编辑示例稿');break}
+ case 'send':previewMail();break;
+ case 'notify':if(T.notified)return action('history');S('验收反馈',note('本人决定已保存。通知对方由你另行决定。')+p(esc(T.decision)+' · V'+T.v),sec('close','稍后')+pri('notifyDraft','核对通知'));break;
+ case 'notifyDraft':previewMail(false,true);break;
+ case 'manual':close();toast('已准备，尚未发送');break;
+ case 'mailPreview':if(!val('to')||!val('subject')||!val('letterBody'))return toast('请补齐原信内容');
+ temp.to=val('to');temp.subject=val('subject');temp.body=val('letterBody');
+ S('WorkBuddy · 模拟发送',h(esc(temp.subject))+p('收件人 · '+esc(temp.to))+p(esc(temp.body))+note('模拟原生邮箱，不会真正发送。'),sec('pending','模拟回执丢失')+pri('sent','确认模拟发送'));break;
+ case 'pending':case 'sent':
+ T.recipient=temp.to;T.mailPending=a==='pending';T.pendingText=temp.body;T.sentKind=temp.notify?'notify':temp.reply?'reply':'send';
+ if(T.mailPending){T.beforePending=T.st;transition(8,'发送结果待核');break}
+ finishSent();break;
+ case 'checkSent':S('已发原件',p(esc(T.recipient)+' · 原主题及正文一致。')+note('已在模拟已发目录中找到唯一匹配。')+p(esc(T.pendingText)),pri('sentVerified','登记已发，不重发'));break;
+ case 'sentVerified':T.mailPending=false;finishSent();break;
+ case 'arrival':S('核对回复归属',note('模拟回复 · 同一收件人、主题及交接轮次')+h(esc(T.name))+p(esc(T.sample?answer:'已按要求完成，请核对交付内容。'))+check('matched','已核实是本轮交付',false),pri('acceptArrival','登记交付'));break;
+ case 'acceptArrival':if(!checked('matched'))return toast('请核实原件和轮次');T.report=T.sample?answer:'已按要求完成，请核对交付内容。';T.comment='';transition(5,'已登记原信交付');break;
+ case 'feedback':S('外部反馈 · 核对原件',p('采购组回复原信 · 交付 V'+T.v)+note('对方确认通过并完成。仅登记受托反馈，不代对方验收。'),pri('received','核实并登记'));break;
+ case 'received':T.decision=T.incoming?'对方已通过并完成':'通过并完成任务';transition(7,T.decision);break;
+ case 'caseFilter':S('Case 范围',['全部','推进中','待观察','已结束'].map(x=>row('cf:'+x,x)).join(''));break;
+ case 'cf':cf=v;navigation(1);break;
+ case 'newCase':S('新建 Case',field('casename','名称')+p('<small>目标和策略可以稍后补充。</small>'),pri('saveCase','创建'));break;
+ case 'saveCase':if(!val('casename'))return toast('请填写名称');cases.unshift({name:val('casename'),goal:'',state:'推进中',id:++seq,linked,log:[]});action('case:0');break;
+ case 'case':stack.push(state());C=cases[n];route='case';draw();break;
+ case 'caseManage':S('管理 Case',row('goal','调整目标')+row('watch',C.state==='待观察'?'继续推进':'转待观察')+row('endCase','结束 Case'));break;
+ case 'watch':C.state=C.state==='待观察'?'推进中':'待观察';draw();break;
+ case 'endCase':S('结束 Case',note('保留任务、依据与历史，不自动判定目标达成。'),pri('caseEnded','确认结束'));break;
+ case 'caseEnded':case 'resume':C.state=a==='resume'?'推进中':'已结束';draw();break;
+ case 'goal':S('本案目标',field('goal','目标名称',C.goal)+field('criterion','达成标准',C.criterion,true)+'<label for="judgement">本人判断</label><select id="judgement">'+['待本人判断','已达成','未达成'].map(x=>'<option '+(C.judge===x?'selected':'')+'>'+x+'</option>').join('')+'</select>'+note('任务进度与目标达成分别记录。'),pri('saveGoal','保存目标'));break;
+ case 'saveGoal':if(!val('goal'))return toast('请填写目标');C.goal=val('goal');C.criterion=val('criterion');C.judge=val('judgement');draw();break;
+ case 'caseInfo':S('策略与资料',p('统一口径后再比较报价。')+books.map((x,i)=>x.linked===linked&&!x.retired?row('book:'+i,esc(x.name),'V'+x.ver):'').join(''));break;
+ case 'plan':plan=[{name:'核对交货时间',body:'确认到货日期及安装条件。',on:true},{name:'确认售后服务范围',body:'核实质保年限及响应时间。',on:true}];planSheet();break;
+ case 'addLine':readPlan();plan.push({name:'新增任务 '+(plan.length+1),body:'请补充要求',on:true});planSheet();break;
+ case 'submitPlan':readPlan();if(!plan.some(x=>x.on)||plan.some(x=>x.on&&!(x.name&&x.body)))return toast('请选中任务并补齐名称与要求');if(linked){S('独立端 · 模拟本人确认',h(esc(C.name))+plan.filter(x=>x.on).map(x=>p(esc(x.name))).join('')+note('在获准 Case 内创建草稿。'),sec('revisePlan','修改')+pri('createPlan','确认创建'));break}createPlan();break;
+ case 'revisePlan':planSheet();break;
+ case 'createPlan':createPlan();break;
+ case 'decisions':S('决定与复看',C.log.map(x=>note(esc(x))).join('')+'<label for="decision">类型</label><select id="decision"><option>记录决定</option><option>追加反馈</option><option>安排复看</option></select>'+field('decisionText','内容及依据','',true)+field('reviewDate','复看时间（选填）',''),pri('saveDecision','保存记录'));break;
+ case 'saveDecision':if(!val('decisionText'))return toast('请填写内容');C.log.push(val('decision')+' · '+val('decisionText')+' '+val('reviewDate'));draw();toast('已记录');break;
+ case 'bookFilter':S('知识范围',['全部','方法','经验','草稿','已停用'].map(x=>row('kf:'+x,x)).join(''));break;
+ case 'kf':kf=v;navigation(2);break;
+ case 'book':case 'pickBook':stack.push(state());ctx=a==='pickBook'?T:null;K=books[n];route='book';draw();if(ctx)action('use');break;
+ case 'ref':S('本次引用 · V'+T.refs[n].ver,h(esc(T.refs[n].name))+p(esc(T.refs[n].body))+note('本单保留引用时的版本。'));break;
+ case 'versions':S('版本与使用记录',p('当前 V'+K.ver)+(K.history||[]).map((x,i)=>note('V'+(i+1)+' · '+esc(x))).join('')+h('关联任务')+(tasks.filter(t=>t.linked===linked&&t.refs.some(x=>x.name===K.name)).map(t=>row('task:'+t.id,esc(t.name))).join('')||p('暂无关联任务')));break;
+ case 'bookEdit':S('知识管理',row('reviseBook','修订内容')+row('retire',K.retired?'恢复使用':'停用本版'));break;
+ case 'retire':K.retired=!K.retired;draw();toast(K.retired?'原有引用保留，暂停新引用':'已恢复使用');break;
+ case 'use':case 'useNew':{
+ if(K.retired)return toast('本版已停用');const fresh=a==='useNew';temp.fresh=fresh;
+ const options=tasks.filter(t=>t.linked===linked&&[0,1].includes(t.st));
+ S(fresh?'据此新建':'引用到任务',note(esc(K.name)+' · V'+K.ver)+(fresh?field('targetName','新任务名称','核对第二批设备报价'):ctx?h(esc(ctx.name)):'<label for="target">在办任务</label><select id="target">'+options.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join('')+'</select>')+'<label for="purpose">用途</label><select id="purpose"><option>背景参考</option><option>正式依据</option><option>直接引用</option></select><label for="extent">提供范围</label><select id="extent"><option>全文</option><option>节选</option><option>摘要</option><option>仅出处</option></select><div id="portion"></div>',pri('attach',fresh&&linked?'前往独立端确认':'加入编辑稿'));break}
+ case 'attach':{
+ if(K.retired)return toast('此版本已停用');
+ if(val('purpose')==='直接引用'&&!['全文','节选'].includes(val('extent')))return toast('直接引用仅允许全文或节选');
+ temp.range=val('extent');temp.part=val('part');temp.use=val('purpose');temp.target=val('target');temp.name=val('targetName');
+ if(['节选','摘要'].includes(temp.range)&&!temp.part)return toast('请填写选用内容');
+ if(temp.range==='节选'&&!K.body.includes(temp.part))return toast('请核对原文片段');
+ if(temp.fresh&&!temp.name)return toast('请输入任务名称');
+ if(temp.fresh&&linked){S('独立端 · 确认计划',p(esc(temp.name))+note('仅创建草稿 · '+esc(K.name)+' V'+K.ver),pri('attachFinal','本人确认创建'));break}attach();break}
+ case 'attachFinal':attach();break;
+ case 'experience':S('保留本次经验',field('lesson','可复用的经验','核对安装费是否另收，避免重复计算。',true)+note('仅保留经验，不发布方法。'),pri('lesson','保留经验'));break;
+ case 'lesson':if(!val('lesson'))return toast('请填写经验');books.unshift({name:T.name+' · 经验',kind:'经验',body:val('lesson'),ver:1,linked,source:T.name});action('book:0');break;
+ case 'newBook':case 'extract':case 'reviseBook':knowledgeForm(a==='newBook'?'new':a==='extract'?'extract':'edit');break;
+ case 'keepDraft':case 'confirmBook':
+ if(!val('kn')||!val('kb'))return toast('请填写标题和内容');
+ temp.kn=val('kn');temp.kb=val('kb');if(a==='keepDraft'){saveBook(true);break}S('确认正式知识',h(esc(temp.kn))+p(esc(temp.kb))+note('确认后发布正式版。分享由你另行决定。'),pri('bookPublished','确认发布'));break;
+ case 'publish':temp.bookAction='edit';temp.kn=K.name;temp.kb=K.body;S('确认正式知识',p(esc(K.body)),pri('bookPublished','确认发布'));break;
+ case 'bookPublished':saveBook(false);break;
+ case 'share':if(K.unshared){K.unshared=false;books.unshift(K)}K.shared=true;draw();toast('已模拟授权给本案');break;
+ default:toast('请返回当前内容');
+ }
+}
+function createPlan(){let items=plan.filter(x=>x.on);items.forEach(x=>createTask(x.name,x.body,C.id));draw();toast('已创建 '+items.length+' 项草稿')}
+function finishSent(){T.external=true;if(T.sentKind==='notify'){T.notified=true;transition(7,'已核对通知记录')}else if(T.sentKind==='reply'){transition(6,'原信回复已登记')}else{T.outgoing=true;T.report='';transition(6,'任务已发出，等待对方交付')}}
+function attach(){
+ let t=temp.fresh?createTask(temp.name,'',linked?C.id:undefined):ctx||tasks.find(t=>t.id===Number(temp.target)&&t.linked===linked);
+ if(!t)return toast('没有可写任务，请据此新建');
+ t.refs.push({name:K.name,ver:K.ver,body:temp.range==='仅出处'?K.source:temp.part||K.body,use:temp.use+' · '+temp.range});t.st=0;
+ if(ctx)back();else openTask(t);toast('已加入编辑稿，尚未正式采用');
+}
+function saveBook(draft){
+ const edit=temp.bookAction==='edit',old=edit?K:null;
+ let entry={name:temp.kn,body:temp.kb,ver:edit&&old.kind!=='草稿'?old.ver+1:1,kind:draft?'草稿':'方法',linked,source:edit?old.source:temp.bookAction==='extract'?T.name+' · 交付 V'+T.v:'本人整理',history:edit&&old.kind!=='草稿'?[...(old.history||[]),old.body]:[]};
+ if(linked&&!edit){stack.push(state());K=entry;ctx=null;K.unshared=true;route='book';draw();if(draft){K.kind='草稿';back();toast('草稿已留在模拟独立端，未分享')}return}
+ if(edit&&!draft){books[books.indexOf(old)]=entry;K=entry;draw()}else{books.unshift(entry);action('book:0')}
+ if(!draft)openSheet('正式版已发布',p(esc(entry.name)+' · V'+entry.ver)+note('当前未分享。旧任务保留原版。'),sec('close','暂不分享')+pri('share','分享给本案'));
+}
+document.addEventListener('click',e=>{let el=e.target.closest('button[data-act]');if(el)action(el.dataset.act);else if(e.target.classList.contains('veil'))close()});
+document.addEventListener('input',e=>{if(e.target.id==='brief')T.body=e.target.value;if(e.target.id==='q')$('#hits').innerHTML=lookup(val('q'));if(e.target.id==='bookQuery')$('.bookRows').innerHTML=bookRows(val('bookQuery'));if(e.target.id==='extent')$('#portion').innerHTML=['摘要','节选'].includes(val('extent'))?field('part','选用内容',K.body,true):''});
+document.addEventListener('keydown',e=>{if(e.isComposing)return;if(e.key==='Escape'){if($('.veil'))close();else if(solo)action('solo');return}if(e.target.id==='quick'&&e.key==='Enter'){e.preventDefault();action('quick');return}if(!$('.veil')&&!e.target.closest('input,textarea,select')&&!solo&&['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();action(e.key==='ArrowRight'?'next':'prev')}});
+media.addEventListener('change',()=>{if(theme==='system')$('#device').classList.toggle('dark',media.matches)});
+init();draw();
+</script></body></html>

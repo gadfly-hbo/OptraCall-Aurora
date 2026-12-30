@@ -12,6 +12,8 @@
 
 按受影响范围选用。后续获批增量仅覆盖明确变更的部分，版本号在各自产品和阶段内比较。
 
+**Aurora for Buddy 极简化 v0.1**　[冻结专题、方案与可点击 Demo](../openspec/changes/buddy-minimal/spec.md) · [执行清单](../openspec/changes/buddy-minimal/tasks.md)。仅覆盖个人及本机联用面板的明确增量。独立端、业务契约与其他宿主保持原范围。
+
 **独立端五入口 V1.2**　[冻结基准与覆盖范围](../openspec/changes/standalone-five-v12/spec.md) · [执行清单](../openspec/changes/standalone-five-v12/tasks.md)。首页、任务、日历、Case、知识；星图仍在 Case 内。运行采用另核。
 
 **双端联用 S4 · V0.7.8**　[产品规格、接口、清单及双端 Demo 摘要](../openspec/changes/buddy-s42/frozen.sha) · [联用规划](../openspec/changes/buddy-s41/spec.md) · [联用办理与交付](../openspec/changes/buddy-s42/spec.md)。按本次获批场景核对对应端。摘要用于定位原件，往期走查记录只说明当时的验证范围。
