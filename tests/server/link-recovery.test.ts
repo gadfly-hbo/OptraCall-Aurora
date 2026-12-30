@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {createServer} from 'node:net';
-import {join} from 'node:path';
+import {dirname,join} from 'node:path';
 import {chmodSync,existsSync,lstatSync,mkdirSync,mkdtempSync,readdirSync,realpathSync,rmSync,symlinkSync,unlinkSync,writeFileSync} from 'node:fs';
 import {startLocalHost} from '../../src/server/local-host.ts';
 import {linkCall} from '../../src/server/link-channel.ts';
@@ -134,6 +134,7 @@ test('guard against insecure mode, lock substitution and object replacement betw
   const first=once(server,'listening');
   const failed=assert.rejects(listenLink(f.linkDir,server),/LINK_UNSAFE/);
   await first;
+  assert.equal(dirname(dirname(String(server.address()))),f.linkDir);
   await new Promise<void>(resolve=>setImmediate(resolve));
   unlinkSync(replace);
   writeFileSync(replace,'',{mode:0o600});
@@ -182,7 +183,7 @@ test('unsafe link directory, symlinked lease and hard-linked socket do not permi
  assert.equal(f.quarantined().length,0);
 });
 
-test('closing an old listener never removes a replacement file or symlink',async t=>{
+test('closing an old listener never removes a replacement file',async t=>{
  const f=fixture(t);
  const h=await f.local();
  const {renameSync}=await import('node:fs');
@@ -195,9 +196,9 @@ test('closing an old listener never removes a replacement file or symlink',async
 
 test('a bound relative socket which has not yet started listening is still owned',async t=>{
  const f=fixture(t);
- const child=spawn('python3',['-I','-u','-c',`import socket
+ const child=spawn('python3',['-I','-u','-c',`import os, socket
 s=socket.socket(socket.AF_UNIX)
-s.bind('link.sock')
+s.bind('LINK.SOCK' if os.path.isdir('../LINKS') else 'link.sock')
 print('bound')
 input()`],{cwd:f.linkDir});
  const exit=once(child,'exit');

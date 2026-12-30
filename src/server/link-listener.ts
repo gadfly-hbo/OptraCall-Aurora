@@ -77,9 +77,9 @@ function assertUnheld(path:string){
  }else throw Error('LINK_UNSAFE');
  const row=process.platform==='darwin'?/^(?:\S+\s+){8}(.+)$/:/^(?:\S+\s+){7}(.+)$/;
  for(const line of table.split('\n')){
-  if(!line.endsWith('link.sock'))continue;
+  if(!line.toLowerCase().endsWith('link.sock'))continue;
   const addr=row.exec(line)?.[1];
-  if(!addr||!addr.startsWith('/')||addr===path||realpathSync(addr)===path)throw Error('LINK_BUSY');
+  if(!addr||!addr.startsWith('/')||addr.toLowerCase()===path.toLowerCase()||identity(realpathSync(addr))===identity(path))throw Error('LINK_BUSY');
  }
 }
 function bind(server:Server,path:string){
@@ -101,7 +101,7 @@ export async function listenLink(dir:string,server:Server){
  // No server, including a losing one, ever auto-unlinks the public name.
  try{
   const previous=lstatSync(path,{throwIfNoEntry:false})?socketIdentity(path):undefined;
-  const stage=mkdtempSync(join(dir,'.')),local=join(stage,'s');
+  const stage=mkdtempSync(dir+'/.'),local=join(stage,'s');
   try{
    await bind(server,local);
    chmodSync(local,0o700);
