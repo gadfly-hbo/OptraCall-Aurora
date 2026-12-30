@@ -1,7 +1,7 @@
 import {createHash,randomUUID} from 'node:crypto';
 import {createServer,type Socket} from 'node:net';
 import type {IncomingMessage,ServerResponse} from 'node:http';
-import {join} from 'node:path';
+import {listenLink} from './link-listener.ts';
 import {parseStrictJson} from './json-input.ts';
 import {privateDir,localFile} from './link-channel.ts';
 import {uid,requireLink,fields,type Input,type linkWork} from './link-work.ts';
@@ -286,12 +286,7 @@ export async function startLink(dir:string,current:()=>State,origin:string){
    if(!s.destroyed)s.end(JSON.stringify(await handle(a,false)));
   }).catch(()=>s.destroy());
  });
- const path=join(dir,'link.sock');
- requireLink(Buffer.byteLength(path)<103);
- await new Promise<void>((resolve,reject)=>{
-  server.once('error',reject);
-  server.listen(path,()=>{server.off('error',reject);resolve()});
- });
+ await listenLink(dir,server);
  return {
   changed,
   allowsMail(id:string,to:string,epoch:string){

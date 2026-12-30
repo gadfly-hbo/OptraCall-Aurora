@@ -8,7 +8,7 @@ import './personal-link.css';
 
 export async function request<T>(a:object):Promise<T>{
  const response=await fetch('/api/personal-link',{method:'POST',headers:{'content-type':'application/json','x-aurora-link':'1'},body:JSON.stringify(a)});
- if(!response.ok)throw Error('UNAVAILABLE');
+ if(!response.ok)throw Error(response.headers.get('x-aurora-link-state')||'UNAVAILABLE');
  const result=await response.json();
  if(result.error)throw Error(result.error);
  return result;
@@ -20,7 +20,7 @@ export async function stillLinked(id:string,to:string,epoch:string){
 }
 export function useRead<T>(op:string|null,id='',version?:number){
  const visible=useContext(TaskVisible);
- const [state,set]=useState<T>(),[rev,bump]=useState(0),[failed,fail]=useState(false);
+ const [state,set]=useState<T>(),[rev,bump]=useState(0),[failed,fail]=useState('');
  const refresh=()=>bump(n=>n+1);
  useLinkChanges(!!op,kind=>{
   if(kind==='notes'&&op!=='read'&&op!=='usage')return;
@@ -29,7 +29,7 @@ export function useRead<T>(op:string|null,id='',version?:number){
  useEffect(()=>{
   if(!visible||!op)return;
   let live=true;
-  request<T>(id?{op,id,version}:{op}).then(result=>{if(live){set(result);fail(false)}},()=>{if(live){fail(true);set(undefined)}});
+  request<T>(id?{op,id,version}:{op}).then(result=>{if(live){set(result);fail('')}},error=>{if(live){fail(error instanceof Error?error.message:'UNAVAILABLE');set(undefined)}});
   window.addEventListener('focus',refresh);
   return ()=>{live=false;window.removeEventListener('focus',refresh)};
  },[rev,id,op,version,visible]);
@@ -58,7 +58,23 @@ export function LinkManager({caseId='',task='',close}:{caseId?:string;task?:stri
   }catch{tell(uiText("申请或范围已变化，请重新核对。"))}
   finally{lock(false);refresh()}
  }
- if(!state)return <p>{failed?uiText("本机联用暂不可用，请检查独立端和版本。"):uiText("正在读取…")}<button onClick={refresh}>{uiText("重新检查")}</button></p>;
+ async function recheck(){
+  if(busy)return;
+  lock(true);
+  try{
+   await fetch('/api/personal-link/recheck',{method:'POST',headers:{'content-type':'application/json','x-aurora-link':'1'}});
+  }catch{/* The management read below is authoritative. */}
+  finally{lock(false);refresh()}
+ }
+ if(!state){
+  const hint=failed==='LINK_BUSY'?uiText("本机联用通道正被占用。请确认只打开了一个独立端。"):
+   failed==='LINK_UNSAFE'?uiText("无法安全恢复本机联用。已保留现场，请检查本机权限后重试。"):
+   uiText("本机联用暂不可用，请检查独立端和版本。");
+  return <>
+   <p role="status">{failed&&!busy?hint:uiText("正在读取…")}</p>
+   <div className="sx-end"><button className="sx-main" disabled={busy||!failed} onClick={recheck}>{uiText("重新检查")}</button></div>
+  </>;
+ }
  const label=(s:LinkScope)=>s.kind==='all'?uiText("全部个人工作空间"):(s.kind==='case'?cases:ids).get(s.id)||uiText("请重新选择");
  if(editing&&!state.agents.some(a=>a.agent===editing.agent&&a.epoch===editing.epoch))
   return <p role="alert">{uiText('授权已变化，请重新核对。')}<button onClick={()=>{edit(undefined);select(undefined)}}>{uiText('返回')}</button></p>;
