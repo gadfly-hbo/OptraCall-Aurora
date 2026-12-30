@@ -1,4 +1,5 @@
-import type {PolicyChange,PolicyView,Usage,Activity,AssistantView,Thread,Topic} from '../shared/assistant.ts';
+import type {KnowledgeImpact} from '../shared/knowledge-impact.ts';
+import type {PolicyChange,PolicyView,Usage,Activity,AssistantView,Thread,Topic,OwnerMemory,DecisionHelp} from '../shared/assistant.ts';
 export function assistantClient(workspaceId:string,actorId:string){
  async function post(conversation:string,action:string,data:object={}){
   const response=await fetch('/api/assistant/'+action,{method:'POST',headers:{'X-Aurora-Request':'1','Content-Type':'application/json'},
@@ -9,8 +10,8 @@ export function assistantClient(workspaceId:string,actorId:string){
  }
  return {
   learningStatus():Promise<import('../shared/assistant.ts').LearningStatus>{return post('','learning-status');},
-  directory():Promise<import('../shared/assistant.ts').OwnerMemory[]>{return post('','memory-directory');},
-  memories():Promise<import('../shared/assistant.ts').OwnerMemory[]>{return post('','owner-memories');},
+  directory():Promise<OwnerMemory[]>{return post('','memory-directory');},
+  memories():Promise<OwnerMemory[]>{return post('','owner-memories');},
   async watchTasks(signal:AbortSignal,changed:()=>void){
    const response=await fetch('/api/assistant/task-watch',{method:'POST',signal,headers:{'X-Aurora-Request':'1','Content-Type':'application/json'},
     body:JSON.stringify({workspaceId,actorId,conversation:''})});
@@ -19,12 +20,12 @@ export function assistantClient(workspaceId:string,actorId:string){
    try{while(!signal.aborted&&!(await reader.read()).done)changed();}
    finally{reader.releaseLock();}
   },
-  taskHelp(id:string,revision:number):Promise<{items?:import('../shared/assistant.ts').DecisionHelp[];risk?:{stamp:string;evidence:string};help?:import('../shared/assistant.ts').DecisionHelp}>{return post('','task-help',{object:id,revision});},
+  taskHelp(id:string,revision:number):Promise<{items?:DecisionHelp[];risk?:{stamp:string;evidence:string};help?:import('../shared/assistant.ts').DecisionHelp}>{return post('','task-help',{object:id,revision});},
   policy():Promise<PolicyView>{return post('','policy');},
   confirmed(origin:import('../shared/knowledge-contracts.ts').Outcome):Promise<{item:{id:string;version:number}|null}>{return post('','confirmed-method',{origin});},
   outcomes():Promise<{name:string;at:string;origin:import('../shared/knowledge-contracts.ts').Outcome}[]>{return post('','outcomes');},
   hits(sources:string[]):Promise<unknown>{return post('','hits',{sources});},
-  impact(ids:string[]):Promise<import('../shared/knowledge-impact.ts').KnowledgeImpact[]>{return post('','impact',{ids});},
+  impact(ids:string[]):Promise<KnowledgeImpact[]>{return post('','impact',{ids});},
   usage():Promise<Usage[]>{return post('','usage');},
   savePolicy(revision:number,change:PolicyChange,c=''):Promise<PolicyView>{return post(c,'policy-save',{revision,change});},
   async headlines(ids:string[],query?:string):Promise<Record<string,string>>{

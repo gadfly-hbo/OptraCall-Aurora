@@ -6,7 +6,7 @@ import type {IncomingMessage,ServerResponse} from 'node:http';
 import {body,json,RequestError} from '../collaboration-http.ts';
 import {RootCommandError} from '../root-commands.ts';
 import {originalInput} from '../../shared/assistant.ts';
-import type {AssistantView,Topic,Thread,TextSelection,Turn,Exchange} from '../../shared/assistant.ts';
+import type {AssistantView,Topic,Thread,TextSelection,Turn,Exchange,PolicyView} from '../../shared/assistant.ts';
 import {collectSources,digest,metadata} from '../assistant-sources.ts';
 import {turnTools,applyBrief,assistantCapabilities} from '../assistant-tools.ts';
 import {InvalidDraftReference,type ManagementTool} from './port.ts';
@@ -77,7 +77,7 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
  const processor=()=>api.processor?.()?digest(api.processor()):'';
  function policyView(){
   const p=index.policy.preferences(),h=api.workspaceHub(w),model=api.modelSettings.read();
-  const objects:import('../../shared/assistant.ts').PolicyView['objects']=[
+  const objects:PolicyView['objects']=[
    ...h.cases.map(x=>({key:'case:'+x.id,name:'Case · '+x.name+' · '+x.code})),
    ...h.tasks.map(x=>({key:'task:'+x.id,name:'任务 · '+x.name+' · '+x.code,...(x.caseId?{parent:'case:'+x.caseId}:{})}))];
   let offset:number|null=0;

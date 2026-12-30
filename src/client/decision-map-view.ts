@@ -20,7 +20,7 @@ export function decisionLayout(map:Pick<DecisionMap,'nodes'|'edges'>):Map<string
  // Frozen04's bounded label spacing; this settles once, with no animated physics.
  const anchors=new Map([...out].map(([id,p])=>[id,{...p}]));
  if(ordered.length<=400)for(let pass=0;pass<60;pass++){
-  for(let i=0;i<ordered.length;i++)for(let j=i+1;j<ordered.length;j++){const a=out.get(ordered[i]!.key)!,b=out.get(ordered[j]!.key)!,dx=b.x-a.x,dy=b.y-a.y;if(Math.abs(dx)<185&&Math.abs(dy)<85){const d=Math.hypot(dx,dy)||1,nx=dx/d||(i%2?1:-1),ny=dy/d||.3,force=(1-Math.max(Math.abs(dx)/185,Math.abs(dy)/85))*24,wa=ordered[i]!.kind==='case'?.3:1,wb=ordered[j]!.kind==='case'?.3:1;a.x-=nx*force*wa;a.y-=ny*force*wa;b.x+=nx*force*wb;b.y+=ny*force*wb;}}
+  for(let i=0;i<ordered.length;i++)for(let j=i+1;j<ordered.length;j++){const a=out.get(ordered[i]!.key)!,b=out.get(ordered[j]!.key)!,dx=b.x-a.x,dy=b.y-a.y;if(Math.abs(dx)<185&&Math.abs(dy)<85){const d=Math.hypot(dx,dy)||1,nx=dx/d||(i%2?1:-1),ny=dy/d||.3,force=(1-Math.max(Math.abs(dx)/185,Math.abs(dy)/85))*24,wa=ordered[i]!.kind==='case'?0.3:1,wb=ordered[j]!.kind==='case'?0.3:1;a.x-=nx*force*wa;a.y-=ny*force*wa;b.x+=nx*force*wb;b.y+=ny*force*wb;}}
   for(const n of ordered){const p=out.get(n.key)!,a=anchors.get(n.key)!;p.x+=(a.x-p.x)*.004;p.y+=(a.y-p.y)*.004;if(ordered.length<=30){p.x=Math.max(85,Math.min(940,p.x));p.y=Math.max(65,Math.min(610,p.y));}}
  }
  // A finite spring threshold does not guarantee final text separation. Place the

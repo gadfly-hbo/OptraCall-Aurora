@@ -38,7 +38,7 @@ const blank={scope:'',q:'',zoom:1,list:false,kind:'',x:0,y:0};
 export function Star(props:Props){
  const {container,mode,toggle,initial,camera,directory,close,changed,refresh,caseForm,form}=props;
  const w=directory.workspace.id,scroller=useRef<HTMLDivElement>(null);
- const [view,set]=useState(()=>camera.get(initial)??{...blank,scope:initial,zoom:window.innerWidth<1000?.84:1}),[page,show]=useState(''),[key,pick]=useState('');
+ const [view,set]=useState(()=>camera.get(initial)??{...blank,scope:initial,zoom:window.innerWidth<1000?0.84:1}),[page,show]=useState(''),[key,pick]=useState('');
  const [data,load]=useState<DecisionMap>(),[error,warn]=useState('');
  const {scope,q,zoom,list,kind}=view;
  const typeFilter=useRef<HTMLSelectElement>(null),switcher=useRef<HTMLButtonElement>(null);
@@ -116,7 +116,7 @@ export function Star(props:Props){
  {nodes.map(n=>{
   const pt=layout.positions.get(n.key)!;
   return <button className="sc-node" key={n.key} data-kind={n.kind} aria-label={n.title} aria-description={n.version?'V'+n.version:undefined} title={label(n)}
-   style={{left:pt.x,top:pt.y,opacity:node&&!related.has(n.key)?.34:1}} aria-pressed={!!node&&related.has(n.key)} onClick={()=>select(n)}>
+   style={{left:pt.x,top:pt.y,opacity:node&&!related.has(n.key)?0.34:1}} aria-pressed={!!node&&related.has(n.key)} onClick={()=>select(n)}>
    <i>{({goal:'◎',case:'▱',strategy:'⚐',task:'○'})[n.kind]}</i><strong>{n.title}</strong>
    {n.kind!=='task'&&<small>{n.version?'V'+n.version+' · ':''}{n.kind==='case'?uiLabel(({closed:'已结束',active:'推进中',observing:'待观察'} as Record<string,string>)[n.status??'']):n.code}</small>}</button>
  })}</div></div>}

@@ -1,3 +1,4 @@
+import type {DeliverySummary} from '../shared/delivery-contracts.ts';
 import {mailSignals} from './mail-receipts.ts';
 import {restrictedMethod} from './knowledge-impact.ts';
 import {readPolicy} from './assistant-policy.ts';
@@ -15,7 +16,7 @@ export function readMailbox(c:Pick<RootCommands,'briefs'|'acceptance'|'tasks'|'d
  try{signals=mailSignals(db,workspace.id,actor.id)}catch{/* Missing receipts must not imply no outstanding mail. */}
  const threads:MailThread[]=c.list('task',workspace.id).map(item=>{
   const items=hub.attention.filter(i=>i.taskId===item.id),attention:NonNullable<MailThread['attention']>={state:hub.incomplete.some(i=>i.scope!=='activity'&&(i.objectId===null||i.objectId===item.id))?'partial':'ready',allIds:items.map(i=>i.id),mineIds:items.filter(i=>i.mine).map(i=>i.id)};
-  const task=c.tasks.detail(workspace.id,item.id);let rows:import('../shared/delivery-contracts.ts').DeliverySummary[]=[];let deliveries:MailThread['deliveries'],acceptance:MailThread['acceptance'];try{rows=c.deliveries.list(workspace.id,item.id).deliveries;deliveries={state:'ready',count:rows.length};acceptance=rows.some(d=>d.review===undefined)?{state:'unavailable',reviewed:null,gaps:null}:{state:'ready',reviewed:rows.filter(d=>d.review).length,gaps:rows.reduce((n,d)=>n+(d.review?.gapCount??0),0)};}catch{deliveries={state:'unavailable',count:null};acceptance={state:'unavailable',reviewed:null,gaps:null};}
+  const task=c.tasks.detail(workspace.id,item.id);let rows:DeliverySummary[]=[];let deliveries:MailThread['deliveries'],acceptance:MailThread['acceptance'];try{rows=c.deliveries.list(workspace.id,item.id).deliveries;deliveries={state:'ready',count:rows.length};acceptance=rows.some(d=>d.review===undefined)?{state:'unavailable',reviewed:null,gaps:null}:{state:'ready',reviewed:rows.filter(d=>d.review).length,gaps:rows.reduce((n,d)=>n+(d.review?.gapCount??0),0)};}catch{deliveries={state:'unavailable',count:null};acceptance={state:'unavailable',reviewed:null,gaps:null};}
   try {
    const v=c.collaboration.view(workspace.id,item.id);
    const current=v.handoffs.find(h=>h.id===v.currentHandoffId)??v.handoffs.find(h=>h.id===v.adoptedHandoffId)??v.handoffs.at(-1);
@@ -34,7 +35,7 @@ export function readMailbox(c:Pick<RootCommands,'briefs'|'acceptance'|'tasks'|'d
 
 // Only project identities and recorded outcomes. No draft, opinion or evidence text.
 function dailyFacts(c:Pick<RootCommands,'briefs'|'acceptance'>,v:import('../shared/collaboration-contracts.ts').CollaborationView,
- rows:import('../shared/delivery-contracts.ts').DeliverySummary[],actor:LocalActor,db:DatabaseSync){
+ rows:DeliverySummary[],actor:LocalActor,db:DatabaseSync){
  const {id,workspaceId:w,status}=v.item;
  const current=c.briefs.view(w,id).current;
  const version=current?.version??0;

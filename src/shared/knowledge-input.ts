@@ -1,3 +1,4 @@
+import type {MaterialSelection} from './material-contracts.ts';
 import {parseMaterialSelection} from './material-input.ts';
 import {PROVISION_FILTERS,KNOWLEDGE_CATEGORIES,KNOWLEDGE_BODY_BYTES} from './knowledge-contracts.ts';
 import type {KnowledgeDraftSnapshot,KnowledgeWriteInput,KnowledgeQuery} from './knowledge-contracts.ts';
@@ -29,7 +30,7 @@ export function parseKnowledgeSnapshot(value:unknown):KnowledgeDraftSnapshot{
   }
   if(new Set(outcomes.map(canonicalJson)).size!==outcomes.length)bad();
  }
- let materials:import('./material-contracts.ts').MaterialSelection[]|undefined;if(Object.hasOwn(value,'materials')){if(!Array.isArray(value.materials)||value.materials.length>64)bad();materials=(value.materials as unknown[]).map(parseMaterialSelection);if(new Set(materials.map(canonicalJson)).size!==materials.length)bad();}
+ let materials:MaterialSelection[]|undefined;if(Object.hasOwn(value,'materials')){if(!Array.isArray(value.materials)||value.materials.length>64)bad();materials=(value.materials as unknown[]).map(parseMaterialSelection);if(new Set(materials.map(canonicalJson)).size!==materials.length)bad();}
  const sources=value.sources===undefined?undefined:parseKnowledgeSources(value.sources);
  const name=parseKnowledgeName(value.name),body=string(value.body,KNOWLEDGE_BODY_BYTES,true);if(new TextEncoder().encode(body).byteLength>KNOWLEDGE_BODY_BYTES)bad();
  if(!KNOWLEDGE_CATEGORIES.includes(value.category as never))bad();

@@ -11,7 +11,7 @@ import {runOnce} from './workbuddy-run.ts';
 import {library,type Library} from './workbuddy-personal-knowledge.ts';
 import {download} from './workbuddy-personal-board.ts';
 import {syncPath} from './workspace-generation.ts';
-
+import type {MaterialSnapshot} from '../shared/material-contracts.ts';
 type Input=Record<string,unknown>;
 // Host-only. Never deserialize authority from model arguments, tool payloads
 // or arbitrary MCP metadata. A host with no trusted task binding omits it.
@@ -373,7 +373,7 @@ export async function assist(a:Input,host:Host,base:string,dir:string,space:Retu
  async function context(j:Job){
   const view=await work('taskView',{id:j.id}) as {draft?:Brief;current?:Brief};
   const backgrounds=kb.decorate(j.id,view.draft??view.current,!!view.draft,view.current?.version)?.backgrounds??[];
-  type Brief={revision:number;version:number;materials?:import('../shared/material-contracts.ts').MaterialSnapshot[]};
+  type Brief={revision:number;version:number;materials?:MaterialSnapshot[]};
   const selected=(view.draft??view.current)?.materials??[];
   const sent=new Set(thread.jobs.filter(x=>x===j||x.state==='saved'&&x.link===j.link&&x.id===j.id&&x.sources===j.sources)
    .flatMap(x=>x.sent??[]));
