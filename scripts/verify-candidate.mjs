@@ -3,6 +3,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import assert from 'node:assert/strict';
+import {readVersionInputs} from './dev-version.mjs';
 
 // Use a fixed list. The build inventory must not be able to omit its own checks.
 export function verifyCandidate(dist,manifest,commit,dirty){
@@ -26,17 +27,13 @@ if(import.meta.main){
  const json=file=>JSON.parse(readFileSync(file,'utf8'));
  const commit=git('rev-parse','HEAD');
  const files=verifyCandidate('dist',json('dist/build.json'),commit,!!git('status','--porcelain','--untracked-files=all'));
- const pkg=json('package.json'),lock=json('package-lock.json');
- assert.equal(pkg.name,'optracall-aurora');
- assert.equal(pkg.version,'0.1.0');
- assert.equal(lock.version,pkg.version);
- assert.equal(lock.packages[''].version,pkg.version);
+ const {pkg,lock,targets}=readVersionInputs();
  assert.equal(pkg.dependencies['@earendil-works/pi-coding-agent'],'1.10.0');
  for(const [name,version] of Object.entries({...pkg.dependencies,...pkg.devDependencies})){
   const path='node_modules/'+name;
   assert.equal(lock.packages[path].version,version,name+' lock mismatch');
   assert.equal(json(path+'/package.json').version,version,name+' installed version mismatch');
  }
- console.log(JSON.stringify({version:pkg.version,commit,tree:git('rev-parse','HEAD^{tree}'),
+ console.log(JSON.stringify({version:pkg.version,targets,commit,tree:git('rev-parse','HEAD^{tree}'),
   node:process.version,lockSha256:createHash('sha256').update(readFileSync('package-lock.json')).digest('hex'),files},null,2));
 }
