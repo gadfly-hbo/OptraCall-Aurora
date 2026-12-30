@@ -18,6 +18,7 @@ UI 按[现行基准](docs/ui-baseline.md)执行。先看 Mac mini 当前实际�
 
 | 任务涉及 | 开始受影响工作前读取 |
 | --- | --- |
+| 四项产品迭代及其后续交接 | [v0.2 冻结记录、原件及验收对应](docs/four-iterations/README.md)，先核对适用范围与最新授权 |
 | 知识与记忆管理、专题开发交接 | [有效冻结方案、产品决定、配套表与任务入口](docs/knowledge-memory.md)，按[正式冻结与长期版本管理](docs/engineering-workflow.md#正式冻结与长期版本管理)核对适用资料及当前授权 |
 | 产品方向、范围、计数及实施顺序 | [产品与品牌](docs/product-and-brand.md)、[开发计划](docs/development-plan.md)、[来源索引](docs/reference-index.md) |
 | 任意实际变更、排查新问题或收尾 | [任务清单与范围管理](docs/engineering-workflow.md#任务目标执行清单与范围管理)及[独立复核](docs/engineering-workflow.md#独立复核与工程完成) |
