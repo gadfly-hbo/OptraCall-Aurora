@@ -1,5 +1,7 @@
 # 开发方案与原件总索引
 
+**Aurora 四项产品迭代方案 v0.2**　[正式冻结记录及验收对应](four-iterations/README.md) · [完整阅读件](four-iterations/v0.2/plan.md) · [原件](four-iterations/v0.2/aurora-v0.2.docx)。任务详情、附件与自主学习、工作空间目录及品牌主张。仅归档，暂不启动开发。
+
 **Aurora for Buddy 极简化 v0.1**　[冻结专题、方案与可点击 Demo](../openspec/changes/buddy-minimal/spec.md) · [执行清单](../openspec/changes/buddy-minimal/tasks.md)。仅覆盖个人及本机联用面板的明确增量。独立端、业务契约与其他宿主保持原范围。
 
 **知识与记忆管理**　[专题入口](knowledge-memory.md)维护正式版本、局部覆盖关系、开发附件及后续阶段边界。执行进度回到各任务原记录。
