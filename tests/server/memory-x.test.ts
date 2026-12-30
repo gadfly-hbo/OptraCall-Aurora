@@ -1705,6 +1705,9 @@ test('05/06 folder learning starts with a manifest, never follows links or sends
  assert.equal(await files.scan(f.processor),false);
  assert.equal(files.entries().find(x=>x.key===item.key)?.note,'分母须限定已回访会员');
  const learned=files.entries().find(x=>x.key===item.key)!;
+ assert(files.source(item.key).startsWith(folder+'/'));
+ assert.throws(()=>files.source('../outside'));
+
  assert.deepEqual(learned.at,{page:1,start:0,size:learned.quote.length});
  files.correct(item.key,learned.note,'仅适用于本季回访');
  assert.throws(()=>files.correct(item.key,learned.note,'旧版本不可覆盖'));
@@ -1767,6 +1770,7 @@ test('04/06 an actual Case association offers new context once, renamed copies d
  const fresh=files.batch(f.processor)!;
  assert.equal(fresh.changed.length,1);
  files.exclude(fresh.changed[0]!.key);
+ assert.throws(()=>files.source(fresh.changed[0]!.key));
  assert.throws(()=>fresh.verify());
  assert(!await files.scan(f.processor));
 });

@@ -67,9 +67,9 @@ export function businessMaterials(db:DatabaseSync,w:string,root:RootCommands,fol
  function entry(key:string){
   return db.prepare('SELECT * FROM library WHERE space=? AND key=?').get(space,key) as unknown as MaterialLog|undefined;
  }
- function access(processor:string){
+ function access(processor:string,local=false){
   const p=policy.read(),c=authorized(p,processor);
-  if(!c?.monthly||c.paused)return;
+  if(!c?.monthly||!local&&c.paused)return;
   const deny=(key:string)=>!!p.limits[key]||p.grant?.excluded?.includes(key);
   function restricted(task:string,parent:string){
    if(task){
@@ -144,7 +144,16 @@ export function businessMaterials(db:DatabaseSync,w:string,root:RootCommands,fol
   visible=files;
   return [...files.keys()].some(k=>entry(k)?.status==='pending');
  }
+ // Reveal only the indexed revision. The caller never chooses a path or
+ // executable, and Finder reveals the file without running its contents.
+ function source(key:string){
+  const file=visible.get(key),c=policy.read().continuity;
+  if(!file||!c?.monthly||entry(key)?.status==='excluded'||!access(c.processor,true)?.allow(file)||
+     folders.status('',true).waiting||!within(folders.folder(w),file.path)||version(file.path)!==file.version)throw Error('STALE');
+  return file.path;
+ }
  function correct(key:string,prior:string,note:string){
+  source(key);
   if(!visible.has(key)||!note.trim()||note.length>900)throw Error('INVALID');
   if(!db.prepare("UPDATE library SET status='corrected',note=? WHERE space=? AND key=? AND note=? AND status IN ('learned','corrected')").run(note,space,key,prior).changes)throw Error('STALE');
   serial++;
@@ -243,5 +252,5 @@ export function businessMaterials(db:DatabaseSync,w:string,root:RootCommands,fol
   }
   return {tools,changed:changed.map(item),verify,start,finish};
  }
- return {scan,batch,entries,exclude,correct,errors:()=>errors};
+ return {scan,batch,entries,exclude,correct,source,errors:()=>errors};
 }

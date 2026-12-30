@@ -43,7 +43,7 @@ export function BusinessFolder({w,task='',hashes,inline=false}:{w:string;task?:s
     </div>
    })}
   </div>}
-  {copies.map(x=><p key={x.hash}><bdi>{x.name}</bdi> · {t('已保存','Saved')}</p>)}
+  {copies.map(x=>inline?<Option key={x.hash} name={x.name} value={t('已保存','Saved')} disabled={busy} click={()=>void run('open')}/>:<p key={x.hash}><bdi>{x.name}</bdi> · {t('已保存','Saved')}</p>)}
   {folder?.waiting&&<p className="sx-risk">{t('目录更新受阻，保留原文件。恢复后自动重试。','Folder update pending. Originals are retained and the move will retry.')}</p>}
   {folder?.pending&&<p className="sx-risk">{t('部分附件尚未保存，原信仍保留。','Some copies are pending. The original message is retained.')}</p>}
   {folder?.path&&<>{!!task&&<small>{folder.path.startsWith(folder.root+'/')?folder.path.slice(folder.root.length+1):folder.path}</small>}
@@ -111,7 +111,7 @@ const labels=():Record<MaterialLog['status'],string>=>({
 });
 export function LearningPanel({w,state,data,refresh}:{w:string;state:Access;data:LearningStatus;refresh():void}){
  const [view,show]=useState(''),[failed,fail]=useState(false);
- const [source,inspect]=useState<MaterialLog>();
+ const [source,inspect]=useState<MaterialLog>(),[missing,warn]=useState(false);
  const [selected,select]=useState<MaterialLog>(),[editing,edit]=useState<MaterialLog>(),[note,write]=useState('');
  const b=data.budget!,c=state.policy?.continuity;
  const deviceFull=b.cap!==null&&b.device.used+b.device.held+Math.max(1,b.required)>b.cap;
@@ -140,13 +140,16 @@ export function LearningPanel({w,state,data,refresh}:{w:string;state:Access;data
  {!!c?.monthly&&<p>{t('本月请求','Requests this month')} {n(b.calls)}{b.at?' · '+new Date(b.at).toLocaleString():''}</p>}
  {data.materials&&<><h3>{t('学习记录','Learning log')}</h3>
  {!!data.unreadable&&<p>{t('尚未读到','Unavailable')} {data.unreadable}</p>}
- {data.materials.map(row=><Option key={row.key} name={row.name} value={labels()[row.status]} click={()=>inspect(row)}/>)}</>}
+ {data.materials.map(row=><Option key={row.key} name={row.name} value={labels()[row.status]} click={()=>{warn(false);inspect(row)}}/>)}</>}
  {b.last&&<details><summary>{t('最近一次调用','Latest call')} · {n(b.last.input+b.last.output+b.last.cacheRead+b.last.cacheWrite)} Token</summary>
  <p>{t('普通输入','Input')} {n(b.last.input)} · {t('缓存读取','Cache read')} {n(b.last.cacheRead)} · {t('缓存写入','Cache write')} {n(b.last.cacheWrite)} · {t('输出','Output')} {n(b.last.output)}</p></details>}
  {source&&<Sheet title={t('学习依据','Learning source')} close={()=>inspect(undefined)} back={()=>inspect(undefined)}>
  <div className="td-stack business-source"><h3>{source.name}</h3><p>{labels()[source.status]}</p>
  {source.at&&<p>{t('页或表','Page or sheet')} {source.at.page} · {t('字符','Characters')} {source.at.start+1}–{source.at.start+source.at.size}</p>}
- {source.note&&<><p>{source.note}</p><blockquote>{source.quote}</blockquote><small>{t('业务采用与实际效果尚待核实','Adoption and results are unverified')}</small></>}
+ {source.note&&<><p>{source.note}</p><blockquote>{source.quote}</blockquote><dl><dt>{t('业务采用','Adoption')}</dt><dd>{t('尚未确认','Unconfirmed')}</dd>
+ <dt>{t('实际效果','Business impact')}</dt><dd>{t('未知','Unknown')}</dd></dl></>}
+ {source.status!=='excluded'&&<Option name={t('查看来源','Show source in Finder')} click={async()=>{try{await command(w,'reveal',{key:source.key});warn(false);}catch{warn(true);}}}/>}
+ {missing&&<p role="alert">{t('暂时无法定位这一版原件，请核对文件和权限。','Cannot locate this revision. Check the file and permissions.')}</p>}
  <div className="business-actions">{source.note&&<button className="text-link" onClick={()=>{edit(source);write(source.note)}}>{t('更正经验','Correct insight')}</button>}
  {source.status!=='excluded'&&<button className="text-link" onClick={()=>select(source)}>{t('排除此资料','Exclude material')}</button>}</div></div>
  </Sheet>}

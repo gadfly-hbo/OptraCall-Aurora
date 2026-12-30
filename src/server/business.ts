@@ -46,7 +46,9 @@ export function createBusiness(home:string,store:string,w:string,root:RootComman
    if(workspaceId!==w||typeof task!=='string'||Object.keys(extra).length)throw Error();
    if(action==='exclude'&&typeof key==='string')materials.exclude(key);
    else if(action==='correct'&&typeof key==='string'&&typeof prior==='string'&&typeof note==='string')materials.correct(key,prior,note);
-   else if(action==='cap'&&(cap===null||typeof cap==='number'))budget.setCap(cap);
+   else if(action==='reveal'&&typeof key==='string'&&process.platform==='darwin'){
+    await promisify(execFile)('/usr/bin/open',['-R',materials.source(key)]);
+   }else if(action==='cap'&&(cap===null||typeof cap==='number'))budget.setCap(cap);
    else if(action==='choose'&&!task&&process.platform==='darwin'){
     const result=await promisify(execFile)('/usr/bin/osascript',['-e','POSIX path of (choose folder with prompt "Aurora")']);
     folders.setRoot(result.stdout.trimEnd().replace(/\/$/u,''));
