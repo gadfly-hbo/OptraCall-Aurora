@@ -35,7 +35,7 @@
 .sc-chips button{padding:6px 10px;border-radius:8px}
 .sc-chips [aria-pressed=true]{color:var(--accent);background:var(--tint)}
 .sc-pad :is(.case-planning-grid,.goal-layout,.wh-work-cases,.wh-case-grid,.strategy-group-grid,.goal-directory-filters,.wh-work-metrics){display:block}
-.sc-pad .case-planning-grid[data-section=共同约定]>aside,.sc-pad .case-planning-grid[data-section=关键节点]>div,.sc-pad .wp-heading[hidden]{display:none}
+.sc-pad .case-planning-grid[data-section="共同约定"]>aside,.sc-pad .case-planning-grid[data-section="关键节点"]>div,.sc-pad .wp-heading[hidden]{display:none}
 .sc-pad .wp-plan{border:0;padding:0;box-shadow:none}
 .sc-pad .wp-plan .wp-ask{order:-1}
 .sc-pad .wp-columns{display:none}

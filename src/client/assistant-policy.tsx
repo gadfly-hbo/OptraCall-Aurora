@@ -1,7 +1,7 @@
 import {insightTitle,sourceTitle,uiText,uiLabel} from './language.ts';
 import {useEffect,useMemo,useState} from 'react';
 import {useHub} from './workspace-hub-state.ts';
-import type {AssistantView,Grant,Limit,PolicyChange,PolicyView,Usage} from '../shared/assistant.ts';
+import type {AssistantView,Grant,Limit,PolicyChange,PolicyView,Usage,OwnerMemory} from '../shared/assistant.ts';
 import {assistantClient,assistantError} from './assistant-api.ts';
 import {Dialog} from './ui.tsx';
 import './writing.css';
@@ -86,7 +86,7 @@ export function Limits({state,initial='',close}:{state:State;initial?:string;clo
  const {policy:p,save}=state;
  const [only,filter]=useState(false),[q,query]=useState(''),[key,select]=useState(initial);
  const object=p?.objects.find(x=>x.key===key);
- const [rows,list]=useState<import('../shared/assistant.ts').OwnerMemory[]>([]),[failed,fail]=useState(false);
+ const [rows,list]=useState<OwnerMemory[]>([]),[failed,fail]=useState(false);
  const [note,edit]=useState(''),[stop,check]=useState(false);
  useEffect(()=>{
   let live=true;

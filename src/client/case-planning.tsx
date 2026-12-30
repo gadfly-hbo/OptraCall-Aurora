@@ -10,7 +10,7 @@ import {createCasePlanningClient} from './case-planning-api.ts';
 import {createTaskClient} from './task-api.ts';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import type { CaseRoot } from '../shared/root-contracts.ts';
+import type { CaseRoot, TaskRoot } from '../shared/root-contracts.ts';
 import type {CasePlanningRecord,CasePlanningAction,CasePlanningHistory,CasePlanningReceipt,CasePlanningView,CasePlanningInput} from '../shared/case-planning-contracts.ts';
 import { ManagementClientError } from './management-api.ts';
 import { recordTime } from './case-records.tsx';
@@ -103,7 +103,7 @@ function CasePlanningForm({item,request:req,canNew,onClose,onSaved,onContextChan
     }catch{return {...fallback,readError:true};}return fallback;
   });
   const [basisDeliveries,setBasisDeliveries]=useState<{taskName:string;delivery:DeliverySummary}[]>([]),[deliveryBasisFailed,setDeliveryBasisFailed]=useState(false);useEffect(()=>{const a=new AbortController();void createDeliveryClient().caseFacts(item.workspaceId,item.id,a.signal).then(x=>{if(a.signal.aborted)return;setBasisDeliveries(x.items.filter(r=>r.relation==='primary'&&r.state==='ready').flatMap(r=>(r.deliveries??[]).map(delivery=>({taskName:r.task.name,delivery}))));setDeliveryBasisFailed(x.items.some(r=>r.relation==='primary'&&r.state==='unavailable'));}).catch(()=>{if(!a.signal.aborted)setDeliveryBasisFailed(true);});return()=>a.abort();},[item.workspaceId,item.id]);
-  const [basisTasks,setBasisTasks]=useState<import('../shared/root-contracts.ts').TaskRoot[]>([]);useEffect(()=>{const abort=new AbortController();void createTaskClient().directory(abort.signal).then(d=>setBasisTasks(d.tasks.map(t=>t.item).filter(t=>t.caseId===item.id))).catch(()=>{});return()=>abort.abort();},[item.id]);
+  const [basisTasks,setBasisTasks]=useState<TaskRoot[]>([]);useEffect(()=>{const abort=new AbortController();void createTaskClient().directory(abort.signal).then(d=>setBasisTasks(d.tasks.map(t=>t.item).filter(t=>t.caseId===item.id))).catch(()=>{});return()=>abort.abort();},[item.id]);
   const[materials,setMaterials]=useState<MaterialSelection[]>(initial.materials??[]);
   const[baseFields,setBaseFields]=useState(initial.baseFields??initial.fields);const[fields,setFields]=useState(initial.fields),[revision,setRevision]=useState(initial.revision),[version,setVersion]=useState(initial.recordVersion),[sourceKey,setSourceKey]=useState(initial.sourceKey);
   const[pending,setPending]=useState(initial.pending),[unknown,setUnknown]=useState(!!initial.pending),[busy,setBusy]=useState(false),[failure,setFailure]=useState<ManagementClientError|null>(null),[draftFailed,setDraftFailed]=useState(false);

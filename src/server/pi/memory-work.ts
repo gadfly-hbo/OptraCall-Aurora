@@ -1,3 +1,4 @@
+import type {DecisionHelp} from '../../shared/assistant.ts';
 import {RootCommandError} from '../root-commands.ts';
 import {randomUUID} from 'node:crypto';
 import {memoryDocument,type Document} from '../memory-document.ts';
@@ -271,7 +272,7 @@ export function taskHelps(api:AssistantAccess,w:string,id:string,revision:number
   if(r.kind==='case_record'&&r.workspaceId===w&&m.range.kind==='full')sources.add('memory:'+r.caseId+':'+r.recordId+':'+r.version);
  }
  if(!sources.size)return;
- const items:import('../../shared/assistant.ts').DecisionHelp[]=[];
+ const items:DecisionHelp[]=[];
  const omitted=p.omissions(id);
  for(const hit of p.methods([...sources],item.caseId)){
   const note=JSON.parse(hit.text);

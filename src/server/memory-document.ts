@@ -1,8 +1,9 @@
+import type {Insight} from './case-insights.ts';
 import {createHash} from 'node:crypto';
 import type {MaterialSnapshot} from '../shared/material-contracts.ts';
 import type {AssistantAccess} from './assistant-tools.ts';
 
-export type Document={effective?:string;known?:string;wrappedContext?:true;attachment?:import('./case-insights.ts').Insight['attachment'];handoff?:{key:string;data:unknown}[];key:string;name:string;body:string;detail:string;kind:string};
+export type Document={effective?:string;known?:string;wrappedContext?:true;attachment?:Insight['attachment'];handoff?:{key:string;data:unknown}[];key:string;name:string;body:string;detail:string;kind:string};
 export async function memoryDocument(api:AssistantAccess,w:string,key:string,pending=false):Promise<Document|undefined>{
  const policy=api.assistant.policy;
  async function selected(materials:readonly Pick<MaterialSnapshot,'reference'|'range'|'sourceFingerprint'|'bodySha256'>[]){
