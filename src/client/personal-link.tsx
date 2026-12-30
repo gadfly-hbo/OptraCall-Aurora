@@ -68,6 +68,7 @@ export function LinkManager({caseId='',task='',close}:{caseId?:string;task?:stri
  }
  if(!state){
   const hint=failed==='LINK_BUSY'?uiText("本机联用通道正被占用。请确认只打开了一个独立端。"):
+   failed==='LINK_UNKNOWN'?uiText("无法确认原通道的归属，已保留原文件。请联系支持人员协助恢复。"):
    failed==='LINK_UNSAFE'?uiText("无法安全恢复本机联用。已保留现场，请检查本机权限后重试。"):
    uiText("本机联用暂不可用，请检查独立端和版本。");
   return <>

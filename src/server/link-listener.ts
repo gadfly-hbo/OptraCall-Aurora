@@ -1,11 +1,10 @@
-import {execFileSync} from 'node:child_process';
-import fs,{chmodSync,lstatSync,mkdtempSync,readFileSync,realpathSync,renameSync,rmdirSync,unlinkSync,writeFileSync} from 'node:fs';
+import fs,{chmodSync,lstatSync,mkdtempSync,renameSync,rmdirSync,unlinkSync,writeFileSync} from 'node:fs';
 import {connect,type Server} from 'node:net';
 import {userInfo} from 'node:os';
 import {join} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
 import {setTimeout as delay} from 'node:timers/promises';
-import {privateDir} from './link-channel.ts';
+import {localFile,privateDir} from './link-channel.ts';
 import {regular} from './workspace-generation.ts';
 
 function check(ok:unknown){
@@ -18,7 +17,7 @@ function identity(path:string){
 function socketIdentity(path:string){
  const s=lstatSync(path,{bigint:true});
  check(s.isSocket()&&s.uid===BigInt(userInfo().uid)&&s.nlink===1n&&!(s.mode&0o7022n));
- return [s.dev,s.ino,s.ctimeNs].join(':');
+ return [s.dev,s.ino,s.birthtimeNs,s.ctimeNs].join(':');
 }
 
 // The workspace lease protects a different directory. Hold this one through
@@ -64,24 +63,6 @@ function refused(path:string){
  });
 }
 
-// A bound socket that has not started listening yet can also refuse connections.
-// Inspect the local kernel table only on the exceptional path. Never log it.
-function assertUnheld(path:string){
- let table:string;
- if(process.platform==='darwin'){
-  table=execFileSync('/usr/sbin/netstat',['-an','-f','unix'],{encoding:'utf8',timeout:1200,env:{LC_ALL:'C'},stdio:['ignore','pipe','ignore']});
-  check(table.includes('Active LOCAL (UNIX) domain sockets'));
- }else if(process.platform==='linux'){
-  table=readFileSync('/proc/net/unix','utf8');
-  check(table.startsWith('Num'));
- }else throw Error('LINK_UNSAFE');
- const row=process.platform==='darwin'?/^(?:\S+\s+){8}(.+)$/:/^(?:\S+\s+){7}(.+)$/;
- for(const line of table.split('\n')){
-  if(!line.toLowerCase().endsWith('link.sock'))continue;
-  const addr=row.exec(line)?.[1];
-  if(!addr||!addr.startsWith('/')||addr.toLowerCase()===path.toLowerCase()||identity(realpathSync(addr))===identity(path))throw Error('LINK_BUSY');
- }
-}
 function bind(server:Server,path:string){
  return new Promise<void>((resolve,reject)=>{
   const ready=()=>{server.off('error',error);resolve()};
@@ -100,6 +81,11 @@ export async function listenLink(dir:string,server:Server){
  // throwaway name of the same length, then publish with exclusive link(2).
  // No server, including a losing one, ever auto-unlinks the public name.
  try{
+  // A socket bound but not listening (even under a different original
+  // name) may refuse connections. Reclaim only our own last publication.
+  const receipt=localFile<{socket:string}>(dir,'listener-id.json');
+  const saved=receipt.read();
+  if(saved!==undefined)check(saved&&typeof saved.socket==='string'&&/^\d+:\d+:\d+:\d+$/.test(saved.socket));
   const previous=lstatSync(path,{throwIfNoEntry:false})?socketIdentity(path):undefined;
   const stage=mkdtempSync(dir+'/.'),local=join(stage,'s');
   try{
@@ -120,22 +106,28 @@ export async function listenLink(dir:string,server:Server){
     await delay(80);
     verify();
     await refused(path);
-    assertUnheld(path);
+    if(saved?.socket!==previous)throw Error('LINK_UNKNOWN');
     verify();
     const dest=mkdtempSync(join(dir,'stale-'));
+    check(receipt.read()?.socket===previous);
     verify();
     renameSync(path,join(dest,'link.sock'));
     publish();
    }
    const published=identity(local);
    unlinkSync(local);
-   server.once('close',()=>{
+   lease.validate();
+   const socket=socketIdentity(path);
+   check(identity(path)===published);
+   function retire(){
     try{
      lease.validate();
-     if(identity(path)===published&&lstatSync(path).isSocket())unlinkSync(path);
+     if(socketIdentity(path)===socket)unlinkSync(path);
     }catch{/* Path changed or disappeared. Preserve ambiguous state. */}
-    finally{lease.release()}
-   });
+   }
+   try{receipt.save({socket})}
+   catch(e){retire();throw e}
+   server.once('close',()=>{retire();lease.release()});
   }catch(e){
    if(server.listening)await new Promise<void>(resolve=>server.close(()=>resolve()));
    throw e;

@@ -206,7 +206,47 @@ input()`],{cwd:f.linkDir});
  await Promise.race([once(child.stdout,'data'),exit.then(()=>{throw Error('bind failed')})]);
  const id=f.inode();
  const host=await f.local();
- assert.equal((await manage(host)).headers.get('x-aurora-link-state'),'LINK_BUSY');
+ assert.equal((await manage(host)).headers.get('x-aurora-link-state'),'LINK_UNKNOWN');
  assert.equal(f.inode(),id);
  assert.equal(f.quarantined().length,0);
+});
+
+test('renamed non-listening foreign holder and unidentified old socket are preserved',async t=>{
+ const f=fixture(t);
+ const child=spawn('python3',['-I','-u','-c',`import os, socket
+s=socket.socket(socket.AF_UNIX)
+s.bind('unrelated.sock')
+os.rename('unrelated.sock','link.sock')
+print('bound')
+input()`],{cwd:f.linkDir});
+ const exit=once(child,'exit');
+ try{
+  await Promise.race([once(child.stdout,'data'),exit.then(()=>{throw Error('bind failed')})]);
+  const id=f.inode();
+  const host=await f.local();
+  assert.equal((await manage(host)).status,503);
+  assert.equal(f.inode(),id);
+  child.stdin.end('\n');await exit;
+  assert.equal((await manage(host,true)).status,503);
+  assert.equal(f.inode(),id);
+  assert.equal(f.quarantined().length,0);
+ }finally{if(!child.stdin.writableEnded)child.stdin.end('\n');await exit}
+});
+
+test('recheck racing shutdown drains the attempt and permits a clean subsequent boot',async t=>{
+ const f=fixture(t),a=await f.child(),b=await f.local('second');
+ assert.equal((await manage(b)).status,503);
+ await a.kill();
+ const initial=new Set(readdirSync(f.linkDir));
+ const retry=manage(b,true);
+ const deadline=Date.now()+3000;
+ while(!readdirSync(f.linkDir).some(n=>n.startsWith('.')&&!initial.has(n))){
+  assert.ok(Date.now()<deadline,'expected guarded recheck');
+  await new Promise<void>(resolve=>setTimeout(resolve,2));
+ }
+ await b.close();
+ assert.equal((await retry).status,503);
+ assert.ok(!existsSync(f.path));
+ const fresh=await f.local();
+ assert.equal((await manage(fresh)).status,200);
 });

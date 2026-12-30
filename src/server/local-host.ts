@@ -254,7 +254,7 @@ export async function startLocalHost(options: { team?:TeamAuthority; linkDir?:st
       const workspace=runtime.store.workspace.id;
       return {workspace,generation:token,mail:runtime.handleAccounts,work:runtime.work,label:(kind,id)=>runtime.management.get(kind,workspace,id).name};
     },linkOrigin).then(value=>{link=value},e=>{
-      reason=e instanceof Error&&e.message==='LINK_BUSY'?'LINK_BUSY':'LINK_UNSAFE';
+      reason=e instanceof Error&&['LINK_BUSY','LINK_UNKNOWN'].includes(e.message)?e.message:'LINK_UNSAFE';
     }).finally(()=>{opening=undefined});
   }
   const allowedHosts = new Set<string>();

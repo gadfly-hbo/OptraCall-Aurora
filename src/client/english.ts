@@ -133,6 +133,7 @@ export const english:Readonly<Record<string,string>>={
  "范围已更新": "Access updated",
  "申请或范围已变化，请重新核对。": "The request or access changed. Review again.",
  "本机联用通道正被占用。请确认只打开了一个独立端。": "The local link is busy. Check that only one standalone app is open.",
+ "无法确认原通道的归属，已保留原文件。请联系支持人员协助恢复。": "The existing channel could not be identified. Its file was preserved. Contact support to restore the link.",
  "无法安全恢复本机联用。已保留现场，请检查本机权限后重试。": "The local link could not be restored safely. Files were preserved. Check local permissions and try again.",
  "本机联用暂不可用，请检查独立端和版本。": "Link unavailable. Check the standalone app and version.",
  "全部个人工作空间": "Entire personal workspace",

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,realpathSync,rmSync,unlinkSync,writeFileSync} from 'node:fs';
+import {mkdtempSync,realpathSync,renameSync,rmSync,unlinkSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {chromium} from 'playwright';
 import {startLocalHost} from '../../src/server/local-host.ts';
@@ -27,7 +27,14 @@ test('local Agent settings distinguish occupancy, unsafe recovery and explicit r
  await dialog.getByText(/本机联用通道正被占用/).waitFor();
  await shot('busy');
  assert.equal(calls,0);
+ renameSync(path,path+'.legacy');
  await owner.close();
+ renameSync(path+'.legacy',path);
+ unlinkSync(join(linkDir,'listener-id.json'));
+ await retry.click();
+ await dialog.getByText(/无法确认原通道的归属/).waitFor();
+ await shot('unknown');
+ unlinkSync(path);
  writeFileSync(path,'preserve',{flag:'wx'});
  await retry.click();
  await dialog.getByText(/无法安全恢复本机联用/).waitFor();
@@ -36,6 +43,6 @@ test('local Agent settings distinguish occupancy, unsafe recovery and explicit r
  await retry.click();
  await dialog.locator('.link-box').first().waitFor();
  await shot('retry');
- assert.equal(calls,2);
+ assert.equal(calls,3);
  assert.deepEqual(errors,[]);
 });
