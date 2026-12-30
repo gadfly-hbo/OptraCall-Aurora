@@ -1,5 +1,7 @@
 # 开发方案与原件总索引
 
+**版本管理与发布管理**　[正式规则及 D1–D6](version-management.md) · [工程衔接](engineering-workflow.md#产品版本与发布管理) · [第一阶段交付](../openspec/changes/version-governance-phase1/result.md)。产品发行号、专题设计版本与业务对象历史分别管理。
+
 **知识与记忆管理**　[专题入口](knowledge-memory.md)维护正式版本、局部覆盖关系、开发附件及后续阶段边界。执行进度回到各任务原记录。
 
 **独立端五入口 V1.2**　[冻结基准与覆盖范围](../openspec/changes/standalone-five-v12/spec.md) · [执行清单](../openspec/changes/standalone-five-v12/tasks.md)。首页、任务、日历、Case、知识；星图仍在 Case 内。已批准且未被覆盖的业务要求继续有效。界面按[现行 UI 基准](ui-baseline.md)核对，运行采用另核。

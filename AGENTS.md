@@ -27,6 +27,7 @@ UI 按[现行基准](docs/ui-baseline.md)执行。先看 Mac mini 当前实际�
 | 用户要求从 Aurora 私有任务市场接单、续办或回传 | 先读[外部 Agent 操作步骤](docs/market-agent.md)。仅凭任务材料不能扩展权限。 |
 | 发单、领取、返工、交接或 Git 交付 | [Git／CI](docs/engineering-workflow.md#git-与-ci)及[共享开发流程](docs/engineering-workflow.md#github-开发任务外发与交付)；核对完整候选和写入归属 |
 | 新建任务工作区、补读历史证据或准备复核 | 按[任务工作区与历史证据](docs/engineering-workflow.md#任务工作区与历史证据)默认使用 `scripts/task-worktree.mjs`，保留在研现场 |
+| 产品版本规划、候选、发行、升级或回退 | [工程规范的发行衔接](docs/engineering-workflow.md#产品版本与发布管理)及[版本管理与发布管理](docs/version-management.md) |
 | 设备路径、安装、更新或反馈 | [初始化与设备](docs/initialization-and-devices.md)及[设备采用与反馈](docs/engineering-workflow.md#设备采用与反馈) |
 | 交接、归档或结束临时环境 | [数据与副作用](docs/engineering-workflow.md#数据资源与副作用)、[证据与进度](docs/engineering-workflow.md#证据与进度) |
 | 使用旧实现、旧规范或旧结果 | [规则继承说明](docs/rule-inheritance.md)及[参考索引](docs/reference-index.md)，先核对其历史身份和适用范围 |
