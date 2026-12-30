@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os';
 import {randomUUID} from 'node:crypto';
 import {startLocalHost} from '../../src/server/local-host.ts';
 
-test('03 newly created and completed independent tasks migrate once, retaining user files and closed Case status',async t=>{
+test('03 newly created and terminated independent tasks migrate once, retaining user files and closed Case status',async t=>{
  const home=realpathSync(mkdtempSync(join(tmpdir(),'business-')));
  const config={dataDir:join(home,'store'),businessHome:home,port:0};
  const host=await startLocalHost(config);
@@ -68,7 +68,7 @@ test('07 two connections serialize local reservations, count each cache token on
  assert(b.settle(unknown,parts));assert.equal(b.status().device.used,0);
 });
 
-test('05/07 actual Pi SDK with local synthetic provider: zero initial calls, three metered rounds, grounded note, no repeat',async t=>{
+for(const trusted of [true,false])test(!trusted?'07 compatible service without an enforced context contract receives no monthly requests':'05/07 actual Pi SDK with local synthetic provider: zero initial calls, three metered rounds, grounded note, no repeat',async t=>{
  const {createServer}=await import('node:http');
  const {setTimeout:delay}=await import('node:timers/promises');
  const home=realpathSync(mkdtempSync(join(tmpdir(),'folder-runtime-')));
@@ -98,7 +98,7 @@ test('05/07 actual Pi SDK with local synthetic provider: zero initial calls, thr
  const address=provider.address();assert(address&&typeof address!=='string');
  const base='http://127.0.0.1:'+address.port+'/v1';
  const host=await startLocalHost({dataDir:join(home,'data'),businessHome:home,port:0,modelEnvironment:{
-  AURORA_COMPATIBLE_BASE_URL:base,AURORA_COMPATIBLE_MODEL:'demo',AURORA_COMPATIBLE_CREDENTIAL_FILE:path}});
+  ...(trusted?{AURORA_COMPATIBLE_CONTEXT_WINDOW:'32768'}:{}),AURORA_COMPATIBLE_BASE_URL:base,AURORA_COMPATIBLE_MODEL:'demo',AURORA_COMPATIBLE_CREDENTIAL_FILE:path}});
  t.after(async()=>{await host.close();provider.closeAllConnections();provider.close();rmSync(home,{recursive:true,force:true})});
  const workspaceId=host.workspace.id;
  const post=async(path:string,extra:object)=>{
@@ -112,12 +112,17 @@ test('05/07 actual Pi SDK with local synthetic provider: zero initial calls, thr
  const policy=await post('assistant/policy',{actorId,conversation:''});
  const folder=join(home,'Documents','Aurora',host.workspace.name,'空间资料');
  writeFileSync(join(folder,'旧资料.txt'),'旧口径');
- await post('assistant/policy-save',{actorId,conversation:'',revision:policy.revision,change:{type:'continuity',monthly:10,workspace:true,requests:0,assist:false,modelRevision:1,processorKey:policy.processorKey}});
+ await post('assistant/policy-save',{actorId,conversation:'',revision:policy.revision,change:{type:'continuity',monthly:trusted?10:300000,workspace:true,requests:0,assist:false,modelRevision:1,processorKey:policy.processorKey}});
  const status=()=>post('assistant/learning-status',{actorId,conversation:''});
  for(let i=0;i<40&&!(await status()).materials?.length;i++)await delay(50);
  assert.equal((await status()).materials?.length,1);assert.equal(calls,0);
  writeFileSync(join(folder,'新报表.txt'),content);
  await post('tasks',{operationId:randomUUID(),name:'复购'});
+ if(!trusted){
+  for(let i=0;i<80&&!(await status()).budget.unbounded;i++)await delay(50);
+  assert.equal((await status()).budget.unbounded,true);
+  assert.equal(calls,0);assert.equal((await status()).materials.find((m:{key:string})=>m.key===key).status,'pending');return;
+ }
  for(let i=0;i<80&&!(await status()).budget.required;i++)await delay(50);
  const stopped=await status();
  assert(stopped.budget.required>10);assert.equal(stopped.budget.held,0);assert.equal(calls,0);

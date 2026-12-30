@@ -224,11 +224,11 @@ export function memoryWorker(api:AssistantAccess,w:string,sessions:Sessions,chan
   let reservation='',response=0;
   const metered=area?{
    before(payload:unknown,bound?:number){
-    if(reservation||!bound)invalid();
+    if(reservation)invalid();
     verify();
     const id=area.budget.reserve(bound,current?.monthly);
     try{guard.before(payload,bound);if(!started)materials?.start();started=true;reservation=id;}
-    catch(e){area.budget.cancel(id);throw e;}
+    catch(e){if(id)area.budget.cancel(id);throw e;}
    },
    after(status:number){
     if(current?.monthly)response=status;else guard.after(status);

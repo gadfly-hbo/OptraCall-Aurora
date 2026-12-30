@@ -69,6 +69,7 @@ export function KnowledgeMemory({w,actor,status}:{w:string;actor:string;status:b
  const rows=Array.isArray(data)?data:[],m=rows.find(x=>x.key.split(':')[2]===selected),d=m?.detail;
  const matches=rows.filter(x=>(!filter||stateOf(x)===filter)&&[x.name,summary(x),x.qualification,x.detail?.quote,x.detail?.boundary,...(x.detail?.uses.map(u=>u.title)??[])].join(' ').toLowerCase().includes(search.trim().toLowerCase()));
  return <section className="km">
+  {status&&<h1>{memoryLabel(memoryTabs[1]!)}</h1>}
   {error&&<p role="alert">{uiLabel(error)}</p>}
   {notice&&<p role="status">{notice}</p>}
   {failed?<p role="alert">{t('暂时无法读取本机记录','Records unavailable')} <button className="text-link" onClick={()=>reload(n=>n+1)}>{uiText('重试')}</button></p>:

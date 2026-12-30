@@ -90,7 +90,7 @@ export function KnowledgePage({workspaceId,path,navigate,refresh,verified}:{work
  const materialDrafts=drafts.filter(d=>!d.state.expectedVersion&&!d.state.method&&!!d.state.files.length&&!d.state.pendingOperation);
  const records=!compact||!!(parsed.value?.provisionOp||parsed.value?.packageId||parsed.value?.receptionId||receptionDraft||pack);
  return <section className={compact?'knowledge-page sk-page'+(selected?' sk-split':''):'knowledge-page'}>
- <div ref={catalog} className={compact?'sk-catalog':undefined} style={compact?undefined:{display:'contents'}}>
+ <div ref={catalog} className={compact?'sk-catalog'+(tab===memoryTabs[1]&&!menu?' sk-learning':''):undefined} style={compact?undefined:{display:'contents'}}>
  {compact?<header className="sk-head">
  <button className="sx-icon sx-mobile" aria-label={uiText("打开导航")} onClick={actions?.menu}><Icon name="menu"/></button>
  <button aria-expanded={menu} onClick={()=>toggle(!menu)}>{personal||tab==='全部知识'?uiText('知识'):tab} <small>⌄</small></button>

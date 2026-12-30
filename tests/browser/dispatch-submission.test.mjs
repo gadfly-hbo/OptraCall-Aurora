@@ -153,7 +153,12 @@ for(const automatic of [true,false])test(automatic?'02 business workspace automa
   await page.setViewportSize({width:1360,height:860});
   await click('查看已收原信');await page.getByText('原信已保存 · 可离线查看').waitFor();
   await saved.scrollIntoViewIfNeeded();await shot('02-attachment');
-  assert.equal(reads,1);assert.deepEqual(errors,[]);return;
+  assert.equal(reads,1);
+  await page.goto(host.origin+'/?view=tasks');
+  await page.locator('.sx-row').getByText(task.name,{exact:true}).click();
+  await page.locator('.td-reader .business-files').filter({hasText:'已保存'}).waitFor();
+  await shot('02-in-task');
+  assert.deepEqual(errors,[]);return;
  }
  assert.equal(reads,0);
  assert.equal(await page.getByRole('button',{name:'查看原信和附件清单'}).count(),1);

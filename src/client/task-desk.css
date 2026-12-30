@@ -125,3 +125,8 @@
 .six-layer .task-association-form .field-hint {font-size:14px;overflow-wrap:anywhere}
 .business-panel details label {display:block;margin:10px 0}
 .six-layer form:has(.task-association-form) .dialog-footer {background:none;border:0;padding:12px 0}
+.business-tree {margin:16px 0;max-height:30vh;overflow:auto;font-size:14px;line-height:1.9}
+.business-tree .text-link{padding:0;text-align:start}
+.six-layer form:has(.task-association-form) .dialog-footer {flex-direction:row-reverse;justify-content:flex-end}
+.business-source blockquote {border-left:2px solid var(--line);padding-left:12px;white-space:pre-wrap}
+.business-source .business-actions {justify-content:flex-start;gap:24px}

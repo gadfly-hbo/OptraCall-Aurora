@@ -278,7 +278,7 @@ export function TaskDesk({registered,checkingTask,verifyingSave,desk,detail,b,c,
  {panel==='edit'&&taskForm('edit')}
  {panel==='create'&&taskForm('follow')}
  {(panel==='associate'||panel==='terminate'||panel==='restore')&&
-  <TaskForm key={panel} directory={desk.directory} request={{mode:panel,task:detail}} onClose={close}
+  <TaskForm key={panel} directory={desk.directory} request={{mode:panel,task:detail}} onClose={close} back={()=>open('detail')}
    refreshDirectory={retry} onSaved={next=>{close();saved(next)}}/>}
  {parent&&<button className="td-meta" onClick={openParent}>{parent.name}</button>}
  {parent&&!!meta.length&&'　'}
@@ -308,6 +308,7 @@ export function TaskDesk({registered,checkingTask,verifyingSave,desk,detail,b,c,
   {c.view?.nativeMail&&<p>{uiText("由 WorkBuddy 原生邮箱发出。请在 Buddy 核对回信与补交通知，回这里验收。")}</p>}
   <small>{round.recipient}　<button className="text-link" onClick={()=>see(round.id)}>{uiText("交接 V")}{round.briefVersion}</button></small>
   {feedback?feedback.source==='email'?<small>{uiText("　已收回信")}</small>:<p className="td-text">{feedback.evidence}</p>:<p>{uiText("已交接，尚待对方确认。")}</p>}
+  {mail.delivered&&<BusinessFolder w={w} task={id} inline/>}
   {request&&<><p className="td-text">{uiText("待转达 · ")}{request.message}</p>
    <RequestMail request={request} disabled={!c.canWrite} refresh={changed}/></>}
   <div className="sx-correspond">

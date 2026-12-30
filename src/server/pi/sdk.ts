@@ -70,7 +70,7 @@ export async function openRuntime(config:BoundModel,ctx:Context,native?:NativeSe
   if(connection.customModel){
    models.registerProvider(provider,{baseUrl:connection.baseUrl,api:'openai-completions',apiKey:'runtime-only',
     models:[{id:connection.customModel,name:connection.customModel,reasoning:false,input:['text'],
-     contextWindow:8192,maxTokens:1024,cost:{input:0,output:0,cacheRead:0,cacheWrite:0}}]});
+     contextWindow:connection.enforcedWindow??8192,maxTokens:1024,cost:{input:0,output:0,cacheRead:0,cacheWrite:0}}]});
   }
   const model=models.getModel(provider,id);
   if(!model||model.provider!==connection.provider||model.baseUrl!==connection.baseUrl||model.id!==id)throw Error('MODEL');
@@ -99,7 +99,16 @@ export async function openRuntime(config:BoundModel,ctx:Context,native?:NativeSe
      // Recheck every native provider round, including follow-up after a tool.
      // Extension errors alone need not abort dispatch. Cancel the owner as well.
      if(native?.verify){
-      try{native.verify();native.before?.(event.payload,model.contextWindow+(model.api==='openai-responses'?1536:model.maxTokens));}catch{ctx.cancel();return {};}
+      try{
+       native.verify();
+       const window=connection.customModel?connection.enforcedWindow:model.contextWindow;
+       const output=model.api==='openai-responses'?1536:model.maxTokens;
+       // A compatible endpoint must also fit the actual serialized request
+       // within its declared window. Never rely on Pi's output clamp alone.
+       const oversized=native.meter&&connection.customModel&&window&&
+        Buffer.byteLength(JSON.stringify(event.payload),'utf8')+output>window;
+       native.before?.(event.payload,window&&!oversized?window+output:undefined);
+      }catch{ctx.cancel();return {};}
      }
      if(model.api==='openai-responses'&&event.payload&&typeof event.payload==='object')
       return {...event.payload,max_output_tokens:native?1536:160,store:false};

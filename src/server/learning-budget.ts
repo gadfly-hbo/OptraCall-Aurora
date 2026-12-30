@@ -14,21 +14,27 @@ export function learningBudget(db:DatabaseSync,space:string,now=()=>new Date()){
   const row=db.prepare('SELECT count(*) calls,sum(spent) used,sum(reserved) held FROM calls WHERE month=? AND (? IS NULL OR space=?)').get(month,s,s)!;
   return {calls:Number(row.calls),used:Number(row.used),held:Number(row.held)};
  }
- let required=0;
+ let required=0,unbounded=false;
  function status(limit?:number){
   const month=calendar.format(now()),local=totals(month,space),device=totals(month,null);
   const cap=db.prepare('SELECT cap FROM device').get()!.cap as number|null;
   const available=Math.max(0,Math.min((limit??Infinity)-local.used-local.held,(cap??Infinity)-device.used-device.held));
   const latest=db.prepare('SELECT at,parts FROM calls WHERE space=? AND month=? AND spent IS NOT NULL ORDER BY rowid DESC LIMIT 1').get(space,month);
   const prior=db.prepare('SELECT sum(reserved) held FROM calls WHERE space=? AND month<>?').get(space,month)!;
-  return {zone,month,required,...local,device,cap,prior:Number(prior.held),available:Number.isFinite(available)?available:null,
+  return {zone,month,required,unbounded,...local,device,cap,prior:Number(prior.held),available:Number.isFinite(available)?available:null,
    ...(latest?{last:JSON.parse(String(latest.parts)) as TokenParts,at:String(latest.at)}:{})};
  }
  function setCap(cap:number|null){
   if(cap!==null&&!positive(cap))throw Error('LIMIT');
   db.prepare('UPDATE device SET cap=? WHERE id=1').run(cap);
  }
- function reserve(bound:number,limit?:number){
+ function reserve(bound:number|undefined,limit?:number){
+  if(bound===undefined){
+   unbounded=true;
+   if(limit===undefined&&status().cap===null)return '';
+   throw Error('UNBOUNDED');
+  }
+  unbounded=false;
   if(!positive(bound)||limit!==undefined&&!positive(limit))throw Error('BOUND');
   const id=randomUUID();
   db.exec('BEGIN IMMEDIATE');

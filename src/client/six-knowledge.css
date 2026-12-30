@@ -83,3 +83,12 @@ body:has(.six) .dialog.knowledge-comparison .knowledge-diff-columns{grid-templat
 .km .knowledge-search-line select{width:auto;max-width:42%;color:inherit;background:var(--paper);border:0;font:inherit}
 .km .sk-row time,.km small{color:var(--muted)}
 @media(max-width:540px){.sk-page .km .sk-row{grid-template-columns:minmax(0,1fr)}}
+.sk-learning .km h1{font-size:26px;line-height:38px;margin:0 0 24px}
+@media(min-width:1080px){
+ .six .sk-catalog.sk-learning{width:100%;padding:0;display:grid;grid-template-columns:320px minmax(0,1fr);grid-template-rows:auto 1fr}
+ .sk-learning>.sk-head{grid-column:1;margin:0;padding:26px 24px 14px;border-right:1px solid var(--line)}
+ .sk-learning>.kw-tabs{grid-column:1;display:flex;flex-direction:column;align-items:stretch;gap:4px;border-bottom:0;border-right:1px solid var(--line);padding:6px 16px}
+ .sk-learning>.kw-tabs button{padding:12px;text-align:left;border:0;border-radius:8px;font-size:15px}
+ .sk-learning>.kw-tabs button[aria-pressed=true]{background:var(--surface);color:var(--accent);border:0}
+ .sk-learning>.km{grid-column:2;grid-row:1/3;min-width:0;width:min(100%,800px);margin:0 auto;padding:32px 48px}
+}

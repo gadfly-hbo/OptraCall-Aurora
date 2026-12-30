@@ -58,6 +58,8 @@ async function extract(data:Buffer,name:string,page:number){
 export function businessMaterials(db:DatabaseSync,w:string,root:RootCommands,folders:ReturnType<typeof businessFolders>){
  const {space}=folders;
  db.exec(`CREATE TABLE IF NOT EXISTS library(space TEXT,key TEXT,status TEXT,note TEXT,quote TEXT,relation TEXT,PRIMARY KEY(space,key));
+ CREATE TABLE IF NOT EXISTS evidence(space TEXT,key TEXT,page INTEGER,start INTEGER,size INTEGER,PRIMARY KEY(space,key));
+ CREATE TABLE IF NOT EXISTS origins(space TEXT,key TEXT,task TEXT,parent TEXT,PRIMARY KEY(space,key,task,parent));
  CREATE TABLE IF NOT EXISTS manifests(space TEXT PRIMARY KEY);
  CREATE TABLE IF NOT EXISTS fingerprints(space TEXT,version TEXT,key TEXT,PRIMARY KEY(space,version));`);
  let visible=new Map<string,File>(),serial=0,errors=0;
@@ -69,19 +71,29 @@ export function businessMaterials(db:DatabaseSync,w:string,root:RootCommands,fol
   const p=policy.read(),c=authorized(p,processor);
   if(!c?.monthly||c.paused)return;
   const deny=(key:string)=>!!p.limits[key]||p.grant?.excluded?.includes(key);
-  return {epoch:p.epoch,id:c.id,allow:(f:File)=>!(f.task&&deny('task:'+f.task)||f.parent&&(deny('case:'+f.parent)||deny('focus:'+f.parent)))};
+  function restricted(task:string,parent:string){
+   if(task){
+    if(deny('task:'+task))return true;
+    try{parent=root.get('task',w,task).caseId??parent;}catch{return true;}
+   }
+   return !!parent&&(deny('case:'+parent)||deny('focus:'+parent));
+  }
+  const origins=db.prepare("SELECT task,parent FROM origins WHERE space=? AND key=? UNION SELECT task,'' FROM copies WHERE space=? AND hash=?");
+  return {epoch:p.epoch,id:c.id,allow:(f:File)=>!restricted(f.task,f.parent)&&
+   !origins.all(space,f.key,space,f.key).some(r=>restricted(String(r.task),String(r.parent)))};
+
  }
  function entries():MaterialLog[]{
   return [...visible.values()].map(f=>{
    const row=entry(f.key)!;
-   return {key:f.key,name:f.name,status:row.status,note:row.note,quote:row.quote};
+   const at=db.prepare('SELECT page,start,size FROM evidence WHERE space=? AND key=?').get(space,f.key) as MaterialLog['at'];
+   return {key:f.key,name:f.name,status:row.status,note:row.note,quote:row.quote,...(at?{at:{...at}}:{})};
   });
  }
  async function scan(processor:string){
   const auth=access(processor);
-  if(!auth){visible.clear();return false;}
-  visible.clear();
-  if(folders.status('').waiting){visible.clear();errors=1;return false;}
+  if(!auth){if(!policy.read().continuity?.paused)visible.clear();return false;}
+  if(folders.status('',true).waiting){visible.clear();errors=1;return false;}
   const initial=!db.prepare('SELECT 1 FROM manifests WHERE space=?').get(space);
   const workspace=folders.folder(w);
   const tasks=new Map(root.list('task',w).map(t=>[t.id,t]));
@@ -108,6 +120,7 @@ export function businessMaterials(db:DatabaseSync,w:string,root:RootCommands,fol
      if(!cached)db.prepare('INSERT OR IGNORE INTO fingerprints VALUES(?,?,?)').run(space,v,key);
      const file:File={key,path,name:relative(workspace,path),version:v,task:task?.id??'',parent,
       context:[cases.get(parent)?.name,task?.purpose,task?.summary].filter(Boolean).join(' · ').slice(0,500),aliases:[]};
+     if(file.task||file.parent)db.prepare('INSERT OR IGNORE INTO origins VALUES(?,?,?,?)').run(space,key,file.task,file.parent);
      if(!auth!.allow(file))denied.add(key);
      else{
       const existing=files.get(key);
@@ -125,15 +138,21 @@ export function businessMaterials(db:DatabaseSync,w:string,root:RootCommands,fol
    // between directories or finding another copy is not a new decision.
    const relation=f.task?f.task+'/'+f.parent:'';
    db.prepare("INSERT OR IGNORE INTO library VALUES(?,?,?,'','',?)").run(space,key,initial?'history':'pending',relation);
-   if(f.task&&f.parent)db.prepare("UPDATE library SET status='pending',relation=? WHERE space=? AND key=? AND relation=? AND status<>'excluded'").run(relation,space,key,f.task+'/');
+   if(f.task&&f.parent)db.prepare("UPDATE library SET status='pending',relation=? WHERE space=? AND key=? AND relation=? AND status NOT IN ('excluded','corrected')").run(relation,space,key,f.task+'/');
   }
   db.prepare('INSERT OR IGNORE INTO manifests VALUES(?)').run(space);
   visible=files;
   return [...files.keys()].some(k=>entry(k)?.status==='pending');
  }
+ function correct(key:string,prior:string,note:string){
+  if(!visible.has(key)||!note.trim()||note.length>900)throw Error('INVALID');
+  if(!db.prepare("UPDATE library SET status='corrected',note=? WHERE space=? AND key=? AND note=? AND status IN ('learned','corrected')").run(note,space,key,prior).changes)throw Error('STALE');
+  serial++;
+ }
  function exclude(key:string){
   if(!visible.has(key))throw Error('MISSING');
   db.prepare("UPDATE library SET status='excluded',note='',quote='' WHERE space=? AND key=?").run(space,key);
+  db.prepare('DELETE FROM evidence WHERE space=? AND key=?').run(space,key);
   serial++;
  }
  function batch(processor:string){
@@ -143,10 +162,10 @@ export function businessMaterials(db:DatabaseSync,w:string,root:RootCommands,fol
   const rows=entries().filter(x=>x.status!=='excluded');
   const changed=rows.filter(x=>x.status==='pending').slice(0,24);
   const sent=new Map<string,File>();
-  const excerpts=new Map<string,string[]>();
+  const excerpts=new Map<string,{block:string;page:number;start:number}[]>();
   const updates=new Map<string,{status:string;note:string;quote:string}>();
   const verify=()=>{
-   if(serial!==snapshot||access(processor)?.id!==auth.id||access(processor)?.epoch!==auth.epoch||sent.size&&folders.status('').waiting)throw Error('CHANGED');
+   if(serial!==snapshot||access(processor)?.id!==auth.id||access(processor)?.epoch!==auth.epoch||sent.size&&folders.status('',true).waiting)throw Error('CHANGED');
    for(const f of sent.values())if(version(f.path)!==f.version||!auth.allow(f)||entry(f.key)?.status==='excluded')throw Error('CHANGED');
   };
   function item(row:MaterialLog){
@@ -170,11 +189,12 @@ export function businessMaterials(db:DatabaseSync,w:string,root:RootCommands,fol
     }catch{/* Unreadable is distinct from a value judgment. */}
     verify();
     if(!text||text.includes('\0')){
-     if(!excerpts.has(f.key))updates.set(f.key,{status:'unreadable',note:'',quote:''});
+     if(!excerpts.has(f.key)&&!entry(f.key)?.note)updates.set(f.key,{status:'unreadable',note:'',quote:''});
      return '未能读取这一部分，内容未知。';
     }
     const block=text.slice(n,n+3200);
-    const list=excerpts.get(f.key)??[];list.push(block);excerpts.set(f.key,list);
+    if(block&&!entry(f.key)?.note&&!updates.has(f.key))updates.set(f.key,{status:'read',note:'',quote:''});
+    const list=excerpts.get(f.key)??[];list.push({block,page:part,start:n});excerpts.set(f.key,list);
     return JSON.stringify({length:text.length,offset:n,page:part,text:block});
    }
   },{
@@ -182,7 +202,7 @@ export function businessMaterials(db:DatabaseSync,w:string,root:RootCommands,fol
    fields:{key:'内容键',note:'认识及适用条件',quote:'单段已读原文'},
    async run({key,note,quote}){
     verify();
-    if(!key||!note?.trim()||note.length>900||!quote?.trim()||quote.length>900||!excerpts.get(key)?.some(s=>s.includes(quote)))throw Error('UNREAD');
+    if(!key||entry(key)?.status==='corrected'||!note?.trim()||note.length>900||!quote?.trim()||quote.length>900||!excerpts.get(key)?.some(s=>s.block.includes(quote)))throw Error('UNREAD');
     updates.set(key,{status:'learned',note,quote});return '已暂存';
    }
   },{
@@ -194,6 +214,15 @@ export function businessMaterials(db:DatabaseSync,w:string,root:RootCommands,fol
     const list=rows.filter(r=>{const f=visible.get(r.key)!;return [r.name,r.note,r.quote,f.context,...f.aliases].some(s=>s.includes(query));});
     return JSON.stringify({total:list.length,items:list.slice(n,n+12).map(item)});
    }
+  },{
+   name:'aurora_workspace_disposition',description:'按需标记某一资料暂缓或跳过。无需逐件标记。未选择的内容保持未知。',
+   fields:{key:'资料键',decision:'暂缓或跳过'},allowed:{decision:['defer','skip']},
+   async run({key,decision}){
+    verify();
+    if(!key||!sent.has(key)||entry(key)?.note||updates.get(key)?.note||updates.get(key)?.status==='unreadable'||decision!=='defer'&&decision!=='skip')throw Error('INVALID');
+    updates.set(key,{status:decision==='defer'?'deferred':'skipped',note:'',quote:''});
+    return '已暂存';
+   }
   }];
   function start(){
    verify();
@@ -201,10 +230,18 @@ export function businessMaterials(db:DatabaseSync,w:string,root:RootCommands,fol
   }
   function finish(){
    verify();
-   for(const row of changed)db.prepare("UPDATE library SET status='deferred' WHERE space=? AND key=? AND status='unknown'").run(space,row.key);
-   for(const [key,r] of updates)db.prepare('UPDATE library SET status=?,note=?,quote=? WHERE space=? AND key=?').run(r.status,r.note,r.quote,space,key);
+   db.exec('BEGIN IMMEDIATE');
+   try{
+    for(const row of changed)db.prepare("UPDATE library SET status=CASE WHEN note='' THEN 'unselected' ELSE 'learned' END WHERE space=? AND key=? AND status='unknown'").run(space,row.key);
+    for(const [key,r] of updates){
+     db.prepare('UPDATE library SET status=?,note=?,quote=? WHERE space=? AND key=?').run(r.status,r.note,r.quote,space,key);
+     const ref=excerpts.get(key)?.find(x=>x.block.includes(r.quote));
+     if(ref&&r.quote)db.prepare('INSERT OR REPLACE INTO evidence VALUES(?,?,?,?,?)').run(space,key,ref.page,ref.start+ref.block.indexOf(r.quote),r.quote.length);
+    }
+    db.exec('COMMIT');
+   }catch(e){db.exec('ROLLBACK');throw e;}
   }
   return {tools,changed:changed.map(item),verify,start,finish};
  }
- return {scan,batch,entries,exclude,errors:()=>errors};
+ return {scan,batch,entries,exclude,correct,errors:()=>errors};
 }

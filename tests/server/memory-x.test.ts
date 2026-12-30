@@ -1704,6 +1704,10 @@ test('05/06 folder learning starts with a manifest, never follows links or sends
  writeFileSync(join(folder,'copy.txt'),'仅参加回访的会员纳入分母。');
  assert.equal(await files.scan(f.processor),false);
  assert.equal(files.entries().find(x=>x.key===item.key)?.note,'分母须限定已回访会员');
+ const learned=files.entries().find(x=>x.key===item.key)!;
+ assert.deepEqual(learned.at,{page:1,start:0,size:learned.quote.length});
+ files.correct(item.key,learned.note,'仅适用于本季回访');
+ assert.throws(()=>files.correct(item.key,learned.note,'旧版本不可覆盖'));
  writeFileSync(join(folder,'moved.txt'),'最新修订');
  assert(await files.scan(f.processor));
  writeFileSync(join(folder,'unsupported.bin'),'opaque');
@@ -1764,5 +1768,37 @@ test('04/06 an actual Case association offers new context once, renamed copies d
  assert.equal(fresh.changed.length,1);
  files.exclude(fresh.changed[0]!.key);
  assert.throws(()=>fresh.verify());
+ assert(!await files.scan(f.processor));
+});
+
+test('05 local-only attachment remains restricted by content after deletion and replacement, skip and defer require explicit action',async t=>{
+ const {createBusiness}=await import('../../src/server/business.ts');
+ const {writeFileSync,unlinkSync}=await import('node:fs');
+ const f=fixture(t),home=realpathSync(mkdtempSync(join(tmpdir(),'scope-')));
+ const area=createBusiness(home,join(home,'db'),f.w,f.api);
+ t.after(()=>{area.close();rmSync(home,{recursive:true,force:true})});
+ const task=f.api.createTask({...f.op(),name:'受限任务'});
+ const x=area.folders,files=area.materials;
+ x.sync();
+ f.policy.save(0,{type:'continuity',monthly:1000000,workspace:true,requests:0,assist:false,modelRevision:1},f.processor);
+ assert(!await files.scan(f.processor));
+ x.copy(task.id,'first.txt',Buffer.from('私有报告'));
+ const original=join(x.folder(task.id),'first.txt'),shared=join(x.folder(f.w),'空间资料');
+ f.policy.save(f.policy.read().revision,{type:'limit',key:'task:'+task.id,limit:{mode:'local',outbound:true}},f.processor);
+ writeFileSync(join(shared,'other.txt'),'私有报告');
+ unlinkSync(original);
+ assert(!await files.scan(f.processor));assert.equal(files.entries().length,0);
+ writeFileSync(original,'不同报告');
+ assert.equal(x.status(task.id).copies.length,0);
+ for(const n of ['a','b','c'])writeFileSync(join(shared,n+'.txt'),n);
+ assert(await files.scan(f.processor));
+ const batch=files.batch(f.processor)!;
+ assert.equal(batch.changed.length,3);
+ batch.start();
+ const action=batch.tools.find(t=>t.name==='aurora_workspace_disposition')!;
+ await action.run({key:batch.changed[0]!.key,decision:'defer'});
+ await action.run({key:batch.changed[1]!.key,decision:'skip'});
+ batch.finish();
+ assert.deepEqual(files.entries().map(x=>x.status).sort(),['deferred','skipped','unselected']);
  assert(!await files.scan(f.processor));
 });

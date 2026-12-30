@@ -1,4 +1,5 @@
 import {uiText,uiLabel} from './language.ts';
+import {taskStatusLabels} from './task-status.tsx';
 import {Spark,Sheet} from './six-layer.tsx';
 import {useContext} from 'react';
 import {Writing,WritingContext} from './six-writing.tsx';
@@ -90,7 +91,7 @@ function candidateKey(w:string,r:TaskFormRequest){
 export function hasCandidateDraft(w:string,r:TaskFormRequest){
  return !!r.candidateId&&readTaskDraft(candidateKey(w,r),(v):v is Draft=>draft(v,w)).state!=='absent';
 }
-export function TaskForm({request,directory,onClose,onSaved,refreshDirectory,onAssociate}:{request:TaskFormRequest;directory:ManagementDirectory;onClose():void;onSaved(item:TaskRoot):void;refreshDirectory():void;onAssociate?(task:TaskDetail):void}){
+export function TaskForm({request,directory,onClose,onSaved,refreshDirectory,onAssociate,back}:{back?():void;request:TaskFormRequest;directory:ManagementDirectory;onClose():void;onSaved(item:TaskRoot):void;refreshDirectory():void;onAssociate?(task:TaskDetail):void}){
  const compact=!!useContext(WritingContext);
  const w=directory.workspace.id,mode=request.mode,desk=request.desk;
  const editorId=useRef(crypto.randomUUID());
@@ -268,15 +269,15 @@ export function TaskForm({request,directory,onClose,onSaved,refreshDirectory,onA
      {mode==='create'&&<><BriefPicker workspaceId={w} caseId={values.caseId} projectId={null} references={selectedRefs} materials={materials} onMaterialsChange={setMaterials} disabled={saving||!!pending} onChange={refs=>{setBriefReferences(refs);referenceTouched.current=true;setReferenceEdited(true);}}/></>}
 
     </details></>}
-    {mode==='associate'&&<><p>{root?.name}</p><label className="field"><span>{uiText("主 Case")}</span><select name="caseId" required value={values.caseId} onChange={e=>change('caseId',e.target.value)}><option value="">{uiText("选择要关联的 Case")}</option>{cases.map(c=><option key={c.id} value={c.id}>{c.name}{c.status==='closed'?uiText(' · 已结束'):''}</option>)}</select></label>{currentCase&&<p className="field-hint">{uiText("迁入 Case / ")}{currentCase.name} / {root?.name}</p>}{currentCase?.status!=='closed'&&strategyField}<p className="field-hint">{currentCase?.status!=='closed'&&uiText("保留 Task 身份、负责人、说明书与历史，不自动带入共同约定或生成交接；可选所选 Case 内策略。")}</p></>}
+    {mode==='associate'&&<><p className="sx-muted">{root?.name} · {root&&uiLabel(taskStatusLabels[root.status])}</p><label className="field"><span>{uiText("主 Case")}</span><select name="caseId" required value={values.caseId} onChange={e=>change('caseId',e.target.value)}><option value="">{uiText("选择要关联的 Case")}</option>{cases.map(c=><option key={c.id} value={c.id}>{c.name}{c.status==='closed'?uiText(' · 已结束'):''}</option>)}</select></label>{currentCase&&<p className="field-hint">{uiText("迁入 Case / ")}{currentCase.name} / {root?.name}</p>}{currentCase?.status!=='closed'&&strategyField}<p className="field-hint">{currentCase?.status!=='closed'&&uiText("保留 Task 身份、负责人、说明书与历史，不自动带入共同约定或生成交接；可选所选 Case 内策略。")}</p></>}
     {(mode==='edit'||mode==='terminate'||mode==='restore')&&field('reason',mode==='terminate'?'终止理由 · 必填':mode==='restore'?'恢复理由 · 必填':correction?'更正理由 · 必填':'修改说明 · 可选','textarea')}
    </fieldset>
    {newWork&&!!values.caseId&&<p className="callout warning">{uiText("请明确选择可读且未结束的来源。可以先保留草稿；新工作需先恢复所属 Case。")}</p>}
    {invalidReference&&<p className="callout warning">{uiText("请核对准确依据并明确移除外Case或原Project历史引用。原Project准确定位仍可读取；新任务可另选Case共同约定，不自动替换。")}</p>}
+  {mode==='associate'&&<p className="sx-muted">{uiText('关联后主 Case 固定，整个任务文件夹随之迁入。已有外部路径可能失效。任务、Case 状态、责任和历史不变。')}</p>}
   </div><footer className="dialog-footer"><button type="button" className="btn secondary" disabled={saving} onClick={onClose}>{uiText("取消")}</button>{mode==='create'&&!assisted&&!!initialBody.trim()&&!pending&&<button className="btn secondary" type="submit" data-action="private" disabled={saving||reviewNotReady||newWork||invalidReference||!!conflict||strategyInvalid}>{uiText("只建任务")}</button>}<button className="btn primary" type="submit" disabled={saving||reviewNotReady||!!pending||newWork||invalidReference||!!conflict||['create','associate'].includes(mode)&&strategyInvalid}>{saving?uiText('正在保存…'):mode==='create'?uiText('创建任务'):mode==='edit'?correction?uiText('保存留痕更正'):uiText('保存任务信息'):mode==='associate'?uiText('确认关联'):mode==='terminate'?uiText('确认终止任务'):uiText('恢复到待完善')}</button></footer></form>
  );
- if(mode==='associate')return <Sheet title={uiText(title)} close={()=>{if(!saving)onClose()}}>
-  <p className="sx-muted">{uiText('关联后主 Case 固定，整个任务文件夹随之迁入。已有外部路径可能失效。任务、Case 状态、责任和历史不变。')}</p>
+ if(mode==='associate')return <Sheet title={uiText(title)} back={saving?undefined:back} close={()=>{if(!saving)onClose()}}>
   {content}
  </Sheet>;
  return <Dialog title={uiText(title)} extra={compact&&mode==='create'&&!pending&&!ordinaryUnreadable&&!storageFailed&&

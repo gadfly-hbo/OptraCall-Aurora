@@ -1,5 +1,5 @@
 import {basename,dirname,extname,isAbsolute,join,relative,resolve,sep} from 'node:path';
-import {constants,closeSync,fsyncSync,linkSync,unlinkSync,lstatSync,openSync,realpathSync,renameSync,mkdirSync,writeFileSync} from 'node:fs';
+import {constants,closeSync,fsyncSync,readFileSync,linkSync,unlinkSync,lstatSync,openSync,realpathSync,renameSync,mkdirSync,writeFileSync} from 'node:fs';
 import {randomUUID,createHash} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
 import type {RootCommands} from './root-commands.ts';
@@ -118,21 +118,45 @@ export function businessFolders(db:DatabaseSync,home:string,store:string,w:strin
    }
   }catch{waiting.add(w);}
  }
- function status(task:string){
+ function tree(path:string){
+  if(!path)return [];
+  const tasks=new Set(root.list('task',w).map(t=>t.id));
+  const nodes=[{path:'空间资料',task:''},{path:'独立任务',task:''},{path:'Case',task:''}];
+  for(const b of bindings()){
+   if(b.object===w||!within(path,b.path))continue;
+   const name=relative(path,b.path);
+   nodes.push({path:name,task:tasks.has(b.object)?b.object:''});
+   if(!tasks.has(b.object))nodes.push({path:join(name,'Case资料'),task:''});
+  }
+  const rank=(s:string)=>['空间资料','独立任务','Case'].indexOf(s.split('/')[0]!);
+  return nodes.sort((a,b)=>rank(a.path)-rank(b.path)||a.path.localeCompare(b.path,'zh'));
+ }
+ function present(path:string,digest:string){
+  try{
+   stamp(path,false);
+   const s=lstatSync(path,{bigint:true});
+   if(s.size>26214400n)return false;
+   const fd=openSync(path,constants.O_RDONLY|constants.O_NOFOLLOW);
+   try{return createHash('sha256').update(readFileSync(fd)).digest('hex')===digest;}
+   finally{closeSync(fd);}
+  }catch{return false;}
+ }
+ function status(task:string,summary=false){
   const item=task?root.get('task',w,task):null;
   let path='';
   try{path=folder(task||w);}catch{/* keep the error visible */}
   const parent=item?.caseId;
   const rootPath=getRoot()?.path??'';
   return {path,root:rootPath,defaultRoot:rootPath===join(home,'Documents','Aurora'),waiting:!path||waiting.has(w)||waiting.has(task)||!!parent&&waiting.has(parent)||!task&&waiting.size>0,
-   copies:db.prepare('SELECT hash,name FROM copies WHERE space=? AND task=?').all(space,task).filter(file=>path&&lstatSync(join(path,String(file.name)),{throwIfNoEntry:false})?.isFile())};
+   tree:task||summary?[]:tree(path),
+   copies:summary?[]:db.prepare('SELECT hash,name FROM copies WHERE space=? AND task=?').all(space,task).filter(file=>path&&present(join(path,String(file.name)),String(file.hash)))};
  }
  function copy(task:string,name:string,bytes:Buffer){
   root.get('task',w,task);
   const hash=createHash('sha256').update(bytes).digest('hex');
   const old=db.prepare('SELECT name FROM copies WHERE space=? AND task=? AND hash=?').get(space,task,hash);
   if(old)return String(old.name);
-  if(status(task).waiting)throw Error('MOVE_PENDING');
+  if(status(task,true).waiting)throw Error('MOVE_PENDING');
   const path=folder(task);
   const ext=extname(name),stem=basename(name,ext);
   if(ext&&!/^\.[a-z0-9]{1,12}$/iu.test(ext))throw Error('UNSAFE_FILE');

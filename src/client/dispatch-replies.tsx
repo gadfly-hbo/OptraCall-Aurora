@@ -264,6 +264,7 @@ export function ReplyButton({workspaceId,task,navigate,changed,sender}:{workspac
    const result=await api.request('/api/dispatch/replies'+(task?'/'+task:''),valid,{workspaceId,...(includeSent?{includeSent:true}:{})},controller.signal);
    if(controller.signal.aborted)return;
    show(result);
+   window.dispatchEvent(new Event('aurora-copies'));
    if(result.results.every(r=>r.state==='checked'))keep(result);
   }catch{if(!controller.signal.aborted){warn(true);show(undefined);}}finally{if(active.current===controller){active.current=null;wait(false);}}
  }

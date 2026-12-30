@@ -67,9 +67,9 @@ export interface Policy {
 }
 export type OwnerMemory={key:string;name:string;qualification:string;stopped?:boolean;limited?:boolean;
  detail?:{title:string;text:string;quote:string;boundary:string;kind:string;at:string;link:string;version?:number;uses:{title:string;link:string}[]}};
-export type MaterialLog={key:string;name:string;status:'history'|'pending'|'unknown'|'learned'|'unreadable'|'deferred'|'excluded';note:string;quote:string};
+export type MaterialLog={at?:{page:number;start:number;size:number};key:string;name:string;status:'history'|'pending'|'unknown'|'learned'|'skipped'|'unselected'|'read'|'corrected'|'unreadable'|'deferred'|'excluded';note:string;quote:string};
 export type TokenParts={input:number;output:number;cacheRead:number;cacheWrite:number};
-export type LearningBudget={calls:number;required:number;zone:string;month:string;used:number;held:number;prior:number;device:{used:number;held:number};cap:number|null;available:number|null;last?:TokenParts;at?:string};
+export type LearningBudget={calls:number;unbounded:boolean;required:number;zone:string;month:string;used:number;held:number;prior:number;device:{used:number;held:number};cap:number|null;available:number|null;last?:TokenParts;at?:string};
 export type LearningStatus={
  budget?:LearningBudget;materials?:MaterialLog[];unreadable?:number;
  state:'disabled'|'paused'|'changed'|'blocked'|'exhausted'|'ready';
