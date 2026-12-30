@@ -117,7 +117,7 @@ test('F20 · 真实个人面板与 Core，隔离受托来信',{timeout:90000},as
  await click('核对办理结果');assert.match(await f.locator('#workBody').inputValue(),/9800/);
  await shot('02-办理');
  await click('提交成果并回复');await shot('03-待核');
- await open({linkVersion:1},'recover');await click('受托记录');await shot('04-记录');
+ await open({linkVersion:1},'recover');await click('来信');await shot('04-记录');
  await click('〔协作 439FBDA2〕核对第二轮含税报价 · v2');
  assert.match(await f.locator('#answer').inputValue(),/9800/);
  await click('已在原邮箱回复并核实原件');await seen('等待派发方验收');await shot('05-已登记');

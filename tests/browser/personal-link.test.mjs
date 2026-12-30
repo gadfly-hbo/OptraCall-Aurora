@@ -78,7 +78,7 @@ async function surfaces(t,conversation=false,intercept,brief){
 test('S1 packaged connector + real local Host, two browser surfaces', {timeout:60000},async t=>{
  const {a,b,host,hit,shot,buddy,r,w,ask,open,errors,panel,method,browser,tail}=await surfaces(t);
  await a.goto(host.origin);
- await hit(b,'进入任务信箱');
+ await hit(b,'进入任务');
  await hit(b,'联用本机 Aurora');
  await b.getByText('等待独立端确认',{exact:true}).waitFor();
  await hit(a,'Case');
@@ -107,6 +107,8 @@ test('S1 packaged connector + real local Host, two browser surfaces', {timeout:6
  await hit(b,'引用 V2');
  await b.getByText('安装费请单列',{exact:true}).waitFor();
  await b.getByRole('button',{name:'采购报价比较方法 · V2',exact:true}).waitFor();
+ assert.equal(await b.getByRole('button',{name:'任务列表',exact:true}).count(),1);
+ assert.equal(await b.getByRole('button',{name:'切换任务',exact:true}).count(),0);
  await shot(buddy,'B1');
  await hit(b,'独立端查看');
  await buddy.waitForFunction(()=>window.requestedLink);
@@ -117,12 +119,18 @@ test('S1 packaged connector + real local Host, two browser surfaces', {timeout:6
  await destination.getByRole('button',{name:'管理联用'}).waitFor({timeout:5000});
  await destination.getByText('安装费请单列',{exact:true}).waitFor({timeout:5000});
  await destination.close();
- await hit(b,'知识资产');
+ await hit(b,'知识');
+ const query=b.getByPlaceholder('查找获准的方法');
+ await query.fill('不存在的知识');
+ await b.getByText('无匹配',{exact:true}).waitFor();
+ assert.equal(await b.getByRole('button',{name:'当前范围内的引用'}).count(),0);
+ await query.fill('报价');
+ await shot(buddy,'知识查找');
  await hit(b,'当前范围内的引用');
  await b.getByRole('button',{name:/复核两家供应商报价 · T-/}).click();
- await hit(b,'记录');
+ await hit(b,'本单目录');await hit(b,'记录');
  await b.getByText('安装费请单列',{exact:true}).waitFor();
- await hit(b,'说明书');
+ await hit(b,'本单目录');await hit(b,'说明书');
  await hit(a,'刷新联用');
  await a.getByText('安装费请单列',{exact:true}).waitFor();
  await a.getByText(/采购报价比较方法/).first().waitFor();
@@ -161,8 +169,13 @@ test('S1 packaged connector + real local Host, two browser surfaces', {timeout:6
  await hit(a.locator('dialog[open]'),'取消');
  // 等 Buddy 收到 V2 缩权再开始下一份草稿，避免把前一次授权切换当作后一次任务移除。
  await b.getByText(/方法或来源已受限/).first().waitFor({timeout:3000});
- await hit(b,'切换任务');
+ await hit(b,'任务列表');
  assert.equal(await b.getByText('另一案任务',{exact:false}).count(),0);
+ const filter=b.getByPlaceholder('查找当前范围内的任务');
+ await filter.fill('仓储');
+ await b.getByText(/复核仓储设备报价/).first().click();
+ await hit(b,'任务列表');
+ assert.equal(await filter.inputValue(),'仓储');
  await b.getByText(/复核仓储设备报价/).first().click();
  assert.equal(await b.getByText('安装费请单列').count(),0);
  await hit(b,'追加说明');
@@ -172,7 +185,8 @@ test('S1 packaged connector + real local Host, two browser surfaces', {timeout:6
  await hit(a,'调整联用范围');
  await a.getByRole('radio',{name:/指定任务/}).check();
  await hit(a,'保存范围');
- await b.getByPlaceholder('查找当前范围内的任务').waitFor();
+ await filter.waitFor();
+ assert.equal(await filter.inputValue(),'');
  assert.equal(await b.getByText(/复核仓储设备报价/).count(),0);
  await hit(a,'调整联用范围');
  await a.getByRole('radio',{name:/当前 Case/}).check();
@@ -203,7 +217,7 @@ test('F18 linked original, supplement and owner decision on the installed panel'
  const h=await r.collaboration.prepare({id,workspaceId:w,operationId:randomUUID(),expectedRevision:v.item.revision,expectedCollaborationRevision:v.revision,expectedBriefVersion:1,kind:'initial',predecessorId:null,recipient,visibility:'restricted',publicSummary:'',referenceKeys:[],contentIds:[],requirementsConfirmed:true,note:''});
  await r.collaboration.fact({workspaceId:w,id,handoffId:h.handoff.id,operationId:randomUUID(),expectedRevision:h.item.revision,expectedCollaborationRevision:h.revision,kind:'sent',evidence:'合成样本，人工登记转交',occurredAt:null,materialsProvided:true,rightsDisposition:'',priorStateBasis:''});
  await a.goto(host.origin);
- await hit(b,'进入任务信箱');await hit(b,'联用本机 Aurora');
+ await hit(b,'进入任务');await hit(b,'联用本机 Aurora');
  await hit(a,'任务');await a.getByText(task.name,{exact:true}).first().click();
  await hit(a,'管理联用');
  await a.getByRole('radio',{name:/指定任务/}).check();
@@ -261,7 +275,7 @@ test('F18 linked original, supplement and owner decision on the installed panel'
   if(n===1)await hit(dialog,'确认验收结论');
   await dialog.waitFor({state:'hidden'});
   await page.close();
-  await hit(b,'刷新联用');
+  await hit(b,'管理');await hit(b,'刷新联用');
  }
  await b.getByText(/已通过并完成/).first().waitFor();
  await shot(buddy,'S31-done');
@@ -302,7 +316,7 @@ test('F14–16 linked mail selection, spam check, handoff and uncertain native r
  });
  const task=r.list('task',w).find(x=>x.name==='复核两家供应商报价'),id=task.id,recipient='buddy@agent.example';
  await a.goto(host.origin+'/?view=tasks');
- await hit(b,'进入任务信箱');await hit(b,'联用本机 Aurora');
+ await hit(b,'进入任务');await hit(b,'联用本机 Aurora');
  await a.getByText(task.name,{exact:true}).first().click();
  await hit(a,'管理联用');
  await a.getByRole('radio',{name:/当前 Case/}).check();
@@ -378,7 +392,7 @@ test('F14–16 linked mail selection, spam check, handoff and uncertain native r
  await shot(buddy,'F15-confirm');await hit(b,'确认提交并准备回复');
  await b.getByText('回复原信',{exact:true}).first().waitFor();
  await shot(buddy,'F15-draft');await hit(b,'稍后核对');
- await hit(b,'刷新联用');
+ await hit(b,'管理');await hit(b,'刷新联用');
  await b.getByText(/回复结果待核/).first().waitFor();
  assert.equal(await b.getByRole('button',{name:'提交成果并回复'}).count(),0);
  await shot(buddy,'F16-pending');
@@ -388,7 +402,7 @@ test('F14–16 linked mail selection, spam check, handoff and uncertain native r
  const decision=a.locator('dialog[open]').last();await hit(decision,'要求补充');
  await decision.getByRole('textbox',{name:'验收说明',exact:true}).fill('补充运费。');
  await shot(a,'F16-review');await hit(decision,'确认验收结论');await decision.waitFor({state:'hidden'});
- await hit(b,'刷新联用');await b.getByText('补充运费。',{exact:true}).waitFor();
+ await hit(b,'管理');await hit(b,'刷新联用');await b.getByText('补充运费。',{exact:true}).waitFor();
  assert.equal(await b.getByRole('button',{name:'提交成果并回复'}).count(),0);
  await shot(buddy,'F16-gap-pending');
  await hit(b,'核对回复');await b.getByLabel('核对依据').fill('核对本轮原信与已发明细一致。');
@@ -410,7 +424,7 @@ test('F17b installed panel retains preview identity and resumes desktop mail', {
  await buddy.evaluate(()=>addEventListener('message',e=>{if(e.data.method==='ui/open-link')window.reviewLink=e.data.params.url}));
  const task=r.list('task',w).find(x=>x.name==='复核两家供应商报价');
  await a.goto(host.origin+'/?view=tasks');
- await hit(b,'进入任务信箱');await hit(b,'联用本机 Aurora');
+ await hit(b,'进入任务');await hit(b,'联用本机 Aurora');
  await a.getByText(task.name,{exact:true}).first().click();
  await hit(a,'管理联用');
  await a.getByRole('radio',{name:/指定任务/}).check();
@@ -476,7 +490,7 @@ test('F08 empty linked case, two tasks in one owner decision, pinned reference, 
  const g=r.goals.write({...base(),action:'create',name:'控制设备总成本',criterion:'含安装费不超过 10,200 元',purpose:'门店升级',scope:'',period:''}).definition;
  const ca=r.createCase({...base(),name:'二店设备采购',mainGoal:{goalId:g.id,version:g.version}});
  await a.goto(host.origin);
- await hit(b,'进入任务信箱');await hit(b,'联用本机 Aurora');
+ await hit(b,'进入任务');await hit(b,'联用本机 Aurora');
  await hit(a,'Case');await a.getByText(ca.name,{exact:true}).first().click();
  await hit(a,'管理联用');
  const create=a.getByLabel('允许在此 Case 内创建任务');
@@ -545,7 +559,7 @@ test('F08 empty linked case, two tasks in one owner decision, pinned reference, 
  await b.getByText('请明确税率',{exact:true}).waitFor();
  assert.equal(r.briefs.view(w,id).current.version,2);
  r.selfCompletions.write({...base(),taskId:id,expectedRevision:r.get('task',w,id).revision,action:'complete',note:'已核实落地价'});
- await hit(b,'Case 总览');
+ await hit(b,'Case');
  await b.getByText('已完成 1 / 2 项任务 · 目标待本人判断',{exact:true}).waitFor();
  assert.equal((await r.goals.detail(w,g.id,g.version)).judgements.length,0);
  await shot(buddy,'任务进度');
@@ -559,7 +573,7 @@ test('F02/F07/F08 desktop invitation and recovery after losing the owner respons
  await hit(a,'Case');await a.getByText(ca.name,{exact:true}).first().click();
  await hit(a,'管理联用');await hit(a,'邀请 WorkBuddy 联用');
  await hit(a.locator('dialog[open]'),'完成');
- await hit(b,'进入任务信箱');
+ await hit(b,'进入任务');
  // A fresh card queries invitations before it has credentials.
  const fresh=await ask('tools/call',{name:'aurora_panel',arguments:{}});
  const invite=await ask('tools/call',{name:'aurora_personal',arguments:{view:fresh._meta.view,action:'link',body:'{"op":"open"}'}});
@@ -606,7 +620,7 @@ test('F02/F07/F08 desktop invitation and recovery after losing the owner respons
  assert.equal(listed().length,2);
  assert.equal(listed().find(t=>t.name==='核实交期 1').id,first);
  await hit(b,'核对创建结果');await b.getByRole('heading',{name:'核实交期 1'}).waitFor();
- await hit(b,'Case 总览');await b.getByText(/核实交期 2/).first().waitFor();
+ await hit(b,'Case');await b.getByText(/核实交期 2/).first().waitFor();
  await shot(buddy,'恢复');
  assert.notEqual(fresh._meta.view,panel._meta.view);
  assert.deepEqual(errors,[]);
@@ -615,7 +629,7 @@ test('F02/F07/F08 desktop invitation and recovery after losing the owner respons
 test('F08 after Case revision changes only uncreated rows return to the editor', {timeout:60000},async t=>{
  const {a,b,host,hit,shot,buddy,r,w}=await surfaces(t);
  const ca=r.createCase({workspaceId:w,operationId:randomUUID(),name:'变更核对'});
- await a.goto(host.origin);await hit(b,'进入任务信箱');await hit(b,'联用本机 Aurora');
+ await a.goto(host.origin);await hit(b,'进入任务');await hit(b,'联用本机 Aurora');
  await b.getByText('等待独立端确认',{exact:true}).waitFor();
  await hit(a,'Case');await a.getByText(ca.name,{exact:true}).first().click();await hit(a,'管理联用');
  await a.getByLabel('允许在此 Case 内创建任务').check();
@@ -660,7 +674,7 @@ test('S42 F11 linked local delivery, precise review, supplement and readback wit
  const {a,b,host,hit,shot,buddy,r,w,errors,browser}=await surfaces(t);
  const task=r.list('task',w).find(x=>x.name==='复核两家供应商报价'),id=task.id;
  await a.goto(host.origin);
- await hit(b,'进入任务信箱');await hit(b,'联用本机 Aurora');
+ await hit(b,'进入任务');await hit(b,'联用本机 Aurora');
  await hit(a,'任务');await a.getByText(task.name,{exact:true}).first().click();
  await hit(a,'管理联用');
  await a.getByRole('radio',{name:/指定任务/}).check();
@@ -671,7 +685,7 @@ test('S42 F11 linked local delivery, precise review, supplement and readback wit
  await shot(a,'授权');
  await hit(a,'确认联用');await hit(a.locator('dialog[open]'),'完成');
  await hit(b,'检查结果');
- await hit(b,'成果与验收');
+ await hit(b,'本单目录');await hit(b,'成果与验收');
  for(const n of [1,2]){
   if(n===2)await b.getByText('请核对甲方运费。',{exact:true}).first().waitFor();
   await b.getByRole('button',{name:'手工填写'}).waitFor();
@@ -727,13 +741,13 @@ test('S42 F11 linked local delivery, precise review, supplement and readback wit
    await shot(page,'已要求补充');
   }
   await page.close();
-  await hit(b,'刷新联用');
+  await hit(b,'管理');await hit(b,'刷新联用');
  }
  await b.getByText(/已通过并完成/).first().waitFor();
  await b.getByText('回应 V1 补充意见',{exact:true}).waitFor();
  await b.getByText('请核对甲方运费。',{exact:true}).waitFor();
  await shot(buddy,'完成');
- await hit(b,'往来');
+ await hit(b,'本单目录');await hit(b,'往来');
  await b.getByText(/本机交付不产生邮件往来/).waitFor();
  assert.equal(r.collaboration.view(w,id).handoffs.length,0);
  assert.equal(r.deliveries.list(w,id).deliveries.length,2);
@@ -745,7 +759,7 @@ test('S42 F09 inspect the scope and cancel before granting model access',{timeou
  const {a,b,host,hit,shot,buddy,r,w,errors}=await surfaces(t,true);
  const task=r.list('task',w).find(x=>x.name==='复核两家供应商报价');
  await a.goto(host.origin);
- await hit(b,'进入任务信箱');await hit(b,'联用本机 Aurora');
+ await hit(b,'进入任务');await hit(b,'联用本机 Aurora');
  await hit(a,'任务');await a.getByText(task.name,{exact:true}).first().click();
  await hit(a,'管理联用');
  await a.getByRole('radio',{name:/指定任务/}).check();
@@ -777,7 +791,7 @@ test('S42 F09 inspect the scope and cancel before granting model access',{timeou
  await dialog.getByText(updated,{exact:true}).waitFor();
  await shot(buddy,'冲突');
  await hit(b,'稍后核对');
- await hit(b,'刷新联用');
+ await hit(b,'管理');await hit(b,'刷新联用');
  await hit(b,'核对保留稿');
  await hit(b,'沿用文字再编辑');
  assert.equal(await b.getByLabel('成果正文').inputValue(),before);
@@ -794,7 +808,7 @@ for(const mode of ['immediate','on publish','at reuse','recover at reuse','retir
  if(retire)await r.knowledge.confirm(second);
  const task=r.list('task',w).find(x=>x.name==='复核两家供应商报价');
  await a.goto(host.origin);
- await hit(b,'进入任务信箱');await hit(b,'联用本机 Aurora');
+ await hit(b,'进入任务');await hit(b,'联用本机 Aurora');
  await hit(a,'任务');await a.getByText(task.name,{exact:true}).first().click();
  await hit(a,'管理联用');
  await a.getByLabel(/采购报价比较方法/).first().check();
@@ -805,7 +819,7 @@ for(const mode of ['immediate','on publish','at reuse','recover at reuse','retir
  await hit(b,'检查结果');
  await hit(b,'引用方法');await b.getByText(/采购报价比较方法/).first().click();await hit(b,'引用 V2');
  if(retire){await hit(b,'引用方法');await b.getByText(/维修分解方法/).first().click();await hit(b,'引用 V1')}
- await hit(b,'成果与验收');
+ await hit(b,'本单目录');await hit(b,'成果与验收');
  for(const n of [1,2]){
   await hit(b,'手工填写');
   await b.getByLabel('成果正文').fill(n===1?'甲含税到场价 9800。':'甲含税到场价 9800，调试费 300，合计 10100。');
@@ -822,9 +836,9 @@ for(const mode of ['immediate','on publish','at reuse','recover at reuse','retir
   if(n===1)await dialog.getByRole('textbox',{name:'验收说明',exact:true}).fill('补核调试费');
   if(n===1)await hit(dialog,'确认验收结论');await dialog.waitFor({state:'hidden'});
   await a.getByText(n===1?/待本机补交/:/从成果提炼/).first().waitFor();
-  await hit(b,'刷新联用');
+  await hit(b,'管理');await hit(b,'刷新联用');
  }
- await hit(b,'成果与验收');await b.getByRole('button',{name:'去独立端提炼'}).waitFor();await shot(buddy,'回到来源');
+ await hit(b,'本单目录');await hit(b,'成果与验收');await b.getByRole('button',{name:'去独立端提炼'}).waitFor();await shot(buddy,'回到来源');
  await hit(b,'去独立端提炼');await buddy.waitForFunction(()=>window.requestedLink);
  await a.goto(await buddy.evaluate(()=>window.requestedLink));await a.reload();
  const d=a.locator('dialog[open]').last();
@@ -869,7 +883,7 @@ for(const mode of ['immediate','on publish','at reuse','recover at reuse','retir
  await hit(d,'确认发布 V3');
  if(later){
   await d.getByText(recover?/授权未完成/:/本案尚未共享/).waitFor();
-  await hit(b,'知识资产');
+  await hit(b,'知识');
   await b.getByText(/采购报价比较方法 · V2 · 历史引用/).waitFor();
   assert.doesNotMatch(await b.locator('body').innerText(),/调试费|在新任务复用|V3/);
   await shot(buddy,recover?'授权失败保留历史':'只读历史');
@@ -905,8 +919,8 @@ for(const mode of ['immediate','on publish','at reuse','recover at reuse','retir
  assert.equal(r.list('task',w).filter(t=>t.name==='三店设备比价').length,1);
  await shot(a,'回查原任务');
  assert.equal(r.knowledge.version(w,method.id,3).item.currentVersion,3);
- if(!immediate)await hit(b,'刷新联用');
- await hit(b,'知识资产');
+ if(!immediate){await hit(b,'管理');await hit(b,'刷新联用');}
+ await hit(b,'知识');
  await b.locator('#panel:not([inert])').waitFor();
  assert.doesNotMatch(await b.locator('#message').innerText(),/无法核实/);
  await b.getByText(/采购报价比较方法 · V3/).first().waitFor();
@@ -930,7 +944,7 @@ async function linkedPair(t,intercept,brief){
  const {a,b,host,hit,r,w}=env;
  const task=r.list('task',w).find(x=>x.name==='复核两家供应商报价');
  await a.goto(host.origin);
- await hit(b,'进入任务信箱');await hit(b,'联用本机 Aurora');
+ await hit(b,'进入任务');await hit(b,'联用本机 Aurora');
  await hit(a,'任务');await a.getByText(task.name,{exact:true}).first().click();
  await hit(a,'管理联用');
  await a.getByRole('radio',{name:/指定任务/}).check();
@@ -950,7 +964,7 @@ for(const restart of [false,true])test('UX1 E03–04 visible notes, V1, owner ga
  await visible(a,'请列出运费');
  await hit(a,'追加说明');await a.getByLabel('办理说明').fill('每件 300 元');await hit(a,'保存说明');
  await visible(b,'每件 300 元');
- await hit(b,'成果与验收');
+ await hit(b,'本单目录');await hit(b,'成果与验收');
  for(const n of [1,2]){
   if(restart&&n===2){
    const port=Number(new URL(host.origin).port);
@@ -1023,7 +1037,7 @@ test('UX1 E02 busy retries only observe, hidden cancels and denial stops',async 
 });
 test('UX1 E03 leaving a cached task cancels retries until the task is visible',async t=>{
  const {a,b,hit}=await linkedPair(t);
- await hit(b,'成果与验收');await hit(b,'手工填写');
+ await hit(b,'本单目录');await hit(b,'成果与验收');await hit(b,'手工填写');
  await b.getByLabel('成果正文').fill('切回时应读到的原件');await hit(b,'提交验收');
  await a.getByText('切回时应读到的原件',{exact:true}).first().waitFor();
  let probes=0;
@@ -1039,7 +1053,7 @@ test('UX1 E03 leaving a cached task cancels retries until the task is visible',a
  await new Promise(resolve=>setTimeout(resolve,2200));
  assert.equal(probes,before);
  await a.unroute('**/api/personal-link');
- await hit(b,'说明书');await hit(b,'追加说明');await b.getByLabel('办理说明').fill('离开时的新说明');
+ await hit(b,'本单目录');await hit(b,'说明书');await hit(b,'追加说明');await b.getByLabel('办理说明').fill('离开时的新说明');
  await hit(b,'保存说明');
  await hit(a,'任务');
  await a.getByText('离开时的新说明',{exact:true}).first().waitFor({timeout:3000});
@@ -1198,7 +1212,7 @@ test('E24 linked panel observes the original operation and checks editable text 
    return {_meta:{data:{candidate:{request,source:brief,body,sample}}}};
   }
  },brief);
- await hit(b,'成果与验收');
+ await hit(b,'本单目录');await hit(b,'成果与验收');
  await hit(b,'查询原操作');
  const seen=text=>b.getByText(text,{exact:true}).first().waitFor();
  await seen('已发起，尚未确认取材。请勿重复启动。');

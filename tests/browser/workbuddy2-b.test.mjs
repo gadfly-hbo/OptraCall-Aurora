@@ -80,13 +80,14 @@ test('WB03 · manual panel, two views, no model, exact versions, files and recov
   await edit.waitFor();
   assert.equal(await taskColumn.isVisible(),width>=768);
   assert.equal(await f.locator('#mailList').isVisible(),false);
-  assert.equal(await f.locator('.directory').isVisible(),width>960);
+  assert.equal(await f.locator('.directory').count(),0);
+  assert.equal(await f.getByLabel('目录',{exact:true}).isVisible(),width>=768);
   assert.equal(await f.locator('body').evaluate(el=>el.scrollWidth<=el.clientWidth),true);
   assert.equal(await f.locator('#panel>header').evaluate(h=>{
    const brand=h.querySelector('.product-brand'),tabs=h.querySelector('nav');
    if(!brand||!brand.querySelector('.brand-mark')||h.scrollWidth>h.clientWidth||tabs.scrollWidth>tabs.clientWidth)return false;
    const box=brand.getBoundingClientRect(),nav=tabs.getBoundingClientRect();
-   return box.width>0&&box.height>0&&(h.clientWidth<610?nav.top>=box.bottom:nav.left>=box.right);
+   return box.width>0&&box.height>0&&nav.top>=box.bottom;
   }),true,'完整品牌与导航 · '+width);
   if(shots)await p.screenshot({path:join(shots,width+'.png')});
   if(width===390){await click('← 返回列表');await f.locator('.item.active').click()}
@@ -96,7 +97,7 @@ test('WB03 · manual panel, two views, no model, exact versions, files and recov
  let release;
  hold=new Promise(r=>release=r);
  await click('保存正式版');await startedSave;
- await click('成果与验收');await click('添加本人报告');
+ await click('本单目录');await click('成果与验收');await click('添加本人报告');
  await f.locator('#text').fill('保留报告输入');await click('保存报告');
  await f.getByText(/仍有操作/).waitFor();
  assert.equal(await f.locator('#text').inputValue(),'保留报告输入');
@@ -116,7 +117,7 @@ test('WB03 · manual panel, two views, no model, exact versions, files and recov
  await second.click('保存正式版');
  await second.f.getByText(/版本已变化/).first().waitFor();
  assert.equal(await second.edit.inputValue(),'另一个窗口的手写');
- await click('成果与验收');await click('专注阅读');
+ await click('本单目录');await click('成果与验收');await click('专注阅读');
  await p.setViewportSize({width:390,height:700});
  await click('← 返回列表');await f.locator('.item.active').click();
  await f.getByRole('button',{name:'添加本人报告'}).waitFor();
@@ -130,7 +131,7 @@ test('WB03 · manual panel, two views, no model, exact versions, files and recov
  await f.getByText('另存到下载文件夹').click();
  await f.getByText(/已读回/).waitFor();
  assert.deepEqual(readFileSync(join(root,'Downloads','附件.bin')),bytes);
- await click('说明书');assert.equal(await edit.inputValue(),'杭州未合并');
+ await click('本单目录');await click('说明书');assert.equal(await edit.inputValue(),'杭州未合并');
  await click('搜索');await p.keyboard.press('Escape');
  assert.ok(await f.locator('#search').evaluate(el=>el===document.activeElement));
  await click('搜索');await f.locator('#query').fill('进店');await click('查找');
@@ -144,13 +145,24 @@ test('WB03 · manual panel, two views, no model, exact versions, files and recov
  await reopened.click('核对并确认');await reopened.click('确认正式版');
  await reopened.f.getByText('版本与记录').click();
  await reopened.f.getByText('客流口径 · V1').waitFor();
- await reopened.click('搜索');await reopened.f.locator('#query').fill('上年度资料');await reopened.click('查找');
+ const filter=reopened.f.getByPlaceholder('搜索知识');
+ await filter.fill('新口径');
+ assert.equal(await reopened.f.locator('#quick button').isVisible(),false);
+ assert.equal(await reopened.f.locator('.item:visible').count(),1);
+ await reopened.f.locator('.item:visible').click();
+ assert.equal(await filter.inputValue(),'新口径');
+ await reopened.click('搜索');await reopened.f.locator('#query').fill('上年度资料');await reopened.f.locator('dialog').getByRole('button',{name:'查找'}).click();
  await reopened.f.locator('#hits button').first().click();
  await reopened.f.getByText('旧口径正文').waitFor();
  await reopened.f.getByText('V1 · 历史版本').waitFor();
+ await reopened.click('返回原处');
+ await reopened.f.locator('#detail').getByText('新口径正文').waitFor();
+ if(shots)await reopened.p.screenshot({path:join(shots,'history-return.png')});
+ assert.equal(await filter.inputValue(),'新口径');
+ assert.equal(await reopened.f.locator('.item:visible').count(),1);
  const review=await panel({kind:'task',id});
  await review.f.getByText('工作日上午三十人').waitFor();
- await review.click('仅通过本份');await review.click('确认仅通过本份');
+ await review.click('本人验收');await review.click('仅通过本份');await review.click('确认仅通过本份');
  await review.f.getByText('已记录本轮验收。').waitFor();
  await review.click('滨江');await review.f.locator('h1').getByText('滨江').waitFor();
  await review.click('复核客流');
@@ -214,7 +226,7 @@ for(const committed of [false,true])test('A-01 X44-W · 正式办理丢失回执
  }
  assert.equal((await run({action:'list'})).knowledge.filter(x=>x.version).length,Number(committed));
  if(process.env.WB2_SHOTS)await p.screenshot({path:join(process.env.WB2_SHOTS,'receipt-'+committed+'.png')});
- await click('任务信箱');
+ await click('任务');
  // Exercise the next action through the panel so the inbox read finishes first.
  await click('新建任务');
  await f.locator('#name').fill('独立核实');
