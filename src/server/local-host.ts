@@ -245,6 +245,18 @@ export async function startLocalHost(options: { team?:TeamAuthority; linkDir?:st
    return durable;
   }
   let link:Awaited<ReturnType<typeof startLink>>|undefined;
+  let linkOrigin='',opening:Promise<void>|undefined,reason='LINK_UNAVAILABLE';
+  function ensureLink(){
+    const dir=options.linkDir;
+    if(!dir||link||stopping)return;
+    return opening??=startLink(dir,()=>{
+      if(!ready||stopping||maintenance||exclusive||!runtime.store.available)throw Error('BUSY');
+      const workspace=runtime.store.workspace.id;
+      return {workspace,generation:token,mail:runtime.handleAccounts,work:runtime.work,label:(kind,id)=>runtime.management.get(kind,workspace,id).name};
+    },linkOrigin).then(value=>{link=value},e=>{
+      reason=e instanceof Error&&['LINK_BUSY','LINK_UNKNOWN'].includes(e.message)?e.message:'LINK_UNSAFE';
+    }).finally(()=>{opening=undefined});
+  }
   const allowedHosts = new Set<string>();
   const server = createServer(async (request, response) => {
     let entered=false,ownsBackup=false;
@@ -278,8 +290,16 @@ export async function startLocalHost(options: { team?:TeamAuthority; linkDir?:st
         await backup(request,response,{dir:store.dataDir,actor,w:store.workspace.id,pi:pi.backup,switchTo});
         return;
       }
+      if(request.url==='/api/personal-link/recheck'){
+        request.resume();
+        if(request.method!=='POST'||!origin||request.headers['x-aurora-link']!=='1'||request.headers['content-type']!=='application/json'){
+          response.writeHead(403).end();return;
+        }
+        await ensureLink();
+        response.writeHead(link&&!stopping?204:503).end();return;
+      }
       if(request.url==='/api/personal-link'){
-        if(!link){response.writeHead(503).end();request.resume();return;}
+        if(!link){response.writeHead(503,{'X-Aurora-Link-State':reason}).end();request.resume();return;}
         await link.http(request,response);return;
       }
       if(await runtime.handleAccounts(request,response))return;
@@ -355,6 +375,7 @@ export async function startLocalHost(options: { team?:TeamAuthority; linkDir?:st
   async function shutdown(){
     stopping=true;
     runtime.pi.changed?.();
+    await opening;
     await link?.close();
     const {store,semantic,pi}=runtime;
     // A failed bind owns no listener. A failed assembly must not leave a healthy socket.
@@ -394,15 +415,8 @@ export async function startLocalHost(options: { team?:TeamAuthority; linkDir?:st
     ready=true;
     runtime.team?.wake();
     runtime.pi.wake?.();
-    if(options.linkDir){
-      try{
-        link=await startLink(options.linkDir,()=>{
-          if(!ready||stopping||maintenance||exclusive||!runtime.store.available)throw Error('BUSY');
-          const workspace=runtime.store.workspace.id;
-          return {workspace,generation:token,mail:runtime.handleAccounts,work:runtime.work,label:(kind,id)=>runtime.management.get(kind,workspace,id).name};
-        },'http://127.0.0.1:'+address.port);
-      }catch{/* A busy or unsafe private channel cannot disable the standalone app. */}
-    }
+    linkOrigin='http://127.0.0.1:'+address.port;
+    await ensureLink();
     const host:LocalHost={
       origin: `http://127.0.0.1:${address.port}`,
       get workspace(){return runtime.store.workspace;},
