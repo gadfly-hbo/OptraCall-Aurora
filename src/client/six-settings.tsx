@@ -1,3 +1,4 @@
+import {Monthly} from './business.tsx';
 import {Continuity} from './memory-work.tsx';
 import {LinkManager} from "./personal-link.tsx";
 import {uiText,uiLabel,inEnglish} from './language.ts';
@@ -45,6 +46,7 @@ function Problem({w,a}:{w:string;a:string}){
 }
 export function SixSettings({caseId,task,directory,panel,open,close,theme,apply,prefs,change,changed,history,context}:Props){
  const w=directory.workspace.id,a=directory.actor.id;
+ const [monthly,plan]=useState(false);
  const state=usePolicy(w,a,!['agents','space','profile','backup','help','intro','appearance','sort','view','cases'].includes(panel));
  const {policy:p,api}=state;
  const [rows,display]=useState<Usage[]>(),[failed,fail]=useState(false),[confirm,ask]=useState(false);
@@ -94,7 +96,9 @@ export function SixSettings({caseId,task,directory,panel,open,close,theme,apply,
  <Option name={uiText("撤销授权…")} click={()=>ask(true)}/></>}
  {confirm&&<div className="sx-end"><button onClick={()=>ask(false)}>{uiText("取消")}</button><button className="sx-main" onClick={async()=>{if(await state.save({type:'revoke'}))ask(false)}}>{uiText("确认撤销")}</button></div>}
  <label><input type="checkbox" checked={p.discovery} onChange={()=>void state.save({type:'discovery',value:!p.discovery})}/>{uiText(" 允许跨工作发现")}</label></>}
- {panel==='grants'&&p&&<Continuity key={p.revision} state={state}/> }
+ {panel==='grants'&&p&&<>{p.localBusiness&&<Option name={inEnglish()?'Business learning':'业务学习'} value={p.continuity?.monthly?.toLocaleString()} click={()=>plan(true)}/>}
+ {monthly&&<Monthly w={w} state={state} close={()=>plan(false)}/>}
+ {(!p.localBusiness||p.continuity&&!p.continuity.monthly)&&<Continuity key={p.revision} state={state}/>}</>}
  {panel==='checks'&&p&&<CheckPreferences inline state={state} compact={false}/>}
  {panel==='usage'&&<><p>{failed?uiText('使用记录读取失败'):rows?uiText('最近 ')+rows.length+uiText(' 条记录'):uiText('正在读取…')}</p>
  <Option name={uiText("旧讨论记录")} click={history}/>{rows?.map((r,i)=><details key={i}><summary>{r.purpose} · {r.state}</summary>{r.at}　{r.processor||r.recipient}<p>{r.object}</p>{r.passages.join(' · ')}</details>)}</>}

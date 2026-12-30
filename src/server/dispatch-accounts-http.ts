@@ -1,3 +1,4 @@
+import {localBusiness} from './business.ts';
 import {compareReply,feedback} from './dispatch-feedback.ts';
 import type {ReplyDecision,ReplyFeedback} from '../shared/dispatch.ts';
 import {replies} from './dispatch-replies.ts';
@@ -61,7 +62,7 @@ export function accountHttp(root:RootCommands,workspace:string,actor:string,dir:
      if(!uuid(check[1])||data.workspaceId!==workspace||!uuid(data.operationId)||!uuid(data.roundId)||
       typeof data.key!=='string'||!/^[a-f0-9]{64}$/u.test(data.key)||
       Object.keys(data).sort().join()!=='action,expectedRevision,key,operationId,reason,roundId,verified,workspaceId')throw Error('INVALID_INPUT');
-     json(res,200,inbox.review(check[1],data as unknown as ReplyDecision));return true;
+     const hint=inbox.review(check[1],data as unknown as ReplyDecision);await inbox.collect(workspace,hint);json(res,200,hint);return true;
     }
     if(check[2]&&['/save','/stored','/part'].includes(check[2])){
      const {key,digest,roundId,part}=data;
@@ -73,10 +74,15 @@ export function accountHttp(root:RootCommands,workspace:string,actor:string,dir:
      }
      if(typeof digest!=='string'||!/^[a-f0-9]{64}$/u.test(digest))throw Error('INVALID_INPUT');
      if(check[2]==='/part'&&fields==='digest,key,part,workspaceId'&&typeof part==='number'){
-      json(res,200,await inbox.part(workspace,check[1],key,part,digest));return true;
+      const result=await inbox.part(workspace,check[1],key,part,digest);
+      await localBusiness.get(root.assistant.policy)?.download(check[1],key,digest);
+      json(res,200,result);return true;
      }
      if(check[2]==='/save'&&fields==='digest,key,roundId,workspaceId'&&uuid(roundId)){
-      json(res,200,await inbox.save(workspace,check[1],roundId,key,digest));return true;
+      const result=await inbox.save(workspace,check[1],roundId,key,digest);
+      const area=localBusiness.get(root.assistant.policy);
+      if(area&&result.files.length)await area.download(check[1],key,digest);
+      json(res,200,area?await inbox.stored(workspace,check[1],key):result);return true;
      }
      throw Error('INVALID_INPUT');
     }

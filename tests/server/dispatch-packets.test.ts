@@ -129,7 +129,7 @@ for(const format of ['copy','markdown','zip'] as const)test('A07 SF01 T02 '+form
  assert.equal(r.selfCompletions.view(w,id).qualification,'known_local');
  assert.equal(f.view().handoffs.length,0);
  await f.api().register({...f.base(),packetId:input.operationId,recipient:'合作方',occurredAt:new Date().toISOString(),files:[]});
- assert.equal(r.tasks.detail(w,id).canAssociate,false);
+ assert.equal(r.tasks.detail(w,id).canAssociate,true);
  assert.equal(r.selfCompletions.view(w,id).qualification,'external_trace');
  assert.throws(()=>r.selfCompletions.write({workspaceId:w,taskId:id,operationId:randomUUID(),expectedRevision:f.view().item.revision,action:'complete',note:'已有委托'}));
 });

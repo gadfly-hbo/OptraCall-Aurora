@@ -32,6 +32,9 @@ export async function runLocalHost(profile: LaunchProfile = 'standard') {
   if(profile!=='model-trial'&&(profile==='product'||!process.env.AURORA_DATA_DIR||process.env.AURORA_LINK_DIR)){
     options.linkDir=process.env.AURORA_LINK_DIR||join(homedir(),'.aurora-link');
   }
+  if(profile!=='model-trial'&&(profile==='product'||!process.env.AURORA_DATA_DIR||process.env.AURORA_BUSINESS_HOME)){
+    options.businessHome=realpathSync(process.env.AURORA_BUSINESS_HOME||homedir());
+  }
   const host = await startLocalHost(options);
   let stopping = false;
   const stop = (): void => {

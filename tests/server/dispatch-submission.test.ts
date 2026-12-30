@@ -978,3 +978,34 @@ test('E05 E13 '+verdict+' '+transportState+' F20 two isolated stores, loopback S
   assert.equal(messages.length,3);
  }
 });
+
+test('02 matched MIME automatically reaches the task folder once per distinct body, without accepting a delivery',async t=>{
+ const {createBusiness,localBusiness}=await import('../../src/server/business.ts');
+ const {createTransport}=await import('nodemailer');
+ const {readdirSync,readFileSync,unlinkSync}=await import('node:fs');
+ const home=realpathSync(mkdtempSync(join(tmpdir(),'reply-copies-')));
+ const f=await setup(t,async()=>({state:'accepted'}));
+ const api=f.api(),req=f.request(),p=await api.preview(req);
+ const {workspaceId,id}=f,roundId=req.packet.operationId;
+ await api.confirm({workspaceId,id,operationId:roundId,token:p.token});
+ const root=f.r(),b=createBusiness(home,join(home,'store'),workspaceId,root);
+ t.after(()=>{b.close();rmSync(home,{recursive:true,force:true})});
+ localBusiness.set(root.assistant.policy,b);b.folders.sync();
+ const task=b.folders.folder(id);
+ const parent=root.dispatchDirectory.sends(workspaceId,id)[0]!.intent.messageId;
+ for(const [i,content] of ['ambiguous','first','first','revision'].entries()){
+  const mid='<msg'+i+'@example.org>';
+  const {message}=await createTransport({streamTransport:true,buffer:true}).sendMail({from:req.to,to:p.from,messageId:mid,subject:'Re: '+p.subject,
+   inReplyTo:parent,attachments:[{filename:'result.txt',content}]});
+  assert.ok(Buffer.isBuffer(message));
+  const inbox=replies(root,f.book(),{clientId:'',clientSecret:''},async(_cred,[r])=>({partial:false,
+   items:[{key:'mail'+i,from:r!.to,to:[r!.from],at:r!.at,junk:!i,automatic:false,thread:'',messageId:mid,subject:'Re: '+r!.subject,references:[parent]}]}),async()=>message);
+  await inbox.check(workspaceId,id);
+  assert.equal(readdirSync(task).length,[0,1,1,2][i]);
+ }
+ assert.equal(readFileSync(join(task,'result (2).txt'),'utf8'),'revision');
+ unlinkSync(join(task,'result.txt'));
+ const saved=root.dispatchDirectory.archive.saved(workspaceId,id);
+ assert.equal(saved.length,3);assert((await root.dispatchDirectory.archive.stored(workspaceId,id,saved[2]!.key)).files[0]?.contentId);
+ assert.equal(f.view().facts.length,1);
+});

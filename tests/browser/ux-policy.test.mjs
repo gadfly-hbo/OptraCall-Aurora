@@ -172,7 +172,7 @@ test('B03 stale selection blocks even metadata and snapshot export, deselection 
  assert.doesNotMatch(await page.locator('dialog dialog pre').innerText(),/首次体验口径/);
 });
 
-test('T02 an independent task stays eligible after download and locks first association on actual transfer',async t=>{
+test('T02 an independent task stays eligible after download and can still be linked after recorded transfer',async t=>{
  const {page,origin,post,button}=await trial(t);
  const {workspaceId}=await releaseScenario(origin);
  const task=(await post('/api/tasks',{workspaceId,name:'外发准备已留痕',initialBrief:{body:'核对数据',references:[],providedBy:''}})).item;
@@ -185,17 +185,18 @@ test('T02 an independent task stays eligible after download and locks first asso
  assert.equal((await read()).canAssociate,true);
  await button('编辑基本信息').click();
  assert(await button('前往关联 Case').isEnabled());
+ await button('前往关联 Case').click();
+ await button('确认关联').waitFor();
  await page.keyboard.press('Escape');
  await button('外发与进展').click();
  await button('外发任务').click();await chooseDispatch(page,'manual');
  await registerPrepared(page,'合成接收人');
  await page.reload();
  await button('编辑基本信息').click();
- await page.getByText(/当前状态不允许关联|尚未转交且无协作记录/).waitFor();
- assert(await button('前往关联 Case').isDisabled());
+ assert(await button('前往关联 Case').isEnabled());
  const view=await (await page.request.get(origin+'/api/tasks/'+task.id)).json();
  assert.equal(view.item.caseId,null);
- assert.equal(view.canAssociate,false);
+ assert.equal(view.canAssociate,true);
 });
 
 test('B03 W01 narrow and desktop handoff choices separate same-title assets with exact historical categories',async t=>{

@@ -1,3 +1,4 @@
+import {BusinessFolder} from './business.tsx';
 import {ImportedAssignment} from './entrusted.tsx';
 import {TaskHelp} from './memory-work.tsx';
 import type {EmailPreview} from "../shared/dispatch.ts";
@@ -361,6 +362,7 @@ export function TaskDesk({registered,checkingTask,verifyingSave,desk,detail,b,c,
  <div>{uiText("优先级　")}{uiLabel({high:'高',normal:'普通',low:'低'}[t.priority])}</div><div>{uiText("用途　")}{t.purpose||uiText('未设置')}</div>
  <Option name={uiText("编辑任务信息")} click={()=>open('edit')}/>
  {t.caseId?<><p>{uiText("主 Case　")}{parent?<button className="text-link" onClick={openParent}>{parent.name}</button>:uiText('暂不可读')}</p><TaskStrategyPanel task={t} navigate={navigate} changed={retry} blocked={readonly}/></>:detail.canAssociate&&<Option name={uiText("关联 Case")} click={()=>open('associate')}/>}
+ <BusinessFolder w={w} task={id}/>
  {!readonly&&actor&&<TaskHelp key={w+actor+id+t.revision} w={w} actor={actor} id={id} revision={t.revision}/>}
  {history}</div></Sheet>}
  {panel==='note'&&actor&&<PrivateNote w={w} actor={actor} id={id} close={close}/>}

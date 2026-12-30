@@ -175,9 +175,14 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
      break;
     }
     case 'endContinuity':delete p.continuity;break;
+    case 'learningPause':{
+     if(!p.continuity?.monthly||typeof x.value!=='boolean'||!x.value&&!authorized(p,processor))invalid();
+     p.continuity.paused=x.value;break;
+    }
     case 'continuity':{
+     if(x.monthly!==undefined&&(!Number.isSafeInteger(x.monthly)||x.monthly<1||!x.workspace||x.requests!==0||x.keepBudget))invalid();
      if(!processor||x.risk!==undefined&&typeof x.risk!=='boolean'||x.review!==undefined&&typeof x.review!=='boolean'||typeof x.assist!=='boolean'||typeof x.workspace!=='boolean'||!Number.isSafeInteger(x.requests)||
-        x.requests<0||x.requests>1000||!x.requests&&!x.assist&&!x.review||!Number.isSafeInteger(x.modelRevision))invalid();
+        x.requests<0||x.requests>1000||!x.monthly&&!x.requests&&!x.assist&&!x.review||!Number.isSafeInteger(x.modelRevision))invalid();
      // The first opt-in explicitly covers future workspace business and private memory.
      // Never replace a narrower, paused or processor-bound grant.
      if(!p.grant&&x.workspace&&p.state==='off'){
@@ -190,7 +195,7 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
      const old=authorized(p,processor);
      if(x.keepBudget!==undefined&&(typeof x.keepBudget!=='boolean'||x.keepBudget&&!old))invalid();
      // An unanswered request stays charged. Do not replay its window on a new limit.
-     p.continuity={processor,...(x.risk?{risk:true}:{}),...(x.review?{review:true}:{}),requests:x.keepBudget?old!.requests:x.requests,assist:x.assist,id:randomUUID(),grant:g.operation,
+     p.continuity={processor,...(x.monthly?{monthly:x.monthly,paused:!!old?.paused}:{}),...(x.risk?{risk:true}:{}),...(x.review?{review:true}:{}),requests:x.keepBudget?old!.requests:x.requests,assist:x.assist,id:randomUUID(),grant:g.operation,
       position:{...watermark(db,w,actor),...(old?.pendingTo??old?.position)}};
      break;
     }
@@ -258,8 +263,8 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
  // unresolved request receipts independently of the UI's recent history.
  function learningStatus(processor:string):import('../shared/assistant.ts').LearningStatus{
   const p=read(),c=p.continuity,live=authorized(p,processor);
-  const state=!c?'disabled':p.state==='paused'?'paused':!live?'changed':
-   c.pending&&!c.pendingTo?'blocked':!c.requests?'exhausted':'ready';
+  const state=!c?'disabled':c.paused||p.state==='paused'?'paused':!live?'changed':
+   c.pending&&!c.pendingTo?'blocked':!c.monthly&&!c.requests?'exhausted':'ready';
   const status:import('../shared/assistant.ts').LearningStatus={state,sent:0,pending:0,failed:0,revised:0,processed:false,backlog:'unknown'};
   if(!c)return status;
   status.requests=c.requests;
@@ -331,8 +336,8 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
    const expected=nextWindow(db,w,actor,{...p,continuity:check},processor,work.to);
    if(!expected||work.receipt!==expected.receipt||expected.id!==work.id||JSON.stringify(expected.keys)!==JSON.stringify(work.keys))invalid();
    if(action==='start'){
-    if(c.pending||c.requests<=0||learningSources?.some(k=>!work.keys.includes(k)))invalid();
-    c.pending=work.id;c.pendingTo=expected.to;c.requests--;
+    if(c.pending||c.paused||!c.monthly&&c.requests<=0||learningSources?.some(k=>!work.keys.includes(k)))invalid();
+    c.pending=work.id;c.pendingTo=expected.to;if(!c.monthly)c.requests--;
     record({at:new Date().toISOString(),object:'workspace:'+w,operation:work.id,requestId:randomUUID(),recipient:processor,
      purpose:'后台学习',state:'提交待核对',passages:[],sources:work.keys,...(learningSources?{learningSources}:{}),epoch:p.epoch,grantId:c.grant,processor});
    }else{

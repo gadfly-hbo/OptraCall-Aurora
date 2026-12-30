@@ -10,7 +10,7 @@ export interface BoundModel extends ModelSnapshot {connection:Route;credential:s
 type Pi=typeof import('@earendil-works/pi-coding-agent');
 type Tools=NonNullable<Parameters<Pi['createAgentSession']>[0]>['customTools'];
 export interface NativeSession {
- verify?():void;before?(payload:unknown):void;after?(status:number):void;
+ verify?():void;before?(payload:unknown,bound?:number):void;meter?(usage:import('../../shared/assistant.ts').TokenParts):void;after?(status:number):void;
  manager:ReturnType<Pi['SessionManager']['create']>;
  systemPrompt:string;
  tools?:Tools;
@@ -79,7 +79,7 @@ export async function openRuntime(config:BoundModel,ctx:Context,native?:NativeSe
   if(auth?.apiKey!==config.credential||(auth.baseUrl&&auth.baseUrl!==connection.baseUrl))throw Error('CREDENTIAL');
   const cwd=native?.manager.getCwd()??dir;
   const settingsManager=pi.SettingsManager.inMemory({cacheWarming:'off',defaultProjectTrust:'never',
-   retry:{enabled:false,provider:{maxRetries:0,timeoutMs:45000}},compaction:{enabled:!!native}});
+   retry:{enabled:false,provider:{maxRetries:0,timeoutMs:45000}},compaction:{enabled:!!native&&!native.meter}});
   let providerFailure:Error|undefined;
   const systemPrompt=native?.systemPrompt??'Reply only OK. Connection check. No tools.';
   const resourceLoader=new pi.DefaultResourceLoader({cwd,agentDir:dir,settingsManager,
@@ -89,6 +89,7 @@ export async function openRuntime(config:BoundModel,ctx:Context,native?:NativeSe
    extensionFactories:[api=>{
     api.on('before_agent_start',()=>({systemPrompt}));
     api.on('message_end',({message})=>{
+     if(message.role==='assistant'&&native?.meter)native.meter(message.usage);
      if(message.role!=='assistant'||!message.errorMessage)return;
      providerFailure=failure(status,message.errorMessage);
      return {message:{...message,errorMessage:providerFailure.message}};
@@ -98,7 +99,7 @@ export async function openRuntime(config:BoundModel,ctx:Context,native?:NativeSe
      // Recheck every native provider round, including follow-up after a tool.
      // Extension errors alone need not abort dispatch. Cancel the owner as well.
      if(native?.verify){
-      try{native.verify();native.before?.(event.payload);}catch{ctx.cancel();return {};}
+      try{native.verify();native.before?.(event.payload,model.contextWindow+(model.api==='openai-responses'?1536:model.maxTokens));}catch{ctx.cancel();return {};}
      }
      if(model.api==='openai-responses'&&event.payload&&typeof event.payload==='object')
       return {...event.payload,max_output_tokens:native?1536:160,store:false};

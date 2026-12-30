@@ -1,3 +1,4 @@
+import {unsettledSubmission} from './channel-eligibility.ts';
 import {deliveryTableExists} from './delivery-schema.ts';
 import {SELF_COMPLETION_EVENTS} from './self-completion-schema.ts';
 import type {CaseStrategy} from '../shared/case-strategy-contracts.ts';
@@ -28,12 +29,12 @@ export function createTaskManagement(db:DatabaseSync,p:Port):TaskManagementComma
  function baseline(input:{workspaceId:string;id:string;expectedRevision:number}){p.scope(input.workspaceId);if(!Number.isSafeInteger(input.expectedRevision)||input.expectedRevision<1)p.fail('INVALID_INPUT');const task=p.getTask(p.uuid(input.id));if(task.revision!==input.expectedRevision)p.fail('REVISION_CONFLICT',task);return task;}
  function newWork(t:TaskRoot){if(t.caseId&&p.getCase(t.caseId).status==='closed')p.fail('PARENT_CLOSED');}
  function parent<T>(get:()=>T):TaskParent<T>{try{return {state:'ready',item:get()};}catch(e){return {state:e&&typeof e==='object'&&'code' in e&&e.code==='NOT_FOUND'?'missing':'unavailable',item:null};}}
- /** Birth provenance and the current closed composition both matter. Old rows
-  * without provenance stay unknown. I04 must replace this with its actual
-  * handoff/attempt/delivery trace query before enabling Collaboration writes. */
+ // Historical association is metadata. In-flight submissions still own the
+ // task revision until reconciled. A missing origin never grants local execution.
  function canAssociate(t:TaskRoot){
-  return t.caseId===null&&['draft','ready'].includes(t.status)&&never(t)&&
-   !(collaborationTableExists(db)&&db.prepare('SELECT 1 FROM handoffs WHERE workspace_id=? AND task_id=?').get(w,t.id));
+  return t.caseId===null&&t.workspaceId===w&&t.projectId===null&&
+   !!db.prepare("SELECT 1 FROM root_events WHERE workspace_id=? AND kind='task' AND subject_id=? AND task_id=? AND action='created' AND case_id IS NULL").get(w,t.id,t.id)&&
+   !unsettledSubmission(db,w,t.id)&&!db.prepare("SELECT 1 FROM market_intents WHERE workspace_id=? AND task_id=? AND state IN ('pending','unknown')").get(w,t.id);
  }
  function never(t:TaskRoot){return !hasCollaborationTrace(db,w,t.id)&&['draft','ready','terminated'].includes(t.status)&&!!db.prepare('SELECT 1 FROM task_origins WHERE workspace_id=? AND task_id=?').get(w,t.id);}
  function qualifyCorrection(t:TaskRoot,reason?:string){let correction=['done','terminated'].includes(t.status);try{newWork(t);}catch{correction=true;}if(correction&&!reason?.trim())p.fail('INVALID_INPUT');}
@@ -86,8 +87,9 @@ export function createTaskManagement(db:DatabaseSync,p:Port):TaskManagementComma
    return p.operation(input.operationId,{action:'task-associate',input},()=>{
     const before=baseline(input);
     if(!canAssociate(before))p.fail('INVALID_STATE');
-    const c=p.getCase(input.caseId);if(c.revision!==input.expectedCaseRevision)p.fail('REVISION_CONFLICT');if(c.status==='closed')p.fail('PARENT_CLOSED');
-    const after=p.updateTask(before,{case_id:c.id});const selectedStrategy=p.strategyCreated(after,input,input.operationId);event(before,after,input.operationId,'task_organized',{caseId:{before:null,after:c.id},...(selectedStrategy?{strategy:{before:null,after:{caseId:c.id,strategyId:selectedStrategy.id,version:selectedStrategy.revision}}}:{})},undefined,c.id);return after;
+    const c=p.getCase(input.caseId);if(c.revision!==input.expectedCaseRevision)p.fail('REVISION_CONFLICT');if(c.status==='closed'&&(input.strategyId!=null||input.expectedStrategyRevision!=null))p.fail('PARENT_CLOSED');
+    const after=p.updateTask(before,{case_id:c.id});
+    const selectedStrategy=c.status==='closed'?null:p.strategyCreated(after,input,input.operationId);event(before,after,input.operationId,'task_organized',{caseId:{before:null,after:c.id},...(selectedStrategy?{strategy:{before:null,after:{caseId:c.id,strategyId:selectedStrategy.id,version:selectedStrategy.revision}}}:{})},undefined,c.id);return after;
    });
   },
   organize(input){keys(input,['workspaceId','operationId','id','expectedRevision','projectId']);p.scope(input.workspaceId);if(input.projectId!==null)p.uuid(input.projectId);

@@ -108,3 +108,20 @@
 .td-memory.td-risk>div>button{margin:4px 6px 4px 0;padding:7px 13px;border-radius:8px;background:#fff;color:#683a09;border:1px solid #cba567}
 .td-memory.td-risk>div>button:last-child{background:#754204;color:#fff}
 .td-memory article+article{margin-top:12px;border-top:1px solid var(--line)}
+.business-files,.business-panel {line-height:1.65;overflow-wrap:anywhere}
+.business-files small {display:block;color:var(--muted)}
+.business-files .text-link {padding:6px 0}
+.business-panel :is(small,p) {color:var(--muted);margin:0}
+.business-panel :is(select,input[type=number]) {display:block;width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:inherit;font:inherit;margin-top:6px}
+.business-panel progress {width:100%;height:10px;accent-color:var(--accent)}
+.business-panel details {padding:12px 0;border-bottom:1px solid var(--line)}
+.business-panel summary {cursor:pointer}
+.business-actions {display:flex;justify-content:space-between;gap:16px;margin:14px 0;flex-wrap:wrap}
+.business-panel .sx-main {margin-right:18px}
+.business-panel h2,.business-panel h3 {margin:16px 0 8px}
+.business-panel p,.business-panel small {font-size:14px;line-height:1.65}
+.six-layer .task-association-form {padding:16px 0}
+.six-layer .task-association-form fieldset {border:0;padding:0;margin:0;min-width:0}
+.six-layer .task-association-form .field-hint {font-size:14px;overflow-wrap:anywhere}
+.business-panel details label {display:block;margin:10px 0}
+.six-layer form:has(.task-association-form) .dialog-footer {background:none;border:0;padding:12px 0}

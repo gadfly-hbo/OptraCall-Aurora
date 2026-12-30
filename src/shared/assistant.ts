@@ -56,7 +56,7 @@ export type Limit={mode:'inherit'|'current'|'local';outbound:boolean};
 export type Grant={memory?:boolean;excluded?:string[];source?:'attached'|'space';caseId?:string;excerpt?:string;mode:'case'|'workspace'|'work'|'custom'|'once';future:boolean;knowledge:boolean;business:boolean};
 export interface CheckOptions {first:boolean;follow:boolean;draft:boolean;requests:number}
 export interface Policy {
- continuity?:{risk?:boolean;review?:boolean;id:string;grant:string;processor:string;requests:number;assist:boolean;
+ continuity?:{monthly?:number;paused?:boolean;risk?:boolean;review?:boolean;id:string;grant:string;processor:string;requests:number;assist:boolean;
   position:{records:number;repairs?:number;arrivals?:number;receipts?:number;reviews:number;self:number};pending?:string;pendingTo?:{records:number;repairs?:number;arrivals?:number;receipts?:number;reviews:number;self:number};last?:string};
  experiences?:Record<string,{text:string;ignored:boolean;declinedFormal?:true}>;
  checks?:CheckOptions&{id:string;processor:string};
@@ -67,7 +67,11 @@ export interface Policy {
 }
 export type OwnerMemory={key:string;name:string;qualification:string;stopped?:boolean;limited?:boolean;
  detail?:{title:string;text:string;quote:string;boundary:string;kind:string;at:string;link:string;version?:number;uses:{title:string;link:string}[]}};
+export type MaterialLog={key:string;name:string;status:'history'|'pending'|'unknown'|'learned'|'unreadable'|'deferred'|'excluded';note:string;quote:string};
+export type TokenParts={input:number;output:number;cacheRead:number;cacheWrite:number};
+export type LearningBudget={calls:number;required:number;zone:string;month:string;used:number;held:number;prior:number;device:{used:number;held:number};cap:number|null;available:number|null;last?:TokenParts;at?:string};
 export type LearningStatus={
+ budget?:LearningBudget;materials?:MaterialLog[];unreadable?:number;
  state:'disabled'|'paused'|'changed'|'blocked'|'exhausted'|'ready';
  requests?:number;sent:number;pending:number;failed:number;revised:number;lastRevision?:string;lastDispatch?:string;
  backlog:'unknown'|'unprocessed'|'caughtUp';processed:boolean;
@@ -75,7 +79,8 @@ export type LearningStatus={
 export type PolicyChange=
  |{type:'omitOnce';task:string;key:string;omit:boolean;version:number}
  |{type:'riskResponse';task:string;stamp:string;state:'known'|'later'|'resolved'}
- |{type:'continuity';risk?:boolean;keepBudget?:boolean;review?:boolean;requests:number;assist:boolean;workspace:boolean;modelRevision:number;processorKey?:string}
+ |{type:'learningPause';value:boolean}
+ |{type:'continuity';monthly?:number;risk?:boolean;keepBudget?:boolean;review?:boolean;requests:number;assist:boolean;workspace:boolean;modelRevision:number;processorKey?:string}
  |{type:'endContinuity'}
  |{type:'memory';key:string;action:'correct'|'stop'|'restore'|'delete';qualification:string;relearn?:'block'|'allow'}
  |({type:'checks'}&CheckOptions)
@@ -95,6 +100,7 @@ export interface Usage {
 }
 export type DecisionHelp={omitted:boolean;impact:number;evidence:string;version:number;key:string;title:string;method:string;boundary:string};
 export interface PolicyView extends Policy{
+ localBusiness?:boolean;
  modelRevision?:number;processorKey?:string;
  valid:boolean;workspace:string;model:string;
  objects:{key:string;name:string;parent?:string;version?:number}[];

@@ -1,3 +1,4 @@
+import {localBusiness} from '../business.ts';
 import {memoryWorker,taskHelps} from './memory-work.ts';
 import {randomUUID} from 'node:crypto';
 import type {DeliveryReceipt} from '../../shared/delivery-contracts.ts';
@@ -86,7 +87,7 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
    objects.push(...page.items.map(x=>({key:'knowledge:'+x.id,version:x.currentVersion,name:'知识 · '+x.name+' v'+x.currentVersion})));
    offset=page.nextOffset;
   }while(offset!==null);
-  return {...p,objects,modelRevision:model?.revision??0,processorKey:processor(),valid:!!processor()&&p.grant?.processor===processor(),
+  return {...p,...(localBusiness.has(index.policy)?{localBusiness:true}:{}),objects,modelRevision:model?.revision??0,processorKey:processor(),valid:!!processor()&&p.grant?.processor===processor(),
    workspace:api.workspaceSettings.read(w).workspace.name,model:model&&processor()?model.provider+' / '+model.model+' · '+(api.location?.()??model.route):''};
  }
  function reference(thread:Thread){return sessions.bind(identity(thread),true,{systemPrompt:prompt(false)});}
@@ -373,7 +374,21 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
    if(Object.keys(x).sort().join()!==required)reject();
   }
   if(typeof c!=='string')reject();
-  if(action==='learning-status'){keys();if(c)reject();return index.policy.learningStatus(processor());}
+  if(action==='learning-status'){
+   keys();if(c)reject();
+   const status=index.policy.learningStatus(processor()),area=localBusiness.get(index.policy);
+   if(area){
+    const current=index.policy.read().continuity;
+    status.budget=area.budget.status(current?.monthly);
+    if(current?.monthly&&!['disabled','changed'].includes(status.state)){
+     status.materials=area.materials.entries();
+     status.unreadable=area.materials.errors();
+    }
+    if(current?.monthly)delete status.requests;
+    if(status.state==='ready'&&status.budget.available!==null&&status.budget.available<Math.max(1,status.budget.required))status.state='exhausted';
+   }
+   return status;
+  }
   if(action==='memory-directory'){keys();if(c)reject();return index.policy.ownerMemories(true,true);}
   if(action==='owner-memories'){keys();if(c)reject();return index.policy.ownerMemories(true);}
   if(action==='task-help'){
@@ -456,6 +471,7 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
    if(!change||typeof x.revision!=='number')reject();
    if((change.type==='memory'||change.type==='riskResponse')&&c)reject();
    if(change.type==='omitOnce'&&(c||!taskHelps(api,w,change.task,change.version)?.some(i=>i.key===change.key)))clash();
+   if(change.type==='learningPause'&&c||change.type==='continuity'&&change.monthly!==undefined&&!localBusiness.has(index.policy))clash();
    if(change.type==='continuity'&&(c||!change.processorKey||change.processorKey!==processor()||api.modelSettings.read()?.revision!==change.modelRevision))clash();
    if(change.type==='note')api.get('task',w,change.task);
    if(change.type==='grant'&&(!change.grant||!['case','workspace','work','custom','once'].includes(change.grant.mode)))reject();
@@ -485,7 +501,7 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
     const ref=reference(thread),active=sessions.active(ref);
     if(active)await sessions.port.stop(ref,active);
    }
-   if(change.type==='continuity'||change.type==='resume'||change.type==='discovery'&&change.value)worker.wake();
+   if(change.type==='continuity'||change.type==='learningPause'&&!change.value||change.type==='resume'||change.type==='discovery'&&change.value)worker.wake();
    return policyView();
   }
   if(action==='list'){keys();return {threads:index.list().map(({conversation,target,updatedAt})=>({conversation,target,updatedAt}))};}

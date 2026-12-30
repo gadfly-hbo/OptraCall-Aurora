@@ -15,9 +15,9 @@ import {hash} from '../../src/server/dispatch-files.ts';
 import {submission} from '../../src/server/dispatch-submission.ts';
 import {readDispatch} from '../../src/server/dispatch-mime.ts';
 
-test('A05–06 A09–12 actual Host/UI with memory credentials and captured submission, return, confirm and status',async t=>{
+for(const automatic of [true,false])test(automatic?'02 business workspace automatically saves matched MIME, preserves unmatched headers and offline original':'A05–06 A09–12 actual Host/UI with memory credentials and captured submission, return, confirm and status',async t=>{
  const dir=realpathSync(mkdtempSync(join(tmpdir(),'dispatch-send-ui-')));
- const host=await startLocalHost({dataDir:dir,port:0,modelEnvironment:{},cloudEnvironment:{}});
+ const host=await startLocalHost({dataDir:automatic?join(dir,'store'):dir,...(automatic?{businessHome:dir}:{}),port:0,modelEnvironment:{},cloudEnvironment:{}});
  let browser;
  t.after(async()=>{try{await browser?.close();}finally{await host.close();rmSync(dir,{recursive:true,force:true});}});
  const r=host.management,workspaceId=host.workspace.id;
@@ -30,12 +30,13 @@ test('A05–06 A09–12 actual Host/UI with memory credentials and captured subm
  assert.equal((await (await post({workspaceId,from:'unscoped@example.org'})).json()).problem,'INVALID_INPUT');
  assert.equal((await (await post({workspaceId:randomUUID()})).json()).problem,'INVALID_INPUT');
  const memory=new Map();
- const book=accounts(r.dispatchDirectory,hash(dir),{
+ const book=accounts(r.dispatchDirectory,hash(automatic?join(dir,'store'):dir),{
   async add(id,grant,secret){memory.set(grant,secret);},async get(id,grant){return memory.get(grant);},async remove(id,grant){memory.delete(grant);},
  });
  const sender='owner@qq.com';
  await book.connect({workspaceId,operationId:randomUUID(),expectedRevision:0},'qq',null,async()=>({email:sender,identity:sender,read:true,secret:randomBytes(8).toString('hex')}));
  const task=r.createTask({workspaceId,operationId:randomUUID(),name:'开发一款网页小游戏',initialBrief:{body:'请交付网页版和测试说明。',references:[],providedBy:''}});
+ if(automatic)(await import('../../src/server/business.ts')).localBusiness.get(r.assistant.policy).folders.sync();
  const invented=await post({workspaceId,operationId:randomUUID(),key:'a'.repeat(64)},'/'+task.id+'/original');
  assert.equal((await invented.json()).problem,'CHECK_RESULT');
  const captures=[];
@@ -142,6 +143,18 @@ test('A05–06 A09–12 actual Host/UI with memory credentials and captured subm
  await page.getByText('3 封线索 · 2 封待核').waitFor();
  assert.equal(await page.locator('dialog img').count(),0);
  await shot('replies-390');
+ if(automatic){
+  assert.equal(reads,1);
+  assert.equal(await page.getByText('归属待核对，附件未自动保存。').count(),2);
+  const saved=page.locator('.business-files').filter({hasText:'已保存'});
+  await saved.waitFor();
+  assert.match(await saved.innerText(),/验收.txt/);
+  await saved.scrollIntoViewIfNeeded();await shot('02-attachment-390');
+  await page.setViewportSize({width:1360,height:860});
+  await click('查看已收原信');await page.getByText('原信已保存 · 可离线查看').waitFor();
+  await saved.scrollIntoViewIfNeeded();await shot('02-attachment');
+  assert.equal(reads,1);assert.deepEqual(errors,[]);return;
+ }
  assert.equal(reads,0);
  assert.equal(await page.getByRole('button',{name:'查看原信和附件清单'}).count(),1);
  await click('查看原信和附件清单');

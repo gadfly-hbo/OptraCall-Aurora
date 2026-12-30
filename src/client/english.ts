@@ -1,5 +1,10 @@
 // English UI catalog. Keys are the original Simplified Chinese system copy.
 export const english:Readonly<Record<string,string>>={
+ "· 未改变已读状态": "· Read status unchanged",
+ "归属待核对，附件未自动保存。": "Match pending. No automatic download.",
+ "迁入 Case /": "Move to Case /",
+ "任务身份或外发结果尚待核对。": "Task identity or dispatch outcome is pending verification.",
+ "关联后主 Case 固定，整个任务文件夹随之迁入。已有外部路径可能失效。任务、Case 状态、责任和历史不变。": "The main Case will be fixed. Moving the entire task folder may break external paths. Task and Case status, responsibilities and history stay unchanged.",
  "更正已保存，原通知发送待核，请勿重发。": "Correction saved. Check the earlier notice before proceeding. Do not resend.",
  "原通知已提交，更正未发出，请核对原线程。": "Original notice submitted. The correction has not been sent. Check the original thread.",
  "决定已保存，通知渠道待核。": "Decision saved. Check the notification channel.",

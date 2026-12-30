@@ -1,3 +1,4 @@
+import {LearningPanel} from './business.tsx';
 import {useEffect,useState} from 'react';
 import type {LearningStatus,OwnerMemory,PolicyChange} from '../shared/assistant.ts';
 import {usePolicy} from './assistant-policy.tsx';
@@ -31,12 +32,12 @@ function Progress({s}:{s:LearningStatus}){
   <dt>{t('最近请求记录','Latest receipt')}</dt><dd>{time(s.lastDispatch)}</dd>
   <dt>{t('请求总数','Requests')}</dt><dd>{s.sent} · {t('结果待核','Unresolved')} {s.pending} · {t('服务错误','Service errors')} {s.failed}</dd>
   <dt>{t('可见修订','Visible revisions')}</dt><dd>{['changed','paused','blocked'].includes(s.state)?'—':s.revised} · {time(s.lastRevision)}</dd>
-  <dt>{t('剩余请求','Requests left')}</dt><dd>{s.requests??'—'}</dd>
+  {s.requests!==undefined&&<><dt>{t('剩余请求','Requests left')}</dt><dd>{s.requests??'—'}</dd></>}
  </dl><p>{t('按本次授权统计。未决请求仍占额度。查看状态不会启动学习。','For this authorization. Unresolved requests use quota. Viewing status does not start learning.')}</p></>;
 }
 
 export function KnowledgeMemory({w,actor,status}:{w:string;actor:string;status:boolean}){
- const {api,policy,error,save}=usePolicy(w,actor);
+ const access=usePolicy(w,actor),{api,policy,error,save}=access;
  const [data,set]=useState<OwnerMemory[]|LearningStatus>(),[failed,fail]=useState(false),[tick,reload]=useState(0);
  const [search,query]=useState(''),[selected,select]=useState(''),[edit,mode]=useState(''),[text,write]=useState('');
  const [filter,choose]=useState(0);
@@ -71,7 +72,7 @@ export function KnowledgeMemory({w,actor,status}:{w:string;actor:string;status:b
   {error&&<p role="alert">{uiLabel(error)}</p>}
   {notice&&<p role="status">{notice}</p>}
   {failed?<p role="alert">{t('暂时无法读取本机记录','Records unavailable')} <button className="text-link" onClick={()=>reload(n=>n+1)}>{uiText('重试')}</button></p>:
-   !data?<p role="status">{t('正在读取','Loading')}</p>:!Array.isArray(data)?<Progress s={data}/>:
+   !data?<p role="status">{t('正在读取','Loading')}</p>:!Array.isArray(data)?<>{data.budget&&<LearningPanel w={w} state={access} data={data} refresh={()=>reload(x=>x+1)}/>}{(!data.budget||!policy?.continuity?.monthly)&&<Progress s={data}/>}</>:
    m&&d?<article>
     <button className="text-link" onClick={()=>{select('');mode('');permit(false);report('')}}>‹ {memoryLabel(memoryTabs[0]!)}</button>
     <h2>{d.title}</h2><small>{summary(m)}</small><p>{d.text}</p>

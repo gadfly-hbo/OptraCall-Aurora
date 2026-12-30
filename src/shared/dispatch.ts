@@ -68,6 +68,7 @@ export type ReplyDecision={
 };
 export type ReplyReview={revision:number;action:'link'|'exclude';roundId:string;at:string;reason:string};
 export type ReplyHint={
+ archived?:boolean;files?:string[];
  blocked?:boolean;
  comparison?:{sentAt:string;to:string;server:'missing'|'same'|'different'|'conflict';reference:'sent'|'ledger'|'other'|'none'};
  review?:ReplyReview;originalSubject?:string;recipient?:string;
