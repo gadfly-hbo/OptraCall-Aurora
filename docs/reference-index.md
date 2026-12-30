@@ -70,6 +70,8 @@
 
 ## 复用、工程来源与历史证据
 
+**版本管理与发布管理**　[正式规则及 D1–D6](version-management.md) · [工程衔接](engineering-workflow.md#产品版本与发布管理) · [第一阶段交付](../openspec/changes/version-governance-phase1/result.md)。产品发行号、专题设计版本与业务对象历史分别管理。
+
 三份复用报告、批准SHA与边界见[复用评估固化](reuse-baseline.md)。原调查／复核结果在 `reference/optracall/openspec/changes/management-hub-semantic-reuse-assessment/` 与 `management-hub-platform-reuse-assessment/`，本次固化输入在 `aurora-development-preparation/`。
 
 规则来源见[继承说明](rule-inheritance.md)；旧工程规范、会话接入、分析Skill编写／评估及verification接入文档作为历史来源携带，不成为新产品内置分析能力。源代码不搬入运行目录，其旧路径及精确来源状态由 [source-manifest](../provenance/source-manifest.json) 和 [历史引用登记](../provenance/historical-reference-gaps.json) 追溯。
