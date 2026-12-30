@@ -29,6 +29,13 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           cache: npm
+      - name: Verify main development numbers at the pushed commit
+        if: github.repository == 'gadfly-hbo/OptraCall-Aurora' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+            git fetch --no-tags --no-recurse-submodules --unshallow --filter=tree:0 origin "$GITHUB_SHA"
+          fi
+          node scripts/dev-version.mjs --main
       - run: npm ci
       - if: matrix.node == '26.14.0'
         name: Verify private CPython and locked Semantica 0.7.0
