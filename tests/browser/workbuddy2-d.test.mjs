@@ -104,7 +104,8 @@ test('WB2-D · 杭州选址 · 真实面板与 Core，宿主模拟及手工对�
  await click('保存交付');await click('本人验收');await seen('要求补交');assert.equal(await button('仅通过本份').count(),0);await shot('missing');
  await click('要求补交');await fill('review','请补周末样本');await click('确认要求补交');
  await click('登记补交');await fill('deliveryText','工作日 30 人，周末 50 人');await click('保存交付');
- await seen('本人验收');await shot('accept');
+ await seen('本人验收');await seen('请补周末样本');
+ await seen('查看说明书 V2');await seen('交付 V2');await shot('accept');
  await click('客流复核 · V1 · 要求补交');assert.match(await f.locator('.inner').innerText(),/请补周末样本/);await f.locator('dialog footer button').click();await click('本人验收');await click('通过并完成任务');await click('确认通过并完成任务');
  assert.equal((await task()).item.status,'done');
  await click('本单目录');await click('说明书');assert.equal(await button('保存正式版').count(),0);
@@ -127,6 +128,8 @@ test('WB2-D · 杭州选址 · 真实面板与 Core，宿主模拟及手工对�
  await edit.fill('本人核实');await click('保存正式版');await seen('说明书 V2');
  await click('本单目录');await click('成果与验收');await click('添加本人报告');await fill('text','租金下降');await click('保存报告');
  await seen('租金下降');await click('自办完成');await fill('reason','已核对');await click('确认自办完成');await shot('self');
+ await open({target:{kind:'task',id:manual.id}},'self-reopen');
+ await seen('自办完成，未作正式验收。已核对');await shot('self-reopen');
  await click('纠正自办完成');await fill('reason','补查');await click('确认纠正自办完成');
  assert.equal((await run({action:'taskView',id:manual.id})).self.history.length,2);
  assert.equal(messages.length,1);assert.deepEqual(errors,[]);

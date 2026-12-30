@@ -171,6 +171,11 @@ test('S1 packaged connector + real local Host, two browser surfaces', {timeout:6
  await b.getByText(/方法或来源已受限/).first().waitFor({timeout:3000});
  await hit(b,'任务列表');
  assert.equal(await b.getByText('另一案任务',{exact:false}).count(),0);
+ const filter=b.getByPlaceholder('查找当前范围内的任务');
+ await filter.fill('仓储');
+ await b.getByText(/复核仓储设备报价/).first().click();
+ await hit(b,'任务列表');
+ assert.equal(await filter.inputValue(),'仓储');
  await b.getByText(/复核仓储设备报价/).first().click();
  assert.equal(await b.getByText('安装费请单列').count(),0);
  await hit(b,'追加说明');
@@ -180,7 +185,8 @@ test('S1 packaged connector + real local Host, two browser surfaces', {timeout:6
  await hit(a,'调整联用范围');
  await a.getByRole('radio',{name:/指定任务/}).check();
  await hit(a,'保存范围');
- await b.getByPlaceholder('查找当前范围内的任务').waitFor();
+ await filter.waitFor();
+ assert.equal(await filter.inputValue(),'');
  assert.equal(await b.getByText(/复核仓储设备报价/).count(),0);
  await hit(a,'调整联用范围');
  await a.getByRole('radio',{name:/当前 Case/}).check();
