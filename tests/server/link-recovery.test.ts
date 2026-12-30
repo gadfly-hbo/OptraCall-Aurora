@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import {test,type TestContext} from 'node:test';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
@@ -130,7 +131,7 @@ test('guard against insecure mode, lock substitution and object replacement betw
  const {listenLink}=await import('../../src/server/link-listener.ts');
  for(const replace of [join(f.linkDir,'listener.sqlite'),f.path]){
   const server=createServer();
-  const first=once(server,'error');
+  const first=once(server,'listening');
   const failed=assert.rejects(listenLink(f.linkDir,server),/LINK_UNSAFE/);
   await first;
   await new Promise<void>(resolve=>setImmediate(resolve));
@@ -148,13 +149,13 @@ test('a new occupant at second bind survives, no retry loop or lost evidence',as
  await (await f.child()).kill();
  const id=f.inode(),server=createServer();
  const {listenLink}=await import('../../src/server/link-listener.ts');
- const listen=server.listen;
+ const publish=fs.linkSync;
  let calls=0;
- t.mock.method(server,'listen',(...args:unknown[])=>{
+ t.mock.method(fs,'linkSync',(...args:Parameters<typeof publish>)=>{
   if(++calls===2)writeFileSync(f.path,'keep',{flag:'wx'});
-  return Reflect.apply(listen,server,args);
+  return publish(...args);
  });
- await assert.rejects(listenLink(f.linkDir,server),{code:'EADDRINUSE'});
+ await assert.rejects(listenLink(f.linkDir,server),{code:'EEXIST'});
  assert.equal(calls,2);
  assert.ok(lstatSync(f.path).isFile());
  assert.equal(lstatSync(join(f.linkDir,f.quarantined()[0]!,'link.sock'),{bigint:true}).ino,id);
@@ -177,6 +178,34 @@ test('unsafe link directory, symlinked lease and hard-linked socket do not permi
  renameSync(f.linkDir,f.linkDir+'-original');
  symlinkSync(f.linkDir+'-original',f.linkDir);
  assert.equal((await manage(host,true)).status,503);
+ assert.equal(f.inode(),id);
+ assert.equal(f.quarantined().length,0);
+});
+
+test('closing an old listener never removes a replacement file or symlink',async t=>{
+ const f=fixture(t);
+ const h=await f.local();
+ const {renameSync}=await import('node:fs');
+ renameSync(f.path,f.path+'.old');
+ writeFileSync(f.path,'keep',{flag:'wx'});
+ const id=f.inode();
+ await h.close();
+ assert.equal(f.inode(),id);
+});
+
+test('a bound relative socket which has not yet started listening is still owned',async t=>{
+ const f=fixture(t);
+ const child=spawn('python3',['-I','-u','-c',`import socket
+s=socket.socket(socket.AF_UNIX)
+s.bind('link.sock')
+print('bound')
+input()`],{cwd:f.linkDir});
+ const exit=once(child,'exit');
+ t.after(async()=>{child.stdin.end('\n');await exit});
+ await Promise.race([once(child.stdout,'data'),exit.then(()=>{throw Error('bind failed')})]);
+ const id=f.inode();
+ const host=await f.local();
+ assert.equal((await manage(host)).headers.get('x-aurora-link-state'),'LINK_BUSY');
  assert.equal(f.inode(),id);
  assert.equal(f.quarantined().length,0);
 });

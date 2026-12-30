@@ -1,5 +1,5 @@
 import {execFileSync} from 'node:child_process';
-import {lstatSync,mkdtempSync,readFileSync,renameSync,writeFileSync} from 'node:fs';
+import fs,{chmodSync,lstatSync,mkdtempSync,readFileSync,realpathSync,renameSync,rmdirSync,unlinkSync,writeFileSync} from 'node:fs';
 import {connect,type Server} from 'node:net';
 import {userInfo} from 'node:os';
 import {join} from 'node:path';
@@ -75,7 +75,12 @@ function assertUnheld(path:string){
   table=readFileSync('/proc/net/unix','utf8');
   check(table.startsWith('Num'));
  }else throw Error('LINK_UNSAFE');
- if(table.includes(path))throw Error('LINK_BUSY');
+ const row=process.platform==='darwin'?/^(?:\S+\s+){8}(.+)$/:/^(?:\S+\s+){7}(.+)$/;
+ for(const line of table.split('\n')){
+  if(!line.endsWith('link.sock'))continue;
+  const addr=row.exec(line)?.[1];
+  if(!addr||!addr.startsWith('/')||addr===path||realpathSync(addr)===path)throw Error('LINK_BUSY');
+ }
 }
 function bind(server:Server,path:string){
  return new Promise<void>((resolve,reject)=>{
@@ -91,26 +96,52 @@ export async function listenLink(dir:string,server:Server){
  privateDir(dir);
  check(Buffer.byteLength(path)<103);
  const lease=acquire(dir);
+ // libuv unlinks its bind path unconditionally on close. Bind to a private
+ // throwaway name of the same length, then publish with exclusive link(2).
+ // No server, including a losing one, ever auto-unlinks the public name.
  try{
   const previous=lstatSync(path,{throwIfNoEntry:false})?socketIdentity(path):undefined;
-  try{await bind(server,path)}
-  catch(e){
-   if(!previous||(e as NodeJS.ErrnoException).code!=='EADDRINUSE')throw e;
-   const verify=()=>{lease.validate();check(previous===socketIdentity(path))};
-   verify();
-   await refused(path);
-   await delay(80);
-   verify();
-   await refused(path);
-   assertUnheld(path);
-   verify();
-   const dest=mkdtempSync(join(dir,'stale-'));
-   verify();
-   renameSync(path,join(dest,'link.sock'));
-   lease.validate();
-   await bind(server,path);
+  const stage=mkdtempSync(join(dir,'.')),local=join(stage,'s');
+  try{
+   await bind(server,local);
+   chmodSync(local,0o700);
+   const source=socketIdentity(local);
+   function publish(){
+    lease.validate();
+    check(source===socketIdentity(local));
+    fs.linkSync(local,path);
+   }
+   try{publish()}
+   catch(e){
+    if(!previous||(e as NodeJS.ErrnoException).code!=='EEXIST')throw e;
+    const verify=()=>{lease.validate();check(previous===socketIdentity(path))};
+    verify();
+    await refused(path);
+    await delay(80);
+    verify();
+    await refused(path);
+    assertUnheld(path);
+    verify();
+    const dest=mkdtempSync(join(dir,'stale-'));
+    verify();
+    renameSync(path,join(dest,'link.sock'));
+    publish();
+   }
+   const published=identity(local);
+   unlinkSync(local);
+   server.once('close',()=>{
+    try{
+     lease.validate();
+     if(identity(path)===published&&lstatSync(path).isSocket())unlinkSync(path);
+    }catch{/* Path changed or disappeared. Preserve ambiguous state. */}
+    finally{lease.release()}
+   });
+  }catch(e){
+   if(server.listening)await new Promise<void>(resolve=>server.close(()=>resolve()));
+   throw e;
+  }finally{
+   try{rmdirSync(stage)}catch{/* Never recursively remove an unexpected entry. */}
   }
-  server.once('close',lease.release);
  }catch(e){
   lease.release();
   throw e;
