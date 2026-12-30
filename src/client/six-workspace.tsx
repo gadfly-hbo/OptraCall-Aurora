@@ -83,7 +83,8 @@ export function SixWorkspace({caseForm,refresh,topic,setTopic,caseAction,directo
   }
   if(map){screen.exit();start(null)}
   if(next==='/cases'&&remembered.current&&!map&&!path.startsWith('/cases'))launch('',false,next);
-  origin.current=next.startsWith('/tasks/')&&(path.startsWith('/cases')||calendar)?path:'';
+  if(!next.startsWith('/tasks/'))origin.current='';
+  else if(!target)origin.current=path.startsWith('/cases')||calendar?path:'';
   navigate(next==='/'?'/?view=tasks':next);
  }
  const compactCase=caseList||/^\/cases\/[a-f0-9-]{36}$/u.test(path);

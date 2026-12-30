@@ -56,7 +56,11 @@ export function TaskHome({activeView,fromCalendar,target,directory,box,navigate,
  const impacted=alert&&hub?.data?.tasks.find(t=>t.id===alert.taskId);
  const needBell=unread!==0&&(unread!==null||!!hub?.readError);
  function read(id:string){
-  if(target&&id!==target)navigate('/');
+  if(target&&id!==target){
+   // A different row changes the addressed task. Only closing returns to the origin.
+   if(id){navigate('/tasks/'+id);return}
+   navigate('/');
+  }
   const previous=list.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
   select(id);show('');helpTopic(id);
   requestAnimationFrame(()=>{
@@ -81,7 +85,7 @@ export function TaskHome({activeView,fromCalendar,target,directory,box,navigate,
    }else if(e.key==='Escape'&&selected){e.preventDefault();read('')}
   }
   document.addEventListener('keydown',key);return()=>document.removeEventListener('keydown',key);
- },[filter,selected]);
+ },[filter,selected,target]);
  function query(s:Scope,f:Filter){
   const folder:MailFolder=s==='active'||s==='today'||s==='outside'?'all':s;
   const result=queryMail(threads,{folder,caseId:f.caseId,query:f.text,needs:false});

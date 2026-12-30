@@ -177,7 +177,13 @@ export function TaskDesk({registered,checkingTask,verifyingSave,desk,detail,b,c,
  const [version,showVersion]=useState<number>();
  const sent=c.view&&lastSent(c.view);
  const adopted=c.view?.handoffs.find(h=>h.id===c.view?.adoptedHandoffId);
- const meta=[detail.parent.item?.name,t.dueDate,t.owner&&(t.owner.kind!=='local'||t.owner.id!==actor)?t.owner.name:'',t.priority==='normal'?'':uiText(t.priority==='high'?'高优先级':'低优先级'),t.purpose].filter(Boolean);
+ const parent=detail.parent.state==='ready'?detail.parent.item:null;
+ function openParent(){
+  if(!parent)return;
+  if(panel)close();
+  navigate('/cases/'+parent.id);
+ }
+ const meta=[t.dueDate,t.owner&&(t.owner.kind!=='local'||t.owner.id!==actor)?t.owner.name:'',t.priority==='normal'?'':uiText(t.priority==='high'?'高优先级':'低优先级'),t.purpose].filter(Boolean);
  const materials=editing?e.materials:s?.materials;
  const refs=editing?e.references:s?.references;
  const [epoch,updateNotices]=useState(0);
@@ -273,6 +279,8 @@ export function TaskDesk({registered,checkingTask,verifyingSave,desk,detail,b,c,
  {(panel==='associate'||panel==='terminate'||panel==='restore')&&
   <TaskForm key={panel} directory={desk.directory} request={{mode:panel,task:detail}} onClose={close}
    refreshDirectory={retry} onSaved={next=>{close();saved(next)}}/>}
+ {parent&&<button className="td-meta" onClick={openParent}>{parent.name}</button>}
+ {parent&&!!meta.length&&'　'}
  {!!meta.length&&<button className="td-meta" onClick={()=>open('detail')}>{meta.join('　')}</button>}
  {readonly&&<p role="status">{uiText("正在核对任务信息 ")}<button onClick={retry}>{uiText("重新读取")}</button></p>}
  {self.failed&&<p role="alert">{uiText("自办资格暂不可读 ")}<button onClick={self.reload}>{uiText("重试")}</button></p>}
@@ -352,7 +360,7 @@ export function TaskDesk({registered,checkingTask,verifyingSave,desk,detail,b,c,
  <div>{uiText("负责人　")}{t.owner?.name??uiText('待指定')}</div><div>{uiText("期望日期　")}{t.dueDate??uiText('未设置')}</div>
  <div>{uiText("优先级　")}{uiLabel({high:'高',normal:'普通',low:'低'}[t.priority])}</div><div>{uiText("用途　")}{t.purpose||uiText('未设置')}</div>
  <Option name={uiText("编辑任务信息")} click={()=>open('edit')}/>
- {t.caseId?<><p>{uiText("主 Case　")}{detail.parent.item?.name??uiText('暂不可读')}</p><TaskStrategyPanel task={t} navigate={navigate} changed={retry} blocked={readonly}/></>:detail.canAssociate&&<Option name={uiText("关联 Case")} click={()=>open('associate')}/>}
+ {t.caseId?<><p>{uiText("主 Case　")}{parent?<button className="text-link" onClick={openParent}>{parent.name}</button>:uiText('暂不可读')}</p><TaskStrategyPanel task={t} navigate={navigate} changed={retry} blocked={readonly}/></>:detail.canAssociate&&<Option name={uiText("关联 Case")} click={()=>open('associate')}/>}
  {!readonly&&actor&&<TaskHelp key={w+actor+id+t.revision} w={w} actor={actor} id={id} revision={t.revision}/>}
  {history}</div></Sheet>}
  {panel==='note'&&actor&&<PrivateNote w={w} actor={actor} id={id} close={close}/>}

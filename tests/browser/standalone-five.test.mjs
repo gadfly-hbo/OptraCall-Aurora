@@ -149,3 +149,92 @@ test('H06 ArrowUp retains explicit creation intent while search is in flight',as
  assert.equal(await p.getByLabel('目标名称',{exact:true}).inputValue(),'复访');
  assert.equal((await tasks()).length,0);
 });
+
+test('01 switching tasks from a Case keeps the selected task open until explicit return',async t=>{
+ const {p,click,tasks}=await start(t);
+ await click('Case');
+ const name=p.getByPlaceholder('新建 Case，输入名称');
+ await name.fill('会员复购');await name.press('Enter');
+ const note=p.getByPlaceholder('在本案记一件事');
+ for(const label of ['核对明细','复查口径']){
+  await note.fill(label);await note.press('Enter');
+  await p.locator('.sc-row').getByText(label,{exact:true}).waitFor();
+ }
+ const before=await tasks(),second=before.find(x=>x.name==='复查口径');
+ const source=p.url();
+ await p.locator('.sc-row').getByText('核对明细',{exact:true}).click();
+ await p.locator('.td-reader h2').getByText('核对明细',{exact:true}).waitFor();
+ await p.locator('.sx-row').getByText('复查口径',{exact:true}).click();
+ assert.equal(new URL(p.url()).pathname,'/tasks/'+second.id);
+ await p.locator('.td-reader h2').getByText('复查口径',{exact:true}).waitFor();
+ assert.equal(await p.locator('.sx-row[aria-pressed=true] span').innerText(),'复查口径');
+ await click('返回列表');await note.waitFor();
+ assert.equal(p.url(),source);
+ await click('任务');
+ await p.locator('.sx-row').getByText('复查口径',{exact:true}).click();
+ await p.locator('.td-reader').getByRole('button',{name:'会员复购',exact:true}).click();
+ await note.waitFor();assert.equal(p.url(),source);
+ assert.deepEqual(await tasks(),before);
+});
+
+test('08 switching language keeps the same tagline in the navigation and Goals',async t=>{
+ const {p,click,host}=await start(t);
+ const slogan=p.locator('.sx-rail .brand>div>span');
+ assert.equal(await slogan.innerText(),'持续做出更好的决策');
+ await click('切换为英文');
+ assert.equal(await slogan.innerText(),'Better Decisions, Continuously.');
+ await p.goto(host.origin+'/goals');
+ const label=p.locator('.page-heading .eyebrow');
+ assert.equal(await label.textContent(),'GOALS · Better Decisions, Continuously.');
+ await click('Switch to Chinese');
+ assert.equal(await label.textContent(),'GOALS · 持续做出更好的决策');
+});
+
+test('01 calendar and task search can switch independent tasks without losing the calendar',async t=>{
+ const {p,click,tasks}=await start(t);
+ await click('日历');await click('今日安排');
+ const quick=p.getByPlaceholder('记一件事');
+ for(const label of ['回访会员','核实订单']){
+  await quick.fill(label);await quick.press('Enter');
+  await p.locator('.sx-today').getByText(label,{exact:true}).waitFor();
+ }
+ const items=await tasks();
+ await click('打开今日日历');await click('周');
+ const calendar=p.url();
+ await p.locator('.vweek').getByText('回访会员',{exact:true}).click();
+ await click('打开任务');
+ const current=label=>p.locator('.td-reader h2').getByText(label,{exact:true}).waitFor();
+ await current('回访会员');
+ await click('搜索任务');await p.getByLabel('搜索关键词').fill('订单');
+ await p.locator('.sx-hit').filter({hasText:'核实订单'}).click();
+ await current('核实订单');
+ assert.equal(new URL(p.url()).pathname,'/tasks/'+items.find(x=>x.name==='核实订单').id);
+ await click('返回日历');await p.locator('.vweek').waitFor();
+ assert.equal(p.url(),calendar);
+ await click('任务');
+ await p.locator('.sx-row').getByText('核实订单',{exact:true}).click();await current('核实订单');
+ await p.keyboard.press('Escape');
+ assert.equal(await p.locator('.sx-reader:visible').count(),0);
+ assert.equal(await p.locator('.sx-row:visible').count(),1);
+});
+
+test('01 narrow linked task opens from search and closes back to the filtered list',async t=>{
+ const {p,click,tasks,host}=await start(t);
+ await click('Case');
+ const name=p.getByPlaceholder('新建 Case，输入名称');
+ await name.fill('会员复购');await name.press('Enter');
+ const note=p.getByPlaceholder('在本案记一件事');
+ await note.fill('核对明细');await note.press('Enter');
+ await p.locator('.sc-row').getByText('核对明细',{exact:true}).waitFor();
+ const [task]=await tasks();
+ await p.setViewportSize({width:390,height:844});
+ await p.goto(host.origin+'/?view=tasks');
+ await click('搜索任务');await p.getByLabel('搜索关键词').fill('明细');
+ await p.locator('.sx-hit').filter({hasText:'核对明细'}).click();
+ await p.locator('.td-reader h2').getByText('核对明细',{exact:true}).waitFor();
+ assert.equal(await p.locator('.sx-paper:visible').count(),0);
+ await click('返回列表');
+ await p.locator('.sx-row').getByText('核对明细',{exact:true}).waitFor();
+ assert.equal((await tasks())[0].caseId,task.caseId);
+ assert.equal(new URL(p.url()).pathname,'/');
+});
