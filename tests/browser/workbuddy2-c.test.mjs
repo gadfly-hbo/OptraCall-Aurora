@@ -101,13 +101,13 @@ test('WB2-C · real panel & Core, simulated WorkBuddy turns, selection, compare,
  await edit.fill('');await mark('3');await agent('3','submit',{body:'第三稿'});
  await f.getByText('撤销回填').waitFor();assert.equal(await edit.inputValue(),'第三稿');await shot('filled');
  await click('撤销回填');assert.equal(await edit.inputValue(),'');
- await click('成果与验收');await click('添加本人报告');
+ await click('本单目录');await click('成果与验收');await click('添加本人报告');
  await f.locator('#text').fill('保留正文');
  const file={name:'合成.txt',mimeType:'text/plain',buffer:Buffer.from('原件')};
  await f.locator('#file').setInputFiles(file);failChunk=true;await click('保存报告');
  await f.getByText('补齐附件',{exact:true}).waitFor();
  await open({target:{kind:'task',id}},'reopen');
- await click('成果与验收');await click('补齐附件');await shot('partial');
+ await click('本单目录');await click('成果与验收');await click('补齐附件');await shot('partial');
  await f.locator('#file').setInputFiles(file);await click('只补失败附件');
  await f.getByText('另存到下载文件夹').waitFor();
  const after=await run({action:'taskView',id});
@@ -117,7 +117,7 @@ test('WB2-C · real panel & Core, simulated WorkBuddy turns, selection, compare,
  renameSync(payload,payload+'.missing');
  try{
   await assert.rejects(run({action:'reportReceipt',id,key:after.reports[0].request}),/MATERIAL_UNAVAILABLE/);
-  await click('说明书');await click('成果与验收');
+  await click('本单目录');await click('说明书');await click('本单目录');await click('成果与验收');
   await f.getByText(/原件缺失/).waitFor();
   await f.getByText('另存到下载文件夹').waitFor();
  }finally{renameSync(payload+'.missing',payload)}

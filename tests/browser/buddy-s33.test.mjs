@@ -90,7 +90,7 @@ for(const mode of ['normal','loss','stage'])test('F17a · 真实个人面板、C
   await q.close();
   if(await button('核对原操作').isVisible())await click('核对原操作');
  }
- await click('外发任务');
+ await click('选择办理方式');await click('外发任务');
  await fill('nativeFrom','sender@agent.qq.com');
  await fill('mailTo','buyer@example.com');
  await click('核对外发内容');await shot('preview');
@@ -122,14 +122,14 @@ for(const mode of ['normal','loss','stage'])test('F17a · 真实个人面板、C
   await click('核对回信');await f.locator('#meaning').selectOption('stage');
   await f.locator('#replyFolder').selectOption('inbox');await fill('replyBody','最新报价 100 元。');
   await f.locator('#proof').check();await click('登记并查看成果');
-  await seen('仅通过本份');await decide('仅通过本份','');
+  await click('本人验收');assert.equal(await button('通过并完成任务').count(),0);await seen('仅通过本份');await decide('仅通过本份','');
   await click('核对验收反馈');await click('已核对原线程及已发正文');
   await seen('本人已核实发出，不代表对方实收。');
   await open({target:{kind:'task',id}},'reopened');
   await click('核对回信');await f.locator('#meaning').selectOption('final');
   await f.locator('#replyFolder').selectOption('inbox');await fill('replyBody','最终含运费报价 110 元。');
   await f.locator('#proof').check();await click('登记并查看成果');
-  await seen('通过并完成任务');await shot('UX4-stage-to-final');
+  await click('本人验收');await seen('通过并完成任务');await shot('UX4-stage-to-final');
   assert.equal((await task()).deliveries.length,2);assert.deepEqual(errors,[]);return;
  }
  for(const n of [1,2]){
@@ -155,7 +155,7 @@ for(const mode of ['normal','loss','stage'])test('F17a · 真实个人面板、C
    await seen('登记结果待核');await shot('UX2-receive-unknown'+n);
    await click('查询原操作');
   }
-  await seen('通过并完成任务');await shot('delivery'+n);
+  await click('本人验收');await seen('通过并完成任务');await shot('delivery'+n);
   assert.equal(received,n+Number(loss));
   const v=await task(),d=v.deliveries.find(x=>!x.supersededBy);
   assert.equal(d.version,n);

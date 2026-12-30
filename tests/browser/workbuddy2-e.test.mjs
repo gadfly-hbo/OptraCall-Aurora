@@ -85,7 +85,7 @@ test('WB2-E · 经验修订与引用 · 真实面板与 Core，宿主模拟及�
  const v=await run({action:'taskView',id});
  const r=await run({action:'report',key:key(),id,rev:v.item.revision,version:v.current.version,collab:v.chat.revision,
   title:'地铁口客流报告',text:'晚高峰路过 1200 人，进店 36 人。周末路过 680 人，进店 61 人。',reportVersion:0});
- await click('成果与验收');await seen('提炼知识');await shot('report');await click('提炼知识');await click('取消');
+ await click('本单目录');await click('成果与验收');await seen('提炼知识');await shot('report');await click('提炼知识');await click('取消');
  assert.equal(messages.length,0);
  const name='地铁口客流';
  const hit=(await agent('r','discover',{name})).items.find(x=>x.kind==='report');

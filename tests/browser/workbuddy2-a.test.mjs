@@ -106,14 +106,30 @@ test('WB2-A package setup, handshake, three independent starts, backup and recon
  assert.deepEqual(await page.evaluate(()=>window.commands),[]);
  await button(f,'重新连接').click();
  await wait(f,'在 WorkBuddy 里使用 Aurora');await shot('first');
- await button(f,'进入任务信箱').click();await f.locator('dialog').waitFor({state:'hidden'});
+ await button(f,'进入任务').click();await f.locator('dialog').waitFor({state:'hidden'});
  await shot('empty');
  assert.equal(await f.locator('header .product-brand').innerHTML(),identity);
  assert.equal(await f.locator('header svg.logo').count(),0);
- for(const [tab,name] of [['任务信箱','预约看店'],['Case 总览','南京开店'],['知识资产','进店口径']]){
-  await button(f,tab).click();await f.locator('#new').click();await f.locator('#name').fill(name);
-  if(tab==='知识资产')await f.locator('#note').fill('分别统计进店和路过');
-  await button(f,tab==='知识资产'?'保存为草稿':'创建').click();
+ for(const [tab,name] of [['任务','预约看店'],['Case','南京开店'],['知识','进店口径']]){
+  await button(f,tab).click();
+  if(tab==='任务'){
+   const quick=f.getByPlaceholder('记一件事');
+   await f.locator('#panel:not([inert]) #quick').waitFor();
+   await quick.fill(name);
+   await quick.dispatchEvent('keydown',{key:'Enter',isComposing:true});
+   assert.equal(await f.locator('.item').count(),0);
+   await quick.evaluate(input=>{
+    for(let i=0;i<2;i++)input.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
+   });
+   await wait(f,'已创建。');
+   assert.equal(await f.locator('.item').count(),1);
+   await button(f,'筛选').click();await f.locator('dialog').getByRole('button',{name:'关注',exact:true}).click();
+   await wait(f,'没有匹配的记录');await button(f,'关注 ×').click();
+  }else{
+  await f.locator('#new').click();await f.locator('#name').fill(name);
+  if(tab==='知识')await f.locator('#note').fill('分别统计进店和路过');
+  await button(f,tab==='知识'?'保存为草稿':'创建').click();
+  }
   await f.locator('.item').first().waitFor();await f.locator('.item').first().click();
   await wait(f,name);await shot('record-'+tab);
  }
@@ -124,8 +140,8 @@ test('WB2-A package setup, handshake, three independent starts, backup and recon
  await button(f,'预览影响').click();await wait(f,'恢复前核对');await shot('preview');
  await button(f,'确认替换').click();await f.getByText(/已恢复，原状已备份/).waitFor();
  await stop();await start();f=await panel();
- await wait(f,'预约看店');await button(f,'Case 总览').click();await wait(f,'南京开店');
- await button(f,'知识资产').click();await f.locator('.item').click();await wait(f,'分别统计进店和路过');
+ await wait(f,'预约看店');await button(f,'Case').click();await wait(f,'南京开店');
+ await button(f,'知识').click();await f.locator('.item').click();await wait(f,'分别统计进店和路过');
  await page.setViewportSize({width:390,height:700});await shot('reopened');
  await button(f,'← 返回列表').click();await f.locator('#new').click();await f.locator('#name').fill('未提交的输入');
  await f.locator('#note').fill('新连接不能接受旧表单');

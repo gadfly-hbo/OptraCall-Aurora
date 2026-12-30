@@ -89,7 +89,7 @@ test('WB2-D · 杭州选址 · 真实面板与 Core，宿主模拟及手工对�
  await edit.fill((await edit.inputValue())+'\n【内部背景】租金底线');await click('保存正式版');
  await seen('说明书 V2');
  await assert.rejects(run({action:'outbox',id,step:'state'}),/NOT_BOUND/);
- await seen('外发任务');await click('准备交接');await fill('recipient','陈宁');await fill('until','2027-02-10');
+ await click('选择办理方式');await seen('外发任务');await click('关闭');await click('准备交接');await fill('recipient','陈宁');await fill('until','2027-02-10');
  await f.locator('#attach').setInputFiles({name:'范围.csv',mimeType:'text/csv',buffer:Buffer.from('地点,滨江')});
  await f.locator('#omit').check();await click('核对内容');await seen('确认准备');
  assert.doesNotMatch(await f.locator('.inner').innerText(),/底线/);await shot('preview');
@@ -98,17 +98,17 @@ test('WB2-D · 杭州选址 · 真实面板与 Core，宿主模拟及手工对�
  assert.match(text,/地点,滨江/);assert.doesNotMatch(text,/底线/);
  assert.equal((await task()).chat.handoffs[0].state.send,'unrecorded');
  for(const kind of ['已发送','收到','承接','开始']){await click('登记'+kind);await click('确认登记')}
- await shot('facts');await click('说明书');await edit.fill('新要求，尚未交接');await click('保存正式版');await seen('说明书 V3');
+ await shot('facts');await click('本单目录');await click('说明书');await edit.fill('新要求，尚未交接');await click('保存正式版');await seen('说明书 V3');
  assert.equal((await task()).chat.handoffs[0].briefVersion,2);
- await click('成果与验收');await click('登记交付');await fill('occurred','2026-12-01T14:00');await fill('deliveryText','工作日 30 人');await fill('missing','周末样本');
- await click('保存交付');await seen('要求补交');assert.equal(await button('仅通过本份').count(),0);await shot('missing');
+ await click('本单目录');await click('成果与验收');await click('登记交付');await fill('occurred','2026-12-01T14:00');await fill('deliveryText','工作日 30 人');await fill('missing','周末样本');
+ await click('保存交付');await click('本人验收');await seen('要求补交');assert.equal(await button('仅通过本份').count(),0);await shot('missing');
  await click('要求补交');await fill('review','请补周末样本');await click('确认要求补交');
  await click('登记补交');await fill('deliveryText','工作日 30 人，周末 50 人');await click('保存交付');
- await seen('通过并完成任务');await shot('accept');
- await click('客流复核 · V1 · 要求补交');assert.match(await f.locator('.inner').innerText(),/请补周末样本/);await f.locator('dialog footer button').click();await click('通过并完成任务');await click('确认通过并完成任务');
+ await seen('本人验收');await shot('accept');
+ await click('客流复核 · V1 · 要求补交');assert.match(await f.locator('.inner').innerText(),/请补周末样本/);await f.locator('dialog footer button').click();await click('本人验收');await click('通过并完成任务');await click('确认通过并完成任务');
  assert.equal((await task()).item.status,'done');
- await click('说明书');assert.equal(await button('保存正式版').count(),0);
- await click('记录');await f.getByRole('button',{name:/^说明书 V2 ·/}).click();await f.getByText(/【内部背景】租金底线/).first().waitFor();
+ await click('本单目录');await click('说明书');assert.equal(await button('保存正式版').count(),0);
+ await click('本单目录');await click('记录');await f.getByRole('button',{name:/^说明书 V2 ·/}).click();await f.getByText(/【内部背景】租金底线/).first().waitFor();
  await f.locator('#parent button').click();await click('决定与反馈');await click('记录决定');await fill('content','暂缓签约');await fill('condition','降租 15% 后复看');
  await f.locator('#basis').selectOption({label:await f.locator('#basis option').filter({hasText:'V2'}).innerText()});await click('保存记录');await seen('暂缓签约');
  await f.getByRole('button',{name:/客流复核 · 交付 V2/}).click();await f.locator('.inner .paper').filter({hasText:'周末 50 人'}).waitFor();
@@ -125,7 +125,7 @@ test('WB2-D · 杭州选址 · 真实面板与 Core，宿主模拟及手工对�
  const manual=tasks.find(t=>t.name==='租金');
  await open({target:{kind:'task',id:manual.id}},'manual');
  await edit.fill('本人核实');await click('保存正式版');await seen('说明书 V2');
- await click('成果与验收');await click('添加本人报告');await fill('text','租金下降');await click('保存报告');
+ await click('本单目录');await click('成果与验收');await click('添加本人报告');await fill('text','租金下降');await click('保存报告');
  await seen('租金下降');await click('自办完成');await fill('reason','已核对');await click('确认自办完成');await shot('self');
  await click('纠正自办完成');await fill('reason','补查');await click('确认纠正自办完成');
  assert.equal((await run({action:'taskView',id:manual.id})).self.history.length,2);
