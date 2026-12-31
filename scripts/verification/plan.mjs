@@ -92,7 +92,7 @@ function classify(git,base,row){
   if(/^(scripts\/|package[-.]|versions\.json|contracts\/|src\/(server|shared|workbuddy)\/)/.test(path))
     return [3,'build, distribution, SDK, shared contract or Host'];
   if(/^src\/client\/[a-z0-9-]+\.css$/.test(path)&&
-    !/@import|url\s*\(|\\/i.test(git(['cat-file','blob',oid]))&&
+    !/@import|(?:url|image(?:-set)?|src)\s*\(|:\/\/|\\/i.test(git(['cat-file','blob',oid]))&&
     !/auth|security|link|policy|agent|access|storage|account|permission|secret|credential|token|dispatch|mail|settings|api|backup|restore/.test(path))
     return [2,'browser runtime and UI review'];
   if(status!=='A')return [3,'existing input, ownership or impact unproven'];

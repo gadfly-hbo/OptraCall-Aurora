@@ -143,11 +143,12 @@ test('persistent TSX, executable OpenSpec consumers, frozen inputs, exact lines 
     'openspec/changes/clean-name/result.md':'# Frozen input\n',
     'openspec/changes/inexact/note.md':record.replace('README.md','README.md#L2'),
     'src/client/case-planning.tsx':"localStorage.setItem('aurora.case-plan-pending.',x);\n",
+    'src/client/more.css':'a{background:image-set("https://example.invalid/a" 1x)}\n',
     'src/client/new.css':"@import 'remote';\n",
     [unit]:body.replace('{decisionTitle}','{type decisionTitle}'),
   });
   const result=check(after,{base:before});
-  assert.equal(result.changes.length,6);
+  assert.equal(result.changes.length,7);
   assert.deepEqual(result.changes.filter(c=>c.risk!=='R3').map(c=>c.path),[]);
   assert.match(result.changes.find(c=>c.path.includes('used-at-runtime')).reason,/read\.mjs/);
 });
