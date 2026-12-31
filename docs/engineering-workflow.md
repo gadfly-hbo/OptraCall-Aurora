@@ -295,6 +295,8 @@ V4 只观察，R0、R1 自动减量均关闭。按锁安装后运行 `node scrip
 
 本地默认仍每项启动独立浏览器。按 CI 复验可在私有新目录下以 `AURORA_VERIFY_REUSE=1 NODE_COMPILE_CACHE="$cache" npm run verify:full` 运行，cache 取本次新建绝对路径，分开平台和作业。回退清除这两个环境变量并恢复原生 CLI 命令，仍按全量执行、复核实际检查和准确 main 身份。
 
+[长文件及准备工作](../openspec/changes/verification-v7/result.md)将原 WorkBuddy 经验旅程分开执行。专项单跑用 `node --test tests/engineering/workbuddy2-e{,-followup}.test.mjs`（bash 或 zsh），默认全量入口自动覆盖两者。CI 双片在各自作业中并行准备字体及语义环境，任一失败即阻断。启用上述复用开关时，personal-link 仅在本文件用相同干净输入构建一次源包并逐项复制，真实安装、探活、浏览器进程与数据仍逐项独立。显式指定打包 Node 路径时逐项新建源包。
+
 #### 工程度量
 
 按工作流创建 UTC 日分组，记录采样截止，跨日追加轮归原运行。工作流首轮从 created_at、追加轮从该轮 run_started_at 到该轮完成更新 updated_at（代理值），另列创建到最后一轮结束含轮间空档。作业排队为 job created_at 至 started_at，运行到 completed_at。按唯一实际执行累计 Runner 秒，沿用成功不重复计，追加轮计算占比为追加执行秒除以全部执行秒。首轮失败率为首轮 failure 数除以运行数，取消和超时另列。排队、并行墙钟和累计计算不互换。按秒升序取第 ceil(p×n) 项，缺测不补零，列分母、未知和未覆盖，空分位数及分母为零的比例记未知。

@@ -1,4 +1,4 @@
-import {test} from 'node:test';
+import {test,after} from 'node:test';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {spawn} from 'node:child_process';
@@ -12,6 +12,19 @@ import {buildPackage} from '../../scripts/package-workbuddy.mjs';
 import {installer} from '../../src/server/workbuddy-install.ts';
 import {startLocalHost} from '../../src/server/local-host.ts';
 import {emptyKnowledgeSnapshot} from '../../src/shared/knowledge-contracts.ts';
+import {buildIdentity} from '../../scripts/build-identity.mjs';
+import {packageSource} from './package-source.mjs';
+
+let prepareSource=source=>buildPackage(source,process.env.AURORA_TEST_PACKAGE_NODE);
+if(process.env.AURORA_VERIFY_REUSE==='1'&&!process.env.AURORA_TEST_PACKAGE_NODE){
+ const root=mkdtempSync(join(tmpdir(),'link-seed-'));
+ after(()=>rmSync(root,{recursive:true,force:true}));
+ prepareSource=packageSource(join(root,'package'),prepareSource,()=>{
+  const {dirty,buildId}=buildIdentity('workbuddy');
+  assert.equal(dirty,false,'shared package requires clean inputs');
+  return buildId;
+ });
+}
 
 async function surfaces(t,conversation=false,intercept,brief){
  const home=realpathSync(mkdtempSync(join(tmpdir(),'as1-')));
@@ -29,7 +42,7 @@ async function surfaces(t,conversation=false,intercept,brief){
   snapshot:{...emptyKnowledgeSnapshot(),name:'采购报价比较方法',category:'方法知识',summary:'费用分项列出',body:'限制正文'},reason:''};
  await r.knowledge.confirm(method);
  await r.knowledge.confirm({...method,operationId:randomUUID(),expectedRevision:1,expectedVersion:1,baseVersion:1,reason:'补充安装费',snapshot:{...method.snapshot,summary:'单列安装费用，按含税到场总价比较。'}});
- await buildPackage(source,process.env.AURORA_TEST_PACKAGE_NODE);
+ await prepareSource(source);
  const setup=await installer(source,base);
  const {command,args}=setup('install').config.mcpServers.aurora_personal;
  const child=spawn(command,args,{cwd:home,env:{HOME:home,PATH:'/usr/bin:/bin'}});
