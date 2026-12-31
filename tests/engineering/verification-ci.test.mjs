@@ -1,0 +1,69 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {parse} from 'yaml';
+
+const ci=parse(readFileSync('.github/workflows/ci.yml','utf8'));
+const {quick,check}=ci.jobs;
+test('push feedback is disjoint from required checks and manual full validation',()=>{
+  assert.deepEqual(ci.on.push.branches,['main','codex/**']);
+  assert.ok('workflow_dispatch' in ci.on && 'pull_request' in ci.on);
+  assert.equal(quick.if,"github.event_name == 'push' && github.ref != 'refs/heads/main'");
+  assert.equal(check.if,"github.event_name != 'push' || github.ref == 'refs/heads/main'");
+  assert.deepEqual(ci.permissions,{contents:'read'});
+  assert.deepEqual(check.strategy.matrix.node,['25.9.0','26.14.0']);
+  assert.ok(quick.steps.some(s=>s.run==='node scripts/verification/quick.mjs'));
+});
+
+test('fixed runs never compete for a pending slot, even for the same SHA',()=>{
+  const group=ci.concurrency.group;
+  assert.match(group,/github\.run_attempt == 1 && github\.event_name == 'pull_request' && format\('pr-\{0\}', github\.event\.number\)/);
+  assert.match(group,/github\.run_attempt == 1 && github\.event_name == 'push' && github\.ref != 'refs\/heads\/main' && format\('branch-\{0\}', github\.ref\)/);
+  assert.ok(group.endsWith("|| format('fixed-{0}-{1}', github.sha, github.run_id) }}"));
+  assert.equal(ci.concurrency['cancel-in-progress'],true);
+});
+
+test('high audit gates installs and expensive work on every path',()=>{
+  for(const job of [check,quick]){
+    const steps=job.steps;
+    const audit=steps.findIndex(s=>s.run==='npm audit --audit-level=high');
+    assert.ok(audit>0 && audit<steps.findIndex(s=>s.run==='npm ci'));
+    assert.ok(!steps[audit].if && !steps[audit]['continue-on-error']);
+    assert.ok(!job['continue-on-error']);
+    assert.equal(job['runs-on'],'ubuntu-24.04');
+  }
+  assert.ok(check.steps.some(s=>s.run==='npm run check'));
+  assert.ok(check.steps.some(s=>s.run==='npm run test:browser'));
+  assert.ok(check.steps.some(s=>s.run?.includes('dev-version.mjs --main')));
+});
+
+test('local quick propagates failures and stops before later tasks',async()=>{
+  const {spawnSync}=await import('node:child_process');
+  const {mkdtempSync,writeFileSync,rmSync}=await import('node:fs');
+  const {tmpdir}=await import('node:os');
+  const {join}=await import('node:path');
+  const bin=mkdtempSync(join(tmpdir(),'quick-stop-'));
+  try {
+    writeFileSync(join(bin,'npm'),'#!/bin/sh\necho "$@"\nexit 19\n',{mode:0o700});
+    const result=spawnSync(process.execPath,['scripts/verification/quick.mjs'],{
+      encoding:'utf8',env:{...process.env,PATH:bin+':'+process.env.PATH}});
+    assert.equal(result.status,19);
+    assert.match(result.stdout,/run typecheck/);
+    assert.doesNotMatch(result.stdout,/check:boundaries/);
+  } finally { rmSync(bin,{recursive:true,force:true}); }
+});
+
+test('first failure, cancellation, explicit timeout and later success stay separate',async()=>{
+  const {report}=await import('../../scripts/verification/report.mjs');
+  const attempts=['failure','cancelled','cancelled','failure','success'].map((result,i)=>({
+    number:i+1,start:10*i,end:10*i+9,result,jobs:[{
+      name:'x',id:i+1,created:10*i,start:10*i+1,end:10*i+8,result,
+      timeout:i===2,reason:i===1?'concurrency':null,
+      steps:[[i===3?'Run npm audit --audit-level=high':'Run npm run test:browser',result,6]]
+    }]
+  }));
+  const issues=report([{created:0,event:'push',branch:'main',id:101,attempts}]).issues;
+  assert.deepEqual(issues.map(x=>[x.attempt,x.stage]),[[1,'browser'],[2,'concurrency'],[3,'timeout'],[4,'audit']]);
+  assert.equal(issues[0].job,1);
+  assert.ok(issues.every(x=>x.run===101 && x.retryApproved===false));
+});
