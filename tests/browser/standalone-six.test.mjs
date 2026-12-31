@@ -484,7 +484,14 @@ test('P2.1 return focus one layer at a time, unified lookup and direct correspon
  assert.equal(await lookup.count(),1);
  await lookup.fill('预订场地');
  await sheet.locator('.material-candidate').filter({hasText:'预订场地'}).first().waitFor();
- await p.keyboard.press('Escape');await btn('保存新版').click();await focus('.td-doc');
+ await p.keyboard.press('Escape');
+ // The reader cannot receive focus while the Host is still saving the version.
+ const [saved]=await Promise.all([
+  p.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/brief/save')),
+  btn('保存新版').click()
+ ]);
+ assert.ok(saved.ok());
+ await focus('.td-doc');
  await p.locator('.td-doc').press('Enter');await focus('[name=briefBody]');assert.equal(await body.inputValue(),'确定场地');
  await p.keyboard.press('Escape');await focus('.td-doc');
  await btn('更多操作').click();await btn('外发与往来').click();await p.getByRole('dialog',{name:'外发任务'}).waitFor();
