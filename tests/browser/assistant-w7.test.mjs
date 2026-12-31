@@ -1,16 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,rmSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
-import {tmpdir} from 'node:os';
-import {join} from 'node:path';
-import {chromium} from 'playwright';
-import {mailHost} from './mail-host.mjs';
+import {mailBrowser} from './mail-browser.mjs';
 
 async function fixture(t){
- const dir=mkdtempSync(join(tmpdir(),'aurora-w7-')),app=await mailHost(dir);
- const b=await chromium.launch({executablePath:process.env.AURORA_BROWSER_EXECUTABLE});
- t.after(async()=>{await b.close();await app.close();rmSync(dir,{recursive:true,force:true});});
+ const {host:app,browser:b}=await mailBrowser(t,'aurora-w7-');
  const p=await b.newPage({viewport:{width:1440,height:940}});
  p.setDefaultTimeout(5000);
  const {origin}=app;

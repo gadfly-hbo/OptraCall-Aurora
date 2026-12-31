@@ -291,11 +291,13 @@ V4 只观察，R0、R1 自动减量均关闭。按锁安装后运行 `node scrip
 
 #### 单项交付成本与隔离
 
-[成本专项](../openspec/changes/verification-v6/result.md)只调执行方式。双版 npm test 保持原三个直接 glob，用 node:test 的独立文件进程先调度实测耗时长的文件，核文件集合及执行汇总。CI 仅在各自一次性作业目录复用 Node 编译数据，测试与产物重新执行和校验。CI 双片中 11 份顺序夹具在各自文件内复用浏览器进程，每个用例独立上下文、Host 和数据。新增同源隔离反测。不得将它用于需要独立浏览器进程、启动参数变化或并发共用的夹具。保持所有作业完整检出，所有测试自动发现。
+[成本专项](../openspec/changes/verification-v6/result.md)只调执行方式。双版 npm test 保持原三个直接 glob，用 node:test 的独立文件进程先调度实测耗时长的文件，核文件集合及执行汇总。CI 仅在各自一次性作业目录复用 Node 编译数据，测试与产物重新执行和校验。CI 双片中首批 11 份顺序夹具在各自文件内复用浏览器进程，每个用例独立上下文、Host 和数据。新增同源隔离反测。不得将它用于需要独立浏览器进程、启动参数变化或并发共用的夹具。保持所有作业完整检出，所有测试自动发现。
 
 本地默认仍每项启动独立浏览器。按 CI 复验可在私有新目录下以 `AURORA_VERIFY_REUSE=1 NODE_COMPILE_CACHE="$cache" npm run verify:full` 运行，cache 取本次新建绝对路径，分开平台和作业。回退清除这两个环境变量并恢复原生 CLI 命令，仍按全量执行、复核实际检查和准确 main 身份。
 
 [长文件及准备工作](../openspec/changes/verification-v7/result.md)将原 WorkBuddy 经验旅程分开执行。专项单跑用 `node --test tests/engineering/workbuddy2-e{,-followup}.test.mjs`（bash 或 zsh），默认全量入口自动覆盖两者。CI 双片在各自作业中并行准备字体及语义环境，任一失败即阻断。启用上述复用开关时，personal-link 仅在本文件用相同干净输入构建一次源包并逐项复制，真实安装、探活、浏览器进程与数据仍逐项独立。显式指定打包 Node 路径时逐项新建源包。
+
+[浏览器启动与回收](../openspec/changes/verification-v8/result.md)另覆盖 6 个同参数的顺序文件，共 17 个。使用 mail-host 时，生产构建模式在独立进程启动打包 Host，源码模式按需加载并启动源码 Host。两条路径互不回退。共享启动夹具先登记清理，浏览器或观察失败也必须回收本例 Host 和目录，保留全部错误。
 
 #### 工程度量
 

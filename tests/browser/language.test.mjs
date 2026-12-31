@@ -1,18 +1,14 @@
 import {emptyKnowledgeSnapshot} from '../../src/shared/knowledge-contracts.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,rmSync} from 'node:fs';
-import {join} from 'node:path';
-import {tmpdir} from 'node:os';
-import {chromium} from 'playwright';
-import {mailHost} from './mail-host.mjs';
+import {mailBrowser} from './mail-browser.mjs';
 
 async function start(t){
- const dir=mkdtempSync(join(tmpdir(),'five-')),host=await mailHost(dir),b=await chromium.launch({executablePath:process.env.AURORA_BROWSER_EXECUTABLE});
- const ctx=await b.newContext({viewport:{width:1360,height:860}}),p=await ctx.newPage(),errors=[],requests=[];
+ const errors=[],requests=[];
+ const {host,browser:b}=await mailBrowser(t,'five-',()=>{assert.deepEqual(errors,[]);assert(!requests.some(r=>r.includes('/assistant/send')))});
+ const ctx=await b.newContext({viewport:{width:1360,height:860}}),p=await ctx.newPage();
  p.setDefaultTimeout(5500);
  p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(r.method()==='POST')requests.push(new URL(r.url()).pathname)});
- t.after(async()=>{await b.close();await host.close();rmSync(dir,{recursive:true,force:true});assert.deepEqual(errors,[]);assert(!requests.some(r=>r.includes('/assistant/send')))});
  await p.goto(host.origin+'/');await p.getByPlaceholder('想做什么？').waitFor();
  const btn=n=>p.getByRole('button',{name:n,exact:true}).last(),click=n=>btn(n).click(),fill=(n,x)=>p.getByLabel(n,{exact:true}).last().fill(x);
  const tasks=async()=> (await (await p.request.get(host.origin+'/api/tasks')).json()).tasks.map(t=>t.item);

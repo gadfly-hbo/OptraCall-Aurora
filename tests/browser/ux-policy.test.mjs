@@ -2,19 +2,13 @@ import {chooseDispatch,preparePacket,registerPrepared} from './dispatch-controls
 import {test} from 'node:test';
 import {emptyKnowledgeSnapshot} from '../../src/shared/knowledge-contracts.ts';
 import assert from 'node:assert/strict';
-import {mkdtempSync,rmSync,mkdirSync} from 'node:fs';
-import {tmpdir} from 'node:os';
+import {mkdirSync} from 'node:fs';
 import {join} from 'node:path';
-import {chromium} from 'playwright';
-import {mailHost} from './mail-host.mjs';
+import {mailBrowser} from './mail-browser.mjs';
 import {releaseScenario} from './release-scenario.mjs';
 
 async function trial(t){
- const dir=mkdtempSync(join(tmpdir(),'aurora-policy-'));
- let host,browser;
- t.after(async()=>{try{await browser?.close();}finally{await host?.close();rmSync(dir,{recursive:true,force:true});}});
- host=await mailHost(dir);
- browser=await chromium.launch({executablePath:process.env.AURORA_BROWSER_EXECUTABLE});
+ const {dir,host,browser}=await mailBrowser(t,'aurora-policy-');
  const page=await browser.newPage({viewport:{width:1440,height:960},timezoneId:'Asia/Shanghai'});
  page.setDefaultTimeout(12000);
  const button=name=>page.getByRole('button',{name,exact:true});
