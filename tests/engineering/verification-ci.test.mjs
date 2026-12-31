@@ -67,3 +67,16 @@ test('first failure, cancellation, explicit timeout and later success stay separ
   assert.equal(issues[0].job,1);
   assert.ok(issues.every(x=>x.run===101 && x.retryApproved===false));
 });
+
+test('skipped matrix placeholders are visible but never consume runner or queue time',async()=>{
+  const {report}=await import('../../scripts/verification/report.mjs');
+  const skipped={id:2,name:'matrix',created:0,start:1,end:0,result:'skipped',steps:[]};
+  const quick={id:1,name:'quick',created:0,start:2,end:41,result:'success',steps:[]};
+  const measure=jobs=>report([{created:0,event:'push',branch:'codex/x',id:101,
+    attempts:[{number:1,start:0,end:42,result:'success',jobs}]}]);
+  const r=measure([quick,skipped,{...skipped,id:3,end:12}]);
+  assert.deepEqual([r.jobs,r.skippedJobs,r.missingJobTime,r.runner,r.queue.total,r.rerunShare],[1,2,0,39,2,0]);
+  const empty=measure([skipped]);
+  assert.equal(empty.issues[0].stage,'missing');
+  assert.equal(empty.successWall.n,0);
+});

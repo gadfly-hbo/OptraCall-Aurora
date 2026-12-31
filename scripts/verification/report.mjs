@@ -48,7 +48,7 @@ export function report(input,utcDay) {
   const paired=prs.filter(pr=>branches.some(b=>pair(b)===pair(pr)));
   const pairedIds=new Set(branches.filter(b=>paired.some(pr=>pair(pr)===pair(b))).map(b=>b.id));
   const issues=[], jobs=[], attempts=[], first=[], durations=[], seenJobs=new Set();
-  let reused=0, unknownCopies=0, crossDay=0, emptyAttempts=0;
+  let skippedJobs=0, reused=0, unknownCopies=0, crossDay=0, emptyAttempts=0;
   for (const run of runs) {
     const history=[];
     const rounds=unique(run.attempts,'number');
@@ -57,13 +57,16 @@ export function report(input,utcDay) {
       if (a.number!==index+1) throw Error('missing attempt');
       const start=index===0 ? run.created : a.start;
       const wall=elapsed(start,a.end);
-      if (index===0) first.push(a.result);
       if (index && Number.isFinite(start) && day(start)!==day(run.created)) crossDay++;
-      attempts.push({wall,result:a.result,event:kind(run)});
       const actual=[];
       for (const j of unique(a.jobs,'id')) {
         if (seenJobs.has(j.id)) throw Error('conflict job '+j.id);
         seenJobs.add(j.id);
+        // A skipped matrix is a placeholder. Its end may even precede its start.
+        if (j.result==='skipped') {
+          skippedJobs++;
+          continue;
+        }
         // Partial reruns can copy a successful execution, even its original created time.
         if (index && Number.isFinite(j.start)) {
           const anchors=[start,j.created].filter(Number.isFinite);
@@ -79,7 +82,10 @@ export function report(input,utcDay) {
         actual.push({...j,seconds,retry:index>0,queue:elapsed(j.created,j.start),run:run.id});
       }
       if (!actual.length) emptyAttempts++;
-      const abnormal=actual.filter(j=>j.result!=='success' && j.result!=='skipped');
+      const abnormal=actual.filter(j=>j.result!=='success');
+      const result=a.result==='success' && (!actual.length || abnormal.length) ? 'inconsistent' : a.result;
+      attempts.push({wall,result,event:kind(run)});
+      if (index===0) first.push(result);
       for (const j of abnormal) {
         issues.push({run:run.id,attempt:a.number,job:j.id,stage:stage(j),retryApproved:false});
       }
@@ -104,7 +110,7 @@ export function report(input,utcDay) {
     successWall:stats(attempts.filter(a=>a.result==='success').map(a=>a.wall)),
     wall:stats(attempts.map(a=>a.wall)),byEvent:Object.fromEntries(Object.entries(Object.groupBy(attempts,a=>a.event))
       .map(([k,v])=>[k,stats(v.map(a=>a.wall))])),throughLast:stats(durations),
-    issues,jobs:jobs.length,reused,unknownCopies,emptyAttempts,missingJobTime,jobResults:counts(jobs.map(j=>j.result)),
+    issues,jobs:jobs.length,skippedJobs,reused,unknownCopies,emptyAttempts,missingJobTime,jobResults:counts(jobs.map(j=>j.result)),
     timeouts:jobs.filter(j=>j.timeout||j.result==='timed_out').length,
     queue:stats(jobs.map(j=>j.queue)),runner,rerun,
     rerunShare:runner && !missingJobTime && !unknownCopies && !emptyAttempts ? rerun/runner : null,
