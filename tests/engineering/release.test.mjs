@@ -287,3 +287,47 @@ test('T10/11 branch selector, self-approval and execute flags are not commands',
   assert.match(result.stderr,/Release check blocked/);
  }
 });
+
+for(const scenario of ['stable taken','preview closed','vanished','gap','confirmed tag gone']){
+ test('T12/13 recovery must stop: '+scenario,t=>{
+  const {host,db,accept}=setup(t);
+  const {files,writes}=receiver(host);
+  const request=scenario==='preview closed'?{...target,stage:'preview'}:target;
+  const plan=db.plan(request);
+  accept();
+  host.grant('deliver',plan);
+  const create=host.create;
+  if(scenario!=='vanished')host.create=step=>{
+   if(scenario==='confirmed tag gone' && step.kind==='tag')return create(step);
+   throw Error('interrupted');
+  };
+  db.execute(request,plan);
+  host.create=create;
+  writes.length=0;
+  files.clear();
+  if(scenario==='gap')files.set('release',plan.steps[1].expected);
+  if(['stable taken','preview closed'].includes(scenario))
+   host.inventory=()=>({complete:true,highest:1,stable:true});
+  assert.throws(()=>db.execute(request,plan),/occup|disappear|order/);
+  assert.deepEqual(writes,[]);
+  assert.equal(db.readback(request).recommended,false);
+ });
+}
+
+test('T13 same occupied tag resumes only with the exact recorded operation',t=>{
+ const {host,db,accept}=setup(t);
+ const {writes}=receiver(host);
+ const plan=db.plan(target);
+ host.grant('deliver',plan);
+ accept();
+ const create=host.create;
+ host.create=step=>{create(step);throw Error('lost response');};
+ assert.equal(db.execute(target,plan).state,'partial');
+ host.create=create;
+ host.inventory=()=>({complete:true,highest:1,stable:true,stableOperation:sha});
+ assert.throws(()=>db.execute(target,plan),/occupied/);
+ host.inventory=()=>({complete:true,highest:1,stable:true,stableOperation:digest(plan)});
+ assert.equal(db.execute(target,plan).state,'verified');
+ assert.equal(db.readback(target).recommended,true);
+ assert.deepEqual(writes,['tag','release','publish']);
+});

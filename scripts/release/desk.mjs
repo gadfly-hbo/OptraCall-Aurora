@@ -120,7 +120,13 @@ export function desk(path,host){
   assert(intent.plan.channel===request.channel && intent.plan.audience===request.audience &&
    intent.plan.destination===host.destination,'Wrong readback scope');
   const result=inspect(host,intent.plan);
-  return {...result,recommended:!stopped && result.state==='verified' && intent.plan.stage==='stable',
+  const verified=result.state==='verified' && intent.plan.stage==='stable';
+  let eligible=false;
+  if(!stopped && verified){
+   try{inventory(intent.plan,result);eligible=true;}
+   catch{result.state='unknown';}
+  }
+  return {...result,recommended:eligible,
    stopped:stopped?.kind};
  }
  function permit(request,approved){
@@ -137,57 +143,73 @@ export function desk(path,host){
   check(object);
   return proof;
  }
+ function inventory(plan,result){
+  const occupied=host.inventory(plan.line);
+  assert(occupied.complete===true && Number.isSafeInteger(occupied.highest) &&
+   occupied.highest>=0 && occupied.highest<=plan.rc,'Incomplete or changed inventory');
+  // Only our own independently identified, still present operation may continue.
+  assert(occupied.stable===false || (plan.stage==='stable' && occupied.stable===true &&
+   occupied.stableOperation===digest(plan) && result.done.length>0),'Formal number occupied or unknown');
+ }
  function execute(request,approved){
   const {line,rc,stage}=request;
-  // Persist the exact authorized operation before external work. Even on process
-  // loss its number remains reserved, and recovery always starts with a read.
+  const operation=digest(approved);
+  // Commit the exact intent before any external write.
   transaction(()=>{
    const proof=permit(request,approved);
    const intents=history(line).filter(e=>e.kind==='intent');
    const previous=intents.find(e=>e.plan.stage===stage && (stage==='stable'||e.rc===rc));
    if(previous){
-    const inventory=host.inventory(line);
-    assert(inventory.complete===true && Number.isSafeInteger(inventory.highest) &&
-     inventory.highest>=0 && inventory.highest<=rc,'Incomplete or changed inventory');
     assert.deepEqual(previous.plan,approved,'Conflicting number or destination');
     assert.deepEqual(previous.proof,proof,'Authorization changed');
     return;
    }
    assert(!intents.some(e=>e.plan.stage==='stable'),'Target closed');
-   const occupied=host.inventory(line);
-   assert(occupied.complete===true && occupied.stable===false && Number.isSafeInteger(occupied.highest) && occupied.highest>=0 && occupied.highest<=rc,'Check occupied numbers');
    const result=inspect(host,approved);
    assert(result.state==='absent','Destination occupied or unknown');
+   inventory(approved,result);
    append(line,{kind:'intent',rc,plan:approved,proof});
   });
-  return transaction(()=>{
+  // Serialize one create-only step at a time. Persist its readback before
+  // attempting the next one, including when the transport lost the response.
+  function advance(){
    const proof=permit(request,approved);
-   const prior=history(line).find(e=>e.kind==='intent' && e.rc===rc && e.plan.stage===stage);
+   const events=history(line);
+   const prior=events.find(e=>e.kind==='intent' && e.rc===rc && e.plan.stage===stage);
    assert.deepEqual(prior.proof,proof);
    let result=inspect(host,approved);
    const record=()=>{
-    append(line,{kind:'receipt',rc,operation:digest(approved),result});
+    append(line,{kind:'receipt',rc,operation,result});
     return result;
    };
-   for(const index of result.missing){
-    if(!['absent','partial'].includes(result.state))break;
-    // Never repair a lost prerequisite behind a published release.
-    if(result.done.includes(approved.steps.length-1))break;
-    if(!result.missing.includes(index))continue;
-    if(!result.done.includes(index-1) && index>0)break;
-    try{
-     assert.deepEqual(permit(request,approved),proof);
-     host.create(approved.steps[index],approved);
-    }catch{
-     result=inspect(host,approved);
-     result.interrupted=index;
-     return record();
-    }
-    result=inspect(host,approved);
-    if(!result.done.includes(index))break;
+   if(result.unknown.length || result.conflict.length)return record();
+   inventory(approved,result);
+   for(const e of events){
+    if(e.operation===operation)
+     assert(e.result.done.every(i=>result.done.includes(i)),'Previously confirmed object disappeared');
    }
-   return record();
-  });
+   if(!result.missing.length)return record();
+   const index=result.missing[0],step=approved.steps[index];
+   // Assets may be present in any order. A draft without its tag, or a
+   // published object without all its predecessors, demands investigation.
+   assert(result.done.every(i=>i<index || (step.kind==='asset' && approved.steps[i].kind==='asset')),
+    'Unexpected remote order');
+   try{
+    host.create(step,approved);
+   }catch{
+    result=inspect(host,approved);
+    result.interrupted=index;
+    return record();
+   }
+   result=inspect(host,approved);
+   record();
+   return result.state==='partial' && result.done.includes(index)?null:result;
+  }
+  for(let count=0;count<=approved.steps.length;count++){
+   const result=transaction(advance);
+   if(result)return result;
+  }
+  throw Error('No stable readback');
  }
  return {register,history,decide,plan,execute,readback,close:()=>db.close()};
 }

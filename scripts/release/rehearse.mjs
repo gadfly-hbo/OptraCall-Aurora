@@ -33,6 +33,7 @@ export function rehearse(){
    approvals.set(kind+hash,{kind,hash,operator:'fixture',ref:'simulation-'+kind});
   };
   const file=step=>join(root,digest([step.kind,step.name]));
+  const owners=new Map();
   let interrupt=true;
   const host={operator:'fixture',executor:sha256('isolated executor'),destination:'isolated receiver',
    tagId:tag=>run(tagText(tag),'hash-object','-t','tag','--stdin'),
@@ -40,7 +41,7 @@ export function rehearse(){
    inventory(line){
     const tag=line.replace('/','/v');
     const names=git('tag','--list',tag+'*').split('\n');
-    return {complete:true,stable:names.includes(tag),
+    return {complete:true,stable:names.includes(tag),stableOperation:owners.get(line),
      highest:Math.max(0,...names.filter(n=>n.startsWith(tag+'-rc.')).map(n=>Number(n.split('.').at(-1))))};
    },
    read(step){
@@ -55,7 +56,7 @@ export function rehearse(){
     const data=readFileSync(file(step));
     return step.kind==='asset'?{sha256:sha256(data)}:JSON.parse(data);
    },
-   create(step){
+   create(step,plan){
     if(step.kind==='asset' && interrupt){
      interrupt=false;
      throw Error('Synthetic timeout');
@@ -64,6 +65,7 @@ export function rehearse(){
      const oid=run(tagText(step.expected),'mktag');
      assert.equal(oid,step.expected.oid);
      git('update-ref','refs/tags/'+step.name,oid,'0'.repeat(40));
+     if(plan.stage==='stable')owners.set(plan.line,digest(plan));
     }
     else writeFileSync(file(step),step.kind==='asset'?bytes:JSON.stringify(step.expected),{flag:'wx'});
     writes.push(step.kind);
