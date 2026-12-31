@@ -59,10 +59,11 @@ test('original inventory includes additions and rejects missing or repeated path
   const {schedule}=await import('../../scripts/verification/engineering.mjs');
   const slow='tests/engineering/workbuddy2-e.test.mjs';
   const a='tests/client/a.test.ts',b='tests/server/b.test.ts',fresh='tests/server/new.test.ts';
-  const all=[a,b,slow,fresh];
-  assert.deepEqual(schedule(all,all),[slow,a,b,fresh]);
-  assert.throws(()=>schedule([a,b,slow],all));
-  assert.throws(()=>schedule([a,b,slow,slow],all));
+  const next='tests/engineering/workbuddy2-e-followup.test.mjs';
+  const all=[a,b,slow,fresh,next];
+  assert.deepEqual(schedule(all,all),[slow,next,a,b,fresh]);
+  assert.throws(()=>schedule([a,b,slow,next],all));
+  assert.throws(()=>schedule([a,b,slow,slow,next],all));
   assert.throws(()=>schedule([],[]));
   assert.match(JSON.parse(readFileSync('package.json')).scripts.test,/engineering\.mjs tests\/server\/\*\.test\.ts tests\/client\/\*\.test\.ts tests\/engineering\/\*\.test\.mjs$/);
 });
@@ -73,7 +74,7 @@ test('actual native runner starts long file first, keeps separate processes and 
   const {tmpdir}=await import('node:os');
   const cwd=mkdtempSync(join(tmpdir(),'order-'));
   t.after(()=>rmSync(cwd,{recursive:true,force:true}));
-  const files=['tests/client/a.test.ts','tests/engineering/workbuddy2-e.test.mjs','tests/server/b.test.ts'];
+  const files=['tests/client/a.test.ts','tests/engineering/workbuddy2-e.test.mjs','tests/engineering/workbuddy2-e-followup.test.mjs','tests/server/b.test.ts'];
   for(const file of files){
     mkdirSync(join(cwd,file,'..'),{recursive:true});
     writeFileSync(join(cwd,file),`import test from 'node:test';test('fixture',()=>console.log('executed',process.pid));`);
@@ -83,7 +84,7 @@ test('actual native runner starts long file first, keeps separate processes and 
   const run=(args=files)=>spawnSync(process.execPath,[process.cwd()+'/scripts/verification/engineering.mjs',...args],{cwd,encoding:'utf8',env});
   const ok=run();
   assert.equal(ok.status,0,ok.stdout+ok.stderr);
-  assert.equal(new Set(Array.from(ok.stdout.matchAll(/executed (\d+)/g),m=>m[1])).size,3);
+  assert.equal(new Set(Array.from(ok.stdout.matchAll(/executed (\d+)/g),m=>m[1])).size,4);
   assert.match(ok.stdout,/first tests\/engineering\/workbuddy2-e.test.mjs/);
   assert.notEqual(run(files.slice(1)).status,0);
   writeFileSync(join(cwd,files[0]),"import test from 'node:test';test('bad',()=>{throw Error('broken')})");

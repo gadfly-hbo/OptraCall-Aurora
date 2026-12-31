@@ -5,12 +5,14 @@ import {run} from 'node:test';
 import {spec} from 'node:test/reporters';
 
 // Slow first. Retain the original direct globs and process isolation.
-const first=['tests/engineering/workbuddy2-e.test.mjs','tests/server/memory-continuation.test.ts',
+const journeys=['tests/engineering/workbuddy2-e.test.mjs','tests/engineering/workbuddy2-e-followup.test.mjs'];
+const first=[...journeys,'tests/server/memory-continuation.test.ts',
   'tests/engineering/workbuddy2-a.test.mjs','tests/engineering/macos-launcher.test.mjs'];
 export function schedule(files,expected){
   assert.ok(files.length,'empty test inventory');
   assert.deepEqual(files.toSorted(),expected.toSorted(),'incomplete test inventory');
   assert.equal(new Set(files).size,files.length,'duplicate test file');
+  assert.ok(journeys.every(f=>files.includes(f)),'incomplete journey inventory');
   return [...first.filter(f=>files.includes(f)),...files.filter(f=>!first.includes(f))];
 }
 function inventory(){
