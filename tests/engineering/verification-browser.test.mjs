@@ -82,3 +82,34 @@ test('distinguish the new gate, integration and real browser jobs in frozen repo
     {number:1,start:0,end:6,result:'failure',jobs}]}]);
   assert.deepEqual(r.issues.map(x=>x.stage),['browser','browser','build','gate']);
 });
+
+test('native runner preserves slow-first order, reports skips and exits nonzero on a real failure',async()=>{
+  const {spawnSync}=await import('node:child_process');
+  const {mkdtempSync,realpathSync,writeFileSync,readFileSync,rmSync}=await import('node:fs');
+  const {tmpdir}=await import('node:os');
+  const {join,basename}=await import('node:path');
+  const dir=realpathSync(mkdtempSync(join(tmpdir(),'ordered-')));
+  const env={...process.env};delete env.NODE_TEST_CONTEXT;
+  try{
+    const files=['z.test.mjs','a.test.mjs'].map(f=>join(dir,f));
+    const stream=join(dir,'events');
+    const run=body=>{
+      writeFileSync(files[0],"import test from 'node:test';test('slow',()=>console.log('evidence'));");
+      writeFileSync(files[1],"import test from 'node:test';"+body);
+      return spawnSync(process.execPath,['scripts/verification/browser-reporter.mjs',stream,...files],{env,encoding:'utf8'});
+    };
+    const events=()=>readFileSync(stream,'utf8').trim().split('\n').map(JSON.parse);
+    const good=run("test('fast',()=>{});");
+    assert.equal(good.status,0,good.stderr);
+    assert.match(good.stdout,/evidence/);
+    assert.deepEqual(collect(events()).map(row=>basename(row.file)),['z.test.mjs','a.test.mjs']);
+    run("test.skip('skipped',()=>{});");
+    const skipped=events();
+    assert.equal(skipped.at(-1).skipped,1);
+    assert.throws(()=>collect(skipped));
+    const failed=run("test('bad',()=>{throw Error('blocked')});");
+    assert.equal(failed.status,1);
+    assert.match(failed.stdout,/blocked/);
+    assert.equal(events().at(-1).failed,1);
+  }finally{rmSync(dir,{recursive:true,force:true})}
+});

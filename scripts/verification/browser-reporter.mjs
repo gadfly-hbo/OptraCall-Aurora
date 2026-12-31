@@ -1,14 +1,27 @@
+import {run} from 'node:test';
+import {spec} from 'node:test/reporters';
 import {relative} from 'node:path';
+import {appendFileSync,writeFileSync} from 'node:fs';
 
-// Second reporter alongside spec. Never buffer browser evidence or suppress stdout.
-export default async function* reporter(events) {
-  for await (const {type,data} of events) {
-    const file=data.entryFile && relative('tests/browser',data.entryFile);
-    if (type==='test:pass' && data.details.type!=='suite') {
-      const name=JSON.stringify([data.classname??'',data.name]);
-      yield JSON.stringify({type:'case',file,name,skip:!!data.skip,todo:!!data.todo})+'\n';
-    } else if (type==='test:summary') {
-      yield JSON.stringify({type:file?'file':'end',file,...data.counts,success:data.success,ms:data.duration_ms})+'\n';
-    }
-  }
-}
+// CLI globs sort lexically. Node's files API preserves the measured order.
+const [stream,...files]=process.argv.slice(2);
+if(!stream||!files.length)throw Error('Expected receipt path and test files');
+writeFileSync(stream,'');
+const tests=run({files,concurrency:true});
+const fileOf=({entryFile,file})=>{
+  const path=entryFile??file; // Node 25 supplies file only.
+  return path && relative('tests/browser',path);
+};
+const record=row=>appendFileSync(stream,JSON.stringify(row)+'\n');
+tests.on('test:fail',()=>process.exitCode=1);
+tests.on('test:pass',data=>{
+  if(data.details.type==='suite')return;
+  const name=JSON.stringify([data.classname??'',data.name]);
+  record({type:'case',file:fileOf(data),name,skip:!!data.skip,todo:!!data.todo});
+});
+tests.on('test:summary',data=>{
+  if(!data.success)process.exitCode=1;
+  const file=fileOf(data);
+  record({type:file?'file':'end',file,...data.counts,success:data.success,ms:data.duration_ms});
+});
+tests.compose(spec).pipe(process.stdout);

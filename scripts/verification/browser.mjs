@@ -28,7 +28,7 @@ function passed(row){
   for(const key of ['failed','cancelled','skipped','todo'])assert.equal(row[key],0,key);
 }
 
-export function collect(events){
+export function collect(events,log=()=>{}){
   const rows=[],cases=new Map(),files=new Set();
   assert.equal(events.at(-1)?.type,'end','missing global summary');
   for(const e of events){
@@ -47,7 +47,7 @@ export function collect(events){
       files.add(e.file);
       const {type,success,ms,...row}=e;
       rows.push(row);
-      if(ms!==undefined) console.log('browser-file',e.file,e.tests,Math.round(ms),'ms');
+      if(ms!==undefined) log('browser-file',e.file,e.tests,Math.round(ms),'ms');
     }else assert.equal(e,events.at(-1),'unexpected summary');
   }
   assert.equal(rows.length,cases.size);
@@ -105,15 +105,15 @@ if(import.meta.main){
   else {
     assert.ok(mode==='a'||mode==='b','expected a, b, node26 or gate');
     const build=candidate();
-    const dir=mkdtempSync(join(tmpdir(),'aurora-browser-'+mode+'-'));
+    // link-listener.ts requires the real socket path to be shorter than 103 bytes.
+    const dir=mkdtempSync(join(process.platform==='darwin'?'/tmp':tmpdir(),'aurora-browser-'+mode+'-'));
     const stream=join(dir,'events.ndjson');
     console.log('Browser shard',mode,build,groups[mode]);
     const env={...process.env,TMPDIR:dir,AURORA_BROWSER_BUNDLED:'1'};
     if(process.platform==='darwin')env.AURORA_BROWSER_EXECUTABLE='';
-    execFileSync(process.execPath,['--test','--test-reporter=spec','--test-reporter-destination=stdout',
-      '--test-reporter=./scripts/verification/browser-reporter.mjs','--test-reporter-destination='+stream,
+    execFileSync(process.execPath,['scripts/verification/browser-reporter.mjs',stream,
       ...groups[mode].map(f=>'tests/browser/'+f)],{stdio:'inherit',env});
-    const rows=collect(read(stream).trim().split('\n').map(line=>JSON.parse(line)));
+    const rows=collect(read(stream).trim().split('\n').map(line=>JSON.parse(line)),console.log);
     const receipt={shard:mode,build,files:rows};
     checkShard(receipt,mode,groups[mode],baseline,candidate());
     publish(receipt);

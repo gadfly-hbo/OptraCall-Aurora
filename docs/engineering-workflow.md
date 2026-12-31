@@ -257,6 +257,10 @@ L1 在独立工作区做快速反馈、TDD 和受影响路径验证。L2 任务�
 
 完整路径两版安装前分别运行高危审计。先核实际失败步骤和作业注释。报告 issues 按轮保留失败位置，timeout 标志须有超时证据，取消仅在注释确认后标 reason=concurrency。浏览器和审计步骤名称本身不足以判定根因，不自动批准重跑。
 
+V3 起 Node 25 与 26 各跑真实 check，另两台独立 Runner 各自就绪 Semantica、生产构建、Chrome 与中文字体。浏览器按[原生文件权重和数量下限](../scripts/verification/browser-baseline.json)从长到短分给当前较轻的片，直接目录新文件自动加入。重组或删减须审查旧、新案例对应及完整实测，再更新基线。Node 26 同名关键作业核对两版工程检查及两片成功、相同 SHA／树／锁／Node／产物摘要、无缺重的文件与执行计数，任何跳过、待办、取消、失败或证据缺口阻断。不得把汇总作业自身时长当作综合检查时长。
+
+本地复验在干净、按锁就绪的 Node 26 任务根 verify 范围和构建后，依次运行 `node scripts/verification/browser.mjs a` 与 `node scripts/verification/browser.mjs b`。Mac 使用 Playwright 默认 Headless Shell。原整套对照用 `AURORA_BROWSER_EXECUTABLE='' AURORA_BROWSER_BUNDLED=1 npm run test:browser`，显式空值避免历史探针自行指定 Linux 路径。分片失准立即按 [V3 回退](../openspec/changes/verification-v3/result.md) 恢复非分片全量。
+
 | 风险 | 判定及最低验证 |
 | --- | --- |
 | R0 | 证明无运行消费者的纯说明，核格式、编码、内容、引用、范围和适用复核 |
