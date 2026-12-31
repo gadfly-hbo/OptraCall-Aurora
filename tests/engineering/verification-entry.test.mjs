@@ -98,7 +98,7 @@ test('measured Linux weights split the longest two files and retain all baseline
 test('a full receipt needs actual semantics, matching build and complete browser counts',()=>{
   const candidate={commit:sha,tree:base,artifactSha256:'d'.repeat(64)};
   const details={semantica:{semantica:'0.7.0',python:'3.12.14'},candidate,
-    browser:{...candidate,files:77,passed:544,tests:544,skipped:0,failed:0,cancelled:0,todo:0}};
+    browser:{...candidate,files:78,passed:546,tests:546,skipped:0,failed:0,cancelled:0,todo:0}};
   const evidence=execute('full',()=>source,key=>details[key]);
   assert.equal(matching(evidence,source,'full'),true);
   for(const bad of [{passed:543},{skipped:1},{artifactSha256:'a'.repeat(64)},{files:0},{tests:0},{todo:1}]){

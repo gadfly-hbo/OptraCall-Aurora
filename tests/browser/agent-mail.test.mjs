@@ -4,16 +4,18 @@ import {test} from 'node:test';
 import {mkdtempSync,rmSync,existsSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {chromium} from 'playwright';
+import {openBrowser,closeBrowser,afterFixture} from './file-browser.mjs';
 import {mailHost} from './mail-host.mjs';
 
 async function fixture(t){
  const dir=mkdtempSync(join(tmpdir(),'aurora-agent-mail-ui-'));
- const host=await mailHost(dir);
- t.after(async()=>{await host.close();rmSync(dir,{recursive:true,force:true});});
+ const errors=[];let host,browser;
+ afterFixture(t,
+  ()=>closeBrowser(browser), ()=>host?.close(),
+  ()=>rmSync(dir,{recursive:true,force:true}), ()=>assert.deepEqual(errors,[]));
+ host=await mailHost(dir);
  const executablePath=process.env.AURORA_BROWSER_EXECUTABLE||(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined);
- const browser=await chromium.launch({executablePath,headless:true}),errors=[];
- t.after(async()=>{await browser.close();assert.deepEqual(errors,[]);});
+ browser=await openBrowser({executablePath,headless:true});
  const context=await browser.newContext({viewport:{width:1440,height:940}});
  const page=await context.newPage(),button=name=>page.getByRole('button',{name,exact:true});
  page.setDefaultTimeout(6000);

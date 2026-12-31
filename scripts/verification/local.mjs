@@ -14,6 +14,7 @@ export function identity(){
   const scope=JSON.parse(output(node,'scripts/task-worktree.mjs','inspect'));
   return {commit:scope.head,tree:git('rev-parse','HEAD^{tree}'),dirty:scope.dirty,
     profile:scope.profile,omitted:scope.omitted,
+    reuseBrowser:process.env.AURORA_VERIFY_REUSE==='1',compileCache:!!process.env.NODE_COMPILE_CACHE,
     lock:createHash('sha256').update(readFileSync('package-lock.json')).digest('hex'),
     platform:process.platform,arch:process.arch,node:process.version,npm:output('npm','--version'),
     playwright:json('node_modules/playwright/package.json').version};
@@ -65,7 +66,7 @@ export function matching(r,source,mode){
   return semantica?.semantica==='0.7.0'&&semantica.python==='3.12.14'&&
     candidate?.commit===source.commit&&candidate.tree===source.tree&&/^[a-f0-9]{64}$/.test(candidate.artifactSha256)&&
     browser?.artifactSha256===candidate.artifactSha256&&browser.commit===source.commit&&browser.tree===source.tree&&
-    Number.isSafeInteger(browser.files)&&browser.files>=77&&Number.isSafeInteger(browser.tests)&&browser.tests>=544&&
+    Number.isSafeInteger(browser.files)&&browser.files>=78&&Number.isSafeInteger(browser.tests)&&browser.tests>=546&&
     browser.tests===browser.passed&&['skipped','failed','cancelled','todo'].every(k=>browser[k]===0);
 }
 

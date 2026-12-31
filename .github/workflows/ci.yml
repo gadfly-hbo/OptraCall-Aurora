@@ -71,6 +71,8 @@ jobs:
           echo "AURORA_SEMANTICA_PYTHON=$RUNNER_TEMP/aurora-sem/venv/bin/python" >> "$GITHUB_ENV"
       - if: env.VERIFY_ROLE == 'node25' || env.VERIFY_ROLE == 'node26'
         run: npm run check
+        env:
+          NODE_COMPILE_CACHE: ${{ runner.temp }}/compile-${{ github.job }}-${{ github.run_attempt }}
       - if: env.VERIFY_ROLE == 'node25' && github.event_name != 'workflow_dispatch'
         name: Observe risk without changing checks
         run: node scripts/verification/plan.mjs --observe
@@ -97,6 +99,8 @@ jobs:
         if: env.NODE_VERSION == '26.14.0'
         run: node scripts/verification/browser.mjs
         env:
+          NODE_COMPILE_CACHE: ${{ runner.temp }}/compile-${{ github.job }}-${{ github.run_attempt }}
+          AURORA_VERIFY_REUSE: ${{ (env.VERIFY_ROLE == 'a' || env.VERIFY_ROLE == 'b') && '1' || '0' }}
           AURORA_BROWSER_EXECUTABLE: /usr/bin/google-chrome
           AURORA_BROWSER_BUNDLED: '1'
 
