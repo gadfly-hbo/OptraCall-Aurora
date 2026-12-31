@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {releaseRecord} from '../../scripts/release/record.mjs';
 import {latestCI} from '../../scripts/release/source.mjs';
 
 const commit='a'.repeat(40);
@@ -194,16 +195,51 @@ test('T13 unknown timeout and read mismatch block blind writes, resume only miss
 });
 
 import {rehearse} from '../../scripts/release/rehearse.mjs';
-test('T09–13 isolated Git annotated tags, internal-only delivery, durable resume and withdrawal',()=>{
- const r=rehearse();
- assert.deepEqual(r.tags,['workbuddy/v2.1.0','workbuddy/v2.1.0-rc.1']);
- assert.deepEqual(r.writes,['internal','tag','release','asset','publish','tag','release','asset','publish']);
- const intents=r.events[1].filter(e=>e.kind==='intent');
+test('T09–13 isolated Git annotated tags, internal-only delivery, durable resume and withdrawal',async t=>{
+ const run=rehearse();
+ assert.deepEqual(run.tags,['workbuddy/v2.1.0','workbuddy/v2.1.0-rc.1']);
+ assert.deepEqual(run.writes,['internal','tag','release','asset','publish','tag','release','asset','publish']);
+ const intents=run.events[1].filter(e=>e.kind==='intent');
  assert.equal(intents[0].plan.key,intents[1].plan.key);
- assert.equal(r.events[1].at(-1).kind,'withdraw');
+ assert.equal(run.events[1].at(-1).kind,'withdraw');
+ await t.test('T19 core-only change reaches both consumers without coupling their decisions',()=>{
+  const [a,b]=run.events.map(events=>events[0].object);
+  assert.deepEqual(a.source.changes,[{sha:run.commit,files:['core']}]);
+  assert.deepEqual(b.source.changes,a.source.changes);
+  assert.notEqual(a.artifacts[0].sha256,b.artifacts[0].sha256);
+  const {records,runtime,writes}=run.split;
+  assert.deepEqual(writes,['internal']);
+  assert.deepEqual(records.map(r=>r.status),['verified','candidate']);
+  assert.deepEqual(records.map(r=>r.recommended),[true,false]);
+  for(const [i,o] of [a,b].entries()){
+   assert.equal(records[i].commit,run.commit);
+   assert.equal(records[i].artifact,o.artifacts[0].sha256);
+   assert.equal(records[i].product,o.source.product);
+  }
+  assert.equal(runtime[0].state,'stable');
+  assert.equal(runtime[0].release,'2.1.0');
+  if(process.platform==='darwin'){
+   assert.equal(runtime[1].state,'preview');
+   assert.equal(runtime[1].release,'2.1.0-rc.1');
+  }else assert.equal(runtime[1].state,'pending');
+ });
+ await t.test('T20 unknown is not absence, conflicts stop, withdrawal survives reconstruction',()=>{
+  assert.equal(run.unknown?.state,'unknown');
+  assert.deepEqual(run.unknown.done,run.partial.done);
+  assert.deepEqual(run.resumed.done,[0,1,2,3]);
+  assert.equal(run.conflict.status,'conflict');
+  assert.equal(run.conflict.recommended,false);
+  assert.equal(run.restored.status,'withdrawn');
+  assert.equal(run.restored.recommended,false);
+  assert.equal(run.restored.replacement,null);
+  assert.equal(run.restored.revision,run.events[1].length);
+  assert.equal(run.restored.artifact,run.split.records[1].artifact);
+  assert.ok(run.events[1].some(e=>e.result?.state==='unknown'));
+  assert.ok(run.events[1].some(e=>e.result?.state==='conflict'));
+ });
 });
 
-import {mkdtempSync,rmSync} from 'node:fs';
+import {mkdtempSync,rmSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {Worker} from 'node:worker_threads';
@@ -276,7 +312,7 @@ test('T09 digest deduplication survives reordered input keys',()=>{
  assert.equal(candidate(snapshot,[artifact],ci,report).key,sample().key);
 });
 
-import {spawnSync} from 'node:child_process';
+import {execFileSync,spawnSync} from 'node:child_process';
 import {scope} from '../../scripts/release/source.mjs';
 test('T10/11 branch selector, self-approval and execute flags are not commands',()=>{
  assert.throws(()=>scope('aurora','main',commit,commit));
@@ -348,4 +384,55 @@ test('T10 V3+ requires both shards, integration and gate on the fixed workflow',
  for(const change of [{run_attempt:2},{steps:[]},{conclusion:'skipped'}]){
   assert.throws(()=>latestCI([run],all.map(j=>j===shards[1]?{...j,...change}:j),commit,true));
  }
+});
+
+test('F lookup is scoped, read only and stops on revision change or rejection',t=>{
+ const {db,host}=setup(t);
+ const query={line,rc:1,stage:'preview',platform:'darwin',arch:'arm64'};
+ const before=db.history(line);
+ for(const change of [{line:'other'},{rc:2},{stage:'latest'},{arch:'x64'}])
+  assert.throws(()=>releaseRecord(db,{...query,...change}));
+ const candidate=releaseRecord(db,query);
+ assert.equal(candidate.recommended,false);
+ assert.equal(candidate.reason,'no delivery');
+ assert.deepEqual(db.history(line),before);
+ const decision={line,rc:1,key:req.candidate.key,kind:'reject',reason:'unready'};
+ host.grant('reject',decision);
+ db.decide(decision);
+ let first=true;
+ const changed={history:l=>{
+  if(first){first=false;return before;}
+  return db.history(l);
+ }};
+ assert.throws(()=>releaseRecord(changed,query),/Revision changed/);
+ assert.equal(releaseRecord(db,query).status,'rejected');
+ assert.equal(releaseRecord(db,query).reason,'unready');
+});
+
+test('T19 an urgent fix cannot omit the preceding unready main change',t=>{
+ const cwd=mkdtempSync(join(tmpdir(),'urgent-'));
+ t.after(()=>rmSync(cwd,{recursive:true,force:true}));
+ const env={PATH:process.env.PATH,HOME:cwd,GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null'};
+ const git=(...args)=>execFileSync('git',['-c','user.name=Fixture','-c','user.email=fixture@example.invalid',
+  '-c','core.hooksPath=/dev/null',...args],{cwd,env,encoding:'utf8'}).trim();
+ git('init','-q','--template=','-b','main');
+ writeFileSync(join(cwd,'versions.json'),JSON.stringify({aurora:'2.1.0',workbuddy:'2.1.0'}));
+ writeFileSync(join(cwd,'package-lock.json'),'{}');
+ function change(name){
+  writeFileSync(join(cwd,name),name);
+  git('add','.');
+  git('commit','-qm',name);
+  return git('rev-parse','HEAD');
+ }
+ const base=change('base'),unready=change('unfinished'),fix=change('patch');
+ const module=new URL('../../scripts/release/source.mjs',import.meta.url);
+ const script="import {scope} from "+JSON.stringify(module.href)+";console.log(JSON.stringify(scope(...process.argv.slice(1))))";
+ const range=(from,to)=>JSON.parse(execFileSync(process.execPath,['--input-type=module','-e',script,'aurora',from,to,fix],
+  {cwd,env,encoding:'utf8',stdio:['ignore','pipe','pipe']}));
+ const source=range(base,fix);
+ assert.deepEqual(source.changes,[{sha:unready,files:['unfinished']},{sha:fix,files:['patch']}]);
+ const patch={...report.items[0],sha:fix,impact:'patch'};
+ assert.throws(()=>review(source,{...report,items:[patch]}),/Incomplete range/);
+ assert.throws(()=>review(source,{...report,items:[{...patch,sha:unready,impact:'blocked'},patch]}),/Unresolved change/);
+ assert.throws(()=>range(fix,base),/Expected ordered first-parent range/);
 });
