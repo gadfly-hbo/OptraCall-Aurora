@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import {after} from 'node:test';
+import {chromium} from 'playwright';
+
+// Only for sequential fixtures in one Node test file. Never share a context or Host.
+export function fileBrowser(launch,reuse){
+  let browser,options,busy=false;
+  function idle(){
+    assert.ok(browser.isConnected(),'browser disconnected');
+    assert.equal(browser.contexts().length,0,'browser context leaked');
+  }
+  return {
+    async open(input){
+      if(!reuse)return launch(input);
+      assert.ok(!busy,'browser fixture overlap');
+      if(browser)assert.deepEqual(input,options,'changed launch options');
+      busy=true;
+      if(!browser){
+        options=structuredClone(input);
+        browser=await launch(input);
+      }
+      idle();
+      return browser;
+    },
+    async release(current){
+      if(!current)return; // Fixture initialization failed before launch.
+      if(!reuse)return current.close();
+      assert.ok(busy&&current===browser,'unexpected browser release');
+      // Include popups and any additional contexts created by the same case.
+      await Promise.all(browser.contexts().map(context=>context.close()));
+      idle();
+      busy=false;
+    },
+    async stop(){
+      if(browser)await browser.close();
+    }
+  };
+}
+
+const fixture=fileBrowser(options=>chromium.launch(options),process.env.AURORA_VERIFY_REUSE==='1');
+export const {open:openBrowser,release:closeBrowser}=fixture;
+after(()=>fixture.stop());

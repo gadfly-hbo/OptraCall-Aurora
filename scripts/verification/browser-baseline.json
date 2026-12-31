@@ -68,6 +68,7 @@
   "workbuddy2-b.test.mjs": {"min":3,"ms":19866},
   "workbuddy2-c.test.mjs": {"min":1,"ms":14816},
   "workbuddy2-d.test.mjs": {"min":1,"ms":33052},
+  "verification-isolation.test.mjs": {"min":1,"ms":267},
   "workbuddy2-e.test.mjs": {"min":6,"ms":27658},
   "workspace-case-scope.test.mjs": {"min":1,"ms":2980},
   "workspace-case-work.test.mjs": {"min":3,"ms":11679},

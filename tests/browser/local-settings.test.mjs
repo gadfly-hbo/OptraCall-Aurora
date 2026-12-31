@@ -3,15 +3,15 @@ import assert from 'node:assert/strict';
 import {mkdtempSync,rmSync,existsSync,readFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {chromium} from 'playwright';
+import {openBrowser,closeBrowser} from './file-browser.mjs';
 import {mailHost} from './mail-host.mjs';
 
 async function fixture(t){
  const dir=mkdtempSync(join(tmpdir(),'aurora-local-settings-')),host=await mailHost(dir);
  let browser;
- t.after(async()=>{try{await browser?.close();}finally{await host.close();rmSync(dir,{recursive:true,force:true});}});
+ t.after(async()=>{try{await closeBrowser(browser);}finally{await host.close();rmSync(dir,{recursive:true,force:true});}});
  const executablePath=process.env.AURORA_BROWSER_EXECUTABLE??(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined);
- browser=await chromium.launch({headless:true,...(executablePath?{executablePath}:{})});
+ browser=await openBrowser({headless:true,...(executablePath?{executablePath}:{})});
  const context=await browser.newContext({viewport:{width:1440,height:1000},timezoneId:'Asia/Shanghai'});const page=await context.newPage();
  page.setDefaultTimeout(8000);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));t.after(()=>assert.deepEqual(errors,[]));
