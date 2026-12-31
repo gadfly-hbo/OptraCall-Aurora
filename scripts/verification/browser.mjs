@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {appendFileSync,mkdtempSync,readFileSync,readdirSync,rmSync} from 'node:fs';
+import {writeFileSync,appendFileSync,mkdtempSync,readFileSync,readdirSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
@@ -103,7 +103,8 @@ if(import.meta.main){
     console.log('Complete browser suite',files.length,'files',n,'passed',identity);
   }else if(mode==='node26')publish(candidate());
   else {
-    assert.ok(mode==='a'||mode==='b','expected a, b, node26 or gate');
+    assert.ok(mode==='a'||mode==='b'||mode==='all','expected a, b, all, node26 or gate');
+    if(mode==='all')groups.all=files.toSorted((x,y)=>(baseline[y]?.ms??1)-(baseline[x]?.ms??1));
     const build=candidate();
     // link-listener.ts requires the real socket path to be shorter than 103 bytes.
     const dir=mkdtempSync(join(process.platform==='darwin'?'/tmp':tmpdir(),'aurora-browser-'+mode+'-'));
@@ -116,7 +117,8 @@ if(import.meta.main){
     const rows=collect(read(stream).trim().split('\n').map(line=>JSON.parse(line)),console.log);
     const receipt={shard:mode,build,files:rows};
     checkShard(receipt,mode,groups[mode],baseline,candidate());
-    publish(receipt);
+    if(mode==='all'&&process.argv[3])writeFileSync(process.argv[3],JSON.stringify(receipt),{flag:'wx',mode:0o600});
+    else publish(receipt);
     rmSync(stream);
     // Never recursively remove unknown browser diagnostics.
     if(!readdirSync(dir).length)rmSync(dir,{recursive:true});

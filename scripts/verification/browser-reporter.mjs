@@ -1,5 +1,6 @@
 import {run} from 'node:test';
 import {spec} from 'node:test/reporters';
+import {availableParallelism} from 'node:os';
 import {relative} from 'node:path';
 import {appendFileSync,writeFileSync} from 'node:fs';
 
@@ -7,7 +8,9 @@ import {appendFileSync,writeFileSync} from 'node:fs';
 const [stream,...files]=process.argv.slice(2);
 if(!stream||!files.length)throw Error('Expected receipt path and test files');
 writeFileSync(stream,'');
-const tests=run({files,concurrency:true});
+// Bound local browser contention. Keep the native Linux Runner default.
+const concurrency=process.platform==='darwin'?Math.min(4,Math.max(1,availableParallelism()-1)):true;
+const tests=run({files,concurrency});
 const fileOf=({entryFile,file})=>{
   const path=entryFile??file; // Node 25 supplies file only.
   return path && relative('tests/browser',path);
