@@ -70,6 +70,19 @@ try {
   assert.match(html, /\/assets\/app\.js/);
   const manifest = JSON.parse(await readFile('dist/build.json', 'utf8'));
   assert.equal(health.runtime.commit, manifest.commit);
+  assert.equal(health.runtime.version,manifest.identity.version);
+  assert.deepEqual(Object.keys(health.runtime).sort(),['commit','version']);
+  const endpoint=first.origin+'/api/runtime-version';
+  assert.equal((await fetch(endpoint)).status,403);
+  const headers={Origin:first.origin,'Content-Type':'application/json','X-Aurora-Request':'1'};
+  assert.equal((await fetch(endpoint,{method:'POST',headers,body:'{"release":"forged"}'})).status,400);
+  const version=await fetch(endpoint,{method:'POST',headers,body:'{}'});
+  assert.equal(version.headers.get('cache-control'),'no-store');
+  const detail=await version.json();
+  assert.equal(detail.build.id,manifest.identity.buildId);
+  assert.equal(detail.build.version,manifest.identity.version);
+  assert.equal(detail.peer,undefined);
+  assert.doesNotMatch(JSON.stringify(detail),/lockSha256|workspace|installation|node_modules/);
   assert.equal(createHash('sha256').update(html).digest('hex'), manifest.client['index.html']);
   for (const [file, url] of [['app.js', '/assets/app.js'], ['app.css', '/assets/app.css']]) {
     const response = await fetch(first.origin + url); assert.equal(response.status, 200);

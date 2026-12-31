@@ -1,3 +1,4 @@
+import {runtimeVersion,type Running} from './runtime-version.ts';
 import {createBusiness,localBusiness} from './business.ts';
 import {teamCopies} from './team-copies.ts';
 import {teamService} from './pi/host.ts';
@@ -21,7 +22,7 @@ import {createKnowledgePackageHttp} from './knowledge-package-http.ts';
 import {handleAcceptanceRequest} from './acceptance-http.ts';
 import {handleKnowledgeSourceRequest} from './knowledge-source-http.ts';
 import {handleDeliveryRequest} from './delivery-http.ts';
-import {handleCollaborationRequest,RequestError,json} from './collaboration-http.ts';
+import {body as requestBody,handleCollaborationRequest,RequestError,json} from './collaboration-http.ts';
 import {handleContentRequest} from './content-http.ts';
 import type {ContentCommands} from '../shared/content-contracts.ts';
 import { createServer } from 'node:http';
@@ -99,7 +100,9 @@ function headerCount(request: IncomingMessage, name: string): number {
   return count;
 }
 
-export async function startLocalHost(options: { businessHome?:string; team?:TeamAuthority; linkDir?:string; dataDir: string; port?: number; host?: '127.0.0.1'; cloudEnvironment?:NodeJS.ProcessEnv; modelEnvironment?:NodeJS.ProcessEnv }): Promise<LocalHost> {
+export async function startLocalHost(options: { running?:Running; businessHome?:string; team?:TeamAuthority; linkDir?:string; dataDir: string; port?: number; host?: '127.0.0.1'; cloudEnvironment?:NodeJS.ProcessEnv; modelEnvironment?:NodeJS.ProcessEnv }): Promise<LocalHost> {
+  const running=options.running;
+  const version=runtimeVersion('aurora',running).build?.version;
   const dataDir = validateDataDirectory(options.dataDir);
   const port = validatePort(options.port ?? 4319);
   if (options.host !== undefined && options.host !== '127.0.0.1') throw new Error('Aurora local host must bind to 127.0.0.1.');
@@ -256,7 +259,7 @@ export async function startLocalHost(options: { businessHome?:string; team?:Team
       if(!ready||stopping||maintenance||exclusive||!runtime.store.available)throw Error('BUSY');
       const workspace=runtime.store.workspace.id;
       return {workspace,generation:token,mail:runtime.handleAccounts,work:runtime.work,label:(kind,id)=>runtime.management.get(kind,workspace,id).name};
-    },linkOrigin).then(value=>{link=value},e=>{
+    },linkOrigin,version).then(value=>{link=value},e=>{
       reason=e instanceof Error&&['LINK_BUSY','LINK_UNKNOWN'].includes(e.message)?e.message:'LINK_UNSAFE';
     }).finally(()=>{opening=undefined});
   }
@@ -287,6 +290,17 @@ export async function startLocalHost(options: { businessHome?:string; team?:Team
         sendError(response,409,'INTERNAL_ERROR','Reload the restored workspace.');request.resume();return;
       }
       entered=true;requests++;
+      if(request.url==='/api/runtime-version'){
+        if(request.method!=='POST'){response.writeHead(403).end();request.resume();return}
+        try{
+          const input=await requestBody(request,64);
+          if(Object.keys(input).length){response.writeHead(400).end();return}
+        }catch(e){response.writeHead(e instanceof RequestError?e.status:400).end();request.resume();return}
+        const detail=runtimeVersion('aurora',running);
+        const peer=link?.peer();
+        if(peer)detail.peer=peer;
+        json(response,200,detail);return;
+      }
       if(isBackup){
         ownsBackup=exclusive=true;
         if(!store.available)throw Error('Storage unavailable');
@@ -330,7 +344,7 @@ export async function startLocalHost(options: { businessHome?:string; team?:Team
       const pathname = request.url?.split('?', 1)[0];
       if (pathname === API_ROUTES.health) {
         if (store.available) sendJson(response, 200, {
-          ...health, integrations: {...health.integrations,
+          ...health,...(version?{runtime:{commit:running!.identity.commit,version}}:{}), integrations: {...health.integrations,
            cloudKnowledge:{state:cloud.state()},
            pi:{targetVersion:'1.10.0',state:pi.connected?'verified':'not_connected'},
            semantica:{targetVersion:'0.7.0',state:semantic.connected?'verified':'not_connected'}}

@@ -6,6 +6,7 @@ import { dedicatedOpenAIFile } from './host-credential.ts';
 import { fileURLToPath } from 'node:url';
 import { loadConfig } from './config.ts';
 import { startLocalHost } from './local-host.ts';
+import {sha256} from './build-identity.ts';
 import {verifyStandalone} from './standalone-build.ts';
 declare const __AURORA_BUILD_SEAL__:string;
 
@@ -30,11 +31,22 @@ function launchOptions(profile: LaunchProfile): Parameters<typeof startLocalHost
 }
 
 export async function runLocalHost(profile: LaunchProfile = 'standard') {
+  let running;
   if(typeof __AURORA_BUILD_SEAL__==='string'){
     const dist=fileURLToPath(new URL('../',import.meta.url));
-    verifyStandalone(dist,JSON.parse(readFileSync(join(dist,'build.json'),'utf8')),__AURORA_BUILD_SEAL__);
+    const path=join(dist,'build.json'),raw=readFileSync(path),meta=JSON.parse(raw.toString());
+    verifyStandalone(dist,meta,__AURORA_BUILD_SEAL__);
+    const manifest=sha256(raw);
+    running={identity:meta.identity,manifest,changed(){
+      const next=readFileSync(path);
+      if(sha256(next)===manifest)return false;
+      const replacement=JSON.parse(next.toString());
+      verifyStandalone(dist,replacement);
+      return replacement.identity.buildId!==meta.identity.buildId;
+    }};
   }
   const options=launchOptions(profile);
+  if(running)options.running=running;
   if(profile!=='model-trial'&&(profile==='product'||!process.env.AURORA_DATA_DIR||process.env.AURORA_LINK_DIR)){
     options.linkDir=process.env.AURORA_LINK_DIR||join(homedir(),'.aurora-link');
   }

@@ -1,3 +1,4 @@
+import {publicVersion,type Peer} from '../shared/runtime-version.ts';
 import {createHash,randomUUID} from 'node:crypto';
 import {createServer,type Socket} from 'node:net';
 import type {IncomingMessage,ServerResponse} from 'node:http';
@@ -29,7 +30,7 @@ async function packet(stream:IncomingMessage|Socket){
  requireLink(bytes<=65536||(value as Input).op==='submitLocal'||(value as Input).op==='submit'||(value as Input).op==='outbox','INVALID_INPUT');
  return value as Input;
 }
-export async function startLink(dir:string,current:()=>State,origin:string){
+export async function startLink(dir:string,current:()=>State,origin:string,version?:string){
  privateDir(dir,true);
  const book=localFile<{space:string;agents:Agent[];revoked:string[]}>(dir,'bindings.json');
  const previews=new Map<string,{agent:Agent;id:string;to:string;expires:number;value?:Awaited<ReturnType<Mail['preview']>>}>();
@@ -37,7 +38,7 @@ export async function startLink(dir:string,current:()=>State,origin:string){
   const draft=previews.get(key);
   return draft&&draft.id===id&&draft.expires>Date.now()&&agents.includes(draft.agent)&&!draft.agent.paused?draft:undefined;
  }
- const sessions=new Map<string,{agent:Agent;client:string;until:number}>();
+ const sessions=new Map<string,{agent:Agent;client:string;until:number;seen:number;version?:string}>();
  let revoked:string[]=[];
  const waiting=new Map<string,Waiting>();
  let space='',agents:Agent[]=[],invitation=0;
@@ -109,7 +110,9 @@ export async function startLink(dir:string,current:()=>State,origin:string){
    if(action.op==='open'||action.op==='request'){
     const {kind,id}=agent.scope;
     requireLink(sessions.size<256||sessions.has(session),'BUSY');
-    sessions.set(session,{agent,client,until:Date.now()+90000});
+    const peer=capabilities.includes('runtimeVersion')?publicVersion(action.runtimeBuild):undefined;
+    const seen=Date.now();
+    sessions.set(session,{agent,client,seen,until:seen+90000,...(peer?{version:peer}:{})});
     const markers:{assets?:string;content?:string}={};
     if(viewStatus){
      markers.assets=availability();
@@ -118,12 +121,16 @@ export async function startLink(dir:string,current:()=>State,origin:string){
       markers.content=status(detail);
      }
     }
-    return {...markers,...(planning&&kind!=='task'?kind==='case'?{caseId:id}:{cases:true}:{}),capabilities:[...(viewStatus?['viewStatus']:[]),...(learn?['methodUse']:[]),...(direct?['submitLocal']:[]),...(planning?['planning']:[]),...(handling&&agent.scope.recipient?[...linkActions,...roundActions,...(native?mailActions:[]),...(outgoing?['outbox']:[])]:linkActions)],agent:agent.agent,range:agent.range,epoch:agent.epoch,scope:kind==='all'?'全部个人空间':current().label(kind,id)};
+    return {...markers,...(planning&&kind!=='task'?kind==='case'?{caseId:id}:{cases:true}:{}),capabilities:[...(capabilities.includes('runtimeVersion')?['runtimeVersion']:[]),...(viewStatus?['viewStatus']:[]),...(learn?['methodUse']:[]),...(direct?['submitLocal']:[]),...(planning?['planning']:[]),...(handling&&agent.scope.recipient?[...linkActions,...roundActions,...(native?mailActions:[]),...(outgoing?['outbox']:[])]:linkActions)],agent:agent.agent,range:agent.range,epoch:agent.epoch,scope:kind==='all'?'全部个人空间':current().label(kind,id)};
    }
    const check=()=>{
     const live=sessions.get(session);
     verify();requireLink(live?.client===client&&live.until>Date.now()&&live.agent===agent&&agents.includes(agent)&&agent.epoch===epoch,'STALE');
    };
+   if(action.op==='runtimeVersion'){
+    check();fields(action,'op');requireLink(capabilities.includes('runtimeVersion'));
+    return {version};
+   }
    if(action.op==='submitLocal'||action.op==='original'||action.op==='provided'){
     requireLink(direct&&(learn||action.op!=='provided'&&action.methods===undefined));
     return work.direct(action,check,agent.agent,agent.scope).then(value=>{check();return value});
@@ -289,6 +296,17 @@ export async function startLink(dir:string,current:()=>State,origin:string){
  await listenLink(dir,server);
  return {
   changed,
+  peer():Peer|undefined{
+   active();
+   const available=agents.filter(a=>!a.paused);
+   if(!available.length)return agents.length?{state:'paused'}:undefined;
+   // Never combine separate bindings or let an expired card speak for another.
+   if(available.length!==1)return {state:'unknown'};
+   const live=[...sessions.values()].filter(s=>s.agent===available[0]&&s.seen>Date.now()-5000);
+   if(!live.length)return {state:'offline'};
+   const label=live[0]?.version;
+   return label&&live.every(s=>s.version===label)?{state:'active',version:label}:{state:'unknown'};
+  },
   allowsMail(id:string,to:string,epoch:string){
    const {work}=active();
    return relay(epoch,id)?.to===to||recipients(work,id).epochs[to]===epoch;

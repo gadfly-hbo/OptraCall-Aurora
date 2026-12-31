@@ -83,8 +83,15 @@ export function running(base:string,id:string,file:string,personal=false){
  try{
   const app=join(base,'app');
   requireSafe(file===join(app,entry)&&process.execPath===join(app,'node')&&ticket(app)===id);
-  if(personal)inspectPersonalPackage(app,'installed',true);
+  const verified=personal?inspectPersonalPackage(app,'installed',true):undefined;
   return {
+   running:verified?.identity?{
+    identity:verified.identity,manifest:verified.manifestSha256,changed(){
+     if(fileHash(join(app,'package.json'))===verified.manifestSha256)return false;
+     const next=inspectPersonalPackage(app,'installed');
+     return !!next.identity&&next.identity.buildId!==verified.identity.buildId;
+    }
+   }:undefined,
    epoch:()=>cardEpoch(base),
    signal(state:'panel'|'protocol'|'connected'){
     const path=join(base,'handshake-'+id),tmp=path+'-'+randomUUID();

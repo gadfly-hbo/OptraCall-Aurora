@@ -1,5 +1,6 @@
 // English UI catalog. Keys are the original Simplified Chinese system copy.
 export const english:Readonly<Record<string,string>>={
+ "版本信息":"Version information",
  "· 未改变已读状态": "· Read status unchanged",
  "归属待核对，附件未自动保存。": "Match pending. No automatic download.",
  "迁入 Case /": "Move to Case /",
