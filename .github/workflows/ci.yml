@@ -67,7 +67,25 @@ jobs:
       - if: env.NODE_VERSION == '26.14.0'
         name: Verify private CPython and locked Semantica 0.7.0
         run: |
-          bash scripts/semantica/setup.sh "$RUNNER_TEMP/aurora-sem"
+          bash scripts/semantica/setup.sh "$RUNNER_TEMP/aurora-sem" &
+          sem=$!
+          fonts=''
+          if [[ "$VERIFY_ROLE" == a || "$VERIFY_ROLE" == b ]]; then
+            (
+              set -eo pipefail
+              if [ -z "$(fc-list :lang=zh)" ]; then
+                sudo apt-get update
+                sudo apt-get install --no-install-recommends -y fonts-noto-cjk
+              fi
+            ) &
+            fonts=$!
+          fi
+          sem_rc=0
+          font_rc=0
+          wait "$sem" || sem_rc=$?
+          if [[ -n "$fonts" ]]; then wait "$fonts" || font_rc=$?; fi
+          echo "Semantica setup exit=$sem_rc, font preparation exit=$font_rc"
+          if (( sem_rc || font_rc )); then exit 1; fi
           echo "AURORA_SEMANTICA_PYTHON=$RUNNER_TEMP/aurora-sem/venv/bin/python" >> "$GITHUB_ENV"
       - if: env.VERIFY_ROLE == 'node25' || env.VERIFY_ROLE == 'node26'
         run: npm run check
@@ -89,10 +107,8 @@ jobs:
       - if: *browser
         name: Ensure Chinese UI fonts for real browser evidence
         run: |
-          if [ -z "$(fc-list :lang=zh)" ]; then
-            sudo apt-get update
-            sudo apt-get install --no-install-recommends -y fonts-noto-cjk
-          fi
+          set -eo pipefail
+          test -n "$(fc-list :lang=zh)"
           fc-match 'sans-serif:lang=zh-cn'
           fc-list -f '%{file}\n' :lang=zh | sort -u | while IFS= read -r font_path; do sha256sum "$font_path"; done
       - id: result
