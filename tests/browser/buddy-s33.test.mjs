@@ -76,7 +76,11 @@ for(const mode of ['normal','loss','stage'])test('F17a · 真实个人面板、C
  const id=(await run({action:'task',name:'复核三家到货报价',key:key()})).id;
  const task=()=>run({action:'taskView',id});
  await open({target:{kind:'task',id}},'first');
- await f.locator('#brief').fill('比较含税到货价，单列运费并说明预算差额。');
+ // The first assist response unlocks an already visible editor.
+ const brief=f.locator('#panel:not([inert]) #brief');
+ const requirement='比较含税到货价，单列运费并说明预算差额。';
+ await brief.fill(requirement);
+ assert.equal(await brief.inputValue(),requirement);
  await click('保存正式版');await seen('说明书 V2');
  async function decide(label,note){
   await click(label);

@@ -4,14 +4,16 @@ import {readFileSync} from 'node:fs';
 import {parse} from 'yaml';
 
 const ci=parse(readFileSync('.github/workflows/ci.yml','utf8'));
-const {quick,check}=ci.jobs;
+const {quick,node25,node26,a,b,gate}=ci.jobs;
 test('push feedback is disjoint from required checks and manual full validation',()=>{
   assert.deepEqual(ci.on.push.branches,['main','codex/**']);
   assert.ok('workflow_dispatch' in ci.on && 'pull_request' in ci.on);
   assert.equal(quick.if,"github.event_name == 'push' && github.ref != 'refs/heads/main'");
-  assert.equal(check.if,"github.event_name != 'push' || github.ref == 'refs/heads/main'");
+  for(const job of [node25,node26,a,b])assert.equal(job.if,"github.event_name != 'push' || github.ref == 'refs/heads/main'");
   assert.deepEqual(ci.permissions,{contents:'read'});
-  assert.deepEqual(check.strategy.matrix.node,['25.9.0','26.14.0']);
+  assert.deepEqual([node25,node26,a,b].map(j=>j.env.NODE_VERSION),['25.9.0','26.14.0','26.14.0','26.14.0']);
+  assert.equal(node25.name,'check (Node 25.9.0)');
+  assert.equal(gate.name,'check (Node 26.14.0)');
   assert.ok(quick.steps.some(s=>s.run==='node scripts/verification/quick.mjs'));
 });
 
@@ -24,7 +26,7 @@ test('fixed runs never compete for a pending slot, even for the same SHA',()=>{
 });
 
 test('high audit gates installs and expensive work on every path',()=>{
-  for(const job of [check,quick]){
+  for(const job of [node25,node26,a,b,quick]){
     const steps=job.steps;
     const audit=steps.findIndex(s=>s.run==='npm audit --audit-level=high');
     assert.ok(audit>0 && audit<steps.findIndex(s=>s.run==='npm ci'));
@@ -32,9 +34,29 @@ test('high audit gates installs and expensive work on every path',()=>{
     assert.ok(!job['continue-on-error']);
     assert.equal(job['runs-on'],'ubuntu-24.04');
   }
-  assert.ok(check.steps.some(s=>s.run==='npm run check'));
-  assert.ok(check.steps.some(s=>s.run==='npm run test:browser'));
-  assert.ok(check.steps.some(s=>s.run?.includes('dev-version.mjs --main')));
+  for(const job of [node25,node26,a,b]){
+    assert.ok(job.steps.some(s=>s.run?.includes('dev-version.mjs --main')));
+    assert.ok(job.steps.some(s=>s.run==='npm run check'));
+    assert.ok(job.steps.some(s=>s.run?.includes('semantica/setup.sh')));
+  }
+});
+
+test('two isolated real browser jobs and both integrations feed the mandatory gate',()=>{
+  assert.deepEqual(gate.needs,['node25','node26','a','b']);
+  assert.ok(gate.if.includes('!cancelled()'));
+  assert.deepEqual([a.env.VERIFY_ROLE,b.env.VERIFY_ROLE],['a','b']);
+  assert.equal(node26.env.VERIFY_ROLE,'node26');
+  for(const job of [a,b,node26]){
+    assert.ok(job.outputs.receipt.includes('steps.result.outputs.receipt'));
+    const result=job.steps.find(s=>s.id==='result');
+    assert.equal(result.run,'node scripts/verification/browser.mjs');
+    assert.equal(result.env.AURORA_BROWSER_EXECUTABLE,'/usr/bin/google-chrome');
+    assert.equal(result.env.AURORA_BROWSER_BUNDLED,'1');
+    assert.ok(job.steps.some(s=>s.run==='npm run build'));
+    assert.ok(job.steps.some(s=>s.run?.includes('fonts-noto-cjk')));
+  }
+  const aggregate=gate.steps.find(s=>s.run==='node scripts/verification/browser.mjs gate');
+  assert.ok(aggregate.env.VERIFY_JOBS.includes('toJSON(needs)'));
 });
 
 test('local quick propagates failures and stops before later tasks',async()=>{
