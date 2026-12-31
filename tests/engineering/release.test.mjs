@@ -331,3 +331,21 @@ test('T13 same occupied tag resumes only with the exact recorded operation',t=>{
  assert.equal(db.readback(target).recommended,true);
  assert.deepEqual(writes,['tag','release','publish']);
 });
+
+test('T10 V3+ requires both shards, integration and gate on the fixed workflow',()=>{
+ const [node25,old]=jobs;
+ const step=name=>({...ok,name});
+ const runBrowser='Run node scripts/verification/browser.mjs';
+ const integration={...old,name:'integration (Node 26.14.0)',steps:[...old.steps.slice(0,-1),step(runBrowser)]};
+ const shards=['A','B'].map(part=>({...old,name:'browser '+part,
+  steps:[...old.steps.filter(s=>!s.name.startsWith('Run npm run')),step('Run npm run build'),
+   step('Verify existing runner Chrome'),step('Ensure Chinese UI fonts for real browser evidence'),step(runBrowser)]}));
+ const gate={...old,steps:[step(runBrowser+' gate')]};
+ const all=[node25,integration,...shards,gate];
+ assert.equal(latestCI([run],all,commit,true).id,run.id);
+ for(const missing of all)assert.throws(()=>latestCI([run],all.filter(j=>j!==missing),commit,true));
+ assert.throws(()=>latestCI([run],jobs,commit,true));
+ for(const change of [{run_attempt:2},{steps:[]},{conclusion:'skipped'}]){
+  assert.throws(()=>latestCI([run],all.map(j=>j===shards[1]?{...j,...change}:j),commit,true));
+ }
+});

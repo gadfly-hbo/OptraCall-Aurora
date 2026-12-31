@@ -11,22 +11,31 @@ import {sha256} from '../../src/server/build-identity.ts';
 export const repo='gadfly-hbo/OptraCall-Aurora';
 const workflow='.github/workflows/ci.yml';
 const success=item=>item.status==='completed' && item.conclusion==='success';
-export function latestCI(runs,jobs,commit) {
+export function latestCI(runs,jobs,commit,parallel=false) {
  const [run]=runs.toSorted((a,b)=>b.run_number-a.run_number || b.run_attempt-a.run_attempt);
  assert(run && run.repository?.full_name===repo && run.head_repository?.full_name===repo &&
    [run.id,run.run_number,run.workflow_id,run.run_attempt].every(n=>Number.isSafeInteger(n)&&n>0) &&
-   runs.every(r=>r.workflow_id===run.workflow_id && r.path===workflow) &&
-   verifyCI(run,jobs,commit),'Unverified latest main push');
- for(const version of ['25.9.0','26.14.0']){
-  const matches=jobs.filter(j=>j.name==='check (Node '+version+')');
+   runs.every(r=>r.workflow_id===run.workflow_id && r.path===workflow),'Unverified latest main push');
+ const common=['Record checkout identity','Verify main development numbers at the pushed commit',
+  'Run npm audit --audit-level=high','Run npm ci'];
+ const semantic='Verify private CPython and locked Semantica 0.7.0';
+ const browser='Run node scripts/verification/browser.mjs';
+ const check='Run npm run check';
+ function requireJob(name,steps){
+  const matches=jobs.filter(j=>j.name===name);
   const job=matches[0];
   assert(matches.length===1 && job.run_id===run.id && job.head_sha===commit &&
     job.run_attempt===run.run_attempt && success(job),'Mixed CI jobs');
-  const required=['Record checkout identity','Verify main development numbers at the pushed commit',
-   'Run npm audit --audit-level=high','Run npm ci','Run npm run check'];
-  if(version==='26.14.0')required.push('Verify private CPython and locked Semantica 0.7.0','Run npm run test:browser');
-  for(const name of required)assert(job.steps.some(s=>s.name===name && success(s)),'Missing CI step '+name);
+  for(const step of steps)assert(job.steps.some(s=>s.name===step && success(s)),'Missing CI step '+step);
  }
+ requireJob('check (Node 25.9.0)',[...common,check]);
+ if(parallel){
+  requireJob('integration (Node 26.14.0)',[...common,semantic,check,browser]);
+  for(const part of ['A','B'])requireJob('browser '+part,[...common,semantic,'Run npm run build',
+    'Verify existing runner Chrome','Ensure Chinese UI fonts for real browser evidence',browser]);
+  requireJob('check (Node 26.14.0)',[browser+' gate']);
+ }else requireJob('check (Node 26.14.0)',[...common,semantic,check,'Run npm run test:browser']);
+ assert(verifyCI(run,jobs,commit),'Unverified latest main push');
  assert(jobs.every(j=>success(j)||j.name==='quick'&&j.conclusion==='skipped'),'Unexpected CI failure');
  return {id:run.id,attempt:run.run_attempt,workflow:run.workflow_id,commit};
 }
@@ -46,7 +55,9 @@ export function githubCI(commit){
  assert.equal(result.total_count,result.jobs.length);
  const latest=runs();
  assert(latest[0].id===run.id && latest[0].run_attempt===run.run_attempt,'CI changed');
- return latestCI(latest,result.jobs,commit);
+ // Select the contract from S, never from which jobs happened to return.
+ const parallel=git('show',commit+':'+workflow).includes('node scripts/verification/browser.mjs gate');
+ return latestCI(latest,result.jobs,commit,parallel);
 }
 
 export function git(...args){
