@@ -90,6 +90,14 @@ test('WB2-A default package: clean install, no sibling access, three starts, sta
  let client=await connect(home,first.config);
  t.after(async()=>{if(client)await client.close()});
  assert.equal(client.init.result.serverInfo.version,'2.0.0');
+ const panelPath=join(base,'app/dist/workbuddy/panel.html');
+ const savedPanel=readFileSync(panelPath,'utf8');
+ const readPanel=()=>client.ask('resources/read',{uri:'ui://aurora/personal.html'});
+ assert.equal((await readPanel()).result.contents[0].text,savedPanel);
+ appendFileSync(panelPath,'<!-- changed during this connection -->');
+ try{assert.equal((await readPanel()).error?.code,-32603)}
+ finally{writeFileSync(panelPath,savedPanel)}
+ assert.equal((await readPanel()).result.contents[0].text,savedPanel);
  assert.equal(manage('status').state,'connected');
  assert.deepEqual(client.tools.map(x=>x.name),['aurora_connection_status','aurora_panel','aurora_decision','aurora_work','aurora_personal']);
  assert.deepEqual(client.tools.at(-1)._meta.ui.visibility,['app']);

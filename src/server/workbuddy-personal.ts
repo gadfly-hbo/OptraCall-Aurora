@@ -4,7 +4,7 @@ import type {Readable,Writable} from 'node:stream';
 import type {ResolveDelegation} from './workbuddy-personal-agent.ts';
 import {personalSession} from './workbuddy-personal-space.ts';
 import {createHash,randomUUID} from 'node:crypto';
-import {readFileSync} from 'node:fs';
+import {buddyResource} from './build-identity.ts';
 import {homedir} from 'node:os';
 import {dirname,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -14,7 +14,7 @@ import {personalWire,launch} from './workbuddy-personal-wire.ts';
 import {SCHEMA_VERSION} from './root-schema.ts';
 
 const resource={uri:'ui://aurora/personal.html',mimeType:'text/html;profile=mcp-app',name:'Aurora'};
-const content=()=>({...resource,text:readFileSync(new URL('../workbuddy/panel.html',import.meta.url),'utf8')});
+const content=()=>({...resource,text:buddyResource('panel.html').toString('utf8')});
 const text={type:'string'};
 const tools=[
  {name:'aurora_panel',description:'打开 Aurora 个人空间。通过右侧面板查看、记录或备份。打开不代表已办理。打开计划后由面板独立完成确认和创建，禁止再代建。多项计划必须用 mode=plan、name 填 Case 名、rows 填各任务 name 和说明书草稿 body。同名任务用 mode=choose 和 name 让本人选。单个对象用 kind、id。本人指定的 Aurora 邮件用 mode=mail，from、to 仅填实际邮箱地址，subject 完整原主题，folder 填 inbox、spam 或 unknown。仅供本人核对，不传正文。',

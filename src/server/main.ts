@@ -1,11 +1,13 @@
 import {homedir} from 'node:os';
-import { mkdtempSync, realpathSync } from 'node:fs';
+import { readFileSync, mkdtempSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { dedicatedOpenAIFile } from './host-credential.ts';
 import { fileURLToPath } from 'node:url';
 import { loadConfig } from './config.ts';
 import { startLocalHost } from './local-host.ts';
+import {verifyStandalone} from './standalone-build.ts';
+declare const __AURORA_BUILD_SEAL__:string;
 
 type LaunchProfile = 'standard' | 'product' | 'model-trial';
 
@@ -28,6 +30,10 @@ function launchOptions(profile: LaunchProfile): Parameters<typeof startLocalHost
 }
 
 export async function runLocalHost(profile: LaunchProfile = 'standard') {
+  if(typeof __AURORA_BUILD_SEAL__==='string'){
+    const dist=fileURLToPath(new URL('../',import.meta.url));
+    verifyStandalone(dist,JSON.parse(readFileSync(join(dist,'build.json'),'utf8')),__AURORA_BUILD_SEAL__);
+  }
   const options=launchOptions(profile);
   if(profile!=='model-trial'&&(profile==='product'||!process.env.AURORA_DATA_DIR||process.env.AURORA_LINK_DIR)){
     options.linkDir=process.env.AURORA_LINK_DIR||join(homedir(),'.aurora-link');

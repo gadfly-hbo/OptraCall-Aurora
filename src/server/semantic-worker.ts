@@ -1,16 +1,24 @@
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {mkdtempSync,rmSync} from 'node:fs';
+import {mkdtempSync,rmSync,readFileSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {isAbsolute,join} from 'node:path';
+
+import {sha256} from './build-identity.ts';
+declare const __AURORA_WORKER_HASH__:string;
 
 export function runSemanticWorker(python:string,input:string,signal:AbortSignal):Promise<unknown>{
  signal.throwIfAborted();
  if(!isAbsolute(python))throw Error('unconfigured interpreter');
  const script=fileURLToPath(new URL('../../scripts/semantica/worker.py',import.meta.url));
+ const checked=typeof __AURORA_WORKER_HASH__==='string'?readFileSync(script):undefined;
+ if(checked&&sha256(checked)!==__AURORA_WORKER_HASH__)throw Error('Worker build changed');
  const scratch=mkdtempSync(join(tmpdir(),'aurora-sem-job-'));
  return new Promise((resolve,reject)=>{
-  const child=spawn(python,['-I','-B',script],{stdio:['pipe','pipe','ignore'],detached:true,
+  // Run the same bytes we checked, even if the checkout changes during startup.
+  const entry=checked?join(scratch,'worker.py'):script;
+  if(checked)writeFileSync(entry,checked,{flag:'wx',mode:0o600});
+  const child=spawn(python,['-I','-B',entry],{stdio:['pipe','pipe','ignore'],detached:true,
    cwd:scratch,env:{TMPDIR:scratch,PATH:'/usr/bin:/bin',LANG:'en_US.UTF-8',OPENBLAS_NUM_THREADS:'1',OMP_NUM_THREADS:'1',VECLIB_MAXIMUM_THREADS:'1'}});
   let stopped=false,bytes=0;
   const chunks:Buffer[]=[];

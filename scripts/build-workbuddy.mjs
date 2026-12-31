@@ -2,9 +2,11 @@ import { build, transformSync } from 'esbuild';
 import { gzipSync } from 'node:zlib';
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import {buildIdentity,checkInputs} from './build-identity.mjs';
+import {banner,binding,buddyAssets,inventory} from '../src/server/build-identity.ts';
 
 // Preserve the relative contract paths used by knowledge-delivery-validation.
-export async function buildWorkBuddy(dir,personal=false) {
+export async function buildWorkBuddy(dir,personal=false,identity=personal?buildIdentity('workbuddy'):undefined) {
   const options = {
     bundle: true, platform: 'node', target: 'node25', format: 'esm', metafile: true,
     banner: {js: "import {createRequire} from 'node:module';const require=createRequire(import.meta.url);"},
@@ -12,13 +14,6 @@ export async function buildWorkBuddy(dir,personal=false) {
   // The transport and offline workspace must boot without loading a process launcher.
   // Keep the worker's relative URL inside dist, even in a standalone distribution.
   const entry='./semantica/index.mjs';
-  const result=await build({...options,entryPoints:[personal?'src/server/workbuddy-personal.ts':'src/server/workbuddy-host.ts'],
-    outfile:join(dir,'dist/server/workbuddy.mjs'),
-    plugins:[{name:'optional-index',setup(b){
-      b.onResolve({filter:/^\.\/semantic-index\.ts$/},()=>({path:entry,external:true}));
-    }}]});
-  const index=personal?null:await build({...options,entryPoints:['src/server/semantic-index.ts'],
-    outfile:join(dir,'dist/server',entry)});
   const ui = join(dir, 'dist/workbuddy');
   await mkdir(ui,{recursive:true});
   for (const name of personal?['setup.html','setup.js','desk.css']:['panel.html','setup.html','setup.js','desk.html','desk.css','desk.js','knowledge.js','assist.js']) {
@@ -100,10 +95,28 @@ export async function buildWorkBuddy(dir,personal=false) {
       await copyFile(join(contracts,name),join(base,contracts,name));
     }
   }
+  if(personal){
+    const assets=inventory(dir,buddyAssets);
+    const seal=binding(identity.buildId,assets);
+    options.banner.js=banner(seal)+options.banner.js;
+    options.define={__AURORA_BUDDY_SEAL__:JSON.stringify(seal),__AURORA_BUDDY_ASSETS__:JSON.stringify(assets)};
+  }
+  const result=await build({...options,entryPoints:[personal?'src/server/workbuddy-personal.ts':'src/server/workbuddy-host.ts'],
+    outfile:join(dir,'dist/server/workbuddy.mjs'),
+    plugins:[{name:'optional-index',setup(b){
+      b.onResolve({filter:/^\.\/semantic-index\.ts$/},()=>({path:entry,external:true}));
+    }}]});
+  const index=personal?null:await build({...options,entryPoints:['src/server/semantic-index.ts'],
+    outfile:join(dir,'dist/server',entry)});
+  if(personal)checkInputs(identity);
   return Object.keys({...result.metafile.inputs,...index?.metafile.inputs});
 }
 
 if (import.meta.main) {
-  const inputs = await buildWorkBuddy('dist/workbuddy-personal',true);
+  const dir='dist/workbuddy-personal';
+  const identity=buildIdentity('workbuddy');
+  const inputs=await buildWorkBuddy(dir,true,identity);
+  const files=inventory(dir,[...buddyAssets,'dist/server/workbuddy.mjs']);
+  await writeFile(join(dir,'build.json'),JSON.stringify({identity,files}));
   console.log('WorkBuddy local runtime · dist/workbuddy-personal · bundled sources', inputs.length);
 }

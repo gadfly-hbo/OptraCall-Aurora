@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import {execFileSync, spawnSync} from 'node:child_process';
-import {createHash} from 'node:crypto';
-import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {symlinkSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 import {test} from 'node:test';
@@ -39,15 +38,15 @@ function fixture(t, version='0.2.0') {
 
 test('T04 real candidate CLI rejects declaration drift even with consistent package and lock roots',t=>{
   const {cwd,write,commit,run} = fixture(t,'0.1.0');
-  for (const dir of ['dist/server','dist/cloud','dist/client','node_modules/@earendil-works/pi-coding-agent'])
-    mkdirSync(join(cwd,dir),{recursive:true});
-  write('node_modules/@earendil-works/pi-coding-agent/package.json',{version:'1.10.0'});
-  const hash = createHash('sha256').update('ok').digest('hex');
-  const client = {'index.html':hash,'app.js':hash,'app.css':hash};
-  for (const file of ['server/main.mjs','cloud/main.mjs',...Object.keys(client).map(f=>'client/'+f)])
-    write('dist/'+file,'ok');
+  for(const dir of ['src','contracts','scripts','node_modules'])symlinkSync(resolve(dir),join(cwd,dir),'dir');
+  const pkg=JSON.parse(readFileSync('package.json')),lock=JSON.parse(readFileSync('package-lock.json'));
+  pkg.version=lock.version=lock.packages[''].version='0.1.0';
+  write('package.json',pkg);
+  write('package-lock.json',lock);
   const verify = ()=>{
-    write('dist/build.json',{commit:commit(),dirty:false,hostSha256:hash,cloudSha256:hash,client});
+    commit();
+    const built=run('build');
+    if(JSON.parse(readFileSync(join(cwd,'versions.json'))).aurora===null)assert.equal(built.status,0,built.stderr);
     return run('verify-candidate');
   };
   const drift = verify();
