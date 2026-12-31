@@ -84,13 +84,18 @@ test('T05 changed semantic worker fails before spawning the interpreter',async t
  const outfile=join(root,'dist/server/worker.mjs');
  mkdirSync(join(root,'scripts/semantica'),{recursive:true});
  const stub=join(root,'interpreter'),script=join(root,'scripts/semantica/worker.py');
- writeFileSync(stub,'#!/bin/sh\ncat "$3"\n',{mode:0o700});
+ // Consume the real request before exiting. Otherwise a fast stub can close
+ // its pipe while the Host is still writing, correctly triggering worker stop.
+ writeFileSync(stub,'#!/bin/sh\nset -e\ncat > "$0.input"\ncat "$3"\n',{mode:0o700});
  writeFileSync(script,'123');
  await build({entryPoints:['src/server/semantic-worker.ts'],outfile,bundle:true,platform:'node',format:'esm',
   define:{__AURORA_WORKER_HASH__:JSON.stringify(sha256('123'))}});
  const {runSemanticWorker}=await import(pathToFileURL(outfile).href);
  const run=async()=>runSemanticWorker(stub,'{}',new AbortController().signal);
  assert.equal(await run(),123);
+ assert.equal(readFileSync(stub+'.input','utf8'),'{}');
+ rmSync(stub+'.input');
  writeFileSync(script,'456');
  await assert.rejects(run,/Worker build changed/);
+ assert.equal(existsSync(stub+'.input'),false);
 });
