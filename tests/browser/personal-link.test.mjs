@@ -1423,3 +1423,33 @@ test('E · a cached web UI keeps its own build, with a narrow English recovery p
   await p.keyboard.press('Escape');await p.unroute('**/api/runtime-version');
  }
 });
+
+test('F · reloaded personal panel drops the linked version after disconnection',{timeout:60000},async t=>{
+ const raw=readFileSync('dist/build.json'),meta=JSON.parse(raw);
+ verifyStandalone('dist',meta);
+ const {a,b,host,hit,buddy,errors,shot}=await surfaces(t,false,undefined,undefined,
+  {identity:meta.identity,manifest:sha256(raw)});
+ await a.goto(host.origin);
+ await hit(b,'进入任务');
+ await hit(b,'更多');await hit(b,'版本信息');
+ const dialog=b.locator('dialog[open]');
+ await dialog.getByRole('button',{name:'复制版本信息'}).waitFor();
+ assert.doesNotMatch(await dialog.innerText(),/OptraCall-Aurora/);
+ await buddy.locator('iframe').evaluate(frame=>frame.srcdoc=frame.srcdoc);
+ await hit(b,'进入任务');
+ await hit(b,'联用本机 Aurora');
+ await b.getByText('等待独立端确认',{exact:true}).waitFor();
+ await hit(a,'任务');
+ await a.getByText('复核两家供应商报价',{exact:true}).first().click();
+ await hit(a,'管理联用');await hit(a,'确认联用');await hit(a.locator('dialog[open]'),'完成');
+ await hit(b,'检查结果');await b.getByText('复核两家供应商报价',{exact:true}).first().waitFor();
+ await hit(b,'更多');await hit(b,'版本信息');
+ await dialog.getByText('OptraCall-Aurora · '+meta.identity.version,{exact:true}).waitFor();
+ await host.close();
+ await dialog.waitFor({state:'hidden',timeout:15000});
+ await hit(b,'更多');await hit(b,'版本信息');
+ await dialog.getByText('连接已断开',{exact:true}).waitFor();
+ assert.doesNotMatch(await dialog.innerText(),/OptraCall-Aurora/);
+ await shot(buddy,'F-offline');
+ assert.deepEqual(errors,[]);
+});
