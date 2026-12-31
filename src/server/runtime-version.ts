@@ -16,6 +16,7 @@ type Evidence=Pick<RuntimeVersion,'state'|'release'|'checked'|'source'>;
 function evidence(run:Running,trust:ReceiptAuthority,now:number,record:Record<string,unknown>|undefined):Evidence{
  const {identity:i,manifest}=run;
  const pending={state:'pending'} as const;
+ if(i.product==='workbuddy'&&i.platform!=='darwin')return pending;
  if(!i.target||i.reasons.length||!digest(manifest))return pending;
  if(!record)return pending;
  const head=trust.head(i.product,i.target,i.commit);
@@ -43,7 +44,7 @@ export function retainReceipt(run:Running,trust:ReceiptAuthority,record:Record<s
  const {identity}=run;
  if(!validIdentity(identity,identity.product)||!['aurora','workbuddy'].includes(identity.product))throw Error('Invalid product');
  const result=evidence(run,trust,now,record);
- if(result.state==='pending'||result.state==='conflict')throw Error('Unverified release');
+ if(result.state==='pending'||(result.state==='conflict'&&record.stage!=='conflict'))throw Error('Unverified release');
  const file=localFile<Record<string,unknown>>(trust.dir,identity.product+'.json');
  file.save(record);
  return evidence(run,trust,now,file.read());

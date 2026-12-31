@@ -1648,16 +1648,21 @@ function search(){
 function versionEntry(back){
  const title='版本信息';
  $('.inner').append(link(title,async()=>{
+  const stamp=typeof __AURORA_PANEL__==='undefined'?undefined:__AURORA_PANEL__;
   let v;
   try{
-   v=(await rpc('version',{body:JSON.stringify(typeof __AURORA_PANEL__==='undefined'?undefined:__AURORA_PANEL__)})).view;
+   v=(await rpc('version',{body:JSON.stringify(stamp)})).view;
+   if(!v)throw Error("INVALID_INPUT");
   }catch(e){
    if(e.message==='STALE_VIEW')throw e;
+   const label=stamp?.version||'版本未知';
+   v={title:'版本未知',status:'发行待核',warn:true,facts:[['面板',label]],copy:'Aurora for Buddy · 发行待核 · 面板 '+label,
+    note:e.message==='INVALID_INPUT'?'当前服务未提供构建信息。':'暂时无法读取，请稍后重新打开。'};
   }
   const note=node('div'),box=$('.inner');
   note.setAttribute('role','status');
   sheet(title,'',[button('返回',back),button('复制版本信息',async()=>{
-   const text=v?.copy||'Aurora for Buddy · 版本未知';
+   const text=v.copy;
    try{await navigator.clipboard.writeText(text);note.textContent='已复制版本信息'}
    catch{
     const field=node('textarea');
@@ -1668,7 +1673,7 @@ function versionEntry(back){
     note.append(field);field.select();
    }
   },true)]);
-  box.append(node('b','Aurora for Buddy'),node('h2',v?.title||'版本未知'),node('b',v?.status||'发行待核',v?.warn?'version-warn':'link'));
+  box.append(node('b','Aurora for Buddy'),node('h2',v.title),node('b',v.status,v.warn?'version-warn':'link'));
   if(v){
    if(v.note)box.append(node('p',v.note));
    if(v.time)box.append(node('small',v.time));

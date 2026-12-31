@@ -4,7 +4,7 @@ export type Peer={state:'active'|'unknown'|'paused'|'revoked'|'offline';version?
 export type RuntimeVersion={
  product:Product;
  build?:LoadedBuild&{platform:string;arch:string;dirty:boolean};
- state:'development'|'unknown'|'dirty'|'stable'|'preview'|'source'|'conflict'|'expired'|'withdrawn'|'offline'|'pending';
+ state:'development'|'unknown'|'error'|'dirty'|'stable'|'preview'|'source'|'conflict'|'expired'|'withdrawn'|'offline'|'pending';
  release?:string;
  source?:string;
  checked?:number;
@@ -45,6 +45,8 @@ export function versionView(data:RuntimeVersion,loaded?:LoadedBuild,english=fals
  if(mismatch){
   facts.push([buddy?'面板':t('网页','Page'),display(publicVersion(loaded.version)??t('版本未知','Unknown version'))],[t('服务','Service'),dev]);
   note=buddy?'面板与服务加载了不同的构建。':t('网页与服务加载了不同的构建。','The page and service loaded different builds.');
+ }else if(!version&&loaded&&publicVersion(loaded.version)){
+  facts.push([buddy?'面板':t('网页','Page'),display(loaded.version)]);
  }else if(release)facts.push([t('实际构建','Running build'),dev]);
  if(id&&/^[a-f0-9]{64}$/.test(id))facts.push([t('构建标识','Build ID'),id.slice(0,12)]);
  if(current&&['darwin','linux','win32'].includes(current.platform)&&['arm64','x64','ia32','arm'].includes(current.arch))
@@ -58,6 +60,7 @@ export function versionView(data:RuntimeVersion,loaded?:LoadedBuild,english=fals
   }
   else if(state==='offline')note=t('当前离线，无法确认发行状态。','Offline. Release status cannot be confirmed.');
   else if(state==='expired')note=t('上次核验记录已过期。','The previous verification has expired.');
+  else if(state==='error')note=t('暂时无法读取，请稍后重新打开。','Unable to read version information. Reopen later.');
   else if(state==='unknown')note=t('当前服务未提供构建信息。','The service supplied no build information.');
  }
  if((mismatch||data.replaced)&&['withdrawn','conflict','expired'].includes(state))note+=' '+stateLabel;

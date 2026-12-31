@@ -1287,7 +1287,9 @@ for(const [brief,notice] of [
 test('E · runtime versions in settings, personal and linked panel, private copy and revocation', {timeout:60000},async t=>{
  const raw=readFileSync('dist/build.json'),meta=JSON.parse(raw);
  verifyStandalone('dist',meta);
- const {a,b,buddy,host,hit,shot,errors,ask,panel}=await surfaces(t,false,undefined,undefined,{identity:meta.identity,manifest:sha256(raw)});
+ let unavailable=true;
+ const intercept=params=>unavailable&&params.arguments.action==='version'?{isError:true,content:[{text:'TIMEOUT'}]}:undefined;
+ const {a,b,buddy,host,hit,shot,errors,ask,panel}=await surfaces(t,false,intercept,undefined,{identity:meta.identity,manifest:sha256(raw)});
  // Keep clipboard tests inside these documents, even if the test runner has system permission.
  const fake=()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{async writeText(text){
   if(!window.allowCopy)throw Error('denied');
@@ -1311,6 +1313,11 @@ test('E · runtime versions in settings, personal and linked panel, private copy
  assert.equal((await query(panel._meta.view,{key:'forged'})).isError,true);
  await buddy.setViewportSize({width:360,height:790});
  await hit(b,'更多');await hit(b,'暗色');await shot(buddy,'E-more');await hit(b,'版本信息');
+ await b.getByText('暂时无法读取，请稍后重新打开。',{exact:true}).waitFor();
+ assert.ok((await b.locator('dialog').innerText()).includes(valid._meta.data.build.version));
+ await shot(buddy,'E-unavailable');
+ unavailable=false;
+ await hit(b,'返回');await hit(b,'版本信息');
  await b.getByText(valid._meta.data.build.id.slice(0,12),{exact:true}).waitFor();
  const copy=async(p,name,excluded)=>{
   const d=p.locator('dialog[open]');
@@ -1392,4 +1399,14 @@ test('E · a cached web UI keeps its own build, with a narrow English recovery p
  if(process.env.S1_SHOTS)await p.screenshot({path:join(process.env.S1_SHOTS,'E-narrow.png')});
  await p.keyboard.press('Escape');
  await dialog.waitFor({state:'hidden'});
+ await p.setViewportSize({width:1440,height:920});
+ for(const code of [503,404]){
+  await p.route('**/api/runtime-version',r=>r.fulfill({status:code}));
+  await p.locator('button.sx-space').click();
+  await dialog.getByText('Settings',{exact:true}).click();
+  await dialog.getByText('Version information',{exact:true}).click();
+  await dialog.getByText(code===503?'Unable to read version information. Reopen later.':'The service supplied no build information.',{exact:true}).waitFor();
+  assert.ok((await dialog.innerText()).includes(meta.identity.commit.slice(0,7)));
+  await p.keyboard.press('Escape');await p.unroute('**/api/runtime-version');
+ }
 });

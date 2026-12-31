@@ -31,6 +31,12 @@ for(const product of ['aurora','workbuddy'])test('E · '+product+' · receipt au
   return read();
  }
  assert.equal(read().state,'pending');
+ if(product==='workbuddy'&&process.platform!=='darwin'){
+  assert.equal(issue().state,'pending');
+  assert.equal(issue({stage:'preview'}).release,undefined);
+  assert.throws(()=>retainReceipt(input,trust,record,now),/Unverified/);
+  return;
+ }
  assert.equal(issue().state,'stable');
  assert.equal(retainReceipt(input,trust,record,now).state,'stable');
  assert.throws(()=>retainReceipt(input,trust,{...record,stage:'preview'},now),/Unverified/);
@@ -40,7 +46,13 @@ for(const product of ['aurora','workbuddy'])test('E · '+product+' · receipt au
  assert.equal(issue({stage:'withdrawn',expires:now-1}).state,'withdrawn');
  assert.equal(issue({expires:now-1}).state,'expired');
  assert.equal(issue({stage:'offline'}).state,'offline');
- assert.equal(issue({stage:'conflict'}).state,'conflict');
+ for(const stage of ['preview','stable','offline','withdrawn','conflict']){
+  const event={...record,stage};
+  head={artifact:record.artifact,revision:event.revision,digest:sha256(JSON.stringify(event))};
+  assert.equal(retainReceipt(input,trust,event,now).state,stage);
+  assert.equal(read().state,stage);
+  assert.equal(read().checked,event.checked);
+ }
  assert.equal(issue({manifest:'3'.repeat(64)}).state,product==='aurora'?'source':'conflict');
  for(const change of [{source:'untrusted'},{commit:'c'.repeat(40)},{product:'other'},{platform:'other'},{artifact:''},{artifact:'4'.repeat(64)},{checked:now+1},{stage:'partial'},{revision:0},{rc:0},{target:'9.9.9'},{form:'other'}]){
   assert.equal(issue(change).release,undefined,JSON.stringify(change));

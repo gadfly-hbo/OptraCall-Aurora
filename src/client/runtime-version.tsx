@@ -15,13 +15,17 @@ export function VersionInformation(){
    try{
     const r=await fetch('/api/runtime-version',{method:'POST',body:'{}',headers:{'X-Aurora-Request':'1','Content-Type':'application/json'},
      signal:AbortSignal.any([controller.signal,AbortSignal.timeout(4000)])});
+    if(r.status===404||r.status===405){
+     if(live)set({product:'aurora',state:'unknown'});
+     return;
+    }
     if(!r.ok)throw Error();
     const result:RuntimeVersion=await r.json();
     if(result.product!=='aurora')throw Error();
     if(!live)return;
     set(result);
     if(result.peer)timer=window.setTimeout(read,1500);
-   }catch{if(live)set({product:'aurora',state:'unknown'})}
+   }catch{if(live)set({product:'aurora',state:'error'})}
   }
   void read();
   return()=>{live=false;clearTimeout(timer);controller.abort()};
