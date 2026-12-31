@@ -62,7 +62,8 @@ await build({
   external: ['@earendil-works/pi-coding-agent', 'busboy', 'yauzl', 'yaml', 'nodemailer', 'imapflow', 'postal-mime'],
   sourcemap: true,
   banner:{js:banner(seal)},
-  define: { __AURORA_CLIENT_HASHES__:JSON.stringify(assets.client), __AURORA_BUILD_SEAL__:JSON.stringify(seal), __AURORA_BUILD_COMMIT__: JSON.stringify(commit) },
+  define: { __AURORA_WORKER_HASH__:JSON.stringify(assets.inputs['scripts/semantica/worker.py']),
+    __AURORA_CLIENT_HASHES__:JSON.stringify(assets.client), __AURORA_BUILD_SEAL__:JSON.stringify(seal), __AURORA_BUILD_COMMIT__: JSON.stringify(commit) },
 });
 checkInputs(identity);
 await writeFile('dist/build.json',JSON.stringify({commit,dirty,identity,...assets,hostSha256:fileHash('dist/server/main.mjs')}));

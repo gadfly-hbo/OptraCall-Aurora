@@ -18,6 +18,15 @@ export function inventory(dir:string,paths:string[]){
  return Object.fromEntries(paths.map(f=>[f,fileHash(join(dir,f))]));
 }
 
+declare const __AURORA_BUDDY_ASSETS__:Record<string,string>;
+// Only the personal bundle defines these hashes. Check the bytes returned on each read.
+export function buddyResource(name:string){
+ const bytes=readFileSync(new URL('../workbuddy/'+name,import.meta.url));
+ if(typeof __AURORA_BUDDY_ASSETS__!=='undefined'&&sha256(bytes)!==__AURORA_BUDDY_ASSETS__['dist/workbuddy/'+name])
+  throw Error('PACKAGE_INVALID');
+ return bytes;
+}
+
 // The deterministic build key describes the inputs, not proof of identical output or release.
 export type BuildIdentity={
  format:1; product:'aurora'|'workbuddy'; target:string|null; version:string;

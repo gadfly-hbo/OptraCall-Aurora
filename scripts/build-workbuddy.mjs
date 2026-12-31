@@ -96,9 +96,10 @@ export async function buildWorkBuddy(dir,personal=false,identity=personal?buildI
     }
   }
   if(personal){
-    const seal=binding(identity.buildId,inventory(dir,buddyAssets));
+    const assets=inventory(dir,buddyAssets);
+    const seal=binding(identity.buildId,assets);
     options.banner.js=banner(seal)+options.banner.js;
-    options.define={__AURORA_BUDDY_SEAL__:JSON.stringify(seal)};
+    options.define={__AURORA_BUDDY_SEAL__:JSON.stringify(seal),__AURORA_BUDDY_ASSETS__:JSON.stringify(assets)};
   }
   const result=await build({...options,entryPoints:[personal?'src/server/workbuddy-personal.ts':'src/server/workbuddy-host.ts'],
     outfile:join(dir,'dist/server/workbuddy.mjs'),

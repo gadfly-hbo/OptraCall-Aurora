@@ -2,7 +2,10 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
-import {mkdtempSync,realpathSync,readFileSync,writeFileSync,rmSync,existsSync,appendFileSync} from 'node:fs';
+import {cpSync,mkdirSync,mkdtempSync,realpathSync,readFileSync,writeFileSync,rmSync,existsSync,appendFileSync} from 'node:fs';
+import {build} from 'esbuild';
+import {pathToFileURL} from 'node:url';
+import {sha256} from '../../src/server/build-identity.ts';
 import {buildPackage} from '../../scripts/package-workbuddy.mjs';
 import {installer} from '../../src/server/workbuddy-install.ts';
 
@@ -52,4 +55,42 @@ test('T07 ZIP verification requires a separate reference and rejects changed byt
  assert.throws(()=>verifyWorkBuddy(zip,{...reference,identity:{...reference.identity,platform:'other'}}),/identity/);
  appendFileSync(zip,'changed');
  assert.throws(()=>verifyWorkBuddy(zip,reference),/ZIP digest/);
+});
+
+test('T07 built setup page checks bytes on every GET',async t=>{
+ const root=mkdtempSync(join(tmpdir(),'aurora-setup-'));
+ t.after(()=>rmSync(root,{recursive:true,force:true}));
+ cpSync('contracts/knowledge-delivery',join(root,'contracts/knowledge-delivery'),{recursive:true});
+ const pageFile=join(root,'dist/workbuddy/setup.html'),outfile=join(root,'dist/server/http.mjs');
+ mkdirSync(join(root,'dist/workbuddy'),{recursive:true});
+ writeFileSync(pageFile,'original');
+ await build({entryPoints:['src/server/workbuddy-http.ts'],outfile,bundle:true,platform:'node',format:'esm',
+  banner:{js:"import {createRequire} from 'node:module';const require=createRequire(import.meta.url);"},
+  define:{__AURORA_BUDDY_ASSETS__:JSON.stringify({'dist/workbuddy/setup.html':sha256('original')})}});
+ const {serveLocalPage}=await import(pathToFileURL(outfile).href);
+ const page=await serveLocalPage(()=>{throw Error('unexpected operation')});
+ try{
+  assert.equal(await (await fetch(page.url)).text(),'original');
+  writeFileSync(pageFile,'replacement');
+  const res=await fetch(page.url);
+  assert.equal(res.status,409);
+  assert.deepEqual(await res.json(),{code:'PACKAGE_INVALID'});
+ }finally{page.close()}
+});
+
+test('T05 changed semantic worker fails before spawning the interpreter',async t=>{
+ const root=mkdtempSync(join(tmpdir(),'aurora-worker-'));
+ t.after(()=>rmSync(root,{recursive:true,force:true}));
+ const outfile=join(root,'dist/server/worker.mjs');
+ mkdirSync(join(root,'scripts/semantica'),{recursive:true});
+ const stub=join(root,'interpreter'),script=join(root,'scripts/semantica/worker.py');
+ writeFileSync(stub,'#!/bin/sh\ncat "$3"\n',{mode:0o700});
+ writeFileSync(script,'123');
+ await build({entryPoints:['src/server/semantic-worker.ts'],outfile,bundle:true,platform:'node',format:'esm',
+  define:{__AURORA_WORKER_HASH__:JSON.stringify(sha256('123'))}});
+ const {runSemanticWorker}=await import(pathToFileURL(outfile).href);
+ const run=async()=>runSemanticWorker(stub,'{}',new AbortController().signal);
+ assert.equal(await run(),123);
+ writeFileSync(script,'456');
+ await assert.rejects(run,/Worker build changed/);
 });
