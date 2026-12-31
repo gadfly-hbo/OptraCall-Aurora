@@ -4,7 +4,7 @@
 
 [Aurora 产品矩阵与架构边界](docs/product-matrix.md) · 产品族最高层架构依据与修订记录
 
-[版本管理与发布管理](docs/version-management.md) · 独立端与各宿主插件独立编号、分别发行。规划目标、工程候选、已发行版本和设备实际运行版本分别记录。
+[版本管理与发布管理](docs/version-management.md) · 独立端与各宿主插件独立编号、分别发行。规划目标、工程候选、已发行版本和设备实际运行版本分别记录。 [第二阶段操作与恢复](openspec/changes/version-phase2-f/operator.md)
 
 [历史 0.1.0 工程候选](docs/release-0.1.0.md) · [安装、隔离运行与回退](docs/release-0.1.0.md#隔离运行) · [工程回执](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/102)
 
