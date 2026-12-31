@@ -41,7 +41,7 @@ function localExample(text){
   if(imports.length!==names.size)return false;
   for(const n of imports){
     const name=names.get(n.source.value),s=n.specifiers[0];
-    if(!name||n.specifiers.length!==1||s.local.name!==name||n.importKind==='type'||
+    if(!name||n.specifiers.length!==1||s.local.name!==name||n.importKind==='type'||s.importKind==='type'||
       (name==='assert'?s.type!=='ImportDefaultSpecifier':s.imported?.name!==name))return false;
     names.delete(n.source.value);
   }
@@ -62,12 +62,13 @@ function localExample(text){
 
 function consumers(git,ref,word){
   return git(['grep','--no-textconv','-ilzF','-e',word,ref,'--',
-    '.github','AGENTS*','package*.json','scripts','src','contracts','tests','docs','receiver','provenance'],true)
+    '.github','AGENTS*','package*.json','scripts','src','contracts','tests','docs','receiver','provenance',
+    ...['js','mjs','cjs','ts','tsx','jsx','py','sh','html','yaml','yml','json'].map(ext=>'openspec/*.'+ext)],true)
     .split('\0').filter(Boolean).map(p=>p.slice(ref.length+1));
 }
 
 function record(git,row,text){
-  if(!/^# \S/.test(text)||!text.endsWith('\n')||/[\u0000-\u0008\r]|[ \t]$|\{\{|<script|^---$|^```|冻结|界面规格|UI\s*(contract|baseline|spec|规格)|系统提示词|正式规范/im.test(text))return false;
+  if(!/^# \S/.test(text)||!text.endsWith('\n')||/[\u0000-\u0008\r]|[ \t]$|\{\{|<script|^---$|^```|冻结|frozen|界面规格|UI\s*(contract|baseline|spec|规格)|系统提示词|正式规范/im.test(text))return false;
   // Unresolved reference-style links and malformed destinations need full review.
   if(/\]\[|^\s*\[[^\]]+\]:|\]\(/m.test(text.replace(/\]\([^\s()]+\)/g,'')))return false;
   for(const [,link] of text.matchAll(/\]\(([^)]+)\)/g)){
@@ -79,7 +80,7 @@ function record(git,row,text){
     const entry=git(['--literal-pathspecs','ls-tree','-z',row.ref,'--',path]);
     if(!/^100(644|755) blob /.test(entry))return false;
     if(anchor&&(!/^L[1-9]\d*$/.test(anchor)||
-      git(['cat-file','blob',row.ref+':'+path]).split('\n').length<Number(anchor.slice(1))))return false;
+      (git(['cat-file','blob',row.ref+':'+path]).match(/[^\n]*\n|[^\n]+$/g)?.length??0)<Number(anchor.slice(1))))return false;
   }
   return true;
 }
@@ -90,7 +91,8 @@ function classify(git,base,row){
   if(/^(scripts\/verification\/|tests\/engineering\/verification-|\.github\/)/.test(path))return [3,'selector or CI'];
   if(/^(scripts\/|package[-.]|versions\.json|contracts\/|src\/(server|shared|workbuddy)\/)/.test(path))
     return [3,'build, distribution, SDK, shared contract or Host'];
-  if(/^src\/client\/[a-z0-9-]+\.(css|tsx)$/.test(path)&&
+  if(/^src\/client\/[a-z0-9-]+\.css$/.test(path)&&
+    !/@import|url\s*\(|\\/i.test(git(['cat-file','blob',oid]))&&
     !/auth|security|link|policy|agent|access|storage|account|permission|secret|credential|token|dispatch|mail|settings|api|backup|restore/.test(path))
     return [2,'browser runtime and UI review'];
   if(status!=='A')return [3,'existing input, ownership or impact unproven'];
@@ -98,7 +100,7 @@ function classify(git,base,row){
   const unit=path.match(/^tests\/client\/([a-z0-9-]+\.test\.ts)$/);
   if(!doc&&!unit)return [3,'unmapped input or protected rule'];
   const key=(doc??unit)[1];
-  if(doc&&(/agent|skill|prompt|template|demo|design|baseline|contract|freeze|policy|config|(^|\/)ui([-/]|$)/i.test(key+'/'+doc[2])||
+  if(doc&&(/agent|skill|prompt|template|demo|design|baseline|contract|freeze|frozen|policy|config|(^|\/)ui([-/]|$)/i.test(key+'/'+doc[2])||
     git(['ls-tree',base,'--','openspec/changes/'+key])))return [3,'sensitive or existing specification'];
   for(const tree of [base,ref]){
     const hits=consumers(git,tree,key).filter(p=>p!==path);

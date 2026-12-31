@@ -133,3 +133,21 @@ test('observation cannot grant a reduction or change the adoption gate',()=>{
   assert.equal(observe.id,undefined);
   assert.equal(jobs.node25.outputs,undefined);
 });
+
+test('persistent TSX, executable OpenSpec consumers, frozen inputs, exact lines and type imports',t=>{
+  const {commit,check}=repo(t);
+  const before=commit({'tests/browser/probe.test.mjs':"import '../../openspec/changes/probes/read.mjs';\n",
+    'openspec/changes/probes/read.mjs':"read('openspec/changes/used-at-runtime/result.md');\n"});
+  const after=commit({
+    'openspec/changes/used-at-runtime/result.md':'# Evidence\n',
+    'openspec/changes/clean-name/result.md':'# Frozen input\n',
+    'openspec/changes/inexact/note.md':record.replace('README.md','README.md#L2'),
+    'src/client/case-planning.tsx':"localStorage.setItem('aurora.case-plan-pending.',x);\n",
+    'src/client/new.css':"@import 'remote';\n",
+    [unit]:body.replace('{decisionTitle}','{type decisionTitle}'),
+  });
+  const result=check(after,{base:before});
+  assert.equal(result.changes.length,6);
+  assert.deepEqual(result.changes.filter(c=>c.risk!=='R3').map(c=>c.path),[]);
+  assert.match(result.changes.find(c=>c.path.includes('used-at-runtime')).reason,/read\.mjs/);
+});
