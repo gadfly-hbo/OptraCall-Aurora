@@ -108,3 +108,12 @@ test('a full receipt needs actual semantics, matching build and complete browser
   }
   assert.equal(matching(execute('full',()=>source,()=>{}),source,'full'),false);
 });
+test('explicit job identities cannot cross runs or main commits',()=>{
+  const run={id:4,head_sha:sha,head_branch:'main',event:'push',path:'.github/workflows/ci.yml',status:'completed',conclusion:'success'};
+  const jobs=['check (Node 25.9.0)','check (Node 26.14.0)','integration (Node 26.14.0)','browser A','browser B']
+    .map(name=>({name,run_id:4,head_sha:sha,status:'completed',conclusion:'success'}));
+  assert.equal(verifyCI(run,jobs,sha),true);
+  for(const job of jobs)for(const change of [{run_id:42},{head_sha:'0'.repeat(40)},{head_sha:null},{run_id:null}]){
+    assert.equal(verifyCI(run,jobs.map(j=>j===job?{...j,...change}:j),sha),false);
+  }
+});

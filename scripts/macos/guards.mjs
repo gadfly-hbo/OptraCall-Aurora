@@ -1,7 +1,9 @@
 export function verifyCI(run, jobs, sha) {
   const required=['check (Node 25.9.0)','check (Node 26.14.0)'];
   const parallel=['integration (Node 26.14.0)','browser A','browser B'];
-  if(!Array.isArray(jobs))return false;
+  if(!Array.isArray(jobs)||jobs.some(job=>!job||
+    (Object.hasOwn(job,'head_sha')&&job.head_sha!==sha)||
+    (Object.hasOwn(job,'run_id')&&(!Number.isSafeInteger(job.run_id)||job.run_id!==run?.id))))return false;
   // Legacy runs have only the matrix. A parallel gate must be backed by every prerequisite.
   if(jobs.some(job=>parallel.includes(job.name)||
     job.steps?.some(s=>s.name==='Run node scripts/verification/browser.mjs gate')))required.push(...parallel);
