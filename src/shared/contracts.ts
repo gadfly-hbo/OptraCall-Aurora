@@ -11,7 +11,7 @@ export interface HealthResponse {
   contract: 'aurora.health/1';
   service: 'optracall-aurora-local';
   status: 'ok';
-  runtime?: { commit: string };
+  runtime?: { commit: string; version?:string };
   storage: { state: 'ready'; schemaVersion: 36 };
   integrations: {
     pi: { targetVersion: '1.10.0'; state: 'not_connected'|'verified' };

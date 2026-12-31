@@ -145,6 +145,11 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0c1
 .s1-pane:has(.s41-foot){display:flex;flex-direction:column}.s1-pane:has(.s41-foot)>*{flex:none}.s41-foot{margin-top:auto;position:sticky;bottom:0;background:var(--paper);padding:8px 0;flex-wrap:wrap;border-top:1px solid var(--line)}
 .s41{margin:14px 0}
 .s1-pane{padding:15px 22px 26px;flex:1;min-height:0;overflow:auto}
+.version-fact,.version-entry{padding:9px 0;border-bottom:1px solid var(--line);margin:8px 0;overflow-wrap:anywhere}
+.version-entry:after{content:'›' / '';float:right;color:var(--dim)}
+.version-fact small{flex:none}.version-fact span{text-align:right}
+.version-warn{color:var(--amber)}
+.inner>b+h2{font-size:20px;margin:4px 0 10px}
 .s1-pane small,.s1-pane h2{margin-bottom:12px}
 .s1-row{width:100%;display:block;text-align:left;border-bottom:1px solid var(--line);padding:12px 4px;color:var(--blue)}
 #mailList:empty{display:none}
@@ -1640,6 +1645,50 @@ function search(){
  sheet('搜个人空间','<label for="query">名称、正文或来源</label><input id="query" maxlength="100"><div id="hits"></div>',[button('查找',lookup,true)]);
  $('#query').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)void run(lookup)};$('#query').focus();
 }
+function versionEntry(back){
+ const title='版本信息';
+ $('.inner').append(link(title,async()=>{
+  const stamp=typeof __AURORA_PANEL__==='undefined'?undefined:__AURORA_PANEL__;
+  let v;
+  try{
+   v=(await rpc('version',{body:JSON.stringify(stamp)})).view;
+   if(!v)throw Error("INVALID_INPUT");
+  }catch(e){
+   if(e.message==='STALE_VIEW')throw e;
+   const label=stamp?.version||'版本未知';
+   v={title:'版本未知',status:'发行待核',warn:true,facts:[['面板',label]],copy:'Aurora for Buddy · 发行待核 · 面板 '+label,
+    note:e.message==='INVALID_INPUT'?'当前服务未提供构建信息。':'暂时无法读取，请稍后重新打开。'};
+  }
+  const note=node('div'),box=$('.inner');
+  note.setAttribute('role','status');
+  sheet(title,'',[button('返回',back),button('复制版本信息',async()=>{
+   const text=v.copy;
+   try{await navigator.clipboard.writeText(text);note.textContent='已复制版本信息'}
+   catch{
+    const field=node('textarea');
+    field.readOnly=true;
+    field.value=text;
+    field.setAttribute('aria-label',title);
+    note.textContent='未能复制，请选中下方文字手动复制。';
+    note.append(field);field.select();
+   }
+  },true)]);
+  box.append(node('b','Aurora for Buddy'),node('h2',v.title),node('b',v.status,v.warn?'version-warn':'link'));
+  if(v){
+   if(v.note)box.append(node('p',v.note));
+   if(v.time)box.append(node('small',v.time));
+   for(const [key,value] of v.facts){
+    const line=node('div','','flex version-fact');
+    line.append(node('small',key),node('span','','gap'),node('span',value));
+    box.append(line);
+   }
+   if(v.peer)box.append(node('small','本机联用'),node('p',v.peer),node('small',v.capability));
+  }
+  box.append(note);
+  box.scrollTop=0;
+  $('#close').focus();
+ },'s1-row version-entry'));
+}
 async function more(){
  await refresh();
  sheet('更多','<b>外观</b><div class="wrap"></div><h3>最近办理</h3><div id="recent"></div><h3>数据与修复</h3><p>若面板无法打开，请检查连接器是否已启用，再重新打开 Aurora。不会自动重发办理请求。</p>',
@@ -1654,6 +1703,7 @@ async function more(){
   const r=find(x.kind,x.id);
   if(r)$('#recent').append(link(r.name+' · '+(r.code||nouns[types.indexOf(x.kind)]),()=>{close();return go({...x,list:false})},'row'));
  }
+ versionEntry(more);
  if(!$('#recent').childNodes.length)$('#recent').textContent='暂无办理记录';
 }
 buttons.forEach((b,i)=>b.onclick=()=>run(async()=>{
@@ -2319,6 +2369,7 @@ async function backToPersonal(){
 function linkMenu(){
  sheet('工作空间','<p>在独立端的「设置 → 本机 Agent」调整范围、暂停或撤销。</p>',[button('查看原个人空间',backToPersonal),button('刷新联用',()=>linkLoad(),true)]);
  $('.inner').prepend(node('b',connection?.scope));
+ versionEntry(linkMenu);
 }
 async function linkedCall(op,input){
  let data;

@@ -1,3 +1,4 @@
+import {publicVersion,type Peer} from '../shared/runtime-version.ts';
 import {download} from './workbuddy-personal-board.ts';
 import {linkedAssist} from './workbuddy-run.ts';
 import {execFile} from 'node:child_process';
@@ -7,12 +8,12 @@ import {createHash,randomUUID} from 'node:crypto';
 import {linkCall,localFile} from './link-channel.ts';
 import {cardEpoch} from './workbuddy-install.ts';
 
-const capabilities=[...linkActions,...roundActions,...mailActions,'outbox','planning','submitLocal','methodUse','viewStatus'];
+const capabilities=[...linkActions,...roundActions,...mailActions,'outbox','planning','submitLocal','methodUse','viewStatus','runtimeVersion'];
 type Saved={install:string;key:string;linked:boolean;token:string;task?:string;pending?:Record<string,{id:string;operation:string}>};
 type Input=Record<string,unknown>;
 
 // Only the Apps view gets the connection selector. Never serialize the credential into MCP.
-export function buddyLink(base:string,install:string){
+export function buddyLink(base:string,install:string,version?:string){
  const client=randomUUID(),assist=linkedAssist(base);
  const dir=join(dirname(base),'.aurora-link');
  const file=localFile<Saved>(base,'personal-link.json');
@@ -26,6 +27,23 @@ export function buddyLink(base:string,install:string){
  function panel(conversation='',live=()=>true){
   const card=cardEpoch(base),session=randomUUID();
   let learn=false;
+  let runtimeEpoch:string|undefined;
+  let unavailable:Peer={state:'unknown'};
+  async function peer():Promise<Peer|undefined>{
+   check();
+   const saved=state();
+   if(!saved?.linked)return;
+   if(!runtimeEpoch)return unavailable;
+   const out:Input=await linkCall(dir,{op:'runtimeVersion',epoch:runtimeEpoch,install,client,session,
+    capabilities,key:saved.key,protocol:1}).catch(()=>({error:'OFFLINE'}));
+   check();
+   if(out.error)return linkError(out.error);
+   const label=publicVersion(out.version);
+   return label?{state:'active',version:label}:{state:'unknown'};
+  }
+  function linkError(error:unknown):Peer{
+   return {state:error==='REVOKED'?'revoked':error==='PAUSED'?'paused':error==='OFFLINE'?'offline':'unknown'};
+  }
   let token=state()?.token;
   function checkMode(){
    if(token!==state()?.token)throw Error('STALE_VIEW');
@@ -41,6 +59,12 @@ export function buddyLink(base:string,install:string){
    if(part!==undefined&&(!['read','list','methods','usage','overview','caseIndex','planStatus','replyDraft','collectMail','original'].includes(String(action.op))||
     typeof part!=='number'||!Number.isSafeInteger(part)||part<1||typeof stamp!=='string'))throw Error('INVALID_INPUT');
    const op=action.op;
+   // Only share a service label on an already negotiated card, never on pairing.
+   const share=op==='open'&&runtimeEpoch!==undefined&&action.epoch===runtimeEpoch;
+   if(op==='runtimeVersion'||'runtimeBuild' in action)throw Error('FORBIDDEN');
+   if(op==='open'||op==='request'||op==='personal'||op==='switch'){
+    runtimeEpoch=undefined;unavailable={state:'unknown'};
+   }
    if(op==='provided')throw Error('FORBIDDEN');
    let x=state();
    if(op==='request'||op==='personal'||op==='switch'){
@@ -62,7 +86,7 @@ export function buddyLink(base:string,install:string){
     const invitation=x?{}:await linkCall(dir,{op:'invitation',install,protocol:1}).catch(()=>({}));
     check();return {linked:false,paired:!!x,...invitation};
    }
-   const remote=(a:Input)=>linkCall(dir,{...a,install,client,session,capabilities,key:x!.key,protocol:1});
+   const remote=(a:Input)=>linkCall(dir,{...a,...(share&&a.op==='open'?{runtimeBuild:version}:{}),install,client,session,capabilities,key:x!.key,protocol:1});
    if(op==='downloadLocal'){
     const f=await remote({...action,op:'original'});
     check();
@@ -104,10 +128,13 @@ export function buddyLink(base:string,install:string){
    }else try{result=await remote(action)}
    catch{
     check();
+    if(op==='open')unavailable={state:'offline'};
     return {error:write?'UNKNOWN':'OFFLINE',linked:true};
    }
    check();
    if(op==='open'||op==='request'){
+    unavailable=linkError(result.error);
+    if(typeof result.epoch==='string'&&Array.isArray(result.capabilities)&&result.capabilities.includes('runtimeVersion'))runtimeEpoch=result.epoch;
     learn=Array.isArray(result.capabilities)&&result.capabilities.includes('methodUse');
     const {task,pending}=state()!;
     return {...result,linked:true,task,pending};
@@ -131,7 +158,7 @@ export function buddyLink(base:string,install:string){
    }
    return result;
   }
-  return {check,checkMode,link};
+  return {check,checkMode,link,peer};
  }
  return {panel,model:assist.model,linked:()=>state()?.linked===true};
 }

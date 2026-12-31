@@ -195,3 +195,15 @@
 .six .sx-rail .sx-language,.sx-language {width:auto;display:inline-flex;gap:5px;padding:0 9px;align-items:center;font-size:12px;line-height:1.4;color:var(--muted);background:transparent;border:0;cursor:pointer;min-height:40px}
 .sx-language .selected {color:var(--accent);font-weight:600}
 .sx-footer [role=status] {flex-basis:100%;padding:4px 10px;color:var(--muted)}
+.sx-version strong{font-size:16px}
+.sx-version .version-number{font-size:22px;font-weight:600;line-height:1.35;letter-spacing:-.35px;margin:4px 0 10px}
+.sx-version .version-state{color:var(--accent);font-weight:550}
+.sx-version .version-warning{color:#925509;font-weight:550}
+[data-theme=dark] .sx-version .version-warning{color:#ffda88}
+.sx-version dl{margin:20px 0}
+.sx-version dl>div{display:flex;align-items:baseline;gap:12px;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line)}
+.sx-version dt{color:var(--muted);font-size:13px;flex:none}
+.sx-version dd{margin:0;text-align:right;min-width:0;font-size:14px}
+.sx-version p{margin:8px 0}
+.sx-version textarea{width:100%;padding:10px;color:inherit;background:var(--paper);border:1px solid var(--edge);border-radius:7px;margin-top:8px;font:inherit;font-size:14px}
+.sx-version .sx-end{margin-top:24px}

@@ -46,7 +46,7 @@ await build({
   external: ['react', 'react-dom'],
   sourcemap: true,
 });
-await build({ entryPoints: ['src/client/app.tsx'], outfile: 'dist/client/app.js', banner:{js:banner(identity.buildId)}, bundle: true, platform: 'browser', target: 'es2023', format: 'esm', minify: true, define: { 'process.env.NODE_ENV': '"production"' } });
+await build({ entryPoints: ['src/client/app.tsx'], outfile: 'dist/client/app.js', banner:{js:banner(identity.buildId)}, bundle: true, platform: 'browser', target: 'es2023', format: 'esm', minify: true, define: { __AURORA_PAGE__:JSON.stringify({version:identity.version,id:identity.buildId}), 'process.env.NODE_ENV': '"production"' } });
 await copyFile('src/client/index.html', 'dist/client/index.html');
 const assets=buildAssets('dist');
 const seal=sealAssets(identity,assets);

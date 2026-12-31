@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>版本信息 · E 包增量审阅 v0.1</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fb;color:#192335;font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+button,select,textarea{color:inherit;font:inherit}
+button,select{cursor:pointer}
+button{border:0;background:none;border-radius:8px;padding:7px 10px}
+button:disabled{opacity:1;cursor:default}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--blue,#245edf);outline-offset:2px}
+main{display:grid;grid-template-columns:306px minmax(0,1fr);max-width:1140px;margin:auto;min-height:100dvh}
+aside{padding:32px 18px}
+aside small{font-weight:600;color:#245edf;letter-spacing:.8px}
+h1{font-size:26px;letter-spacing:-.5px;margin:8px 0 0}
+aside p,aside label,#path,#info{font-size:13px;color:#52617b}
+aside p{margin:7px 0 18px}
+aside label{display:block;margin:14px 0 5px;font-weight:550}
+aside select,aside .reset{border:1px solid #d6dfed;background:white;border-radius:8px;padding:8px;width:100%;font-size:14px}
+aside .reset{color:#245edf;font-weight:550;margin:18px 0 0}
+aside .reset:hover{border-color:#245edf}
+.group{display:flex;gap:10px}.group>div{flex:1;min-width:0}
+#switch{display:flex;background:#e3e9f4;padding:4px;border-radius:10px}
+#switch button{flex:1;font-weight:550;font-size:14px}
+[aria-pressed=true]{color:#1d53ca;background:white;box-shadow:0 1px 4px #19233515}
+#info{margin-top:14px}
+#stage{display:flex;flex-direction:column;min-width:0;align-items:center;justify-content:center;padding:22px}
+#path{display:flex;justify-content:space-between;gap:8px;width:100%;max-width:740px;margin-bottom:12px;flex-wrap:wrap}
+#canvas{display:flex;align-items:center;justify-content:center;width:100%;max-width:740px;border-radius:16px;background:#e6ebf4;min-height:520px;height:clamp(590px,calc(100dvh - 100px),850px);overflow:hidden}
+#device{--paper:white;--ink:#192335;--muted:#5e6d84;--line:#e8ecf2;--blue:#245edf;--hover:#f6f8fc;--soft:#e5edff;
+ margin-left:auto;background:var(--paper);color:var(--ink);width:min(464px,100%);height:100%;display:flex;flex-direction:column;overflow:auto;overflow-wrap:anywhere;box-shadow:0 12px 52px #1a34531a;font-variant-numeric:tabular-nums}
+#device.dark{--paper:#141d2b;--ink:#ecf1fb;--muted:#b5c2d8;--line:#2a374a;--blue:#8eb3ff;--hover:#1d2b40;--soft:#202f4c;color-scheme:dark}
+#device.buddy{--ink:#172235;--muted:#586981;--line:#e3e8f0;--blue:#205be0;--soft:#eaf2ff;font-size:14px;line-height:1.65;margin:0;width:min(475px,100%);background:var(--hover);justify-content:flex-end;position:relative}
+#device.buddy.dark{--paper:#1c2331;--ink:#eef3fb;--muted:#a9bad2;--line:#343f51;--blue:#8bb4ff;--soft:#243959;--hover:#151c29}
+#device.narrow{width:min(360px,100%);margin:0}
+#device.wide{width:100%;justify-content:center;align-items:center}
+#device button:not(.primary):enabled:hover{color:var(--blue);background:var(--soft)}
+#device .sheet{padding:28px;min-height:100%;overflow:auto;background:var(--paper)}
+header,footer,.row,.wrap,.bar{display:flex;align-items:center;gap:8px}
+header{margin-bottom:22px}
+header button{width:36px;height:36px;color:var(--muted);padding:0;font-size:19px}
+h2{font-size:19px;font-weight:620;margin:0;flex:1;letter-spacing:-.3px}
+h3{font-size:14px;margin:19px 0 8px}
+.row{width:100%;text-align:left;min-height:54px;padding:8px 6px;border-bottom:1px solid var(--line);border-radius:0}
+.row span,.bar strong{flex:1}
+.row i{color:var(--muted);font-style:normal}
+#device small,.label,.dim{color:var(--muted);font-size:13px}
+#device p{margin:8px 0}
+.product{font-weight:600;font-size:16px}
+.version{font-weight:600;font-size:22px;line-height:1.35;letter-spacing:-.35px;margin:4px 0 10px}
+.state{color:var(--blue);font-weight:550}
+.state.warn{color:#925509}.dark .state.warn{color:#ffda88}
+dl{margin:20px 0 0}
+dl div{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--line)}
+dt{color:var(--muted);font-size:13px;flex:none}
+dd{margin:0;text-align:right;min-width:0;font-size:14px}
+.peer{margin:20px 0 0}
+footer{flex-wrap:wrap;justify-content:flex-end;padding-top:24px}
+#device .primary{font-size:14px;font-weight:550;color:white;background:#245edf;padding:8px 16px;min-height:38px}
+#device .primary:hover{background:#1e51c0;color:white}
+[role=status]:not(:empty){margin-top:14px;font-size:14px}
+textarea{width:100%;padding:10px;background:var(--paper);border:1px solid var(--line);border-radius:7px;margin-top:8px;resize:vertical;font-size:14px}
+.buddy .bar{position:absolute;inset:0 0 auto;padding:15px 18px;border-bottom:1px solid var(--line);background:var(--paper)}
+.bar strong{font-size:17px;line-height:1.2}
+.bar em{font-size:10px;letter-spacing:.4px;font-style:normal;color:var(--blue);background:var(--soft);padding:2px 5px;border-radius:4px}
+.bar small{display:block;margin-top:6px;font-weight:400}
+.mark{position:relative;width:26px;height:29px;flex:none}
+.mark:before,.mark:after{content:"";position:absolute;border:2px solid var(--blue);border-radius:50%}
+.mark:before{inset:0 1px 2px 0}.mark:after{right:0;bottom:0;width:8px;height:8px;background:var(--paper)}
+.buddy .veil{position:absolute;inset:0;background:#0c1b3540}
+#device.buddy .sheet{display:flex;flex-direction:column;position:relative;width:100%;min-height:0;max-height:calc(100% - 28px);padding:0;border-radius:16px 16px 0 0;box-shadow:0 18px 65px #1324462b}
+#device.buddy.wide .sheet{width:min(540px,100%);border-radius:15px}
+.buddy header,.buddy footer{margin:0;min-height:56px;padding:8px 16px;border-bottom:1px solid var(--line);flex:none}
+.buddy footer{border:0;border-top:1px solid var(--line);padding:12px 19px}
+.buddy .inner{overflow:auto;padding:16px 21px 22px}
+.buddy h2{font-size:18px}
+.buddy button{font-weight:500;font-size:13px;border:1px solid var(--line);border-radius:7px;line-height:1.4}
+.buddy header button,.buddy .bar button{border:0}
+.buddy .row{margin-top:10px;padding:12px 0;border:0;border-top:1px solid var(--line);color:var(--blue);min-height:42px;border-radius:0}
+.buddy .active{background:var(--soft);color:var(--blue);border-color:transparent}
+.buddy .version{font-size:20px}
+#device.buddy .primary{font-size:13px;border:0;padding:10px 15px}
+#device.buddy small,.buddy .dim{font-size:12px}
+.buddy dl div{padding:9px 0}
+#device.idle{align-items:center;justify-content:center}
+@media(max-width:820px){main{grid-template-columns:1fr}aside{padding:18px}#stage{padding:0 10px 20px;justify-content:flex-start}#canvas{border-radius:10px;height:740px;max-height:95dvh}aside p{margin-bottom:10px}.group{gap:8px}}
+@media(max-width:440px){#device .sheet{padding:18px}.version{font-size:20px}.buddy .inner{padding-inline:16px}}
+</style>
+<main>
+<aside>
+<small>OPTRACALL-AURORA　 /　E · v0.1</small>
+<h1>版本信息</h1>
+<p>增量审阅 · 合成数据<br>预览只呈现相关区域。切换场景后，可返回上一级检查入口。</p>
+<div id="switch"><button data-do="desktop">独立端</button><button data-do="buddy">Buddy</button></div>
+<label for="scene">运行与发行</label>
+<select id="scene">
+<option value="dev">日常开发版</option><option value="dirty">本地改动 · 无主线编号</option>
+<option value="rc">候选 · 已核实</option><option value="stable">正式发行 · 已核实</option>
+<option value="source">源码已发行 · 本机待核</option>
+<option value="missing">无发行回执</option><option value="invalid">未核准的回执</option>
+<option value="offline">离线 · 仅有上次记录</option><option value="expired">回执过期</option>
+<option value="conflict">信息不一致</option><option value="withdrawn">已撤回</option>
+<option value="stale">界面与服务版本不同</option><option value="disk">磁盘更新 · 旧进程仍在运行</option>
+<option value="unknown">旧服务 · 构建未知</option><option value="error">暂时无法读取</option>
+</select>
+<label for="peer">联用</label>
+<select id="peer"><option value="solo">单独使用</option><option value="linked">已授权 · 能力已核</option><option value="old">已授权 · 旧端未知</option><option value="lost">连接已断开</option><option value="revoked">授权已撤销</option></select>
+<div class="group">
+<div><label for="theme">外观</label><select id="theme"><option value="light">亮色</option><option value="dark">暗色</option><option value="auto">跟随系统</option></select></div>
+<div><label for="width">窗口</label><select id="width"><option value="normal">常规</option><option value="narrow">窄屏</option><option value="wide">宽面板</option></select></div>
+</div>
+<div class="group">
+<div><label for="lang">界面语言</label><select id="lang"><option value="zh">中文</option><option value="en">English</option></select></div>
+<div><label for="clip">模拟剪贴板</label><select id="clip"><option value="allow">允许</option><option value="deny">拒绝</option></select></div>
+</div>
+<button class="reset" data-do="parent">查看上一级入口</button>
+<div id="info">仅演示新增路径，其他控件仅供定位。不会读取真实版本、改写剪贴板或访问网络。</div>
+</aside>
+<section id="stage"><div id="path"><span id="crumb"></span><span>局部预览</span></div><div id="canvas"><div id="device"></div></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const mode=matchMedia('(prefers-color-scheme: dark)');
+let buddy=false, page='detail', summary='', simulatedClipboard='';
+function render(){
+ const scene=$('scene').value, peer=$('peer').value, linked=peer!=='solo';
+ const en=!buddy&&$('lang').value==='en', t=(zh,english)=>en?english:zh;
+ const dark=$('theme').value==='dark'||$('theme').value==='auto'&&mode.matches;
+ const device=$('device'), width=$('width').value;
+ const name=buddy?'Aurora for Buddy':'OptraCall-Aurora';
+ const other=buddy?'OptraCall-Aurora':'Aurora for Buddy';
+ const title=t('版本信息','Version information'), parent=buddy?(linked?'工作空间':'更多'):t('设置','Settings');
+ const ver=buddy?'2.1.0':'0.2.0', build=ver+'-dev.148+gabcdef1';
+ const stamp=t('上次核实','Last verified')+' · 2026-12-30 14:20 UTC';
+ const unproved=['unknown','error'].includes(scene), modified=scene==='dirty';
+ const row=(a,b='',action='')=>`<button class="row" ${action?'data-do="'+action+'"':'disabled'}><span>${a}</span><small>${b}</small><i>›</i></button>`;
+ const button=(a,action='',cls='')=>`<button class="${cls}" ${action?'data-do="'+action+'"':'disabled'}>${a}</button>`;
+ const back=`<button aria-label="${t('返回','Back')}" data-do="${page==='detail'?'parent':'space'}">←</button>`;
+ const close=`<button aria-label="${t('关闭','Close')}" data-do="close">×</button>`;
+ const sheet=(heading,body,footer='')=>`<section class="sheet" aria-label="${heading}"><header>${buddy||page==='space'?'':back}<h2 tabindex="-1">${heading}</h2>${close}</header><div class="inner">${body}</div>${footer?'<footer>'+footer+'</footer>':''}</section>`;
+ $('lang').disabled=buddy;
+ $('scene').querySelector('[value=source]').disabled=buddy;
+ $('width').querySelector('[value=wide]').disabled=!buddy;
+ for(const b of $('switch').children)b.setAttribute('aria-pressed',String(b.dataset.do===(buddy?'buddy':'desktop')));
+ $('crumb').textContent=(buddy?'Buddy · '+parent:t('空间菜单 · 设置','Workspace · Settings'))+'  /  '+title;
+ device.className=[buddy?'buddy':'',dark?'dark':'',width,page==='close'?'idle':''].join(' ');
+ const bar='<div class="bar"'+(page==='close'?'':' inert')+'><span class="mark"></span><strong>OptraCall <em>Aurora</em><small>持续做出更好的决策</small></strong><button aria-label="更多" data-do="parent">•••</button></div>';
+ let html=buddy?bar+(page==='close'?'':'<div class="veil"></div>'):'';
+ summary='';
+ if(page==='close')html+=button(buddy?'重新打开更多':t('空间菜单','Workspace menu'),buddy?'parent':'space','primary');
+ if(page==='space')html+=sheet(t('空间菜单','Workspace menu'),row(t('示例空间','Example workspace'),t('空间资料','Workspace profile'))+row(parent,'','parent')+row(t('使用帮助','Help')));
+ if(page==='parent'){
+  const entry=row(title,'','detail');
+  if(!buddy)html+=sheet(parent,row(t('外观与显示','Appearance'),dark?t('深色','Dark'):t('浅色','Light'))+
+   row(t('模型与权限','Models and permissions'))+row(t('本机 Agent','Local agents'))+
+   row(t('邮箱与联系人','Mail and contacts'))+row(t('知识云连接','Knowledge cloud'))+
+   row(t('本地数据与备份','Local data and backup'))+entry);
+  else if(linked)html+=sheet(parent,'<b>'+(peer==='lost'?'联用已断开':peer==='revoked'?'联用授权已撤销':'示例范围')+'</b><p>在独立端的「设置 → 本机 Agent」调整范围、暂停或撤销。</p>'+entry,button('查看原个人空间')+button('刷新联用','','primary'));
+  else html+=sheet(parent,'<b>外观</b><div class="wrap">'+['亮色','暗色','跟随系统'].map((v,i)=>button(v,'theme'+i,$('theme').selectedIndex===i?'active':'')).join('')+'</div><h3>最近办理</h3>暂无办理记录<h3>数据与修复</h3><p>若面板无法打开，请检查连接器是否已启用，再重新打开 Aurora。不会自动重发办理请求。</p>'+entry,button('本机数据')+button('重新检查连接'));
+ }
+ if(page==='detail'){
+  const dev=modified?t('开发构建 · abcdef1','Development build · abcdef1'):build;
+  let version=unproved?t('版本未知','Unknown version'):dev;
+  let state=t('发行待核','Release unverified'),note='',time='',warn=true;
+  switch(scene){
+   case 'dev': state=t('开发版','Development');warn=false;break;
+   case 'dirty':state=t('含本地改动','Local changes');break;
+   case 'rc':version=ver+'-rc.1';state=t('候选版','Release candidate');time=stamp;warn=false;break;
+   case 'stable':
+    version=ver;state=t('正式版','Released');time=stamp;warn=false;
+    note=buddy?'macOS 分发包已核实':t('源码发行已核实，本机重新构建并已核验。','Source release verified. Local rebuild verified.');break;
+   case 'source':state=t('本机构建待核','Local build unverified');
+    note=t('源码发行 '+ver+' 已核实，仅确认源码来源。','Source release '+ver+' verified. This applies to source only.');time=stamp;break;
+   case 'invalid':note=t('无法核实回执来源。','The receipt source could not be verified.');break;
+   case 'offline':note=t('当前离线，无法确认发行状态。','Offline. Release status cannot be confirmed.');time=stamp;break;
+   case 'expired':note=t('上次核验记录已过期。','The previous verification has expired.');time=stamp;break;
+   case 'withdrawn':state=t('已撤回','Withdrawn');time=stamp;break;
+   case 'conflict':state=t('信息不一致','Conflicting information');time=stamp;break;
+   case 'stale':version=t('构建不同','Build mismatch');state=t('待重新加载','Reload pending');note=buddy?'面板与服务加载了不同的构建。':t('网页与服务加载了不同的构建。','The page and service loaded different builds.');break;
+   case 'disk':state=t('待重新加载','Reload pending');note=t('磁盘上的新构建尚未运行。','The new build on disk is not running yet.');break;
+   case 'unknown':note=t('当前服务未提供构建信息。','The service supplied no build information.');break;
+   case 'error':note=t('暂时无法读取，请稍后重新打开。','Unable to read version information. Reopen later.');break;
+  }
+  const facts=[];
+  if(scene==='stale'){
+   facts.push([buddy?'面板':t('网页','Page'),ver+'-dev.147+g1234567'],[t('服务','Service'),build]);
+  }else if(version!==dev&&!unproved)facts.push([t('实际构建','Running build'),dev]);
+  if(!unproved)facts.push([t('构建标识','Build ID'),buddy?'e408973ab127':'86f42c197ed0'],[t('运行平台','Platform'),'macOS · arm64']);
+  let body=`<div class="product">${name}</div><div class="version">${version}</div><div class="state ${warn?'warn':''}">${state}</div>`;
+  if(note)body+='<p>'+note+'</p>';
+  if(time)body+='<p class="dim">'+time+'</p>';
+  if(facts.length)body+='<dl>'+facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')+'</dl>';
+  if(linked){
+   const info={linked:other+' · '+(buddy?'0.2.0':'2.1.0')+'-dev.148+gabcdef1<br><small>'+t('已核能力 · 查看授权任务','Verified capability · View authorized tasks')+'</small>',
+    old:other+' · '+t('版本与能力未知','Version and capabilities unknown'),lost:t('连接已断开','Disconnected'),revoked:t('授权已撤销','Authorization revoked')}[peer];
+   body+='<div class="peer"><div class="label">'+t('本机联用','Local connection')+'</div><p>'+info+'</p></div>';
+  }
+  summary=[name,version,state,...facts.map(([k,v])=>k+' · '+v)].join('\n');
+  body+='<div id="feedback" role="status"></div>';
+  html+=sheet(title,body,(buddy?button('返回','parent'):'')+button(t('复制版本信息','Copy version information'),'copy','primary'));
+ }
+ device.innerHTML=html;
+}
+document.addEventListener('click',ev=>{
+ const act=ev.target.closest('[data-do]')?.dataset.do;
+ if(!act)return;
+ if(act==='copy'){
+  const en=!buddy&&$('lang').value==='en', msg=$('feedback');
+  if($('clip').value==='allow'){simulatedClipboard=summary;msg.textContent=en?'Version information copied':'已复制版本信息'}
+  else{
+   msg.textContent=en?'Select the text and copy it manually.':'未能复制，请选中下方文字手动复制。';
+   const field=document.createElement('textarea');field.readOnly=true;field.rows=5;field.setAttribute('aria-label',en?'Version information':'版本信息');field.value=summary;msg.append(field);field.select();
+  }
+  return;
+ }
+ if(['desktop','buddy'].includes(act)){
+  buddy=act==='buddy';
+  if(buddy&&$('scene').value==='source')$('scene').value='stable';
+  if(!buddy&&$('width').value==='wide')$('width').value='normal';
+  page='detail';
+ }else if(act.startsWith('theme'))$('theme').selectedIndex=Number(act.slice(-1));
+ else page=act;
+ render();
+ if(ev.composedPath().includes($('device')))$('device').querySelector('h2,button:enabled')?.focus({preventScroll:true});
+});
+document.addEventListener('change',e=>{
+ if(e.target.id==='clip')return;
+ if(['scene','peer'].includes(e.target.id))page='detail';
+ render();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.tagName!=='SELECT'){page='close';render()}});
+mode.addEventListener('change',render);
+render();
+</script>
+</html>

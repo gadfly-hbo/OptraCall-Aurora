@@ -1,3 +1,5 @@
+import {versionView,publicVersion} from '../shared/runtime-version.ts';
+import {runtimeVersion,type Running} from './runtime-version.ts';
 import {checkSpace} from './workbuddy-run.ts';
 import {buddyLink} from './workbuddy-link.ts';
 import type {Readable,Writable} from 'node:stream';
@@ -39,9 +41,9 @@ const tools=[
 // Only the embedding host may supply a resolver. Never deserialize a
 // delegation from client capabilities, tool parameters or MCP metadata.
 export async function personalConnector(base:string,input:Readable,output:Writable,
- signal?:ReturnType<typeof running>['signal'],resolveDelegation?:ResolveDelegation,installation?:string){
- const bridge=installation?buddyLink(base,installation):undefined;
- const views=new Map<string,ReturnType<typeof personalWire>>();
+ signal?:ReturnType<typeof running>['signal'],resolveDelegation?:ResolveDelegation,installation?:string,loaded?:Running){
+ const bridge=installation?buddyLink(base,installation,runtimeVersion('workbuddy',loaded).build?.version):undefined;
+ const views=new Map<string,(input:Record<string,unknown>,conversation:string)=>Promise<unknown>>();
  const status={content:[{type:'text',text:'Aurora 本机插件已连接。'}]};
  await transport(input,output,{
   documentLimit:200000*6+65536,version:'2.0.0',status,resource,content,tools,
@@ -87,8 +89,19 @@ export async function personalConnector(base:string,input:Readable,output:Writab
     const view=randomUUID();
     const panel=bridge?.panel(host.conversation,()=>views.has(view));
     let personal:ReturnType<typeof personalWire>|undefined;
-    views.set(view,async input=>{
+    views.set(view,async (input,conversation)=>{
      panel?.check();
+     if(input.action==='version'){
+      if(!panel||conversation!==host.conversation)throw Error('STALE_VIEW');
+      if(Object.keys(input).some(k=>k!=='action'&&k!=='body'))throw Error('INVALID_INPUT');
+      const stamp=input.body===undefined?undefined:JSON.parse(String(input.body));
+      if(stamp!==undefined&&(!stamp||typeof stamp.id!=='string'||!/^[a-f0-9]{64}$/.test(stamp.id)||!publicVersion(stamp.version)))throw Error('INVALID_INPUT');
+      const data=runtimeVersion('workbuddy',loaded);
+      const peer=await panel.peer();
+      panel.check();
+      if(peer)data.peer=peer;
+      return {build:data.build,view:versionView(data,stamp)};
+     }
      if(panel&&input.action==='link')return panel.link(input);
      if(bridge?.linked())throw Error('NOT_BOUND');
      personal??=personalWire(base,host,{
@@ -110,7 +123,7 @@ export async function personalConnector(base:string,input:Readable,output:Writab
    const {view,...input}=args;
    const run=typeof view==='string'&&views.get(view);
     if(!run)throw Error('STALE_VIEW');
-    return reply({content:[],_meta:{data:await run(input)}});
+    return reply({content:[],_meta:{data:await run(input,host.conversation)}});
    }catch(e){
     const cause=e instanceof Error?e.message:'';
     if(host.model&&cause==='NOT_BOUND'&&(name==='aurora_decision'||['inspect','discover','learn','reuse'].includes(String(args.op))))
@@ -172,7 +185,7 @@ if(import.meta.main){
    execFile('/usr/bin/open',[page.url],error=>{if(error)page.close()});
   }else if(mode==='--installed'&&id){
    const guard=running(base,id,file,true);
-   try{await personalConnector(base,process.stdin,process.stdout,guard.signal,process.send?parentGrant:undefined,id)}finally{guard.close()}
+   try{await personalConnector(base,process.stdin,process.stdout,guard.signal,process.send?parentGrant:undefined,id,guard.running)}finally{guard.close()}
   }else process.exitCode=1;
  }catch{process.exitCode=1}
 }

@@ -39,11 +39,12 @@ test('B2 schema 36 protects newer restrictions even when restore has the same or
 test('B2 撤回一项金额，重开无模型、旧稿依赖失效、独立方法保留、跨主体和重试保护',t=>{
  const {w,api,other,taskId,m,reopen}=fixture(t);
  assert.ok(m,'missing Core memory');
- const id=key(),op=key(),method=key(),draft=key(),ref={id,version:1};
+ // A valid operation ID may itself contain the amount's digits.
+ const id=key(),op='00000180-0000-4000-8000-000000000000',method=key(),draft=key(),ref={id,version:1};
  const input={id,expected:0,kind:'observation' as const,taskId,text:'差额 180 元'};
  const receipt=m.save(w,op,input);
  assert.deepEqual(api.operationResult(w,op),receipt);
- assert.ok(!JSON.stringify(receipt).includes('180'));
+ assert.deepEqual(JSON.parse(JSON.stringify(receipt)),{contract:'aurora.memory/1',operationId:op});
  assert.equal(other.memory.read(w,ref),undefined);
  assert.equal(other.operationResult(w,op),null);
  assert.throws(()=>m.read(key(),ref));
