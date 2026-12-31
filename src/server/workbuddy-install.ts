@@ -3,6 +3,7 @@ import {copyFileSync,lstatSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,re
 import {userInfo} from 'node:os';
 import {dirname,join} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
+import {banner,binding,buddyAssets,fileHash,validIdentity} from './build-identity.ts';
 import {SCHEMA_VERSION} from './root-schema.ts';
 import {regular,syncPath} from './workspace-generation.ts';
 import {checkClearTree,checkPersonalRoot,privateText,product} from './workbuddy-personal-root.ts';
@@ -82,7 +83,7 @@ export function running(base:string,id:string,file:string,personal=false){
  try{
   const app=join(base,'app');
   requireSafe(file===join(app,entry)&&process.execPath===join(app,'node')&&ticket(app)===id);
-  if(personal)verify(app,'installed',true);
+  if(personal)inspectPersonalPackage(app,'installed',true);
   return {
    epoch:()=>cardEpoch(base),
    signal(state:'panel'|'protocol'|'connected'){
@@ -104,13 +105,25 @@ function manifest(dir:string,personal:boolean,retiring=false){
  const predecessor=retiring&&personal&&earlierBuddySchema(meta?.schema,SCHEMA_VERSION);
  requireSafe(meta?.name==='aurora-workbuddy'&&meta.format===(personal?2:1)&&(meta.schema===SCHEMA_VERSION||predecessor)&&
   meta.arch===process.arch&&meta.platform===process.platform&&meta.files&&typeof meta.files==='object');
+ if(Object.hasOwn(meta,'identity')){
+  requireSafe(personal&&validIdentity(meta.identity,'workbuddy')&&meta.runtime===meta.identity.node&&meta.type==='module');
+ }
  return meta;
 }
 
-function verify(dir:string,role:'source'|'installed'|'retiring',personal:boolean){
+type PackageRole='source'|'installed'|'retiring';
+declare const __AURORA_BUDDY_SEAL__:string;
+
+// Old packages predate the marker. Missing metadata on a marked entry is damage.
+// Only the active process checks its own compiled value, never the setup program's.
+function inspect(dir:string,role:PackageRole,personal:boolean,loaded=false){
  const installed=role!=='source';
  const meta=manifest(dir,personal,role==='retiring');
  const paths=Object.keys(meta.files);
+ if(meta.identity){
+  const expected=[entry,'node','Aurora.command','Node-LICENSE',guide,...buddyAssets];
+  requireSafe(expected.length===paths.length&&expected.every(f=>paths.includes(f)));
+ }
  for(const f of [entry,'node','Aurora.command','Node-LICENSE','dist/workbuddy/panel.html','dist/workbuddy/setup.js','dist/workbuddy/setup.html',
   'dist/workbuddy/desk.css',...(personal?(installed?[]:[guide]):['dist/workbuddy/desk.html','dist/workbuddy/desk.js','dist/workbuddy/knowledge.js','dist/workbuddy/assist.js',
   'dist/skills/aurora-workbuddy/SKILL.md','dist/server/semantica/index.mjs','dist/scripts/semantica/worker.py'])])requireSafe(paths.includes(f));
@@ -121,14 +134,32 @@ function verify(dir:string,role:'source'|'installed'|'retiring',personal:boolean
   regular(path);
   requireSafe(createHash('sha256').update(readFileSync(path)).digest('hex')===meta.files[f]);
  }
- if(installed){
+ if(personal){
+  const first=readFileSync(join(dir,entry)).subarray(0,100).toString();
+  if(meta.identity){
+   const assets=Object.fromEntries(buddyAssets.map(f=>[f,meta.files[f]]));
+   const seal=binding(meta.identity.buildId,assets);
+   requireSafe(first.startsWith(banner(seal)));
+   if(loaded)requireSafe(typeof __AURORA_BUDDY_SEAL__==='string'&&seal===__AURORA_BUDDY_SEAL__&&process.version===meta.runtime);
+  }else requireSafe(!first.startsWith('// Aurora build ')&&!loaded);
+ }
+ if(installed||meta.identity){
   requireSafe(lstatSync(dir).isDirectory()&&realpathSync(dir)===dir);
-  ticket(dir);
+  if(installed)ticket(dir);
   for(const f of readdirSync(dir,{recursive:true,encoding:'utf8'})){
-   requireSafe(paths.includes(f)||f==='installation'||f==='package.json'||paths.some(x=>x.startsWith(f+'/')));
+   requireSafe(paths.includes(f)||(installed&&f==='installation')||f==='package.json'||(paths.some(x=>x.startsWith(f+'/'))&&lstatSync(join(dir,f)).isDirectory()));
   }
  }
- return [...paths,'package.json'];
+ return {paths:[...paths,'package.json'],identity:meta.identity};
+}
+
+function verify(dir:string,role:PackageRole,personal:boolean){
+ return inspect(dir,role,personal).paths;
+}
+
+export function inspectPersonalPackage(dir:string,role:'installed'|'source',loaded=false){
+ const {identity}=inspect(dir,role,true,loaded);
+ return {identity:identity??null,manifestSha256:fileHash(join(dir,'package.json'))};
 }
 
 // Only maintain the one file installed by this copy. A matching name alone

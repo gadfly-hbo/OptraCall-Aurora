@@ -19,7 +19,7 @@ async function freePort() {
 test('real command entries: isolated persistent Host, concurrency, identity, failed preflight and occupied port', async t => {
   const root=realpathSync(mkdtempSync(join(tmpdir(),'aurora-launcher-')));
   const repo=join(root,'repo with spaces'); mkdirSync(repo);
-  for (const path of ['scripts','src','contracts','package.json','.gitignore','启动 OptraCall-Aurora.command','停止 OptraCall-Aurora.command','更新并启动 OptraCall-Aurora.command']) cpSync(join(source,path),join(repo,path),{recursive:true});
+  for (const path of ['scripts','src','contracts','package.json','versions.json','package-lock.json','.gitignore','启动 OptraCall-Aurora.command','停止 OptraCall-Aurora.command','更新并启动 OptraCall-Aurora.command']) cpSync(join(source,path),join(repo,path),{recursive:true});
   writeFileSync(join(repo,'.node-version'),`${process.versions.node}\n`);
   symlinkSync(join(source,'node_modules'),join(repo,'node_modules'),'dir');
   const bin=join(repo,'.local/toolchain',`node-v${process.versions.node}-${process.platform === 'darwin'?'darwin':'linux'}-${process.arch}`,'bin'); mkdirSync(bin,{recursive:true});
@@ -271,7 +271,7 @@ test('first update from the actual old launcher opens through the new worker wit
   const root=realpathSync(mkdtempSync(join(tmpdir(),'aurora-first-ui-'))),repo=join(root,'repo with spaces'),publisher=join(root,'publisher'),remote=join(root,'remote.git');
   mkdirSync(repo);
   for(const [file,hash] of [['macos-api-launcher.mjs.txt','6b726e2618712d59746b7e536f068578e9241b167bc324eeba1bad73ecf15afe'],['macos-api-instance.mjs.txt','e35948a37a609666c46217abe4ccb73738d6c5daeb1123e06effc8cdb2049d11']]) assert.equal(createHash('sha256').update(readFileSync(join(source,'tests/fixtures',file))).digest('hex'),hash);
-  for(const path of ['scripts','src','contracts','package.json','.gitignore','启动 OptraCall-Aurora.command','停止 OptraCall-Aurora.command','更新并启动 OptraCall-Aurora.command']) cpSync(join(source,path),join(repo,path),{recursive:true});
+  for(const path of ['scripts','src','contracts','package.json','versions.json','package-lock.json','.gitignore','启动 OptraCall-Aurora.command','停止 OptraCall-Aurora.command','更新并启动 OptraCall-Aurora.command']) cpSync(join(source,path),join(repo,path),{recursive:true});
   cpSync(join(source,'tests/fixtures/macos-api-launcher.mjs.txt'),join(repo,'scripts/macos/launcher.mjs'));
   cpSync(join(source,'tests/fixtures/macos-api-instance.mjs.txt'),join(repo,'scripts/macos/instance.mjs'));
   rmSync(join(repo,'scripts/macos/open-product.mjs'));
