@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {spawnSync} from 'node:child_process';
-import {mkdtempSync,rmSync,existsSync} from 'node:fs';
+import {mkdtempSync,rmSync,existsSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 
@@ -55,4 +55,35 @@ test('a failed launch still closes the Host and removes only its synthetic root'
  await assert.rejects(cleanup(),/close failed/);
  assert.ok(closed);
  assert.equal(existsSync(dir),false);
+});
+
+test('a failing test body cannot hide cleanup failures in the real reporter',t=>{
+ const dir=mkdtempSync(join(tmpdir(),'verify-diagnostics-'));
+ t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ const path=join(dir,'broken.test.mjs');
+ const url=new URL('../browser/mail-browser.mjs',import.meta.url);
+ writeFileSync(path,`
+  import {test} from 'node:test';
+  import {mailBrowser} from ${JSON.stringify(url.href)};
+  test('combined failure',async t=>{
+   await mailBrowser(t,'verify-fault-',()=>{throw Error('private observation')},{
+    async start(){return {async close(){throw Error('private host')}}},
+    async open(){return {async close(){throw Error('private browser')}}}
+   });
+   throw Error('primary failure');
+  });
+ `);
+ const env={...process.env,AURORA_VERIFY_REUSE:'0'};
+ delete env.NODE_TEST_CONTEXT;
+ for(const args of [['--test',path],['scripts/verification/browser-reporter.mjs',join(dir,'events'),path]]){
+  const r=spawnSync(process.execPath,args,{env,encoding:'utf8',timeout:20000});
+  assert.ifError(r.error);
+  assert.equal(r.status,1);
+  const log=r.stdout+r.stderr;
+  assert.match(log,/primary failure/);
+  for(const step of ['releaseBrowser','stopHost','checkObservations']){
+   assert.ok(log.includes('fixture cleanup failed: '+step),log);
+  }
+  assert.doesNotMatch(log,/private (host|browser|observation)/);
+ }
 });

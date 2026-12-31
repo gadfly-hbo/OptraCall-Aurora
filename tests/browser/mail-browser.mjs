@@ -9,8 +9,11 @@ import {openBrowser,closeBrowser,afterFixture} from './file-browser.mjs';
 export async function mailBrowser(t,prefix,observe=()=>{},{start=mailHost,open=openBrowser}={}){
  const dir=mkdtempSync(join(tmpdir(),prefix));
  let host,browser;
- afterFixture(t,()=>closeBrowser(browser),()=>host?.close(),
-  ()=>rmSync(dir,{recursive:true,force:true}),observe);
+ afterFixture(t,
+  function releaseBrowser(){return closeBrowser(browser)},
+  function stopHost(){return host?.close()},
+  function removeRoot(){rmSync(dir,{recursive:true,force:true})},
+  function checkObservations(){return observe()});
  host=await start(dir);
  browser=await open({executablePath:process.env.AURORA_BROWSER_EXECUTABLE});
  return {dir,host,browser};
