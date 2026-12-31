@@ -42,6 +42,8 @@ jobs:
       VERIFY_ROLE: node25
     steps: &verification
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: ${{ env.VERIFY_ROLE == 'node25' && 2 || 1 }}
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -69,6 +71,12 @@ jobs:
           echo "AURORA_SEMANTICA_PYTHON=$RUNNER_TEMP/aurora-sem/venv/bin/python" >> "$GITHUB_ENV"
       - if: env.VERIFY_ROLE == 'node25' || env.VERIFY_ROLE == 'node26'
         run: npm run check
+      - if: env.VERIFY_ROLE == 'node25' && github.event_name != 'workflow_dispatch'
+        name: Observe risk without changing checks
+        run: node scripts/verification/plan.mjs --observe
+        env:
+          PLAN_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          PLAN_HEAD: ${{ github.event.pull_request.head.sha }}
       - if: &browser env.VERIFY_ROLE == 'a' || env.VERIFY_ROLE == 'b'
         run: npm run build
       - if: *browser
