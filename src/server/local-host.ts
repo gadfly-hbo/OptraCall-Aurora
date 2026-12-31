@@ -1,3 +1,4 @@
+import {createBusiness,localBusiness} from './business.ts';
 import {teamCopies} from './team-copies.ts';
 import {teamService} from './pi/host.ts';
 import type {TeamAuthority} from './team.ts';
@@ -20,7 +21,7 @@ import {createKnowledgePackageHttp} from './knowledge-package-http.ts';
 import {handleAcceptanceRequest} from './acceptance-http.ts';
 import {handleKnowledgeSourceRequest} from './knowledge-source-http.ts';
 import {handleDeliveryRequest} from './delivery-http.ts';
-import {handleCollaborationRequest,RequestError} from './collaboration-http.ts';
+import {handleCollaborationRequest,RequestError,json} from './collaboration-http.ts';
 import {handleContentRequest} from './content-http.ts';
 import type {ContentCommands} from '../shared/content-contracts.ts';
 import { createServer } from 'node:http';
@@ -98,7 +99,7 @@ function headerCount(request: IncomingMessage, name: string): number {
   return count;
 }
 
-export async function startLocalHost(options: { team?:TeamAuthority; linkDir?:string; dataDir: string; port?: number; host?: '127.0.0.1'; cloudEnvironment?:NodeJS.ProcessEnv; modelEnvironment?:NodeJS.ProcessEnv }): Promise<LocalHost> {
+export async function startLocalHost(options: { businessHome?:string; team?:TeamAuthority; linkDir?:string; dataDir: string; port?: number; host?: '127.0.0.1'; cloudEnvironment?:NodeJS.ProcessEnv; modelEnvironment?:NodeJS.ProcessEnv }): Promise<LocalHost> {
   const dataDir = validateDataDirectory(options.dataDir);
   const port = validatePort(options.port ?? 4319);
   if (options.host !== undefined && options.host !== '127.0.0.1') throw new Error('Aurora local host must bind to 127.0.0.1.');
@@ -109,6 +110,8 @@ export async function startLocalHost(options: { team?:TeamAuthority; linkDir?:st
    try{
     const dataDir=store.dataDir;
     const management = store.forActor(actor);
+    const business=options.businessHome?createBusiness(options.businessHome,root,store.workspace.id,management):undefined;
+    if(business)localBusiness.set(management.assistant.policy,business);
     const pi=createPiHost(dataDir,store.workspace.id,actor.id,management.modelSettings,options.modelEnvironment??process.env,assistantAccess(management));
     management.deliveries.observeReceipts(receipt=>{
      if(ready&&!stopping&&runtime.store===store&&store.available)
@@ -143,7 +146,7 @@ export async function startLocalHost(options: { team?:TeamAuthority; linkDir?:st
     const knowledgeSourceHttp={read:management.knowledge.sources.read,directory:management.knowledge.sources.directory};
     const handleAccounts=accountHttp(management,store.workspace.id,actor.id,dataDir,process.env,store.rootDir,
       (id,to,epoch)=>runtime.store===store&&link?.allowsMail(id,to,epoch)===true);
-    return {team,copies,work:store.linkForActor(actor,management),handleAccounts,acceptanceHttp,knowledgeSourceHttp,deliveryHttp,store,management,http:managementAccess(management),legacyBusy,legacy,cloud,pi,semantic,contents,handlePackages};
+    return {business,team,copies,work:store.linkForActor(actor,management),handleAccounts,acceptanceHttp,knowledgeSourceHttp,deliveryHttp,store,management,http:managementAccess(management),legacyBusy,legacy,cloud,pi,semantic,contents,handlePackages};
    }catch(error){store.close();throw error;}
   }
   // A restored generation belongs to its parent, including while it is being prepared.
@@ -216,7 +219,7 @@ export async function startLocalHost(options: { team?:TeamAuthority; linkDir?:st
     ()=>old.semantic.close(),()=>old.pi.close()
    ].map(async close=>close()));
    if(results.some(r=>r.status==='rejected'))console.warn('Prior workspace cleanup incomplete.');
-   try{old.store.close();}catch{console.warn('Prior workspace handle retained.');}
+   try{old.business?.close();old.store.close();}catch{console.warn('Prior workspace handle retained.');}
   }
   async function switchTo(path:string,id:string){
    if(stopping||requests!==1||runtime.legacyBusy()||!runnerFree())throw new RequestError(503,'BUSY');
@@ -239,7 +242,7 @@ export async function startLocalHost(options: { team?:TeamAuthority; linkDir?:st
    }
    // Publish authority before retiring the old components. No callback from
    // the previous generation may commit a result into the new one.
-   runtime=next;token=id;
+   runtime=next;token=id;runtime.business?.folders.sync();
    old.copies.close();next.copies.sweep();
    await retire(old);
    return durable;
@@ -302,6 +305,8 @@ export async function startLocalHost(options: { team?:TeamAuthority; linkDir?:st
         if(!link){response.writeHead(503,{'X-Aurora-Link-State':reason}).end();request.resume();return;}
         await link.http(request,response);return;
       }
+      if(request.url==='/api/business'&&!runtime.business){request.resume();json(response,404,{});return;}
+      if(await runtime.business?.handle(request,response))return;
       if(await runtime.handleAccounts(request,response))return;
       if(runtime.legacy(request,response))return;
       if(await cloud.handle(request,response))return;
@@ -342,6 +347,13 @@ export async function startLocalHost(options: { team?:TeamAuthority; linkDir?:st
       if (!response.headersSent) sendError(response, 500, 'INTERNAL_ERROR', 'The local service could not complete this read.');
       else response.destroy();
     } finally {
+      if(entered&&request.method==='POST'&&response.statusCode<400&&!stopping&&!exclusive&&!maintenance&&
+        /^\/api\/(?:tasks|cases|workspace|dispatch)(?:\/|$)/u.test(request.url??'')){
+        try{
+          runtime.business?.folders.sync();
+          if(runtime.business&&runtime.management.assistant.policy.read().continuity?.monthly)runtime.pi.wake?.();
+        }catch{/* Keep committed operations available. The idle timer retries local sync. */}
+      }
       if(entered)leave();
       if(ownsBackup)exclusive=false;
       if(entered&&request.method==='POST'&&response.statusCode<400&&!stopping&&link){
@@ -371,9 +383,16 @@ export async function startLocalHost(options: { team?:TeamAuthority; linkDir?:st
     if (socket.writable) socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\nContent-Length: 0\r\n\r\n');
     else socket.destroy();
   });
+  let ticking=false;
+  const timer=options.businessHome?setInterval(async()=>{
+    if(ticking||!ready||stopping||exclusive||maintenance||requests||!runtime.business)return;
+    ticking=true;requests++;
+    try{runtime.business.folders.sync();await runtime.business.retry();if(runtime.management.assistant.policy.read().continuity?.monthly)runtime.pi.wake?.();}
+    catch{/* Retain pending copies. */}finally{ticking=false;leave();}
+  },30000).unref():undefined;
   let closing:Promise<void>|undefined;
   async function shutdown(){
-    stopping=true;
+    stopping=true;clearInterval(timer);
     runtime.pi.changed?.();
     await opening;
     await link?.close();
@@ -396,7 +415,7 @@ export async function startLocalHost(options: { team?:TeamAuthority; linkDir?:st
       const results=await Promise.allSettled([listener,handlers,semantic.close(),pi.close()]);
       if(results.some(r=>r.status==='rejected'))throw Error('Host cleanup failed.');
     }finally{
-      try{runtime.copies.close();store.close();}finally{lease.close();}
+      try{runtime.business?.close();runtime.copies.close();store.close();}finally{lease.close();}
     }
   }
   try {
@@ -412,7 +431,7 @@ export async function startLocalHost(options: { team?:TeamAuthority; linkDir?:st
     if(!address||typeof address==='string')throw Error('Aurora local host did not bind.');
     allowedHosts.add(`127.0.0.1:${address.port}`);
     allowedHosts.add(`localhost:${address.port}`);
-    ready=true;
+    ready=true;runtime.business?.folders.sync();
     runtime.team?.wake();
     runtime.pi.wake?.();
     linkOrigin='http://127.0.0.1:'+address.port;

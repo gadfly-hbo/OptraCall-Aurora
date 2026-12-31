@@ -47,7 +47,7 @@ function covered(db:DatabaseSync,w:string,actor:string,p:Policy,grant:string,key
 }
 export function nextWindow(db:DatabaseSync,w:string,actor:string,p:Policy,processor:string,until?:Position):Work|undefined{
  const c=authorized(p,processor);
- if(!c||!c.requests||c.pending&&!c.pendingTo)return;
+ if(!c||c.paused||!c.monthly&&!c.requests||c.pending&&!c.pendingTo)return;
  const from=c.pendingTo??c.position,to={...from};
  // Preserve attachment checks and the precedence of explicit decisions
  // over unreviewed deliveries. Merge accepted/returned work with records

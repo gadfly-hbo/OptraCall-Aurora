@@ -1,3 +1,4 @@
+import {BusinessFolder} from './business.tsx';
 import {uiText,uiLabel} from './language.ts';
 import {readWorkspaceRenamePending} from './workspace-rename-storage.ts';
 import {readTaskPending} from './task-forms.tsx';
@@ -158,7 +159,7 @@ export function WorkspaceBackup({w,a,blocked,sheet}:{w:string;a:string;blocked:b
     <footer><button disabled={busy} onClick={cancel}>{uiText("取消")}</button>
      <button className="sx-main" disabled={busy||!agreed||blocked} onClick={()=>confirm(review)}>{busy?uiText('正在恢复…'):uiText('确认替换')}</button></footer></>:
     rejected?<><p role="alert">{uiLabel(error)}</p><button className="sx-option" disabled={busy||blocked} onClick={()=>picker.current?.click()}>{uiText("重新选择")}</button></>:
-    <><dl><div><dt>{uiText("空间")}</dt><dd>{sheet.name}</dd></div><div><dt>{uiText("最近生成")}</dt><dd>{time||uiText('尚无本次记录')}</dd></div></dl>
+    <><BusinessFolder w={w}/><dl><div><dt>{uiText("空间")}</dt><dd>{sheet.name}</dd></div><div><dt>{uiText("最近生成")}</dt><dd>{time||uiText('尚无本次记录')}</dd></div></dl>
      {unknown?<><p className="sx-risk">{uiText("恢复结果未明。请先核对原操作，不能重新提交。")}</p>
       <button className="sx-option" disabled={busy} onClick={()=>void run(()=>query(unknown))}>{uiText("核对原结果")}</button></>:<>
       <button className="sx-option" disabled={busy} onClick={download}><span>{uiText("生成本地备份")}</span><span aria-hidden="true">›</span></button>

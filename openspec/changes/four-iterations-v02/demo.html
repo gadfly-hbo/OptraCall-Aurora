@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Aurora · 业务资料与学习 · 交互稿 0.1</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#19253a;--blue:#235bea;--soft:#e6eeff;--line:#e5ebf5;--muted:#546783;--bg:#f5f7fb}
+body{margin:0;font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:var(--ink)}
+button,input,select{font:inherit;color:inherit;background:white;border:1px solid #d3deee;border-radius:8px;padding:8px 12px;max-width:100%}
+button{cursor:pointer;padding:6px 0;background:none;border:0;color:var(--blue)}
+button:hover{color:#0039bb;background:#eef4ff}
+button:disabled{color:#8593a8;cursor:default;background:none}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+header,footer,.line,.top,.avatar,.brand,.row,nav>*{display:flex;align-items:center;gap:12px}
+header{padding:7px 20px;font-size:13px;background:#182740;color:white;position:relative;z-index:2;height:50px}
+header select{color:white;background:#273a58;border-color:#526480;padding:4px 8px}
+header button{color:white;padding:3px 8px}
+header small{color:#c8d6eb;margin-left:auto}
+main{display:grid;grid-template-columns:232px clamp(348px,27vw,474px) 1fr;height:calc(100dvh - 50px)}
+nav,aside{border-right:1px solid var(--line);overflow:auto}
+nav{display:flex;flex-direction:column;gap:4px;background:var(--bg);padding:25px 14px}
+nav>*{padding:8px 14px;color:var(--muted)}
+nav button{width:100%;text-align:left}
+nav svg,.line svg,.row svg{width:19px;flex:none;vertical-align:middle}
+.brand{font-size:18px;line-height:1.4;color:var(--ink);padding:5px 10px 32px;font-weight:680;letter-spacing:-.6px}
+.brand b{font-size:10px;background:var(--soft);border:1px solid #bcd0ff;color:var(--blue);padding:1px 5px;border-radius:4px;letter-spacing:.25px;vertical-align:middle}
+.brand small{font-size:11px;letter-spacing:.2px;font-weight:400;display:block;margin-top:5px}
+i{border:2px solid var(--blue);height:26px;width:26px;border-radius:50%;position:relative}
+i:after{content:"";position:absolute;border:2px solid var(--blue);background:white;bottom:-5px;right:-3px;width:8px;height:8px;border-radius:50%}
+.active{background:var(--soft);color:var(--blue);border-radius:8px;font-weight:600}
+aside{padding:30px 24px}
+article{padding:20px 3.6vw;overflow:auto}
+h1,h2,h3,p{margin:0 0 16px}
+h1{font-size:26px;line-height:1.4}
+h2{font-size:24px}
+h3{font-size:18px}
+p{overflow-wrap:anywhere}
+small,.muted,time{color:var(--muted);font-size:14px;font-weight:400}
+time,.right{margin-left:auto}
+.line{padding:15px 0;border-bottom:1px solid var(--line);width:100%;color:inherit;text-align:left;overflow-wrap:anywhere}
+.line small,.line time{text-align:right;margin-left:auto}
+aside .line{padding:15px 16px}
+.top{margin-bottom:53px;font-size:14px}
+.primary{background:var(--blue);color:white;font-weight:600;padding:7px 16px}
+.primary:hover{background:#1448c2;color:white}
+.avatar{margin:36px 0 20px}
+.avatar b{background:var(--soft);padding:6px 12px;color:var(--blue);border-radius:50%}
+.box{margin:22px 0 12px;border:1px solid var(--line);border-radius:9px;padding:10px 16px}
+.box .line:last-child{border:none}
+.sheet{position:fixed;inset:50px 0 0;background:#13203924;display:flex;justify-content:flex-end;z-index:1}
+section{width:min(464px,100%);background:white;padding:18px 28px 38px;overflow:auto;box-shadow:-10px 0 40px #1528430e}
+section h3{margin:0}
+section h2{font-size:17px;margin:25px 0 8px}
+section .top{margin-bottom:22px}
+.top button:not(.primary){font-size:16px;color:var(--muted);padding:4px 6px}
+section .top button{font-size:22px!important}
+label{display:block;margin:12px 0}
+section select,input{display:block;width:100%;margin:6px 0}
+footer{margin-top:20px;flex-wrap:wrap}
+.warn{color:#935011}
+progress{width:100%;accent-color:var(--blue);height:9px}
+summary{color:var(--blue);cursor:pointer}
+details{margin:15px 0}
+.tree{line-height:2.2;color:var(--muted);font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:960px){main{grid-template-columns:1fr}nav,aside,header small{display:none}article{padding:16px 22px}header{gap:5px;padding:6px 10px}header select{min-width:0;flex:1}section{padding:14px 21px}header button{white-space:nowrap}.top{margin-bottom:26px}.row{flex-wrap:wrap}}
+</style>
+<header><strong>交互稿 0.1</strong>
+<select id="scenario" aria-label="演示场景">
+<option value="task">回信与任务文件夹</option><option value="unassigned">回信归属未明</option>
+<option value="repeat">重复件与同名修订</option><option value="blocked">首次关联后目录被占用</option>
+<option value="root">设置 · 本地数据与备份</option><option value="grant">使用范围 · 首次开启</option>
+<option value="legacy">使用范围 · 已按次授权</option><option value="status">知识 · 学习状态</option>
+<option value="held">回执缺失与本机上限</option><option value="month">模拟次月 1 日</option>
+</select>
+<button id="reset">重置</button><small>仅演示交互 · 不读写文件，不调用模型</small></header>
+<main id="content"></main><div id="overlay"></div>
+<script>
+const el=id=>document.getElementById(id)
+const icons={
+ home:'M3 10 12 3 21 10V21H15V14H9V21H3Z',task:'M4 3H20V21H4Z M8 9 10 11 15 6 M8 16H16',
+ calendar:'M3 5H21V21H3Z M3 10H21 M8 3V7 M16 3V7',folder:'M3 5H10L12 8H21V20H3Z',
+ book:'M12 6Q8 3 3 4V19Q8 18 12 21Q16 18 21 19V4Q16 3 12 6V21',
+ file:'M5 2H14L19 7V22H5Z M14 2V7H19 M8 12H16 M8 16H14',screen:'M3 4H21V17H3Z M12 17V21 M8 21H16'}
+const icon=id=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[id]+'"/></svg>'
+const btn=(a,t,c='')=>'<button class="'+c+'" data-action="'+a+'">'+t+'</button>'
+const line=(a,t,v='')=>btn(a,t+'<small>'+v+'　›</small>','line')
+const info=(t,v)=>'<div class="line">'+t+'<small>'+v+'</small></div>'
+const note=t=>'<p class="muted">'+t+'</p>'
+const primary=(a,t)=>btn(a,t,'primary')
+const num=n=>n.toLocaleString('zh-CN')
+const plans=[300000,1000000,5000000]
+const cases=['提升会员复购率','年中会员复盘']
+const defaultRoot='~/Documents/Aurora'
+let state,screen,stack
+function reset(){
+ state={root:defaultRoot,linked:'',blocked:false,reply:'task',mode:'off',limit:1000000,used:0,other:0,cap:0,held:0,month:12}
+ screen='reader';stack=[];el('scenario').value='task';render()
+}
+function folder(){return (state.linked&&!state.blocked?'Case / '+state.linked:'独立任务')+' / 会员流失分析'}
+function files(){
+ return info(icon('file')+' 流失报告.xlsx','回信附件')+(state.reply==='repeat'?info(icon('file')+' 流失报告 (2).xlsx','修订版'):'')+info(icon('folder')+' 访谈记录','自行添加')
+}
+function base(){
+ const s=state
+ const nav='<nav><div class="brand"><i></i><div>OptraCall <b>Aurora</b><small>持续做出更好的决策</small></div></div><div>'+icon('home')+'首页</div>'+btn('reader',icon('task')+'任务',screen==='reader'?'active':'')+'<div>'+icon('calendar')+'日历</div><div>'+icon('folder')+'Case</div>'+btn('knowledge',icon('book')+'知识',screen==='knowledge'?'active':'')+'<div style="margin-top:auto"></div>'+btn('settings',icon('screen')+'经营管理　⌃')+'</nav>'
+ if(screen==='knowledge')return nav+'<aside><h2>知识</h2><div class="line">业务经验与记忆</div>'+btn('status','学习状态','line active')+'</aside><article><h1>学习状态</h1>'+learningStatus()+'</article>'
+ const pending=s.reply==='unassigned'
+ const list='<aside><h2>任务　<small>⌄</small></h2><div class="line muted">已完成</div>'+btn('reader','会员流失分析','line '+(!pending?'active':''))+'<div class="line">季度回访计划</div></aside>'
+ if(pending)return nav+list+'<article><h1>待核对的回信</h1>'+note('尚未确认所属任务，附件未保存到工作空间。')+info(icon('file')+' 流失报告.xlsx','原件已保留')+'</article>'
+ const status=s.blocked?'<p class="warn">文件夹正被占用。原文件仍可用，恢复后自动迁移。</p>':''
+ return nav+list+'<article><div class="top">'+btn('detail','任务详情','right')+btn('more','•••')+'</div><h1>会员流失分析</h1><div class="muted">'+(s.linked||'独立任务')+'　·　已完成</div><div class="avatar"><b>林</b><div>林清<br><small>回信 · 今天 10:26</small></div></div><p>本期会员流失分析见附件，已按首购渠道拆分。</p><div class="box">'+line('files',icon('file')+' 流失报告.xlsx','已保存')+(s.reply==='repeat'?line('files',icon('file')+' 流失报告 (2).xlsx','修订版'):'')+'</div>'+status+note(folder())+btn('files','打开文件夹')+(s.reply==='repeat'?note('同一附件重复送达已复用副本。三封回信原件均保留。'):'')+'<div class="line">'+btn('history','全部往来　›')+'</div></article>'
+}
+function open(id){stack.push(id);render()}
+function back(){if(stack.pop()==='grant'){delete state.draft;delete state.amount}render()}
+function render(){
+ el('content').innerHTML=base()
+ const id=stack.at(-1)
+ el('content').inert=!!id
+ if(!id){el('overlay').innerHTML='';return}
+ const [title,body]=page(id)
+ el('overlay').innerHTML='<div class="sheet"><section role="dialog" aria-modal="true" aria-label="'+title+'"><div class="top">'+(stack.length>1?btn('back','←'):'')+'<h3>'+title+'</h3>'+btn('close','×','right')+'</div>'+body+'</section></div>'
+ el('overlay').querySelector('button').focus()
+}
+function learningStatus(){
+ const s=state
+ if(s.mode==='off'||s.mode==='legacy')return note(s.mode==='legacy'?'本空间仍按次授权，剩余 8 次。':'未开启后台学习。')+line('grant','业务学习','设置')
+ const local=s.cap?Math.max(0,s.cap-s.used-s.held-s.other):Infinity
+ const free=Math.max(0,s.limit-s.used-s.held)
+ const pause=s.mode==='pause'
+ const reason=pause?'已手动暂停':!local?'本机额度已用完':!free?'空间额度已用完':'已开启'
+ return note('经营管理　·　'+s.month+' 月　·　'+reason)+
+ '<h2>'+num(s.used)+' <small>/ '+num(s.limit)+' Token</small></h2><progress value="'+Math.min(s.used+s.held,s.limit)+'" max="'+s.limit+'"></progress>'+
+ (s.previousHeld?note('上月仍有 '+num(s.previousHeld)+' Token 待核对，保留原月记录。'):'')+
+ (s.held?'<p class="warn">'+num(s.held)+' Token 待核对。回执缺失，保留占用，不重复派发。</p>':'')+
+ note((pause?'恢复后可用':'当前可用')+' '+num(Math.min(local,free))+' Token。'+(s.cap?'同时受本机共享余额限制。':'')+(s.month===12?'1':'2')+' 月 1 日 00:00（上海）恢复月度额度。'+(pause?'跨月仍保持暂停。':''))+
+ ((!free||!local||pause)?note('继续接收文件、识别重复并保留变化。前台助手不受影响。'):'')+
+ line('grant','本空间月度上限',num(s.limit))+line('device','本机所有空间',num(s.used+s.other)+' / '+(s.cap?num(s.cap):'不限'))+
+ '<footer>'+btn('pause',pause?'恢复学习':'暂停学习')+btn('stop','关闭后台学习','right')+'</footer><h2>学习记录</h2>'+
+ (s.used?(s.excluded?info('流失报告.xlsx','已排除'):line('source','首购渠道与会员流失','查看依据'))+info('行业报告.pdf','暂缓 · 等待相关任务')+info('门店访谈.zip','尚未读到 · 格式不支持')+
+ '<details><summary>最近一次调用 · 10,500 Token</summary>'+info('普通输入','6,000')+info('缓存读取','3,000')+info('缓存写入','1,000')+info('输出','500')+note('输入总量 10,000 已含缓存，缓存只计一次。')+'</details>':
+ note('本月暂无调用。已有资料按需选取，跨月不重新分析全库。'))
+}
+function budget(){
+ const s=state,choice=s.draft??(plans.includes(s.limit)?plans.indexOf(s.limit):3),enabled=['on','pause'].includes(s.mode)
+ return note('经营管理 · 仅本机')+(s.mode==='legacy'?'<p class="warn">仍按次授权，剩余 8 次。确认前维持原授权。</p>':'')+
+ '<p>允许示例模型服务商处理本空间获准的历史和新增资料，包括任务附件、交付、修订及你放入业务目录的文件。已排除的资料仍不参与。</p>'+
+ note('Agent 自主判断是否阅读、回溯或修正经验。经验仅供本人使用，不自动发布。')+
+ '<label>每月后台学习额度<select id="plan">'+['节约 · 30 万 Token','均衡 · 100 万 Token','深度 · 500 万 Token','自定义'].map((t,i)=>'<option value="'+i+'" '+(choice===i?'selected':'')+'>'+t+'</option>').join('')+'</select></label>'+
+ '<label id="custom" '+(choice!==3?'hidden':'')+' style="'+(choice!==3?'display:none':'')+'">自定义 Token 上限<input id="amount" type="number" required min="1" step="1" value="'+(s.amount??s.limit)+'"></label>'+
+ note('每月 1 日 00:00（上海）自动恢复，余额不结转。Token 上限不等于费用上限。改档保留当月用量和待核对占用。')+
+ line('device','本机总上限',s.cap?num(s.cap):'不设')+'<footer>'+primary('authorize',enabled?'保存额度':s.mode==='legacy'?'确认改为按月授权':'确认并开启每月学习')+btn('back','取消')+'</footer>'
+}
+function page(id){
+ const s=state
+ switch(id){
+ case 'settings':return ['设置',line('model','模型与权限')+line('root','本地数据与备份')]
+ case 'model':return ['模型与权限',info('处理方','示例模型服务商')+line('scope','使用范围')]
+ case 'scope':return ['使用范围',line('grant','业务学习',({on:'每月',off:'未开启',pause:'暂停',legacy:'按次'})[s.mode])+note('前台助手与交付核对沿用各自的授权。')]
+ case 'more':return ['更多操作',line('detail','任务详情')+line('files','打开文件夹')]
+ case 'detail':return ['任务详情','<h2>会员流失分析</h2>'+info('状态','已完成')+info('负责人','林清')+(s.linked?info('主 Case',s.linked):line('link','关联 Case','独立任务'))+line('files','打开文件夹')+note(folder())]
+ case 'link':return ['关联 Case',note('会员流失分析 · 已完成')+'<label>主 Case<select id="case"><option value="">选择要关联的 Case</option><option value="0">'+cases[0]+'</option><option value="1">'+cases[1]+' · 已结束</option></select></label><div id="preview"></div>'+note('关联后主 Case 固定，整个任务文件夹随之迁入。已有外部路径可能失效。任务、Case 状态、责任和历史不变。')+'<footer><button class="primary" data-action="linkNow" id="linkNow" disabled>确认关联</button>'+btn('back','取消')+'</footer>']
+ case 'files':return ['任务文件夹 · Finder 示意',note(s.root+' / 经营管理 / '+folder())+files()+(s.blocked?'<p class="warn">目录被占用，暂时保留在原处。</p>'+btn('recover','模拟解除占用'):'')+line('root','查看空间目录')]
+ case 'history':return ['全部往来',info('流失报告.xlsx','原始回信')+(s.reply==='repeat'?info('流失报告.xlsx','重复送达')+info('流失报告.xlsx','新版回信'):'')+note('本地副本可编辑或删除，原始邮件和交付证据仍保留。')]
+ case 'root':return ['本地数据与备份','<h2>工作空间目录</h2>'+line('choose','本机根目录',s.root)+note('目录随空间、Case 和任务同步更名。重名追加短编号，历史附件按需补入。')+
+ '<div class="tree">经营管理 /<br>　空间资料 /<br>　独立任务 /<br>'+(!s.linked||s.blocked?'　　 会员流失分析 /<br>':'')+'　Case /<br>　　 提升会员复购率 /<br>　　　 Case资料 /<br>　　　 会员分层分析 /<br>'+(s.linked&&!s.blocked?(s.linked===cases[1]?'　　 年中会员复盘 /<br>　　　 Case资料 /<br>':'')+'　　　 会员流失分析 /':'')+'</div>'+line('files','定位会员流失分析')]
+ case 'choose':return ['选择根目录 · 示意',note('仅模拟本机目录选择。空间外其他文件不参与学习或迁移。')+line('default',defaultRoot)+line('customRoot','~/Work/Aurora')]
+ case 'grant':return ['业务学习',budget()]
+ case 'device':return ['本机所有空间',info('当月已用',num(s.used+s.other)+' Token')+info('待核对占用',num(s.held)+' Token')+note('仅在这台 Mac 汇总，其他设备独立计量。总额度耗尽后，本机所有空间暂缓后台调用。')+
+ '<label><input style="width:auto;display:inline" type="checkbox" id="capEnabled" '+(s.cap?'checked':'')+'> 设置本机每月总上限</label><input aria-label="本机总额" type="number" min="1" required step="1" id="cap" '+(s.cap?'':'disabled')+' value="'+(s.cap||1000000)+'">'+primary('saveCap','保存')]
+ case 'source':return ['学习依据','<h2>首购渠道与会员流失</h2><p>线下首购用户的复购周期较长。比较流失率时，先按首购渠道分组。</p>'+note('来自流失报告.xlsx · 渠道明细表。上次已读，移动文件没有再次调用模型。')+info('经验','已修正')+info('业务采用','尚未确认')+info('实际效果','未知')+line('files','查看来源')+btn('exclude','排除此资料')]
+ case 'exclude':return ['排除资料',note('后续学习不再使用这份报告，原件仍保留。')+primary('excluded','确认排除')]
+ case 'stop':return ['关闭后台学习',note('撤销本空间持续授权。下月不会自动开启，已发生的用量仍保留。')+primary('revoke','确认关闭')+'　'+btn('back','取消')]
+ }
+}
+function changeScene(value){
+ if(value==='month'){
+  state.month=1;state.used=state.other=0
+  // Unsettled requests stay with their original month.
+  state.previousHeld=state.held;state.held=0;screen='knowledge';stack=[];render();return
+ }
+ reset();el('scenario').value=value
+ if(value==='blocked'){state.linked=cases[0];state.blocked=true;stack=['files']}
+ if(value==='repeat'||value==='unassigned')state.reply=value
+ if(value==='root')stack=['settings','root']
+ if(value==='grant'||value==='legacy'){
+  if(value==='legacy')state.mode='legacy'
+  stack=['settings','model','scope','grant']
+ }
+ if(value==='status'||value==='held'){
+  screen='knowledge';state.mode='on';state.used=326000;state.other=554000
+  if(value==='held'){state.cap=1000000;state.held=120000}
+ }
+ render()
+}
+el('scenario').onchange=e=>changeScene(e.target.value)
+el('reset').onclick=reset
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&stack.length)back()})
+document.addEventListener('change',e=>{
+ const target=e.target
+ if(target.id==='case'){
+  el('linkNow').disabled=!target.value
+  el('preview').textContent=target.value?'迁入 Case / '+cases[target.value]+' / 会员流失分析':''
+ }
+ if(target.id==='plan'){
+  state.draft=Number(target.value);state.amount=el('amount').valueAsNumber
+  el('custom').hidden=target.value!=='3';el('custom').style.display=target.value==='3'?'block':'none'
+ }
+ if(target.id==='capEnabled')el('cap').disabled=!target.checked
+})
+document.addEventListener('click',e=>{
+ const a=e.target.closest('button')?.dataset.action,s=state
+ if(!a){if(e.target.className==='sheet')back();return}
+ switch(a){
+ case 'close':stack=[];delete s.draft;delete s.amount;break
+ case 'back':return back()
+ case 'reader':screen='reader';s.reply=s.reply==='unassigned'?'task':s.reply;stack=[];break
+ case 'knowledge':case 'status':screen='knowledge';stack=[];break
+ case 'linkNow':if(!el('case').value||s.linked)return;s.linked=cases[el('case').value];stack=[];break
+ case 'recover':s.blocked=false;break
+ case 'default':case 'customRoot':s.root=a==='default'?defaultRoot:'~/Work/Aurora';return back()
+ case 'authorize':{
+  const i=Number(el('plan').value)
+  if(i===3&&(!el('amount').reportValidity()||!Number.isSafeInteger(el('amount').valueAsNumber)))return
+  s.limit=plans[i]??el('amount').valueAsNumber
+  if(s.mode!=='pause')s.mode='on'
+  screen='knowledge';stack=[];delete s.draft;delete s.amount;break
+ }
+ case 'device':if(el('amount'))s.amount=el('amount').valueAsNumber;return open(a)
+ case 'saveCap':
+  if(el('capEnabled').checked&&(!el('cap').reportValidity()||!Number.isSafeInteger(el('cap').valueAsNumber)))return
+  s.cap=el('capEnabled').checked?el('cap').valueAsNumber:0;return back()
+ case 'pause':s.mode=s.mode==='pause'?'on':'pause';break
+ case 'revoke':s.mode='off';stack=[];break
+ case 'excluded':s.excluded=true;stack=[];break
+ default:return open(a)
+ }
+ render()
+})
+reset()
+</script>
+</html>

@@ -1,4 +1,5 @@
 import {uiText,uiLabel} from './language.ts';
+import {taskStatusLabels} from './task-status.tsx';
 import {Spark,Sheet} from './six-layer.tsx';
 import {useContext} from 'react';
 import {Writing,WritingContext} from './six-writing.tsx';
@@ -90,7 +91,7 @@ function candidateKey(w:string,r:TaskFormRequest){
 export function hasCandidateDraft(w:string,r:TaskFormRequest){
  return !!r.candidateId&&readTaskDraft(candidateKey(w,r),(v):v is Draft=>draft(v,w)).state!=='absent';
 }
-export function TaskForm({request,directory,onClose,onSaved,refreshDirectory,onAssociate}:{request:TaskFormRequest;directory:ManagementDirectory;onClose():void;onSaved(item:TaskRoot):void;refreshDirectory():void;onAssociate?(task:TaskDetail):void}){
+export function TaskForm({request,directory,onClose,onSaved,refreshDirectory,onAssociate,back}:{back?():void;request:TaskFormRequest;directory:ManagementDirectory;onClose():void;onSaved(item:TaskRoot):void;refreshDirectory():void;onAssociate?(task:TaskDetail):void}){
  const compact=!!useContext(WritingContext);
  const w=directory.workspace.id,mode=request.mode,desk=request.desk;
  const editorId=useRef(crypto.randomUUID());
@@ -148,7 +149,7 @@ export function TaskForm({request,directory,onClose,onSaved,refreshDirectory,onA
    setDecisionWarning(latest.state!=='active'?'来源决定已撤回或替代，原准确选择保留，请核对当时依据。':latest.version>decision.version?'来源决定有新版，原准确选择保留，不自动采用新版。':null);
   }).catch(e=>{if(e.code!=='ABORTED')setDecisionWarning('来源决定暂不可读，原准确定位和草稿保留。');});return()=>abort.abort();
  },[w,decision?.caseId,decision?.recordId,decision?.version]);
- function change(key:keyof Fields,value:string){if(key==='owner'){ownerTouched.current=true;setOwnerEdited(true);}setValues(s=>({...s,[key]:value,...(key==='caseId'?{projectId:''}:{})}));}
+ function change(key:keyof Fields,value:string){if(key==='owner'){ownerTouched.current=true;setOwnerEdited(true);}setValues(s=>({...s,[key]:value,...(key==='caseId'?{projectId:'',...(mode==='associate'?{strategyId:''}:{})}:{})}));}
  function clearOperation(p:Pending){try{const key=pendingPrefix(w)+p.payload.operationId,stored=JSON.parse(localStorage.getItem(key)??'null');if(stored?.payload?.operationId===p.payload.operationId)localStorage.removeItem(key);}catch{/* Preserve the exact original if removal cannot be checked. */}}
  function payload(privateCopy=false):Pending{
   const base:Payload={workspaceId:w,operationId:mode==='create'?personalId:crypto.randomUUID()};let path='/api/tasks';
@@ -198,7 +199,7 @@ export function TaskForm({request,directory,onClose,onSaved,refreshDirectory,onA
  const title=mode==='create'?reviewOf?'准备专业审阅任务':initial.followupOf?'准备关联后续任务':'新建任务':mode==='associate'?'关联 Case':mode==='terminate'?'终止本地任务':mode==='restore'?'恢复任务准备':correction?'留痕更正任务信息':'编辑任务信息';
  const duplicate=mode==='create'&&values.name.trim()&&names.some(t=>t.caseId===values.caseId&&t.name.normalize('NFKC').trim().toLowerCase()===values.name.normalize('NFKC').trim().toLowerCase())?<p className="field-hint">{uiText("同一 Case 已有同名任务，可以核对后继续保存；Task ID 和编号各自独立。")}</p>:null;
  const invalidReference=selectedRefs.some(r=>r.kind!=='input'&&(r.caseId!==values.caseId||mode==='create'&&r.kind==='agreement'));
- const newWork=(mode==='create'||mode==='associate'||mode==='restore')&&(!!values.caseId&&(!currentCase||currentCase.status==='closed')||mode==='associate'&&!values.caseId);
+ const newWork=(mode==='create'||mode==='associate'||mode==='restore')&&(!!values.caseId&&(!currentCase||mode!=='associate'&&currentCase.status==='closed')||mode==='associate'&&!values.caseId);
  const field=(key:keyof Fields,label:string,kind='text')=><label className="field"><span>{uiLabel(label)}</span>{kind==='textarea'?<textarea name={key} value={values[key]} rows={key==='reason'?4:3} onChange={e=>change(key,e.target.value)} required={key==='reason'&&(mode==='terminate'||mode==='restore'||correction)}/>:<input name={key} type={kind} value={values[key]} onChange={e=>change(key,e.target.value)} maxLength={key==='name'?200:undefined} required={key==='name'}/>}</label>;
  if(desk){
   const follow=desk.kind==='follow',rename=desk.kind==='rename';
@@ -233,7 +234,7 @@ export function TaskForm({request,directory,onClose,onSaved,refreshDirectory,onA
   return rename?body:<Sheet title={follow?uiText('建后续'):uiText('编辑任务信息')} close={()=>{if(!saving)onClose()}}>{body}</Sheet>
  }
  const associationHint=root?.caseId?'主 Case 已固定，不能改挂。':!request.task?.canAssociate?
-  (root&&!['draft','ready'].includes(root.status)?'当前状态不允许关联。仅待完善或待外发的独立任务可首次关联。':'仅可首次关联来源可核、尚未转交且无协作记录的独立任务。'):
+  '任务身份或外发结果尚待核对。':
   conflict||revision!==root?.revision?'任务已有变化，请核对后重新打开。':
   storageFailed||ordinaryUnreadable?'草稿未核对，请先恢复本机存储。':
   ownerEdited||referenceEdited||JSON.stringify(values)!==JSON.stringify(basis)?'请先保存任务信息，再关联 Case。':'';
@@ -246,9 +247,7 @@ export function TaskForm({request,directory,onClose,onSaved,refreshDirectory,onA
   }catch{setStorageFailed(true);return;}
   onAssociate(request.task);
  }
- return <Dialog title={uiText(title)} extra={compact&&mode==='create'&&!pending&&!ordinaryUnreadable&&!storageFailed&&
-  <Writing disabled={saving} fields={[[ '工作要求',initialBody,text=>{markAssisted(true);setInitialBody(text)} ]]}/>} wide={mode==='create'||mode==='edit'} onClose={onClose} busy={saving} description={mode==='create'?uiText('尚未建任务。可只写工作要求，名称在创建时填写。未提交稿不会外发。'):mode==='associate'?uiText('关联后主 Case 固定，保留原任务与要求。仅限确认没有外部往来的独立任务。'):mode==='edit'?uiText('只调整本地管理属性，不改状态、执行者或外部约定。历史项目仅保留来源。'):mode==='terminate'?uiText('保留 Task 与全部历史，此动作不表示任何外部执行已经停止。'):uiText('恢复到待完善阶段，重新核对要求；不会自动外发或生成外部承接。')}>
-  <form onSubmit={e=>{void submit(e);}}><div className={`dialog-body task-form ${mode==='associate'?'task-association-form':''}`}>
+ const content=(  <form onSubmit={e=>{void submit(e);}}><div className={`dialog-body task-form ${mode==='associate'?'task-association-form':''}`}>
    {!compact&&mode==='create'&&!pending&&!ordinaryUnreadable&&!storageFailed&&<div><AssistantEntry modal className="text-link" target={{kind:'workspace',object:w,version:1,part:'personal',record:personalId}}>{uiText("讨论这份个人稿")}</AssistantEntry> <small className="muted">{uiText("仅带入本次提问，不自动读取表单或建档。")}</small></div>}
    {request.origin&&ordinaryRead.state==='ready'&&!pending&&<p className="callout">{uiText("已恢复此准确来源的本机原草稿；本次准备内容没有覆盖已有输入。")}</p>}
    {ordinaryUnreadable&&!pending&&<p role="alert" className="callout warning">{uiText("原草稿暂不可读，原始记录保持，未用空表单覆盖。当前输入可复制保留，恢复浏览器存储后再继续。")}</p>}
@@ -270,13 +269,20 @@ export function TaskForm({request,directory,onClose,onSaved,refreshDirectory,onA
      {mode==='create'&&<><BriefPicker workspaceId={w} caseId={values.caseId} projectId={null} references={selectedRefs} materials={materials} onMaterialsChange={setMaterials} disabled={saving||!!pending} onChange={refs=>{setBriefReferences(refs);referenceTouched.current=true;setReferenceEdited(true);}}/></>}
 
     </details></>}
-    {mode==='associate'&&<><p>{root?.name}</p><label className="field"><span>{uiText("主 Case")}</span><select name="caseId" required value={values.caseId} onChange={e=>change('caseId',e.target.value)}><option value="">{uiText("选择要关联的 Case")}</option>{cases.map(c=><option key={c.id} value={c.id}>{c.name}{c.status==='closed'?uiText(' · 已结束'):''}</option>)}</select></label>{strategyField}<p className="field-hint">{uiText("保留 Task 身份、负责人、说明书与历史，不自动带入共同约定或生成交接；可选所选 Case 内策略。")}</p></>}
+    {mode==='associate'&&<><p className="sx-muted">{root?.name} · {root&&uiLabel(taskStatusLabels[root.status])}</p><label className="field"><span>{uiText("主 Case")}</span><select name="caseId" required value={values.caseId} onChange={e=>change('caseId',e.target.value)}><option value="">{uiText("选择要关联的 Case")}</option>{cases.map(c=><option key={c.id} value={c.id}>{c.name}{c.status==='closed'?uiText(' · 已结束'):''}</option>)}</select></label>{currentCase&&<p className="field-hint">{uiText("迁入 Case / ")}{currentCase.name} / {root?.name}</p>}{currentCase?.status!=='closed'&&strategyField}<p className="field-hint">{currentCase?.status!=='closed'&&uiText("保留 Task 身份、负责人、说明书与历史，不自动带入共同约定或生成交接；可选所选 Case 内策略。")}</p></>}
     {(mode==='edit'||mode==='terminate'||mode==='restore')&&field('reason',mode==='terminate'?'终止理由 · 必填':mode==='restore'?'恢复理由 · 必填':correction?'更正理由 · 必填':'修改说明 · 可选','textarea')}
    </fieldset>
    {newWork&&!!values.caseId&&<p className="callout warning">{uiText("请明确选择可读且未结束的来源。可以先保留草稿；新工作需先恢复所属 Case。")}</p>}
    {invalidReference&&<p className="callout warning">{uiText("请核对准确依据并明确移除外Case或原Project历史引用。原Project准确定位仍可读取；新任务可另选Case共同约定，不自动替换。")}</p>}
+  {mode==='associate'&&<p className="sx-muted">{uiText('关联后主 Case 固定，整个任务文件夹随之迁入。已有外部路径可能失效。任务、Case 状态、责任和历史不变。')}</p>}
   </div><footer className="dialog-footer"><button type="button" className="btn secondary" disabled={saving} onClick={onClose}>{uiText("取消")}</button>{mode==='create'&&!assisted&&!!initialBody.trim()&&!pending&&<button className="btn secondary" type="submit" data-action="private" disabled={saving||reviewNotReady||newWork||invalidReference||!!conflict||strategyInvalid}>{uiText("只建任务")}</button>}<button className="btn primary" type="submit" disabled={saving||reviewNotReady||!!pending||newWork||invalidReference||!!conflict||['create','associate'].includes(mode)&&strategyInvalid}>{saving?uiText('正在保存…'):mode==='create'?uiText('创建任务'):mode==='edit'?correction?uiText('保存留痕更正'):uiText('保存任务信息'):mode==='associate'?uiText('确认关联'):mode==='terminate'?uiText('确认终止任务'):uiText('恢复到待完善')}</button></footer></form>
- </Dialog>;
+ );
+ if(mode==='associate')return <Sheet title={uiText(title)} back={saving?undefined:back} close={()=>{if(!saving)onClose()}}>
+  {content}
+ </Sheet>;
+ return <Dialog title={uiText(title)} extra={compact&&mode==='create'&&!pending&&!ordinaryUnreadable&&!storageFailed&&
+  <Writing disabled={saving} fields={[[ '工作要求',initialBody,text=>{markAssisted(true);setInitialBody(text)} ]]}/>} wide={mode==='create'||mode==='edit'} onClose={onClose} busy={saving} description={mode==='create'?uiText('尚未建任务。可只写工作要求，名称在创建时填写。未提交稿不会外发。'):mode==='edit'?uiText('只调整本地管理属性，不改状态、执行者或外部约定。历史项目仅保留来源。'):mode==='terminate'?uiText('保留 Task 与全部历史，此动作不表示任何外部执行已经停止。'):uiText('恢复到待完善阶段，重新核对要求；不会自动外发或生成外部承接。')}>
+ {content}</Dialog>;
 }
 
 // Use the authorized task sources without putting a private draft into the question.

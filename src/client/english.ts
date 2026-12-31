@@ -1,5 +1,10 @@
 // English UI catalog. Keys are the original Simplified Chinese system copy.
 export const english:Readonly<Record<string,string>>={
+ "· 未改变已读状态": "· Read status unchanged",
+ "归属待核对，附件未自动保存。": "Match pending. No automatic download.",
+ "迁入 Case /": "Move to Case /",
+ "任务身份或外发结果尚待核对。": "Task identity or dispatch outcome is pending verification.",
+ "关联后主 Case 固定，整个任务文件夹随之迁入。已有外部路径可能失效。任务、Case 状态、责任和历史不变。": "The main Case will be fixed. Moving the entire task folder may break external paths. Task and Case status, responsibilities and history stay unchanged.",
  "更正已保存，原通知发送待核，请勿重发。": "Correction saved. Check the earlier notice before proceeding. Do not resend.",
  "原通知已提交，更正未发出，请核对原线程。": "Original notice submitted. The correction has not been sent. Check the original thread.",
  "决定已保存，通知渠道待核。": "Decision saved. Check the notification channel.",
@@ -313,7 +318,7 @@ export const english:Readonly<Record<string,string>>={
  "G · 主目标（可选）": "G · Main goal (optional)",
  "G · 准确定义 v": "G · Precise definition v",
  "G · 当前 v": "G · Current v",
- "GOALS · 持续做出更好的决策": "GOALS · Continuously making better decisions",
+ "GOALS · 持续做出更好的决策": "GOALS · Better Decisions, Continuously.",
  "GSA与任务": "GSA and task",
  "GitHub 任务市场": "GitHub Task Marketplace",
  "GitHub 任务市场 · 定向安排": "GitHub Task Marketplace · Targeted Assignment",
@@ -3255,7 +3260,7 @@ export const english:Readonly<Record<string,string>>={
  "拖动画布平移 · 滚轮缩放 · 拖动节点仅调整本次视图": "Drag to pan · Scroll to zoom · Drag nodes only adjusts current view",
  "拖动画布，缩放查看": "Drag canvas, zoom to view",
  "持有": "Held",
- "持续做出更好的决策": "Make better decisions",
+ "持续做出更好的决策": "Better Decisions, Continuously.",
  "持续推进": "Keep moving",
  "持续推进 Case": "Continuously advancing the Case",
  "持续推进本人待处理": "Continuously progressing personal pending items",

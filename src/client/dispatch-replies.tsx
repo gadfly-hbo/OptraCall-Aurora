@@ -1,3 +1,4 @@
+import {BusinessFolder} from './business.tsx';
 import {uiText,uiLabel} from './language.ts';
 import {Writing} from './six-writing.tsx';
 import {substantiveBody} from './markdown.tsx';
@@ -150,6 +151,7 @@ function Original({workspaceId,task,hint,local=false,refresh,changed}:{workspace
    {saved&&(f.contentId?<a className="text-link" href={'/api/contents/'+f.contentId+'/bytes'} download>{uiText("下载原件")}</a>:
     <button className="text-link" disabled={busy} onClick={()=>read(f.part)}>{uiText("收取此件")}</button>)}
   </div>)}
+  {!!message.files.length&&!('files' in hint)&&<BusinessFolder w={workspaceId} task={task} hashes={message.files.map(f=>f.sha256)}/>}
   {!saved&&<button className="btn secondary small" disabled={busy} onClick={()=>read()}>{uiText("保存原信")}{message.files.length?uiText('（含附件）'):''}</button>}
   {saved&&<><p>{uiText("原信已保存 · 可离线查看")}</p>{message.attached&&<p role="status">{uiText('已补充邮件证据，原交付不变。')}</p>}
    {message.identityConflict&&<p role="alert">{uiText('原信标识冲突，请在邮箱核对')}</p>}
@@ -262,11 +264,12 @@ export function ReplyButton({workspaceId,task,navigate,changed,sender}:{workspac
    const result=await api.request('/api/dispatch/replies'+(task?'/'+task:''),valid,{workspaceId,...(includeSent?{includeSent:true}:{})},controller.signal);
    if(controller.signal.aborted)return;
    show(result);
+   window.dispatchEvent(new Event('aurora-copies'));
    if(result.results.every(r=>r.state==='checked'))keep(result);
   }catch{if(!controller.signal.aborted){warn(true);show(undefined);}}finally{if(active.current===controller){active.current=null;wait(false);}}
  }
  function list(check:ReplyCheck){
-  return <><p>{uiText("截至 ")}{new Date(check.at).toLocaleString()}{uiText(" · 仅查邮件头，未改变已读状态")}</p>
+  return <><p>{uiText("截至 ")}{new Date(check.at).toLocaleString()}{uiText(' · 未改变已读状态')}</p>
    {!check.results.length&&<p>{uiText("没有可检查的邮件外发记录。")}</p>}
    {check.results.map((r,i)=><section className="reply-group" key={i}>
     <strong>{r.email}</strong><p>{r.scope} · {uiLabel(labels[r.state])}</p>
@@ -279,8 +282,10 @@ export function ReplyButton({workspaceId,task,navigate,changed,sender}:{workspac
      {r.items.filter(h=>h.junk===junk).map(h=><article key={h.key+h.operation}>
       <bdi>{h.subject||uiText('无主题')}</bdi><p><bdi>{h.from}</bdi> · {new Date(h.at).toLocaleString()}</p>
       <span>{uiText("协作 ")}{h.operation.slice(0,8).toUpperCase()} · {!h.matched&&!h.review&&uiText('待核 · ')}{h.reason}</span>
+      {!h.matched&&!h.review&&<p>{uiText('归属待核对，附件未自动保存。')}</p>}
+      {h.archived&&h.files&&<BusinessFolder w={workspaceId} task={h.task} hashes={h.files}/>}
       {task&&data===check&&<>
-       {h.matched&&<Original workspaceId={workspaceId} task={task} hint={h} changed={changed} refresh={()=>refresh(n=>n+1)}/>}
+       {h.matched&&<Original workspaceId={workspaceId} task={task} hint={h} local={h.archived===true} changed={changed} refresh={()=>refresh(n=>n+1)}/>}
        <button className="text-link" onClick={()=>select(h)}>{h.review?uiText('更正关联'):h.matched?uiText('核对归属'):uiText('核对回信')}</button>
       </>}
       {navigate&&<button className="text-link" onClick={()=>{toggle(false);navigate('/tasks/'+h.task+'?tab=dispatch');}}>{uiText("回原任务")}</button>}

@@ -1,3 +1,4 @@
+import {localBusiness} from './business.ts';
 import {type SelectedHeader,decodeOriginal,gmailOriginal,qqOriginal} from './dispatch-original.ts';
 import {randomUUID} from 'node:crypto';
 import {ImapFlow} from 'imapflow';
@@ -114,6 +115,7 @@ async function fetchOriginal(cred:Credential,h:SelectedHeader,client:GoogleDeskt
 type Result=ReplyCheck['results'][number];
 export function replies(root:RootCommands,book:ReturnType<typeof accounts>,client:GoogleDesktop,scan:typeof lookup=lookup,read:typeof fetchOriginal=fetchOriginal){
  const pending=new Map<string,{operations:Set<string>;scan:Promise<Scan>;controller:AbortController;readers:number}>();
+ const area=localBusiness.get(root.assistant.policy);
  const records=root.dispatchDirectory;
  const selections=new Map<string,{item:ReplyHint;h:Header;round:Round;expires:number;revision:number}>();
  function project(workspace:string,item:ReplyHint,h:Header,moved:boolean):ReplyHint{
@@ -210,11 +212,15 @@ export function replies(root:RootCommands,book:ReturnType<typeof accounts>,clien
     result.items=associate(rounds,found.items,records.knownMessageIds(workspaceId)).map(item=>{
      const h=byKey.get(item.key)!;
      const round=rounds.find(r=>r.operation===item.operation)!;
-     if(id)selections.set(item.key+item.operation,{item,h,round,expires:Date.now()+600000,revision});
+     if(id||area)selections.set(item.key+item.operation,{item,h,round,expires:Date.now()+600000,revision});
      return project(workspaceId,item,h,moved(h.messageId,item.key));
     });
     purge();
     result.state=found.partial?'partial':'checked';
+    if(area&&!found.partial)for(const item of result.items){
+     signal?.throwIfAborted();
+     await collect(workspaceId,item);
+    }
    }catch(e){
     signal?.throwIfAborted();
     const code=e instanceof Error?e.message:'';
@@ -264,6 +270,27 @@ export function replies(root:RootCommands,book:ReturnType<typeof accounts>,clien
   validate();
   return {raw,selected,value,validate};
  }
+ // Matching is rechecked on the complete message before any bytes reach disk.
+ // Retaining evidence does not register a delivery or alter the task.
+ async function collect(workspace:string,item:ReplyHint){
+  if(!area||!item.matched||item.blocked)return;
+  const {task,operation,key}=item;
+  try{
+   const prior=saved(workspace,task).find(a=>a.key===key);
+   if(prior){
+    if(prior.operation!==operation)throw Error('CONFLICT');
+    const value=await stored(workspace,task,key);
+    if(value.identityConflict)throw Error('CONFLICT');
+    item.archived=true;item.files=value.files.map(f=>f.sha256);return;
+   }
+   const {raw,selected,value,validate}=await receive(workspace,task,operation,key);
+   if(!value.files.length)return;
+   const version=root.collaboration.handoff(workspace,task,operation).handoff.snapshot.brief.version;
+   await records.archive.save(workspace,task,operation,key,version,selected,raw,value,validate);
+   item.archived=true;item.files=value.files.map(f=>f.sha256);
+   if(!await area.download(task,key,value.digest))throw Error('PENDING');
+  }catch{item.reason+=' · 附件保存待核对';}
+ }
  async function original(workspace:string,task:string,round:string,key:string){
   return (await receive(workspace,task,round,key)).value;
  }
@@ -279,5 +306,5 @@ export function replies(root:RootCommands,book:ReturnType<typeof accounts>,clien
   const version=root.collaboration.handoff(workspace,task,round).handoff.snapshot.brief.version;
   return records.archive.save(workspace,task,round,key,version,selected,raw,value,validate);
  }
- return {check,original,review,save,saved,stored,part};
+ return {check,collect,original,review,save,saved,stored,part};
 }
