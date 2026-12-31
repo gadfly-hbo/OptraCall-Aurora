@@ -1,8 +1,10 @@
 import {spawn} from 'node:child_process';
-import {startLocalHost} from '../../src/server/local-host.ts';
 
 export async function mailHost(dataDir,port=0){
- if(process.env.AURORA_BROWSER_BUNDLED!=='1')return startLocalHost({dataDir,port});
+ if(process.env.AURORA_BROWSER_BUNDLED!=='1'){
+  const {startLocalHost}=await import('../../src/server/local-host.ts');
+  return startLocalHost({dataDir,port});
+ }
  const child=spawn(process.execPath,['dist/server/main.mjs'],{env:{...process.env,AURORA_DATA_DIR:dataDir,AURORA_PORT:String(port)},stdio:['ignore','pipe','pipe']});
  const exited=new Promise(resolve=>child.once('exit',resolve));
  let output='',errors='';

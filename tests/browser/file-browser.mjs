@@ -46,8 +46,14 @@ after(()=>fixture.stop());
 export function afterFixture(t,...steps){
   t.after(async()=>{
     const errors=[];
-    for(const step of steps){
-      try{await step()}catch(error){errors.push(error)}
+    for(const [i,step] of steps.entries()){
+      try{await step()}catch(error){
+        errors.push(error);
+        // node:test can report only the primary failure. Record the failing
+        // operation separately without copying private exception text.
+        const label=step.name||'step '+(i+1);
+        try{t.diagnostic?.('fixture cleanup failed: '+label)}catch(e){errors.push(e)}
+      }
     }
     if(errors.length===1)throw errors[0];
     if(errors.length)throw new AggregateError(errors,'fixture cleanup failed');
