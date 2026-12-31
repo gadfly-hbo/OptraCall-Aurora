@@ -30,6 +30,8 @@ function stage(job) {
   if (job.timeout || job.result==='timed_out') return 'timeout';
   if (job.result==='cancelled') return job.reason==='concurrency'?'concurrency':'cancelled';
   const step=job.steps.find(([,result])=>result==='failure')?.[0]??'';
+  if (step.includes('verification/quick.mjs')) return 'quick';
+  if (step.includes('Verify main development numbers')) return 'version';
   if (step.includes('npm audit')) return 'audit';
   if (step.includes('test:browser')) return 'browser';
   if (step.includes('npm run check')) return 'check';
@@ -90,7 +92,7 @@ export function report(input,utcDay) {
         issues.push({run:run.id,attempt:a.number,job:j.id,stage:stage(j),retryApproved:false});
       }
       if (!abnormal.length && (a.result!=='success'||!actual.length)) {
-        issues.push({run:run.id,attempt:a.number,job:null,stage:actual.length?a.result:'missing',retryApproved:false});
+        issues.push({run:run.id,attempt:a.number,job:null,stage:a.result==='success'?'missing':stage({...a,steps:[]}),retryApproved:false});
       }
       history.push(...actual);
       jobs.push(...actual);

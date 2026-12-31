@@ -80,3 +80,14 @@ test('skipped matrix placeholders are visible but never consume runner or queue 
   assert.equal(empty.issues[0].stage,'missing');
   assert.equal(empty.successWall.n,0);
 });
+
+test('pending cancellation with no job and fast path errors retain their stage',async()=>{
+  const {report}=await import('../../scripts/verification/report.mjs');
+  const jobs=['Run node scripts/verification/quick.mjs','Verify main development numbers at the pushed commit']
+    .map((name,i)=>({id:i+1,name:'test',start:20,end:21,created:20,result:'failure',steps:[[name,'failure',1]]}));
+  const r=report([{id:1,created:0,event:'push',branch:'main',attempts:[
+    {number:1,start:0,end:10,result:'cancelled',jobs:[]},
+    {number:2,start:20,end:22,result:'failure',jobs}]}]);
+  assert.deepEqual(r.issues.map(x=>x.stage),['cancelled','quick','version']);
+  assert.equal(r.emptyAttempts,1);
+});
