@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { spawn } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash, randomUUID } from 'node:crypto';
-import { chromium } from 'playwright';
+import {openBrowser,closeBrowser,afterFixture} from './file-browser.mjs';
 import { DatabaseSync } from 'node:sqlite';
 import { openWorkspaceStore } from '../../src/server/storage.ts';
 import { WORKSPACE_SCHEMA, ROOT_SCHEMA, CASE_PROJECT_SCHEMA } from '../../src/server/root-schema.ts';
@@ -36,12 +36,14 @@ async function fixture(t, options = {}, prepareData) {
   const dataDir = mkdtempSync(join(tmpdir(), 'aurora-cp-browser-'));
   if (prepareData) { try { await prepareData(dataDir); } catch (error) { rmSync(dataDir, { recursive: true, force: true }); throw error; } }
   const bundled = process.env.AURORA_BROWSER_BUNDLED === '1';
-  const host = await (bundled ? builtHost(dataDir) : startLocalHost({ dataDir, port: 0 }));
-  let browser;
+  let browser,host;
   const errors = [];
-  t.after(async () => { await browser?.close(); await host.close(); rmSync(dataDir, { recursive: true, force: true }); assert.deepEqual(errors, [], 'the real product must have no uncaught browser errors'); });
+  afterFixture(t,
+   ()=>closeBrowser(browser), ()=>host?.close(),
+   ()=>rmSync(dataDir,{recursive:true,force:true}), ()=>assert.deepEqual(errors,[], 'the real product must have no uncaught browser errors'));
+  host = await (bundled ? builtHost(dataDir) : startLocalHost({ dataDir, port: 0 }));
   const executablePath = process.env.AURORA_BROWSER_EXECUTABLE ?? (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
-  browser = await chromium.launch({ ...(executablePath ? { executablePath } : {}), headless: true });
+  browser = await openBrowser({ ...(executablePath ? { executablePath } : {}), headless: true });
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, timezoneId: 'Asia/Shanghai', colorScheme: 'dark', ...options });
   const page = await context.newPage(); page.setDefaultTimeout(6000);
   page.on('pageerror', error => errors.push(error.message));

@@ -7,20 +7,23 @@ import assert from 'node:assert/strict';
 import {mkdtempSync,rmSync,realpathSync,readFileSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {chromium} from 'playwright';
+import {openBrowser,closeBrowser,afterFixture} from './file-browser.mjs';
 import {mailHost} from './mail-host.mjs';
 
 async function setup(t){
  const dir=mkdtempSync(join(tmpdir(),'aurora-six-'));
- const host=await mailHost(dir);
- const browser=await chromium.launch({executablePath:process.env.AURORA_BROWSER_EXECUTABLE});
+ const errors=[];let host,browser;
+ afterFixture(t,
+  ()=>closeBrowser(browser), ()=>host?.close(),
+  ()=>rmSync(dir,{recursive:true,force:true}), ()=>assert.deepEqual(errors,[]));
+ host=await mailHost(dir);
+ browser=await openBrowser({executablePath:process.env.AURORA_BROWSER_EXECUTABLE,headless:true});
  const context=await browser.newContext({viewport:{width:1360,height:860}});
  const p=await context.newPage();
- const writes=[],errors=[];
+ const writes=[];
  p.on('pageerror',e=>errors.push(e.message));
  p.on('request',r=>{if(r.method()==='POST')writes.push(r.url().slice(host.origin.length))});
  p.setDefaultTimeout(11000);
- t.after(async()=>{await browser.close();await host.close();rmSync(dir,{recursive:true,force:true});assert.deepEqual(errors,[])});
  const btn=name=>p.getByRole('button',{name,exact:true}).first();
  await p.goto(host.origin+'/?view=tasks');
  const input=p.getByPlaceholder('记一件事');
@@ -160,12 +163,16 @@ async function writingHost(t){
    res.write('data: '+JSON.stringify({id:'message',object:'chat.completion.chunk',model:'sample',choices:[{index:0,delta:chunk,finish_reason}]})+'\n\n');
   res.end('data: [DONE]\n\n');
  });
+ let host,browser;
+ afterFixture(t,
+  ()=>closeBrowser(browser), ()=>host?.close(),
+  ()=>provider.closeAllConnections(), ()=>provider.close(),
+  ()=>rmSync(dir,{recursive:true,force:true}));
  await new Promise(resolve=>provider.listen(0,'127.0.0.1',resolve));
  Object.assign(process.env,{AURORA_COMPATIBLE_BASE_URL:'http://127.0.0.1:'+provider.address().port+'/v1',AURORA_COMPATIBLE_MODEL:'sample',AURORA_COMPATIBLE_CREDENTIAL_FILE:path});
  delete process.env.AURORA_OPENAI_CREDENTIAL_FILE;
- const host=await mailHost(join(dir,'workspace'));
- const browser=await chromium.launch({executablePath:process.env.AURORA_BROWSER_EXECUTABLE,headless:true});
- t.after(async()=>{await browser.close();await host.close();provider.closeAllConnections();provider.close();rmSync(dir,{recursive:true,force:true});});
+ host=await mailHost(join(dir,'workspace'));
+ browser=await openBrowser({executablePath:process.env.AURORA_BROWSER_EXECUTABLE,headless:true});
  const p=await browser.newPage();p.setDefaultTimeout(8000);
  const btn=name=>p.getByRole('button',{name,exact:true}).first();
  const {workspace,actor}=await (await p.request.get(host.origin+'/api/management')).json();
@@ -1467,9 +1474,12 @@ for(const concurrent of ['','summary','acceptance'])test('R001 a registered hand
  const {hash}=await import('../../src/server/dispatch-files.ts');
  const {submission}=await import('../../src/server/dispatch-submission.ts');
  const dir=realpathSync(mkdtempSync(join(tmpdir(),'aurora-sent-')));
- const host=await startLocalHost({dataDir:dir,port:0,modelEnvironment:{},cloudEnvironment:{}});
- const browser=await chromium.launch({executablePath:process.env.AURORA_BROWSER_EXECUTABLE});
- t.after(async()=>{await browser.close();await host.close();rmSync(dir,{recursive:true,force:true})});
+ let host,browser;
+ afterFixture(t,
+  ()=>closeBrowser(browser), ()=>host?.close(),
+  ()=>rmSync(dir,{recursive:true,force:true}));
+ host=await startLocalHost({dataDir:dir,port:0,modelEnvironment:{},cloudEnvironment:{}});
+ browser=await openBrowser({executablePath:process.env.AURORA_BROWSER_EXECUTABLE,headless:true});
  const p=await browser.newPage(),workspaceId=host.workspace.id,storage=new Map();
  p.setDefaultTimeout(6500);
  const book=accounts(host.management.dispatchDirectory,hash(dir),{

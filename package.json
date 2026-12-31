@@ -14,7 +14,7 @@
     "start:model-trial": "node dist/server/main.mjs --model-trial",
     "typecheck": "tsc --noEmit",
     "check:boundaries": "node scripts/check-boundaries.mjs",
-    "test": "node --test tests/server/*.test.ts tests/client/*.test.ts tests/engineering/*.test.mjs",
+    "test": "node scripts/verification/engineering.mjs tests/server/*.test.ts tests/client/*.test.ts tests/engineering/*.test.mjs",
     "versions:dev": "node scripts/dev-version.mjs",
     "build": "node scripts/dev-version.mjs && node scripts/build.mjs",
     "package:workbuddy": "node scripts/package-workbuddy.mjs",
