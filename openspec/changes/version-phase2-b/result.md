@@ -26,3 +26,13 @@
 职责核对覆盖 npm、共用脚本、候选检查和 CI。Host 读取本地 Git 事实，不给模型增加工具或人工编号步骤。未改业务、数据、权限、UI 及 SDK，截图确认不适用。可整体回退本包，不涉及数据恢复。C 包未启动。
 
 与实施点仅相差本目录记录的完整候选单独固定。浏览器回归、复核与最终工程门禁逐项在 [#298](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/298) 续记，以实际结果为准。PM 私有保管 #298 的原始日志与校验索引，含初始反例、协议误改实验、两库构建和历史补取、完整检查及失效记录。获准的复核者通过本任务隔离证据目录读取，公开区仅保留脱敏结论。
+
+## 2026-12-31 · 主线复验与补充修复
+
+[#299](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/299) 的 [PR CI](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/52772690195) 双版本通过。原合并点 `ac5b9124bbeba1586108968eafeefdbcfd32c33e` 与复核候选树一致。主线前进到 142 后固定旧点仍为 140，两个隔离检出的版本身份及五项摘要一致。
+
+[原 main 作业](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/52776541513) 未通过。首轮 F17a 等待说明书 V2 超时，合成宿主延迟可复现面板未解锁即输入的风险。第二轮被后续推送取消。第三轮浏览器已输出 539/539，但触及 30 分钟上限。第四轮按当时审计数据，锁定的 ws 8.23.2 命中两项高危公告，详见 [GHSA-8862-65x6-997w](https://github.com/advisories/GHSA-8862-65x6-997w) 和 [GHSA-25qv-j4h4-x525](https://github.com/advisories/GHSA-25qv-j4h4-x525)。这是传递依赖审计结果，未据此认定产品运行时可被利用。
+
+按[补充授权](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/298#issuecomment-8242113139)，在 d38945b 上确认相同锁定值与失败，只将 node_modules/ws 的版本、官方归档地址、完整性摘要改到 8.23.4。npm ci 后重跑原高危门槛，退出 0，高危由 1 项降至 0，另有 4 项中危。锁与官方归档 SHA-512 一致，19 个安装文件逐字节一致。Pi 1.10.0 及其余依赖不变。@google/genai 3.6.1 与 openai 7.59.0 依各自解析路径均使用 ws 8.23.4，回环验证压缩、文本、二进制和正常关闭。未调用真实模型。
+
+补充候选的完整检查、独立复核、PR 与修复后 main 的精确提交、双版本结果及收尾以 [#298 最终回执](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/298) 为准。原失败不改写，未改变测试、超时、权限、产品目标或发行状态。
