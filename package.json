@@ -21,6 +21,11 @@
     "build:workbuddy": "node scripts/dev-version.mjs && node scripts/build-workbuddy.mjs",
     "smoke": "node scripts/smoke.mjs",
     "test:browser": "node --test tests/browser/*.test.mjs",
+    "verify:quick": "node scripts/verification/local.mjs quick",
+    "verify:affected": "node scripts/verification/local.mjs affected",
+    "verify:full": "node scripts/verification/local.mjs full",
+    "verify:browser": "node scripts/verification/local.mjs browser",
+    "verify:report": "node scripts/verification/actions.mjs",
     "check": "npm run typecheck && npm run check:boundaries && npm test && npm run build && npm run smoke",
     "setup:cloud": "bash scripts/codex-setup.sh"
   },
