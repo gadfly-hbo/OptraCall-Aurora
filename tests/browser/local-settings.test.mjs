@@ -3,13 +3,16 @@ import assert from 'node:assert/strict';
 import {mkdtempSync,rmSync,existsSync,readFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {openBrowser,closeBrowser} from './file-browser.mjs';
+import {openBrowser,closeBrowser,afterFixture} from './file-browser.mjs';
 import {mailHost} from './mail-host.mjs';
 
 async function fixture(t){
- const dir=mkdtempSync(join(tmpdir(),'aurora-local-settings-')),host=await mailHost(dir);
- let browser;
- t.after(async()=>{try{await closeBrowser(browser);}finally{await host.close();rmSync(dir,{recursive:true,force:true});}});
+ const dir=mkdtempSync(join(tmpdir(),'aurora-local-settings-'));
+ let host,browser;
+ afterFixture(t,
+  ()=>closeBrowser(browser), ()=>host?.close(),
+  ()=>rmSync(dir,{recursive:true,force:true}));
+ host=await mailHost(dir);
  const executablePath=process.env.AURORA_BROWSER_EXECUTABLE??(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined);
  browser=await openBrowser({headless:true,...(executablePath?{executablePath}:{})});
  const context=await browser.newContext({viewport:{width:1440,height:1000},timezoneId:'Asia/Shanghai'});const page=await context.newPage();

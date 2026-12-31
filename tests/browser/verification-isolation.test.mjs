@@ -29,3 +29,30 @@ test('sequential fixtures at one exact origin cannot inherit browser state or ro
     assert.deepEqual(await p.evaluate(()=>[document.cookie,localStorage.getItem('fixture')]),['',null]);
   }finally{await closeBrowser(next)}
 });
+
+test('disconnect still fails and releases the listening socket and temporary directory',async t=>{
+  const {mkdtempSync,existsSync,rmSync}=await import('node:fs');
+  const {join}=await import('node:path');
+  const {tmpdir}=await import('node:os');
+  const {chromium}=await import('playwright');
+  const {afterFixture,fileBrowser}=await import('./file-browser.mjs');
+  const pool=fileBrowser(opts=>chromium.launch(opts),true);
+  const dir=mkdtempSync(join(tmpdir(),'browser-disconnect-'));
+  const server=createServer((_,res)=>res.end('ready'));
+  t.after(async()=>{
+    if(server.listening)server.close();
+    rmSync(dir,{recursive:true,force:true});
+    await pool.stop();
+  });
+  let finish,browser;
+  afterFixture({after(fn){finish=fn}},
+    ()=>pool.release(browser),
+    ()=>new Promise(resolve=>server.close(resolve)),
+    ()=>rmSync(dir,{recursive:true,force:true}));
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  browser=await pool.open({headless:true,executablePath:process.env.AURORA_BROWSER_EXECUTABLE||undefined});
+  await browser.close();
+  await assert.rejects(finish(),/browser disconnected/);
+  assert.equal(server.listening,false);
+  assert.equal(existsSync(dir),false);
+});

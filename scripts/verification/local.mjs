@@ -66,7 +66,7 @@ export function matching(r,source,mode){
   return semantica?.semantica==='0.7.0'&&semantica.python==='3.12.14'&&
     candidate?.commit===source.commit&&candidate.tree===source.tree&&/^[a-f0-9]{64}$/.test(candidate.artifactSha256)&&
     browser?.artifactSha256===candidate.artifactSha256&&browser.commit===source.commit&&browser.tree===source.tree&&
-    Number.isSafeInteger(browser.files)&&browser.files>=78&&Number.isSafeInteger(browser.tests)&&browser.tests>=545&&
+    Number.isSafeInteger(browser.files)&&browser.files>=78&&Number.isSafeInteger(browser.tests)&&browser.tests>=546&&
     browser.tests===browser.passed&&['skipped','failed','cancelled','todo'].every(k=>browser[k]===0);
 }
 

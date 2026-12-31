@@ -1,8 +1,11 @@
-import {test} from 'node:test';import assert from 'node:assert/strict';import {mkdtempSync,rmSync,existsSync,mkdirSync,readFileSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';import {openBrowser,closeBrowser} from './file-browser.mjs';import {mailHost} from './mail-host.mjs';
+import {test} from 'node:test';import assert from 'node:assert/strict';import {mkdtempSync,rmSync,existsSync,mkdirSync,readFileSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';import {openBrowser,closeBrowser,afterFixture} from './file-browser.mjs';import {mailHost} from './mail-host.mjs';
 async function fixture(t){
  const dir=mkdtempSync(join(tmpdir(),'aurora-reception-browser-')),errors=[];let host,browser,context,page;
  // Register before initialization: launch/newContext/newPage failures must still close the Host.
- t.after(async()=>{try{if(page&&process.env.AURORA_KC4_EVIDENCE_DIR){mkdirSync(process.env.AURORA_KC4_EVIDENCE_DIR,{recursive:true});await page.screenshot({path:join(process.env.AURORA_KC4_EVIDENCE_DIR,t.name.replace(/[^a-zA-Z0-9-]/g,'-')+'.png')});}}finally{try{await closeBrowser(browser);}finally{await host?.close();rmSync(dir,{recursive:true,force:true});}}assert.deepEqual(errors,[]);});
+ afterFixture(t,
+  async()=>{if(page&&process.env.AURORA_KC4_EVIDENCE_DIR){mkdirSync(process.env.AURORA_KC4_EVIDENCE_DIR,{recursive:true});await page.screenshot({path:join(process.env.AURORA_KC4_EVIDENCE_DIR,t.name.replace(/[^a-zA-Z0-9-]/g,'-')+'.png')});}},
+  ()=>closeBrowser(browser), ()=>host?.close(),
+  ()=>rmSync(dir,{recursive:true,force:true}), ()=>assert.deepEqual(errors,[]));
  host=await mailHost(dir);browser=await openBrowser({headless:true,...(process.env.AURORA_BROWSER_EXECUTABLE||existsSync('/usr/bin/chromium')?{executablePath:process.env.AURORA_BROWSER_EXECUTABLE??'/usr/bin/chromium'}:{})});context=await browser.newContext({viewport:{width:1440,height:1000},timezoneId:'Asia/Shanghai'});page=await context.newPage();page.setDefaultTimeout(6000);page.on('pageerror',e=>errors.push(e.message));return {page,host,context,dir};
 }
 async function select(page,origin,file='normal-minimal'){await page.goto(origin+'/knowledge');await page.getByRole('button',{name:'接收规范包',exact:true}).click();await page.getByLabel('选择规范知识 ZIP',{exact:true}).setInputFiles(new URL(`../fixtures/knowledge-delivery-packages/archives/${file}.zip`,import.meta.url).pathname);await page.getByText('规范包预检完成',{exact:true}).waitFor();await page.getByRole('button',{name:'接收所选知识',exact:true}).click();await page.getByRole('heading',{name:'接收所选知识',exact:true}).waitFor();}

@@ -100,3 +100,25 @@ test('local receipt refuses the old counts without the isolation probe',async()=
     browser:{...candidate,files:77,passed:544,tests:544,skipped:0,failed:0,cancelled:0,todo:0}};
   assert.equal(matching(execute('full',()=>src,k=>details[k]),src,'full'),false);
 });
+
+test('a disconnect or failed observation cannot strand other fixture resources',async()=>{
+  const {fileBrowser,afterFixture}=await import('../browser/file-browser.mjs');
+  const calls=[];
+  let connected=true,finish;
+  const browser={isConnected:()=>connected,contexts:()=>[],close:async()=>{}};
+  const pool=fileBrowser(async()=>browser,true);
+  const t={after(fn){finish=fn}};
+  let active;
+  afterFixture(t,
+    ()=>{throw Error('observation')},()=>pool.release(active),
+    async()=>{calls.push('Host');throw Error('Host')},
+    ()=>calls.push('provider'),()=>calls.push('directory'));
+  active=await pool.open({});
+  connected=false;
+  await assert.rejects(finish(),error=>{
+    assert.deepEqual(error.errors.map(e=>e.message),['observation','browser disconnected','Host']);
+    return true;
+  });
+  assert.deepEqual(calls,['Host','provider','directory']);
+  await pool.stop();
+});

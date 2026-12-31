@@ -40,3 +40,16 @@ export function fileBrowser(launch,reuse){
 const fixture=fileBrowser(options=>chromium.launch(options),process.env.AURORA_VERIFY_REUSE==='1');
 export const {open:openBrowser,release:closeBrowser}=fixture;
 after(()=>fixture.stop());
+
+// Register before asynchronous setup. A failed observation or crashed browser
+// must not strand the Host, a synthetic provider or another pending fixture.
+export function afterFixture(t,...steps){
+  t.after(async()=>{
+    const errors=[];
+    for(const step of steps){
+      try{await step()}catch(error){errors.push(error)}
+    }
+    if(errors.length===1)throw errors[0];
+    if(errors.length)throw new AggregateError(errors,'fixture cleanup failed');
+  });
+}
