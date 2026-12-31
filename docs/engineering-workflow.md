@@ -251,7 +251,11 @@ CI 建成后检查 PR 实际 head 和每次 main push 的实际提交，记录�
 
 #### 验证分层与准入（#305，E1–E6）
 
-L1 在独立工作区做快速反馈、TDD 和受影响路径验证。L2 任务分支提供早期反馈。L3 核 PR 的 head、base、受测 merge 引用及实际 checkout SHA。L4 每次 main push 对准确 squash 提交做双版本完整集成，含文档。L5 对固定候选另核发行、设备和真实产品验收授权及证据。分支和 PR 同 head 不等于同一受测树。低层结果不能替代上层资格。V1 仅建基线，L2/L3 仍执行原全套。
+L1 在独立工作区做快速反馈、TDD 和受影响路径验证。L2 任务分支提供早期反馈。L3 核 PR 的 head、base、受测 merge 引用及实际 checkout SHA。L4 每次 main push 对准确 squash 提交做双版本完整集成，含文档。L5 对固定候选另核发行、设备和真实产品验收授权及证据。分支和 PR 同 head 不等于同一受测树。低层结果不能替代上层资格。V2 起 codex 分支 push 执行 Node 26 快检，PR、main 与手动运行保留全套。
+
+在已按锁安装的任务根运行 `node scripts/verification/quick.mjs`，覆盖类型、导入边界、台账和验证工具回归。分支 CI 还在安装前做 high 审计。快检不含产品全套、构建、smoke 或浏览器。需要全量时在 Actions 选择 Engineering checks 的 Run workflow，指定已推送的 ref，核对运行记录中的准确 SHA。手动运行不授予 main 资格。主线和手动运行按 SHA 与 run ID 独立，首轮 PR 按编号、开发分支按 ref 替代旧运行。GitHub 并发组忽略大小写，分支避免仅以大小写区分。
+
+完整路径两版安装前分别运行高危审计。先核实际失败步骤和作业注释。报告 issues 按轮保留失败位置，timeout 标志须有超时证据，取消仅在注释确认后标 reason=concurrency。浏览器和审计步骤名称本身不足以判定根因，不自动批准重跑。
 
 | 风险 | 判定及最低验证 |
 | --- | --- |

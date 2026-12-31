@@ -4,21 +4,41 @@ on:
   push:
     branches: [main, 'codex/**']
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: checks-${{ github.workflow }}-${{ github.ref }}
+  # Only first-attempt PRs and development branches share a replaceable slot.
+  group: >-
+    aurora-ci-${{ github.run_attempt == 1 && github.event_name == 'pull_request' && format('pr-{0}', github.event.number)
+    || github.run_attempt == 1 && github.event_name == 'push' && github.ref != 'refs/heads/main' && format('branch-{0}', github.ref)
+    || format('fixed-{0}-{1}', github.sha, github.run_id) }}
   cancel-in-progress: true
 
 jobs:
+  quick:
+    if: github.event_name == 'push' && github.ref != 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '26.14.0'
+          cache: npm
+      - run: npm audit --audit-level=high
+      - run: npm ci
+      - run: node scripts/verification/quick.mjs
+
   check:
+    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
     name: check (Node ${{ matrix.node }})
     # Playwright 1.57.0 supports Ubuntu 24.04; latest moved to unsupported 26.04.
     runs-on: ubuntu-24.04
-    # Node 26 also verifies Semantica and runs the full browser suite.
-    timeout-minutes: ${{ matrix.node == '26.14.0' && 30 || 20 }}
+    # Historical Node 26 P90 was 29m44s before parallelization.
+    timeout-minutes: ${{ matrix.node == '26.14.0' && 40 || 20 }}
     strategy:
       fail-fast: false
       matrix:
@@ -29,6 +49,13 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           cache: npm
+      - name: Record checkout identity
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          echo "event=$GITHUB_EVENT_NAME ref=$GITHUB_REF tested=$GITHUB_SHA head=$PR_HEAD base=$PR_BASE"
       - name: Verify main development numbers at the pushed commit
         if: github.repository == 'gadfly-hbo/OptraCall-Aurora' && github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
@@ -36,6 +63,7 @@ jobs:
             git fetch --no-tags --no-recurse-submodules --unshallow --filter=tree:0 origin "$GITHUB_SHA"
           fi
           node scripts/dev-version.mjs --main
+      - run: npm audit --audit-level=high
       - run: npm ci
       - if: matrix.node == '26.14.0'
         name: Verify private CPython and locked Semantica 0.7.0
@@ -43,7 +71,6 @@ jobs:
           bash scripts/semantica/setup.sh "$RUNNER_TEMP/aurora-sem"
           echo "AURORA_SEMANTICA_PYTHON=$RUNNER_TEMP/aurora-sem/venv/bin/python" >> "$GITHUB_ENV"
       - run: npm run check
-      - run: npm audit --audit-level=high
       - if: matrix.node == '26.14.0'
         name: Verify existing runner Chrome
         run: |
