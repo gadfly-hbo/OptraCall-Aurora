@@ -880,6 +880,9 @@ for(const mode of ['immediate','on publish','at reuse','recover at reuse','retir
   }
   await route.continue();
  });
+ // Sharing advances the grant epoch. The next heartbeat replaces the old menu.
+ const priorMenu=mode==='on publish'
+  ?await b.getByRole('button',{name:'管理',exact:true}).first().elementHandle():null;
  await hit(d,'确认发布 V3');
  if(later){
   await d.getByText(recover?/授权未完成/:/本案尚未共享/).waitFor();
@@ -919,7 +922,13 @@ for(const mode of ['immediate','on publish','at reuse','recover at reuse','retir
  assert.equal(r.list('task',w).filter(t=>t.name==='三店设备比价').length,1);
  await shot(a,'回查原任务');
  assert.equal(r.knowledge.version(w,method.id,3).item.currentVersion,3);
- if(!immediate){await hit(b,'管理');await hit(b,'刷新联用');}
+ if(!immediate){
+  assert.ok(priorMenu);
+  await priorMenu.waitForElementState('hidden');
+  assert.equal(await priorMenu.evaluate(el=>el.isConnected),false);
+  await b.locator('#panel:not([inert])').waitFor();
+  await hit(b,'管理');await hit(b,'刷新联用');
+ }
  await hit(b,'知识');
  await b.locator('#panel:not([inert])').waitFor();
  assert.doesNotMatch(await b.locator('#message').innerText(),/无法核实/);
