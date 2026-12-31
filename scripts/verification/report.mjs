@@ -33,6 +33,9 @@ function stage(job) {
   if (step.includes('verification/quick.mjs')) return 'quick';
   if (step.includes('Verify main development numbers')) return 'version';
   if (step.includes('npm audit')) return 'audit';
+  if (step.includes('verification/browser.mjs gate')) return 'gate';
+  if (step.includes('verification/browser.mjs')) return job.name.startsWith('browser ')?'browser':'build';
+  if (step.includes('npm run build')) return 'build';
   if (step.includes('test:browser')) return 'browser';
   if (step.includes('npm run check')) return 'check';
   if (/setup-node|checkout|npm ci|CPython|fonts|Chrome/.test(step)) return 'environment';
@@ -102,7 +105,9 @@ export function report(input,utcDay) {
   const runner=sum(jobs.map(j=>j.seconds??0));
   const rerun=sum(jobs.filter(j=>j.retry).map(j=>j.seconds??0));
   const missingJobTime=jobs.filter(j=>j.seconds===null).length;
-  const node26=jobs.filter(j=>!j.retry && j.name==='check (Node 26.14.0)' && j.result==='success');
+  const node26=jobs.filter(j=>!j.retry && j.result==='success' &&
+    (j.name==='integration (Node 26.14.0)' || (j.name==='check (Node 26.14.0)' &&
+      !j.steps.some(([step])=>step.includes('verification/browser.mjs gate')))));
   return {
     runs:runs.length,events:counts(runs.map(kind)),pairedPRs:paired.length,
     pairedBranchFirst:sum(jobs.filter(j=>!j.retry&&pairedIds.has(j.run)).map(j=>j.seconds??0)),

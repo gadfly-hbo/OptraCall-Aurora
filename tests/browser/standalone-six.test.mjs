@@ -1055,8 +1055,22 @@ test('P5 exact excerpt stays in my draft and appears in impact',async t=>{
  await target.waitFor();
  await btn('仅引用选段').click({timeout:2500});
  const excerpt=p.getByLabel('选择连续原文');
- await excerpt.focus();
- for(const key of ['Home','ArrowRight','Shift+ArrowRight','Shift+ArrowRight'])await excerpt.press(key);
+ if(process.platform==='darwin'){
+  // In macOS Headless Shell arrow keys leave a read-only textarea's selection unchanged.
+  const {start,end,y}=await excerpt.evaluate(el=>{
+   const box=el.getBoundingClientRect(),style=getComputedStyle(el);
+   const ctx=document.createElement('canvas').getContext('2d');
+   ctx.font=style.font;
+   const x=box.left+el.clientLeft+parseFloat(style.paddingLeft);
+   return {start:x+ctx.measureText('📝').width,end:x+ctx.measureText('📝原句').width,
+    y:box.top+el.clientTop+parseFloat(style.paddingTop)+parseFloat(style.fontSize)/2};
+  });
+  await p.mouse.move(start,y);await p.mouse.down();
+  await p.mouse.move(end,y,{steps:5});await p.mouse.up();
+ }else{
+  await excerpt.focus();
+  for(const key of ['Home','ArrowRight','Shift+ArrowRight','Shift+ArrowRight'])await excerpt.press(key);
+ }
  assert.equal(await excerpt.evaluate(el=>el.value.slice(el.selectionStart,el.selectionEnd)),'原句');
  const stored=p.waitForResponse(r=>r.url().endsWith('/brief/draft')&&r.ok(),{timeout:5000});
  await target.click();await p.locator('[name=briefBody]').waitFor();await stored;
