@@ -25,6 +25,20 @@ const stepStats=steps=>Object.fromEntries(Object.entries(Object.groupBy(steps,s=
 const kind=r=>r.event==='push' ? (r.branch==='main'?'main':'branch') : r.event;
 const pair=r=>JSON.stringify([r.branch,r.head]);
 
+// A failing step localizes the incident. It does not establish fault or authorize a retry.
+function stage(job) {
+  if (job.timeout || job.result==='timed_out') return 'timeout';
+  if (job.result==='cancelled') return job.reason==='concurrency'?'concurrency':'cancelled';
+  const step=job.steps.find(([,result])=>result==='failure')?.[0]??'';
+  if (step.includes('verification/quick.mjs')) return 'quick';
+  if (step.includes('Verify main development numbers')) return 'version';
+  if (step.includes('npm audit')) return 'audit';
+  if (step.includes('test:browser')) return 'browser';
+  if (step.includes('npm run check')) return 'check';
+  if (/setup-node|checkout|npm ci|CPython|fonts|Chrome/.test(step)) return 'environment';
+  return job.result??'unknown';
+}
+
 // Input is a frozen export. Never contact GitHub or infer human waiting time.
 export function report(input,utcDay) {
   const runs=unique(input,'id').filter(r=>{
@@ -35,8 +49,8 @@ export function report(input,utcDay) {
   const prs=runs.filter(r=>kind(r)==='pull_request');
   const paired=prs.filter(pr=>branches.some(b=>pair(b)===pair(pr)));
   const pairedIds=new Set(branches.filter(b=>paired.some(pr=>pair(pr)===pair(b))).map(b=>b.id));
-  const jobs=[], attempts=[], first=[], durations=[], seenJobs=new Set();
-  let reused=0, unknownCopies=0, crossDay=0, emptyAttempts=0;
+  const issues=[], jobs=[], attempts=[], first=[], durations=[], seenJobs=new Set();
+  let skippedJobs=0, reused=0, unknownCopies=0, crossDay=0, emptyAttempts=0;
   for (const run of runs) {
     const history=[];
     const rounds=unique(run.attempts,'number');
@@ -45,13 +59,16 @@ export function report(input,utcDay) {
       if (a.number!==index+1) throw Error('missing attempt');
       const start=index===0 ? run.created : a.start;
       const wall=elapsed(start,a.end);
-      if (index===0) first.push(a.result);
       if (index && Number.isFinite(start) && day(start)!==day(run.created)) crossDay++;
-      attempts.push({wall,result:a.result,event:kind(run)});
       const actual=[];
       for (const j of unique(a.jobs,'id')) {
         if (seenJobs.has(j.id)) throw Error('conflict job '+j.id);
         seenJobs.add(j.id);
+        // A skipped matrix is a placeholder. Its end may even precede its start.
+        if (j.result==='skipped') {
+          skippedJobs++;
+          continue;
+        }
         // Partial reruns can copy a successful execution, even its original created time.
         if (index && Number.isFinite(j.start)) {
           const anchors=[start,j.created].filter(Number.isFinite);
@@ -67,6 +84,16 @@ export function report(input,utcDay) {
         actual.push({...j,seconds,retry:index>0,queue:elapsed(j.created,j.start),run:run.id});
       }
       if (!actual.length) emptyAttempts++;
+      const abnormal=actual.filter(j=>j.result!=='success');
+      const result=a.result==='success' && (!actual.length || abnormal.length) ? 'inconsistent' : a.result;
+      attempts.push({wall,result,event:kind(run)});
+      if (index===0) first.push(result);
+      for (const j of abnormal) {
+        issues.push({run:run.id,attempt:a.number,job:j.id,stage:stage(j),retryApproved:false});
+      }
+      if (!abnormal.length && (a.result!=='success'||!actual.length)) {
+        issues.push({run:run.id,attempt:a.number,job:null,stage:a.result==='success'?'missing':stage({...a,steps:[]}),retryApproved:false});
+      }
       history.push(...actual);
       jobs.push(...actual);
     }
@@ -85,7 +112,7 @@ export function report(input,utcDay) {
     successWall:stats(attempts.filter(a=>a.result==='success').map(a=>a.wall)),
     wall:stats(attempts.map(a=>a.wall)),byEvent:Object.fromEntries(Object.entries(Object.groupBy(attempts,a=>a.event))
       .map(([k,v])=>[k,stats(v.map(a=>a.wall))])),throughLast:stats(durations),
-    jobs:jobs.length,reused,unknownCopies,emptyAttempts,missingJobTime,jobResults:counts(jobs.map(j=>j.result)),
+    issues,jobs:jobs.length,skippedJobs,reused,unknownCopies,emptyAttempts,missingJobTime,jobResults:counts(jobs.map(j=>j.result)),
     timeouts:jobs.filter(j=>j.timeout||j.result==='timed_out').length,
     queue:stats(jobs.map(j=>j.queue)),runner,rerun,
     rerunShare:runner && !missingJobTime && !unknownCopies && !emptyAttempts ? rerun/runner : null,
