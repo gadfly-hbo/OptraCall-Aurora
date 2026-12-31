@@ -28,7 +28,8 @@ test('A17 clean and incremental builds exclude Issue CLI and preserve unrecogniz
  mkdirSync('.local',{recursive:true});
  const root=mkdtempSync(join(process.cwd(),'.local','issue-build-'));
  t.after(()=>rmSync(root,{recursive:true,force:true}));
- symlinkSync(join(process.cwd(),'src'),join(root,'src'),'dir');
+ for(const name of ['src','contracts','scripts'])symlinkSync(join(process.cwd(),name),join(root,name),'dir');
+ for(const name of ['versions.json','package.json','package-lock.json'])writeFileSync(join(root,name),readFileSync(name));
  const run=()=>spawnSync(process.execPath,[join(process.cwd(),'scripts/build.mjs')],{cwd:root,encoding:'utf8',timeout:60000});
  const stale=join(root,'dist','aurora-issue.mjs');
  const clean=run();assert.equal(clean.status,0,clean.stderr);assert(!existsSync(stale));

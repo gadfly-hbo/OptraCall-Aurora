@@ -1,5 +1,5 @@
 import {randomBytes} from 'node:crypto';
-import {readFileSync} from 'node:fs';
+import {buddyResource} from './build-identity.ts';
 import type {installer} from './workbuddy-install.ts';
 import type {portableDesk} from './workbuddy-portability.ts';
 import type {localDesk} from './workbuddy-desk.ts';
@@ -30,7 +30,7 @@ export async function serveLocalPage(manage:Awaited<ReturnType<typeof installer>
       if(manage&&asset&&!['setup.html','setup.js','desk.css'].includes(asset[0]!))return reject(404);
       if(req.method==='GET'&&asset){
         res.setHeader('Content-Type',asset[1]+'; charset=utf-8');
-        res.end(readFileSync(new URL('../workbuddy/'+asset[0],import.meta.url)));
+        res.end(buddyResource(asset[0]!));
         return;
       }
       const transfer=local&&req.url?.startsWith(backupRoute);
