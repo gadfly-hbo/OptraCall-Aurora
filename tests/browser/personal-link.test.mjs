@@ -1435,8 +1435,16 @@ test('F · reloaded personal panel drops the linked version after disconnection'
  const dialog=b.locator('dialog[open]');
  await dialog.getByRole('button',{name:'复制版本信息'}).waitFor();
  assert.doesNotMatch(await dialog.innerText(),/OptraCall-Aurora/);
- await buddy.locator('iframe').evaluate(frame=>frame.srcdoc=frame.srcdoc);
- await hit(b,'进入任务');
+ const build=await dialog.getByText(/^[a-f0-9]{12}$/).innerText();
+ await buddy.locator('iframe').evaluate(frame=>new Promise(resolve=>{
+  frame.addEventListener('load',()=>resolve(),{once:true});
+  frame.srcdoc=frame.srcdoc;
+ }));
+ // Welcome was already acknowledged. The same installed panel goes straight to tasks.
+ await b.getByRole('button',{name:'联用本机 Aurora',exact:true}).waitFor();
+ await hit(b,'更多');await hit(b,'版本信息');
+ await dialog.getByText(build,{exact:true}).waitFor();
+ await hit(b,'返回');await hit(b,'关闭');
  await hit(b,'联用本机 Aurora');
  await b.getByText('等待独立端确认',{exact:true}).waitFor();
  await hit(a,'任务');
