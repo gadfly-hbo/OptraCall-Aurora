@@ -257,6 +257,10 @@ L1 在独立工作区做快速反馈、TDD 和受影响路径验证。L2 任务�
 
 完整路径两版安装前分别运行高危审计。先核实际失败步骤和作业注释。报告 issues 按轮保留失败位置，timeout 标志须有超时证据，取消仅在注释确认后标 reason=concurrency。浏览器和审计步骤名称本身不足以判定根因，不自动批准重跑。
 
+V3 起 Node 25 与 26 各跑真实 check，另两台独立 Runner 各自就绪 Semantica、生产构建、Chrome 与中文字体。浏览器按[原生文件权重和数量下限](../scripts/verification/browser-baseline.json)从长到短分给当前较轻的片，直接目录新文件自动加入。重组或删减须审查旧、新案例对应及完整实测，再更新基线。Node 26 同名关键作业核对两版工程检查及两片成功、相同 SHA／树／锁／Node／产物摘要、无缺重的文件与执行计数，任何跳过、待办、取消、失败或证据缺口阻断。不得把汇总作业自身时长当作综合检查时长。
+
+本地复验在干净、按锁就绪的 Node 26 任务根 verify 范围和构建后，依次运行 `node scripts/verification/browser.mjs a` 与 `node scripts/verification/browser.mjs b`。Mac 使用 Playwright 默认 Headless Shell。原整套对照用 `AURORA_BROWSER_EXECUTABLE='' AURORA_BROWSER_BUNDLED=1 npm run test:browser`，显式空值避免历史探针自行指定 Linux 路径。分片失准立即按 [V3 回退](../openspec/changes/verification-v3/result.md) 恢复非分片全量。
+
 | 风险 | 判定及最低验证 |
 | --- | --- |
 | R0 | 证明无运行消费者的纯说明，核格式、编码、内容、引用、范围和适用复核 |
@@ -267,6 +271,23 @@ L1 在独立工作区做快速反馈、TDD 和受影响路径验证。L2 任务�
 分析全差异、新旧路径、删除、重命名和跨模块引用，混合取最高。AGENTS、规范、冻结输入、UI 规格、提示词、模板、配置和台账须核实际消费者。不得按扩展名、固定文档名单或作者自报降级。选择机制自身、证据不足或影响不明执行全套，允许主动加严。先历史回放、实际观察、对照完整结果，再依证据先启用 R0 后启用 R1。保留独立复核、适用真实产品操作和截图门禁。
 
 保留首次失败、取消、超时、缺失、跳过和后续结果。区分产品、测试断言、就绪时序、环境资源、调度、时限和安全审计。仅已证实瞬时基础设施异常可定向重试失败作业一次，同错两次停止重试专项诊断。断言、产品和审计失败先处理原因，禁止削弱断言或自动修依赖。发生漏测、错误降级或汇总放行、主线取消或缺失、错误采用或质量事故，停用相关优化，恢复[原完整检查](../openspec/changes/verification-v1/result.md)，保留证据并复核后再启用。
+
+V4 只观察，R0、R1 自动减量均关闭。按锁安装后运行 `node scripts/verification/plan.mjs <base完整SHA> <tested完整SHA> [--full]`，仅比较提交对象。输出 changes、风险依据、建议检查、拟省略范围、实际全量要求与另验边界。PR 的 Node 25 步骤校验受测 merge 双亲并合看两组差异，主线按 push 前后 SHA，均记录观察、不控制任何作业执行。未知、删除、改名、候选和集成差异不一致均按 R3。详见[消费者、回放与启用条件](../openspec/changes/verification-v4/result.md)。不得从规划输出宣称执行成功。
+
+#### 统一验证与证据复用（V5）
+
+在独立任务根按锁准备依赖，用项目 Node 26.14.0 与 npm。先核工作区和所需证据范围。以下命令在执行前调用工作区 verify，历史证据有疑问先 expand 或 full。全量与浏览器要求干净候选、`AURORA_SEMANTICA_PYTHON` 指向私有锁定解释器，Mac 使用锁定 Headless Shell。Linux 使用 runner Chrome 和中文字体。命令最末 JSON 提供临时私有回执位置，连同控制台原始输出在任务证据区保全。
+
+| 命令 | 实际范围 |
+| --- | --- |
+| `npm run verify:quick` | 开发反馈，允许脏树，类型、边界、覆盖自测和验证工具。无产品、审计、打包或浏览器结论。 |
+| `npm run verify:affected -- <完整基线SHA> --plan-only` | 仅查提交计划，省略 SHA 默认本地 origin/main，须先核新鲜度。脏树、无基线、未知影响均全量。去掉 --plan-only 执行本地全量，可加 --full 主动加严。 |
+| `npm run verify:full` | high 审计、官方语义环境核验、check、生产构建身份、全部浏览器。单平台本地结果，双版本仍由 CI 验。 |
+| `npm run verify:browser` | 语义环境、生产构建与身份、同一完整浏览器清单，不含两版综合检查。 |
+| `npm run -s verify:report -- <冻结.ndjson>` | 只读统计，默认 V1。采样和回退见 [V5](../openspec/changes/verification-v5/result.md)。 |
+| `npm run -s verify:report -- --inspect <回执文件> <quick或affected或full或browser>` | 对照当前干净提交、树、锁、平台、工具链、范围、阶段和结果。不匹配非零退出。 |
+
+复用限可信原始材料对应的检查。另核来源与完整日志、未跟踪和忽略输入、实际依赖与产物、有效期、环境差异和异常。回执未签名，match 只证明所列字段一致，不能授权自动跳步，敏感步骤不推断有效期。非作者须从验收基准独立导出预期，实测受影响路径与反例，复核者与作者均不能用此回执替代实际 CI、发布资格、UI/产品验收或设备采用。失败立即保留，修复后仅复用仍适用的部分。
 
 #### 工程度量
 

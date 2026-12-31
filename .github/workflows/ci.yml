@@ -32,22 +32,21 @@ jobs:
       - run: npm ci
       - run: node scripts/verification/quick.mjs
 
-  check:
+  node25:
     if: github.event_name != 'push' || github.ref == 'refs/heads/main'
-    name: check (Node ${{ matrix.node }})
-    # Playwright 1.57.0 supports Ubuntu 24.04; latest moved to unsupported 26.04.
+    name: check (Node 25.9.0)
     runs-on: ubuntu-24.04
-    # Historical Node 26 P90 was 29m44s before parallelization.
-    timeout-minutes: ${{ matrix.node == '26.14.0' && 40 || 20 }}
-    strategy:
-      fail-fast: false
-      matrix:
-        node: ['25.9.0', '26.14.0']
-    steps:
+    timeout-minutes: 20
+    env:
+      NODE_VERSION: '25.9.0'
+      VERIFY_ROLE: node25
+    steps: &verification
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: ${{ env.VERIFY_ROLE == 'node25' && 2 || 1 }}
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          node-version: ${{ matrix.node }}
+          node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - name: Record checkout identity
         env:
@@ -65,18 +64,27 @@ jobs:
           node scripts/dev-version.mjs --main
       - run: npm audit --audit-level=high
       - run: npm ci
-      - if: matrix.node == '26.14.0'
+      - if: env.NODE_VERSION == '26.14.0'
         name: Verify private CPython and locked Semantica 0.7.0
         run: |
           bash scripts/semantica/setup.sh "$RUNNER_TEMP/aurora-sem"
           echo "AURORA_SEMANTICA_PYTHON=$RUNNER_TEMP/aurora-sem/venv/bin/python" >> "$GITHUB_ENV"
-      - run: npm run check
-      - if: matrix.node == '26.14.0'
+      - if: env.VERIFY_ROLE == 'node25' || env.VERIFY_ROLE == 'node26'
+        run: npm run check
+      - if: env.VERIFY_ROLE == 'node25' && github.event_name != 'workflow_dispatch'
+        name: Observe risk without changing checks
+        run: node scripts/verification/plan.mjs --observe
+        env:
+          PLAN_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          PLAN_HEAD: ${{ github.event.pull_request.head.sha }}
+      - if: &browser env.VERIFY_ROLE == 'a' || env.VERIFY_ROLE == 'b'
+        run: npm run build
+      - if: *browser
         name: Verify existing runner Chrome
         run: |
           test -x /usr/bin/google-chrome
           /usr/bin/google-chrome --version
-      - if: matrix.node == '26.14.0'
+      - if: *browser
         name: Ensure Chinese UI fonts for real browser evidence
         run: |
           if [ -z "$(fc-list :lang=zh)" ]; then
@@ -85,8 +93,61 @@ jobs:
           fi
           fc-match 'sans-serif:lang=zh-cn'
           fc-list -f '%{file}\n' :lang=zh | sort -u | while IFS= read -r font_path; do sha256sum "$font_path"; done
-      - if: matrix.node == '26.14.0'
-        run: npm run test:browser
+      - id: result
+        if: env.NODE_VERSION == '26.14.0'
+        run: node scripts/verification/browser.mjs
         env:
           AURORA_BROWSER_EXECUTABLE: /usr/bin/google-chrome
           AURORA_BROWSER_BUNDLED: '1'
+
+  node26:
+    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
+    name: integration (Node 26.14.0)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      NODE_VERSION: '26.14.0'
+      VERIFY_ROLE: node26
+    outputs:
+      receipt: ${{ steps.result.outputs.receipt }}
+    steps: *verification
+
+  a:
+    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
+    name: browser A
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      NODE_VERSION: '26.14.0'
+      VERIFY_ROLE: a
+    outputs:
+      receipt: ${{ steps.result.outputs.receipt }}
+    steps: *verification
+
+  b:
+    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
+    name: browser B
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      NODE_VERSION: '26.14.0'
+      VERIFY_ROLE: b
+    outputs:
+      receipt: ${{ steps.result.outputs.receipt }}
+    steps: *verification
+
+  # Preserve the adoption contract. A failed or missing prerequisite must block this job.
+  gate:
+    if: ${{ !cancelled() && (github.event_name != 'push' || github.ref == 'refs/heads/main') }}
+    name: check (Node 26.14.0)
+    needs: [node25, node26, a, b]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '26.14.0'
+      - run: node scripts/verification/browser.mjs gate
+        env:
+          VERIFY_JOBS: ${{ toJSON(needs) }}
