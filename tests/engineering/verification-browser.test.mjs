@@ -107,6 +107,15 @@ test('native runner preserves slow-first order, reports skips and exits nonzero 
     const skipped=events();
     assert.equal(skipped.at(-1).skipped,1);
     assert.throws(()=>collect(skipped));
+    const suite=method=>"test('runs',()=>{});test.describe"+method+"('group',()=>test('child',()=>{}));";
+    for(const method of ['.skip','.todo']){
+      const blocked=run(suite(method));
+      assert.equal(blocked.status,1,method);
+      const records=events();
+      assert.throws(()=>collect(records));
+    }
+    assert.equal(run(suite('')).status,0);
+    assert.equal(collect(events()).reduce((n,r)=>n+r.tests,0),3);
     const failed=run("test('bad',()=>{throw Error('blocked')});");
     assert.equal(failed.status,1);
     assert.match(failed.stdout,/blocked/);

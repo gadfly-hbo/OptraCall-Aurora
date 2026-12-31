@@ -15,9 +15,13 @@ const fileOf=({entryFile,file})=>{
 const record=row=>appendFileSync(stream,JSON.stringify(row)+'\n');
 tests.on('test:fail',()=>process.exitCode=1);
 tests.on('test:pass',data=>{
-  if(data.details.type==='suite')return;
+  // A skipped suite can have zero skipped cases in the native summary.
+  const marked=value=>value===true||typeof value==='string';
+  const skip=marked(data.skip),todo=marked(data.todo);
+  if(skip||todo)process.exitCode=1;
+  else if(data.details.type==='suite')return;
   const name=JSON.stringify([data.classname??'',data.name]);
-  record({type:'case',file:fileOf(data),name,skip:!!data.skip,todo:!!data.todo});
+  record({type:'case',file:fileOf(data),name,skip,todo});
 });
 tests.on('test:summary',data=>{
   if(!data.success)process.exitCode=1;
