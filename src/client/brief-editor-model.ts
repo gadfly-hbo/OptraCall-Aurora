@@ -1,3 +1,4 @@
+import {briefForAction,type PlanNode} from '../shared/gsa.ts';
 import {canonicalJson} from '../shared/canonical-json.ts';
 import type {BriefSelection} from '../shared/brief-contracts.ts';
 import type {MaterialSelection} from '../shared/material-contracts.ts';
@@ -10,3 +11,8 @@ export function validEditor(x:unknown,w:string,c:string|null):x is BriefEditorSt
 
 export const materialSelections=(items:MaterialSelection[]|undefined):MaterialSelection[]=>(items??[]).map(m=>({reference:m.reference,range:m.range}));
 export function sameMaterialSelections(a:MaterialSelection[]|undefined,b:MaterialSelection[]|undefined){return canonicalJson(materialSelections(a))===canonicalJson(materialSelections(b));}
+
+// A draft has no Task revision yet. Bind references only after Host qualification.
+export function actionBriefEditor(node:PlanNode):Pick<BriefEditorState,'body'|'providedBy'> & {draftOnly:boolean}{
+ return briefForAction(node);
+}

@@ -256,7 +256,7 @@ export function gsaDrafts(db:DatabaseSync,owner:Owner,currentGeneration:()=>stri
   if(key!==''&&!content)fail('REVISION_CONFLICT');
   return {items:items.reverse(),...(content?{content}:{}),...(previous?{previous}:{})};
  }
- function review(conversation:string,operationId:string,expected:number,range:string,change:unknown,verify:()=>boolean,turn?:string){
+ function review(conversation:string,operationId:string,expected:number,range:string,change:unknown,verify:()=>boolean,turn?:string,allowed:ReadonlySet<string>=new Set()){
   active();
   if(!actor||actor.id!==actorId)fail('NOT_FOUND');
   return runOperation(db,workspaceId,actor,operationId,{action:'gsa-review',generation,conversation,expected,range,change},()=>{
@@ -288,7 +288,7 @@ export function gsaDrafts(db:DatabaseSync,owner:Owner,currentGeneration:()=>stri
    if(expected!==item.revision){
     const prior=read(id,expected);
     if(prior.conversation!==conversation)fail('REVISION_CONFLICT');
-    const copy=reviewChange(prior.content,change,linked);
+    const copy=reviewChange(prior.content,change,linked,allowed);
     if(!changes(item.content,copy).length||!changes(prior.content,copy).length)fail('REVISION_CONFLICT');
     const raw=JSON.stringify(copy);
     db.prepare('INSERT INTO gsa_conflicts(draft_id,base,content,digest,created_at) VALUES(?,?,?,?,?)')
@@ -296,7 +296,7 @@ export function gsaDrafts(db:DatabaseSync,owner:Owner,currentGeneration:()=>stri
     return receipt(item.revision,true);
    }
    if(!item.reviewing)fail('REVISION_CONFLICT');
-   const next=reviewChange(item.content,change,linked);
+   const next=reviewChange(item.content,change,linked,allowed);
    return receipt(changes(item.content,next).length?advance(id,expected,next,null):expected);
   },fail);
  }

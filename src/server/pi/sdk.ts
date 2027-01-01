@@ -205,6 +205,7 @@ export function managementTool(tool:import('./port.ts').ManagementTool,ctx:Conte
     if(error instanceof InvalidDraftReference)throw Error('参数错误，未执行。摘要或条件可用完整文字，引用正文时该字段只能填 @text。');
     if(error instanceof Error&&error.name==='RootCommandError'&&'code' in error){
      if(error.code==='INVALID_INPUT'){
+      if(tool.name==='aurora_propose_gsa_patch')throw Error('参数错误，未执行。核对行动的 title、assignee、brief、due。day 非空必须有 mode，只有 handoff 可填 recipient。未排期或无截止分别留空。');
       if(tool.name==='aurora_search_sources')throw Error('参数错误，未执行。查询须为文本，起点为非负整数字符串。');
       if(tool.name==='aurora_prepare_draft')throw Error('参数错误，未执行。核对候选类型、非空标题和正文。无稿可直接回答。');
       if(tool.name==='aurora_cite_source')throw Error('参数错误，未执行。仅接受已完整读取的 knowledge: 或 memory: 原件键。');

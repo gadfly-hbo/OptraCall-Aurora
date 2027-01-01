@@ -2,12 +2,15 @@ import {complete,reviewTree,type Content,type Decision,type PlanNode,type Rewrit
 import {Dialog} from './ui.tsx';
 import {uiText} from './language.ts';
 
-const fields={title:'名称',brief:'说明',assignee:'负责人',due:'截止日期',parent:'所属策略',dependencies:'前提'};
-function label(x:PlanNode,field:RewriteField|'due'|'dependencies'){
+const workLabels={mode:'办理方式',recipient:'拟交给',day:'我的日历安排',condition:'待核条件',deliverable:'交付要求',acceptance:'验收方法',scope:'说明书保存范围',materials:'材料',providedBy:'提供人'};
+const fields={...workLabels,title:'名称',brief:'说明',assignee:'负责人',due:'截止日期',parent:'所属策略',dependencies:'前提'};
+function label(x:PlanNode,field:keyof typeof fields){
  return uiText(field==='brief'?(x.kind==='goal'?'判断标准':x.kind==='action'?'工作要求':'策略说明'):fields[field]);
 }
 const names=(c:Content)=>complete(c)?reviewTree(c.nodes!).labels:new Map(c.nodes?.map((x,i)=>[x.nodeId,'#'+(i+1)]));
-function renderValue(value:string|string[]|null,labels:Map<string,string>,reference=false):string{
+function renderValue(value:string|string[]|null|undefined,labels:Map<string,string>,reference=false,field=''):string{
+ if(field==='mode')return uiText(value==='self'?'自做':value==='handoff'?'拟外发':'待分工');
+ if(field==='scope')return uiText(value==='task'?'随任务保存':'仅保留个人稿');
  if(Array.isArray(value))return value.map(x=>renderValue(x,labels,reference)).join(' · ')||'—';
  return value?(reference?labels.get(value)??'—':value):'—';
 }
@@ -20,7 +23,7 @@ export function RewritePanel({decision,content,busy,choose}:{
  {decision.options.map(({nodeId,field,value},i)=>{
   const node=content.nodes!.find(x=>x.nodeId===nodeId)!;
   return <div key={i}><p>{labels.get(nodeId)} · {node.title}</p>
-   <p>{uiText('当前')}　{renderValue(node[field],labels,field==='parent')}　→　{uiText('建议')}　{renderValue(value,labels,field==='parent')}</p>
+   <p>{uiText('当前')}　{renderValue(node[field],labels,field==='parent',field)}　→　{uiText('建议')}　{renderValue(value,labels,field==='parent',field)}</p>
    <button disabled={busy} onClick={()=>choose(i)}>{uiText('仅改')} {labels.get(nodeId)} {label(node,field)}</button></div>
  })}
  <button disabled={busy} onClick={()=>choose(null)}>{uiText('保留原值')}</button></section>;
@@ -29,8 +32,8 @@ export function RewritePanel({decision,content,busy,choose}:{
 function Differences({before,after}:{before:Content;after:Content}){
  const old=new Map(before.nodes?.map(x=>[x.nodeId,x])),left=names(before),right=names(after);
  const lines:string[]=[];
- function compare(key:string,a:string|string[]|null,b:string|string[]|null,reference=false){
-  if(JSON.stringify(a)!==JSON.stringify(b))lines.push(key+'　'+renderValue(a,left,reference)+' → '+renderValue(b,right,reference));
+ function compare(key:string,a:string|string[]|null|undefined,b:string|string[]|null|undefined,reference=false,field=''){
+  if(JSON.stringify(a)!==JSON.stringify(b))lines.push(key+'　'+renderValue(a,left,reference,field)+' → '+renderValue(b,right,reference,field));
  }
  compare(uiText('已记录的条件'),before.constraints,after.constraints);
  compare(uiText('待定'),before.questions,after.questions);
@@ -39,7 +42,7 @@ function Differences({before,after}:{before:Content;after:Content}){
   if(!prior){lines.push(uiText('新增')+' '+id+' · '+n.title);continue;}
   old.delete(n.nodeId);
   for(const field of Object.keys(fields) as (keyof typeof fields)[])
-   compare(id+' '+label(n,field),prior[field],n[field],field==='parent'||field==='dependencies');
+   compare(id+' '+label(n,field),prior[field],n[field],field==='parent'||field==='dependencies',field);
  }
  for(const x of old.values())lines.push(uiText('移除')+' '+left.get(x.nodeId)+' · '+x.title);
  return <>{lines.length?lines.map((line,i)=><p key={i}>{line}</p>):<p>{uiText('方案内容相同')}</p>}</>;
@@ -51,6 +54,7 @@ function Snapshot({value}:{value:Content}){
  {x.parent&&' · '+labels.get(x.parent)}{x.kind==='action'&&' · '+(x.assignee||uiText('待分工'))}
  {x.due&&' · '+uiText('截止日期')+' '+x.due}
  {!!x.dependencies.length&&' · '+uiText('前提')+' '+renderValue(x.dependencies,labels,true)}
+ {(Object.keys(workLabels) as (keyof typeof workLabels)[]).map(k=>x[k]&&<span key={k}><br/>{label(x,k)} · {renderValue(x[k],labels,false,k)}</span>)}
  {x.brief&&<><br/>{x.brief}</>}</p>)}
  {value.constraints.map((s,i)=><p key={i}>{uiText('已记录的条件')} · {s}</p>)}
  {value.questions.map((s,i)=><p key={i}>{uiText('待定')} · {s}</p>)}

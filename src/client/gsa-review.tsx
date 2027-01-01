@@ -1,5 +1,6 @@
 import {useLayoutEffect,useMemo,useRef,useState,type MutableRefObject} from 'react';
-import {reviewTree,type Content,type PlanNode,type ReviewChange} from '../shared/gsa.ts';
+import {WorkEditor,WorkSummary,type Available} from './gsa-work.tsx';
+import {reviewTree,type ActionEdit,type Content,type PlanNode,type ReviewChange} from '../shared/gsa.ts';
 import {Dialog,Icon} from './ui.tsx';
 import {uiText} from './language.ts';
 import './gsa-review.css';
@@ -8,18 +9,20 @@ type Tree=ReturnType<typeof reviewTree>;
 type Editor={kind:'edit'|'add'|'strategy';node:PlanNode};
 export type ReviewPosition={scroll:number;selected:string;editing?:boolean};
 type Props={
- content:Content;busy:boolean;linked?:{name:string;criterion:string;version:number}|undefined;
+ materials:Available;content:Content;busy:boolean;linked?:{name:string;criterion:string;version:number}|undefined;
  revision:number;savedCopy:boolean;versions():void;position:MutableRefObject<ReviewPosition>;back():void;later():void;
  save(change:ReviewChange):Promise<boolean>;
 };
 
-function EditorDialog({editor,tree,save,busy,close}:{editor:Editor;tree:Tree;save:Props['save'];busy:boolean;close():void}){
+function EditorDialog({editor,tree,save,busy,close,materials}:{materials:Available;editor:Editor;tree:Tree;save:Props['save'];busy:boolean;close():void}){
  const {node,kind}=editor,editing=kind==='edit',strategy=kind==='strategy';
- const [assignee,assign]=useState(node.assignee);
+ const [assignee,assign]=useState(editing?node.assignee:'');
+ const [work,amend]=useState<ActionEdit>({});
  const [step,setStep]=useState<'fields'|'transfer'|'remove'>('fields');
  const [title,name]=useState(editing?node.title:''),[brief,note]=useState(editing?node.brief:'');
  const [parent,move]=useState(editing?node.parent:node.nodeId),[error,warn]=useState('');
  const goal=editing&&node.kind==='goal',action=kind==='add'||editing&&node.kind==='action';
+ const value:PlanNode={...(editing?node:{nodeId:'',kind:'action',dependencies:[],due:''}),assignee,title,brief,parent,...work};
  const label=tree.labels.get(node.nodeId);
  const impacted=tree.groups.find(g=>g.strategy===node)?.actions??[];
  const dependencies=[tree.goal,...tree.groups.flatMap(g=>[g.strategy,...g.actions])].filter(n=>n.dependencies.includes(node.nodeId));
@@ -39,10 +42,13 @@ function EditorDialog({editor,tree,save,busy,close}:{editor:Editor;tree:Tree;sav
   if(fields&&(!title.trim()||strategy&&!brief.trim()))return warn('请填写名称和必填项。');
   if(transfer&&!parent)return warn('请先选择接收策略。');
   if(last&&parent!==node.parent)return warn('不能留下空策略。请从修改策略中改挂并删除。');
+  if(fields&&action&&value.day&&!value.mode)return warn('请先选择办理方式。');
+  if(fields&&action&&value.scope==='task'&&(!brief.trim()||!value.deliverable?.trim()||!value.acceptance?.trim()))
+   return warn('请补齐工作要求、交付要求和验收方法。');
   const nodeId=node.nodeId;
   const change:ReviewChange=transfer?{type:'transfer',nodeId,to:parent!,children:impacted.map(n=>n.nodeId)}:
    step==='remove'?{type:'remove',nodeId}:strategy?{type:'strategy',title,first:brief}:
-   editing?{type:'edit',nodeId,title,brief,parent,...(action?{assignee}:{})}:{type:'add',parent:parent!,title,brief};
+   editing?{type:'edit',nodeId,title,brief,parent,...(action?{assignee,work}:{})}:{type:'add',parent:parent!,title,brief,assignee,work};
   if(await save(change))close();
   else warn('未保存，请核对节点、内容长度和草稿容量。');
  }
@@ -63,11 +69,11 @@ function EditorDialog({editor,tree,save,busy,close}:{editor:Editor;tree:Tree;sav
  {transfer&&<option value="">{uiText('请选择接收策略')}</option>}
  {tree.groups.map(({strategy:s})=>(!transfer||s!==node)&&<option key={s.nodeId} value={s.nodeId}>{tree.labels.get(s.nodeId)} · {s.title}</option>)}
  </select></label>}
- {fields&&editing&&action&&<label>{uiText('负责人')}
+ {fields&&action&&<label>{uiText('负责人')}
  <textarea aria-label={uiText('负责人')} rows={1} maxLength={30000} value={assignee} onChange={e=>assign(e.target.value)}/>
  <small>{uiText('仅修改草稿，不发起交接。')}</small></label>}
- {fields&&editing&&action&&<p className="muted">{node.due||uiText('未排期')}
- {!!node.dependencies.length&&<> · {uiText('前提')} {node.dependencies.map(k=>tree.labels.get(k)).join(' · ')}</>}</p>}
+ {fields&&action&&<WorkEditor value={value} actions={tree.groups.flatMap(g=>g.actions)} labels={tree.labels}
+  materials={materials} change={x=>{amend(old=>({...old,...x}));warn('')}}/>}
  {fields&&editing&&!goal&&<button type="button" className="text-link" onClick={()=>{
   warn('');move('');setStep(action?'remove':'transfer');
  }}>{uiText(action?'移除此行动':'删除策略')}</button>}
@@ -79,7 +85,7 @@ function EditorDialog({editor,tree,save,busy,close}:{editor:Editor;tree:Tree;sav
  </form></Dialog>;
 }
 
-export function DraftReview({content,busy,linked,revision,savedCopy,versions,position,back,later,save}:Props){
+export function DraftReview({materials,content,busy,linked,revision,savedCopy,versions,position,back,later,save}:Props){
  const tree=useMemo(()=>reviewTree(content.nodes!),[content]);
  const {goal,groups,labels}=tree;
  const [editor,open]=useState<Editor>();
@@ -126,9 +132,9 @@ export function DraftReview({content,busy,linked,revision,savedCopy,versions,pos
  <button className="text-link" onClick={()=>edit(s,'add')}>{uiText('＋ 行动')}</button></div>
  {s.brief&&<p>{s.brief}</p>}
  <div className="gr-list">{actions.map(a=><button key={a.nodeId} data-node={a.nodeId} className="gr-action" onClick={()=>edit(a)}>
- <span>{labels.get(a.nodeId)}</span><strong>{a.title}</strong>
+ <span>{labels.get(a.nodeId)}</span><div className="gw-name"><strong>{a.title}</strong><WorkSummary node={a}/></div>
  <span className="gr-owner">{a.assignee||uiText('待分工')}</span>
- <span>{a.due||uiText('未排期')}</span><Icon name="chevron" size={15}/></button>)}</div>
+ <Icon name="chevron" size={15}/></button>)}</div>
  </section>)}</div>
  <button className="text-link" onClick={()=>edit(goal,'strategy')}>{uiText('＋ 策略')}</button>
  {[content.constraints,content.questions].map((items,i)=>items.length>0&&<details key={i} open={i===1}>
@@ -139,6 +145,6 @@ export function DraftReview({content,busy,linked,revision,savedCopy,versions,pos
  <button className="text-link" disabled={busy} onClick={versions}>{uiText('版本')} {revision}</button>
  <small>{count} {uiText('项行动')}</small>
  <button disabled={busy} onClick={later}>{uiText('稍后提交')}</button></footer>
- {editor&&<EditorDialog editor={editor} tree={tree} busy={busy} close={()=>{position.current.editing=false;open(undefined)}} save={saveAndFocus}/>}
+ {editor&&<EditorDialog materials={materials} editor={editor} tree={tree} busy={busy} close={()=>{position.current.editing=false;open(undefined)}} save={saveAndFocus}/>}
  </div>;
 }

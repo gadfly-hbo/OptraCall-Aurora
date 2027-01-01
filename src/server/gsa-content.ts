@@ -2,7 +2,8 @@ import {randomUUID} from 'node:crypto';
 import {uuid} from '../shared/cloud-knowledge.ts';
 import {RootCommandError} from './root-commands.ts';
 
-import {complete} from '../shared/gsa.ts';
+import {validWork,applyWork} from './gsa-work.ts';
+import {complete,proposalFields,workFields} from '../shared/gsa.ts';
 import {realDate} from '../shared/calendar.ts';
 import type {Content,PlanNode,DraftTarget} from '../shared/gsa.ts';
 export type {Content,PlanNode,DraftTarget} from '../shared/gsa.ts';
@@ -38,7 +39,7 @@ export function validContent(x:Content){
  if(!Array.isArray(x.nodes)||x.nodes.length>500)return false;
  const nodes=new Map<string,PlanNode>();
  for(const n of x.nodes){
-  if(!exact(n,['nodeId','kind','parent','title','dependencies','assignee','due','brief'])||
+  if(!n||!exact(n,['nodeId','kind','parent','title','dependencies','assignee','due','brief',...workFields.filter(k=>Object.hasOwn(n,k))])||!validWork(n)||
     !uuid(n.nodeId)||nodes.has(n.nodeId)||!['goal','strategy','action'].includes(n.kind)||
     !text(n.title)||!n.title.trim()||!text(n.assignee)||!text(n.due)||!text(n.brief)||
     !strings(n.dependencies)||new Set(n.dependencies).size!==n.dependencies.length)return false;
@@ -86,31 +87,49 @@ export function patchContent(before:Content,patch:unknown){
    if(!text(tree.criterion))invalid();
    nodes[0]!.brief=tree.criterion;
   }
+  const aliases=new Map<string,string>(),edges=new Map<PlanNode,string[]>();
   for(const s of tree.strategies){
    if(!object(s)||!exact(s,['title','actions'])||!Array.isArray(s.actions)||!s.actions.length)invalid();
    const parent=add('strategy',goal,s.title);
    for(const a of s.actions){
-    if(!object(a)||!exact(a,['title','assignee','due','brief'])||typeof a.due!=='string'||a.due!==''&&!realDate(a.due))invalid();
-    add('action',parent,a.title);
-    Object.assign(nodes.at(-1)!,a);
+    if(!object(a))invalid();
+    const {key,after,...action}=a;
+    if(!exact(action,['title','assignee','due','brief',...proposalFields.filter(k=>k in action)])||
+       typeof action.due!=='string'||action.due!==''&&!realDate(action.due))invalid();
+    const id=add('action',parent,action.title),node=nodes.at(-1)!;
+    Object.assign(node,action);
+    if(key!==undefined){
+     if(!text(key)||!key.trim()||aliases.has(key))invalid();
+     aliases.set(key,id);
+    }
+    if(after!==undefined){
+     if(!strings(after))invalid();
+     edges.set(node,after);
+    }
    }
   }
+  for(const [node,keys] of edges)node.dependencies=keys.map(k=>aliases.get(k)??invalid());
   content.nodes=nodes;
  }
  if('add' in patch){
   const add=patch.add;
-  if(!object(add)||Object.keys(add).some(k=>!['kind','parent','title','dependencies','assignee','due','brief'].includes(k)))invalid();
+  if(!object(add)||Object.keys(add).some(k=>!['kind','parent','title','dependencies','assignee','due','brief',...proposalFields].includes(k))||'due' in add&&add.due!==''&&(!text(add.due)||!realDate(add.due)))invalid();
   const node={dependencies:[] as string[],assignee:'',due:'',brief:'',...add,nodeId:randomUUID()};
   (content.nodes??=[]).push(node as PlanNode);
  }
  if('edit' in patch){
   const edit=patch.edit;
-  if(!object(edit)||Object.keys(edit).some(k=>!['nodeId','title','parent','dependencies','assignee','due','brief'].includes(k)))invalid();
+  if(!object(edit)||Object.keys(edit).some(k=>!['nodeId','title','parent','dependencies','assignee','due','brief',...proposalFields].includes(k))||'due' in edit&&edit.due!==''&&(!text(edit.due)||!realDate(edit.due)))invalid();
   const node=content.nodes?.find(n=>n.nodeId===edit.nodeId);
   if(!node)invalid();
   Object.assign(node,edit);
  }
- if(!validContent(content)||Buffer.byteLength(JSON.stringify(content))>512*1024)invalid();
+ if(!validContent(content))invalid();
+ if('edit' in patch||'add' in patch){
+  const actions=new Set(content.nodes?.filter(n=>n.kind==='action').map(n=>n.nodeId));
+  for(const n of content.nodes??[])if(n.kind==='action'&&n.dependencies.some(id=>!actions.has(id)))invalid();
+ }
+ if(Buffer.byteLength(JSON.stringify(content))>512*1024)invalid();
  return content;
 }
 
@@ -130,7 +149,7 @@ export function changes(before:Content|undefined,after:Content){
 }
 
 // Owner-only edits. Agent proposals cannot request a deletion or mint a node key.
-export function reviewChange(before:Content,x:unknown,linked:boolean){
+export function reviewChange(before:Content,x:unknown,linked:boolean,allowed:ReadonlySet<string>=new Set()){
  if(!object(x)||!complete(before))invalid();
  const content=structuredClone(before),nodes=content.nodes!;
  const node=nodes.find(n=>n.nodeId===x.nodeId);
@@ -140,13 +159,22 @@ export function reviewChange(before:Content,x:unknown,linked:boolean){
   nodes.push({nodeId,kind,parent,title,brief,dependencies:[],assignee:'',due:''});
   return nodeId;
  };
+ const actions=new Set(nodes.filter(n=>n.kind==='action').map(n=>n.nodeId));
+ const optional=['assignee','work'].filter(k=>k in x);
  if(x.type==='strategy'&&exact(x,['type','title','first'])){
   const goal=nodes.find(n=>n.kind==='goal')!;
   add('action',add('strategy',goal.nodeId,x.title,''),x.first,'');
- }else if(x.type==='add'&&exact(x,['type','parent','title','brief'])){
+ }else if(x.type==='add'&&exact(x,['type','parent','title','brief',...optional])){
   add('action',x.parent,x.title,x.brief);
+  const created=nodes.at(-1)!;
+  if('assignee' in x){
+   if(!text(x.assignee))invalid();
+   created.assignee=x.assignee;
+  }
+  if('work' in x)applyWork(created,x.work,allowed,actions);
  }else if(!node)invalid();
- else if(x.type==='edit'&&exact(x,['type','nodeId','title','brief','parent',...('assignee' in x?['assignee']:[])])){
+ else if(x.type==='edit'&&exact(x,['type','nodeId','title','brief','parent',...optional])){
+  if('work' in x)applyWork(node,x.work,allowed,actions);
   if('assignee' in x){
    if(node.kind!=='action'||!text(x.assignee))invalid();
    node.assignee=x.assignee;

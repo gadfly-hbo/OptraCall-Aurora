@@ -1,11 +1,11 @@
 import {createHash} from 'node:crypto';
 import {uuid} from '../shared/cloud-knowledge.ts';
-import {mergeField,complete,type Rewrite,type RewriteField,type Content} from '../shared/gsa.ts';
+import {proposalFields,mergeField,complete,type Rewrite,type RewriteField,type Content} from '../shared/gsa.ts';
 import {changes,exact,object,patchContent,type RevisionMeta} from './gsa-content.ts';
 import {RootCommandError} from './root-commands.ts';
 
 function invalid():never{throw new RootCommandError('INVALID_INPUT');}
-const fields:RewriteField[]=['title','brief','assignee','parent'];
+const fields:RewriteField[]=['title','brief','assignee','parent','due',...proposalFields];
 const hash=(value:string)=>createHash('sha256').update(value).digest('hex');
 
 export function validOption(c:Content,x:Rewrite){
@@ -43,11 +43,15 @@ export function suggestion(base:Content,current:Content,manual:string[],patch:un
   const matches=current.nodes!.filter(n=>n.kind===node.kind&&n.title.trim().normalize('NFKC')===node.title.trim().normalize('NFKC'));
   for(const [key,value] of Object.entries(values)){
    if(!fields.includes(key as RewriteField)){
-    if(choices||!['dependencies','due'].includes(key)||protectedPaths.has(nodeId+'.'+key))invalid();
+    if(choices||key!=='dependencies'||protectedPaths.has(nodeId+'.'+key))invalid();
     direct[key]=value;continue;
    }
    const field=key as RewriteField;
-   if(typeof value!=='string'||node.kind!=='action'&&(field==='assignee'||field==='parent'))invalid();
+   if(typeof value!=='string'||node.kind!=='action'&&field!=='title'&&field!=='brief')invalid();
+   if(node[field]===undefined){
+    if(choices||protectedPaths.has(nodeId+'.'+key)||matches.length>1)invalid();
+    direct[key]=value;continue;
+   }
    const verdict=mergeField(original[field],node[field],value,protectedPaths.has(nodeId+'.'+key));
    if(verdict==='same')continue;
    if(choices)select(nodeId,field,value);

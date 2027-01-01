@@ -1,10 +1,18 @@
-export interface PlanNode {
+export interface WorkFields {
+ mode?:'self'|'handoff'|'';
+ recipient?:string;day?:string;condition?:string;deliverable?:string;acceptance?:string;
+ scope?:'private'|'task';materials?:string[];providedBy?:string;
+}
+export type ActionEdit=WorkFields&{due?:string;dependencies?:string[]};
+export const proposalFields=['mode','recipient','day','condition','deliverable','acceptance'] as const;
+export const workFields=[...proposalFields,'scope','materials','providedBy'] as const;
+export interface PlanNode extends WorkFields {
  nodeId:string;kind:'goal'|'strategy'|'action';parent:string|null;title:string;
  dependencies:string[];assignee:string;due:string;brief:string;
 }
 export interface Content {intent:string;constraints:string[];questions:string[];nodes?:PlanNode[];single?:{title:string;due:string};cases?:string[]}
 export type DraftTarget={caseId:string;version:number}|null;
-export type RewriteField='title'|'brief'|'assignee'|'parent';
+export type RewriteField='title'|'brief'|'assignee'|'parent'|'due'|typeof proposalFields[number];
 export type Rewrite={nodeId:string;field:RewriteField;value:string;before:string};
 export type Decision={turn:string;options:Rewrite[]};
 export type VersionRow={key:string;at:string;base:number|null;source:string};
@@ -28,8 +36,8 @@ export function complete(content:Content){
 }
 
 export type ReviewChange=
- | {type:'edit';nodeId:string;title:string;brief:string;parent:string|null;assignee?:string}
- | {type:'add';parent:string;title:string;brief:string}
+ | {type:'edit';nodeId:string;title:string;brief:string;parent:string|null;assignee?:string;work?:ActionEdit}
+ | {type:'add';parent:string;title:string;brief:string;assignee?:string;work?:ActionEdit}
  | {type:'strategy';title:string;first:string}
  | {type:'remove';nodeId:string}
  | {type:'transfer';nodeId:string;children:string[];to:string};
@@ -47,4 +55,11 @@ export function reviewTree(nodes:PlanNode[]){
   labels.set(n.nodeId,'A'+(++index));
  }
  return {goal,groups,labels};
+}
+
+/** Only explicitly selected instructions can become a Task brief. */
+export function briefForAction(n:PlanNode){
+ const extra=[n.deliverable?.trim()&&'交付要求：'+n.deliverable.trim(),
+  n.acceptance?.trim()&&'验收方法：'+n.acceptance.trim()].filter(Boolean).join('\n');
+ return {body:[n.brief.trim(),extra].filter(Boolean).join('\n\n'),providedBy:n.providedBy?.trim()??'',draftOnly:n.scope!=='task'};
 }
