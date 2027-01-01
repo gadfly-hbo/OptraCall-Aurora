@@ -922,3 +922,33 @@ test('T12 17 撤权后原预览不得提交',async t=>{
  await a.call('policy-save',{revision:p.revision,change:{type:'revoke'}});
  await a.call('submit',request,409);assert.equal((await query()).state,'absent');
 });
+
+test('T13 08/11/15 本人原案与当前分栏，意向仅源于主任务，撤权和换身份不泄露',async t=>{
+ const {a,f,request}=await submission(t);
+ const {caseId,operationId,bindings}=await a.call('submit',request);
+ const taskId=bindings.find((b:{kind:string})=>b.kind==='action').id;
+ const read=(talk='')=>a.call('case-plans',{conversation:'',caseId,talk});
+ const modes=()=>a.call('plan-modes',{conversation:''});
+ await a.call('plan-origin',{conversation:'',caseId,taskId},400);
+ assert.equal((await a.call('plan-origin',{conversation:'',caseId,object:taskId})).origin,true);
+ await a.call('plan-origin',{conversation:'',caseId:randomUUID(),object:taskId},403);
+ const original=await read();
+ assert.equal(original.items[0].id,operationId);
+ assert.equal(original.items[0].nodes[0].basis,'次月按组比较');
+ assert(!JSON.stringify(original).includes('先查后分组'));
+ assert(JSON.stringify(await read(operationId)).includes('先查后分组'));
+ assert.equal((await modes()).modes[taskId],'self');
+ const r=f.host.management,w=f.host.workspace.id;
+ const task=r.get('task',w,taskId);
+ r.tasks.update({workspaceId:w,operationId:randomUUID(),id:taskId,expectedRevision:task.revision,name:'新范围',dueDate:'2091-11-10'});
+ const node=(await read()).items[0].nodes.find((n:{id:string})=>n.id===taskId);
+ assert.equal(node.title,'核查');assert.equal(node.due,'');assert.equal(node.current.title,'新范围');
+ assert.equal(node.current.due,'2091-11-10');
+ await a.call('case-plans',{conversation:'',caseId,talk:operationId,actorId:'other'},403);
+ const p=await a.call('policy');
+ await a.call('policy-save',{revision:p.revision,change:{type:'revoke'}});
+ const hidden=await read(operationId);
+ assert.equal(hidden.items.length,0);assert.equal(hidden.restricted,true);assert.deepEqual((await modes()).modes,{});
+ assert(!JSON.stringify(hidden).includes('核查'));
+ assert.equal((await a.call('case-receipt',{conversation:'',caseId})).operationId,operationId);
+});

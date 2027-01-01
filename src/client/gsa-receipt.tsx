@@ -4,7 +4,7 @@ import {assistantClient} from './assistant-api.ts';
 import {uiText as t} from './language.ts';
 
 const effects={new:'新建任务',reuse:'复用任务',reference:'只读参考'};
-export function CaseReceipt({w,actor,id,go,names}:{w:string;actor:string;id:string;go(path:string):void;names:Map<string,string>}){
+export function CaseReceipt({w,actor,id,go,names,planned}:{planned():void;w:string;actor:string;id:string;go(path:string):void;names:Map<string,string>}){
  const [value,set]=useState<Submission>(),[failed,fail]=useState(false),[attempt,retry]=useState(0);
  useEffect(()=>{
   let live=true;
@@ -14,7 +14,7 @@ export function CaseReceipt({w,actor,id,go,names}:{w:string;actor:string;id:stri
   void read.then(v=>{
    if(live){
     const saved=v.state==='committed'&&v.caseId===id?v:undefined;
-    fail(exact&&!saved);set(saved);
+    fail(exact&&!saved);set(saved);if(saved)planned();
    }
   },()=>{if(live){set(undefined);fail(true)}});
   return ()=>{live=false};

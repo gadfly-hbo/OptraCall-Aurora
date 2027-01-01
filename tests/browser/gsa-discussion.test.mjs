@@ -266,13 +266,46 @@ test('T04/05/06 unified Pi discussion, private generation, tree edits, recovery,
   await click('返回 Case');await page.locator('.sc-row').getByText('试点确认',{exact:true}).first().click();
   await wait('已提交到 Case');assert.match(await banner.innerText(),/V2/);
   assert.equal(events.filter(x=>x==='/api/assistant/submit').length,2);assert.equal(seen.length,afterAppend);
+  const firstTask=firstSubmission.bindings.find(n=>n.kind==='action').id;
+  const plan=page.locator('.gp-history');
+  await page.goto(host.origin+'/cases/'+firstSubmission.caseId+'#gsa');
+  await click('查看确认方案');await plan.getByText('当时确认',{exact:true}).first().waitFor();
+  await plan.getByRole('button',{name:'V1',exact:true}).click();
+  await plan.getByText('按组比较',{exact:true}).first().waitFor();
+  await click('本人讨论');await plan.getByText('规划复购试点安排',{exact:true}).waitFor();await snap('case-original');
+  await click('本案星图');await page.locator('dialog .sc-node').first().waitFor();
+  assert.equal(await page.locator('dialog .sc-node[data-kind=task]').count(),5);
+  const exitScreen=page.getByRole('button',{name:'退出原生全屏',exact:true});
+  if(await exitScreen.isVisible())await exitScreen.click();
+  await page.locator('.sc-map[open] .sc-node').first().waitFor();await snap('case-star');await click('退出星图');
+  await page.goto(host.origin+'/tasks/'+firstTask+'#gsa');
+  await page.locator('.td-reader button.td-meta').filter({hasText:'试点确认'}).first().waitFor();
+  await click('任务来源');await page.locator('.td-reader .gp-history').getByText('自做',{exact:true}).first().waitFor();
+  await snap('case-task');
+  await page.locator('.td-reader button.td-meta').filter({hasText:'试点确认'}).click();await wait('已提交到 Case');
+  await click('任务');await click('任务范围');await page.locator('.six-layer').getByText('拟外发',{exact:true}).first().click();
+  await page.locator('.sx-row').getByText(actions[1].title).waitFor();
+  assert.equal(await page.locator('.sx-row').count(),2);
+  await snap('case-modes');
+  await click('任务范围');await page.locator('.six-layer').getByText('自做',{exact:true}).first().click();
+  await page.locator('.sx-row').getByText(actions[0].title).waitFor();assert.equal(await page.locator('.sx-row').count(),2);
+  await click('返回未结束任务');await click('知识');await page.locator('nav button[aria-current=page]').filter({hasText:'知识'}).waitFor();await snap('case-knowledge');
+  await click('首页');await input.fill('试点确认');
+  await page.getByRole('option').filter({hasText:'试点确认'}).filter({hasText:'Case'}).first().click();
+  await wait('已提交到 Case');await page.setViewportSize({width:390,height:844});await click('查看确认方案');
+  await plan.getByText('当时确认',{exact:true}).first().waitFor();await snap('case-original-narrow');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=390&&document.querySelector('.sc-body').scrollWidth<=390));
+  await page.setViewportSize({width:1440,height:900});
+  assert.equal(seen.length,afterAppend);
   // Simulate a busy observation stream, never an unavailable write API.
   await page.route('**/api/personal-link',r=>r.fulfill({status:503}));
   async function revoke(){
    const p=await postAssistant('policy',{});
    await postAssistant('policy-save',{revision:p.revision,change:{type:'revoke'}});
   }
-  await revoke();await click('首页');await input.fill('独立讨论年度需求');await input.press('Enter');
+  await revoke();await wait('原依据待核，暂不显示受限内容。');await snap('case-revoked');
+  assert.equal(await plan.getByText('按组比较',{exact:true}).count(),0);
+  await click('首页');await input.fill('独立讨论年度需求');await input.press('Enter');
   answer='首轮建议已记录';patch({questions:['人数待定']});
   await click('允许本次并发送');await wait(answer);await done();
   const afterFirst=seen.length;

@@ -58,6 +58,14 @@ export function assistantClient(workspaceId:string,actorId:string){
    if(!result?.key||!Array.isArray(result.actions)||!Array.isArray(result.strategies))throw Error('UNKNOWN');
    return result;
   },
+  async origin(caseId:string,taskId:string){
+   const r=await post('','plan-origin',{caseId,object:taskId});
+   return r?.origin===true?taskId:'';
+  },
+  plans(caseId:string,talk=''):Promise<import('../shared/gsa.ts').CasePlans>{
+   return post('','case-plans',{caseId,talk});
+  },
+  modes():Promise<{restricted:boolean;modes:Record<string,string>}>{return post('','plan-modes')},
   async submission(draftId:string,operationId='',caseId=''):Promise<import('../shared/gsa.ts').SubmissionStatus>{
    const result=caseId?await post('','case-receipt',{caseId}):await post('','submission',{draftId,operationId});
    if(result?.state==='absent'||result?.state==='pending')return result;

@@ -1,4 +1,5 @@
 import {uuid} from '../../shared/cloud-knowledge.ts';
+import {readPlans,planModes} from '../gsa-plans.ts';
 import {previewStore,type PlanningPort} from '../gsa-preview.ts';
 import {workDay} from '../../shared/daily.ts';
 import {localBusiness} from '../business.ts';
@@ -465,6 +466,23 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
    if(Object.keys(x).sort().join()!==required)reject();
   }
   if(typeof c!=='string')reject();
+  if(action==='plan-origin'){
+   keys('caseId','object');
+   if(c||!planning||!uuid(x.caseId)||!uuid(x.object))reject();
+   const t=api.get('task',w,x.object);
+   if(t.caseId!==x.caseId)reject(403,'FORBIDDEN');
+   return {origin:planning.decisions.forTask(t.id,s=>s.caseId===t.caseId).length>0};
+  }
+  if(action==='case-plans'){
+   keys('caseId','talk');
+   if(c||!planning||!uuid(x.caseId)||x.talk!==''&&!uuid(x.talk))reject();
+   api.get('case',w,x.caseId);
+   return readPlans(api,w,planning.decisions,x.caseId,x.talk,checkedHistory);
+  }
+  if(action==='plan-modes'){
+   keys();if(c||!planning)reject();
+   return planModes(api,w,planning.decisions,checkedHistory);
+  }
   if(action==='case-receipt'){
    keys('caseId');
    if(c||!planning||!uuid(x.caseId))reject();

@@ -71,7 +71,9 @@ export function SixWorkspace({caseForm,refresh,topic,setTopic,caseAction,directo
   go(discussionPath(id));
  }
  // The task rail has its own local directory, independent of the open detail.
- useLinkChanges(atHome,kind=>{if(kind==='work'||kind==='ready')box.retry()});
+ useLinkChanges(atHome||calendar,kind=>{if(kind==='work'||kind==='ready')box.retry()});
+ // A Case can change while the task rail is inactive, even on the same tab.
+ useEffect(()=>{if(calendar)box.retry()},[calendar]);
  const context=atHome?topic?'任务':'快记':path.startsWith('/knowledge')?'知识':path.startsWith('/starmap')?'星图':path.startsWith('/cases')?'Case':path.startsWith('/mail')?'协作':'任务';
  const [goals,shelf]=useState(''),positions=useRef(new Map<string,number>()),focus=useRef(''),rows=useRef(new Map<string,string>()),origin=useRef('');
  const [map,start]=useState<{id:string;temporary:boolean;source:string}|null>(null);

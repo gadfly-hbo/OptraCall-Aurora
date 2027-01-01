@@ -3,6 +3,8 @@ import {createContext,useContext,useEffect,useRef,useState,type ReactNode} from 
 import type {CaseRoot} from '../shared/root-contracts.ts';
 import type {ManagementDirectory} from '../shared/management-contracts.ts';
 import type {CaseStrategyView} from '../shared/case-strategy-contracts.ts';
+import {useLinkChanges} from './link-changes.ts';
+import {PlanHistory} from './gsa-plans.tsx';
 import {CaseReceipt} from './gsa-receipt.tsx';
 import {CaseDiscussions} from './gsa-discussion.tsx';
 import {createCaseStrategyClient} from './case-strategy-api.ts';
@@ -129,7 +131,9 @@ type DetailProps={item:CaseRoot;edit():void;status(value:'active'|'observing',re
 export function CaseDesk({item,edit,status:apply,busy,lifecycle,reason,history,results,records,planning}:DetailProps){
  const t=useContext(CaseTools)!,hub=useHub(),w=item.workspaceId,id=item.id,a=t.directory.actor.id;
  const [page,show]=useState(''),[view,load]=useState<CaseStrategyView>(),[failed,fail]=useState(false);
- const [grouped,group]=useState(false),ref=usePosition(id,!!view);
+ const [source,planned]=useState(''),[preference,group]=useState<boolean>();
+ const grouped=preference??source===id,ref=usePosition(id,!!view);
+ useLinkChanges(source===id,kind=>{if(kind==='work')t.changed()});
  useEffect(()=>{
   const c=new AbortController();fail(false);
   void createCaseStrategyClient().view(w,id,c.signal).then(x=>{if(!c.signal.aborted)load(x)},()=>{if(!c.signal.aborted){load(undefined);fail(true)}});
@@ -149,11 +153,12 @@ export function CaseDesk({item,edit,status:apply,busy,lifecycle,reason,history,r
  const sub=['决定与反馈','共同约定','关键节点','成果','全部历史'].includes(page);
  return <div className="sc-scroll" ref={ref}><section className="sc-body">
  <div className="sc-crumb"><Mobile/><button className="sc-back" aria-label={uiText("返回 Case")} onClick={()=>t.go(t.rows.get('returnGroup')||'/cases')}><Icon name="back" /> Case</button><CaseLink id={id} name={item.name} go={t.go} changed={t.changed}/></div>
- <CaseReceipt key={w+a+id} w={w} actor={a} id={id} go={t.go} names={new Map([...own,...refs.flatMap(r=>r.task.item?[{item:r.task.item}]:[])].map(x=>[x.item.id,x.item.name]))}/>
+ <CaseReceipt planned={()=>planned(id)} key={w+a+id} w={w} actor={a} id={id} go={t.go} names={new Map([...own,...refs.flatMap(r=>r.task.item?[{item:r.task.item}]:[])].map(x=>[x.item.id,x.item.name]))}/>
  <div className="sc-head"><h1>{item.name}</h1>
  {!closed&&<AssistantEntry className="sx-icon sx-spark" symbol={uiText("梳理本案")} sheetTitle={uiText("推进本案")} target={{kind:'case',object:id,version:item.revision}}>✧</AssistantEntry>}
  <MapButton id={id}/><button className="sx-icon" aria-label={uiText("更多")} onClick={()=>show('更多')}>···</button></div>
  <MainTarget id={id}/>
+ {source===id&&<PlanHistory key={w+a+id} w={w} actor={a} caseId={id} go={t.go}/>}
  <CaseDiscussions key={id} id={id} closed={closed} go={t.go}/>
  {view&&!failed&&own.length>0&&<small className="sc-sub">{uiText("已完成")} {own.filter(t=>t.item.status==='done').length} / {own.length} · {uiText("本案任务")}</small>}
  {agreement&&<button className="sc-agreement" onClick={()=>show('共同约定')}>{agreement.content}</button>}

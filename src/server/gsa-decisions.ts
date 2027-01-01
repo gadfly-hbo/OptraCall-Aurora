@@ -11,7 +11,7 @@ import {RootCommandError} from './root-commands.ts';
 import {gsaDrafts} from './gsa-drafts.ts';
 import {preparePlanObjects,type ObjectPlan,type ObjectBinding,type ObjectReceipt} from './gsa-objects.ts';
 
-type Confirmed=Omit<ObjectPlan,'authorization'|'content'>&{conversation:string;range:string;previous:string|null;request?:string};
+type Confirmed=Omit<ObjectPlan,'authorization'|'content'>&{conversation:string;range:string;previous:string|null;accessStamp?:string;request?:string};
 type Access={draftId:string;range:string;conversation:string;caseId:string;sources:string[]};
 type Row=Record<string,SQLOutputValue>;
 function conflict():never{throw new RootCommandError('REVISION_CONFLICT')}
@@ -75,7 +75,7 @@ function originalsDigest(db:DatabaseSync,w:string,actorId:string,out:ObjectRecei
 }
 
 interface Snapshot {
- request?:string;
+ request?:string;accessStamp?:string;
  newCase:boolean;evidence:string;
  actor:LocalActor;at:string;caseName:string;range:string;conversation:string;
  key:string;confirmation:string;revisionDigest:string;sources:string[];
@@ -83,7 +83,8 @@ interface Snapshot {
 }
 function decision(row:Row,receipt:ObjectReceipt,content:Content){
  const raw=parse<Snapshot>(row.snapshot);
- if(!exact(raw,['newCase','evidence','actor','at','caseName','range','conversation','key','confirmation','revisionDigest','sources','originals',...('request' in raw?['request']:[])])||
+ if(!exact(raw,['newCase','evidence','actor','at','caseName','range','conversation','key','confirmation','revisionDigest','sources','originals',...('request' in raw?['request']:[]),...('accessStamp' in raw?['accessStamp']:[])])||
+    'accessStamp' in raw&&(typeof raw.accessStamp!=='string'||!/^[a-f0-9]{64}$/u.test(raw.accessStamp))||
     'request' in raw&&(typeof raw.request!=='string'||!/^[a-f0-9]{64}$/u.test(raw.request))||
     !strings(raw.sources)||!uuid(raw.conversation)||!exact(raw.actor,['id','name','kind']))invalid();
  const {originals,...snapshot}=raw,nodes=projection(content,receipt.bindings,originals);
@@ -135,6 +136,18 @@ export function gsaDecisions(db:DatabaseSync,w:string,identity:LocalActor,epoch:
   if(draftId!==d.draftId||request!==undefined&&d.request!==request)conflict();
   return {state:'committed',draftId,operationId:d.id,version:d.version,caseId:d.caseId,newCase:d.newCase,
    bindings:d.nodes.map(({nodeId,kind,id,version,effect})=>({nodeId,kind,id,version,effect})),intents:d.intents};
+ }
+ function submittedCases(){
+  active();
+  return db.prepare('SELECT DISTINCT case_id FROM gsa_decisions WHERE workspace_id=? AND actor_id=?').all(...owner).map(row=>String(row.case_id));
+ }
+ function original(id:string,stamp:string){
+  active();
+  const row=db.prepare('SELECT * FROM gsa_decisions WHERE workspace_id=? AND actor_id=? AND id=?').get(...owner,id);
+  if(!row||!stamp)return;
+  const d=readDecision(db,w,row);
+  if(d.accessStamp!==stamp)return;
+  return parse<Content>(db.prepare('SELECT content FROM gsa_revisions WHERE draft_id=? AND revision=?').get(d.draftId,d.revision)?.content);
  }
  function lastSubmission(caseId:string){
   active();
@@ -202,7 +215,7 @@ export function gsaDecisions(db:DatabaseSync,w:string,identity:LocalActor,epoch:
     }
     const inherited=out.bindings.filter(b=>b.effect!=='new').map(b=>
      b.kind==='action'?'task:'+b.id:b.kind+':'+b.id+':'+b.version);
-    const snapshot:Snapshot={...(x.request?{request:x.request}:{}),newCase:!v.target,evidence:originalsDigest(db,w,actor.id,out,content,!v.target),actor,at:new Date().toISOString(),caseName:v.target?.name??v.goal.name.trim(),range,conversation,
+    const snapshot:Snapshot={...(x.accessStamp?{accessStamp:x.accessStamp}:{}),...(x.request?{request:x.request}:{}),newCase:!v.target,evidence:originalsDigest(db,w,actor.id,out,content,!v.target),actor,at:new Date().toISOString(),caseName:v.target?.name??v.goal.name.trim(),range,conversation,
      key:v.key,confirmation,revisionDigest:String(revision.digest),originals,
      sources:[...new Set([...draft.history.flatMap(h=>h.sources),...inherited,...x.materials.map(m=>'knowledge:'+m.id+':'+m.version)])]};
     const row=db.prepare('INSERT INTO gsa_decisions VALUES (?,?,?,?,?,?,?,?,?,?) RETURNING *').get(
@@ -217,7 +230,7 @@ export function gsaDecisions(db:DatabaseSync,w:string,identity:LocalActor,epoch:
   }
   return {commit};
  }
- return {prepare,latest,byDraft,receipt,history,forTask,submission,lastSubmission};
+ return {prepare,latest,byDraft,receipt,history,forTask,submission,lastSubmission,submittedCases,original};
 }
 export type Decisions=ReturnType<typeof gsaDecisions>;
 

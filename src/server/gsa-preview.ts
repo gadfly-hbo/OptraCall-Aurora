@@ -13,6 +13,11 @@ function invalid():never{throw new RootCommandError('INVALID_INPUT')}
 function conflict():never{throw new RootCommandError('REVISION_CONFLICT')}
 const name=(s:string)=>s.trim().normalize('NFKC').toLowerCase();
 
+// Bind disclosure rights independently of mutable titles, dates and Case revisions.
+export function planAccessStamp(api:AssistantAccess,c:string){
+ const thread=api.assistant.read(c),p=api.assistant.policy.read();
+ return digest([thread.target,thread.scope,p.epoch,api.processor?.(),api.modelSettings.read()?.revision]);
+}
 export interface PlanningPort {
  decisions:import('./gsa-decisions.ts').Decisions;
  goals:Pick<import('../shared/goal-contracts.ts').GoalCommands,'list'|'state'>;
@@ -132,7 +137,7 @@ export function previewStore(api:AssistantAccess,w:string,port?:PlanningPort){
    return {kind:'knowledge' as const,workspaceId:w,id,version,fingerprint:api.knowledge.version(w,id,version).version.fingerprint};
   });
   const {decisions}=port;
-  const plan=await decisions.prepare({conversation,operationId,range:ctx.digest,impact:{...impact,picks},goal,materials,request,
+  const plan=await decisions.prepare({conversation,operationId,range:ctx.digest,impact:{...impact,picks},goal,materials,request,accessStamp:planAccessStamp(api,conversation),
    previous:v.target?decisions.latest(v.target.id):null},()=>{
     ctx.verifyAccess();
     const ticket=active.get(conversation);

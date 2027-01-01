@@ -30,7 +30,8 @@ function validate(t:Topic,w:string){
 }
 export type ReadSource=Source&{text:string};
 export function metadata({text:_text,...source}:ReadSource){return source;}
-export async function collectSources(api:AssistantAccess,w:string,thread:Thread,turnOmissions?:string[]){
+export async function collectSources(api:AssistantAccess,w:string,thread:Thread,turnOmissions?:string[],
+ sealed?:{draftId:string;conversation:string;content:{intent:string}}){
  const {target:t}=thread;
  let {scope}=thread;
  validate(t,w);
@@ -42,7 +43,10 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
   if(draft.target?t.kind!=='case'||id!==draft.target.caseId||v!==draft.target.version:t.kind!=='workspace')invalid();
   return {...draft,read:new Set<string>(),proposal:undefined as {patch:unknown;sources:string[]}|undefined};
  }
- const gsa=t.part==='gsa'?bind():undefined;
+ // A sealed discussion is read-only. Never expose it as an editable draft.
+ const draft=t.part==='gsa'&&!sealed?bind():undefined;
+ if(sealed&&(t.part!=='gsa'||thread.conversation!==sealed.conversation))invalid();
+ const gsa=draft??sealed;
  const {workspace}=api.workspaceSettings.read(w);
  const policy=api.assistant.policy.read(),grant=policy.grant;
  const omitted=t.kind==='task'&&t.part!=='check'?turnOmissions??api.assistant.policy.omissions(id):undefined;
@@ -140,9 +144,10 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
  const historicalReads=new Map<string,{key:string;at:string;hash:string}>();
  const verifySources:(()=>boolean)[]=[];
  function verifyAccess(){
-  if(gsa){
+  if(sealed&&thread.revision!==api.assistant.read(thread.conversation).revision)throw new RootCommandError('REVISION_CONFLICT');
+  if(draft){
    const live=api.drafts!.bound(thread.conversation);
-   if(live.draftId!==gsa.draftId||live.revision!==gsa.revision||thread.revision!==api.assistant.read(thread.conversation).revision||
+   if(live.draftId!==draft.draftId||live.revision!==draft.revision||thread.revision!==api.assistant.read(thread.conversation).revision||
       !verifySources.every(check=>check()))throw new RootCommandError('REVISION_CONFLICT');
   }
   for(const [key,hash] of discoveryProof){
@@ -1270,5 +1275,5 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
    background.push(...selected.filter(x=>!adjacent.includes(x)));
   }
  }
- return {maySelectGoal:(key:string)=>!!gsa&&!scope.exclude.includes(key)&&permitted(key),gsa,historicalReads,omitted,use,background,decisionReferences,coveredCase,privateTurn,restore,focus:focus?.key,expand,staleHistory,learning,associations:new Map<string,'background'|'conflict'>(),carried:new Set<string>(),dependencyKeys,passages:[] as string[],locked,title,stale,catalog,allowed,eligible,manualOnly,verifyAccess,reviewedBaseline,mirrorsSaved,baseline:digest([t,baseline]),digest:range};
+ return {maySelectGoal:(key:string)=>!!gsa&&!scope.exclude.includes(key)&&permitted(key),gsa:draft,historicalReads,omitted,use,background,decisionReferences,coveredCase,privateTurn,restore,focus:focus?.key,expand,staleHistory,learning,associations:new Map<string,'background'|'conflict'>(),carried:new Set<string>(),dependencyKeys,passages:[] as string[],locked,title,stale,catalog,allowed,eligible,manualOnly,verifyAccess,reviewedBaseline,mirrorsSaved,baseline:digest([t,baseline]),digest:range};
 }
