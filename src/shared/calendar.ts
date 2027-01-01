@@ -1,4 +1,4 @@
-import {sameAction,validDay,workDay,type DayPlan,type DailyItem} from './daily.ts';
+import {plannedAction,sameAction,validDay,workDay,type DayPlan,type DailyItem} from './daily.ts';
 
 export function localDate(s:string){return new Date(s+'T12:00:00')}
 export function realDate(s:string){return /^\d{4}-\d\d-\d\d$/.test(s)&&workDay(localDate(s))===s}
@@ -15,6 +15,10 @@ export const itemsAt=(days:DayPlan[],date:string)=>days.find(d=>d.date===date)?.
 
 /** A compare-and-set on just the affected days, evaluated inside the personal lock. */
 export function move(days:DayPlan[],item:DailyItem,from:string|null,to:string|null,today=workDay()):CalendarChange{
+ // The calendar's add sheet and due-date rows may have no source date.
+ // Include any existing active placement in both the CAS and its inverse.
+ if(!from&&to&&plannedAction(item.action))
+  from=days.find(d=>d.date>=today&&d.items.some(x=>sameAction(x,item)))?.date??null;
  if(from===to)throw Error('Same day');
  const dates=[from,to].filter((x):x is string=>x!==null);
  const before=dates.map(date=>({date,items:itemsAt(days,date)}));

@@ -3,7 +3,7 @@ import {createContext,useContext,useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import type {MailDirectory} from '../shared/mail-contracts.ts';
 import type {AssistantView} from '../shared/assistant.ts';
-import {roundKey,actionName,type DailyFacts,sameAction,workDay,type DailyItem} from '../shared/daily.ts';
+import {plannedAction,roundKey,actionName,type DailyFacts,sameAction,workDay,type DailyItem} from '../shared/daily.ts';
 import {useHub} from './workspace-hub-state.ts';
 import {usePreparation} from './preparation.tsx';
 import {Icon} from './ui.tsx';
@@ -96,7 +96,9 @@ function Work({compact,plan,box,ids,filter,path,navigate,read,reader,narrow}:Pro
  const ai=usePreparation(w,a,mode==='report');
  const days=h.personal?.days??[],items=days.find(x=>x.date===date)?.items??[];
  const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
- const carry=days.find(x=>x.date===workDay(yesterday))?.items.filter(x=>status(box,x)==='待办理'&&!items.some(i=>sameAction(i,x)))??[];
+ const carry=days.find(x=>x.date===workDay(yesterday))?.items.filter(x=>status(box,x)==='待办理'&&!items.some(i=>sameAction(i,x))&&
+  (!plannedAction(x.action)||!days.some(d=>d.date>date&&d.items.some(i=>sameAction(i,x)))&&
+   !h.personal?.removedPlans?.some(i=>sameAction(i,x))))??[];
  const done=items.filter(x=>status(box,x)==='已办理').length;
  const pending=items.filter(x=>status(box,x)==='待办理');
  const row=(id:string)=>box.threads.find(t=>t.task.item.id===id);

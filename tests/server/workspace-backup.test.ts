@@ -37,7 +37,7 @@ async function fixture(t:TestContext,cloudEnvironment:NodeJS.ProcessEnv={},mailT
   const r=await post('preview',file);assert.equal(r.status,200);return r.json();
  }
  function confirm(file:Uint8Array,token:string){return post('restore',file,{'X-Aurora-Preview':token,'X-Aurora-Confirm':'replace'});}
- return {dataDir,legacy,w,add,post,download,preview,confirm,get host(){return host;},async reopen(){await host.close();host=await startLocalHost(options);}};
+ return {dataDir,legacy,w,personal,add,post,download,preview,confirm,get host(){return host;},async reopen(){await host.close();host=await startLocalHost(options);}};
 }
 test('BACKUP exact bytes, atomic replacement, explicit confirmation, stale preview and restart',async t=>{
  const f=await fixture(t),original=f.add('旧版');
@@ -854,7 +854,16 @@ test('T11 v38 export and activation keep sealed history and never execute an int
   const prepared=await plan.prepare({conversation,range:'scope',operationId,impact,materials:[],previous:null,goal:'create'},()=>true);
   prepared.commit();
  }finally{db.close()}
+ // T15 A moved item stays at the chosen date. Only its own intent may be restored.
+ const task=f.host.management.list('task',w)[0]!.id,action='self:'+operationId+':'+a;
+ const days=[{date:'2099-03-07',items:[{task,action}]}];
+ Object.assign(f.personal,{days});
  const data=await f.download();
+ for(const invalid of [{task:randomUUID(),action},{task,action:'prepare:'+operationId+':'+a},{task,action:'self:'+randomUUID()+':'+a}]){
+  Object.assign(f.personal,{days:[{date:'2099-03-07',items:[invalid]}]});
+  const rejected=await f.post('export');await rejected.arrayBuffer();assert.equal(rejected.status,422);
+ }
+ Object.assign(f.personal,{days});
  for(const table of ['root_events','brief_events','brief_versions']){
   const version=table==='brief_versions',name=table+(version?'_immutable':'_no_delete');
   const source=new DatabaseSync(join(f.dataDir,'aurora.sqlite'),{readOnly:true});
@@ -869,6 +878,8 @@ test('T11 v38 export and activation keep sealed history and never execute an int
  assert.equal(v.schema,38);
  assert.equal((await f.confirm(data,v.token)).status,200);
  await f.reopen();
+ const prefs=await fetch(f.host.origin+'/api/workspace/backup/status').then(x=>x.json());
+ assert.deepEqual(prefs.personal.days,days);
  const r=f.host.management;
  assert.equal(r.list('task',w).length,1);
  assert.equal(r.collaboration.view(w,r.list('task',w)[0]!.id).handoffs.length,0);

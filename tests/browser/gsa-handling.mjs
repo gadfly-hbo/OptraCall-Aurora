@@ -4,6 +4,10 @@ import assert from 'node:assert/strict';
 // task, version, receipt, delivery and acceptance commands on the isolated Host.
 export async function handleActions({page,host,receipt,post,click,wait,snap,result}){
  const [a,b]=receipt.intents.map(i=>i.taskId);
+ const done=async i=>{
+  const daily=(await result('mail')).threads.find(t=>t.task.item.id===i.taskId).daily;
+  return daily.completed.includes([i.action,receipt.operationId,i.nodeId].join(':'));
+ };
  const task=id=>page.goto(host.origin+'/tasks/'+id+'#gsa');
  const field=name=>page.getByLabel(name,{exact:true});
  const close=()=>page.getByRole('dialog').waitFor({state:'hidden'});
@@ -15,6 +19,7 @@ export async function handleActions({page,host,receipt,post,click,wait,snap,resu
  await page.locator('.td-result').getByText(note).waitFor();await snap('duty-self');
  const self=await get(a,'self-completions');
  assert.equal(self.current.note,note);assert.equal(self.item.status,'done');
+ assert(await done(receipt.intents[0]));assert(!await done(receipt.intents[1]));
  await task(b);
  const brief=await get(b,'brief');
  assert.equal(brief.current.body,'');assert(brief.draft.body.includes('20%'));
@@ -26,6 +31,7 @@ export async function handleActions({page,host,receipt,post,click,wait,snap,resu
  const name=await field('拟接收人').inputValue();
  assert(name);await snap('duty-review');await click('记为已准备');
  await wait('准备已核，尚未交接 · V2');await snap('duty-prepared');
+ assert(await done(receipt.intents[1]));
  const view=()=>get(b,'collaboration');
  assert.equal((await view()).handoffs.length,0);
  const route='/api/tasks/'+b+'/collaboration/';

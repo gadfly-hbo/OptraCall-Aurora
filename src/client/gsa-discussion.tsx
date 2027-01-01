@@ -1,3 +1,4 @@
+import {allowInitialApply,markOrigin} from './gsa-calendar.ts';
 import {useEffect,useRef,useState,type RefObject} from 'react';
 import {useEditing,whileAlone} from './gsa-presence.ts';
 import {ImpactReview} from './gsa-impact.tsx';
@@ -271,7 +272,12 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
   // on this history entry must retain the exact submission, even after V2.
   const h=window.history;
   h.replaceState({...h.state,gsaReceipt:{caseId,draftId,operationId}},'',location.href);
-  if(localStorage.getItem(storage)===operationId)localStorage.removeItem(storage);
+  try{
+   if(localStorage.getItem(storage)===operationId){
+    localStorage.removeItem(storage);
+    if(saved.intents.length)allowInitialApply(operationId);
+   }
+  }catch{/* The committed receipt remains readable without automatic scheduling. */}
  }
  async function commit(){
   if(!impact||!view||input||!preview||impact.counts.pending||pending)return;
@@ -282,6 +288,7 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
    if(prior){remember(prior);return}
    const op=crypto.randomUUID();
    try{localStorage.setItem(storage,op)}catch{report('无法保存操作号，未提交。');return}
+   try{markOrigin(d.workspace.id,d.actor.id,draftId,op)}catch{/* Preserve the core submission even when the calendar is unavailable. */}
    try{
     const saved=await api.submit(conversation,draftId,op,{key:impact.key,picks:impact.picks,
      revision:view.thread.revision,expectedDraftRevision:impact.revision,range:view.range});

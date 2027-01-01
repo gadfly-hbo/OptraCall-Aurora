@@ -1,5 +1,14 @@
 // English UI catalog. Keys are the original Simplified Chinese system copy.
 export const english:Readonly<Record<string,string>>={
+ "项安排待恢复": "items need recovery",
+ "只补缺项": "Restore missing only",
+ "重新核对本机安排": "Recheck on this device",
+ "正在核对本人安排": "Checking your calendar",
+ "待恢复": "Needs recovery",
+ "本机待核": "Unverified on this device",
+ "已移出": "Removed",
+ "日期已过": "Date passed",
+ "已办": "Handled",
  "本人自做": "Doing it myself",
  "改分工": "Change assignment",
  "核对交接准备": "Review handoff preparation",
