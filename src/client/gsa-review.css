@@ -1,0 +1,68 @@
+.gs-page:has(.gr){flex:1;display:flex;flex-direction:column}
+.gs-page:has(.gr) .gs-wrap{display:flex;flex:1;flex-direction:column;margin:0 auto;padding-bottom:0}
+.gr{display:flex;flex-direction:column;flex:1;min-width:0;font-size:14px}
+.gr>*{flex:none}
+.gr .text-link,.gr details{align-self:flex-start;color:var(--accent);margin:8px 0}
+.gr-intent{border-left:3px solid var(--edge);padding-left:12px;margin:13px 0 20px;white-space:pre-wrap;color:var(--muted)}
+.gr-intent strong,.gr details p{color:var(--ink)}
+.gr-goal,.gr-head,.gr footer,.gr-controls{display:flex;align-items:center;gap:12px}
+.gr-goal{align-items:flex-start;border:1px solid var(--edge);background:color-mix(in srgb,var(--tint) 48%,var(--paper));padding:15px 17px;border-radius:15px}
+.gr-goal>div{flex:1;min-width:0}
+.gr-goal>svg{border-radius:12px;background:var(--paper);padding:7px;width:40px;height:40px;flex:none;color:var(--accent)}
+.gr-goal strong,.gr-head b{font-size:12px;color:var(--accent)}
+.gr-goal h2{font-size:18px;margin:3px 0;white-space:pre-wrap}
+.gr-goal p,.gr-group>p,.gr-hint,.gr-dialog p{font-size:13px;color:var(--muted)}
+.gr-goal p:empty{display:none}
+.gr-head b{background:var(--tint);padding:3px 8px;border-radius:6px;white-space:nowrap}
+.gr-head h3{font-size:16px;margin:0;min-width:0;white-space:pre-wrap}
+.gr-head button,.gr-goal button{flex:none;min-height:32px;min-width:30px;color:var(--muted)}
+.gr-head .text-link{align-self:center;color:var(--accent);margin:0}
+.gr-tree{padding:0 0 0 14px}
+.gr-group{position:relative;padding:16px 0 0 22px}
+.gr-group:before,.gr-group:after{content:"";position:absolute;left:0;border-left:1px solid var(--edge)}
+.gr-group:before{top:0;height:32px;width:16px;border-bottom:1px solid var(--edge);border-radius:0 0 0 11px}
+.gr-group:not(:last-child):after{top:22px;bottom:0}
+.gr-list{border:1px solid var(--edge);border-radius:12px;margin-top:7px}
+.six button.gr-action{display:grid;grid-template-columns:4ch minmax(30%,1fr) minmax(0,auto) minmax(0,auto) 16px;align-items:center;gap:12px;width:100%;text-align:left;min-height:49px;padding:11px 14px;font-size:14px;border-radius:0;white-space:pre-wrap;color:var(--ink)}
+.six .gr-action+.gr-action{border-top:1px solid var(--line)}
+.six .gr-action:hover,.gr footer button:hover,.gr-head button:hover,.gr-goal button:hover{color:var(--accent);background:var(--hover)}
+.gr-action strong,.gr-action span{overflow-wrap:anywhere;min-width:0}
+.gr-action strong{font-weight:500}
+.gr-action span{font-size:12px;color:var(--muted);max-width:14em}
+.gr-action .gr-owner{background:var(--hover);color:var(--accent);padding:3px 7px;border-radius:6px}
+.gr-action svg{color:var(--muted)}
+.gr-hint{padding-bottom:30px}
+.gr footer{padding:15px 0 calc(15px + env(safe-area-inset-bottom));position:sticky;bottom:0;background:var(--paper);box-shadow:0 -8px 18px #12203608;border-top:1px solid var(--line);margin-top:auto;z-index:1}
+.gr footer small{margin-left:auto}
+.gr footer button,.gr-controls button{padding:9px 14px;border:1px solid var(--edge);border-radius:10px;font-size:14px}
+.gr button{scroll-margin-bottom:96px}
+.six dialog.gr-dialog{width:min(568px,93vw);max-height:90dvh;overflow:auto;padding:24px;overflow-wrap:anywhere;background:var(--paper);color:var(--ink);border:1px solid var(--edge);border-radius:17px}
+.gr-dialog::backdrop{background:#111e3544;backdrop-filter:blur(2px)}
+.gr-dialog form,.gr-dialog fieldset,.gr-dialog label{display:grid;gap:12px;min-width:0}
+.gr-dialog form{margin:16px 0 0}
+.gr-dialog fieldset{margin:0;border:0;padding:0;grid-template-columns:minmax(0,1fr)}
+.gr-dialog label{gap:6px;color:var(--muted);font-size:13px}
+.gr-dialog .text-link{justify-self:start}
+.gr-dialog :is(select,textarea){max-width:100%;min-width:0;width:100%;padding:10px;font-size:15px;border:1px solid var(--edge);border-radius:10px;resize:vertical;background:var(--paper);color:var(--ink)}
+.gr-dialog p{white-space:pre-wrap;margin:0}
+.gr-dialog [role=alert]{color:var(--ink);font-weight:bold}
+.gr-controls{margin-top:8px;justify-content:flex-end}
+.six .gr-controls .gs-primary{width:auto;margin:0}
+@media(max-width:760px){
+ .gr-tree{padding-left:6px}
+ .gr-goal{padding:14px}
+ .gr-goal>svg{display:none}
+ .gr-head{gap:5px}
+ .gr-head h3{font-size:15px}
+ .gr-group{padding-left:15px}
+ .gr-group:before{width:10px}
+ .gr-head button{min-width:24px}
+ .gr-head .text-link{font-size:12px}
+ .six button.gr-action{grid-template-columns:auto minmax(0,1fr) auto 14px;padding:10px;gap:8px;font-size:13px}
+ .gr-action strong{grid-column:2/-1}
+ .gr-action .gr-owner{grid-column:2;justify-self:start}
+ .gr-action span{max-width:7em}
+ .gr footer{gap:6px}
+ .gr footer button{font-size:13px;padding:9px}
+ .six dialog.gr-dialog{padding:18px}
+}

@@ -6,9 +6,10 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createServer} from 'node:http';
 import {chromium} from 'playwright';
+import {DatabaseSync} from 'node:sqlite';
 import {mailHost} from './mail-host.mjs';
 
-test('T04 discussion through the unified Pi adapter, read-only generation, recovery, Case and standalone task',async t=>{
+test('T04/05 unified Pi discussion, private generation, tree edits, recovery, Case and standalone task',async t=>{
  const dir=realpathSync(mkdtempSync(join(tmpdir(),'aurora-t04-'))),path=join(dir,'ref'),seen=[];
  writeFileSync(path,randomUUID(),{mode:0o600});
 
@@ -35,7 +36,7 @@ test('T04 discussion through the unified Pi adapter, read-only generation, recov
  const host=await mailHost(join(dir,'workspace'));
  const browser=await chromium.launch({executablePath:process.env.AURORA_BROWSER_EXECUTABLE,headless:true});
  t.after(async()=>{await browser.close();await host.close();provider.closeAllConnections();provider.close();rmSync(dir,{recursive:true,force:true});});
- const evidence=process.env.AURORA_T04_EVIDENCE;
+ const evidence=process.env.AURORA_T05_EVIDENCE??process.env.AURORA_T04_EVIDENCE;
  const context=await browser.newContext({viewport:{width:1440,height:900}});
  const page=await context.newPage();page.setDefaultTimeout(6000);
  const {workspace,actor}=await (await page.request.get(host.origin+'/api/management')).json();
@@ -89,8 +90,14 @@ test('T04 discussion through the unified Pi adapter, read-only generation, recov
   await page.getByRole('checkbox',{name:'在本讨论后续回合沿用此范围'}).check();
   await snap('grant');
   answer='先筛选试点门店。门店和提升幅度尚未确定。';
-  const action={title:'筛选门店',due:'',assignee:'自做',brief:'按历史覆盖范围筛选'};
-  patch({outline:{goal:'老客户召回试点',strategies:[{title:'小范围验证',actions:[action,{...action,title:'整理名单',assignee:'运营',brief:'按获准范围分组'}]}]},questions:['试点门店待定']});
+  const strategy=['小范围试点并减少打扰','核对执行并通过对照判断是否值得扩大'];
+  const actions=[
+   ['核对四组客群范围，排除近期已触达者','自做','核对可用资料，列出范围与未确认项。'],
+   ['拟定候选方案，预留 20% 对照组','运营同事','待 A1 确定范围。提交分组方案，触达另行审批。'],
+   ['核对门店执行及未触达情况','店长','外部审批与试点后，索取按组汇总的执行回执。'],
+   ['复盘次月回流差异，提出下一步建议','自做','次月快照可用后核对 A3，缺项列为判断限制。']
+  ].map(([title,assignee,brief])=>({title,assignee,brief,due:''}));
+  patch({outline:{goal:'验证单店召回能否带来额外回流',criterion:'次月按原分组比较回流率，单列实际触达和重复打扰情况。',strategies:strategy.map((title,i)=>({title,actions:actions.slice(2*i,2*i+2)}))},questions:['试点门店待定']});
   await click('授权本讨论并发送');await wait(answer);await done();
   assert.deepEqual(await count(),[0,0]);assert.equal(events.filter(x=>x==='/api/assistant/send').length,1);
   await snap('first');
@@ -105,8 +112,21 @@ test('T04 discussion through the unified Pi adapter, read-only generation, recov
   await click('稍后继续');await page.locator('.gs-recent button').first().click();
   await wait('已补充意见 · 触达前我审批');assert.equal(await more.inputValue(),'暂未发出');
   await more.fill('');await snap('discussion');
+  const formal=async()=>{
+   const db=new DatabaseSync(join(dir,'workspace','aurora.sqlite'),{readOnly:true});
+   try{
+    const counts=['cases','tasks','goals','case_strategies','handoffs'].map(t=>db.prepare('SELECT count(*) n FROM '+t).get().n);
+    const calendar=await page.evaluate(()=>Object.entries(localStorage).filter(([k])=>k.startsWith('aurora.wh.personal:')));
+    return {counts,calendar};
+   }finally{db.close()}
+  };
+  const original=await formal();
+  assert.deepEqual(original.counts,[0,0,0,0,0]);
   await generate.click();await wait('稍后提交');assert.deepEqual(await count(),[0,0]);
   await snap('preview');const before=seen.length;
+  assert.deepEqual(await formal(),original);
+  await reviewJourney({page,actions,strategy,click,wait,snap,events,postAssistant});
+  assert.deepEqual(await formal(),original);
   await click('稍后提交');await page.locator('.gs-recent button').first().click();await wait('稍后提交');
   assert.equal(seen.length,before);
   await click('继续讨论');await page.setViewportSize({width:390,height:844});
@@ -207,3 +227,82 @@ test('T04 discussion through the unified Pi adapter, read-only generation, recov
   throw e;
  }finally{await context.close()}
 });
+
+async function reviewJourney({page,actions,strategy,click,wait,snap,events,postAssistant}){
+ const groups=page.locator('.gr-group'),rows=page.locator('.gr-action'),dialog=page.getByRole('dialog');
+ const first=page.getByRole('button',{name:'修改策略 S1',exact:true});
+ await first.waitFor();
+ await wait('次月按原分组比较回流率，单列实际触达和重复打扰情况。');
+ assert.equal(await groups.count(),2);
+ for(const [i,x] of actions.entries()){
+  const section=groups.nth(Math.floor(i/2));
+  assert.ok((await section.innerText()).includes(strategy[Math.floor(i/2)]));
+  const line=await section.locator('.gr-action').nth(i%2).innerText();
+  for(const label of ['A'+(i+1),x.title,x.assignee])assert.ok(line.includes(label),label);
+ }
+ const ref=await page.request.post(new URL('/api/gsa/drafts',page.url()).href,{headers:{Origin:new URL(page.url()).origin,'X-Aurora-Request':'1'},
+  data:{action:'locate',draftId:new URL(page.url()).searchParams.get('draft')}});
+ const {conversation}=await ref.json(),read=()=>postAssistant('view',{conversation});
+ const start=await read(),writes=()=>events.filter(x=>x==='/api/assistant/review').length;
+ await first.focus();await page.keyboard.press('Enter');await click('删除策略');
+ await wait('删除策略并改挂行动');
+ for(const [i,x] of actions.slice(0,2).entries()){
+  assert.ok((await dialog.innerText()).includes('A'+(i+1)));
+  assert.ok((await dialog.innerText()).includes(x.title));
+ }
+ await snap('impact');await click('取消');await dialog.waitFor({state:'hidden'});
+ assert.ok(await first.evaluate(e=>e===document.activeElement));
+ assert.equal(writes(),0);
+ assert.deepEqual((await read()).planning,start.planning);
+ await page.setViewportSize({width:390,height:844});await snap('tree-narrow');
+ await first.click();await click('删除策略');
+ const dest=page.getByLabel('所属策略',{exact:true});
+ await dest.selectOption({index:1});await snap('transfer-narrow');
+ await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
+ assert.equal((await read()).draftRevision,start.draftRevision);assert.equal(writes(),0);
+ await click('修改目标');await page.getByLabel('判断标准',{exact:true}).fill('次月按原分组比较回流率，另核对重复打扰情况。');
+ await click('保存修改');await dialog.waitFor({state:'hidden'});
+ await first.click();await page.getByLabel('策略说明',{exact:true}).fill('在一家门店验证');
+ await click('保存修改');await wait('在一家门店验证');
+ await rows.nth(1).click();await snap('action-narrow');await dest.selectOption({index:1});await click('保存草稿');
+ await dialog.waitFor({state:'hidden'});
+ assert.equal(await groups.first().locator('.gr-action').count(),1);
+ const moved=await read(),nodes=moved.planning.content.nodes;
+ const a2=start.planning.content.nodes.find(n=>n.title===actions[1].title);
+ assert.deepEqual(nodes.find(n=>n.nodeId===a2.nodeId),{...a2,parent:nodes.find(n=>n.title===strategy[1]).nodeId});
+ // Move the same action back via keyboard before the atomic group transfer.
+ const a2row=rows.filter({hasText:actions[1].title});
+ await a2row.focus();await page.keyboard.press('Enter');await dest.selectOption({value:a2.parent});
+ assert.equal(await dest.inputValue(),a2.parent);
+ await page.getByRole('button',{name:'保存草稿',exact:true}).press('Enter');await dialog.waitFor({state:'hidden'});
+ assert.deepEqual((await read()).planning.content.nodes.find(n=>n.nodeId===a2.nodeId),a2);
+ await first.click();await click('删除策略');await dest.selectOption({index:1});await click('改挂并删除策略');
+ await dialog.waitFor({state:'hidden'});assert.equal(await groups.count(),1);assert.equal(await rows.count(),4);
+ assert.equal(writes(),5);await snap('moved-narrow');
+ await click('＋ 策略');await page.getByLabel('策略',{exact:true}).fill('另行复核');await page.getByLabel('首项行动').fill('查漏');
+ await click('保存草稿');await wait('另行复核');
+ await click('＋ 行动');await page.getByLabel('任务名称',{exact:true}).fill('重复触达核查');await click('保存草稿');
+ await dialog.waitFor({state:'hidden'});assert.equal(await rows.count(),6);
+ await rows.filter({hasText:'重复触达核查'}).click();await click('移除此行动');await click('确认移除');
+ await dialog.waitFor({state:'hidden'});assert.equal(await rows.count(),5);
+ assert.ok(await page.evaluate(()=>document.querySelector('.sx-main-area').scrollWidth<=innerWidth));
+ const end=await read();assert.equal(end.draftRevision,start.draftRevision+8);assert.ok(end.planning.generated);
+ const bottom=rows.last();
+ await bottom.click();await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
+ const scroll=()=>page.locator('.sx-main-area').evaluate(e=>e.scrollTop);
+ await bottom.evaluate(e=>e.scrollIntoView({block:'center'}));
+ const y=await scroll();assert.ok(y>0);
+ await click('继续讨论');await click('查看初稿');await bottom.waitFor();
+ assert.equal(await scroll(),y);assert.ok(await bottom.evaluate(e=>document.activeElement===e));
+ // Drop only the HTTP response after a real commit. Recovery must be read-only.
+ const endpoint='**/api/assistant/review';
+ await page.route(endpoint,async route=>{await route.fetch();await route.abort('failed')});
+ await bottom.click();await page.getByLabel('任务名称',{exact:true}).fill('核查遗漏');
+ await click('保存草稿');await wait('回执待核对');await snap('receipt-narrow');
+ await page.unroute(endpoint);
+ await click('核对进度');await wait('核查遗漏');
+ assert.equal(writes(),9);
+ assert.equal((await read()).draftRevision,end.draftRevision+1);
+ await page.reload();await wait('稍后提交');assert.equal(await rows.count(),5);await snap('restored-narrow');
+ await page.setViewportSize({width:1440,height:900});await snap('edited');
+}

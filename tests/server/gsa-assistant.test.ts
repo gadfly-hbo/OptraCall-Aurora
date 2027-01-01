@@ -483,3 +483,64 @@ test('T04 once renews only a completed turn on an unchanged scope and never outl
  assert.notEqual(changed.range,first.range);assert.equal(changed.planning.restricted,true);
  assert.deepEqual(changed.planning.content.questions,[]);
 });
+
+test('T05 05/07 同稿审阅仅由本人在有效授权和准确版本下原子改挂，操作回执不重写',async t=>{
+ const f=await fixture(t),a=await f.open();
+ await a.call('create',{target:a.target});await a.grant();
+ const make=(title:string)=>({title,assignee:'我',due:'',brief:'仅为草稿'});
+ const outline={goal:'验收返工',strategies:[{title:'核对',actions:[make('样本'),make('原件')]},{title:'核对',actions:[make('修订')]}]};
+ f.queue.push({name:'aurora_propose_gsa_patch',args:{draftId:a.draftId,expectedRevision:'1',patch:JSON.stringify({outline}),sources:'[]'}});
+ const v=await a.call('send',await a.prepare('核对交付'));
+ const request={revision:v.thread.revision,range:v.range,expectedDraftRevision:2};
+ const [goal,s1,a1,a2,s2,a3]=v.planning.content.nodes;
+ const change={type:'transfer',nodeId:s1.nodeId,to:s2.nodeId,children:[a1.nodeId,a2.nodeId]};
+ const edit=(base:number,update:object,operationId=randomUUID())=>({...request,expectedDraftRevision:base,operationId,change:update});
+ await a.call('review',edit(2,change),409);
+ const first=await a.call('generate',request);
+ for(const bad of [{...change,children:[a1.nodeId]},{...change,to:s1.nodeId},{...change,to:goal.nodeId},
+  {...change,children:[a1.nodeId,a1.nodeId]},{type:'remove',nodeId:s1.nodeId},{type:'remove',nodeId:a3.nodeId},
+  {type:'edit',nodeId:a1.nodeId,title:'越界',brief:'',parent:goal.nodeId},
+  {type:'edit',nodeId:goal.nodeId,title:'替换',brief:'',parent:null,assignee:'新分工'}]){
+  await a.call('review',edit(3,bad),400);
+ }
+ assert.deepEqual((await a.view()).planning,first.planning);
+ const cmd=edit(3,change);
+ const after=await a.call('review',cmd);
+ assert.equal(after.draftRevision,4);assert.equal(after.planning.generated,true);
+ assert.deepEqual(after.planning.content.nodes,[goal,{...a1,parent:s2.nodeId},{...a2,parent:s2.nodeId},s2,a3]);
+ assert.equal((await a.call('review',cmd)).draftRevision,4);
+ await a.call('review',edit(3,change),409);
+ await a.call('review',{...cmd,change:{type:'remove',nodeId:a2.nodeId}},409);
+ await f.reopen();
+ assert.deepEqual((await a.view()).planning,after.planning);
+ const remove=edit(4,{type:'remove',nodeId:a1.nodeId});
+ await a.prepare('保留未发');
+ await a.call('review',{...remove,revision:(await a.view()).thread.revision},409);
+ assert.equal((await a.read()).revision,4);
+ const {revision}=await a.call('policy');
+ await a.call('policy-save',{revision,change:{type:'revoke'}});
+ await a.call('review',cmd,409);
+ assert.equal((await a.view()).planning.content.nodes,undefined);
+});
+
+test('T05 linked goal is read-only at its Case version even when the proposed title differs',async t=>{
+ const f=await fixture(t),c=f.add('试点'),workspaceId=f.host.workspace.id;
+ const goals=f.host.management.goals;
+ const {definition}=goals.write({workspaceId,operationId:randomUUID(),action:'create',name:'原目标',purpose:'',criterion:'月度比较',scope:'',period:''});
+ const {item}=goals.link({workspaceId,operationId:randomUUID(),caseId:c.id,expectedRevision:c.revision,goalId:definition.id,version:1});
+ const a=await f.open(item);
+ await a.call('create',{target:a.target});await a.grant();
+ const outline={goal:'补充核对',criterion:'已查全',strategies:[{title:'复查',actions:[{title:'查验',brief:'',assignee:'',due:''}]}]};
+ f.queue.push({name:'aurora_propose_gsa_patch',args:{draftId:a.draftId,expectedRevision:'1',patch:JSON.stringify({outline}),sources:'[]'}});
+ const sent=await a.call('send',await a.prepare('补充核查'));
+ assert.equal(sent.draftRevision,2);
+ const request={revision:sent.thread.revision,range:sent.range,expectedDraftRevision:2};
+ const current=await a.call('generate',request);
+ assert.deepEqual(current.planning.linkedGoal,{name:'原目标',criterion:'月度比较',version:1});
+ const [goal,s]=current.planning.content.nodes;
+ assert.equal(goal.brief,'已查全');
+ const edit=(n:typeof goal)=>a.call('review',{...request,expectedDraftRevision:3,operationId:randomUUID(),
+  change:{type:'edit',nodeId:n.nodeId,title:'新提案',parent:n.parent,brief:''}},n===goal?400:200);
+ await edit(goal);assert.equal((await edit(s)).draftRevision,4);
+ assert.deepEqual(goals.caseView(workspaceId,c.id).definition,definition);
+});

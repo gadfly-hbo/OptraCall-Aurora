@@ -128,3 +128,35 @@ test('04 a corrupt ancestor blocks reads and writes even with an intact head',t=
  assert.throws(()=>drafts.read(id),/INVALID_STATE/);
  assert.throws(()=>drafts.save(id,2,initial),/INVALID_STATE/);
 });
+
+test('T05 05/07 shuffled tree groups by stable parent, rejects orphan and cyclic dependencies, handles 500 nodes',async()=>{
+ const {reviewTree}=await import('../../src/shared/gsa.ts');
+ const {validContent,reviewChange}=await import('../../src/server/gsa-content.ts');
+ const node=(kind:'action'|'strategy'|'goal',parent:string|null)=>({kind,parent,nodeId:randomUUID(),title:'同名',assignee:'',due:'',brief:'',dependencies:[] as string[]});
+ const g=node('goal',null),s=node('strategy',g.nodeId),other=node('strategy',g.nodeId);
+ const a=node('action',s.nodeId),b=node('action',other.nodeId);
+ const content={...initial,nodes:[g,s,other,a,b,...Array.from({length:495},()=>node('action',other.nodeId))]};
+ let seed=345;
+ for(let r=0;r<12;r++){
+  const list=content.nodes;
+  for(let j=list.length-1;j>0;j--){
+   seed=(1664525*seed+1013904223)>>>0;
+   const k=seed%(j+1);
+   [list[k],list[j]]=[list[j]!,list[k]!];
+  }
+  assert.ok(validContent(content));
+  const tree=reviewTree(list);
+  assert.equal(tree.goal.nodeId,g.nodeId);assert.equal(tree.groups.length,2);
+  for(const row of tree.groups)assert.deepEqual(row.actions,list.filter(n=>n.parent===row.strategy.nodeId));
+ }
+ a.dependencies.push(b.nodeId);b.dependencies.push(a.nodeId);
+ assert.equal(validContent(content),false);
+ b.dependencies.pop();assert.equal(validContent(content),true);
+ assert.throws(()=>reviewChange(content,{type:'remove',nodeId:b.nodeId},false),/INVALID_INPUT/);
+ assert.throws(()=>reviewChange(content,{type:'add',parent:s.nodeId,title:'超限',brief:''},false),/INVALID_INPUT/);
+ assert.throws(()=>reviewChange(content,{type:'edit',nodeId:g.nodeId,title:'改动',brief:'',parent:null},true),/INVALID_INPUT/);
+ const moved=reviewChange(content,{type:'transfer',nodeId:s.nodeId,to:other.nodeId,children:[a.nodeId]},false);
+ assert.deepEqual(moved.nodes?.find(n=>n.nodeId===a.nodeId),{...a,parent:other.nodeId});
+ assert.equal(a.parent,s.nodeId);
+ a.parent=randomUUID();assert.equal(validContent(content),false);
+});

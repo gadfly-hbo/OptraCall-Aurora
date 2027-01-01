@@ -142,8 +142,10 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
   const draft=context?.gsa,projected=draft?.project(context!.digest);
   const restricted=!!projected||!!draft&&(historyUnavailable||!!context?.stale||
    draft.history.some(h=>h.turn&&!readable.has(h.turn)&&(!!draft.content.cases?.length||h.changed.some(k=>k!=='cases'))));
+  const linked=draft?.reviewing&&draft.target&&!restricted?api.goals.caseView(w,draft.target.caseId).definition:null;
   return {contract:'aurora.assistant/1',...(draft?{draftRevision:draft.revision,planning:{
-   draftId:draft.draftId,restricted,generated:!!draft.history.at(-1)?.generated&&!restricted,
+   draftId:draft.draftId,restricted,generated:draft.reviewing&&!restricted,
+   ...(linked?{linkedGoal:{name:linked.name,criterion:linked.criterion,version:linked.version}}:{}),
    content:restricted?{intent:draft.content.intent,constraints:[],questions:[]}:draft.content}}:{}),thread,title:context?.title??'原对象不可读',stale:context?.stale??true,model,
    coveredCase:context?.coveredCase??false,range:context?.digest??'',manualOnly:context?.manualOnly??true,catalog,authorized:context?.eligible.map(x=>x.key)??[],turns,exchanges:exchanges.map(x=>
     readable.has(x.operationId)||legacy&&x.operationId===turns[0]?.operationId?x:{...x,answer:index.policy.controlReceipt(x.operationId)?'已按本次要求调整指定记忆。原件、历史交接和正式版本未改动。':'原来源待核对，暂不展示历史正文。'}),active,historyUnavailable};
@@ -619,16 +621,25 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
    const changed=active&&digest(x.scope)!==digest(thread.scope);
    index.edit(c,x.revision as number,{scope:x.scope as Thread['scope'],input:x.input as string});
    if(active&&changed)await sessions.port.stop(ref,active);
-  }else if(action==='generate'){
-   keys('revision','expectedDraftRevision','range');
+  }else if(action==='generate'||action==='review'){
+   const review=action==='review';
+   keys('revision','expectedDraftRevision','range',...(review?['operationId','change']:[]));
    const current=await view(c),thread=index.read(c);
    if(!current.planning||!api.drafts||current.planning.restricted||thread.input.trim()||thread.revision!==x.revision||
-      current.active||current.range!==x.range||!current.draftRevision||current.draftRevision!==x.expectedDraftRevision||
+      current.active||current.range!==x.range||!current.draftRevision||(!review&&current.draftRevision!==x.expectedDraftRevision)||
       current.turns.at(-1)?.state!=='done'||current.turns.some(t=>t.state==='unknown'))clash();
    const fresh=await collectSources(api,w,thread);
    fresh.verifyAccess();
    if(fresh.stale||fresh.locked||fresh.digest!==current.range||sessions.port.busy(reference(thread)))clash();
-   api.drafts!.generate(c,current.draftRevision!,current.range);
+   if(review){
+    if(!current.planning?.generated||typeof x.operationId!=='string'||!Number.isSafeInteger(x.expectedDraftRevision))return clash();
+    const result=api.drafts!.review(c,x.operationId,x.expectedDraftRevision as number,current.range,x.change,()=>{
+     fresh.verifyAccess();
+     const target=fresh.gsa?.target;
+     return !!target&&!!api.goals.caseView(w,target.caseId).definition;
+    });
+    if(result.revision<current.draftRevision!)clash();
+   }else api.drafts!.generate(c,current.draftRevision!,current.range);
   }else if(action==='send'){
    keys('revision','operationId','modelRevision','range',...(index.read(c).target.part==='gsa'?['expectedDraftRevision','maxTokens']:[]),...('selection' in x?['selection']:[]),...('restart' in x?['restart']:[]));
    await worker.prioritize(()=>send(c,x));

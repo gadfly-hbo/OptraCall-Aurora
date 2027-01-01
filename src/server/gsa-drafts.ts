@@ -8,7 +8,7 @@ export {GSA_DRAFT_SCHEMA} from './gsa-draft-schema.ts';
 import type {LocalActor} from '../shared/root-contracts.ts';
 import {runOperation} from './reliable-operations.ts';
 import {complete} from '../shared/gsa.ts';
-import {type Content,type RevisionMeta,type Proposal,changes,validContent,patchContent,exact,strings} from './gsa-content.ts';
+import {type Content,type RevisionMeta,type Proposal,changes,validContent,patchContent,reviewChange,exact,strings} from './gsa-content.ts';
 
 interface Owner {workspaceId:string;actorId:string;generation:string}
 type Target=import('./gsa-content.ts').DraftTarget;
@@ -193,7 +193,11 @@ export function gsaDrafts(db:DatabaseSync,owner:Owner,currentGeneration:()=>stri
    if([...hidden].some(k=>k.includes('.')))delete safe.nodes;
    return safe;
   }
-  return {...item,project};
+  // A manual node edit keeps a generated draft in review without forging a
+  // second generation marker. A new proposal or restore ends this sequence.
+  const anchor=item.history.findLast(h=>h.generated||h.author!=='owner'||h.predecessor||h.from!==null||
+   h.changed.some(k=>!k.includes('.')&&!uuid(k)));
+  return {...item,project,reviewing:!!anchor?.generated&&complete(item.content)};
  }
  function propose(conversation:string,id:string,expected:number,patch:unknown,proposal:Proposal){
   // Assistant completion already owns BEGIN IMMEDIATE. A failed turn receipt
@@ -212,9 +216,22 @@ export function gsaDrafts(db:DatabaseSync,owner:Owner,currentGeneration:()=>stri
   return write(()=>{
    const item=bound(conversation);
    writable(item.target);
-   if(item.revision!==expected||item.project(range)||item.history.at(-1)?.generated||!complete(item.content))fail('REVISION_CONFLICT');
+   if(item.revision!==expected||item.project(range)||item.reviewing||!complete(item.content))fail('REVISION_CONFLICT');
    return advance(item.draftId,expected,item.content,null,undefined,undefined,true);
   });
+ }
+ function review(conversation:string,operationId:string,expected:number,range:string,change:unknown,verify:()=>boolean){
+  active();
+  if(!actor||actor.id!==actorId)fail('NOT_FOUND');
+  return runOperation(db,workspaceId,actor,operationId,{action:'gsa-review',generation,conversation,expected,range,change},()=>{
+   const item=bound(conversation);
+   writable(item.target);
+   if(!item.reviewing||item.revision!==expected||item.project(range))fail('REVISION_CONFLICT');
+   const linked=verify();
+   const next=reviewChange(item.content,change,linked);
+   const revision=changes(item.content,next).length?advance(item.draftId,expected,next,null):expected;
+   return {contract:'aurora.gsa-review/1',revision};
+  },fail);
  }
  function command(x:Record<string,unknown>,checkCase:(target:NonNullable<Target>)=>void){
   active();
@@ -275,7 +292,7 @@ export function gsaDrafts(db:DatabaseSync,owner:Owner,currentGeneration:()=>stri
   return runOperation(db,workspaceId,actor,operationId,{action:'gsa-draft',generation,input:x},
    ()=>({contract:'aurora.gsa-draft/1',...mutate()}),fail);
  }
- return {create,read,save,conflicts,restore,discard,command,bound,propose,generate};
+ return {create,read,save,conflicts,restore,discard,command,bound,propose,generate,review};
 }
 
 export type DraftStore=ReturnType<typeof gsaDrafts>;
