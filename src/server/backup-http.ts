@@ -1,3 +1,4 @@
+import {rebindDrafts} from './gsa-drafts.ts';
 import {personalSnapshot,retainTeamHistory} from './team-backup.ts';
 import {randomUUID} from 'node:crypto';
 import {chmodSync,createWriteStream,mkdirSync,mkdtempSync,readFileSync,rmSync} from 'node:fs';
@@ -88,6 +89,10 @@ export function backupHttp(root:string){
      json(res,200,{...details,token,currentName,current,...result});
     }else{
      if(previous!.expires<Date.now()||res.destroyed)throw new RequestError(409,'STALE');
+     if(result.schema>=37){
+      const stagedDb=new DatabaseSync(join(target,'aurora.sqlite'));
+      try{stagedDb.exec('PRAGMA trusted_schema=OFF');rebindDrafts(stagedDb,w,actor.id,token);}finally{stagedDb.close();}
+     }
      const durable=await ctx.switchTo(target,token);
      staged=undefined;preview=undefined;
      json(res,200,{token,durable});
