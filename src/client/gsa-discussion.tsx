@@ -66,7 +66,7 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
  const [allowWork,work]=useState(false),[cap,limit]=useState(300000),[checking,check]=useState(false);
  const [invalid,hide]=useState(false),[conflict,hold]=useState(false),[disconnected,offline]=useState(false);
  const active=useRef(false),writing=useRef(false),messages=useRef<HTMLDivElement>(null);
- const attempt=useRef({text:'',op:crypto.randomUUID()}),sequence=useRef(0);
+ const attempt=useRef({text:'',op:crypto.randomUUID()}),sequence=useRef(0),reading=useRef(0);
  const view=session?.view,plan=view?.planning,policy=session?.policy,conversation=session?.ref.conversation??'';
  const item=d.cases.find(x=>x.id===(session?.ref.target?.caseId??caseId));
  const target=session?.ref.target??(item?{caseId:item.id,version:item.revision}:null);
@@ -138,15 +138,27 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
  useEffect(()=>{const el=messages.current;if(el)el.scrollTop=el.scrollHeight},[view?.turns.length,view?.exchanges.length,sending]);
  function recheck(change:string){
   if(!session||writing.current||document.hidden)return;
+  // A slow read still owns the next fallback tick. A real access
+  // invalidation or user operation always supersedes that read.
+  if(change==='lost'&&reading.current&&reading.current===sequence.current)return;
   const token=++sequence.current;
+  reading.current=token;
+  let expired=false;
+  const timeout=window.setTimeout(()=>{
+   expired=true;
+   if(active.current&&token===sequence.current)hide(true);
+  },6000);
   if(change==='access')hide(true);
   void api.request(conversation).then(next=>{
-   if(!active.current||token!==sequence.current)return;
+   if(expired||!active.current||token!==sequence.current)return;
    if(view?.thread.revision!==next.thread.revision||view.draftRevision!==next.draftRevision)hold(true);
    else if(next.planning?.restricted||next.range!==view.range||next.stale||next.historyUnavailable)hide(true);
    else if(view.active&&!next.active)apply({...session,view:next});
    else hide(false);
-  },()=>{if(active.current&&token===sequence.current)hide(true)});
+  },()=>{if(active.current&&token===sequence.current)hide(true)}).finally(()=>{
+   window.clearTimeout(timeout);
+   if(reading.current===token)reading.current=0;
+  });
  }
  useLinkChanges(!!view,change=>{
   if(change==='lost')watch(true);

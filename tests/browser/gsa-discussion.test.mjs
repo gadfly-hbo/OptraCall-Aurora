@@ -159,6 +159,7 @@ test('T04 discussion through the unified Pi adapter, read-only generation, recov
   assert.equal(await more.inputValue(),'暂停核对');
   await click('首页');await input.waitFor();await snap('recent');
   const recent=page.locator('.gs-recent button span');
+  await recent.filter({hasText:'暂停核对'}).waitFor();
   assert.equal(await recent.first().innerText(),'暂停核对');
   assert.equal(await recent.nth(1).innerText(),'还要补什么？');
   await click('Case');await name.fill('初夏回访');await name.press('Enter');await note.waitFor();await click('首页');
@@ -185,7 +186,17 @@ test('T04 discussion through the unified Pi adapter, read-only generation, recov
   await click('允许本次并发送');await wait(answer);await done();
   assert.equal(seen.length,afterFirst+2);
   await wait('时间待定');await snap('once');
-  await revoke();await wait('部分资料或原案已不可读');
+  let inFlight=0,peak=0;
+  await page.route('**/api/assistant/view',async r=>{
+   peak=Math.max(peak,++inFlight);
+   try{
+    const response=await r.fetch();
+    await new Promise(resolve=>setTimeout(resolve,2250));
+    await r.fulfill({response});
+   }finally{inFlight--}
+  });
+  await revoke();await page.getByText('部分资料或原案已不可读',{exact:true}).waitFor({timeout:11000});
+  assert.equal(peak,1);
   assert.equal(await page.getByText(answer,{exact:true}).count(),0);
   assert.equal(await page.getByText('时间待定',{exact:true}).count(),0);
   assert.equal(seen.length,afterFirst+2);await snap('revoked');
