@@ -4,7 +4,7 @@ import {backupBase,generation} from './workspace-generation.ts';
 import {managementValidation as v} from './management-api.ts';
 import {reminder,validPersonal as valid,type WorkspacePersonal,type ReminderPreference} from '../shared/backup.ts';
 export type {WorkspacePersonal,ReminderPreference} from '../shared/backup.ts';
-import {changeDay,plannedAction,type DayPlan,type DayChange} from '../shared/daily.ts';
+import {changeDay,workDay,plannedAction,type DayPlan,type DayChange} from '../shared/daily.ts';
 export type PersonalAction=DayChange|CalendarChange|{kind:'pin';id:string;pinned:boolean}|{kind:'move_pin';id:string;direction:-1|1}|{kind:'reminder';id:string;patch:Partial<ReminderPreference>}|{kind:'read_many';ids:string[];at:string}|{kind:'recommendation';patch:Partial<Pick<WorkspacePersonal['recommendation'],'collapsed'|'hiddenUntil'>>}|{kind:'recommendation_hide';id:string;until:string}|{kind:'recommendation_restore'}|{kind:'intro';value:WorkspacePersonal['intro']};
 export type PersonalLock=<T>(name:string,action:()=>T|Promise<T>)=>Promise<T>;
 export const personalKey=(w:string,a:string)=>`aurora.wh.personal:${w}:${encodeURIComponent(a)}`+(generation?':'+generation:'');
@@ -24,8 +24,9 @@ export async function loadWorkspacePersonal(w:string,a:string,storage:Storage=lo
  return lock('aurora.wh.legacy-pins:'+w,()=>{const latest=read(w,a,storage);if(latest)return latest;const state=empty(w,a),rawOwner=storage.getItem(ownerKey(w));let owner:string|null=null;if(rawOwner!==null){const o:unknown=JSON.parse(rawOwner);if(!v.record(o)||Object.keys(o).length!==1||!v.str(o.actorId)||!o.actorId)throw Error('Legacy owner scope unreadable and preserved');owner=o.actorId;}if(owner!==null&&owner!==a)return state;const old=storage.getItem('aurora.pins.'+w);if(old===null)return state;const pins:unknown=JSON.parse(old);if(!Array.isArray(pins)||!pins.every(v.id)||new Set(pins).size!==pins.length)throw Error('Original legacy pins unreadable and preserved');if(owner===null)storage.setItem(ownerKey(w),JSON.stringify({actorId:a}));return {...state,pins:[...pins]};});
 }
 function withDays(state:WorkspacePersonal,days:DayPlan[]):WorkspacePersonal{
- const present=new Set(days.flatMap(d=>d.items.map(i=>i.action)));
- const removed=[...state.removedPlans??[],...(state.days??[]).flatMap(d=>d.items)]
+ const today=workDay(),active=(list:DayPlan[])=>list.filter(d=>d.date>=today).flatMap(d=>d.items);
+ const present=new Set(active(days).map(i=>i.action));
+ const removed=[...state.removedPlans??[],...active(state.days??[])]
   .filter(i=>plannedAction(i.action)&&!present.has(i.action));
  const next={...state,days};
  if(removed.length)next.removedPlans=removed;

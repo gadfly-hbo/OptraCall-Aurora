@@ -5,7 +5,7 @@ import {validDay,workDay,actionName} from '../../src/shared/daily.ts';
 import {validPersonal} from '../../src/shared/backup.ts';
 import {shift,inverse,move} from '../../src/shared/calendar.ts';
 import {editWorkspacePersonal,loadWorkspacePersonal} from '../../src/client/workspace-personal.ts';
-import {reconcile,markOrigin} from '../../src/client/gsa-calendar.ts';
+import {allowInitialApply,reconcile,markOrigin} from '../../src/client/gsa-calendar.ts';
 import type {Submission} from '../../src/shared/gsa.ts';
 
 const id=randomUUID,today=workDay(),w=id(),actor='owner';
@@ -29,7 +29,9 @@ function context(){
 test('T15 13/14 quota after first, reopen, moved item, undo removal, original device only',async()=>{
  const {read,edit,run,receipt,storage,limit,items,total}=context();
  assert.deepEqual((await run('repair')).map(x=>x.state),['unknown','unknown']);
- markOrigin(w,actor,receipt.draftId,receipt.operationId,storage);limit(2);
+ markOrigin(w,actor,receipt.draftId,receipt.operationId,storage);
+ allowInitialApply(receipt.operationId);
+ limit(2);
  const [a,b]=receipt.intents;
  assert.deepEqual((await run('enter')).map(x=>x.state),['placed','missing']);
  assert.equal((await read()).days!.flatMap(d=>d.items).length,1);
@@ -49,6 +51,7 @@ test('T15 13/14 quota after first, reopen, moved item, undo removal, original de
 test('T15 过期、失去资格、锁占用与损坏存储保留原文',async()=>{
  const {run,receipt,storage,inspect,read,values}=context();
  markOrigin(w,actor,receipt.draftId,receipt.operationId,storage);
+ allowInitialApply(receipt.operationId);
  receipt.intents[0]!.day=shift(today,-1);
  const busy=async<T>():Promise<T>=>{throw Error('busy')};
  assert((await reconcile(w,actor,receipt,'enter',storage,busy,inspect)).every(x=>x.state==='unknown'));
@@ -63,10 +66,49 @@ test('T15 过期、失去资格、锁占用与损坏存储保留原文',async()=
 test('T15 busy entry is not an authorization to silently retry, lost eligibility stops the write',async()=>{
  const {receipt,storage,inspect,run,total}=context();
  markOrigin(w,actor,receipt.draftId,receipt.operationId,storage);
+ allowInitialApply(receipt.operationId);
  const busy=async<T>():Promise<T>=>{throw Error('busy')};
  await reconcile(w,actor,receipt,'enter',storage,busy,inspect);
  assert.deepEqual((await run('enter')).map(x=>x.state),['missing','missing']);
  const lock=async<T>(_k:string,f:()=>T|Promise<T>)=>f();
  const rows=await reconcile(w,actor,receipt,'repair',storage,lock,async(_w,_a,r)=>r.intents.length===2?inspect():new Map());
  assert.deepEqual(rows.map(x=>x.state),['unknown','unknown']);assert.equal(total(),0);
+});
+
+test('T15 a quota error marking the attempt cannot authorize a subsequent page load',async()=>{
+ const {receipt,storage,run,total}=context();
+ markOrigin(w,actor,receipt.draftId,receipt.operationId,storage);
+ allowInitialApply(receipt.operationId);
+ const save=storage.setItem;
+ storage.setItem=(k,v)=>{if(v.startsWith('seen/'))throw Error('quota');save(k,v)};
+ assert.deepEqual((await run('enter')).map(x=>x.state),['unknown','unknown']);
+ storage.setItem=save;
+ assert.deepEqual((await run('enter')).map(x=>x.state),['missing','missing']);
+ assert.equal(total(),0);
+ assert.deepEqual((await run('repair')).map(x=>x.state),['placed','placed']);
+ assert.equal(total(),2);
+});
+
+test('T15 carry preserves yesterday and moving future to today leaves only one active placement',async()=>{
+ const {receipt,storage,run,items,edit,read,values}=context();
+ markOrigin(w,actor,receipt.draftId,receipt.operationId,storage);
+ allowInitialApply(receipt.operationId);await run('enter');
+ const key=[...values.keys()].find(x=>x.startsWith('aurora.wh.personal:'))!;
+ const prior=await read(),yesterday=shift(today,-1);
+ prior.days![0]!.date=yesterday;values.set(key,JSON.stringify(prior));
+ const lock=async<T>(_k:string,f:()=>T|Promise<T>)=>f();
+ const state=await editWorkspacePersonal(w,actor,{kind:'daily',date:today,add:items},storage,lock,async()=>{});
+ assert.deepEqual(state.days?.find(d=>d.date===yesterday),prior.days![0]);
+ assert.deepEqual(state.days?.filter(d=>d.date>=today).flatMap(d=>d.items),items);
+ assert.deepEqual((await run('repair')).map(i=>i.day),[today,today]);
+ const later=shift(today,30),one=items[0]!;
+ const change=move(state.days!,one,null,later);
+ const moved=await edit(change);
+ assert.deepEqual(moved.days?.find(d=>d.date===today)?.items,[items[1]]);
+ assert.deepEqual(moved.days?.find(d=>d.date===yesterday),prior.days![0]);
+ assert.equal((await run('read'))[0]?.day,later);
+ await edit(inverse(change));
+ const removed=await edit(move((await read()).days!,one,today,null));
+ assert.deepEqual(removed.removedPlans,[one]);
+ assert.equal((await run('repair'))[0]?.state,'removed');
 });

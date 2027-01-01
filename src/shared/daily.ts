@@ -62,5 +62,11 @@ export function changeDay(days:DayPlan[],change:DayChange,today=workDay()){
  }
  const next={date:today,items};
  if(!validDay(next))throw Error('Invalid daily item');
- return [next,...days.filter(x=>x.date!==today)];
+ // Explicitly adding a plan to today moves any future placement. Past days stay read-only.
+ const other=days.filter(x=>x.date!==today);
+ if(!('add'in change))return [next,...other];
+ const moved=change.add.filter(x=>plannedAction(x.action));
+ return [next,...other.map(d=>d.date<today||!moved.length?d:{
+  ...d,items:d.items.filter(x=>!moved.some(y=>sameAction(x,y)))
+ })];
 }
