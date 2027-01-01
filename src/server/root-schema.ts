@@ -1,3 +1,4 @@
+import {GSA_DECISION_SCHEMA} from './gsa-decision-schema.ts';
 import {GSA_DRAFT_SCHEMA} from './gsa-draft-schema.ts';
 import {MEMORY_SCHEMA} from './memory-schema.ts';
 import {AGENT_MAIL_SCHEMA} from './agent-mail-schema.ts';
@@ -28,7 +29,7 @@ import { CASE_RECORD_SCHEMA } from './case-record-schema.ts';
 import { TASK_SCHEMA } from './task-schema.ts';
 import {migrateTaskAlignmentSchema} from './task-alignment-schema.ts';
 
-export const SCHEMA_VERSION = 37;
+export const SCHEMA_VERSION = 38;
 export const WORKSPACE_SCHEMA = `CREATE TABLE workspaces (
   singleton INTEGER NOT NULL PRIMARY KEY CHECK (singleton = 1),
   id TEXT NOT NULL UNIQUE CHECK (length(id) > 0),
@@ -223,6 +224,7 @@ export function hasExpectedSchema(db: DatabaseSync, version: number): boolean {
       if(version>=35)reference.exec(ASSISTANCE_SCHEMA);
       if(version>=36)reference.exec(MEMORY_SCHEMA);
       if(version>=37)reference.exec(GSA_DRAFT_SCHEMA);
+      if(version>=38)reference.exec(GSA_DECISION_SCHEMA);
       expected.set(version, signature(reference));
     } finally { reference.close(); }
   }

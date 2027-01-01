@@ -1,0 +1,206 @@
+import type {DatabaseSync,SQLOutputValue} from 'node:sqlite';
+import type {LocalActor} from '../shared/root-contracts.ts';
+import type {Content,PlanNode} from '../shared/gsa.ts';
+import {exact,strings} from './gsa-content.ts';
+import {uuid} from '../shared/cloud-knowledge.ts';
+import {digest} from './assistant-source-key.ts';
+import {RootCommandError} from './root-commands.ts';
+import {gsaDrafts} from './gsa-drafts.ts';
+import {preparePlanObjects,type ObjectPlan,type ObjectBinding,type ObjectReceipt} from './gsa-objects.ts';
+
+type Confirmed=Omit<ObjectPlan,'authorization'|'content'>&{conversation:string;range:string;previous:string|null};
+type Access={draftId:string;range:string;conversation:string;caseId:string;sources:string[]};
+type Row=Record<string,SQLOutputValue>;
+function conflict():never{throw new RootCommandError('REVISION_CONFLICT')}
+function invalid():never{throw new RootCommandError('INVALID_STATE')}
+function parse<T>(x:unknown):T{return JSON.parse(String(x)) as T}
+function frozen(b:ObjectBinding,n:PlanNode,original?:{title:string;basis:string}){
+ // A retained candidate is not a new instruction for the existing assignee.
+ const assigned=b.effect==='new'&&b.kind==='action';
+ return {...b,title:original?.title??n.title,proposedTitle:n.title,parent:n.parent,dependencies:n.dependencies,
+  mode:assigned?n.mode??'':'',recipient:assigned?n.recipient??'':'',assignee:assigned?n.assignee:'',
+  day:assigned?n.day??'':'',due:assigned?n.due:'',condition:assigned?n.condition??'':'',
+  scope:assigned?n.scope??'private':null,
+  basis:original?.basis??(n.kind==='action'?'':n.brief)};
+}
+function projection(content:Content,bindings:ObjectBinding[],originals:Snapshot['originals']){
+ const byId=new Map(content.nodes!.map(n=>[n.nodeId,n]));
+ return bindings.map(b=>frozen(b,byId.get(b.nodeId)??invalid(),originals[b.nodeId]));
+}
+function schedule(nodes:ReturnType<typeof projection>){
+ return nodes.filter(n=>n.day).map(n=>({nodeId:n.nodeId,taskId:n.id,action:n.mode==='self'?'self' as const:'prepare' as const,day:n.day}));
+}
+interface Snapshot {
+ actor:LocalActor;at:string;caseName:string;range:string;conversation:string;
+ key:string;confirmation:string;revisionDigest:string;sources:string[];
+ originals:Record<string,{title:string;basis:string}>;
+}
+function decision(row:Row,receipt:ObjectReceipt,content:Content){
+ const raw=parse<Snapshot>(row.snapshot);
+ if(!exact(raw,['actor','at','caseName','range','conversation','key','confirmation','revisionDigest','sources','originals'])||
+    !strings(raw.sources)||!uuid(raw.conversation)||!exact(raw.actor,['id','name','kind']))invalid();
+ const {originals,...snapshot}=raw,nodes=projection(content,receipt.bindings,originals);
+ return {id:String(row.id),draftId:String(row.draft_id),revision:Number(row.revision),caseId:String(row.case_id),
+  caseRevision:receipt.caseRevision,roundId:String(row.round_id),version:Number(row.version),previous:row.previous as string|null,
+  ...snapshot,nodes,intents:schedule(nodes)};
+}
+function readReceipt(db:DatabaseSync,w:string,actorId:string,id:string){
+ const row=db.prepare('SELECT result_json FROM root_operations WHERE id=? AND workspace_id=? AND actor_id=?').get(id,w,actorId);
+ if(!row)return null;
+ const data=parse<ObjectReceipt>(row.result_json);
+ return data.contract==='aurora.gsa-objects/1'&&data.decisionDigest&&data.operationId===id?data:null;
+}
+function readDecision(db:DatabaseSync,w:string,row:Row){
+ const receipt=readReceipt(db,w,String(row.actor_id),String(row.id))??invalid();
+ const saved=db.prepare('SELECT content,digest FROM gsa_revisions WHERE draft_id=? AND revision=?').get(row.draft_id!,row.revision!)??invalid();
+ const d=decision(row,receipt,parse<Content>(saved.content));
+ if(!exact(receipt,['contract','operationId','caseId','caseRevision','bindings','decisionDigest'])||
+    receipt.bindings.some(b=>!exact(b,['nodeId','kind','id','version','revision','effect','operationId']))||
+    receipt.caseId!==d.caseId||saved.digest!==d.revisionDigest||digest(d)!==receipt.decisionDigest)invalid();
+ return d;
+}
+
+export function gsaDecisions(db:DatabaseSync,w:string,identity:LocalActor,epoch:string,current:()=>string){
+ const actor=structuredClone(identity),owner=[w,actor.id];
+ const drafts=gsaDrafts(db,{workspaceId:w,actorId:actor.id,generation:epoch},current,actor);
+ function active(){if(current()!==epoch)conflict()}
+ function prior(caseId:string){
+  active();
+  return db.prepare('SELECT id,round_id,version FROM gsa_decisions WHERE workspace_id=? AND case_id=? ORDER BY version DESC LIMIT 1').get(w,caseId);
+ }
+ function latest(caseId:string){return prior(caseId)?.id as string|undefined??null}
+ function byDraft(id:string){
+  active();
+  return db.prepare('SELECT id FROM gsa_decisions WHERE workspace_id=? AND actor_id=? AND draft_id=?').get(...owner,id)?.id as string|undefined??null;
+ }
+ function receipt(id:string){
+  active();
+  const row=db.prepare('SELECT * FROM gsa_decisions WHERE workspace_id=? AND actor_id=? AND id=?').get(...owner,id);
+  if(!row)return null;
+  readDecision(db,w,row);
+  return readReceipt(db,w,actor.id,id);
+ }
+ function history(caseId:string,canRead:(scope:Access)=>boolean){
+  active();
+  const rows=db.prepare('SELECT * FROM gsa_decisions WHERE workspace_id=? AND actor_id=? AND case_id=? ORDER BY version DESC').all(...owner,caseId);
+  return rows.flatMap(row=>{
+   const d=readDecision(db,w,row);
+   const {range,conversation,draftId,sources}=d;
+   if(canRead({caseId,range,conversation,draftId,sources:[...sources]})!==true)return [];
+   active();return [d];
+  });
+ }
+ function forTask(id:string,canRead:(scope:Access)=>boolean){
+  active();
+  const row=db.prepare(`SELECT d.case_id FROM gsa_decisions d JOIN gsa_bindings b ON b.decision_id=d.id
+   WHERE d.workspace_id=? AND d.actor_id=? AND b.kind='action' AND b.object_id=? AND b.effect='new'`).get(...owner,id);
+  return row?history(String(row.case_id),canRead).filter(d=>d.nodes.some(n=>n.kind==='action'&&n.id===id&&n.effect==='new')):[];
+ }
+ async function prepare(value:Confirmed,permitted:()=>boolean){
+  const x=structuredClone(value),{impact:v,conversation,range,previous,operationId}=x;
+  if(!uuid(conversation)||!range)conflict();
+  function check(){
+   active();
+   const d=drafts.bound(conversation);
+   if(!d.reviewing||d.project(range)||d.history.at(-1)?.pending||d.draftId!==v.draftId||d.revision!==v.revision||
+      (d.target?.caseId??null)!==(v.target?.id??null)||(d.target?.version??null)!==(v.target?.revision??null)||
+      previous!==(v.target?latest(v.target.id):null))conflict();
+   return d;
+  }
+  const draft=check(),content=draft.content,confirmation=digest([epoch,x,content]);
+  const plan=await preparePlanObjects(db,w,actor,{operationId,content,impact:v,goal:x.goal,materials:x.materials,
+   ...(x.definition?{definition:x.definition}:{}),authorization:confirmation},()=>{
+   if(permitted()!==true)return false;
+   const live=check();
+   return live.ownerBinding===draft.ownerBinding&&digest(live.content)===digest(content);
+  });
+  function commit(){
+   active();
+   return plan.commit(out=>{
+    const last=prior(out.caseId);
+    if((last?.id??null)!==previous)conflict();
+    const revision=db.prepare('SELECT digest FROM gsa_revisions WHERE draft_id=? AND revision=?').get(v.draftId,v.revision)!;
+    const originals:Snapshot['originals']={};
+    for(const b of out.bindings)if(b.effect!=='new'){
+     if(b.kind==='goal')originals[b.nodeId]={title:v.goal.name,basis:v.goal.criterion};
+     else if(b.kind==='strategy'){
+      const s=v.strategies.find(s=>s.nodeId===b.nodeId)!.candidates.find(c=>c.id===b.id)!;
+      originals[b.nodeId]={title:s.name,basis:s.body};
+     }else{
+      const t=v.actions.find(a=>a.nodeId===b.nodeId)!.candidates.find(c=>c.id===b.id)!;
+      originals[b.nodeId]={title:t.name,basis:''};
+     }
+    }
+    const snapshot:Snapshot={actor,at:new Date().toISOString(),caseName:v.target?.name??v.goal.name.trim(),range,conversation,
+     key:v.key,confirmation,revisionDigest:String(revision.digest),originals,
+     sources:[...new Set([...draft.history.flatMap(h=>h.sources),...x.materials.map(m=>'knowledge:'+m.id+':'+m.version)])]};
+    const row=db.prepare('INSERT INTO gsa_decisions VALUES (?,?,?,?,?,?,?,?,?,?) RETURNING *').get(
+     operationId,...owner,v.draftId,v.revision,out.caseId,last?.round_id??operationId,Number(last?.version??0)+1,previous,JSON.stringify(snapshot))!;
+    const result=decision(row,out,content);
+    const add=db.prepare('INSERT INTO gsa_bindings VALUES (?,?,?,?,?,?,?,?)');
+    for(const b of out.bindings)add.run(operationId,b.nodeId,b.kind,b.id,b.effect,b.version,b.revision,b.operationId);
+    const schedule=db.prepare('INSERT INTO gsa_intents VALUES (?,?,?,?,?)');
+    for(const i of result.intents)schedule.run(operationId,i.nodeId,i.taskId,i.action,i.day);
+    return digest(result);
+   });
+  }
+  return {commit};
+ }
+ return {prepare,latest,byDraft,receipt,history,forTask};
+}
+export type Decisions=ReturnType<typeof gsaDecisions>;
+
+// Check both the immutable receipt and the independent domain evidence on open/import.
+export function validDecisionStore(db:DatabaseSync,w:string){
+ try{
+  if(db.prepare(`SELECT 1 FROM root_operations o LEFT JOIN gsa_decisions d ON d.id=o.id
+    WHERE json_extract(o.result_json,'$.contract')='aurora.gsa-objects/1' AND
+    json_extract(o.result_json,'$.decisionDigest') IS NOT NULL AND d.id IS NULL LIMIT 1`).get())return false;
+  const chain=new Map<string,{id:string;version:number;roundId:string}>();
+  for(const row of db.prepare('SELECT * FROM gsa_decisions ORDER BY case_id,version').iterate()){
+   const d=readDecision(db,w,row),last=chain.get(d.caseId);
+   if(!uuid(d.id)||!uuid(d.key)||row.workspace_id!==w||row.actor_id!==d.actor.id||d.actor.kind!=='local'||
+      d.previous!==(last?.id??null)||d.version!==(last?.version??0)+1||d.roundId!==(last?.roundId??d.id)||
+      !d.range||!Number.isFinite(Date.parse(d.at))||!Number.isSafeInteger(d.caseRevision)||d.caseRevision<1)return false;
+   chain.set(d.caseId,d);
+   const source=db.prepare(`SELECT r.content FROM gsa_drafts a JOIN gsa_revisions r ON r.draft_id=a.id AND r.revision=a.head
+     WHERE a.workspace_id=? AND a.actor_id=? AND a.id=? AND a.head=? AND a.conversation=? AND a.discarded=0`)
+    .get(w,d.actor.id,d.draftId,d.revision,d.conversation);
+   const nodes=parse<Content>(source?.content).nodes!;
+   if(d.nodes.length!==nodes.length||!db.prepare('SELECT 1 FROM cases WHERE workspace_id=? AND id=? AND revision>=?').get(w,d.caseId,d.caseRevision))return false;
+   const actual=db.prepare('SELECT * FROM gsa_bindings WHERE decision_id=?').all(d.id);
+   if(actual.length!==nodes.length||new Set(d.nodes.map(n=>n.nodeId)).size!==nodes.length)return false;
+   for(const n of d.nodes){
+    const b=actual.find(b=>b.node_id===n.nodeId);
+    if(!b||!uuid(n.id)||n.kind!==nodes.find(x=>x.nodeId===n.nodeId)?.kind||n.kind!==b.kind||n.id!==b.object_id||
+       n.effect!==b.effect||n.version!==b.version||n.revision!==b.revision||n.operationId!==b.operation_id||
+       (n.effect==='new'&&!n.operationId)||(n.effect==='reuse'&&n.operationId))return false;
+    if(n.operationId&&!db.prepare('SELECT 1 FROM root_operations WHERE workspace_id=? AND id=? AND actor_id=?').get(w,n.operationId,d.actor.id))return false;
+    if(n.kind==='goal'){
+     const link=db.prepare('SELECT goal_id,version FROM case_goal_relations WHERE workspace_id=? AND case_id=? AND case_revision<=? ORDER BY case_revision DESC LIMIT 1').get(w,d.caseId,d.caseRevision);
+     if(link?.goal_id!==n.id||link.version!==n.version||n.effect==='reference')return false;
+     if(n.operationId&&!db.prepare('SELECT 1 FROM goal_definition_details WHERE workspace_id=? AND goal_id=? AND version=? AND operation_id=?').get(w,n.id,n.version,n.operationId))return false;
+    }else if(n.kind==='strategy'){
+     const st=db.prepare('SELECT operation_id,state FROM case_strategy_versions WHERE workspace_id=? AND case_id=? AND strategy_id=? AND version=? AND case_revision<=?').get(w,d.caseId,n.id,n.version,d.caseRevision);
+     if(st?.state!=='active'||n.revision!==n.version||n.effect==='reference'||n.operationId&&n.operationId!==st.operation_id)return false;
+    }else{
+     if(!db.prepare('SELECT 1 FROM tasks WHERE workspace_id=? AND id=? AND revision>=?').get(w,n.id,n.revision))return false;
+     if(n.version&&!db.prepare('SELECT 1 FROM brief_documents WHERE workspace_id=? AND task_id=? AND current_version>=?').get(w,n.id,n.version))return false;
+     if(n.effect==='reference'){
+      const ref=db.prepare('SELECT action,operation_id FROM case_task_reference_events WHERE workspace_id=? AND case_id=? AND task_id=? AND case_revision<=? ORDER BY case_revision DESC LIMIT 1').get(w,d.caseId,n.id,d.caseRevision);
+      if(ref?.action!=='add'||n.operationId&&n.operationId!==ref.operation_id)return false;
+     }
+     if(n.effect==='new'){
+      const parent=d.nodes.find(s=>s.nodeId===n.parent);
+      if(!parent||!db.prepare(`SELECT 1 FROM task_strategy_links WHERE workspace_id=? AND case_id=? AND task_id=? AND task_revision=?
+       AND strategy_id=? AND strategy_revision=? AND operation_id=?`).get(w,d.caseId,n.id,n.revision,parent.id,parent.revision,n.operationId))return false;
+     }
+    }
+   }
+   const intentions=db.prepare('SELECT * FROM gsa_intents WHERE decision_id=?').all(d.id);
+   if(intentions.length!==d.intents.length||d.intents.some(i=>!intentions.some(r=>r.node_id===i.nodeId&&
+     r.task_id===i.taskId&&r.action===i.action&&r.day===i.day)))return false;
+  }
+  return true;
+ }catch{return false}
+}

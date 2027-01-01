@@ -15,6 +15,7 @@ type KnowledgeRef=Extract<KnowledgeSourceRef,{kind:'knowledge'}>;
 /** Host-only. Derived from the reviewed draft and live preview, never parsed from a client plan. */
 export interface ObjectPlan {
  operationId:string;
+ authorization?:string;
  content:Content;
  impact:Impact;
  goal:'create'|'current'|'linked';
@@ -26,7 +27,7 @@ export interface ObjectBinding {
  effect:'new'|'reuse'|'reference';operationId:string|null;
 }
 export interface ObjectReceipt {
- contract:'aurora.gsa-objects/1';operationId:string;caseId:string;caseRevision:number;bindings:ObjectBinding[];
+ contract:'aurora.gsa-objects/1';decisionDigest?:string;operationId:string;caseId:string;caseRevision:number;bindings:ObjectBinding[];
 }
 function invalid():never{throw new RootCommandError('INVALID_INPUT')}
 function conflict():never{throw new RootCommandError('REVISION_CONFLICT')}
@@ -134,7 +135,7 @@ export async function preparePlanObjects(db:DatabaseSync,w:string,owner:LocalAct
  if(db.isTransaction)invalid();
  if(!r.operationResult(w,x.operationId))check();
  const prepared=await prepareComposition(db,w,actor,plan);
- function commit(record?:(receipt:ObjectReceipt)=>void):ObjectReceipt{
+ function commit(record?:(receipt:ObjectReceipt)=>void|string):ObjectReceipt{
   return prepared.commit(tx=>{
    const {view,existing}=check(),bindings:ObjectBinding[]=[];
    const goal=plan.goal?tx.confirmGoal().definition:r.goals.version(w,v.goal.id!,v.goal.version!,x.goal==='current');
@@ -161,7 +162,11 @@ export async function preparePlanObjects(db:DatabaseSync,w:string,owner:LocalAct
     bindings.push({nodeId:node.nodeId,kind:'action',id:t.id,version,revision:t.revision,effect,operationId:op?.operationId??null});
    }
    const receipt:ObjectReceipt={contract:'aurora.gsa-objects/1',operationId:x.operationId,caseId:item.id,caseRevision:item.revision,bindings};
-   if(record&&record(structuredClone(receipt))!==undefined)invalid();
+   const hash=record?.(structuredClone(receipt));
+   if(hash!==undefined){
+    if(typeof hash!=='string'||!/^[0-9a-f]{64}$/.test(hash))invalid();
+    receipt.decisionDigest=hash;
+   }
    return receipt;
   });
  }

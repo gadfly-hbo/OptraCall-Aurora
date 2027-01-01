@@ -52,7 +52,7 @@ export function counts(db:DatabaseSync,personal?:WorkspacePersonal):BackupCounts
 }
 export function verifyDatabase(db:DatabaseSync,w:string,actor:LocalActor,expected=SCHEMA_VERSION){
  const {version,workspace}=validateDatabase(db);
- ensure((expected===32||expected===33||expected===34||expected===35||expected===36||expected===SCHEMA_VERSION)&&version===expected&&workspace.id===w&&db.prepare('PRAGMA integrity_check(1)').get()?.integrity_check==='ok');
+ ensure((expected===32||expected===33||expected===34||expected===35||expected===36||expected===37||expected===SCHEMA_VERSION)&&version===expected&&workspace.id===w&&db.prepare('PRAGMA integrity_check(1)').get()?.integrity_check==='ok');
  // No personal archive may supply even a self-attributed team operation.
  ensure(!db.prepare("SELECT 1 FROM root_operations WHERE id GLOB 'team/v1/*' LIMIT 1").get());
  // A local archive may not give the importing operator another user's history.
@@ -177,6 +177,11 @@ export function protectOperations(current:DatabaseSync,incoming:DatabaseSync){
   }
   retain('gsa_revisions');
   retain('gsa_conflicts');
+  if(Number(current.prepare('PRAGMA user_version').get()!.user_version)>=38&&current.prepare('SELECT 1 FROM gsa_decisions LIMIT 1').get()){
+   if(Number(incoming.prepare('PRAGMA user_version').get()!.user_version)<38)throw new RequestError(409,'OPERATIONS_CHANGED');
+   for(const table of ['gsa_decisions','gsa_bindings','gsa_intents'])retain(table);
+   retain('root_operations','WHERE id IN (SELECT id FROM gsa_decisions UNION SELECT operation_id FROM gsa_bindings)');
+  }
   retain('root_operations',"WHERE json_extract(result_json,'$.contract')='aurora.gsa-draft/1'");
  }
  if(current.prepare('SELECT 1 FROM memory_versions LIMIT 1').get()){
