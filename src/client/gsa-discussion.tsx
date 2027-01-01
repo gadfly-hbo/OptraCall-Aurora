@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState,type RefObject} from 'react';
-import {complete,type DraftTarget,type Content} from '../shared/gsa.ts';
+import {DraftReview,type ReviewPosition} from './gsa-review.tsx';
+import {complete,type DraftTarget,type Content,type ReviewChange} from '../shared/gsa.ts';
 import type {ManagementDirectory} from '../shared/management-contracts.ts';
 import type {AssistantView,PolicyView} from '../shared/assistant.ts';
 import {assistantClient,levels} from './assistant-api.ts';
@@ -72,7 +73,8 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
  const target=session?.ref.target??(item?{caseId:item.id,version:item.revision}:null);
  const blocked=invalid||disconnected||conflict||!!plan?.restricted||!!view?.stale||!!view?.historyUnavailable||!!draftId&&!plan||
   !!(target||caseId)&&(!item||item.status==='closed'||item.revision!==target?.version);
- const preview=plan?.generated&&!continuing&&!blocked&&!input&&!view?.thread.input;
+ const position=useRef<ReviewPosition>({scroll:0,selected:''});
+ const preview=plan?.generated&&!continuing&&!blocked&&!input&&!view?.thread.input&&!view?.active;
  const last=view?.turns.at(-1),unknown=last?.state==='unknown';
  const waiting=sending||view?.active;
  const grant=!!(policy&&view&&view.model&&!authorized(policy,view));
@@ -215,6 +217,22 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
    revision:current.thread.revision,range:current.range,expectedDraftRevision:current.draftRevision});
   apply({...session,view:result});resume(false);
  }
+ async function saveReview(change:ReviewChange){
+  if(!session||!view||!preview||!view.draftRevision)return false;
+  let saved=false;
+  await run(async()=>{
+   try{
+    const next=await api.request(conversation,'review',{operationId:crypto.randomUUID(),
+     revision:view.thread.revision,range:view.range,expectedDraftRevision:view.draftRevision,change});
+    if(!active.current)return;
+    if(next.draftRevision!==view.draftRevision&&next.draftRevision!==view.draftRevision!+1)throw Error('REVISION_CONFLICT');
+    apply({...session,view:next});saved=true;
+   }catch(e){
+    if(!(e instanceof Error&&e.message==='INVALID_INPUT'))throw e;
+   }
+  });
+  return saved;
+ }
  async function createTask(){
   if(!single||!view||!session)return;
   const current=await cleared(),fresh=await api.request(conversation);
@@ -238,8 +256,9 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
  <header className="gs-flow"><button className="sx-icon sx-mobile" aria-label={uiText('打开导航')} onClick={menu}><Icon name="menu"/></button>
  <button onClick={()=>go(target?'/cases/'+target.caseId:'/cases')}>Case</button>
  {['讨论意图','审阅 GSA','提交办理'].map((x,i)=><span key={x} aria-current={i===(preview?1:0)?'step':undefined}><b>{i+1}</b>{uiText(x)}</span>)}</header>
- <div className="gs-title"><h1>{item?.name||content?.nodes?.find(n=>n.kind==='goal')?.title||original||uiText('讨论新意图')}</h1><span>{uiText(heading)}</span></div>
- <div className="gs-grid"><div className="gs-chat"><div className="gs-messages" ref={messages}>
+ <div className="gs-title"><h1>{item?.name||content?.nodes?.find(n=>n.kind==='goal')?.title||original||uiText('讨论新意图')}</h1><span>{uiText(heading)}{preview?' V'+view?.draftRevision:''}</span></div>
+ {preview&&content?<DraftReview content={content} linked={plan.linkedGoal} busy={busy} position={position}
+  save={saveReview} back={()=>resume(true)} later={home}/>:<div className="gs-grid"><div className="gs-chat"><div className="gs-messages" ref={messages}>
  {target&&<Coverage w={d.workspace.id} target={target}/>}
  {blocked&&original&&<p className="gs-mine">{original}</p>}
  {view?.exchanges.map(x=>{
@@ -261,12 +280,14 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
  {message&&<p role="alert">{uiText(message)}</p>}
  {(blocked||unknown)&&!waiting&&!busy?<div className="gs-panel" role="status">
  <strong>{uiText(conflict?'另一窗口已更新讨论':unknown||disconnected?'回执待核对':'部分资料或原案已不可读')}</strong>
- <p>{uiText('保留本人输入，不自动重发。')}</p>
+ <p>{uiText(plan?.generated&&!continuing&&!input?
+  conflict?'请载入最新草稿。编辑框中未保存的修改不会恢复。':'请核对最新草稿。不会自动重发，编辑框中未保存的修改不会恢复。':
+  '保留本人输入，不自动重发。')}</p>
  {draftId&&<button onClick={()=>void run(refresh)}>{uiText(conflict?'载入最新版':'核对进度')}</button>}
  <button onClick={()=>go('/?view=discussion')}>{uiText('另开讨论')}</button></div>:
  !blocked&&view&&!view.model?<div className="gs-panel"><strong>{uiText('没有可用模型')}</strong><p>{uiText('原话已保留。仍可从首页显式新建任务或目标。')}</p>
  <button onClick={home}>{uiText('返回首页')}</button><button onClick={()=>void run(refresh)}>{uiText('核对进度')}</button></div>:
- !blocked&&view&&policy&&grant&&!waiting&&!preview?<div className="gs-panel">
+ !blocked&&view&&policy&&grant&&!waiting?<div className="gs-panel">
  <strong>{uiText('本轮资料使用')}</strong><p>{policy.model}</p>
  <p>{uiText(repeatOnce?'核对原讨论、当前输入和资料范围，仅允许下一次发送。':'授权会替换现有助手授权，并停止持续学习。仅允许本次输入与所列业务资料，不包含知识与记忆。')}</p>
  <details><summary>{uiText('核对资料范围')} · {view.catalog.length}</summary>{view.catalog.map(s=><p key={s.key}>{s.title} · {uiText(levels[s.level])}</p>)}</details>
@@ -275,7 +296,7 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
  </div>:null}
  {!blocked&&last&&!waiting&&['cancelled','failed'].includes(last.state)&&<p role="status">{uiText(last.state==='cancelled'?'本轮已停止':'本轮未完成，输入已保留。')} {last.error==='QUOTA'&&uiText('本轮额度不足。')}</p>}
  </div>
- {!preview&&<div className="gs-editor">
+ <div className="gs-editor">
  <textarea aria-label={uiText('继续补充…')} placeholder={uiText('继续补充…')} value={input} readOnly={busy||!!waiting||!!unknown||blocked} onChange={e=>{edit(e.target.value);ask(false)}}
  onKeyDown={e=>{if(e.key!=='Enter'||e.shiftKey||e.nativeEvent.isComposing||e.keyCode===229)return;e.preventDefault();if(!e.repeat&&!grant&&maySend)submit()}}/>
  {input.length>30000&&<p role="alert">{uiText('请缩短至 30000 字以内，原文已保留。')}</p>}
@@ -284,19 +305,18 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
  <label>{policy?.model} · Token <input type="number" disabled={busy} value={cap} min={1} max={1000000} onChange={e=>limit(Number(e.target.value))}/></label></details>}
  {view?.active&&!sending&&<button className="text-link" onClick={()=>void run(refresh)}>{uiText('核对进度')}</button>}
  {waiting?<button className="text-link" onClick={()=>void api.request(conversation,'stop',{operationId:waiting}).then(()=>{if(!sending)void run(refresh)},()=>warn('请核对本轮进度。'))}>{uiText('停止')}</button>:
- <button aria-label={uiText('发送')} className="gs-send" disabled={!maySend||grant} onClick={submit}><Icon name="arrow" size={18}/></button>}</div></div>}
+ <button aria-label={uiText('发送')} className="gs-send" disabled={!maySend||grant} onClick={submit}><Icon name="arrow" size={18}/></button>}</div></div>
  </div>
- <section className="gs-recap"><h2>✦　{uiText(preview?'初稿内容':'当前讨论要点')}{view?.draftRevision?' · V'+view.draftRevision:''}</h2>
+ <section className="gs-recap"><h2>✦　{uiText('当前讨论要点')}{view?.draftRevision?' · V'+view.draftRevision:''}</h2>
  {content&&!single?<Outline content={content}/>:<p>{uiText('暂无可展示方案')}</p>}
- {preview?<button className="gs-primary" onClick={()=>resume(true)}>{uiText('继续讨论')}</button>:
- !single&&<button className="gs-primary" disabled={busy||blocked||!content||!complete(content)||!!waiting||!!input.trim()||last?.state!=='done'}
+ {!single&&<button className="gs-primary" disabled={busy||blocked||!content||!complete(content)||!!waiting||!!input.trim()||last?.state!=='done'}
  onClick={()=>void run(generate)}>{uiText(plan?.generated?'查看初稿':'确认讨论，生成初稿')}</button>}
  <small>{uiText(input.trim()&&content&&complete(content)?'请先发送或清空意见。':'此时不会创建正式任务。')}</small>
  <button className="text-link" disabled={busy||blocked&&!!input.trim()||!session&&!!input.trim()} onClick={()=>void run(async()=>{
-  if(session&&!blocked&&!unknown&&!preview&&(input!==view?.thread.input||!input&&view?.thread.revision===1)){
+  if(session&&!blocked&&!unknown&&(input!==view?.thread.input||!input&&view?.thread.revision===1)){
    await api.request(conversation,'edit',{input,revision:session.view.thread.revision,scope:session.view.thread.scope});
   }
   home();
- })}>{uiText(preview?'稍后提交':'稍后继续')}</button>
- </section></div></div></div>
+ })}>{uiText('稍后继续')}</button>
+ </section></div>}</div></div>
 }

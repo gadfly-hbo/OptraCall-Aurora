@@ -2,6 +2,7 @@ import {randomUUID} from 'node:crypto';
 import {uuid} from '../shared/cloud-knowledge.ts';
 import {RootCommandError} from './root-commands.ts';
 
+import {complete} from '../shared/gsa.ts';
 import {realDate} from '../shared/calendar.ts';
 import type {Content,PlanNode,DraftTarget} from '../shared/gsa.ts';
 export type {Content,PlanNode,DraftTarget} from '../shared/gsa.ts';
@@ -69,7 +70,7 @@ export function patchContent(before:Content,patch:unknown){
  // The first outline is atomic. Subsequent changes must reference the saved tree.
  if('outline' in patch){
   const tree=patch.outline;
-  if(content.nodes?.length||'add' in patch||'edit' in patch||!object(tree)||!exact(tree,['goal','strategies'])||
+  if(content.nodes?.length||'add' in patch||'edit' in patch||!object(tree)||!exact(tree,['goal','strategies',...('criterion' in tree?['criterion']:[])])||
      !Array.isArray(tree.strategies)||!tree.strategies.length)invalid();
   const nodes:PlanNode[]=[];
   function add(kind:PlanNode['kind'],parent:string|null,title:unknown){
@@ -78,6 +79,10 @@ export function patchContent(before:Content,patch:unknown){
    nodes.push(node);return node.nodeId;
   }
   const goal=add('goal',null,tree.goal);
+  if('criterion' in tree){
+   if(!text(tree.criterion))invalid();
+   nodes[0]!.brief=tree.criterion;
+  }
   for(const s of tree.strategies){
    if(!object(s)||!exact(s,['title','actions'])||!Array.isArray(s.actions)||!s.actions.length)invalid();
    const parent=add('strategy',goal,s.title);
@@ -119,4 +124,42 @@ export function changes(before:Content|undefined,after:Content){
  }
  for(const id of old.keys())changed.push(id);
  return changed;
+}
+
+// Owner-only edits. Agent proposals cannot request a deletion or mint a node key.
+export function reviewChange(before:Content,x:unknown,linked:boolean){
+ if(!object(x)||!complete(before))invalid();
+ const content=structuredClone(before),nodes=content.nodes!;
+ const node=nodes.find(n=>n.nodeId===x.nodeId);
+ const add=(kind:'strategy'|'action',parent:unknown,title:unknown,brief:unknown)=>{
+  if(!text(parent)||!text(title)||!text(brief))invalid();
+  const nodeId=randomUUID();
+  nodes.push({nodeId,kind,parent,title,brief,dependencies:[],assignee:'',due:''});
+  return nodeId;
+ };
+ if(x.type==='strategy'&&exact(x,['type','title','first'])){
+  const goal=nodes.find(n=>n.kind==='goal')!;
+  add('action',add('strategy',goal.nodeId,x.title,''),x.first,'');
+ }else if(x.type==='add'&&exact(x,['type','parent','title','brief'])){
+  add('action',x.parent,x.title,x.brief);
+ }else if(!node)invalid();
+ else if(x.type==='edit'&&exact(x,['type','nodeId','title','brief','parent'])){
+  if(!text(x.title)||!text(x.brief)||node.kind==='goal'&&linked)invalid();
+  if(node.kind==='action'&&text(x.parent))node.parent=x.parent;
+  else if(x.parent!==node.parent)invalid();
+  node.title=x.title;node.brief=x.brief;
+ }else if(x.type==='transfer'&&node.kind==='strategy'&&exact(x,['type','nodeId','to','children'])){
+  const children=nodes.filter(n=>n.parent===node.nodeId);
+  if(!strings(x.children)||x.children.length!==children.length||!text(x.to)||x.to===node.nodeId)invalid();
+  for(const [i,child] of children.entries()){
+   if(child.nodeId!==x.children[i])invalid();
+   child.parent=x.to;
+  }
+  nodes.splice(nodes.indexOf(node),1);
+ }else if(x.type==='remove'&&node.kind==='action'&&exact(x,['type','nodeId'])){
+  nodes.splice(nodes.indexOf(node),1);
+ }else invalid();
+ // The final graph must still be complete, including all dependency edges.
+ if(!validContent(content)||!complete(content)||Buffer.byteLength(JSON.stringify(content))>512*1024)invalid();
+ return content;
 }
