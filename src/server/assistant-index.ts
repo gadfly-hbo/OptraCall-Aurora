@@ -58,6 +58,11 @@ export function createAssistantIndex(db:DatabaseSync,p:Port){
  }
  function create(id:string,target:Topic,resume=false){
   check(id);
+  // A Host reservation cannot be claimed by a different assistant topic.
+  const reserved=db.prepare('SELECT workspace_id,actor_id,discarded FROM gsa_drafts WHERE conversation=?').get(id);
+  if(target.part==='gsa'){
+   if(resume||!reserved||reserved.workspace_id!==workspaceId||reserved.actor_id!==actorId||reserved.discarded)fail('INVALID_INPUT');
+  }else if(reserved)fail('OPERATION_CONFLICT');
   const data=canonical(target);
   // One local writer. Resolve the exact work after async authorization and before any yield.
   if(resume){
@@ -199,12 +204,16 @@ export function createAssistantIndex(db:DatabaseSync,p:Port){
   for(const [key,{span,...change}] of journal.changes)current.changes.set(key,{...change,qualification:part(th.input,span)});
   return current;
  }
- function finish(id:string,op:string,state:Exclude<Turn['state'],'unknown'>,error='',associations?:ReadonlyMap<string,'background'|'conflict'>,learning?:Learning){
+ function finish(id:string,op:string,state:Exclude<Turn['state'],'unknown'>,error='',associations?:ReadonlyMap<string,'background'|'conflict'>,learning?:Learning,saveProposal?:()=>void){
   return runTransaction(db,()=>{
    const thread=read(id);
    const row=db.prepare("UPDATE assistant_turns SET model=json_remove(model,'$.pending','$.coverage'),state=?,error=?,finished_at=? WHERE conversation=? AND operation_id=? AND state='unknown' RETURNING revision")
     .get(state,error,time(),id,op);
    if(!row)return fail('INVALID_STATE');
+   if(saveProposal){
+    if(state!=='done'||thread.target.part!=='gsa'||thread.revision!==row.revision)fail('REVISION_CONFLICT');
+    saveProposal();
+   }
    if(state==='done'&&learning&&(learning.items.size||learning.changes.size)&&thread.revision===row.revision&&!thread.scope.temporary&&!thread.scope.include.length){
     commitInsights(db,workspaceId,p.actor,op,learning,thread.scope.exclude,fail);
    }

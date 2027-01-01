@@ -1,3 +1,4 @@
+import {localBusiness} from './business.ts';
 import {outcomeKey} from '../shared/knowledge-impact.ts';
 import {memoryDocument} from './memory-document.ts';
 import {discoverMemory,discoveryLimit} from './memory-projection.ts';
@@ -22,7 +23,7 @@ function validate(t:Topic,w:string){
  if(!t||Object.keys(t).some(k=>!['kind','object','version','part','record','revision'].includes(k))||
     !['workspace','case','task','goal','knowledge'].includes(t.kind)||!positive(t.version)||
     typeof t.object!=='string'||!idPattern.test(t.object)||t.kind==='workspace'&&(t.object!==w||t.version!==1))invalid();
- const allowed=t.kind==='task'?['extract','reflection','check','delivery','handoff','brief','draft','writing']:t.kind==='case'?['strategy','plan']:t.kind==='workspace'?['personal','goalDraft','compose','portfolio','library','daily']:t.kind==='knowledge'?['interpret']:[];
+ const allowed=t.kind==='task'?['extract','reflection','check','delivery','handoff','brief','draft','writing']:t.kind==='case'?['strategy','plan','gsa']:t.kind==='workspace'?['personal','goalDraft','compose','portfolio','library','daily','gsa']:t.kind==='knowledge'?['interpret']:[];
  if(t.part!==undefined&&!allowed.includes(t.part))invalid();
  if(['strategy','extract','reflection','check','delivery','handoff','personal','compose','daily'].includes(t.part??'')?typeof t.record!=='string'||!idPattern.test(t.record):t.record!==undefined)invalid();
  if(t.part==='draft'?!positive(t.revision):t.revision!==undefined)invalid();
@@ -34,6 +35,14 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
  let {scope}=thread;
  validate(t,w);
  const {object:id,version:v}=t;
+ function bind(){
+  if(!api.drafts||scope.temporary)invalid();
+  let draft;
+  try{draft=api.drafts.bound(thread.conversation);}catch{invalid();}
+  if(draft.target?t.kind!=='case'||id!==draft.target.caseId||v!==draft.target.version:t.kind!=='workspace')invalid();
+  return {...draft,read:new Set<string>(),proposal:undefined as {patch:unknown;sources:string[]}|undefined};
+ }
+ const gsa=t.part==='gsa'?bind():undefined;
  const {workspace}=api.workspaceSettings.read(w);
  const policy=api.assistant.policy.read(),grant=policy.grant;
  const omitted=t.kind==='task'&&t.part!=='check'?turnOmissions??api.assistant.policy.omissions(id):undefined;
@@ -128,7 +137,13 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
  // A returned precedent may depend on a witness outside the result page.
  const discoveryProof=new Map<string,string>();
  const historicalReads=new Map<string,{key:string;at:string;hash:string}>();
+ const verifySources:(()=>boolean)[]=[];
  function verifyAccess(){
+  if(gsa){
+   const live=api.drafts!.bound(thread.conversation);
+   if(live.draftId!==gsa.draftId||live.revision!==gsa.revision||thread.revision!==api.assistant.read(thread.conversation).revision||
+      !verifySources.every(check=>check()))throw new RootCommandError('REVISION_CONFLICT');
+  }
   for(const [key,hash] of discoveryProof){
    const live=api.assistant.policy.insight(key,scope.exclude,false,true);
    if(!live||digest(live.text)!==hash)throw new RootCommandError('REVISION_CONFLICT');
@@ -176,7 +191,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
   if(s.validFrom&&s.validFrom>current||s.validUntil&&s.validUntil<current)return false;
   for(const o of s.outcomes??[]){
    const f=api.assistant.policy.fact(o),task='task:'+o.taskId,source=(o.kind==='self'?'self':'delivery')+':'+o.record+':'+o.version;
-   if(!f||grant&&!grant.business||[task,f.parent,source].some(k=>k&&(local(k)||policy.limits[k]?.mode==='current'&&k!==owner&&k!==parentKey||scope.exclude.includes(k)||grant?.excluded?.includes(k))))return false;
+   if(!f||grant&&!grant.business||gsa&&f.parent?.startsWith('case:')&&restrictedCaseRef({caseId:f.parent.slice(5),version:1})||[task,f.parent,source].some(k=>k&&(local(k)||policy.limits[k]?.mode==='current'&&k!==owner&&k!==parentKey||scope.exclude.includes(k)||grant?.excluded?.includes(k))))return false;
    if(f.inputs.some(({reference:r})=>r.kind!=='knowledge'||!localOnly(r.id,r.version)))return false;
    if(!origins.has(source)&&o.kind==='delivery'){
     if(!api.deliveries.evidence)return false;
@@ -190,7 +205,8 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
    return r.kind==='knowledge'&&x.origin.kind==='knowledge'&&localOnly(r.id,r.version);
   })&&
     (s.materials??[]).every(x=>x.origin?.kind!=='package'&&x.reference.kind!=='delivery'&&
-      (!('caseId' in x.reference)||!local('case:'+x.reference.caseId))&&x.reference.kind!=='task_brief'&&
+      (!('caseId' in x.reference)||!local('case:'+x.reference.caseId)&&
+       (!gsa||!restrictedCaseRef({caseId:x.reference.caseId,version:1})))&&x.reference.kind!=='task_brief'&&
       (x.reference.kind!=='knowledge'||!limited.has(x.reference.id)&&localOnly(x.reference.id,x.reference.version)));
   if(ok){
    if(!provided.has(object))provided.set(object,item.revision);
@@ -246,6 +262,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
  if(t.kind==='workspace'){
   if(t.part==='personal'||t.part==='compose')title='本人未建档稿';
   else if(t.part==='goalDraft')title='新建目标草稿';
+  else if(gsa)title='本人意图规划';
   else if(t.part==='daily')title='梳理工作';
   else if(t.part==='portfolio')title='所选 Case';
   else if(library)title='知识资产';
@@ -253,13 +270,14 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
  }else if(t.kind==='case'){
   const item=api.get('case',w,id),link='/cases/'+id;
   title=item.name;baseline=item.revision;
+  if(gsa)verifySources.push(()=>api.get('case',w,id).revision===item.revision);
   if(t.part==='strategy'){
    const s=api.strategies.history(w,id,t.record!).find(x=>x.version===v);
    if(!s)throw new RootCommandError('NOT_FOUND');
    title=s.name;baseline=[item.revision,s.revision];
    add('strategy:'+s.id+':'+v,title+' v'+v,link+'?strategyId='+s.id+'&strategyVersion='+v,'full',{name:s.name,body:s.body,state:s.state,version:v});
   }else{
-   stale=v!==item.revision||t.part==='plan'&&item.status==='closed';
+   stale=v!==item.revision||(t.part==='plan'||!!gsa)&&item.status==='closed';
    add('case:'+id,item.name+' · r'+item.revision,link,'summary',{name:item.name,code:item.code,background:item.background,
     expectedOutcome:item.expectedOutcome,priority:item.priority,status:item.status,round:item.round});
    try{
@@ -267,10 +285,11 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
     for(const s of view.strategies)add('strategy:'+s.id+':'+s.version,s.name+' v'+s.version,link+'?strategyId='+s.id+'&strategyVersion='+s.version,'full',{version:s.version,body:s.body,state:s.state});
     for(const {item:x} of view.tasks){
      const key='task:'+x.id;
-     if(t.part!=='plan'){
+     if(t.part!=='plan'&&!gsa){
       add(key,x.name,'/tasks/'+x.id,'metadata',{name:x.name,code:x.code,status:x.status,dueDate:x.dueDate,revision:x.revision});
       continue;
      }
+     if(gsa)verifySources.push(()=>api.get('task',w,x.id).revision===x.revision);
      if(policy.limits[key]?.mode==='local'||policy.limits[key]?.mode==='current')continue;
      // Offer version locators only, never a delivery body, path, title or attachment.
      const results=grant?.business&&(grant.future||grant.keys.includes(key))&&!grant.excluded?.includes(key)&&
@@ -297,8 +316,8 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
      (r.kind==='agreement'?'工作约定':'节点')+' · '+r.name+' v'+r.version,link+'?casePlanRecord='+r.id+'&version='+r.version,'full',
      {kind:r.kind,name:r.name,content:r.content,version:r.version,due:r.dueDate,at:r.recordedAt,state:r.state});
    }catch(e){unavailable('case-planning','工作约定与节点',e);}
-   if(t.part!=='plan')attention(id);
-   else if(grant?.knowledge&&policy.discovery&&!policy.limits[owner]&&
+   if(t.part!=='plan'&&!gsa)attention(id);
+   else if(!gsa&&grant?.knowledge&&policy.discovery&&!policy.limits[owner]&&
     (grant.mode==='workspace'||grant.mode==='custom'&&grant.source==='space')){
     // Planning recommends source versions. Reading the actual original belongs to the editor.
     let offset:number|null=0;
@@ -554,7 +573,17 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
  for(const key of scope.include){
   if(seen.has(key))continue;
   const [,object,version]=key.split(':');
-  if((daily||progress)&&key.startsWith('task:')&&object){
+  if(gsa&&key.startsWith('business:')){
+   const area=localBusiness.get(api.assistant.policy);
+   const excluded=[...scope.exclude,...grant?.excluded??[]];
+   const title='工作空间材料 · 第 '+version+' 部分';
+   const selected=area&&processor&&object&&version&&/^business:[a-f0-9]{64}:[1-9]\d{0,6}$/u.test(key)&&
+    !temporaryExclusion&&!excluded.includes(key)&&!policy.limits[owner]&&
+    await area.materials.planningPage(object,Number(version),digest(processor),excluded).catch(()=>undefined);
+   if(!selected){add(key,'原指定材料不可用','','unavailable','');continue;}
+   verifySources.push(selected.current);
+   add(key,title,'','excerpt',selected.text);
+  }else if((daily||progress)&&key.startsWith('task:')&&object){
    const row=work?.get(object),x=row?.task.item;
    if(!row?.daily||!x||progress&&(!x.caseId||!scope.include.includes('focus:'+x.caseId))){add(key,'待复核任务','','unavailable','');continue;}
    if(x.caseId)parents.set(key,'case:'+x.caseId);
@@ -571,6 +600,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
   }else if(t.kind==='workspace'&&t.part!=='personal'&&object&&idPattern.test(object)&&key==='focus:'+object){
    try{
     const x=api.get('case',w,object);
+    if(gsa)verifySources.push(()=>api.get('case',w,object).revision===x.revision);
     add(key,'指定 Case · '+x.name+' r'+x.revision,'/cases/'+x.id,'summary',
       {name:x.name,revision:x.revision,status:x.status,priority:x.priority,outcome:x.expectedOutcome,updatedAt:x.updatedAt});
    }catch(e){unavailable(key,'指定的 Case',e);}
@@ -592,7 +622,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
  // Local placeholders explain unavailable references. Never expose them as search hits.
  const parentExcluded=(t.kind==='case'||t.kind==='task')&&scope.exclude.includes(t.kind+':'+id);
  const locked=t.kind==='case'&&(grant?.excluded?.includes('focus:'+id)||grant?.excluded?.includes('case:'+id))||grant?.mode==='case'&&parentKey!=='case:'+grant.caseId||local(owner)||local(parentKey)||['paused','revoked'].includes(policy.state)||
-  (!!grant&&(grant.processor!==digest(processor??'')||(attachedOnly||['work','once'].includes(grant.mode))&&grant.object!==owner));
+  (!!grant&&(grant.processor!==digest(processor??'')||(attachedOnly||['work','once'].includes(grant.mode))&&grant.object!==(gsa?'gsa:'+thread.conversation:owner)));
  // Excluding a record in a different entry point excludes its aliases too.
  const withheldRecords=new Set<string>();
  for(const raw of [...scope.exclude,...grant?.excluded??[],...Object.keys(policy.limits).filter(k=>policy.limits[k])]){
@@ -600,6 +630,12 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
   if(match)withheldRecords.add('record:'+match[1]);
  }
  function permitted(key:string){
+  if(gsa){
+   if(temporaryExclusion&&/^(?:knowledge|business|memory|record|focus|goal|task|strategy|plan):/u.test(key))return false;
+   if(key.startsWith('guide:')||!grant?.business||policy.state!=='active'||key.startsWith('knowledge:')&&!grant.knowledge)return false;
+   if(key.startsWith('focus:')&&restrictedCaseRef({caseId:key.slice(6),version:1}))return false;
+   if(t.kind==='case'&&restrictedCaseRef({caseId:id,version:v}))return false;
+  }
   if(omitted?.includes(key)||withheldRecords.has(key))return false;
   if(t.kind==='case'&&key.startsWith('record:')){
    const source='memory:'+id+':'+key.slice(7);
@@ -640,7 +676,8 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
   if(!daily&&!library&&t.part!=='portfolio'&&scope.include.includes(key)&&(writing||!policy.discovery||grant?.mode==='work'||policy.limits[owner]?.mode==='current'||policy.limits[parentKey]?.mode==='current'))return false;
   return true;
  }
- if(!(await Promise.all(checks)).every(Boolean))throw new RootCommandError('REVISION_CONFLICT');
+ const verifyChecks=async()=>{if(!(await Promise.all(checks)).every(Boolean))throw new RootCommandError('REVISION_CONFLICT');};
+ if(!gsa)await verifyChecks();
  let learning:Learning|undefined;
  let subject=title;
  if((!temporaryExclusion||precise)&&!locked&&processor&&!parentExcluded&&!scope.temporary&&!scope.include.length&&!policy.limits[owner]&&!policy.limits[parentKey]&&
@@ -742,6 +779,62 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
    add(item.key,item.title,item.link,'full',item.text);
   }
  }
+ if(gsa&&policy.discovery&&policy.state==='active'&&!locked&&grant?.business&&!temporaryExclusion&&
+    (grant.mode==='workspace'||grant.mode==='custom'&&grant.source==='space')&&!policy.limits[owner]){
+  const hub=t.kind==='workspace'?api.workspaceHub(w):undefined;
+  for(const x of hub?.cases??[]){
+   const key='focus:'+x.id;
+   if(restrictedCaseRef({caseId:x.id,version:x.revision})||!permitted(key))continue;
+   add(key,x.name+' r'+x.revision,'/cases/'+x.id,'summary',
+    {name:x.name,revision:x.revision,status:x.status,priority:x.priority,outcome:x.expectedOutcome,updatedAt:x.updatedAt});
+   verifySources.push(()=>api.get('case',w,x.id).revision===x.revision);
+  }
+  for(const x of hub?.tasks??[]){
+   const key='task:'+x.id;
+   if(!permitted(key)||scope.exclude.includes(key)||x.caseId&&restrictedCaseRef({caseId:x.caseId,version:1}))continue;
+   add(key,x.name+' r'+x.revision,'/tasks/'+x.id,'summary',
+    {name:x.name,revision:x.revision,status:x.status,summary:x.summary,purpose:x.purpose});
+   verifySources.push(()=>api.get('task',w,x.id).revision===x.revision);
+  }
+  if(grant.knowledge){
+   let offset:number|null=0;
+   do{
+    const page=api.assistant.policy.assets(offset);
+    for(const asset of page.items){
+     const key='knowledge:'+asset.id+':'+asset.currentVersion;
+     if(!asset.management.archived&&!asset.management.retired&&!scope.exclude.includes(key)&&permitted(key))
+      knowledge(asset.id,asset.currentVersion);
+    }
+    offset=page.nextOffset;
+   }while(offset!==null);
+  }
+  if(grant.memory&&grant.future&&grant.mode==='workspace'){
+   // Stable framing survives the turn clearing the editor. No learning writes.
+   const query=gsa.content.intent.trim().toLowerCase();
+   for(const hit of api.assistant.policy.recall(query,id,scope.exclude)){
+    if(!permitted(hit.key))continue;
+    memories.push(hit.key);add(hit.key,hit.title,hit.link,'full',hit.text);
+   }
+   for(const key of api.assistant.policy.outcomeKeys(query,scope.exclude)){
+    if(!permitted(key))continue;
+    const current=()=>api.assistant.policy.outcomeRight(key,scope.exclude);
+    const row=current();
+    if(!row||row.review?.decision==='supplement')continue;
+    const {kind,taskId,record,version}=row.origin;
+    let text=row.text;
+    if(kind==='delivery'){
+     const result=await api.deliveries.evidence?.(w,taskId,record,version);
+     if(!result||result.basisState!=='ready'||!result.detail.completeOriginal||result.detail.supersededBy)continue;
+     text=result.detail.text??'';
+     if(createHash('sha256').update(text).digest('hex')!==row.hash)continue;
+    }
+    if(!text.trim())continue;
+    verifySources.push(()=>digest(current()??null)===digest(row));
+    add(key,row.name+' · '+(kind==='self'?'自办成果':'已验收正文')+' v'+version,'/tasks/'+taskId,'full',text);
+   }
+  }
+ }
+ if(gsa)await verifyChecks();
  const eligible=allowed.filter(s=>permitted(s.key)).filter(s=>!['denied','unavailable','missing'].includes(s.level)&&
   (!parentExcluded||s.key==='temporary'||s.key.startsWith('guide:')));
  // The review may use its own read original only, never a broader directory.
@@ -775,7 +868,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
  // selected reference. Keep linked methods bound and validate actual reads
  // by key and digest, including when continuing a previous turn.
  const bound=writing&&learning?eligible.filter(x=>!x.key.startsWith('memory:insight:')||linkedMethods.has(x.key)):eligible;
- const range=digest([t,scope,processor,policy.epoch,...(t.part==='check'?[baseline]:[]),[...provided],bound.map(x=>[x.key,x.digest,x.title])]);
+ const range=digest([t,scope,processor,policy.epoch,...(gsa?[gsa.draftId,gsa.conversation,api.modelSettings.read()?.revision]:[]),...(t.part==='check'?[baseline]:[]),[...provided],bound.map(x=>[x.key,x.digest,x.title])]);
  // On-demand reads keep the original authorization boundary. Rehydrate
  // only prior locators from the same range, checking the live original.
  function attach(hit:Pick<ReadSource,'key'|'title'|'link'|'text'>|undefined){
@@ -1165,5 +1258,5 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
    background.push(...selected.filter(x=>!adjacent.includes(x)));
   }
  }
- return {historicalReads,omitted,use,background,decisionReferences,coveredCase,privateTurn,restore,focus:focus?.key,expand,staleHistory,learning,associations:new Map<string,'background'|'conflict'>(),carried:new Set<string>(),dependencyKeys,passages:[] as string[],locked,title,stale,catalog,allowed,eligible,manualOnly,verifyAccess,reviewedBaseline,mirrorsSaved,baseline:digest([t,baseline]),digest:range};
+ return {gsa,historicalReads,omitted,use,background,decisionReferences,coveredCase,privateTurn,restore,focus:focus?.key,expand,staleHistory,learning,associations:new Map<string,'background'|'conflict'>(),carried:new Set<string>(),dependencyKeys,passages:[] as string[],locked,title,stale,catalog,allowed,eligible,manualOnly,verifyAccess,reviewedBaseline,mirrorsSaved,baseline:digest([t,baseline]),digest:range};
 }

@@ -62,7 +62,7 @@ export function assistantClient(workspaceId:string,actorId:string){
 export function sameTopic(x:Topic,y:Topic){
  return x.kind===y.kind&&x.object===y.object&&x.version===y.version&&x.part===y.part&&x.record===y.record&&x.revision===y.revision;
 }
-export const workParts={goalDraft:'新建目标',reflection:'自办提炼',extract:'交付提炼',library:'知识问答',interpret:'解读',check:'核对交付',plan:'拆解任务',daily:'梳理工作',portfolio:'选定事项',compose:'个人稿',writing:'说明书辅助',personal:'个人稿',brief:'保存版',draft:'编辑稿基于',delivery:'交付',strategy:'Case 内策略',handoff:'交接'};
+export const workParts={goalDraft:'新建目标',reflection:'自办提炼',extract:'交付提炼',library:'知识问答',interpret:'解读',check:'核对交付',gsa:'GSA',plan:'拆解任务',daily:'梳理工作',portfolio:'选定事项',compose:'个人稿',writing:'说明书辅助',personal:'个人稿',brief:'保存版',draft:'编辑稿基于',delivery:'交付',strategy:'Case 内策略',handoff:'交接'};
 export const topics={workspace:'工作空间',case:'Case',task:'任务',goal:'目标',knowledge:'知识'};
 export const levels={metadata:'仅元数据',full:'全文',excerpt:'节选',summary:'摘要',missing:'准确版缺失',denied:'提供权待核对',unavailable:'暂不可读'};
 export function assistantError(e:unknown){

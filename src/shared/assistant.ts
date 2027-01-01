@@ -4,7 +4,7 @@ export interface Topic {
  kind:'workspace'|'case'|'task'|'goal'|'knowledge';
  object:string;
  version:number;
- part?:'extract'|'reflection'|'library'|'interpret'|'check'|'writing'|'brief'|'draft'|'strategy'|'delivery'|'handoff'|'personal'|'plan'|'compose'|'goalDraft'|'portfolio'|'daily';
+ part?:'extract'|'reflection'|'library'|'interpret'|'check'|'writing'|'brief'|'draft'|'strategy'|'delivery'|'handoff'|'personal'|'plan'|'compose'|'goalDraft'|'portfolio'|'daily'|'gsa';
  record?:string;
  revision?:number;
 }
@@ -29,6 +29,7 @@ export interface Suggestion {
  title:string;text:string;state:'pending'|'prepared'|'discarded'|'applied'|'unknown';baseline:string;reviewedBaseline?:string;operationId?:string;selection?:TextSelection;appliedDigest?:string;
 }
 export interface Activity {
+ read?:Usage['read'];
  label:string;state:string;field?:'name'|'priority'|'dueDate';operationId?:string;before?:string;after?:string;at:string;
 }
 export interface PlanChange {
@@ -47,6 +48,7 @@ export interface Exchange {operationId:string;question:string;answer:string}
 
 export interface TextSelection {start:number;end:number;text:string}
 export interface AssistantView {
+ draftRevision?:number;
  contract:'aurora.assistant/1';thread:Thread;title:string;stale:boolean;
  model:(ModelSelection&{revision:number})|null;
  coveredCase?:boolean;range:string;catalog:Source[];authorized:string[];turns:Turn[];exchanges:Exchange[];
@@ -92,6 +94,8 @@ export type PolicyChange=
  |{type:'pause'|'resume'|'revoke'}
  |{type:'grant';grant:Grant;operation:string;range:string;modelRevision:number};
 export interface Usage {
+ read?:{key:string;digest:string;start:number;end:number;level:Source['level']};
+ interaction?:{request:number;limit:number;reserved:number;tokens?:TokenParts};
  requestId?:string;
  retained?:{start:number;end:number}[];priorCharacters?:number;background?:string[];adoption?:'unchanged'|'edited'|'preexisting';
  at:string;object:string;operation:string;recipient:string;purpose:string;

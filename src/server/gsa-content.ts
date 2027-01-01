@@ -8,7 +8,9 @@ export interface PlanNode {
 }
 export interface Content {intent:string;constraints:string[];questions:string[];nodes?:PlanNode[]}
 export interface Proposal {turn:string;sources:string[];range:string}
+export type DraftTarget={caseId:string;version:number}|null;
 export interface RevisionMeta {
+ predecessor?:{conversation:string;target:DraftTarget;next:string;destination:DraftTarget};
  author:'owner'|'agent';turn:string|null;range:string|null;sources:string[];changed:string[];manual:string[];
 }
 function invalid():never{throw new RootCommandError('INVALID_INPUT');}
