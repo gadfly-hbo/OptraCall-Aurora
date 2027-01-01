@@ -38,6 +38,19 @@ export async function draftHttp(request:IncomingMessage,response:ServerResponse,
      throw new RootCommandError('REVISION_CONFLICT');
    }
   }
+  if(action==='discard'&&uuid(draftId)){
+   // Only the owner's generated discussion requires a second baseline.
+   // Preserve replay through the operation ledger after an ACK was lost.
+   let prior;
+   try{prior=drafts.read(draftId)}catch(e){if(!(e instanceof RootCommandError&&e.code==='NOT_FOUND'))throw e;}
+   if(prior&&drafts.bound(prior.conversation).history.some(h=>h.author==='agent')){
+    const checked=await view?.(prior.conversation);
+    if(!checked?.planning||checked.stale||checked.planning.restricted||checked.planning.draftId!==draftId||
+       checked.active||checked.thread.input.trim()||checked.turns.some(t=>t.state==='unknown')||
+       checked.thread.revision!==input.threadRevision||commands.assistant.read(prior.conversation).revision!==input.threadRevision||
+       checked.draftRevision!==prior.revision)throw new RootCommandError('REVISION_CONFLICT');
+   }
+  }
   const result=drafts.command(input,target=>{
    const current=commands.get('case',w,target.caseId);
    if(current.revision!==target.version||current.status==='closed')throw new RootCommandError('REVISION_CONFLICT');

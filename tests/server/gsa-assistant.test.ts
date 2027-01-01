@@ -713,3 +713,121 @@ test('T07 explicit unset deadline and omitted deadline in a new outline both kee
   assert.equal(node.due,'');assert.equal(node.day,undefined);
  }
 });
+
+const previewBase=(v:{thread:{revision:number};range:string;draftRevision:number})=>({
+ revision:v.thread.revision,range:v.range,expectedDraftRevision:v.draftRevision});
+const impactOutline={goal:'改善复购',strategies:[{title:'试点',actions:[
+ {title:'核查',brief:'查客群',assignee:'本人',mode:'self',dayOffset:1},
+ {title:'分组',brief:'两成对照',assignee:'运营',mode:'handoff',recipient:'店长',dayOffset:2},
+ {title:'复盘',brief:'归因',assignee:'本人',condition:'次月回执后'}]}]};
+
+test('T08 07/17 旧预览、过期选择、未发意见、旧窗放弃、撤权、重启和重算',async t=>{
+ const f=await fixture(t),a=await f.open();await a.call('create',{target:a.target});await a.grant();
+ f.queue.push(proposal(a.draftId,[],{outline:impactOutline}));
+ const sent=await a.call('send',await a.prepare('核查后分组'));
+ const request=(v:Parameters<typeof previewBase>[0],key='')=>({...previewBase(v),key,picks:{}});
+ await a.call('preview',request(sent),409);
+ const v=await a.call('generate',previewBase(sent));
+ const old=await a.call('preview',request(v));
+ assert.deepEqual(old.counts,{new:3,reuse:0,reference:0,scheduled:2,unscheduled:1,pending:0});
+ assert.equal(old.target,null);assert.equal(old.goal.id,null);
+ assert.deepEqual(await a.call('preview',request(v,old.key)),old);
+ await a.call('drop-preview',{key:old.key});await a.call('preview',request(v,old.key),409);
+ const before=await a.call('preview',request(v));
+ const {nodeId,parent}=v.planning.content.nodes[2];
+ const changed=await a.call('review',{...previewBase(v),operationId:randomUUID(),change:{type:'edit',nodeId,parent,title:'核查范围',brief:'查客群'}});
+ await a.call('preview',request(changed,before.key),409);
+ const revised=await a.call('preview',request(changed));
+ await f.reopen();await a.call('preview',request(changed,revised.key),409);
+ const newest=await a.call('preview',request(changed)),calls=f.calls.length;
+ const dirty=await a.call('edit',{revision:changed.thread.revision,input:'秘密未发送',scope:changed.thread.scope});
+ await a.call('preview',request(dirty),409);
+ const discard={action:'discard',operationId:randomUUID(),draftId:a.draftId,expectedRevision:changed.draftRevision};
+ await f.draft(discard,409);
+ await f.draft({...discard,threadRevision:changed.thread.revision},409);
+ const clear=await a.call('edit',{revision:dirty.thread.revision,input:'',scope:dirty.thread.scope});
+ await a.call('preview',request(clear,newest.key),409);
+ const last=await a.call('preview',request(clear)),p=await a.call('policy');
+ await a.call('policy-save',{revision:p.revision,change:{type:'revoke'}});
+ await a.call('preview',request(clear,last.key),409);
+ assert.equal(f.calls.length,calls);assert.doesNotMatch(f.calls.join(''),/秘密未发送/);
+ assert.equal((await a.view()).planning.restricted,true);
+});
+
+test('T08 10 同名异义、已交接、异名同义与跨案只读参考，选择不可代填',async t=>{
+ const f=await fixture(t),r=f.host.management,w=f.host.workspace.id;
+ const base=()=>({workspaceId:w,operationId:randomUUID()});
+ const c=f.add('试点案'),other=f.add('旧案');
+ const same=r.createTask({...base(),caseId:c.id,name:'核查',summary:'仅审合同'});
+ const cross=r.createTask({...base(),caseId:other.id,name:'查结果',summary:'复盘回执'});
+ const work=r.createTask({...base(),caseId:c.id,name:'保留样本',summary:'两成对照',initialBrief:{body:'留出两成对照组，交回样本清单',references:[],providedBy:'本人'}});
+ const h=(await r.collaboration.prepare({...base(),id:work.id,expectedRevision:work.revision,expectedCollaborationRevision:0,
+  expectedBriefVersion:1,kind:'initial',predecessorId:null,recipient:'合成离线',visibility:'restricted',publicSummary:'',
+  referenceKeys:[],contentIds:[],requirementsConfirmed:true,note:''})).handoff!;
+ const current=r.collaboration.view(w,work.id);
+ await r.collaboration.fact({...base(),id:work.id,expectedRevision:current.item.revision,expectedCollaborationRevision:current.revision,
+  handoffId:h.id,kind:'sent',evidence:'合成回执',occurredAt:null,materialsProvided:true,rightsDisposition:'',priorStateBasis:''});
+ const prior=r.strategies.view(w,c.id),hand=r.collaboration.view(w,work.id);
+ const a=await f.open(prior.item);await a.call('create',{target:a.target});await a.grant();
+ const keys=[work,cross].map(x=>'task:'+x.id),patch={outline:impactOutline,matches:[
+  {action:'分组',key:keys[0],reason:'两成对照，原任务已交接'},
+  {action:'复盘',key:keys[1],reason:'同为月度回执归因'}]};
+ f.queue.push(proposal(a.draftId,[],patch),...keys.map(query=>({name:'aurora_search_sources',args:{query,offset:'0'}})),proposal(a.draftId,keys,patch));
+ const v=await a.call('send',await a.prepare('查已有工作并预留对照'));
+ assert.match(f.calls[1]!,/参数错误，未执行/);assert.equal(v.draftRevision,2);
+ const req=previewBase(await a.call('generate',previewBase(v)));
+ const preview=(key='',picks:object={},status=200)=>a.call('preview',{...req,key,picks},status);
+ const p=await preview(),[x,y,z]=p.actions;
+ assert.equal(p.counts.pending,3);
+ assert.equal(x.candidates[0].summary,'仅审合同');assert.equal(y.candidates[0].sent,true);
+ assert.equal(y.candidates[0].reason,patch.matches[0]!.reason);
+ assert.equal(z.candidates[0].caseId,other.id);
+ await preview('',{[x.nodeId]:same.id},409);
+ await preview(p.key,{[z.nodeId]:same.id},400);
+ const picks={[x.nodeId]:'new',[y.nodeId]:work.id,[z.nodeId]:cross.id};
+ const chosen=await preview(p.key,picks);
+ assert.deepEqual(chosen.counts,{new:1,reuse:1,reference:1,scheduled:1,unscheduled:0,pending:0});
+ await preview(p.key,picks,409);
+ assert.deepEqual(r.strategies.view(w,c.id),prior);assert.deepEqual(r.collaboration.view(w,work.id),hand);
+ assert.equal(r.get('task',w,cross.id).caseId,other.id);
+ r.tasks.update({...base(),id:cross.id,expectedRevision:cross.revision,name:'新口径'});
+ await preview(chosen.key,picks,409);
+});
+
+test('T08 首稿 matches 可用行动局部 key，歧义拒绝，存储只用稳定 ID',async()=>{
+ const {suggestion}=await import('../../src/server/gsa-merge.ts');
+ const content={intent:'核对',constraints:[],questions:[]};
+ const check=(name:string)=>suggestion(content,content,[],{outline:{goal:'归因',strategies:[{title:'样本',actions:[
+  {key:'hold',title:'留样',assignee:'运营',due:'',brief:''},{key:'留样',title:'核对',assignee:'我',due:'',brief:''}]}]},
+  matches:[{action:name,key:'task:'+randomUUID(),reason:'已有观察组'}]},false);
+ const r=check('hold');
+ assert.equal(r.matches[0]?.nodeId,r.content.nodes?.[2]?.nodeId);
+ assert.throws(()=>check('留样'),/INVALID_INPUT/);
+ assert.throws(()=>check('missing'),/INVALID_INPUT/);
+});
+
+test('T08 05/10/17 复用本案准确目标与策略，排除案不可穿透，放弃回执可查',async t=>{
+ const f=await fixture(t),root=f.host.management,w=f.host.workspace.id,C=f.add('当前'),other=f.add('保密');
+ const base=()=>({workspaceId:w,operationId:randomUUID()});
+ const secret=root.createTask({...base(),name:'核查',summary:'不在本轮',caseId:other.id});
+ const {definition}=root.goals.write({...base(),action:'create',name:'原目标',purpose:'',criterion:'月度比较',scope:'',period:''});
+ const {item}=root.goals.link({...base(),caseId:C.id,expectedRevision:C.revision,goalId:definition.id,version:1});
+ const strategy=root.strategies.write({...base(),action:'create',caseId:C.id,expectedCaseRevision:item.revision,name:'试点',body:'原策略'});
+ const a=await f.open(strategy.item);await a.call('create',{target:a.target});await a.grant(['case:'+other.id]);
+ const initial=await a.view();assert(!initial.authorized.includes('task:'+secret.id));
+ f.queue.push(proposal(a.draftId,[],{outline:impactOutline}));
+ const v=await a.call('generate',previewBase(await a.call('send',await a.prepare('新核对'))));
+ const preview=await a.call('preview',{...previewBase(v),key:'',picks:{}});
+ assert.equal(preview.goal.id,definition.id);assert.equal(preview.goal.version,1);
+ assert.equal(preview.strategies[0].candidates[0].id,strategy.strategy.id);
+ assert.equal(preview.counts.pending,1);assert.doesNotMatch(JSON.stringify(preview),/不在本轮/);
+ const picks={[preview.strategies[0].nodeId]:strategy.strategy.id};
+ assert.equal((await a.call('preview',{...previewBase(v),key:preview.key,picks})).counts.pending,0);
+ const discard={action:'discard',draftId:a.draftId,operationId:randomUUID(),expectedRevision:v.draftRevision,threadRevision:v.thread.revision};
+ const saved=await f.draft(discard);
+ assert.equal(saved.discarded,true);assert.deepEqual(await f.draft(discard),saved);
+ await a.call('view',{},404);
+ const final=root.strategies.view(w,C.id);
+ assert.equal(final.strategies.length,1);assert.equal(final.tasks.length,0);
+ assert.equal(final.item.revision,strategy.item.revision);
+});

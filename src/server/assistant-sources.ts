@@ -781,17 +781,17 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
  }
  if(gsa&&policy.discovery&&policy.state==='active'&&!locked&&grant?.business&&!temporaryExclusion&&
     (grant.mode==='workspace'||grant.mode==='custom'&&grant.source==='space')&&!policy.limits[owner]){
-  const hub=t.kind==='workspace'?api.workspaceHub(w):undefined;
-  for(const x of hub?.cases??[]){
+  const hub=api.workspaceHub(w);
+  for(const x of t.kind==='workspace'?hub.cases:[]){
    const key='focus:'+x.id;
    if(restrictedCaseRef({caseId:x.id,version:x.revision})||!permitted(key))continue;
    add(key,x.name+' r'+x.revision,'/cases/'+x.id,'summary',
     {name:x.name,revision:x.revision,status:x.status,priority:x.priority,outcome:x.expectedOutcome,updatedAt:x.updatedAt});
    verifySources.push(()=>api.get('case',w,x.id).revision===x.revision);
   }
-  for(const x of hub?.tasks??[]){
+  for(const x of hub.tasks){
    const key='task:'+x.id;
-   if(!permitted(key)||scope.exclude.includes(key)||x.caseId&&restrictedCaseRef({caseId:x.caseId,version:1}))continue;
+   if(t.kind==='case'&&x.caseId===id||!permitted(key)||scope.exclude.includes(key)||x.caseId&&restrictedCaseRef({caseId:x.caseId,version:1}))continue;
    add(key,x.name+' r'+x.revision,'/tasks/'+x.id,'summary',
     {name:x.name,revision:x.revision,status:x.status,summary:x.summary,purpose:x.purpose});
    verifySources.push(()=>api.get('task',w,x.id).revision===x.revision);

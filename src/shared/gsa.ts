@@ -63,3 +63,17 @@ export function briefForAction(n:PlanNode){
   n.acceptance?.trim()&&'验收方法：'+n.acceptance.trim()].filter(Boolean).join('\n');
  return {body:[n.brief.trim(),extra].filter(Boolean).join('\n\n'),providedBy:n.providedBy?.trim()??'',draftOnly:n.scope!=='task'};
 }
+
+export type Picks=Record<string,string>;
+export interface PreviewTask {
+ id:string;name:string;caseId:string|null;revision:number;status:import('./root-contracts.ts').TaskRoot['status'];
+ summary:string;purpose:string;reason:string;sent:boolean;referenced:boolean;
+}
+export interface Impact {
+ key:string;draftId:string;revision:number;target:{id:string;name:string;revision:number}|null;
+ goal:{id:string|null;name:string;version:number|null;criterion:string};
+ strategies:{nodeId:string;title:string;pick:string;candidates:{id:string;name:string;version:number;revision:number;body:string}[]}[];
+ actions:{nodeId:string;pick:string;effect:'new'|'reuse'|'reference'|'pending';candidates:PreviewTask[]}[];
+ counts:Record<'new'|'reuse'|'reference'|'scheduled'|'unscheduled'|'pending',number>;
+ picks:Picks;
+}

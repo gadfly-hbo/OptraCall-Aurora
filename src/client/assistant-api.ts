@@ -48,6 +48,14 @@ export function assistantClient(workspaceId:string,actorId:string){
    if(!sameTopic(value.thread.target,target))throw Error('UNKNOWN');
    return value;
   },
+  async impactPreview(c:string,data:object):Promise<import('../shared/gsa.ts').Impact>{
+   const result=await post(c,'preview',data);
+   if(!result?.key||!Array.isArray(result.actions)||!Array.isArray(result.strategies))throw Error('UNKNOWN');
+   return result;
+  },
+  async dropPreview(c:string,key:string){
+   if(!(await post(c,'drop-preview',{key})).dropped)throw Error('UNKNOWN');
+  },
   async versions(c:string,data:object):Promise<import('../shared/gsa.ts').Versions>{
    const value=await post(c,'versions',data);
    if(!Array.isArray(value?.items))throw Error('UNKNOWN');
