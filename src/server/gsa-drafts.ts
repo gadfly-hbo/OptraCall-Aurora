@@ -14,7 +14,7 @@ import {type Content,type RevisionMeta,type Proposal,changes,validContent,patchC
 
 interface Owner {workspaceId:string;actorId:string;generation:string}
 type Target=import('./gsa-content.ts').DraftTarget;
-type DecisionMeta=Pick<RevisionMeta,'pending'|'resolved'|'copyOf'>;
+type DecisionMeta=Pick<RevisionMeta,'pending'|'resolved'|'copyOf'|'matches'>;
 type Predecessor=RevisionMeta['predecessor'];
 
 function fail(code:RootErrorCode):never{throw new RootCommandError(code);}
@@ -45,7 +45,7 @@ function validMeta(m:RevisionMeta){
  if(m?.pending!==undefined&&(!object(m.pending)||m.author!=='agent')||
     m?.resolved!==undefined&&(!object(m.resolved)||m.author!=='owner'||prior||m.generated)||
     m?.copyOf!==undefined&&(!positive(m.copyOf)||m.author!=='owner'||prior||m.generated||m.resolved))return false;
- return exact(m,[...(m?.pending?['pending']:[]),...(m?.resolved?['resolved']:[]),...(m?.copyOf?['copyOf']:[]),...(m?.generated?['generated']:[]),'author','turn','range','sources','changed','manual',...(prior?['predecessor']:[])])&&strings(m.changed)&&strings(m.sources)&&strings(m.manual)&&
+ return exact(m,[...(m?.matches?['matches']:[]),...(m?.pending?['pending']:[]),...(m?.resolved?['resolved']:[]),...(m?.copyOf?['copyOf']:[]),...(m?.generated?['generated']:[]),'author','turn','range','sources','changed','manual',...(prior?['predecessor']:[])])&&strings(m.changed)&&strings(m.sources)&&strings(m.manual)&&
   (m.author==='owner'?m.turn===null&&m.range===null&&!m.sources.length:m.author==='agent'&&uuid(m.turn)&&typeof m.range==='string'&&!!m.range);
 }
 function unpack(id:string,n:number,row:Record<string,unknown>){
@@ -204,7 +204,7 @@ export function gsaDrafts(db:DatabaseSync,owner:Owner,currentGeneration:()=>stri
   // An explicit restore of a complete snapshot reopens the review.
   const anchor=item.history.findLast(h=>h.copyOf||h.generated||h.author!=='owner'||h.predecessor||h.from!==null||
    h.changed.some(k=>!k.includes('.')&&!uuid(k)));
-  return {...item,project,reviewing:!!(anchor?.generated||anchor?.from||anchor?.copyOf)&&complete(item.content)};
+  return {...item,ownerBinding:binding(scope,item.draftId,conversation,item.target),project,reviewing:!!(anchor?.generated||anchor?.from||anchor?.copyOf)&&complete(item.content)};
  }
  function propose(conversation:string,id:string,expected:number,patch:unknown,proposal:Proposal,request?:{question:string;linked:boolean;base:Content}){
   // Assistant completion already owns BEGIN IMMEDIATE. A failed turn receipt
@@ -215,10 +215,10 @@ export function gsaDrafts(db:DatabaseSync,owner:Owner,currentGeneration:()=>stri
    if(current.conversation!==conversation||current.revision!==expected)fail('REVISION_CONFLICT');
    if(request){
     const previous=history(id).at(-1)!;
-    const {content,changed,options}=suggestion(request.base,current.content,previous.manual,patch,request.linked);
-    if(!changed.length&&!options.length)return expected;
+    const {content,changed,options,matches}=suggestion(request.base,current.content,previous.manual,patch,request.linked);
+    if(!changed.length&&!options.length&&!matches.length)return expected;
     return advance(id,expected,content,null,proposal,undefined,false,
-     options.length?{pending:{options,question:request.question}}:undefined);
+     options.length?{pending:{options,question:request.question}}:matches.length?{matches}:undefined);
    }
    const content=patchContent(current.content,patch);
    if(!changes(current.content,content).length)fail('INVALID_INPUT');
@@ -352,7 +352,10 @@ export function gsaDrafts(db:DatabaseSync,owner:Owner,currentGeneration:()=>stri
      return save(id,expected,patchContent(read(id,expected).content,x.patch));
     if(action==='restore'&&exact(x,[...keys,'from'])&&positive(x.from))
      return {revision:restore(id,expected,x.from)};
-    if(action==='discard'&&exact(x,keys)){discard(id,expected);return {discarded:true};}
+    if(action==='discard'&&exact(x,'threadRevision' in x?[...keys,'threadRevision']:keys)){
+     if('threadRevision' in x&&!positive(x.threadRevision))fail('INVALID_INPUT');
+     discard(id,expected);return {discarded:true};
+    }
     fail('INVALID_INPUT');
    }finally{insideCommand=false;}
   };

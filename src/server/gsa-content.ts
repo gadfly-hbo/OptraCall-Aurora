@@ -10,7 +10,9 @@ import type {Content,PlanNode,DraftTarget} from '../shared/gsa.ts';
 export type {Content,PlanNode,DraftTarget} from '../shared/gsa.ts';
 export interface Proposal {turn:string;sources:string[];range:string}
 
+export type Match={nodeId:string;key:string;reason:string};
 export interface RevisionMeta {
+ matches?:Match[];
  pending?:{question:string;options:import('../shared/gsa.ts').Rewrite[]};
  resolved?:{turn:string;index:number|null};
  copyOf?:number;
@@ -72,7 +74,7 @@ function checkNewDates(before:Content,after:Content){
 }
 
 // One snapshot per atomic patch. Callers can name an existing node but never mint its key.
-export function patchContent(before:Content,patch:unknown){
+export function patchContent(before:Content,patch:unknown,aliases=new Map<string,string>()){
  if(!object(patch)||!Object.keys(patch).length||Object.keys(patch).some(k=>!['constraints','questions','add','edit','outline','single','cases'].includes(k)))invalid();
  const content=structuredClone(before);
  for(const key of ['constraints','questions'] as const)if(key in patch){
@@ -100,7 +102,7 @@ export function patchContent(before:Content,patch:unknown){
    if(!text(tree.criterion))invalid();
    nodes[0]!.brief=tree.criterion;
   }
-  const aliases=new Map<string,string>(),edges=new Map<PlanNode,string[]>();
+  const edges=new Map<PlanNode,string[]>();
   for(const s of tree.strategies){
    if(!object(s)||!exact(s,['title','actions'])||!Array.isArray(s.actions)||!s.actions.length)invalid();
    const parent=add('strategy',goal,s.title);

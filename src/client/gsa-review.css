@@ -99,3 +99,23 @@
  .gw-row{grid-template-columns:minmax(0,1fr)}
  .six button.gr-action{grid-template-columns:auto minmax(0,1fr) 14px}
 }
+
+.gr footer .gi-open{background:var(--accent);color:white;border-color:var(--accent)}
+.gi-impact{overflow-wrap:anywhere;line-height:1.6}
+.gi-impact h2{font-size:20px;margin:16px 0 10px;scroll-margin:110px}
+.gi-total,.gi-found{background:var(--tint);border-radius:12px;padding:12px}
+.gi-total{color:var(--accent);font-weight:600}
+.gi-impact p{margin:5px 0;white-space:pre-wrap}
+.gi-impact small,.gi-found{font-size:13px;color:var(--muted)}
+.gi-strategy{margin-top:16px}
+.gi-item{padding:12px 0 12px 16px;border-top:1px solid var(--line);margin-top:8px}
+.gi-found{margin:8px 0}
+.gi-strategy button{padding:6px 12px;border:1px solid var(--edge);border-radius:8px;margin:5px 0;background:var(--paper)}
+.six .gi-impact .gi-strategy button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.gi-strategy button:disabled{opacity:.6}
+.gi-impact footer button:last-child{margin-left:auto}
+@media(max-width:600px){
+ .gr footer button{padding:9px 5px}
+ .gr footer{gap:4px}
+ .gi-item{padding-left:4px}
+}

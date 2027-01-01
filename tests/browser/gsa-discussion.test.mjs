@@ -211,6 +211,21 @@ test('T04/05/06 unified Pi discussion, private generation, tree edits, recovery,
   await page.locator('.gs-panel button').filter({hasText:'春季回访'}).click();
   await wait('核对旧口径 · 在办');assert.equal(await more.inputValue(),'回访还缺哪些步骤？');
   assert.deepEqual(await count(),[2,2]);assert.deepEqual(errors,[]);
+  await click('首页');answer='核对是否已有安排。';
+  const oldKey='task:'+tasks[0].item.id;
+  queue.push(['aurora_search_sources',{query:oldKey,offset:'0'}]);
+  patch({outline:{goal:'核查回访',strategies:[{title:'核查一次',actions:[{title:'联络李经理',assignee:'本人',brief:'询问回访情况',due:''}]}]},
+   matches:[{action:'联络李经理',key:oldKey,reason:'同为联系李经理，需核对是否同一次'}]},[oldKey]);
+  await input.fill('核查现有回访');await input.press('Enter');await wait(answer);await done();await generate.click();await wait('稍后提交');
+  await click('查看影响');await wait('同为联系李经理，需核对是否同一次');await snap('impact-choice');
+  await click('只读参考');await wait('保留原归属，不改写或重派。');
+  const chosen=page.locator('.gi-impact button[aria-pressed=true]');
+  await chosen.hover();
+  assert.ok(await chosen.evaluate(el=>getComputedStyle(el).color!==getComputedStyle(el).backgroundColor));
+  await snap('impact-reference');
+  await click('返回审阅');await click('查看影响');await wait('另建不同工作');await click('另建不同工作');
+  await wait('新建任务');await click('放弃草稿');await click('确认放弃');await input.waitFor();
+  assert.equal(await recent.filter({hasText:'核查现有回访'}).count(),0);assert.deepEqual(await count(),[2,2]);await snap('impact-discard');
   // Simulate a busy observation stream, never an unavailable write API.
   await page.route('**/api/personal-link',r=>r.fulfill({status:503}));
   async function revoke(){
@@ -328,7 +343,7 @@ async function reviewJourney({page,actions,strategy,click,wait,snap,events,postA
  assert.ok(await page.evaluate(()=>document.querySelector('.sx-main-area').scrollWidth<=innerWidth));
  const end=await read();assert.equal(end.draftRevision,start.draftRevision+8);assert.ok(end.planning.generated);
  const bottom=rows.last();
- await bottom.click();await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
+ await bottom.click();await dialog.waitFor();await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
  const scroll=()=>page.locator('.sx-main-area').evaluate(e=>e.scrollTop);
  await bottom.evaluate(e=>e.scrollIntoView({block:'center'}));
  const y=await scroll();assert.ok(y>0);
@@ -430,7 +445,24 @@ async function scheduleJourney({page,click,wait,snap,postAssistant}){
  assert.equal(saved.scope,'task');assert.equal(saved.day,day);assert.equal(saved.due,due);
  assert.equal(saved.recipient,'李经理');assert.equal(saved.assignee,nodes[3].assignee);
  assert.deepEqual(saved.dependencies,[nodes[2].nodeId]);await snap('work-review');
- await page.setViewportSize({width:390,height:844});await rows.nth(2).click();
+ await click('查看影响');await wait('提交影响');
+ const impact=page.locator('.gi-impact');
+ assert.match(await impact.innerText(),/随任务保存/);assert.match(await impact.innerText(),/仅保留个人稿/);
+ assert.ok((await impact.innerText()).includes(due));await snap('impact-full');
+ await page.setViewportSize({width:390,height:844});await snap('impact-narrow');
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=390&&document.querySelector('.gs-wrap').scrollWidth<=390));
+ await click('放弃草稿');await snap('impact-cancel');
+ const peer=await page.context().newPage();
+ await peer.goto(page.url());
+ await peer.getByRole('button',{name:'继续讨论'}).click();
+ const unsent=peer.getByPlaceholder('继续补充…');
+ await unsent.fill('另一窗口正在输入，不能放弃');
+ await click('确认放弃');await wait('另一窗口正在编辑，请先处理那里的内容。');await snap('impact-blocked');
+ assert.equal(await unsent.inputValue(),'另一窗口正在输入，不能放弃');
+ assert.equal((await read()).draftRevision,start.draftRevision+1);
+ await peer.close();await click('取消');
+ await click('稍后提交');await page.locator('.gs-recent button').first().click();await wait('稍后提交');
+ assert.equal(await impact.count(),0);await rows.nth(2).click();
  assert.equal(await field('我的日历安排').inputValue(),'');
  await dialog.locator('summary').first().click();await field('待核条件').scrollIntoViewIfNeeded();
  assert.equal(await field('待核条件').inputValue(),'审批与试点后');

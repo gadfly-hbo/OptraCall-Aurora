@@ -23,7 +23,7 @@ export function validOption(c:Content,x:Rewrite){
 // Only the non-conflicting part is eligible for the atomic turn receipt.
 export function suggestion(base:Content,current:Content,manual:string[],patch:unknown,linked:boolean){
  if(!object(patch))invalid();
- const {choices,edit,...other}=patch;
+ const {choices,edit,matches:hints,...other}=patch;
  if('choices' in patch&&(!Array.isArray(choices)||choices.length<2||choices.length>20||Object.keys(patch).length!==1))invalid();
  const protectedPaths=new Set(manual),options:Rewrite[]=[];
  const eligible:Record<string,unknown>={...other};
@@ -63,12 +63,26 @@ export function suggestion(base:Content,current:Content,manual:string[],patch:un
   // Never bundle unrelated edits to the same item with a request to override it.
   if(!options.length&&Object.keys(direct).length)eligible.edit={nodeId,...direct};
  }
- const content=Object.keys(eligible).length?patchContent(current,eligible):current;
+ const aliases=new Map<string,string>();
+ const content=Object.keys(eligible).length?patchContent(current,eligible,aliases):current;
  const changed=changes(current,content);
  if(options.length>20||current.constraints.some(s=>!content.constraints.includes(s))||
     changed.some(k=>protectedPaths.has(k))||complete(current)&&!complete(content))invalid();
  for(const option of options)applyOption(content,option);
- return {content,changed,options};
+ const matches:import('./gsa-content.ts').Match[]=[];
+ if('matches' in patch){
+  if(!Array.isArray(hints)||!hints.length||hints.length>50||options.length)invalid();
+  for(const item of hints){
+   if(!object(item)||!exact(item,['action','key','reason'])||typeof item.action!=='string'||
+      typeof item.key!=='string'||typeof item.reason!=='string')invalid();
+   const alias=aliases.get(item.action);
+   const actions=content.nodes?.filter(n=>n.kind==='action'&&
+    (n.nodeId===item.action||n.nodeId===alias||!current.nodes?.length&&n.title===item.action));
+   if(actions?.length!==1)invalid();
+   matches.push({nodeId:actions[0]!.nodeId,key:item.key,reason:item.reason});
+  }
+ }
+ return {content,changed,options,matches};
 }
 
 export function applyOption(content:Content,x:Rewrite){
@@ -78,7 +92,19 @@ export function applyOption(content:Content,x:Rewrite){
  return next;
 }
 
+export function validMatches(items:NonNullable<RevisionMeta['matches']>,sources:string[],c:Content){
+ const pairs=new Set<string>();
+ return Array.isArray(items)&&items.length>0&&items.length<=50&&items.every(m=>{
+  if(!exact(m,['nodeId','key','reason'])||!uuid(m.nodeId)||typeof m.key!=='string'||
+     !m.key.startsWith('task:')||!uuid(m.key.slice(5))||!sources.includes(m.key)||
+     typeof m.reason!=='string'||!m.reason.trim()||m.reason.length>1000||
+     !c.nodes?.some(n=>n.kind==='action'&&n.nodeId===m.nodeId)||pairs.has(m.nodeId+m.key))return false;
+  pairs.add(m.nodeId+m.key);return true;
+ });
+}
+
 export function validDecision(m:RevisionMeta,content:Content,prior?:RevisionMeta){
+ if(m.matches!==undefined&&(m.author!=='agent'||!!m.pending||!validMatches(m.matches,m.sources,content)))return false;
  if(m.pending){
   const p=m.pending;
   if(m.author!=='agent'||!exact(p,['question','options'])||typeof p.question!=='string'||!/^[0-9a-f]{64}$/u.test(p.question)||

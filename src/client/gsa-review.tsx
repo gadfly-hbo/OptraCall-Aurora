@@ -1,4 +1,5 @@
 import {useLayoutEffect,useMemo,useRef,useState,type MutableRefObject} from 'react';
+import {useEditing} from './gsa-presence.ts';
 import {WorkEditor,WorkSummary,type Available} from './gsa-work.tsx';
 import {reviewTree,type ActionEdit,type Content,type PlanNode,type ReviewChange} from '../shared/gsa.ts';
 import {Dialog,Icon} from './ui.tsx';
@@ -9,8 +10,8 @@ type Tree=ReturnType<typeof reviewTree>;
 type Editor={kind:'edit'|'add'|'strategy';node:PlanNode};
 export type ReviewPosition={scroll:number;selected:string;editing?:boolean};
 type Props={
- materials:Available;content:Content;busy:boolean;linked?:{name:string;criterion:string;version:number}|undefined;
- revision:number;savedCopy:boolean;versions():void;position:MutableRefObject<ReviewPosition>;back():void;later():void;
+ draftId:string;materials:Available;content:Content;busy:boolean;linked?:{name:string;criterion:string;version:number}|undefined;
+ revision:number;savedCopy:boolean;versions():void;position:MutableRefObject<ReviewPosition>;back():void;later():void;impact():void;
  save(change:ReviewChange):Promise<boolean>;
 };
 
@@ -85,10 +86,11 @@ function EditorDialog({editor,tree,save,busy,close,materials}:{materials:Availab
  </form></Dialog>;
 }
 
-export function DraftReview({materials,content,busy,linked,revision,savedCopy,versions,position,back,later,save}:Props){
+export function DraftReview({draftId,materials,content,busy,linked,revision,savedCopy,versions,position,back,later,impact,save}:Props){
  const tree=useMemo(()=>reviewTree(content.nodes!),[content]);
  const {goal,groups,labels}=tree;
  const [editor,open]=useState<Editor>();
+ const mayEdit=useEditing(draftId,!!editor);
  const root=useRef<HTMLDivElement>(null);
  const count=groups.reduce((n,g)=>n+g.actions.length,0);
  function focusNode(id:string){
@@ -144,7 +146,10 @@ export function DraftReview({materials,content,busy,linked,revision,savedCopy,ve
  <footer><button disabled={busy} onClick={resume}><span aria-hidden="true">✧　</span>{uiText('继续讨论')}</button>
  <button className="text-link" disabled={busy} onClick={versions}>{uiText('版本')} {revision}</button>
  <small>{count} {uiText('项行动')}</small>
- <button disabled={busy} onClick={later}>{uiText('稍后提交')}</button></footer>
- {editor&&<EditorDialog materials={materials} editor={editor} tree={tree} busy={busy} close={()=>{position.current.editing=false;open(undefined)}} save={saveAndFocus}/>}
+ <button disabled={busy} onClick={later}>{uiText('稍后提交')}</button>
+ <button disabled={busy} className="gi-open" onClick={()=>{
+  position.current.scroll=root.current!.closest('.sx-main-area')!.scrollTop;impact()
+ }}>{uiText('查看影响')}</button></footer>
+ {editor&&mayEdit&&<EditorDialog materials={materials} editor={editor} tree={tree} busy={busy} close={()=>{position.current.editing=false;open(undefined)}} save={saveAndFocus}/>}
  </div>;
 }
