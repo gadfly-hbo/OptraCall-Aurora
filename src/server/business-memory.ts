@@ -37,7 +37,7 @@ type Fail=(code:'INVALID_INPUT'|'FORBIDDEN'|'OPERATION_CONFLICT'|'REVISION_CONFL
 const clean=(s:unknown)=>typeof s==='string'&&!!s.trim()&&s.length<=16000;
 const key=(x:MemoryRef)=>x.id+':'+x.version;
 
-export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(w:string)=>void,fail:Fail){
+export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(w:string)=>void,fail:Fail,initial?:ReadonlyMap<string,Pick<LessonUse,'selection'|'published'>>){
  const owner=[w,actor.id] as const;
  function get(id:string,version?:number):Item|undefined{
   const row=db.prepare('SELECT version,recorded,data FROM memory_versions WHERE workspace_id=? AND actor_id=? AND id=? '+
@@ -266,7 +266,7 @@ export function businessMemory(db:DatabaseSync,w:string,actor:LocalActor,scope:(
   }
   return summarizeEvidence(scope,evidence);
  }
- const bindings=new Map<string,{selection:LessonUse['selection'];published:boolean}>();
+ const bindings=new Map<string,Pick<LessonUse,'selection'|'published'>>(initial);
  async function withBackground<T>(space:string,op:string,selection:LessonUse['selection'],published:boolean,work:()=>Promise<T>){
   scope(space);
   if(bindings.has(op))fail('OPERATION_CONFLICT');
