@@ -1,5 +1,7 @@
 # 前端＋后端整套开发计划
 
+**独立端 GSA 第一阶段**　[开发计划 v0.1](gsa-phase1/development-v0.1/development-plan.md) 已于 2027-01-01 通过并正式冻结。[专题入口与批准范围](gsa-phase1/README.md) 记录产品方案、配套交互基准与实施顺序。计划归档完成后首批仅 T01–T03。
+
 **独立端五入口 V1.2**　[冻结基准与覆盖范围](../openspec/changes/standalone-five-v12/spec.md) · [执行清单](../openspec/changes/standalone-five-v12/tasks.md)。首页、任务、日历、Case、知识；星图仍在 Case 内。已批准且未被覆盖的业务要求继续有效。界面按[现行 UI 基准](ui-baseline.md)核对，运行采用另核。
 
 **独立端六单元 V1.1**　[冻结输入与覆盖关系](../openspec/changes/standalone-six-p3/spec.md) · [阶段验收](../openspec/changes/standalone-six-p3/tasks.md)。任务、Case、知识三入口，Case 下设目录与星图。P2 已合入，P3 获准，后续阶段保持原计划并按三入口回归。下方旧版记录按当时状态保留。
