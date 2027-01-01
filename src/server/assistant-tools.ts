@@ -84,7 +84,7 @@ import {rankMemory} from './memory-projection.ts';
 import {changes as changedFields,patchContent,strings} from './gsa-content.ts';
 import {parseStrictJson as parseGsa} from './json-input.ts';
 export type AssistantAccess=Omit<AssistantPort,'deliveries'>&{
- drafts?:Pick<import('./gsa-drafts.ts').DraftStore,'bound'|'propose'>;
+ drafts?:Pick<import('./gsa-drafts.ts').DraftStore,'bound'|'propose'|'generate'>;
  deliveries:Pick<AssistantPort['deliveries'],'metadata'|'list'>&Partial<Pick<AssistantPort['deliveries'],'evidence'|'decisionMaterial'>>;
  location?():string;processor?():string};
 
@@ -359,7 +359,7 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
   const planning=tools.filter(tool=>tool.name==='aurora_search_sources'),g=scope.gsa;
   if(!g||noLearning||selection)return planning;
   planning.push({name:'aurora_propose_gsa_patch',description:'本轮可提交一次本人的局部草稿建议，保留约束和手改。成功结束讨论后才核准保存。无正式业务写入。',
-   fields:{draftId:'当前草稿 ID',expectedRevision:'当前草稿修订数字',patch:'JSON 对象。可含 constraints 或 questions 字符串数组，add 含 kind (goal/strategy/action)、title、parent (根为 null)，或 edit 含 nodeId 和改动字段。',sources:'实际按 key 读取的依据键 JSON 数组，无则 []'},
+   fields:{draftId:'当前草稿 ID',expectedRevision:'当前草稿修订数字',patch:'JSON 对象。可含 constraints 或 questions 字符串数组，add 含 kind (goal/strategy/action)、title、parent (根为 null)，或 edit 含 nodeId 和改动字段。首份方案使用 outline:{goal:标题,strategies:[{title,actions:[{title,assignee,due,brief}]}]}。独立单任务用 single:{title,due}。日期为 YYYY-MM-DD，未知用空串。归属待定时只用 cases:[已读的 Case UUID]。',sources:'实际按 key 读取的依据键 JSON 数组，无则 []'},
    async run({draftId,expectedRevision,patch,sources},signal){
     verify(await collectSources(api,w,thread),signal);
     if(g.proposal||draftId!==g.draftId||expectedRevision!==String(g.revision)||!patch||!sources||
@@ -367,6 +367,8 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
     const keys=parseGsa(Buffer.from(sources)),delta=parseGsa(Buffer.from(patch));
     if(!strings(keys)||keys.length!==new Set(keys).size||keys.some(key=>!g.read.has(key)))invalid();
     const next=patchContent(g.content,delta),changed=changedFields(g.content,next);
+    if(next.single&&g.target||next.cases?.length&&(g.target||g.content.cases||next.nodes?.length||changed.length!==1||g.history.some(h=>h.author==='agent')||
+       next.cases.some(id=>!keys.includes('focus:'+id)||api.get('case',w,id).status==='closed')))invalid();
     const isolated=g.project(scope.digest);
     if(isolated&&changed.some(k=>k.includes('.')?!isolated.nodes&&!!g.content.nodes:
      changedFields(isolated,g.content).includes(k)))conflict();

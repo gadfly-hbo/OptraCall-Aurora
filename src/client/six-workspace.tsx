@@ -5,6 +5,9 @@ import {GoalDialog,OpenGoal,type FocusGoal} from './five-goals.tsx';
 import {TaskCalendar} from './task-calendar.tsx';
 import {QuickNote} from './quick-note.tsx';
 import './five.css';
+import {Discussion} from './gsa-discussion.tsx';
+import {begin,discussionPath} from './gsa-api.ts';
+import './gsa.css';
 import {generation} from './workspace-generation.ts';
 import {KnowledgeActions,type Picked} from './six-knowledge.tsx';
 import {CaseTools} from './six-cases.tsx';
@@ -55,7 +58,18 @@ export function SixWorkspace({caseForm,refresh,topic,setTopic,caseAction,directo
  const root=path.split('?')[0]==='/';
  const landing=root&&!params.has('view')&&!params.has('restored');
  const calendar=root&&layout==='calendar';
- const atHome=root&&!landing&&!calendar||!!target;
+ const discussion=root&&layout==='discussion';
+ const atHome=root&&!landing&&!calendar&&!discussion||!!target;
+ const first=useRef(''),attempt=useRef<{text:string;operation:string}|undefined>(undefined);
+ const locationKey=useRef(path);locationKey.current=path;
+ async function discuss(text:string){
+  if(attempt.current?.text!==text)attempt.current={text,operation:crypto.randomUUID()};
+  const id=await begin(text,null,attempt.current.operation);
+  attempt.current=undefined;
+  if(locationKey.current!==path)return;
+  first.current=id;
+  go(discussionPath(id));
+ }
  // The task rail has its own local directory, independent of the open detail.
  useLinkChanges(atHome,kind=>{if(kind==='work'||kind==='ready')box.retry()});
  const context=atHome?topic?'任务':'快记':path.startsWith('/knowledge')?'知识':path.startsWith('/starmap')?'星图':path.startsWith('/cases')?'Case':path.startsWith('/mail')?'协作':'任务';
@@ -125,7 +139,7 @@ export function SixWorkspace({caseForm,refresh,topic,setTopic,caseAction,directo
  const rail=<aside className="sx-rail">
  <div className="brand"><span className="brand-mark"><span/><i/></span><div><strong>OptraCall <em>Aurora</em></strong><span>{uiText("持续做出更好的决策")}</span></div></div>
  <nav aria-label={uiText("主要导航")}>{([['home','首页','/'],['task','任务','/?view=tasks'],['calendar','日历','/?view=calendar'],['folder','Case','/cases'],['book','知识','/knowledge']] as const).map(([icon,name,url])=>
- <button key={url} aria-current={(map?url==='/cases':url==='/'?landing:icon==='calendar'?calendar:icon==='task'?atHome||context==='协作':path.startsWith(url)||icon==='folder'&&path.startsWith('/goals'))?'page':undefined} onClick={()=>{if(icon==='home'){show(false);navigate('/')}else go(url)}}><Icon name={icon} size={18}/>{inEnglish()?({home:'Home',task:'Tasks',calendar:'Calendar',folder:'Cases',book:'Knowledge'})[icon]:name}</button>)}</nav>
+ <button key={url} aria-current={(map?url==='/cases':url==='/'?landing:icon==='calendar'?calendar:icon==='task'?atHome||context==='协作':path.startsWith(url)||icon==='folder'&&(discussion||path.startsWith('/goals')))?'page':undefined} onClick={()=>{if(icon==='home'){show(false);navigate('/')}else go(url)}}><Icon name={icon} size={18}/>{inEnglish()?({home:'Home',task:'Tasks',calendar:'Calendar',folder:'Cases',book:'Knowledge'})[icon]:name}</button>)}</nav>
  <div className="sx-footer"><button className="sx-space" onPointerDown={retainEditor} aria-label={uiText("空间菜单")} onClick={()=>{show(false);open('space')}}><Icon name="screen"/><span>{directory.workspace.name}</span></button><LanguageButton/></div>
  </aside>;
  useEffect(()=>{if(pending&&target!==pending.task)pick(undefined)},[target]);
@@ -134,11 +148,12 @@ export function SixWorkspace({caseForm,refresh,topic,setTopic,caseAction,directo
  <main id="main-content" tabIndex={-1} className={root||atHome||compactCase||context==='知识'?'sx-main-area':'content sx-destination'+(path.startsWith('/mail')?' mail-content':'')}>
  {issue&&<p role="alert">{uiLabel(issue)}</p>}{alerts}
  {calendar&&<TaskCalendar directory={directory} path={path} focus={focus} positions={positions.current} mail={box.data} failed={box.failed} retry={box.retry} go={go} menu={()=>show(true)} changed={changed}/>}
- {landing&&<QuickNote empty={false} landing={{menu:()=>show(true),refresh,goal:value=>{go('/cases?by=goal');showGoal(value)}}} directory={directory} navigate={go} changed={changed}/>}
+ {landing&&<QuickNote empty={false} landing={{task:()=>form({mode:'create'}),discuss,menu:()=>show(true),refresh,goal:value=>{go('/cases?by=goal');showGoal(value)}}} directory={directory} navigate={go} changed={changed}/>}
  <div className="sx-slot" hidden={!atHome}>
  <TaskVisible.Provider value={atHome}><TaskHome activeView={atHome&&!target?layout:null} fromCalendar={origin.current.startsWith('/?view=calendar')} target={target} directory={directory} box={box} navigate={next=>go(next==='/'&&target&&origin.current?origin.current:next)} changed={changed} form={form} globalSearch={search} menu={()=>show(true)} prefs={prefs} change={change} helpTopic={setTopic}/></TaskVisible.Provider>
  </div>
  <OpenGoal.Provider value={showGoal}><CaseTools.Provider value={{directory,refresh,pin:caseAction,go,form,star:launch,menu:()=>show(true),goals:(path='/goals')=>shelf(path),changed,layout:prefs.cases,change:cases=>change({cases}),position:positions.current,rows:rows.current}}>
+ {discussion&&<Discussion key={path} draftId={params.get('draft')??''} caseId={params.get('case')??''} first={first} directory={directory} menu={()=>show(true)} go={go} home={()=>navigate('/')} changed={changed}/>}
  {compactCase&&children}
  {goals&&<GoalShelf start={goals} w={directory.workspace.id} caseForm={caseForm} form={form} close={()=>shelf('')} go={go} refresh={refresh} changed={changed}/>}
  {map&&<Star container={container} mode={screen.mode} toggle={screen.toggle} close={leave} initial={map.id} camera={camera.current} directory={directory} caseForm={r=>caseForm({...r,stay:true})} form={r=>form({...r,stay:true})} go={go} refresh={refresh} changed={changed}/>}

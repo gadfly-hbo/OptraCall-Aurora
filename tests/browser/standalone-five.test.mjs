@@ -40,7 +40,7 @@ test('H01-08 home routes, IME, Enter and draft resume',async t=>{
  assert.deepEqual(await p.getByRole('navigation',{name:'主要导航'}).locator('button').allTextContents(),['首页','任务','日历','Case','知识']);
  const input=p.getByPlaceholder('想做什么？');await input.fill('明天核对库存');
  await input.dispatchEvent('keydown',{key:'Enter',isComposing:true});assert.equal((await tasks()).length,0);
- await input.press('Enter');await p.getByRole('button',{name:'返回列表'}).waitFor();
+ await p.getByText('新建任务「明天核对库存」').click();await p.getByRole('button',{name:'返回列表'}).waitFor();
  const rows=await tasks();assert.equal(rows.length,1);assert.equal(rows[0].dueDate,null);assert.equal(rows[0].caseId,null);
  await click('首页');await input.fill('库存');await input.press('ArrowDown');await input.press('Enter');await p.getByRole('button',{name:'返回列表'}).waitFor();
  assert.equal((await tasks()).length,1);
@@ -233,4 +233,26 @@ test('01 narrow linked task opens from search and closes back to the filtered li
  await p.locator('.sx-row').getByText('核对明细',{exact:true}).waitFor();
  assert.equal((await tasks())[0].caseId,task.caseId);
  assert.equal(new URL(p.url()).pathname,'/');
+});
+
+test('T04 A01/16 no implicit creation on multiline, composition, repeat or a missing search hit',async t=>{
+ const {p,tasks,requests}=await start(t);
+ const q=p.getByPlaceholder('想做什么？');
+ await q.fill('老客户召回');await q.press('Shift+Enter');await p.keyboard.insertText('四组');
+ assert.equal(await q.inputValue(),'老客户召回\n四组');
+ for(const init of [{isComposing:true},{repeat:true},{keyCode:229}])await q.dispatchEvent('keydown',{key:'Enter',...init});
+ await q.fill('甲'.repeat(201));await p.getByText(/请缩短/).waitFor();
+ assert.equal((await q.inputValue()).length,201);
+ await p.route('**/api/decision-map',async r=>{await new Promise(done=>setTimeout(done,350));await r.continue().catch(()=>{})});
+ await q.fill('没有同名结果');await q.press('ArrowDown');await q.press('Enter');
+ await p.waitForResponse('**/api/decision-map');
+ await p.locator('[role=option]').first().waitFor();
+ assert.equal(requests.filter(x=>x==='/api/tasks').length,0);
+ await q.fill('老客户召回');await q.press('Enter');
+ await p.getByText('没有可用模型',{exact:true}).waitFor();
+ assert.equal(requests.filter(x=>x==='/api/assistant/create').length,1);
+ assert.equal((await tasks()).length,0);
+ await p.reload();await p.getByText('没有可用模型',{exact:true}).waitFor();
+ assert.equal(await p.getByPlaceholder('继续补充…').inputValue(),'老客户召回');
+ assert.equal((await tasks()).length,0);
 });

@@ -3,6 +3,7 @@ import {createContext,useContext,useEffect,useRef,useState,type ReactNode} from 
 import type {CaseRoot} from '../shared/root-contracts.ts';
 import type {ManagementDirectory} from '../shared/management-contracts.ts';
 import type {CaseStrategyView} from '../shared/case-strategy-contracts.ts';
+import {CaseDiscussions} from './gsa-discussion.tsx';
 import {createCaseStrategyClient} from './case-strategy-api.ts';
 import {CaseLinks} from './six-case-links.tsx';
 import {CaseLink} from './link-plan.tsx';
@@ -151,6 +152,7 @@ export function CaseDesk({item,edit,status:apply,busy,lifecycle,reason,history,r
  {!closed&&<AssistantEntry className="sx-icon sx-spark" symbol={uiText("梳理本案")} sheetTitle={uiText("推进本案")} target={{kind:'case',object:id,version:item.revision}}>✧</AssistantEntry>}
  <MapButton id={id}/><button className="sx-icon" aria-label={uiText("更多")} onClick={()=>show('更多')}>···</button></div>
  <MainTarget id={id}/>
+ <CaseDiscussions key={id} id={id} closed={closed} go={t.go}/>
  {view&&!failed&&own.length>0&&<small className="sc-sub">{uiText("已完成")} {own.filter(t=>t.item.status==='done').length} / {own.length} · {uiText("本案任务")}</small>}
  {agreement&&<button className="sc-agreement" onClick={()=>show('共同约定')}>{agreement.content}</button>}
  {closed?<p className="sc-sub">{uiText("已结束 · ")}{reason??uiText('结束依据待核')}　<button disabled={disabled||!reason} onClick={()=>lifecycle('reopen')}>{uiText("重新推进")}</button></p>:

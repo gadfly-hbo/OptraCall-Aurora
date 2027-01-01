@@ -49,6 +49,7 @@ export interface Exchange {operationId:string;question:string;answer:string}
 export interface TextSelection {start:number;end:number;text:string}
 export interface AssistantView {
  draftRevision?:number;
+ planning?:import('./gsa.ts').Planning;
  contract:'aurora.assistant/1';thread:Thread;title:string;stale:boolean;
  model:(ModelSelection&{revision:number})|null;
  coveredCase?:boolean;range:string;catalog:Source[];authorized:string[];turns:Turn[];exchanges:Exchange[];

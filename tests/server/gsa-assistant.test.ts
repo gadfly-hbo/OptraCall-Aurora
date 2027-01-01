@@ -393,3 +393,65 @@ for(const fromPlanning of [true,false])test('17 once grant cannot cross between 
  }else await a.call('send',{...await a.prepare('规划讨论'),operationId:op},403);
  assert.equal(f.calls.length,0);
 });
+
+test('T04 a checked complete outline freezes once on explicit request, without creating a Case',async t=>{
+ const f=await fixture(t),a=await f.open();
+ await a.call('create',{target:a.target});await a.grant();
+ const outline={goal:'复购试点',strategies:[{title:'分组验证',actions:[{title:'划分四组',assignee:'运营',due:'',brief:'触达前我审批'}]}]};
+ f.queue.push({name:'aurora_propose_gsa_patch',args:{draftId:a.draftId,expectedRevision:'1',patch:JSON.stringify({outline}),sources:'[]'}});
+ const sent=await a.call('send',await a.prepare('分成四组'));
+ assert.equal(sent.draftRevision,2);
+ const nodes=sent.planning.content.nodes;
+ assert.equal(nodes.length,3);assert.equal(nodes[2].parent,nodes[1].nodeId);
+ assert.equal(nodes[1].parent,nodes[0].nodeId);
+ const request={revision:sent.thread.revision,expectedDraftRevision:2,range:sent.range};
+ await a.call('generate',{...request,expectedDraftRevision:1},409);
+ const preview=await a.call('generate',request);
+ assert.equal(preview.draftRevision,3);assert.equal(preview.planning.generated,true);
+ assert.deepEqual(preview.planning.content.nodes,nodes);
+ await a.call('generate',request,409);
+ await f.reopen();
+ assert.equal((await a.view()).planning.generated,true);
+ await a.prepare('未发送的意见');
+ await a.call('generate',{...request,revision:(await a.view()).thread.revision,expectedDraftRevision:3},409);
+ const {revision}=await a.call('policy');
+ await a.call('policy-save',{revision,change:{type:'revoke'}});
+ const hidden=await a.view();
+ assert.equal(hidden.planning.restricted,true);
+ assert.equal(hidden.planning.content.nodes,undefined);
+ assert.equal(hidden.planning.content.intent,'改善复购');
+});
+
+test('T04 multiple read candidates require one explicit choice, rebind only the selected Case',async t=>{
+ const f=await fixture(t),cases=[f.add('北区回访'),f.add('南区回访')],a=await f.open();
+ await a.call('create',{target:a.target});await a.grant();
+ const keys=cases.map(x=>'focus:'+x.id);
+ const patch=JSON.stringify({cases:cases.map(x=>x.id)});
+ for(const key of keys)f.queue.push({name:'aurora_search_sources',args:{query:key,offset:'0'}});
+ f.queue.push({name:'aurora_propose_gsa_patch',args:{draftId:a.draftId,expectedRevision:'1',patch,sources:JSON.stringify(keys)}});
+ const reply=await a.call('send',await a.prepare('继续回访，属于哪一案？'));
+ assert.deepEqual(reply.planning.content.cases,cases.map(x=>x.id));
+ const choose={action:'choose',draftId:a.draftId,expectedRevision:2,operationId:randomUUID(),target:{caseId:cases[1]!.id,version:cases[1]!.revision}};
+ await f.draft({...choose,target:{caseId:randomUUID(),version:1}},409);
+ const result=await f.draft(choose);
+ assert.equal((await f.draft(choose)).revision,result.revision);
+ await f.draft({...choose,operationId:randomUUID()},409);
+ const next=await a.read();
+ assert.notEqual(next.conversation,a.conversation);assert.deepEqual(next.target,choose.target);
+ const bound=await a.call('create',{conversation:next.conversation,target:{kind:'case',part:'gsa',object:choose.target.caseId,version:choose.target.version}});
+ assert.equal(bound.planning.restricted,false);assert.deepEqual(bound.planning.content.cases,[]);
+ assert.equal(bound.planning.content.intent,'改善复购');
+ assert.equal(f.host.management.list('case',f.host.workspace.id).length,2);
+});
+
+test('T04 malformed nested suggestions cannot mint IDs, hide writes or replace a saved outline',async()=>{
+ const {patchContent}=await import('../../src/server/gsa-content.ts');
+ const action={title:'核对',due:'',brief:'',assignee:''},start={intent:'试点',constraints:[],questions:[]};
+ const outline=(a:object)=>({outline:{goal:'回访',strategies:[{title:'核对',actions:[a]}]}});
+ const good=patchContent(start,outline(action));
+ assert.throws(()=>patchContent(good,outline(action)));
+ for(const extra of [{nodeId:randomUUID()},{submit:true},{due:'2027-02-29'},{assignee:4},{title:' '}]){
+  assert.throws(()=>patchContent(start,outline({...action,...extra})));
+ }
+ for(const single of [{title:'回访',due:'2027-02-30'},{title:'回访',due:'',caseId:randomUUID()}])assert.throws(()=>patchContent(start,{single}));
+});
