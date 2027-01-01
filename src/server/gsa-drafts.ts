@@ -69,6 +69,7 @@ export function gsaDrafts(db:DatabaseSync,owner:Owner,currentGeneration:()=>stri
   const previous=n>1?unpack(id,n-1,db.prepare('SELECT * FROM gsa_revisions WHERE draft_id=? AND revision=?').get(id,n-1)!):undefined;
   const changed=changes(previous?.content,content);
   const protectedFields=new Set(previous?.manual);
+  if(proposal&&previous?.content.constraints.some(c=>!content.constraints.includes(c)))fail('REVISION_CONFLICT');
   if(proposal&&changed.some(k=>protectedFields.has(k)))fail('REVISION_CONFLICT');
   if(!proposal&&n>1)for(const key of changed)protectedFields.add(key);
   const meta:RevisionMeta={author:proposal?'agent':'owner',turn:proposal?.turn??null,range:proposal?.range??null,
@@ -91,13 +92,17 @@ export function gsaDrafts(db:DatabaseSync,owner:Owner,currentGeneration:()=>stri
    .get(id,...scope);
   if(!row)fail('NOT_FOUND');
   const target=parse(row.target,validTarget);
-  if(!positive(row.head)||row.head!==row.latest||!uuid(row.conversation)||
+  if(!positive(row.head)||row.head!==row.latest||!validChain(db,id,row.head)||!uuid(row.conversation)||
      row.binding!==binding(scope,id,row.conversation,target))fail('INVALID_STATE');
   const n=revision===undefined?row.head:revision;
   if(!positive(n)||n>row.head)fail('REVISION_CONFLICT');
   const saved=db.prepare('SELECT * FROM gsa_revisions WHERE draft_id=? AND revision=?').get(id,n);
   if(!saved)fail('INVALID_STATE');
   return {conversation:row.conversation,target,revision:n,content:unpack(id,n,saved).content};
+ }
+ function writable(target:Target){
+  if(actor&&target&&!db.prepare("SELECT 1 FROM cases WHERE workspace_id=? AND id=? AND revision=? AND status<>'closed'")
+    .get(workspaceId,target.caseId,target.version))fail('REVISION_CONFLICT');
  }
  function advance(id:string,head:number,content:Content,from:number|null,proposal?:Proposal){
   if(!positive(head+1))fail('INVALID_STATE');
@@ -108,7 +113,8 @@ export function gsaDrafts(db:DatabaseSync,owner:Owner,currentGeneration:()=>stri
  }
  function save(id:string,expected:number,content:Content){
   return write(()=>{
-   const {revision}=read(id);
+   const {revision,target}=read(id);
+   writable(target);
    if(!validContent(content))fail('INVALID_INPUT');
    if(expected!==revision){
     if(!positive(expected)||expected>revision)fail('REVISION_CONFLICT');
@@ -130,13 +136,15 @@ export function gsaDrafts(db:DatabaseSync,owner:Owner,currentGeneration:()=>stri
  }
  function restore(id:string,expected:number,from:number){
   return write(()=>{
-   if(read(id).revision!==expected||!positive(from)||from>=expected)fail('REVISION_CONFLICT');
+   const item=read(id);writable(item.target);
+   if(item.revision!==expected||!positive(from)||from>=expected)fail('REVISION_CONFLICT');
    return advance(id,expected,read(id,from).content,from);
   });
  }
  function discard(id:string,expected:number){
   write(()=>{
-   if(read(id).revision!==expected)fail('REVISION_CONFLICT');
+   const item=read(id);writable(item.target);
+   if(item.revision!==expected)fail('REVISION_CONFLICT');
    db.prepare('UPDATE gsa_drafts SET discarded=1 WHERE id=? AND head=?').run(id,expected);
   });
  }
@@ -161,7 +169,7 @@ export function gsaDrafts(db:DatabaseSync,owner:Owner,currentGeneration:()=>stri
  }
  function propose(conversation:string,id:string,expected:number,patch:unknown,proposal:Proposal){
   return write(()=>{
-   const current=read(id);
+   const current=read(id);writable(current.target);
    if(current.conversation!==conversation||current.revision!==expected)fail('REVISION_CONFLICT');
    const content=patchContent(current.content,patch);
    if(!changes(current.content,content).length)fail('INVALID_INPUT');
@@ -175,7 +183,7 @@ export function gsaDrafts(db:DatabaseSync,owner:Owner,currentGeneration:()=>stri
   if(action==='read'&&uuid(id)&&exact(x,['action','draftId']))return describe(id);
   if(action==='revision'&&uuid(id)&&positive(x.revision)&&exact(x,['action','draftId','revision']))return read(id,x.revision);
   if(!actor||actor.id!==actorId||!uuid(operationId))fail('INVALID_INPUT');
-  return runOperation(db,workspaceId,actor,operationId,{action:'gsa-draft',generation,input:x},()=>{
+  const mutate=()=>{
    active();
    insideCommand=true;
    try{
@@ -194,12 +202,39 @@ export function gsaDrafts(db:DatabaseSync,owner:Owner,currentGeneration:()=>stri
     if(action==='discard'&&exact(x,keys)){discard(id,expected);return {discarded:true};}
     fail('INVALID_INPUT');
    }finally{insideCommand=false;}
-  },fail);
+  };
+  return runOperation(db,workspaceId,actor,operationId,{action:'gsa-draft',generation,input:x},
+   ()=>({contract:'aurora.gsa-draft/1',...mutate()}),fail);
  }
  return {create,read,save,conflicts,restore,discard,command,bound,propose};
 }
 
 export type DraftStore=ReturnType<typeof gsaDrafts>;
+
+function validChain(db:DatabaseSync,id:string,head:number){
+ const entries=db.prepare('SELECT * FROM gsa_revisions WHERE draft_id=? ORDER BY revision').all(id);
+ if(entries.length!==head)return false;
+ let previous:Content|undefined;
+ const manual=new Set<string>();
+ for(const [i,r] of entries.entries()){
+  if(r.revision!==i+1)return false;
+  const entry=unpack(id,i+1,r);
+  if(i===0&&(entry.author!=='owner'||entry.from!==null))return false;
+  if(entry.from!==null&&(entry.author!=='owner'||entries[entry.from-1]?.content!==r.content))return false;
+  if(JSON.stringify(entry.changed)!==JSON.stringify(changes(previous,entry.content)))return false;
+  if(entry.author==='agent'&&previous?.constraints.some(c=>!entry.content.constraints.includes(c)))return false;
+  if(entry.author==='agent'&&entry.changed.some(k=>manual.has(k)))return false;
+  if(i&&entry.author==='owner')for(const k of entry.changed)manual.add(k);
+  if(JSON.stringify([...manual])!==JSON.stringify(entry.manual))return false;
+  previous=entry.content;
+ }
+ for(const conflict of db.prepare('SELECT * FROM gsa_conflicts WHERE draft_id=?').iterate(id)){
+  if(!positive(conflict.base)||conflict.base>=head||typeof conflict.content!=='string'||
+   conflict.digest!==digest(id,conflict.base,conflict.content))return false;
+  parse(conflict.content,validContent);
+ }
+ return true;
+}
 
 // Validate the full chain, including discarded drafts, before accepting a database or archive.
 export function validDraftStore(db:DatabaseSync,w:string){
@@ -213,26 +248,7 @@ export function validDraftStore(db:DatabaseSync,w:string){
    const target=parse(row.target,validTarget);
    if(row.binding!==binding([w,actor,generation],id,conversation,target))return false;
    if(target&&!db.prepare('SELECT 1 FROM cases WHERE workspace_id=? AND id=? AND revision>=?').get(w,target.caseId,target.version))return false;
-   const entries=db.prepare('SELECT * FROM gsa_revisions WHERE draft_id=? ORDER BY revision').all(id);
-   if(entries.length!==head)return false;
-   let previous:Content|undefined;
-   const manual=new Set<string>();
-   for(const [i,r] of entries.entries()){
-    if(r.revision!==i+1)return false;
-    const entry=unpack(id,i+1,r);
-    if(i===0&&(entry.author!=='owner'||entry.from!==null))return false;
-    if(entry.from!==null&&(entry.author!=='owner'||entries[entry.from-1]?.content!==r.content))return false;
-    if(JSON.stringify(entry.changed)!==JSON.stringify(changes(previous,entry.content)))return false;
-    if(entry.author==='agent'&&entry.changed.some(k=>manual.has(k)))return false;
-    if(i&&entry.author==='owner')for(const k of entry.changed)manual.add(k);
-    if(JSON.stringify([...manual])!==JSON.stringify(entry.manual))return false;
-    previous=entry.content;
-   }
-   for(const conflict of db.prepare('SELECT * FROM gsa_conflicts WHERE draft_id=?').iterate(id)){
-    if(!positive(conflict.base)||conflict.base>=head||typeof conflict.content!=='string'||
-     conflict.digest!==digest(id,conflict.base,conflict.content))return false;
-    parse(conflict.content,validContent);
-   }
+   if(!validChain(db,id,head))return false;
   }
   return true;
  }catch{return false;}

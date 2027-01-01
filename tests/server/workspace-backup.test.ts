@@ -784,3 +784,37 @@ test('04 actual v36 layout restores without drafts and upgrades without changing
  assert.equal((await draftCall(f,{action:'list'},preview.token)).drafts.length,0);
  assert.equal((await (await fetch(f.host.origin+'/api/health')).json()).storage.schemaVersion,37);
 });
+
+test('04 backup cannot drop newer drafts, revisions, conflicts, or undo discard',async t=>{
+ const f=await fixture(t),empty=await f.download();
+ const content={intent:'试行',constraints:['触达前我审批'],questions:[]};
+ const {draftId}=await draftCall(f,{action:'create',target:null,content,operationId:randomUUID()});
+ const refused=async(file:Buffer)=>{
+  const r=await f.post('preview',file);
+  assert.equal(r.status,409);assert.equal((await r.json()).error,'OPERATIONS_CHANGED');
+ };
+ await refused(empty);
+ const first=await f.download();
+ const save={action:'save',draftId,expectedRevision:1,patch:{questions:['时间？']}};
+ await draftCall(f,{...save,operationId:randomUUID()});await refused(first);
+ const second=await f.download();
+ await draftCall(f,{...save,operationId:randomUUID()});await refused(second);
+ const pending=await f.download();
+ await draftCall(f,{action:'discard',draftId,expectedRevision:2,operationId:randomUUID()});
+ await refused(pending);await refused(first);
+ const exact=await f.download(),token=(await f.preview(exact)).token;
+ assert.equal((await f.confirm(exact,token)).status,200);
+ await draftCall(f,{action:'read',draftId},token,404);
+});
+
+test('04 a changed or closed Case fences existing drafts',async t=>{
+ const f=await fixture(t),c=f.add('变更后禁止写入');
+ const content={intent:'核查',constraints:[],questions:[]};
+ const {draftId}=await draftCall(f,{action:'create',target:{caseId:c.id,version:c.revision},content,operationId:randomUUID()});
+ const save={action:'save',draftId,patch:{questions:['截止？']}};
+ await draftCall(f,{...save,expectedRevision:1,operationId:randomUUID()});
+ f.host.management.closeRoot('case',{workspaceId:f.w,id:c.id,expectedRevision:c.revision,operationId:randomUUID(),outcome:'completed',reason:'已结束'});
+ await draftCall(f,{...save,expectedRevision:2,operationId:randomUUID()},'',409);
+ await draftCall(f,{action:'restore',draftId,expectedRevision:2,from:1,operationId:randomUUID()},'',409);
+ assert.equal((await draftCall(f,{action:'read',draftId})).revision,2);
+});

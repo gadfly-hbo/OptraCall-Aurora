@@ -164,6 +164,21 @@ export function protectOperations(current:DatabaseSync,incoming:DatabaseSync){
    if(JSON.stringify(row)!==JSON.stringify(lookup.get(...keys.map(k=>row[k]!))))throw new RequestError(409,'OPERATIONS_CHANGED');
   }
  }
+ // Rebinding may change the generation and binding digest, never the owner,
+ // original target or conversation. Compare all saved work before activation.
+ if(current.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='gsa_drafts'").get()&&
+    current.prepare('SELECT 1 FROM gsa_drafts LIMIT 1').get()){
+  if(Number(incoming.prepare('PRAGMA user_version').get()!.user_version)<37)throw new RequestError(409,'OPERATIONS_CHANGED');
+  const match=incoming.prepare(`SELECT 1 FROM gsa_drafts WHERE id=? AND workspace_id=? AND actor_id=?
+   AND conversation=? AND target=? AND head>=? AND discarded>=?`);
+  for(const row of current.prepare('SELECT * FROM gsa_drafts').iterate()){
+   if(!match.get(row.id!,row.workspace_id!,row.actor_id!,row.conversation!,row.target!,row.head!,row.discarded!))
+    throw new RequestError(409,'OPERATIONS_CHANGED');
+  }
+  retain('gsa_revisions');
+  retain('gsa_conflicts');
+  retain('root_operations',"WHERE json_extract(result_json,'$.contract')='aurora.gsa-draft/1'");
+ }
  if(current.prepare('SELECT 1 FROM memory_versions LIMIT 1').get()){
   if(Number(incoming.prepare('PRAGMA user_version').get()!.user_version)<36)throw new RequestError(409,'OPERATIONS_CHANGED');
   retain('memory_versions');

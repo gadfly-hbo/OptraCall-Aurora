@@ -110,3 +110,21 @@ test('03 stable nodes, provenance and manual edits survive later proposals and r
  assert.deepEqual(detail.history.at(-1)?.manual,[action.nodeId+'.assignee']);
  assert.equal(detail.history.at(-1)?.turn,source.turn);
 });
+
+test('03 initial instructions permit additions, never implicit removal',t=>{
+ const db=new DatabaseSync(':memory:');t.after(()=>db.close());db.exec(GSA_DRAFT_SCHEMA);
+ const drafts=gsaDrafts(db,owner,()=>''),conversation=randomUUID(),id=drafts.create(conversation,null,initial);
+ const p={turn:randomUUID(),sources:[],range:'range-1'};
+ assert.throws(()=>drafts.propose(conversation,id,1,{constraints:[]},p),/REVISION_CONFLICT/);
+ drafts.propose(conversation,id,1,{constraints:[...initial.constraints,'四个客群']},p);
+ assert.deepEqual(drafts.read(id).content.constraints,[...initial.constraints,'四个客群']);
+});
+
+test('04 a corrupt ancestor blocks reads and writes even with an intact head',t=>{
+ const db=new DatabaseSync(':memory:');t.after(()=>db.close());db.exec(GSA_DRAFT_SCHEMA);
+ const drafts=gsaDrafts(db,owner,()=>''),id=drafts.create(randomUUID(),null,initial);
+ drafts.save(id,1,{...initial,questions:[]});
+ db.exec("UPDATE gsa_revisions SET content='{}' WHERE revision=1");
+ assert.throws(()=>drafts.read(id),/INVALID_STATE/);
+ assert.throws(()=>drafts.save(id,2,initial),/INVALID_STATE/);
+});
