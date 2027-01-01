@@ -227,6 +227,7 @@ test('T04/05/06 unified Pi discussion, private generation, tree edits, recovery,
   await wait('新建任务');await click('放弃草稿');await click('确认放弃');await input.waitFor();
   assert.equal(await recent.filter({hasText:'核查现有回访'}).count(),0);assert.deepEqual(await count(),[2,2]);await snap('impact-discard');
   // Lose the response after the real Host transaction. A refresh must only query.
+  Object.assign(actions[1],{acceptance:'核对四组各 20% 对照并保留触达前审批。'});
   const submissionOutline={goal:'试点确认',criterion:'按组比较',strategies:strategy.map((title,i)=>({title,actions:actions.slice(2*i,2*i+2)}))};
   patch({outline:submissionOutline});answer='方案待审阅。';
   await input.fill('规划复购试点安排');await input.press('Enter');await wait(answer);await done();
@@ -285,6 +286,10 @@ test('T04/05/06 unified Pi discussion, private generation, tree edits, recovery,
   await page.locator('.td-reader button.td-meta').filter({hasText:'试点确认'}).first().waitFor();
   await click('任务来源');await page.locator('.td-reader .gp-history').getByText('自做',{exact:true}).first().waitFor();
   await snap('case-task');
+  await click('改分工');await page.getByLabel('拟接收人',{exact:true}).fill('合成运营');await click('保存分工');
+  await wait('拟外发 · 合成运营');await snap('duty-edited');
+  await page.reload();await wait('拟外发 · 合成运营');await click('改分工');await click('保存分工');
+  await wait('本人自做');await snap('duty-reverted');
   await page.locator('.td-reader button.td-meta').filter({hasText:'试点确认'}).click();await wait('已提交到 Case');
   await click('任务');await click('任务范围');await page.locator('.six-layer').getByText('拟外发',{exact:true}).first().click();
   await page.locator('.sx-row').getByText(actions[1].title).waitFor();
@@ -299,6 +304,15 @@ test('T04/05/06 unified Pi discussion, private generation, tree edits, recovery,
   await plan.getByText('当时确认',{exact:true}).first().waitFor();await snap('case-original-narrow');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=390&&document.querySelector('.sc-body').scrollWidth<=390));
   await page.setViewportSize({width:1440,height:900});
+  assert.equal(seen.length,afterAppend);
+  const {handleActions}=await import('./gsa-handling.mjs');
+  await handleActions({page,host,receipt:firstSubmission,post,click,wait,snap,result});
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto(host.origin+'/cases/'+firstSubmission.caseId+'#gsa');await click('查看确认方案');
+  await plan.getByRole('button',{name:'V1',exact:true}).click();
+  await plan.getByText('按组比较',{exact:true}).first().waitFor();
+  assert.equal(await plan.getByText('已完成',{exact:true}).count(),2);
+  await snap('duty-case');
   assert.equal(seen.length,afterAppend);
   // Simulate a busy observation stream, never an unavailable write API.
   await page.route('**/api/personal-link',r=>r.fulfill({status:503}));

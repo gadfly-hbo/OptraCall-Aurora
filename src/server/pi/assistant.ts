@@ -1,5 +1,6 @@
 import {uuid} from '../../shared/cloud-knowledge.ts';
-import {readPlans,planModes} from '../gsa-plans.ts';
+import {validChange} from '../gsa-duty.ts';
+import {readPlans,planModes,planDuty} from '../gsa-plans.ts';
 import {previewStore,type PlanningPort} from '../gsa-preview.ts';
 import {workDay} from '../../shared/daily.ts';
 import {localBusiness} from '../business.ts';
@@ -466,6 +467,11 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
    if(Object.keys(x).sort().join()!==required)reject();
   }
   if(typeof c!=='string')reject();
+  if(action==='plan-duty'){
+   keys('caseId','object','change');
+   if(c||!planning||!uuid(x.caseId)||!uuid(x.object)||x.change!==null&&!validChange(x.change))reject();
+   return planDuty(api,w,planning,x.caseId,x.object,checkedHistory,x.change);
+  }
   if(action==='plan-origin'){
    keys('caseId','object');
    if(c||!planning||!uuid(x.caseId)||!uuid(x.object))reject();

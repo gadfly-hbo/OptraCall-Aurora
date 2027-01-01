@@ -19,6 +19,8 @@ export function planAccessStamp(api:AssistantAccess,c:string){
  return digest([thread.target,thread.scope,p.epoch,api.processor?.(),api.modelSettings.read()?.revision]);
 }
 export interface PlanningPort {
+ duty?:{self:import('../shared/self-completion-contracts.ts').SelfCompletionCommands['view'];
+  preview:import('../shared/collaboration-contracts.ts').CollaborationCommands['preview']};
  decisions:import('./gsa-decisions.ts').Decisions;
  goals:Pick<import('../shared/goal-contracts.ts').GoalCommands,'list'|'state'>;
 }

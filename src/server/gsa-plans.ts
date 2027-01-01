@@ -1,5 +1,7 @@
 import type {Thread,Turn,Exchange} from '../shared/assistant.ts';
-import type {CasePlans,FormalNode} from '../shared/gsa.ts';
+import type {PlanningPort} from './gsa-preview.ts';
+import {RootCommandError} from './root-commands.ts';
+import type {CasePlans,FormalNode,Duty,DutyChange} from '../shared/gsa.ts';
 import type {AssistantAccess} from './assistant-tools.ts';
 import type {Decisions} from './gsa-decisions.ts';
 import {planAccessStamp} from './gsa-preview.ts';
@@ -68,8 +70,62 @@ export async function planModes(api:AssistantAccess,w:string,store:Decisions,his
   const result=await readPlans(api,w,store,id,'',history);
   restricted ||= result.restricted;
   for(const d of result.items)for(const n of d.nodes)
-   if(n.kind==='action'&&n.effect==='new'&&n.mode&&n.current)modes[n.id]=n.mode;
+   if(n.kind==='action'&&n.effect==='new'&&n.current)modes[n.id]=n.mode;
  }
+ for(const [id,e] of store.duties.log())if(Object.hasOwn(modes,id))modes[id]=e.change.mode;
+ for(const id of Object.keys(modes))if(!modes[id])delete modes[id];
  if(epoch!==api.assistant.policy.read().epoch)return {restricted:true,modes:{}};
  return {restricted,modes};
+}
+
+function conflict():never{throw new RootCommandError('REVISION_CONFLICT')}
+export async function planDuty(api:AssistantAccess,w:string,p:PlanningPort,caseId:string,id:string,history:Transcript,change:DutyChange|null){
+ const port=p.duty,store=p.decisions;
+ if(!port)conflict();
+ async function source(){
+  const result=await readPlans(api,w,store,caseId,'',history);
+  for(const row of result.items){
+   const n=row.nodes.find(x=>x.id===id&&x.effect==='new'&&x.kind==='action'&&x.current);
+   if(n)return {n,decision:row.id};
+  }
+  throw new RootCommandError('FORBIDDEN');
+ }
+ const {n,decision}=await source();
+ function current(){
+  const t=api.get('task',w,id),parent=api.get('case',w,caseId);
+  if(t.caseId!==caseId)conflict();
+  const b=api.briefs.view(w,id),c=api.collaboration.view(w,id),self=port!.self(w,id);
+  const prev=store.duties.log().get(id),last=prev?.change.operationId??'',revision=t.revision,version=b.current?.version??0;
+  const key=store.duties.key(id,decision,revision,version,last);
+  const mode=prev?.change.mode??n.mode,recipient=prev?.change.recipient??n.recipient;
+  const prepared=prev?.change.kind==='prepare'&&version===prev.version&&revision===prev.revision;
+  const canChange=parent.status!=='closed'&&self.qualification==='known_local'&&self.canComplete&&
+   !c.priorHistoryUnknown&&!c.handoffs.length&&!c.requests.length&&!c.facts.length&&!!version;
+  const s=b.current,d=b.draft;
+  // A saved version retains an exact editor mirror. Only the formal body is checked here.
+  const clean=!d||s&&d.baseVersion===version&&d.body===s.body&&d.providedBy===s.providedBy&&!d.reason&&
+   JSON.stringify(d.references)===JSON.stringify(s.references)&&JSON.stringify(d.materials??[])===JSON.stringify(s.materials??[]);
+  const canPrepare=canChange&&mode==='handoff'&&!prepared&&!!s?.body.trim()&&!!clean;
+  const value:Duty={key,mode,recipient,prepared,version,last,canChange,canPrepare};
+  return {value,revision,collaboration:c.revision,prev};
+ }
+ const {value,revision,collaboration,prev}=current();
+ if(!change)return value;
+ if(value.last===change.operationId){
+  if(Object.entries(change).every(([k,v])=>prev!.change[k as keyof DutyChange]===v))return value;
+  conflict();
+ }
+ if(!value.canChange||value.key!==change.key)conflict();
+ if(change.kind==='prepare'){
+  if(!value.canPrepare)conflict();
+  await port.preview({id,workspaceId:w,operationId:change.operationId,expectedRevision:revision,expectedBriefVersion:value.version,
+   expectedCollaborationRevision:collaboration,kind:'initial',predecessorId:null,recipient:change.recipient,visibility:'restricted',
+   publicSummary:'',referenceKeys:[],contentIds:[],requirementsConfirmed:true,note:''});
+  if((await source()).decision!==decision)conflict();
+ }
+ store.duties.save(id,decision,revision,value.version,value.last,change,()=>{
+  const now=current().value;
+  if(now.key!==change.key||!now.canChange||change.kind==='prepare'&&!now.canPrepare)conflict();
+ });
+ return current().value;
 }

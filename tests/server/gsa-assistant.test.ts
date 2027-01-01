@@ -75,7 +75,7 @@ async function fixture(t:TestContext,window='32768'){
   }
   throw Error('NO_INDEX');
  }
- return {draft,calls,queue,open,material,setAnswer(s:string){respond=s;},setPause(p?:()=>Promise<void>){pause=p;},
+ return {dataDir,draft,calls,queue,open,material,setAnswer(s:string){respond=s;},setPause(p?:()=>Promise<void>){pause=p;},
   add(name:string){return host.management.createCase({workspaceId,name,operationId:randomUUID()});},
   async reopen(){await host.close();host=await start();},get host(){return host;}};
 }
@@ -979,4 +979,90 @@ test('T13 09/15 复用的策略修订后仍可核对准确原版和分工，撤�
  const policy=await a.call('policy');
  await a.call('policy-save',{revision:policy.revision,change:{type:'revoke'}});
  assert.deepEqual((await read()).items,[]);assert.deepEqual(await modes(),[]);
+});
+
+async function assignment(t:TestContext){
+ const {a,f,request}=await submission(t);
+ const saved=await a.call('submit',request);
+ const [first,second]=saved.intents.map((i:{taskId:string})=>i.taskId);
+ const w=f.host.workspace.id,base=()=>({workspaceId:w,operationId:randomUUID()});
+ const duty=(object:string,change:object|null=null,status=200)=>a.call('plan-duty',{conversation:'',caseId:saved.caseId,object,change},status);
+ return {f,a,saved,first,second,w,base,duty};
+}
+test('T14 11/12 仅意向变更，不改确认、任务或协作，重试与并发、未知来源、撤权拒写',async t=>{
+ const {f,a,saved,first,second,w,duty}=await assignment(t);
+ const r=f.host.management,before=r.get('task',w,first);
+ const initial=await duty(first);
+ assert.equal(initial.mode,'self');assert.equal(initial.canChange,true);
+ const change={key:initial.key,operationId:randomUUID(),kind:'assign',mode:'handoff',recipient:'值班运营'};
+ const value=await duty(first,change);assert.equal(value.mode,'handoff');assert.equal(value.recipient,'值班运营');
+ assert.deepEqual(await duty(first,change),value);
+ await duty(first,{...change,operationId:randomUUID()},409);
+ await duty(second,{...change,operationId:randomUUID()},409);
+ assert.equal((await a.call('plan-modes',{conversation:''})).modes[first],'handoff');
+ const n=(await a.call('case-plans',{conversation:'',caseId:saved.caseId,talk:''})).items[0].nodes.find((x:{id:string})=>x.id===first);
+ assert.equal(n.mode,'self');assert.deepEqual(r.get('task',w,first),before);
+ assert.equal(r.collaboration.view(w,first).handoffs.length,0);
+ await f.reopen();assert.deepEqual(await duty(first),value);
+ const {DatabaseSync}=await import('node:sqlite');
+ const db=new DatabaseSync(join(f.dataDir,'data','aurora.sqlite'));
+ try{
+  db.exec('DROP TRIGGER task_origins_no_delete');db.prepare('DELETE FROM task_origins WHERE task_id=?').run(first);
+ }finally{db.close()}
+ assert.equal((await duty(first)).canChange,false);
+ await duty(first,{...change,key:value.key,mode:'self',recipient:'',operationId:randomUUID()},409);
+ const p=await a.call('policy');
+ await a.call('policy-save',{revision:p.revision,change:{type:'revoke'}});
+ await duty(second,null,403);
+});
+test('T14 12 本人稿空白 V1 不能记准备，正式 V2 准备不外发，另行交接后禁止改派和自做',async t=>{
+ const {f,second:id,w,base,duty}=await assignment(t);
+ const r=f.host.management,initial=await duty(id);
+ assert.equal(initial.mode,'handoff');assert.equal(initial.canPrepare,false);
+ const prepare={key:initial.key,operationId:randomUUID(),kind:'prepare',mode:'handoff',recipient:'店长'};
+ await duty(id,prepare,409);
+ const b=r.briefs.view(w,id);
+ assert.equal(b.current!.body,'');assert(b.draft?.body.includes('两成对照'));
+ const v=r.briefs.save({...base(),id,expectedRevision:b.item.revision,expectedVersion:1,draftRevision:b.draft!.revision});
+ const ready=await duty(id);
+ assert.equal(ready.version,2);assert.equal(ready.canPrepare,true);
+ await duty(id,{...prepare,key:ready.key,materials:['x']},400);
+ const checked=await duty(id,{...prepare,key:ready.key});
+ assert.equal(checked.prepared,true);assert.equal(r.collaboration.view(w,id).handoffs.length,0);
+ const round=await r.collaboration.prepare({...base(),id,expectedRevision:v.item.revision,expectedCollaborationRevision:0,expectedBriefVersion:2,
+  kind:'initial',predecessorId:null,recipient:'店长',visibility:'restricted',publicSummary:'',referenceKeys:[],contentIds:[],requirementsConfirmed:true,note:''});
+ assert.equal(round.handoff!.snapshot.brief.version,2);
+ assert(!JSON.stringify(round.handoff).includes('先查后分组'));
+ assert.equal((await duty(id)).canChange,false);
+ await duty(id,{...prepare,operationId:randomUUID(),key:checked.key,kind:'assign',mode:'self',recipient:''},409);
+ assert.equal(r.selfCompletions.view(w,id).canComplete,false);
+ assert.throws(()=>r.selfCompletions.write({...base(),action:'complete',taskId:id,expectedRevision:round.item.revision,note:'不可旁路'}),{code:'INVALID_STATE'});
+});
+
+test('T14 12 旧确认保护、断链和错配回执拒收，当前意向不可代替任务或说明书状态',async t=>{
+ const {f,first:id,w,base,duty}=await assignment(t);
+ const r=f.host.management,original=await duty(id);
+ const first={kind:'assign',key:original.key,operationId:randomUUID(),mode:'handoff',recipient:'合成店长'};
+ const v=await duty(id,first);
+ const b=r.briefs.view(w,id),saved=r.briefs.save({...base(),id,expectedRevision:b.item.revision,expectedVersion:1,draftRevision:b.draft!.revision});
+ const now=await duty(id);
+ assert.notEqual(now.key,v.key);
+ const op={...first,operationId:randomUUID(),kind:'prepare',key:now.key};
+ await duty(id,{...op,key:v.key},409);assert.equal((await duty(id,op)).prepared,true);
+ assert.throws(()=>r.operationResult(w,op.operationId),{code:'FORBIDDEN'});
+ r.tasks.update({...base(),id,expectedRevision:saved.item.revision,name:'更新后的范围'});
+ assert.equal((await duty(id)).prepared,false);
+ const {DatabaseSync}=await import('node:sqlite'),{validDecisionStore}=await import('../../src/server/gsa-decisions.ts');
+ const db=new DatabaseSync(join(f.dataDir,'data','aurora.sqlite'));
+ try{
+  assert(validDecisionStore(db,w));
+  for(const sql of ["DELETE FROM root_operations WHERE id=?",
+   "UPDATE root_operations SET result_json=json_set(result_json,'$.task','foreign') WHERE id=?",
+   "UPDATE root_operations SET actor_id='foreign' WHERE id=?"]){
+   assert.throws(()=>db.prepare(sql).run(first.operationId),/immutable history/);
+   db.exec('BEGIN; DROP TRIGGER root_operations_immutable; DROP TRIGGER root_operations_no_delete;');
+   db.prepare(sql).run(first.operationId);assert(!validDecisionStore(db,w),sql);db.exec('ROLLBACK');
+  }
+  assert(validDecisionStore(db,w));
+ }finally{db.close()}
 });

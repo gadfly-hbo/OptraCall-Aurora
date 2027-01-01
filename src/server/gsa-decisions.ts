@@ -3,6 +3,7 @@ import type {LocalActor} from '../shared/root-contracts.ts';
 import type {Content,PlanNode} from '../shared/gsa.ts';
 import {briefForAction} from '../shared/gsa.ts';
 import {storageAvailable} from './reliable-operations.ts';
+import {checkDuties,dutyStore} from './gsa-duty.ts';
 import {sqlText} from './sql-text.ts';
 import {exact,strings} from './gsa-content.ts';
 import {uuid} from '../shared/cloud-knowledge.ts';
@@ -230,7 +231,7 @@ export function gsaDecisions(db:DatabaseSync,w:string,identity:LocalActor,epoch:
   }
   return {commit};
  }
- return {prepare,latest,byDraft,receipt,history,forTask,submission,lastSubmission,submittedCases,original};
+ return {duties:dutyStore(db,w,actor,epoch,active),prepare,latest,byDraft,receipt,history,forTask,submission,lastSubmission,submittedCases,original};
 }
 export type Decisions=ReturnType<typeof gsaDecisions>;
 
@@ -288,6 +289,6 @@ export function validDecisionStore(db:DatabaseSync,w:string){
    if(intentions.length!==d.intents.length||d.intents.some(i=>!intentions.some(r=>r.node_id===i.nodeId&&
      r.task_id===i.taskId&&r.action===i.action&&r.day===i.day)))return false;
   }
-  return true;
+  return checkDuties(db,w);
  }catch{return false}
 }

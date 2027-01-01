@@ -10,3 +10,10 @@
 .gp-pick button[aria-pressed=true]{color:white;background:var(--accent)}
 .gp-own{margin-left:12%!important}
 @media(max-width:580px){.gp-paper{padding:10px}.gp-row{gap:10px;font-size:13px}}
+.gp-duty,.gp-duty .gp-paper{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.gp-duty{margin-top:8px}
+.gp-duty small{color:var(--muted)}
+.gp-duty .gp-paper{width:100%;margin-bottom:0}
+.gp-duty label{display:grid;gap:4px;min-width:0;flex:1 1 150px}
+.gp-duty input,.gp-duty select{max-width:100%;min-width:0;padding:7px;color:inherit;background:transparent;border:1px solid var(--edge);border-radius:8px}
+.gp-duty .sx-main{align-self:end}

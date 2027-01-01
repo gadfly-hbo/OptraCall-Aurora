@@ -118,7 +118,8 @@ export async function startLocalHost(options: { running?:Running; businessHome?:
     const business=options.businessHome?createBusiness(options.businessHome,root,store.workspace.id,management):undefined;
     if(business)localBusiness.set(management.assistant.policy,business);
     const pi=createPiHost(dataDir,store.workspace.id,actor.id,management.modelSettings,options.modelEnvironment??process.env,{...assistantAccess(management),drafts},
-      {decisions:store.decisionsForActor(actor,epoch,()=>generation(root).token),goals:management.goals});
+      {decisions:store.decisionsForActor(actor,epoch,()=>generation(root).token),goals:management.goals,
+       duty:{self:management.selfCompletions.view,preview:management.collaboration.preview}});
     management.deliveries.observeReceipts(receipt=>{
      if(ready&&!stopping&&runtime.store===store&&store.available)
       void pi.received?.(receipt).catch(()=>{/* Receipt stands. Never retry automatically. */});

@@ -449,7 +449,7 @@ function assembleBusiness(db:DatabaseSync,workspaceId:string,suppliedActor:Local
       const row = db.prepare('SELECT result_json, request_digest FROM root_operations WHERE workspace_id=? AND actor_id=? AND id=?').get(workspaceId, actor.id, uuid(operationId));
       if(row&&expectedRequest&&row.request_digest!==requestDigest(workspaceId,actor,expectedRequest))fail('OPERATION_CONFLICT');
       const result=row ? JSON.parse(String(row.result_json)) as RootStoredResult : null;
-      if(result&&'contract' in result&&(String(result.contract).startsWith('aurora.dispatch-')||['aurora.link-entry/1','aurora.link-plan/1'].includes(String(result.contract))))fail('FORBIDDEN');
+      if(result&&'contract' in result&&(String(result.contract).startsWith('aurora.dispatch-')||['aurora.link-entry/1','aurora.link-plan/1','aurora.gsa-duty/1'].includes(String(result.contract))))fail('FORBIDDEN');
       return result;
     },
     createCase: input => create('case', input),
