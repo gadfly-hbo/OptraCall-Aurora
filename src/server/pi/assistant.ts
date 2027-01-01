@@ -631,9 +631,19 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
    const review=action==='review',versions=action==='versions';
    keys('revision','expectedDraftRevision','range',...(review?['operationId','change']:versions?['key']:[]));
    const current=await view(c),thread=index.read(c);
-   if(!current.planning||!api.drafts||current.planning.restricted||thread.input.trim()||thread.revision!==x.revision||
+   // An in-flight edit can arrive after a newer turn. Only an older draft
+   // can take this path, where review() can append a private copy only.
+   const olderEdit=review&&typeof x.revision==='number'&&Number.isSafeInteger(x.revision)&&x.revision>0&&
+    x.revision<thread.revision&&typeof x.expectedDraftRevision==='number'&&x.expectedDraftRevision<(current.draftRevision??0)&&
+    !!x.change&&typeof x.change==='object'&&'type' in x.change&&
+    ['edit','add','strategy','transfer','remove'].includes(String(x.change.type));
+   const last=current.turns.at(-1);
+   const settled=last?.state==='done'||(versions||review&&!olderEdit)&&
+    (last?.state==='cancelled'||last?.state==='failed')&&current.turns.some(t=>t.state==='done');
+   if(!current.planning||!api.drafts||current.planning.restricted||thread.input.trim()||
+      thread.revision!==current.thread.revision||thread.revision!==x.revision&&!olderEdit||
       current.active||current.range!==x.range||!current.draftRevision||(!review&&current.draftRevision!==x.expectedDraftRevision)||
-      current.turns.at(-1)?.state!=='done'||current.turns.some(t=>t.state==='unknown'))clash();
+      !settled||current.turns.some(t=>t.state==='unknown'))clash();
    const fresh=await collectSources(api,w,thread);
    fresh.verifyAccess();
    if(fresh.stale||fresh.locked||fresh.digest!==current.range||fresh.gsa?.revision!==current.draftRevision||sessions.port.busy(reference(thread)))clash();

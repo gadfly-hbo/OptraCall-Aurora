@@ -49,6 +49,7 @@ export function suggestion(base:Content,current:Content,manual:string[],patch:un
    const field=key as RewriteField;
    if(typeof value!=='string'||node.kind!=='action'&&(field==='assignee'||field==='parent'))invalid();
    const verdict=mergeField(original[field],node[field],value,protectedPaths.has(nodeId+'.'+key));
+   if(verdict==='same')continue;
    if(choices)select(nodeId,field,value);
    else if(matches.length>1)for(const match of matches)select(match.nodeId,field,value);
    else if(verdict==='choose')select(nodeId,field,value);

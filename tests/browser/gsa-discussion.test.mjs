@@ -126,7 +126,18 @@ test('T04/05/06 unified Pi discussion, private generation, tree edits, recovery,
   await snap('preview');
   await historyJourney({page,more,patch,send,click,wait,snap,seen,postAssistant,reply:text=>{answer=text}});
   assert.equal(events.filter(x=>x==='/api/assistant/review').length,5);
+  // A cancelled follow-up must not lock the last valid review after clearing
+  // the held input. Querying versions never replays it.
+  await click('继续讨论');
+  let resume;hold=new Promise(r=>{resume=r});
+  const dispatchedFollowUp=new Promise(r=>provider.once('request',r));
+  try{await send('本轮停止');await wait('停止');await dispatchedFollowUp;await click('停止');}
+  finally{resume();hold=undefined}
+  await done();await wait('本轮已停止');assert.equal(await more.inputValue(),'本轮停止');
+  await more.fill('');await click('稍后继续');await page.locator('.gs-recent button').first().click();await wait('稍后提交');
   const before=seen.length;
+  await page.getByRole('button',{name:/^版本 /}).click();await wait('草稿版本');
+  await snap('after-stop');await page.keyboard.press('Escape');
   assert.deepEqual(await formal(),original);
   await reviewJourney({page,actions,strategy,click,wait,snap,events,postAssistant,evidence});
   assert.deepEqual(await formal(),original);
@@ -344,7 +355,23 @@ async function historyJourney({page,more,patch,send,click,wait,snap,seen,postAss
  await click('继续讨论');await more.fill('留待我发送');
  assert.ok(await versions().isDisabled());await snap('held');await more.fill('');
  reply('核查已追加，负责人保持原样。');patch({add:{kind:'action',title:'重复触达核查',parent:a2.parent}});
- await send('增加一项重复触达核查');await wait('核查已追加，负责人保持原样。');
+ const other=await page.context().newPage();
+ other.setDefaultTimeout(6000);
+ await other.goto(page.url());await other.locator('.gr-action').nth(1).click();
+ await other.getByLabel('负责人',{exact:true}).fill('旧窗负责人');
+ let release;
+ const endpoint='**/api/assistant/review',held=new Promise(r=>{release=r});
+ await other.route(endpoint,async r=>{await held;await r.continue()});
+ const submitting=other.waitForRequest(endpoint);
+ await other.getByRole('button',{name:'保存草稿'}).click();await submitting;
+ try{await send('增加一项重复触达核查');await wait('核查已追加，负责人保持原样。');}
+ finally{release()}
+ await other.getByText('另一窗口已更新。你的修改已另存为副本。',{exact:true}).waitFor();
+ await other.getByRole('button',{name:/^版本 /}).click();
+ await other.getByRole('button',{name:/旧窗口副本/}).first().click();
+ const copy=other.getByRole('dialog');
+ await copy.getByText(/旧窗负责人/).first().waitFor();
+ assert.ok((await copy.innerText()).includes('重复触达核查'));await other.close();
  const added=await read();
  assert.equal(added.planning.content.nodes[3].assignee,'李经理');assert.equal(added.planning.content.nodes.length,start.planning.content.nodes.length+1);
  assert.equal(added.planning.content.nodes.at(-1).title,'重复触达核查');

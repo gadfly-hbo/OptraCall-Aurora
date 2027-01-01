@@ -176,6 +176,9 @@ test('T06 field comparison is stable across reorder, identical values, competing
  assert.deepEqual(suggestion(base,current,[],{edit:{nodeId,assignee:'李经理'}},false).options,[]);
  const duplicate=patchContent(current,{edit:{nodeId,title:'核查'}});
  assert.equal(suggestion(duplicate,duplicate,[],proposed,false).options.length,2);
+ const same=suggestion(duplicate,duplicate,[],{edit:{nodeId,assignee:'李经理'}},false);
+ assert.deepEqual(same.options,[]);
+ assert.deepEqual(same.changed,[]);
  for(const patch of [{...proposed,authorized:true},{edit:{...proposed.edit,approved:true}},
   {choices:[proposed.edit,{nodeId:randomUUID(),assignee:'甲'}]},{edit:{nodeId:base.nodes![0]!.nodeId,title:'改目标'}}])
   assert.throws(()=>suggestion(base,current,[],patch,true),/INVALID_INPUT/);

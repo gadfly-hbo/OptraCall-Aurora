@@ -545,6 +545,19 @@ test('T05 linked goal is read-only at its Case version even when the proposed ti
  assert.deepEqual(goals.caseView(workspaceId,c.id).definition,definition);
 });
 
+test('T06 withdrawn partial suggestions are not available through draft history',async t=>{
+ const f=await fixture(t),a=await f.open();
+ await a.call('create',{target:a.target});await a.grant();
+ f.queue.push(proposal(a.draftId));
+ await a.call('send',await a.prepare('有哪些待定项？'));
+ assert.equal((await a.read()).revision,2);
+ const {revision}=await a.call('policy');
+ await a.call('policy-save',{revision,change:{type:'revoke'}});
+ assert.equal((await a.view()).planning.restricted,true);
+ await f.draft({action:'read',draftId:a.draftId},409);
+ await f.draft({action:'revision',draftId:a.draftId,revision:2},409);
+});
+
 test('T06 A06/A07 field approval binds the exact turn and node, history and stale edits are independent',async t=>{
  const f=await fixture(t),a=await f.open();
  await a.call('create',{target:a.target});await a.grant();
@@ -571,6 +584,16 @@ test('T06 A06/A07 field approval binds the exact turn and node, history and stal
  const v5=await propose('增加一项重复触达核查',{add,edit:{nodeId:two.nodeId,assignee:'运营'}});
  assert.equal(v5.planning.content.nodes[3].assignee,'李经理');
  assert.equal(v5.planning.content.nodes.length,5);
+ // An already submitted edit may arrive after another window finishes a turn.
+ const slower=review(v4,{...edit,assignee:'第二份副本'});
+ const copyResult=await a.call('review',slower);
+ assert.equal(copyResult.planning.savedCopy,true);
+ assert.deepEqual(copyResult.planning.content,v5.planning.content);
+ const slowerCopy=await a.call('versions',{...params(v5),key:'c2'});
+ assert.equal(slowerCopy.content.nodes[3].assignee,'第二份副本');
+ assert.equal(slowerCopy.content.nodes.length,4);
+ await a.call('review',review(v4,{type:'restore',key:'v3'}),409);
+ await a.call('review',review(v4,{type:'resolve',turn:v5.turns.at(-1).operationId,index:0}),409);
  const v6=await propose('把刚才那项改回运营',{edit:{nodeId:two.nodeId,assignee:'运营'}});
  const suggestion=v6.planning.decision;
  assert.equal(suggestion.turn,v6.exchanges.at(-1).operationId);

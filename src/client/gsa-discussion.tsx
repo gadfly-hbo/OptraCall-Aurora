@@ -159,8 +159,8 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
    if(next.planning?.restricted||next.range!==view?.range||next.stale||next.historyUnavailable)hide(true);
    // An open editor still belongs to its original revision. On save the
    // Host records a private copy instead of overwriting a newer window.
-   else if(view.thread.revision!==next.thread.revision||
-    view.draftRevision!==next.draftRevision&&!(preview&&position.current.editing))hold(true);
+   else if(preview&&position.current.editing&&next.draftRevision!>view.draftRevision!&&!next.thread.input&&!next.active)return;
+   else if(view.thread.revision!==next.thread.revision||view.draftRevision!==next.draftRevision)hold(true);
    else if(view.active&&!next.active)apply({...session,view:next});
    else hide(false);
   },()=>{if(active.current&&token===sequence.current)hide(true)}).finally(()=>{
@@ -297,6 +297,7 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
    {!!turn?.sources.length&&<details><summary>{uiText('查看依据')} · {turn.sources.length}</summary>
    {turn.sources.map(s=><p key={s.key}>{s.link.startsWith('/')&&!s.link.startsWith('//')?<button className="text-link" onClick={()=>go(s.link)}>{s.title}</button>:s.title} · {uiText(levels[s.level])}</p>)}</details>}</div></section>
  })}
+ {!blocked&&plan?.savedCopy&&<p role="status">{uiText('另一窗口已更新。你的修改已另存为副本。')}</p>}
  {content&&plan?.decision&&!waiting&&<RewritePanel content={content} decision={plan.decision} busy={busy||!!input.trim()}
  choose={index=>void run(()=>revise({type:'resolve',turn:plan.decision!.turn,index}))}/>}
  {waiting&&<p className="gs-mine">{input}</p>}
@@ -339,9 +340,9 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
  </div>
  <section className="gs-recap"><h2>✦　{uiText('当前讨论要点')}{view?.draftRevision?' · V'+view.draftRevision:''}</h2>
  {content&&!single?<Outline content={content}/>:<p>{uiText('暂无可展示方案')}</p>}
- {!single&&<button className="gs-primary" disabled={busy||blocked||!content||!complete(content)||!!waiting||!!input.trim()||last?.state!=='done'}
+ {!single&&<button className="gs-primary" disabled={busy||blocked||!content||!complete(content)||!!waiting||!!input.trim()||unknown||!plan?.generated&&last?.state!=='done'}
  onClick={()=>void run(generate)}>{uiText(plan?.generated?'查看初稿':'确认讨论，生成初稿')}</button>}
- {content?.nodes?.length&&view?.draftRevision?<button className="text-link" disabled={busy||!!waiting||!!input.trim()||last?.state!=='done'}
+ {content?.nodes?.length&&view?.draftRevision?<button className="text-link" disabled={busy||!!waiting||!!input.trim()||unknown}
  onClick={()=>void run(()=>loadVersions(''))}>{uiText('版本')} {view.draftRevision}</button>:null}
  <small>{uiText(input.trim()&&content&&complete(content)?'请先发送或清空意见。':'此时不会创建正式任务。')}</small>
  <button className="text-link" disabled={busy||blocked&&!!input.trim()||!session&&!!input.trim()} onClick={()=>void run(async()=>{
