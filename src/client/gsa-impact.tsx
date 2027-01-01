@@ -7,9 +7,9 @@ import {WorkSummary,type Available} from './gsa-work.tsx';
 const progress:Record<PreviewTask['status'],string>={draft:'草稿',ready:'待办理',queued:'已排队',running:'办理中',
  review:'待验收',changes:'待修改',done:'已完成',terminated:'已终止'};
 const outcome={new:'新建任务',reuse:'复用任务',reference:'只读参考',pending:'待选择'};
-type Props={occupied:boolean;reset():void;value:Impact;content:Content;materials:Available;busy:boolean;
+type Props={submit():void;occupied:boolean;reset():void;value:Impact;content:Content;materials:Available;busy:boolean;
  choose(id:string,value:string):void;back():void;later():void;discard():void};
-export function ImpactReview({occupied,reset,value:v,content,materials,busy,choose,back,later,discard}:Props){
+export function ImpactReview({submit,occupied,reset,value:v,content,materials,busy,choose,back,later,discard}:Props){
  const [confirm,ask]=useState(false),top=useRef<HTMLHeadingElement>(null);
  useLayoutEffect(()=>{top.current?.focus();top.current?.scrollIntoView({block:'start'})},[]);
  const {labels}=reviewTree(content.nodes!),nodes=new Map(content.nodes!.map(n=>[n.nodeId,n]));
@@ -24,7 +24,12 @@ export function ImpactReview({occupied,reset,value:v,content,materials,busy,choo
  {t('新增')} {c.new} · {t('复用')} {c.reuse} · {t('只读参考')} {c.reference} · {t('本人安排')} {c.scheduled} · {t('未排期')} {c.unscheduled}
  {!!c.pending&&<strong> · {t('待选择')} {c.pending}</strong>}</div>
  <p>{v.target?t('追加到原 Case')+' · '+v.target.name+' r'+v.target.revision:t('新建 Case')+' · '+v.goal.name}</p>
- <p>{v.goal.id?t('沿用主目标')+' V'+v.goal.version:t('新建目标')} · {v.goal.name}</p>
+ {!!v.alternatives?.length&&v.goalNode&&<label>{t('关联主目标')} <select disabled={busy} value={v.goal.id??'new'}
+ onChange={e=>choose(v.goalNode!,e.target.value)}>
+ <option value="new">{t('新建目标')}</option>
+ {v.alternatives.map(g=><option key={g.id} value={g.id}>{g.name} · V{g.version}</option>)}</select></label>}
+ {v.target&&v.goalNode&&v.alternatives&&(!v.goal.id||v.picks[v.goalNode])&&<strong>{t('本案尚无主目标，提交时一并关联。')}</strong>}
+ <p>{v.goal.id?t(v.goalNode&&v.picks[v.goalNode]?'关联主目标':'沿用主目标')+' V'+v.goal.version:t('新建目标')} · {v.goal.name}</p>
  {v.goal.criterion&&<small>{v.goal.criterion}</small>}
  {v.strategies.map(s=><div key={s.nodeId} className="gi-strategy">
  <strong>{labels.get(s.nodeId)}　{s.title}</strong> · {t(!s.pick?'待选择':s.pick==='new'?'新建策略':'复用原策略')}
@@ -58,10 +63,14 @@ export function ImpactReview({occupied,reset,value:v,content,materials,busy,choo
  </div>)}
  {!!content.questions.length&&<p>{t('待定')} · {content.questions.join(' · ')}</p>}
  {content.constraints.map((x,i)=><p key={i}>{x}</p>)}
- <p className="gr-hint">{t('只核对本次获准的资料。正式提交尚未开放，不写日历、不交接、不触达客户。')}</p>
+ <p className="gr-hint">{t('本人安排另列待办。本次不写日历、不交接、不触达客户。')}</p>
+ {!v.goal.criterion.trim()&&<p role="alert">{t('请返回审阅补充目标判断标准。')}</p>}
+ {v.needsDate&&<p role="alert">{t('请返回审阅调整已过期的日期。')}</p>}
+ {occupied&&!confirm&&<p role="alert">{t(navigator.locks?'另一窗口正在编辑，请先处理那里的内容。':'无法核对其他窗口，草稿已保留。')}</p>}
  <footer><button disabled={busy} onClick={back}>{t('返回审阅')}</button>
  <button disabled={busy} className="text-link" onClick={()=>{reset();ask(true)}}>{t('放弃草稿')}</button>
- <button disabled={busy} onClick={later}>{t('稍后提交')}</button></footer>
+ <button disabled={busy} onClick={later}>{t('稍后提交')}</button>
+ <button className="gi-open" disabled={busy||!!c.pending||!v.goal.criterion.trim()||v.needsDate} onClick={submit}>{t('确认提交')}</button></footer>
  {confirm&&<Dialog className="gr-dialog" title={t('放弃这份草稿？')} busy={busy} isolateCancel onClose={()=>ask(false)}>
  <p>{t('将从本人讨论列表移除，不能继续编辑。已有任务不变，未创建 Case。')}</p>
  {occupied&&<p role="alert">{t(navigator.locks?'另一窗口正在编辑，请先处理那里的内容。':'无法核对其他窗口，草稿已保留。')}</p>}

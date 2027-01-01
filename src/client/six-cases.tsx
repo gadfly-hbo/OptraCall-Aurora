@@ -3,6 +3,7 @@ import {createContext,useContext,useEffect,useRef,useState,type ReactNode} from 
 import type {CaseRoot} from '../shared/root-contracts.ts';
 import type {ManagementDirectory} from '../shared/management-contracts.ts';
 import type {CaseStrategyView} from '../shared/case-strategy-contracts.ts';
+import {CaseReceipt} from './gsa-receipt.tsx';
 import {CaseDiscussions} from './gsa-discussion.tsx';
 import {createCaseStrategyClient} from './case-strategy-api.ts';
 import {CaseLinks} from './six-case-links.tsx';
@@ -148,6 +149,7 @@ export function CaseDesk({item,edit,status:apply,busy,lifecycle,reason,history,r
  const sub=['决定与反馈','共同约定','关键节点','成果','全部历史'].includes(page);
  return <div className="sc-scroll" ref={ref}><section className="sc-body">
  <div className="sc-crumb"><Mobile/><button className="sc-back" aria-label={uiText("返回 Case")} onClick={()=>t.go(t.rows.get('returnGroup')||'/cases')}><Icon name="back" /> Case</button><CaseLink id={id} name={item.name} go={t.go} changed={t.changed}/></div>
+ <CaseReceipt key={w+a+id} w={w} actor={a} id={id} go={t.go} names={new Map([...own,...refs.flatMap(r=>r.task.item?[{item:r.task.item}]:[])].map(x=>[x.item.id,x.item.name]))}/>
  <div className="sc-head"><h1>{item.name}</h1>
  {!closed&&<AssistantEntry className="sx-icon sx-spark" symbol={uiText("梳理本案")} sheetTitle={uiText("推进本案")} target={{kind:'case',object:id,version:item.revision}}>✧</AssistantEntry>}
  <MapButton id={id}/><button className="sx-icon" aria-label={uiText("更多")} onClick={()=>show('更多')}>···</button></div>

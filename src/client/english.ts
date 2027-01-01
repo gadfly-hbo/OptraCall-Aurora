@@ -1,5 +1,22 @@
 // English UI catalog. Keys are the original Simplified Chinese system copy.
 export const english:Readonly<Record<string,string>>={
+
+ "本人安排另列待办。本次不写日历、不交接、不触达客户。": "Personal plans stay pending. No calendar changes, handoffs or customer outreach.",
+ "确认提交": "Confirm submission",
+ "关联主目标": "Link main goal",
+ "本案尚无主目标，提交时一并关联。": "Submitting will link this Case to the selected main goal.",
+ "请返回审阅补充目标判断标准。": "Add a goal criterion in review.",
+ "请返回审阅调整已过期的日期。": "Update past dates in review.",
+ "待安排": "Pending scheduling",
+ "提交时未交接": "No handoffs at submission",
+ "查看行动去向": "Action destinations",
+ "操作号": "Operation ID",
+ "查询原回执": "Check original receipt",
+ "已提交到 Case": "Submitted to Case",
+ "原操作未提交，请重新审阅。": "Original operation did not commit. Review again.",
+ "暂时无法查询，请稍后重试。": "Unable to check yet. Please retry.",
+ "未提交，改动已回滚。请核对草稿。": "Not submitted. Changes rolled back. Check the draft.",
+ "无法保存操作号，未提交。": "Cannot save operation ID. Nothing submitted.",
  "另一窗口正在编辑，请先处理那里的内容。": "Finish editing in the other window first.",
  "无法核对其他窗口，草稿已保留。": "Unable to check other windows. Draft retained.",
  "提交影响": "Submission preview",

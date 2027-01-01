@@ -77,7 +77,7 @@ import type {
   EditRootInput, LifecycleInput, CloseRootInput, CaseStatusInput, RootClosure,
 } from '../shared/root-contracts.ts';
 
-export type RootStoredResult = MemoryReceipt | PacketRecord | Enqueued | CloudReceipt | TurnReceipt | SavedModel | CheckReceipt | SettingsReceipt | WorkspaceRenameReceipt | CaseMaterialReceipt | GoalManagementReceipt | KnowledgeReceptionReceipt | KnowledgeReceptionItemReceipt | PackageMaterialReceipt | KnowledgeManagementReceipt | KnowledgeReceipt | AcceptanceReceipt | GapCommunicationReceipt | DeliveryReceipt | SelfCompletionReceipt | StrategyReceipt | TaskStrategyReceipt | CaseReferenceReceipt | GoalReceipt | GoalLinkReceipt | CasePlanningReceipt | ManagementRoot | CaseRecordReceipt | ProjectRecordReceipt | BriefReceipt | ContentReceipt | CollaborationReceipt;
+export type RootStoredResult = import('./gsa-objects.ts').ObjectReceipt | MemoryReceipt | PacketRecord | Enqueued | CloudReceipt | TurnReceipt | SavedModel | CheckReceipt | SettingsReceipt | WorkspaceRenameReceipt | CaseMaterialReceipt | GoalManagementReceipt | KnowledgeReceptionReceipt | KnowledgeReceptionItemReceipt | PackageMaterialReceipt | KnowledgeManagementReceipt | KnowledgeReceipt | AcceptanceReceipt | GapCommunicationReceipt | DeliveryReceipt | SelfCompletionReceipt | StrategyReceipt | TaskStrategyReceipt | CaseReferenceReceipt | GoalReceipt | GoalLinkReceipt | CasePlanningReceipt | ManagementRoot | CaseRecordReceipt | ProjectRecordReceipt | BriefReceipt | ContentReceipt | CollaborationReceipt;
 export type RootErrorCode = 'PROJECT_RETIRED' | 'INVALID_INPUT' | 'FORBIDDEN' | 'NOT_FOUND' | 'PARENT_CLOSED'
   | 'REVISION_CONFLICT' | 'OPERATION_CONFLICT' | 'STORAGE_UNKNOWN' | 'INVALID_STATE';
 export class RootCommandError extends Error {

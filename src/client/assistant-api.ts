@@ -8,6 +8,11 @@ export function assistantClient(workspaceId:string,actorId:string){
   if(!response.ok)throw Error(result?.error?.code??'UNKNOWN');
   return result;
  }
+ function checked(r:import('../shared/gsa.ts').Submission,draft:string,op:string,id:string){
+  if(r?.state!=='committed'||!r.caseId||id&&id!==r.caseId||draft&&draft!==r.draftId||op&&op!==r.operationId||
+     !Array.isArray(r.bindings)||!Array.isArray(r.intents))throw Error('UNKNOWN');
+  return r;
+ }
  return {
   learningStatus():Promise<import('../shared/assistant.ts').LearningStatus>{return post('','learning-status');},
   directory():Promise<OwnerMemory[]>{return post('','memory-directory');},
@@ -52,6 +57,14 @@ export function assistantClient(workspaceId:string,actorId:string){
    const result=await post(c,'preview',data);
    if(!result?.key||!Array.isArray(result.actions)||!Array.isArray(result.strategies))throw Error('UNKNOWN');
    return result;
+  },
+  async submission(draftId:string,operationId='',caseId=''):Promise<import('../shared/gsa.ts').SubmissionStatus>{
+   const result=caseId?await post('','case-receipt',{caseId}):await post('','submission',{draftId,operationId});
+   if(result?.state==='absent'||result?.state==='pending')return result;
+   return checked(result,draftId,operationId,caseId);
+  },
+  async submit(c:string,draftId:string,operationId:string,data:object){
+   return checked(await post(c,'submit',{...data,draftId,operationId}),draftId,operationId,'');
   },
   async dropPreview(c:string,key:string){
    if(!(await post(c,'drop-preview',{key})).dropped)throw Error('UNKNOWN');

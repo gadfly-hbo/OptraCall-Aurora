@@ -1,4 +1,5 @@
-import {previewStore} from '../gsa-preview.ts';
+import {uuid} from '../../shared/cloud-knowledge.ts';
+import {previewStore,type PlanningPort} from '../gsa-preview.ts';
 import {workDay} from '../../shared/daily.ts';
 import {localBusiness} from '../business.ts';
 import {memoryWorker,taskHelps} from './memory-work.ts';
@@ -69,8 +70,9 @@ function category(error:unknown){
  return ['NETWORK','MODEL','CREDENTIAL','AUTH','CANCELLED','CLOSED','FORBIDDEN','HISTORY','BUSY','BALANCE','SUMMARY','PARAMETER','QUOTA','ORGANIZATION','CLEANUP_FAILED'].includes(message)?message:'FAILED';
 }
 
-export function assistantHandler(api:AssistantAccess,w:string,actorId:string,sessions:ReturnType<typeof createManagementSessions>){
- const previews=previewStore(api,w);
+export function assistantHandler(api:AssistantAccess,w:string,actorId:string,sessions:ReturnType<typeof createManagementSessions>,planning?:PlanningPort){
+ const previews=previewStore(api,w,planning);
+ const pending=new Map<string,{operationId:string;hash:string;result:Promise<unknown>}>();
  const watchers=new Set<ServerResponse>();
  // An invalidation carries no data or locators. Each refresh must pass
  // task-help's current authority and original-version checks again.
@@ -433,6 +435,29 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
   }
  }
  async function execute(action:string,x:Record<string,unknown>){
+  if(action!=='submit'&&action!=='submission')return dispatch(action,x);
+  if(!planning||x.workspaceId!==w||x.actorId!==actorId)reject(403,'FORBIDDEN');
+  const {draftId,operationId}=x;
+  if(!uuid(draftId))reject();
+  const other=pending.get(draftId);
+  if(action==='submission'){
+   if(x.conversation!==''||Object.keys(x).length!==5||operationId!==''&&!uuid(operationId))reject();
+   return planning.decisions.submission(draftId,operationId)||{state:other?'pending':'absent'};
+  }
+  if(!uuid(operationId)||!uuid(x.key)||!uuid(x.conversation))reject();
+  const hash=digest(x);
+  const saved=planning.decisions.submission(draftId,operationId,hash);
+  if(saved)return saved;
+  if(other){
+   if(other.hash!==hash)clash();
+   return other.result;
+  }
+  if([...pending.values()].some(item=>item.operationId===operationId))clash();
+  const result=dispatch(action,x);
+  pending.set(draftId,{operationId,hash,result});
+  try{return await result}finally{pending.delete(draftId)}
+ }
+ async function dispatch(action:string,x:Record<string,unknown>){
   const c=x.conversation;
   if(x.workspaceId!==w||x.actorId!==actorId)reject(403,'FORBIDDEN');
   function keys(...allowed:string[]){
@@ -440,6 +465,12 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
    if(Object.keys(x).sort().join()!==required)reject();
   }
   if(typeof c!=='string')reject();
+  if(action==='case-receipt'){
+   keys('caseId');
+   if(c||!planning||!uuid(x.caseId))reject();
+   api.get('case',w,x.caseId);
+   return planning.decisions.lastSubmission(x.caseId)??{state:'absent'};
+  }
   if(action==='learning-status'){
    keys();if(c)reject();
    const status=index.policy.learningStatus(processor()),area=localBusiness.get(index.policy);
@@ -632,9 +663,9 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
    if(active&&changed)await sessions.port.stop(ref,active);
   }else if(action==='drop-preview'){
    keys('key');return previews.drop(c,x.key);
-  }else if(action==='generate'||action==='review'||action==='versions'||action==='preview'){
-   const review=action==='review',versions=action==='versions',preview=action==='preview';
-   keys('revision','expectedDraftRevision','range',...(review?['operationId','change']:versions?['key']:preview?['key','picks']:[]));
+  }else if(action==='generate'||action==='review'||action==='versions'||action==='preview'||action==='submit'){
+   const review=action==='review',versions=action==='versions',submit=action==='submit',preview=submit||action==='preview';
+   keys('revision','expectedDraftRevision','range',...(review?['operationId','change']:versions?['key']:submit?['key','picks','operationId','draftId']:preview?['key','picks']:[]));
    const current=await view(c),thread=index.read(c);
    // A discussion-only turn can advance the thread without changing the reviewed
    // draft. Apply that edit normally. For an older draft review() only saves a copy.
@@ -655,7 +686,10 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
    if(fresh.stale||fresh.locked||fresh.digest!==current.range||fresh.gsa?.revision!==current.draftRevision||sessions.port.busy(reference(thread)))clash();
    if(preview){
     if(!current.planning?.generated||current.planning.decision||current.historyUnavailable||thread.input)clash();
-    return previews.preview(fresh,thread.revision,x.key,x.picks);
+    const impact=previews.preview(fresh,thread.revision,x.key,x.picks);
+    if(!submit)return impact;
+    if(impact.key!==x.key||impact.draftId!==x.draftId)clash();
+    return previews.submit(fresh,impact,x.operationId as string,digest(x),()=>!sessions.port.busy(reference(thread)));
    }
    if(versions)return api.drafts!.versions(c,x.key);
    if(review){

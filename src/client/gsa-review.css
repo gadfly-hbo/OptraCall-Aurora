@@ -119,3 +119,10 @@
  .gr footer{gap:4px}
  .gi-item{padding-left:4px}
 }
+
+.gi-impact select{max-width:100%;border:1px solid var(--edge);background:var(--paper);color:inherit;padding:7px;border-radius:8px}
+.gi-receipt{background:var(--tint);border-left:3px solid var(--accent);border-radius:8px;padding:12px 16px;font-size:14px;line-height:1.7;overflow-wrap:anywhere;margin-bottom:16px}
+.gi-receipt summary{cursor:pointer;color:var(--accent)}
+.gi-receipt ol{padding-left:22px;margin:6px 0}
+.gi-receipt button{text-align:left;white-space:normal}
+.gi-impact footer button:disabled{opacity:.55}

@@ -66,6 +66,9 @@ function authorized(p:PolicyView,v:AssistantView){
 
 export function Discussion({directory:d,draftId,caseId,first,go,menu,home,changed}:Props){
  const api=assistantClient(d.workspace.id,d.actor.id);
+ const storage=['aurora.gsa.submit',d.workspace.id,d.actor.id,draftId].join('/');
+ const [pending,remember]=useState(()=>{try{return draftId&&localStorage.getItem(storage)||''}catch{return ''}});
+ const [notice,report]=useState('');
  const [occupied,notify]=useState(false);
  const [impact,inspect]=useState<Impact>();
  const [history,display]=useState<{entries:Versions;key:string}>();
@@ -136,7 +139,8 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
  useEffect(()=>{
   active.current=true;
   let live=true;
-  if(draftId)void enter(d,draftId).then(s=>{
+  if(pending){lock(false);first.current=''}
+  else if(draftId)void enter(d,draftId).then(s=>{
    if(!live)return;
    apply(s);lock(false);
    // Only a fresh, explicit gesture owns this one-shot send. URL and reload never do.
@@ -144,7 +148,15 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
     first.current='';
     if(!s.view.turns.length&&!s.view.thread.input)void run(()=>send(s,s.ref.intent));
    }
-  },()=>{if(live){first.current='';hide(true);lock(false);warn('讨论暂不可读，请核对身份和当前空间。')}});
+  },async()=>{
+   if(!live)return;
+   first.current='';
+   try{
+    const saved=await api.submission(draftId);
+    if(live&&saved.state==='committed'){arrive(saved);return}
+   }catch{/* An unverified draft remains hidden. */}
+   if(live){hide(true);lock(false);warn('讨论暂不可读，请核对身份和当前空间。')}
+  });
   return ()=>{active.current=false;live=false};
  },[draftId]);
  useEffect(()=>{const el=messages.current;if(el)el.scrollTop=el.scrollHeight},[view?.turns.length,view?.exchanges.length,sending]);
@@ -244,12 +256,63 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
   const result=await api.impactPreview(conversation,{revision:view.thread.revision,range:view.range,
    expectedDraftRevision:view.draftRevision,key:impact?.key??'',picks});
   if(result.draftId!==draftId||result.revision!==view.draftRevision)throw Error('REVISION_CONFLICT');
-  if(active.current)inspect(result);
+  if(active.current){inspect(result);notify(false);report('')}
  }
  async function leaveImpact(later=false){
   if(!impact)return;
   await api.dropPreview(conversation,impact.key);ticket.current='';
   inspect(undefined);if(later)home();
+ }
+ function arrive(saved:import('../shared/gsa.ts').Submission){
+  if(!active.current)return;
+  const {caseId,operationId}=saved;
+  changed();go('/cases/'+caseId);
+  // A normal Case entry still opens the latest receipt. Refresh and Back
+  // on this history entry must retain the exact submission, even after V2.
+  const h=window.history;
+  h.replaceState({...h.state,gsaReceipt:{caseId,draftId,operationId}},'',location.href);
+  if(localStorage.getItem(storage)===operationId)localStorage.removeItem(storage);
+ }
+ async function commit(){
+  if(!impact||!view||input||!preview||impact.counts.pending||pending)return;
+  notify(false);report('');
+  const done=await whileAlone(draftId,async()=>{
+   if(!active.current)return;
+   const prior=localStorage.getItem(storage);
+   if(prior){remember(prior);return}
+   const op=crypto.randomUUID();
+   try{localStorage.setItem(storage,op)}catch{report('无法保存操作号，未提交。');return}
+   try{
+    const saved=await api.submit(conversation,draftId,op,{key:impact.key,picks:impact.picks,
+     revision:view.thread.revision,expectedDraftRevision:impact.revision,range:view.range});
+    arrive(saved);
+   }catch(e){
+    if(!active.current)return;
+    const code=e instanceof Error?e.message:'';
+    if(['REVISION_CONFLICT','OPERATION_CONFLICT','INVALID_INPUT','INVALID_STATE','FORBIDDEN'].includes(code)){
+     const result=await api.submission(draftId,'').catch(()=>null);
+     if(result?.state==='committed'){arrive(result);return}
+     if(result?.state==='absent'){
+      localStorage.removeItem(storage);inspect(undefined);
+      report(code==='INVALID_STATE'||code==='INVALID_INPUT'?'未提交，改动已回滚。请核对草稿。':'预览已失效，请重新核对。');
+      return;
+     }
+    }
+    remember(op);inspect(undefined);
+   }
+  });
+  if(!done)notify(true);
+ }
+ async function recover(){
+  const result=await api.submission(draftId,pending).catch(async e=>{
+   if(e instanceof Error&&e.message==='REVISION_CONFLICT')return api.submission(draftId);
+   throw e;
+  });
+  if(result.state==='committed')arrive(result);
+  else if(result.state==='absent'){
+   localStorage.removeItem(storage);
+   report('原操作未提交，请重新审阅。');
+  }
  }
  async function discard(){
   if(!impact||!view||input||!preview)return;
@@ -313,6 +376,12 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
   const result=await task.write('/api/tasks',payload);
   receipt.clear();changed();go('/tasks/'+result.item.id);
  }
+ if(pending)return <div className="gs-page"><div className="gs-wrap"><section className="gs-panel">
+  <h2>{uiText('提交结果待核')}</h2><p>{uiText('操作号')} · {pending}</p>
+  {notice?<><p>{uiText(notice)}</p><button onClick={()=>location.reload()}>{uiText('返回审阅')}</button></>:
+  <button className="gs-primary" disabled={busy} onClick={()=>void run(recover)}>{uiText('查询原回执')}</button>}
+  {disconnected&&<p role="alert">{uiText('暂时无法查询，请稍后重试。')}</p>}
+ </section></div></div>;
  const maySend=!busy&&!blocked&&!waiting&&!unknown&&!choices.length&&!!input.trim()&&input.length<=30000&&(!view||!!view.model)&&
   Number.isSafeInteger(cap)&&cap>0&&cap<=1000000;
  const heading=preview?'初稿':blocked?'待核对':waiting?'正在讨论…':'讨论中';
@@ -324,7 +393,8 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
  {history&&content&&view?.draftRevision&&!waiting&&<VersionDialog entries={history.entries} selected={history.key}
  current={content} revision={view.draftRevision} busy={busy} close={()=>display(undefined)} select={key=>void run(()=>loadVersions(key))}
  restore={key=>void run(()=>revise({type:'restore',key}))}/>}
- {preview&&impact&&content?<ImpactReview occupied={occupied} reset={()=>notify(false)} value={impact} content={content} busy={busy}
+ {notice&&<p role="alert">{uiText(notice)}</p>}
+ {preview&&impact&&content?<ImpactReview submit={()=>void run(commit)} occupied={occupied} reset={()=>notify(false)} value={impact} content={content} busy={busy}
   materials={view!.catalog.filter(s=>s.level==='full'&&s.key.startsWith('knowledge:')&&view!.authorized.includes(s.key))}
   choose={(id,x)=>void run(()=>calculate({...impact.picks,[id]:x}))}
   back={()=>void run(()=>leaveImpact())} later={()=>void run(()=>leaveImpact(true))} discard={()=>void run(discard)}/>:

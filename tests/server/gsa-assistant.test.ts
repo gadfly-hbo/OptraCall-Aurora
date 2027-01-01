@@ -859,3 +859,66 @@ test('T08 无关旁案不冻结本稿，手改撤销原依据，已用来源更�
  assert.doesNotMatch(f.calls.at(-1)!,/客群样本核验|同为核验样本|查客群/);
  assert.equal(next.planning.restricted,true);
 });
+
+async function submission(t:TestContext,existing=false){
+ const f=await fixture(t),item=existing?f.add('原案'):undefined;
+ const a=await f.open(item);await a.call('create',{target:a.target});await a.grant();
+ f.queue.push(proposal(a.draftId,[],{outline:{...impactOutline,criterion:'次月按组比较'}}));
+ const v=await a.call('generate',previewBase(await a.call('send',await a.prepare('先查后分组'))));
+ const show=()=>a.call('preview',{...previewBase(v),key:'',picks:{}});
+ const p=await show(),operationId=randomUUID(),draftId=a.draftId;
+ const request={...previewBase(v),key:p.key,picks:p.picks,draftId,operationId};
+ const query=()=>a.call('submission',{draftId,operationId,conversation:''});
+ return {f,a,show,request,p,query,item};
+}
+test('T12 08/14 绑定一次确认，同号重放、同稿冲突、断连重开只查本人最小回执',async t=>{
+ const {f,a,request,query}=await submission(t);
+ assert.equal((await query()).state,'absent');
+ const count=f.calls.length;
+ const saved=await a.call('submit',request);
+ assert.equal(saved.state,'committed');assert.equal(saved.intents.length,2);
+ assert.equal(saved.bindings.filter((x:{kind:string})=>x.kind==='action').length,3);
+ assert.deepEqual(await a.call('submit',request),saved);
+ for(const patch of [{operationId:randomUUID()},{revision:7},{key:randomUUID()},{range:'other'},{draftId:randomUUID()},{picks:{x:'new'}}])
+  await a.call('submit',{...request,...patch},409);
+ await a.call('submission',{conversation:'',draftId:a.draftId,operationId:'',actorId:'foreign'},403);
+ assert.doesNotMatch(JSON.stringify(saved),/次月按组比较|原案|两成对照|店长/);
+ await f.reopen();assert.deepEqual(await query(),saved);
+ assert.deepEqual(await a.call('submission',{conversation:'',draftId:a.draftId,operationId:''}),saved);
+ const r=f.host.management,w=f.host.workspace.id;
+ const objects=r.strategies.view(w,saved.caseId);
+ assert.equal(objects.tasks.length,3);
+ for(const task of objects.tasks)assert.equal(r.collaboration.view(w,task.item.id).handoffs.length,0);
+ assert.equal(f.calls.length,count);
+});
+test('T12 09/17 预览已替换、额外参数、未发意见均拒绝且无新增',async t=>{
+ const {a,request,query,show}=await submission(t,true);
+ const latest=await show();
+ await a.call('submit',request,409);
+ await a.call('submit',{...request,key:latest.key,impact:{}},400);
+ const v=await a.view();await a.call('edit',{revision:v.thread.revision,scope:v.thread.scope,input:'等等'});
+ await a.call('submit',{...request,key:latest.key},409);assert.equal((await query()).state,'absent');
+});
+
+test('T12 09/14 无目标案选择当前版，双击同号及另号竞争只关联一次',async t=>{
+ const {f,a,request,show,item}=await submission(t,true);
+ const w=f.host.workspace.id,r=f.host.management;
+ const {definition}=r.goals.write({operationId:randomUUID(),workspaceId:w,action:'create',name:'既有主目标',purpose:'',criterion:'按季比较',scope:'',period:''});
+ const first=await show(),picks={[first.goalNode]:definition.id};
+ const selected=await a.call('preview',{...previewBase(await a.view()),key:first.key,picks});
+ assert.equal(selected.goal.criterion,'按季比较');
+ const input={...request,picks,key:selected.key};
+ const [a1,a2]=await Promise.all([a.call('submit',input),a.call('submit',input)]);
+ assert.deepEqual(a1,a2);assert.equal(a1.caseId,item!.id);
+ await a.call('submit',{...input,operationId:randomUUID()},409);
+ assert.equal(r.goals.list(w).length,1);
+ assert.equal(r.goals.caseView(w,item!.id).definition?.id,definition.id);
+ assert.equal(r.strategies.view(w,item!.id).tasks.length,3);
+ assert.deepEqual(await a.call('case-receipt',{conversation:'',caseId:item!.id}),a1);
+});
+test('T12 17 撤权后原预览不得提交',async t=>{
+ const {a,request,query}=await submission(t);
+ const p=await a.call('policy');
+ await a.call('policy-save',{revision:p.revision,change:{type:'revoke'}});
+ await a.call('submit',request,409);assert.equal((await query()).state,'absent');
+});

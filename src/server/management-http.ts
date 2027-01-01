@@ -249,6 +249,7 @@ export async function handleManagementRequest(request: IncomingMessage, response
     if (operationMatch) {
       if (request.method !== 'GET') throw new RequestError(405, 'METHOD_NOT_ALLOWED');
       const item = c.operationResult(workspace.id, operationMatch[1]!);
+      if(item&&'contract' in item&&item.contract==='aurora.gsa-objects/1')throw new RootCommandError('FORBIDDEN');
       json(response, 200, { contract: 'aurora.operation/1', workspaceId:workspace.id, operationId:operationMatch[1]!, state: item ? 'committed' : 'not_found', item }); return true;
     }
     const tasks = () => c.list('task', workspace.id);
