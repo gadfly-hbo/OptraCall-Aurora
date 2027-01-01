@@ -280,7 +280,9 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
  {message&&<p role="alert">{uiText(message)}</p>}
  {(blocked||unknown)&&!waiting&&!busy?<div className="gs-panel" role="status">
  <strong>{uiText(conflict?'另一窗口已更新讨论':unknown||disconnected?'回执待核对':'部分资料或原案已不可读')}</strong>
- <p>{uiText('保留本人输入，不自动重发。')}</p>
+ <p>{uiText(plan?.generated&&!continuing&&!input?
+  conflict?'请载入最新草稿。编辑框中未保存的修改不会恢复。':'请核对最新草稿。不会自动重发，编辑框中未保存的修改不会恢复。':
+  '保留本人输入，不自动重发。')}</p>
  {draftId&&<button onClick={()=>void run(refresh)}>{uiText(conflict?'载入最新版':'核对进度')}</button>}
  <button onClick={()=>go('/?view=discussion')}>{uiText('另开讨论')}</button></div>:
  !blocked&&view&&!view.model?<div className="gs-panel"><strong>{uiText('没有可用模型')}</strong><p>{uiText('原话已保留。仍可从首页显式新建任务或目标。')}</p>

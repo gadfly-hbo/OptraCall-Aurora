@@ -125,7 +125,7 @@ test('T04/05 unified Pi discussion, private generation, tree edits, recovery, Ca
   await generate.click();await wait('稍后提交');assert.deepEqual(await count(),[0,0]);
   await snap('preview');const before=seen.length;
   assert.deepEqual(await formal(),original);
-  await reviewJourney({page,actions,strategy,click,wait,snap,events,postAssistant});
+  await reviewJourney({page,actions,strategy,click,wait,snap,events,postAssistant,evidence});
   assert.deepEqual(await formal(),original);
   await click('稍后提交');await page.locator('.gs-recent button').first().click();await wait('稍后提交');
   assert.equal(seen.length,before);
@@ -228,7 +228,7 @@ test('T04/05 unified Pi discussion, private generation, tree edits, recovery, Ca
  }finally{await context.close()}
 });
 
-async function reviewJourney({page,actions,strategy,click,wait,snap,events,postAssistant}){
+async function reviewJourney({page,actions,strategy,click,wait,snap,events,postAssistant,evidence}){
  const groups=page.locator('.gr-group'),rows=page.locator('.gr-action'),dialog=page.getByRole('dialog');
  const first=page.getByRole('button',{name:'修改策略 S1',exact:true});
  await first.waitFor();
@@ -260,8 +260,25 @@ async function reviewJourney({page,actions,strategy,click,wait,snap,events,postA
  await dest.selectOption({index:1});await snap('transfer-narrow');
  await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
  assert.equal((await read()).draftRevision,start.draftRevision);assert.equal(writes(),0);
- await click('修改目标');await page.getByLabel('判断标准',{exact:true}).fill('次月按原分组比较回流率，另核对重复打扰情况。');
+ const old=await page.context().newPage();old.setDefaultTimeout(6000);
+ await old.goto(page.url());await old.getByRole('button',{name:'修改目标',exact:true}).click();
+ await old.getByLabel('判断标准',{exact:true}).fill('旧窗口未保存');
+ const endpoint='**/api/assistant/review';
+ let release;
+ const held=new Promise(r=>release=r);
+ await old.route(endpoint,async route=>{await held;await route.continue()});
+ const pending=old.waitForRequest(endpoint);
+ await old.getByRole('button',{name:'保存修改'}).click();
+ await pending;
+ try{await click('修改目标');await page.getByLabel('判断标准',{exact:true}).fill('次月按原分组比较回流率，另核对重复打扰情况。');
  await click('保存修改');await dialog.waitFor({state:'hidden'});
+ }finally{release()}
+ await old.getByText('另一窗口已更新讨论',{exact:true}).waitFor();
+ assert.ok((await old.locator('main').innerText()).includes('请载入最新草稿。编辑框中未保存的修改不会恢复。'));
+ if(evidence)await old.screenshot({path:join(evidence,'review-conflict.png')});
+ await old.getByRole('button',{name:'载入最新版'}).click();
+ await old.getByText('次月按原分组比较回流率，另核对重复打扰情况。',{exact:true}).waitFor();
+ await old.close();
  await first.click();await page.getByLabel('策略说明',{exact:true}).fill('在一家门店验证');
  await click('保存修改');await wait('在一家门店验证');
  await rows.nth(1).click();await snap('action-narrow');await dest.selectOption({index:1});await click('保存草稿');
@@ -295,10 +312,9 @@ async function reviewJourney({page,actions,strategy,click,wait,snap,events,postA
  await click('继续讨论');await click('查看初稿');await bottom.waitFor();
  assert.equal(await scroll(),y);assert.ok(await bottom.evaluate(e=>document.activeElement===e));
  // Drop only the HTTP response after a real commit. Recovery must be read-only.
- const endpoint='**/api/assistant/review';
  await page.route(endpoint,async route=>{await route.fetch();await route.abort('failed')});
  await bottom.click();await page.getByLabel('任务名称',{exact:true}).fill('核查遗漏');
- await click('保存草稿');await wait('回执待核对');await snap('receipt-narrow');
+ await click('保存草稿');await wait('回执待核对');await wait('请核对最新草稿。不会自动重发，编辑框中未保存的修改不会恢复。');await snap('receipt-narrow');
  await page.unroute(endpoint);
  await click('核对进度');await wait('核查遗漏');
  assert.equal(writes(),9);

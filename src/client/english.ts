@@ -65,6 +65,8 @@ export const english:Readonly<Record<string,string>>={
  "另一窗口已更新讨论": "Another window updated this discussion",
  "回执待核对": "Receipt pending",
  "部分资料或原案已不可读": "Some sources or the original Case are unavailable",
+ "请载入最新草稿。编辑框中未保存的修改不会恢复。": "Load the latest draft. Unsaved edits in the dialog cannot be recovered.",
+ "请核对最新草稿。不会自动重发，编辑框中未保存的修改不会恢复。": "Check the latest draft. Nothing is resent automatically. Unsaved edits in the dialog cannot be recovered.",
  "保留本人输入，不自动重发。": "Your input is retained. Nothing will be resent automatically.",
  "载入最新版": "Load latest",
  "核对进度": "Check status",
