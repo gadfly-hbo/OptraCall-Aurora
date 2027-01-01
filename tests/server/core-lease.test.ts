@@ -42,7 +42,7 @@ test('B07a only a root owner migrates a restored schema and the child cannot be 
  mkdirSync(dir);
  copyFileSync(join(root,'aurora.sqlite'),join(dir,'aurora.sqlite'));
  const db=join(dir,'aurora.sqlite'),old=new DatabaseSync(db);
- old.exec('DROP TABLE gsa_conflicts;DROP TABLE gsa_revisions;DROP TABLE gsa_drafts;DROP TABLE memory_links;DROP TABLE memory_versions;DROP TABLE IF EXISTS assistant_preferences;DROP TABLE IF EXISTS assistant_usage;DROP TABLE agent_mail_records; PRAGMA user_version=33');
+ old.exec('DROP TABLE gsa_intents;DROP TABLE gsa_bindings;DROP TABLE gsa_decisions;DROP TABLE gsa_conflicts;DROP TABLE gsa_revisions;DROP TABLE gsa_drafts;DROP TABLE memory_links;DROP TABLE memory_versions;DROP TABLE IF EXISTS assistant_preferences;DROP TABLE IF EXISTS assistant_usage;DROP TABLE agent_mail_records; PRAGMA user_version=33');
  old.close();
  writeFileSync(join(root,'aurora-active'),id);
  const before=hash(readFileSync(db)),owner=new DatabaseSync(join(root,'host-lease.sqlite'));
@@ -170,7 +170,7 @@ test('B07a a restored schema cannot migrate on a foreign, missing or interrupted
  assert.notEqual(foreign.workspace.id,workspace.id);
  foreign.close();
  const old=new DatabaseSync(other);
- old.exec('DROP TABLE gsa_conflicts;DROP TABLE gsa_revisions;DROP TABLE gsa_drafts;DROP TABLE memory_links;DROP TABLE memory_versions;DROP TABLE IF EXISTS assistant_preferences;DROP TABLE IF EXISTS assistant_usage;DROP TABLE agent_mail_records; PRAGMA user_version=33');
+ old.exec('DROP TABLE gsa_intents;DROP TABLE gsa_bindings;DROP TABLE gsa_decisions;DROP TABLE gsa_conflicts;DROP TABLE gsa_revisions;DROP TABLE gsa_drafts;DROP TABLE memory_links;DROP TABLE memory_versions;DROP TABLE IF EXISTS assistant_preferences;DROP TABLE IF EXISTS assistant_usage;DROP TABLE agent_mail_records; PRAGMA user_version=33');
  old.close();
  writeFileSync(pointer,token);
  const before=hash(readFileSync(other)),source=hash(readFileSync(db));

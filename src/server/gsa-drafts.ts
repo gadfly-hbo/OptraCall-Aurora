@@ -58,6 +58,9 @@ export function gsaDrafts(db:DatabaseSync,owner:Owner,currentGeneration:()=>stri
  const {workspaceId,actorId,generation}=owner;
  if(!uuid(workspaceId)||typeof actorId!=='string'||!actorId.trim()||generation!==''&&!uuid(generation))fail('INVALID_INPUT');
  const scope=[workspaceId,actorId,generation];
+ // The standalone v37 migration reader also operates on pre-decision databases.
+ const open=db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='gsa_decisions'").get()
+  ?' AND NOT EXISTS (SELECT 1 FROM gsa_decisions p WHERE p.draft_id=d.id)':'';
  function active(){if(currentGeneration()!==generation)fail('REVISION_CONFLICT');}
  // The command wrapper owns the single receipt transaction for HTTP mutations.
  let insideCommand=false;
@@ -102,7 +105,7 @@ export function gsaDrafts(db:DatabaseSync,owner:Owner,currentGeneration:()=>stri
   active();
   const row=db.prepare(`SELECT head,conversation,target,binding,
     (SELECT max(revision) FROM gsa_revisions WHERE draft_id=d.id) AS latest
-    FROM gsa_drafts d WHERE id=? AND workspace_id=? AND actor_id=? AND generation=? AND discarded=0`)
+    FROM gsa_drafts d WHERE id=? AND workspace_id=? AND actor_id=? AND generation=? AND discarded=0${open}`)
    .get(id,...scope);
   if(!row)fail('NOT_FOUND');
   const target=parse(row.target,validTarget);
@@ -171,7 +174,7 @@ export function gsaDrafts(db:DatabaseSync,owner:Owner,currentGeneration:()=>stri
  }
  function list(){
   active();
-  return db.prepare('SELECT id FROM gsa_drafts WHERE workspace_id=? AND actor_id=? AND generation=? AND discarded=0 ORDER BY rowid DESC')
+  return db.prepare('SELECT id FROM gsa_drafts d WHERE workspace_id=? AND actor_id=? AND generation=? AND discarded=0'+open+' ORDER BY rowid DESC')
    .all(...scope).map(({id})=>{
     const {conversation,target,revision,content}=read(String(id));
     return {draftId:id,conversation,target,revision,intent:content.intent};
@@ -179,7 +182,7 @@ export function gsaDrafts(db:DatabaseSync,owner:Owner,currentGeneration:()=>stri
  }
  function bound(conversation:string){
   active();
-  const row=db.prepare('SELECT id FROM gsa_drafts WHERE workspace_id=? AND actor_id=? AND generation=? AND conversation=? AND discarded=0')
+  const row=db.prepare('SELECT id FROM gsa_drafts d WHERE workspace_id=? AND actor_id=? AND generation=? AND conversation=? AND discarded=0'+open)
    .get(...scope,conversation);
   if(!row||!uuid(row.id))fail('NOT_FOUND');
   const item=describe(row.id);
