@@ -1,4 +1,4 @@
-import {businessMemory,type MemoryReceipt} from './business-memory.ts';
+import {businessMemory,type MemoryReceipt,type LessonUse} from './business-memory.ts';
 import type {PacketRecord,ImportOrigin} from '../shared/dispatch.ts';
 import {channelEligibility} from './channel-eligibility.ts';
 import {createKnowledgeReception} from './knowledge-reception.ts';
@@ -50,7 +50,8 @@ import {SELF_COMPLETION_EVENTS} from './self-completion-schema.ts';
 import type {SelfCompletionCommands,SelfCompletionReceipt} from '../shared/self-completion-contracts.ts';
 import {createCaseStrategyCommands} from './case-strategies.ts';
 import type {CaseStrategy,CaseStrategyCommands,StrategyReceipt,TaskStrategyReceipt,CaseReferenceReceipt} from '../shared/case-strategy-contracts.ts';
-import {createGoalCommands} from './goals.ts';
+import type {GoalConfirm} from '../shared/goal-management-contracts.ts';
+import {createGoalService} from './goals.ts';
 import type {GoalCommands,GoalReceipt,GoalLinkReceipt} from '../shared/goal-contracts.ts';
 import type {TaskReference,TaskSourceRecord} from '../shared/task-contracts.ts';
 import {createCasePlanningCommands} from './case-planning.ts';
@@ -61,7 +62,7 @@ import type {ContentCommands} from '../shared/content-contracts.ts';
 import { createBriefCommands } from './brief-commands.ts';
 import type { BriefCommands,BriefReceipt } from '../shared/brief-contracts.ts';
 import { randomUUID } from 'node:crypto';
-import {runOperation,requestDigest,isStoragePoisoned,storageAvailable,canonical} from './reliable-operations.ts';
+import {runOperation,runOperationInTransaction,requestDigest,isStoragePoisoned,storageAvailable,canonical} from './reliable-operations.ts';
 import type {ContentReceipt} from '../shared/content-contracts.ts';
 import type { DatabaseSync, SQLInputValue, SQLOutputValue } from 'node:sqlite';
 import { createProjectRecordCommands } from './project-records.ts';
@@ -246,14 +247,14 @@ export function snapshotOriginals(db:DatabaseSync,workspaceId:string,actor:Local
 
 type BusinessCommands=Omit<RootCommands,'dispatchDirectory'|'mailCollaboration'|'market'|'provision'|'cloud'|'assistant'|'modelSettings'|'localSettings'>;
 
-function assembleBusiness(db:DatabaseSync,workspaceId:string,suppliedActor:LocalActor,contents?:ContentCommands){
+function assembleBusiness(db:DatabaseSync,workspaceId:string,suppliedActor:LocalActor,contents?:ContentCommands,run=runOperation,bindings?:ReadonlyMap<string,Background>){
   const {actor,scope}=bindWorkspace(db,workspaceId,suppliedActor);
   const {market,guardDispatch,assignedByMail}=channelEligibility(db,workspaceId);
   const repos = { case: repository(db, workspaceId, 'case'), project: repository(db, workspaceId, 'project'), task: repository(db, workspaceId, 'task') };
   function rootKind(value: RootKind): void { if (!Object.hasOwn(tables, value)) fail('INVALID_INPUT'); }
-  const {commitUse,boundRequest,...memory}=businessMemory(db,workspaceId,actor,scope,fail);
+  const {commitUse,boundRequest,...memory}=businessMemory(db,workspaceId,actor,scope,fail,bindings);
   function operation<T extends RootStoredResult>(operationId: string, request: object, action: () => T): T {
-    return runOperation(db,workspaceId,actor,operationId,boundRequest(operationId,request),()=>{
+    return run(db,workspaceId,actor,operationId,boundRequest(operationId,request),()=>{
       const result=action();
       commitUse(operationId,()=>{
         const id='kind' in result&&result.kind==='task'?result.id:
@@ -392,7 +393,7 @@ function assembleBusiness(db:DatabaseSync,workspaceId:string,suppliedActor:Local
   });
   const selfCompletions=createSelfCompletionCommands(db,{workspaceId,actor,scope,operation,fail,uuid,text,getTask:id=>repos.task.get(id),getCase:id=>repos.case.get(id),tasks:()=>repos.task.list(),updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString())});
   const strategies=createCaseStrategyCommands(db,{canSelfComplete:t=>!!db.prepare("SELECT 1 FROM sqlite_schema WHERE name='task_self_completions' AND type='table'").get()&&selfCompletions.view(workspaceId,t.id).canComplete,workspaceId,actor,scope,operation,fail,uuid,text,getCase:id=>repos.case.get(id),getTask:id=>repos.task.get(id),tasks:()=>repos.task.list(),cases:()=>repos.case.list(),goalVersion:(id,n)=>goals.version(workspaceId,id,n),caseGoal:id=>goals.caseView(workspaceId,id),caseBaseline:(id,revision)=>baseline('case',{id,expectedRevision:revision}) as RootByKind['case'],changedCase:before=>changedRoot('case',before,{}) as RootByKind['case'],changedTask:before=>repos.task.update(before,{},new Date().toISOString())});
-  const goals=createGoalCommands(db,{workspaceId,actor,scope,operation,fail,uuid,text,sources:()=>knowledge.sources,getCase:id=>repos.case.get(id),baseline:(id,revision)=>baseline('case',{id,expectedRevision:revision}) as RootByKind['case'],changed:before=>changedRoot('case',before,{}) as RootByKind['case']});
+  const {goals,prepareGoal}=createGoalService(db,{workspaceId,actor,scope,operation,fail,uuid,text,sources:()=>knowledge.sources,getCase:id=>repos.case.get(id),baseline:(id,revision)=>baseline('case',{id,expectedRevision:revision}) as RootByKind['case'],changed:before=>changedRoot('case',before,{}) as RootByKind['case']});
   const casePlanning=createCasePlanningCommands(db,{materialSources:()=>materials,delivery:(taskId,id,n)=>deliveries.metadata(workspaceId,taskId,id,n),workspaceId,actor,scope,operation,fail,uuid,text,date,canonical,getCase:id=>repos.case.get(id),getTask:id=>repos.task.get(id),projects:()=>repos.project.list(),baseline:(id,revision)=>baseline('case',{id,expectedRevision:revision}) as RootByKind['case'],changed:before=>changedRoot('case',before,{}) as RootByKind['case']});
   const sourceHistory=(ref:TaskReference):TaskSourceRecord[]=>{
     scope(ref.workspaceId);
@@ -425,6 +426,14 @@ function assembleBusiness(db:DatabaseSync,workspaceId:string,suppliedActor:Local
     try{collaboration.checkHandoffAccess(taskId,id);return true;}
     catch(error){if(error instanceof RootCommandError&&error.code==='FORBIDDEN')return false;throw error;}
   }),knowledge:()=>knowledge,workspaceId,scope,uuid,text,fail,goals:()=>goals,cases:()=>repos.case.list(),tasks:()=>repos.task.list(),strategies:()=>strategies,records:()=>caseRecords,planning:()=>casePlanning,briefs:()=>briefCommands});
+  async function qualifyTask<T>(value:CreateTaskInput,signal:AbortSignal|undefined,finish:(write:(placement:Placement)=>RootByKind['task'])=>T){
+    const input=structuredClone(value);
+    scope(input.workspaceId);uuid(input.operationId);
+    const qualified=db.prepare('SELECT 1 FROM root_operations WHERE id=?').get(input.operationId)
+      ?undefined:await qualifyMaterialSelections(workspaceId,input.initialBrief?.materials??[],[],materials,fail,signal);
+    return finish(placement=>create('task',{...input,...placement},qualified));
+  }
+  const prepareTask=(value:CreateTaskInput,signal?:AbortSignal)=>qualifyTask(value,signal,write=>write);
   const business:BusinessCommands={
     memory,
     workspaceHub(space){scope(space);return readWorkspaceHub(db,workspaceId,actor,{cases:()=>repos.case.list(),tasks:()=>repos.task.list(),collaboration,deliveries,acceptance,fail});},
@@ -446,7 +455,7 @@ function assembleBusiness(db:DatabaseSync,workspaceId:string,suppliedActor:Local
     createCase: input => create('case', input),
     createProject: input => create('project', input),
     createTask: input => create('task', input),
-    async createTaskWithMaterials(value,options={}){const input=structuredClone(value);scope(input.workspaceId);uuid(input.operationId);if(db.prepare('SELECT 1 FROM root_operations WHERE id=?').get(input.operationId))return create('task',input);const qualified=await qualifyMaterialSelections(workspaceId,input.initialBrief?.materials??[],[],materials,fail,options.signal);return create('task',input,qualified);},
+    createTaskWithMaterials(value,options={}){return qualifyTask(value,options.signal,write=>write({}));},
     get(kind, targetWorkspace, id) {
       rootKind(kind); scope(targetWorkspace);
       return repos[kind].get(id) as RootByKind[typeof kind];
@@ -566,7 +575,105 @@ function assembleBusiness(db:DatabaseSync,workspaceId:string,suppliedActor:Local
         || event.action==='task_organized' && event.changes.projectId?.after===projectId);
     },
   };
-  return {business,actor,scope,operation,collaboration,packageMaterials};
+  return {business,actor,scope,operation,collaboration,packageMaterials,prepareGoal,prepareTask};
+}
+
+type Background=Pick<LessonUse,'selection'|'published'>;
+interface CompositionInput {
+ operationId:string;
+ /** Immutable Host intent including the source draft and every nonprepared write. */
+ request:object;
+ children:string[];
+ goal?:GoalConfirm;
+ tasks:CreateTaskInput[];
+ backgrounds?:(Background&{operationId:string})[];
+}
+type Placement=Pick<CreateTaskInput,'caseId'|'strategyId'|'expectedCaseRevision'|'expectedStrategyRevision'>;
+interface CompositionWrites {
+ confirmGoal():GoalReceipt;
+ createCase:RootCommands['createCase'];
+ linkGoal:GoalCommands['link'];
+ strategy:CaseStrategyCommands['write'];
+ reference:CaseStrategyCommands['reference'];
+ createTask(operationId:string,placement:Placement):RootByKind['task'];
+}
+
+/** Server only. No public commands, transaction handle or async work inside the commit. */
+export async function prepareComposition(db:DatabaseSync,w:string,actor:LocalActor,value:CompositionInput,signal?:AbortSignal){
+ const plan=structuredClone(value),parent=uuid(plan.operationId);
+ const ids=new Set(plan.children.map(uuid));
+ if(ids.has(parent)||ids.size!==plan.children.length)fail('OPERATION_CONFLICT');
+ const preparedIds=[...(plan.goal?[plan.goal.operationId]:[]),...plan.tasks.map(t=>t.operationId)];
+ if(!ids.size||new Set(preparedIds).size!==preparedIds.length||preparedIds.some(id=>!ids.has(id)))fail('INVALID_INPUT');
+ const exists=(id:string)=>db.prepare('SELECT 1 FROM root_operations WHERE id=?').get(id);
+ let next:number|undefined;
+ const child:typeof runOperation=(connection,space,owner,id,request,action,error)=>{
+  if(next===undefined||!db.isTransaction)fail('INVALID_STATE');
+  if(uuid(id)!==plan.children[next]||exists(id))fail('OPERATION_CONFLICT');
+  const result=runOperationInTransaction(connection,space,owner,id,request,action,error);
+  next++;
+  return result;
+ };
+ const bindings=new Map<string,Background>();
+ for(const {operationId,selection,published} of plan.backgrounds??[]){
+  if(bindings.has(operationId)||!plan.tasks.some(task=>task.operationId===operationId))fail('INVALID_INPUT');
+  bindings.set(operationId,{selection,published});
+ }
+ const graph=assembleBusiness(db,w,actor,undefined,child,bindings);
+ graph.scope(w);
+ if(db.isTransaction)fail('INVALID_STATE');
+ const {business,prepareGoal,prepareTask}=graph;
+ const request={action:'gsa-composition',plan};
+ const replay=!!exists(parent);
+ const tasks=new Map<string,Awaited<ReturnType<typeof prepareTask>>>();
+ let goal:(()=>GoalReceipt)|undefined;
+ if(!replay){
+  signal?.throwIfAborted();
+  // File and package access cannot be pinned by this SQLite transaction.
+  if(plan.goal?.details.sources.some(ref=>ref.kind!=='knowledge')||
+    plan.tasks.some(t=>t.initialBrief?.materials?.some(m=>m.reference.kind==='delivery')))fail('INVALID_STATE');
+  if(plan.goal)goal=await prepareGoal(plan.goal,signal);
+  for(const task of plan.tasks)tasks.set(task.operationId,await prepareTask(task,signal));
+ }
+ function commit<T extends object>(work:(writes:CompositionWrites)=>T):T{
+  graph.scope(w);
+  if(db.isTransaction)fail('INVALID_STATE');
+  return runOperation(db,w,graph.actor,parent,request,()=>{
+   if(replay)fail('STORAGE_UNKNOWN');
+   signal?.throwIfAborted();
+   let active=true,failed=false;
+   function guarded<R>(apply:()=>R):R{
+    if(!active||failed)fail('INVALID_STATE');
+    try{return apply();}catch(error){failed=true;throw error;}
+   }
+   function unprepared<I extends {operationId:string},R>(input:I,apply:(v:I)=>R){
+    return guarded(()=>{
+     if(preparedIds.includes(input.operationId))fail('OPERATION_CONFLICT');
+     return apply(input);
+    });
+   }
+   next=0;
+   try{
+    const result=work({
+     confirmGoal:()=>guarded(()=>goal?goal():fail('INVALID_STATE')),
+     createCase:input=>unprepared(input,business.createCase),
+     linkGoal:input=>unprepared(input,business.goals.link),
+     strategy:input=>unprepared(input,business.strategies.write),
+     reference:input=>unprepared(input,business.strategies.reference),
+     createTask:(id,placement)=>guarded(()=>{
+      keys(placement,['caseId','strategyId','expectedCaseRevision','expectedStrategyRevision']);
+      const create=tasks.get(id)??fail('INVALID_INPUT');
+      return create(placement);
+     }),
+    });
+    if(!object(result)||typeof result.then==='function')fail('INVALID_INPUT');
+    if(failed||next!==plan.children.length)fail('INVALID_STATE');
+    signal?.throwIfAborted();
+    return result;
+   }finally{active=false;next=undefined;}
+  },fail);
+ }
+ return {commit};
 }
 
 // Package ingestion shares the business graph, without constructing independent-app services.
