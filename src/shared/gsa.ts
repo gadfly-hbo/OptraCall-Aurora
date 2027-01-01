@@ -100,3 +100,11 @@ export interface FormalPlan {
  sources:{title:string;link:string}[];
 }
 export interface CasePlans {restricted:boolean;items:FormalPlan[]}
+
+export interface DutyChange {
+ key:string;operationId:string;kind:'assign'|'prepare';mode:'self'|'handoff';recipient:string;
+}
+export interface Duty {
+ key:string;mode:string;recipient:string;canChange:boolean;canPrepare:boolean;
+ prepared:boolean;version:number;last:string;
+}

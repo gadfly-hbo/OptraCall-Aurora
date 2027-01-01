@@ -52,8 +52,52 @@ function Original({n,all}:{n:FormalNode;all:FormalNode[]}){
  {c.status&&<p>{t(status[c.status]??c.status)}</p>}{c.due&&<p>{t('截止')} · {c.due}</p>}</>:t('暂不可读')}</div></div>;
 }
 
-type Props={w:string;actor:string;caseId:string;task?:string;go(path:string):void};
-export function PlanHistory({w,actor,caseId,task,go}:Props){
+type Props={w:string;actor:string;caseId:string;task?:string;go(path:string):void;editable?:boolean;clean?:boolean;revision?:number};
+function TaskDuty({w,actor,caseId,task,editable,clean,revision}:Props&{task:string}){
+ const [version,refresh]=useState(0),[busy,lock]=useState(false),[notice,say]=useState('');
+ const [edit,show]=useState<{key:string;prepare:boolean;self:boolean;person:string}|null>(null);
+ const api=assistantClient(w,actor);
+ const result=useProjection([w,actor,task,caseId,revision,version].join('/'),()=>api.duty(caseId,task));
+ const item=result?.item;
+ const canEdit=!!item?.canChange&&editable,canPrepare=!!item?.canPrepare&&clean&&canEdit;
+ const stale=edit&&(item?.key!==edit.key||!canEdit||edit.prepare&&!canPrepare);
+ async function save(){
+  if(!edit||busy||stale)return;
+  lock(true);say('');
+  const operationId=crypto.randomUUID();
+  const change={operationId,key:edit.key,kind:edit.prepare?'prepare' as const:'assign' as const,
+   mode:edit.self?'self' as const:'handoff' as const,recipient:edit.self?'':edit.person.trim()};
+  try{
+   const saved=await api.duty(caseId,task,change);
+   if(saved.last!==operationId)throw Error();
+  }catch{
+   try{
+    if((await api.duty(caseId,task)).last!==operationId)say(t('未核实变更，请核对当前分工。'));
+   }catch{say(t('结果待核，请重新读取。'))}
+  }finally{lock(false);show(null);refresh(v=>v+1)}
+ }
+ if(!item)return result?<p>{t('分工暂不可核')}</p>:null;
+ return <div className="gp-duty">
+ <strong>{item.mode==='self'?t('本人自做'):item.mode==='handoff'?t('拟外发')+' · '+(item.recipient||t('待指定')):t('分工待定')}</strong>
+ {canEdit&&!edit&&<button className="text-link" onClick={()=>show({key:item.key,prepare:false,self:item.mode==='handoff',person:''})}>{t('改分工')}</button>}
+ {canPrepare&&!edit&&<button className="text-link" onClick={()=>show({key:item.key,prepare:true,self:false,person:item.recipient})}>{t('核对交接准备')}</button>}
+ {item.prepared&&<span>{t('准备已核，尚未交接')} · V{item.version}</span>}
+ {!item.canChange&&<small>{t('请按原办理记录继续')}</small>}
+ {canEdit&&!canPrepare&&!item.prepared&&item.mode==='handoff'&&<small>{t('先核对并保存正式说明书')}</small>}
+ {edit&&!stale&&<div className="gp-paper">
+ {edit.prepare?<p>{t('正式说明书')} V{item.version} · {t('仅核正文，不附材料。记录准备不会发送。')}</p>:
+ <label>{t('办理方式')} <select disabled={busy} value={edit.self?'self':'handoff'} onChange={e=>show({...edit,self:e.target.value==='self'})}>
+ <option value="self">{t('自做')}</option><option value="handoff">{t('拟外发')}</option></select></label>}
+ {!edit.self&&<label>{t('拟接收人')} <input disabled={busy} maxLength={200} value={edit.person} onChange={e=>show({...edit,person:e.target.value})}/></label>}
+ <button disabled={busy||!edit.self&&!edit.person.trim()} className="sx-main" onClick={()=>void save()}>{t(edit.prepare?'记为已准备':'保存分工')}</button>
+ </div>}
+ {stale&&<small>{t('基准已变，请重新核对。')}</small>}
+ {edit&&<button disabled={busy} className="text-link" onClick={()=>show(null)}>{t('取消')}</button>}
+ {notice&&<span role="status">{notice}</span>}
+ </div>;
+}
+export function PlanHistory(props:Props){
+ const {w,actor,caseId,task,go}=props;
  const [created,mark]=useState('');
  useEffect(()=>{
   if(!task)return;
@@ -68,6 +112,7 @@ export function PlanHistory({w,actor,caseId,task,go}:Props){
  const nodes=row?.nodes??[];
  if(task&&created!==task)return null;
  return <section className="gp-history">
+ {task&&<TaskDuty {...props} task={task}/>}
  <button className="text-link" aria-expanded={open} onClick={()=>{expand(!open);display('');select('')}}>{t(task?'任务来源':'查看确认方案')}</button>
  {open&&<div className="gp-paper">
  {!result?<p role="status">{t('正在读取…')}</p>:<>

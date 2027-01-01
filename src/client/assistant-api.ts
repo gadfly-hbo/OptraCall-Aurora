@@ -58,6 +58,9 @@ export function assistantClient(workspaceId:string,actorId:string){
    if(!result?.key||!Array.isArray(result.actions)||!Array.isArray(result.strategies))throw Error('UNKNOWN');
    return result;
   },
+  duty(caseId:string,object:string,change:import('../shared/gsa.ts').DutyChange|null=null):Promise<import('../shared/gsa.ts').Duty>{
+   return post('','plan-duty',{caseId,object,change});
+  },
   async origin(caseId:string,taskId:string){
    const r=await post('','plan-origin',{caseId,object:taskId});
    return r?.origin===true?taskId:'';

@@ -183,6 +183,7 @@ export function protectOperations(current:DatabaseSync,incoming:DatabaseSync){
    const workspace=String(current.prepare('SELECT id FROM workspaces').get()!.id);
    if(!validDecisionStore(incoming,workspace))throw new RequestError(409,'OPERATIONS_CHANGED');
    for(const table of ['gsa_decisions','gsa_bindings','gsa_intents'])retain(table);
+   retain('root_operations',"WHERE json_extract(result_json,'$.contract')='aurora.gsa-duty/1'");
    retain('root_operations','WHERE id IN (SELECT id FROM gsa_decisions UNION SELECT operation_id FROM gsa_bindings)');
   }
   retain('root_operations',"WHERE json_extract(result_json,'$.contract')='aurora.gsa-draft/1'");

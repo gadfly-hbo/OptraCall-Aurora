@@ -282,7 +282,7 @@ export function TaskDesk({registered,checkingTask,verifyingSave,desk,detail,b,c,
   <TaskForm key={panel} directory={desk.directory} request={{mode:panel,task:detail}} onClose={close} back={()=>open('detail')}
    refreshDirectory={retry} onSaved={next=>{close();saved(next)}}/>}
  {parent&&<button className="td-meta" onClick={openParent}>{parent.name}</button>}
- {parent&&t.caseId&&!editing&&!mode&&<PlanHistory key={w+id} w={w} actor={desk.directory.actor.id} caseId={t.caseId} task={id} go={navigate}/>}
+ {parent&&t.caseId&&!editing&&!mode&&<PlanHistory key={w+id} w={w} actor={desk.directory.actor.id} caseId={t.caseId} task={id} go={navigate} editable={!!active&&parentOk} clean={!!canSend} revision={t.revision}/>}
  {parent&&!!meta.length&&'　'}
  {!!meta.length&&<button className="td-meta" onClick={()=>open('detail')}>{meta.join('　')}</button>}
  {readonly&&<p role="status">{uiText("正在核对任务信息 ")}<button onClick={retry}>{uiText("重新读取")}</button></p>}
