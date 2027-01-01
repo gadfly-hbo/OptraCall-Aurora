@@ -455,3 +455,31 @@ test('T04 malformed nested suggestions cannot mint IDs, hide writes or replace a
  }
  for(const single of [{title:'回访',due:'2027-02-30'},{title:'回访',due:'',caseId:randomUUID()}])assert.throws(()=>patchContent(start,{single}));
 });
+
+test('T04 once renews only a completed turn on an unchanged scope and never outlives revocation',async t=>{
+ const f=await fixture(t),a=await f.open();await a.call('create',{target:a.target});
+ async function grant(operation:string){
+  const v=await a.view(),p=await a.call('policy');
+  await a.call('policy-save',{revision:p.revision,change:{type:'grant',operation,range:v.range,modelRevision:v.model.revision,
+   grant:{mode:'once',business:true,knowledge:false,future:false}}});
+ }
+ const one=randomUUID(),two=randomUUID();
+ await grant(one);
+ f.queue.push({name:'aurora_propose_gsa_patch',args:{draftId:a.draftId,expectedRevision:'1',patch:JSON.stringify({questions:['原建议']}),sources:'[]'}});
+ const first=await a.call('send',{...await a.prepare('讨论'),operationId:one});
+ assert.equal(first.draftRevision,2);
+ await a.call('send',await a.prepare('未再次授权'),403);
+ await grant(two);
+ const next=await a.view();
+ assert.equal(next.range,first.range);assert.equal(next.planning.restricted,false);
+ await a.call('send',await a.prepare('未经授权的操作号'),403);
+ const second=await a.call('send',{...await a.prepare('续谈'),operationId:two});
+ assert.equal(second.turns.at(-1).state,'done');
+ assert.match(f.calls.at(-1)!,/原建议/);
+ const policy=await a.call('policy');
+ await a.call('policy-save',{revision:policy.revision,change:{type:'revoke'}});
+ await grant(randomUUID());
+ const changed=await a.view();
+ assert.notEqual(changed.range,first.range);assert.equal(changed.planning.restricted,true);
+ assert.deepEqual(changed.planning.content.questions,[]);
+});

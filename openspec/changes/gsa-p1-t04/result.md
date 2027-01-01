@@ -12,3 +12,9 @@
 首次工程联验因案内任务带「在办」状态、精确定位落到隐藏列表失败，改为核对可见完整状态。截图复看发现悬停文字对比不足，已修正并重测。保留 red、type1、journey1、journey2、journey3、journey4 及后续日志于本机 343 证据目录。
 
 复现使用锁定 Node 和 Playwright 默认 Chromium Headless Shell，npm run build 后运行 node --test tests/browser/gsa-discussion.test.mjs tests/browser/standalone-five.test.mjs tests/browser/language.test.mjs 和 node --test tests/server/gsa*.test.ts。可设置 AURORA_T04_EVIDENCE 为新建私有目录，保存合成浏览器原图、录屏帧及事件序列。模拟服务仅本机回环，统一 Pi、Host 与 SQLite 均实际执行。全量记录、最终候选非作者矩阵、用户实物确认和 PR／main CI 按工单逐项更新，不能据此首轮记录推定通过。
+
+## 首轮复核与修正
+
+候选 37285b4147bf71ab016b20eb708805056908331f 全量通过，但非作者实机复核不通过。完整记录在 343/independent/matrix.md。首次默认单次授权第二轮误冲突，清空已存意见仍被拒，最近讨论反序，英文空态与额度提示互换，通知流停用时旧回答未及时隐藏。复现分别保留于 once、resume-red2、独立矩阵和实物原图。resume-red 首次提前读取启动状态，改为等到恢复的对话出现后复现实际冲突。
+
+逐项修正并回归。每回合仍须本人显式授权。仅在同一规划主题、前次回合已结束、范围与原授权完全相同且实时重核成功时替换本次操作号，保留范围代际，撤权和范围变化继续隔离。已存意见清空走带版本的原编辑协议，生成再核对。首页及案内保持 Host 新稿在前的顺序。更正英文资源。通知流失联时只在打开且可见的讨论中每两秒只读核对，有效通知恢复后退出。journey5 和 revision1 的补测通过。首次复核失败保留，最终复核与 CI 以工单实际候选为准。

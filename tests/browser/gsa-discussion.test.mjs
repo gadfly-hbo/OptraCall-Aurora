@@ -83,6 +83,7 @@ test('T04 discussion through the unified Pi adapter, read-only generation, recov
  try{
   await page.goto(host.origin);await input.waitFor();await snap('home');
   const intent='下个月先选一家门店试试老客召回，尽量少打扰客户。';
+  await click('切换为英文');await wait('No recent items');await click('Switch to Chinese');
   await input.fill(intent);await input.press('Enter');
   await wait('本轮资料使用');assert.equal(seen.length,0);
   await page.getByRole('checkbox',{name:'在本讨论后续回合沿用此范围'}).check();
@@ -101,6 +102,8 @@ test('T04 discussion through the unified Pi adapter, read-only generation, recov
   await more.fill('暂未发出');
   const generate=page.getByRole('button',{name:'确认讨论，生成初稿'});
   assert.equal(await generate.isDisabled(),true);
+  await click('稍后继续');await page.locator('.gs-recent button').first().click();
+  await wait('已补充意见 · 触达前我审批');assert.equal(await more.inputValue(),'暂未发出');
   await more.fill('');await snap('discussion');
   await generate.click();await wait('稍后提交');assert.deepEqual(await count(),[0,0]);
   await snap('preview');const before=seen.length;
@@ -155,6 +158,9 @@ test('T04 discussion through the unified Pi adapter, read-only generation, recov
   assert.deepEqual(await count(),[1,2]);assert.deepEqual(errors,[]);
   assert.equal(await more.inputValue(),'暂停核对');
   await click('首页');await input.waitFor();await snap('recent');
+  const recent=page.locator('.gs-recent button span');
+  assert.equal(await recent.first().innerText(),'暂停核对');
+  assert.equal(await recent.nth(1).innerText(),'还要补什么？');
   await click('Case');await name.fill('初夏回访');await name.press('Enter');await note.waitFor();await click('首页');
   const cases=(await result('management')).cases,keys=cases.map(c=>'focus:'+c.id);
   for(const key of keys)queue.push(['aurora_search_sources',{query:key,offset:'0'}]);
@@ -164,6 +170,26 @@ test('T04 discussion through the unified Pi adapter, read-only generation, recov
   await page.locator('.gs-panel button').filter({hasText:'春季回访'}).click();
   await wait('核对旧口径 · 在办');assert.equal(await more.inputValue(),'回访还缺哪些步骤？');
   assert.deepEqual(await count(),[2,2]);assert.deepEqual(errors,[]);
+  // Simulate a busy observation stream, never an unavailable write API.
+  await page.route('**/api/personal-link',r=>r.fulfill({status:503}));
+  async function revoke(){
+   const p=await postAssistant('policy',{});
+   await postAssistant('policy-save',{revision:p.revision,change:{type:'revoke'}});
+  }
+  await revoke();await click('首页');await input.fill('独立讨论年度需求');await input.press('Enter');
+  answer='首轮建议已记录';patch({questions:['人数待定']});
+  await click('允许本次并发送');await wait(answer);await done();
+  const afterFirst=seen.length;
+  await more.fill('初步考虑四人');assert.equal(seen.length,afterFirst);
+  patch({questions:['时间待定']});answer='已更新人数';
+  await click('允许本次并发送');await wait(answer);await done();
+  assert.equal(seen.length,afterFirst+2);
+  await wait('时间待定');await snap('once');
+  await revoke();await wait('部分资料或原案已不可读');
+  assert.equal(await page.getByText(answer,{exact:true}).count(),0);
+  assert.equal(await page.getByText('时间待定',{exact:true}).count(),0);
+  assert.equal(seen.length,afterFirst+2);await snap('revoked');
+  assert.deepEqual(errors,[]);
   if(evidence)writeFileSync(join(evidence,'events.json'),JSON.stringify({events,runtime:(await result('health')).runtime.commit,time:new Date(),browser:browser.version()},null,2));
  }catch(e){
   console.log('Diagnostic',errors,await page.locator('main').first().innerText().then(s=>s.slice(-480)),events.slice(-12));

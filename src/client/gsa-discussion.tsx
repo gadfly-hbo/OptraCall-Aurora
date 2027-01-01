@@ -16,7 +16,7 @@ type Props={directory:ManagementDirectory;caseId:string;draftId:string;go(s:stri
 type Session=Awaited<ReturnType<typeof enter>>;
 export function CaseDiscussions({id,closed,go}:{id:string;closed:boolean;go:Props['go']}){
  const [rows,set]=useState<DiscussionRef[]>([]);
- useEffect(()=>{let live=true;void recent().then(x=>{if(live)set(x.filter(h=>h.target?.caseId===id).reverse())},()=>{});return ()=>{live=false}},[id]);
+ useEffect(()=>{let live=true;void recent().then(x=>{if(live)set(x.filter(h=>h.target?.caseId===id))},()=>{});return ()=>{live=false}},[id]);
  return <div className="gs-case"><button className="text-link" onClick={()=>go('/?view=discussion'+(closed?'':'&case='+id))}>
  {uiText(closed?'另开讨论':'讨论新意图')}</button>
  {rows.map(h=><button className="text-link" key={h.draftId} onClick={()=>go(discussionPath(h.draftId))}>{uiText('继续讨论')} · {h.intent}</button>)}</div>
@@ -60,6 +60,7 @@ function authorized(p:PolicyView,v:AssistantView){
 
 export function Discussion({directory:d,draftId,caseId,first,go,menu,home,changed}:Props){
  const api=assistantClient(d.workspace.id,d.actor.id);
+ const [fallback,watch]=useState(true);
  const [session,set]=useState<Session>(),[input,edit]=useState(''),[busy,lock]=useState(!!draftId);
  const [message,warn]=useState(''),[sending,track]=useState(''),[confirm,ask]=useState(false),[continuing,resume]=useState(false);
  const [allowWork,work]=useState(false),[cap,limit]=useState(300000),[checking,check]=useState(false);
@@ -71,10 +72,11 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
  const target=session?.ref.target??(item?{caseId:item.id,version:item.revision}:null);
  const blocked=invalid||disconnected||conflict||!!plan?.restricted||!!view?.stale||!!view?.historyUnavailable||!!draftId&&!plan||
   !!(target||caseId)&&(!item||item.status==='closed'||item.revision!==target?.version);
- const preview=plan?.generated&&!continuing&&!blocked&&!input;
+ const preview=plan?.generated&&!continuing&&!blocked&&!input&&!view?.thread.input;
  const last=view?.turns.at(-1),unknown=last?.state==='unknown';
  const waiting=sending||view?.active;
  const grant=!!(policy&&view&&view.model&&!authorized(policy,view));
+ const repeatOnce=policy?.grant?.mode==='once'&&policy.grant.object==='gsa:'+conversation&&!!last;
  const content=!blocked?plan?.content:undefined;
  const choices=content?.cases??[];
  const single=content?.single;
@@ -134,8 +136,8 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
   return ()=>{active.current=false;live=false};
  },[draftId]);
  useEffect(()=>{const el=messages.current;if(el)el.scrollTop=el.scrollHeight},[view?.turns.length,view?.exchanges.length,sending]);
- useLinkChanges(!!view,change=>{
-  if(!session||writing.current||!['access','ready','work'].includes(change))return;
+ function recheck(change:string){
+  if(!session||writing.current||document.hidden)return;
   const token=++sequence.current;
   if(change==='access')hide(true);
   void api.request(conversation).then(next=>{
@@ -145,7 +147,19 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
    else if(view.active&&!next.active)apply({...session,view:next});
    else hide(false);
   },()=>{if(active.current&&token===sequence.current)hide(true)});
+ }
+ useLinkChanges(!!view,change=>{
+  if(change==='lost')watch(true);
+  if(change==='ready')watch(false);
+  if(['access','ready','work','lost'].includes(change))recheck(change);
  });
+ useEffect(()=>{
+  if(!view||!fallback||!view.turns.length)return;
+  // The change feed can be unavailable on older or busy Hosts. Never
+  // retry sends. Only refresh visibility while this discussion is open.
+  const timer=window.setInterval(()=>recheck('lost'),2000);
+  return ()=>window.clearInterval(timer);
+ },[fallback,session]);
  function submit(){
   if(!input.trim()||input.length>30000||busy||blocked||waiting||unknown||choices.length)return;
   if(!session){
@@ -173,15 +187,26 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
   apply(next);
   if(destination)edit(next.ref.intent);
  }
+ // A resumed composer can have a server-side value. Clearing it must be a
+ // revision-checked edit before the Host can bind a preview or quick action.
+ async function cleared(){
+  if(!view||input.trim())throw Error('REVISION_CONFLICT');
+  const current=view.thread.input?await api.request(conversation,'edit',{input:'',scope:view.thread.scope,revision:view.thread.revision}):view;
+  if(current.thread.input||current.range!==view.range||current.draftRevision!==view.draftRevision||
+     current.planning?.restricted||current.stale||current.active)throw Error('REVISION_CONFLICT');
+  return current;
+ }
  async function generate(){
-  if(!view||!session||input.trim())return;
-  const result=await api.request(conversation,'generate',{revision:view.thread.revision,range:view.range,expectedDraftRevision:view.draftRevision});
+  if(!session)return;
+  const current=await cleared();
+  const result=current.planning?.generated?current:await api.request(conversation,'generate',{
+   revision:current.thread.revision,range:current.range,expectedDraftRevision:current.draftRevision});
   apply({...session,view:result});resume(false);
  }
  async function createTask(){
   if(!single||!view||!session)return;
-  const fresh=await api.request(conversation);
-  if(fresh.thread.revision!==view.thread.revision||fresh.draftRevision!==view.draftRevision||!fresh.planning?.content.single||
+  const current=await cleared(),fresh=await api.request(conversation);
+  if(fresh.thread.input||fresh.thread.revision!==current.thread.revision||fresh.draftRevision!==view.draftRevision||!fresh.planning?.content.single||
     fresh.planning.restricted||fresh.range!==view.range||fresh.active)throw Error('REVISION_CONFLICT');
   const task=createTaskClient(),payload={workspaceId:d.workspace.id,operationId:draftId,name:single.title.trim(),dueDate:single.due||null,caseId:null,priority:'normal',purpose:''};
   const receipt=quickReceipt(payload,d.actor.id,{name:payload.name,dueDate:single.due,body:'',owner:'',caseId:'',priority:'normal',purpose:''});
@@ -220,6 +245,7 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
  {single&&!waiting&&<div className="gs-panel"><strong>{single.title}</strong><p>{single.due||uiText('未排期')} · {uiText('不关联 Case 或策略')}</p>
  {confirm?<><button disabled={busy||!!input.trim()} onClick={()=>void run(createTask)}>{uiText(checking?'核对原操作':'确认新建独立任务')}</button>
  <button disabled={busy} onClick={()=>ask(false)}>{uiText('取消')}</button></>:<button disabled={busy||!!input.trim()} onClick={()=>ask(true)}>{uiText('核对任务与日期')}</button>}</div>}
+ {!blocked&&view?.thread.input&&input!==view.thread.input&&<details><summary>{uiText('上次暂存的意见')}</summary><p>{view.thread.input}</p></details>}
  {message&&<p role="alert">{uiText(message)}</p>}
  {(blocked||unknown)&&!waiting&&!busy?<div className="gs-panel" role="status">
  <strong>{uiText(conflict?'另一窗口已更新讨论':unknown||disconnected?'回执待核对':'部分资料或原案已不可读')}</strong>
@@ -230,9 +256,9 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
  <button onClick={home}>{uiText('返回首页')}</button><button onClick={()=>void run(refresh)}>{uiText('核对进度')}</button></div>:
  !blocked&&view&&policy&&grant&&!waiting&&!preview?<div className="gs-panel">
  <strong>{uiText('本轮资料使用')}</strong><p>{policy.model}</p>
- <p>{uiText('授权会替换现有助手授权，并停止持续学习。仅允许本次输入与所列业务资料，不包含知识与记忆。')}</p>
+ <p>{uiText(repeatOnce?'核对原讨论、当前输入和资料范围，仅允许下一次发送。':'授权会替换现有助手授权，并停止持续学习。仅允许本次输入与所列业务资料，不包含知识与记忆。')}</p>
  <details><summary>{uiText('核对资料范围')} · {view.catalog.length}</summary>{view.catalog.map(s=><p key={s.key}>{s.title} · {uiText(levels[s.level])}</p>)}</details>
- <label><input type="checkbox" checked={allowWork} onChange={e=>work(e.target.checked)}/> {uiText('在本讨论后续回合沿用此范围')}</label>
+ {!repeatOnce&&<label><input type="checkbox" checked={allowWork} onChange={e=>work(e.target.checked)}/> {uiText('在本讨论后续回合沿用此范围')}</label>}
  <button disabled={!maySend} onClick={submit}>{uiText(allowWork?'授权本讨论并发送':'允许本次并发送')}</button>
  </div>:null}
  {!blocked&&last&&!waiting&&['cancelled','failed'].includes(last.state)&&<p role="status">{uiText(last.state==='cancelled'?'本轮已停止':'本轮未完成，输入已保留。')} {last.error==='QUOTA'&&uiText('本轮额度不足。')}</p>}
@@ -252,10 +278,10 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
  {content&&!single?<Outline content={content}/>:<p>{uiText('暂无可展示方案')}</p>}
  {preview?<button className="gs-primary" onClick={()=>resume(true)}>{uiText('继续讨论')}</button>:
  !single&&<button className="gs-primary" disabled={busy||blocked||!content||!complete(content)||!!waiting||!!input.trim()||last?.state!=='done'}
- onClick={()=>plan?.generated?resume(false):void run(generate)}>{uiText(plan?.generated?'查看初稿':'确认讨论，生成初稿')}</button>}
+ onClick={()=>void run(generate)}>{uiText(plan?.generated?'查看初稿':'确认讨论，生成初稿')}</button>}
  <small>{uiText(input.trim()&&content&&complete(content)?'请先发送或清空意见。':'此时不会创建正式任务。')}</small>
  <button className="text-link" disabled={busy||blocked&&!!input.trim()||!session&&!!input.trim()} onClick={()=>void run(async()=>{
-  if(session&&!blocked&&!unknown&&input!==view?.thread.input&&!preview){
+  if(session&&!blocked&&!unknown&&!preview&&(input!==view?.thread.input||!input&&view?.thread.revision===1)){
    await api.request(conversation,'edit',{input,revision:session.view.thread.revision,scope:session.view.thread.scope});
   }
   home();

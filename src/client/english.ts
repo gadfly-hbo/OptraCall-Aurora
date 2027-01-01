@@ -1,7 +1,9 @@
 // English UI catalog. Keys are the original Simplified Chinese system copy.
 export const english:Readonly<Record<string,string>>={
- "本轮额度不足。": "No recent items",
- "暂无最近记录": "Turn budget exceeded.",
+ "核对原讨论、当前输入和资料范围，仅允许下一次发送。": "Review the discussion, input and data scope. Allow only the next send.",
+ "上次暂存的意见": "Previously saved input",
+ "本轮额度不足。": "Turn budget exceeded.",
+ "暂无最近记录": "No recent items",
  "另开讨论": "Start separately",
  "讨论新意图": "Discuss a new idea",
  "尚未关联主目标": "No main goal linked",

@@ -12,7 +12,7 @@ export function Landing({task,discuss,directory:d,menu,goal,refresh,pending,busy
  const [text,set]=useState(initial),[expanded,toggle]=useState(true),[selection,point]=useState(''),input=useRef<HTMLTextAreaElement>(null);
  const [history,record]=useState<DiscussionRef[]>([]),[failed,fail]=useState(false),[opening,lock]=useState(false);
  const [warning,warn]=useState(''),sending=useRef(false);
- useEffect(()=>{let live=true;void recent().then(x=>{if(live)record(x.reverse())},()=>{if(live)fail(true)});return ()=>{live=false}},[d.workspace.id,d.actor.id,refresh]);
+ useEffect(()=>{let live=true;void recent().then(x=>{if(live)record(x)},()=>{if(live)fail(true)});return ()=>{live=false}},[d.workspace.id,d.actor.id,refresh]);
  const long=text.length>200||/[\r\n]/u.test(text);
  async function start(){
   if(!text.trim()||sending.current||pending||busy)return;

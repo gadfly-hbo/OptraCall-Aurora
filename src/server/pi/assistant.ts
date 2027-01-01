@@ -552,7 +552,10 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
     if(!scoped&&change.grant.business&&(change.grant.mode==='workspace'||change.grant.mode==='custom'&&change.grant.source==='space'))
      for(const task of api.workspaceHub(w).tasks)keys.push('task:'+task.id);
     const subject=context.gsa?'gsa:'+thread.conversation:thread.target.kind+':'+thread.target.object;
-    index.policy.save(x.revision,change,processor(),subject,keys);
+    const previous=context.gsa&&change.grant.mode==='once'?index.turns(c).at(-1):undefined;
+    const rotate=previous&&previous.state!=='unknown'&&previous.range===context.digest&&!context.stale&&!context.locked&&
+     !sessions.port.busy(reference(thread))&&!context.gsa?.project(context.digest);
+    index.policy.save(x.revision,change,processor(),subject,keys,rotate?previous.operationId:undefined);
    }else index.policy.save(x.revision,change,processor());
    if(index.policy.read().epoch!==epoch)for(const thread of index.list()){
     const ref=reference(thread),active=sessions.active(ref);

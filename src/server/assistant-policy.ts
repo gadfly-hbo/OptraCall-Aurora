@@ -12,6 +12,7 @@ import {outcomeKey} from '../shared/knowledge-impact.ts';
 import type {Outcome} from '../shared/knowledge-contracts.ts';
 import {queryKnowledgeDirectory} from './knowledge-query.ts';
 import {parseKnowledgeQuery} from '../shared/knowledge-input.ts';
+import {isDeepStrictEqual} from 'node:util';
 import {randomUUID} from 'node:crypto';
 import type {DatabaseSync} from 'node:sqlite';
 import type {Policy,PolicyChange,Usage} from '../shared/assistant.ts';
@@ -109,10 +110,11 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
    return {key:hit.key,...(limited?{limited:true}:{}),...(detail?{detail}:{}),...(hit.stopped?{stopped:true}:{}),name:(hit.stopped?'已停用 · ':'')+hit.title+' · '+(item.inference?.method??item.quote),qualification:item.ownerCorrection??''};
   });
  }
- function save(revision:number,x:PolicyChange,processor:string,object='',keys:string[]=[]){
+ function save(revision:number,x:PolicyChange,processor:string,object='',keys:string[]=[],previousTurn?:string){
   return runTransaction(db,()=>{
    scope(w);
    const p=storedPolicy(db,w,actor),at=new Date().toISOString();
+   let sameScope=false;
    if(revision!==p.revision)throw new RootCommandError('REVISION_CONFLICT');
    switch(x.type){
     case 'riskResponse':{
@@ -201,6 +203,7 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
     }
     case 'grant':{
      delete p.continuity;
+     const prior=p.grant,records=p.materialRecords;
      const g=x.grant;
      if(!processor||!g||!['case','work','workspace','custom','once'].includes(g.mode)||
        ![g.future,g.knowledge,g.business].every(b=>typeof b==='boolean')||
@@ -211,6 +214,11 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
       ...(g.mode==='case'?{caseId:g.caseId!,excerpt:g.excerpt!}:{}),future:!['once','case'].includes(g.mode)&&g.future,knowledge:g.knowledge,business:g.business,
       object,processor,at,operation:x.operation,keys:g.future&&!['once','case'].includes(g.mode)?[]:keys};
      bindRecords(db,w,actor,p);
+     // Only the receipt of a completed turn may be rotated. The Host
+     // already rechecked the live range, revisions, model and conversation.
+     sameScope=!!previousTurn&&object.startsWith('gsa:')&&prior?.mode==='once'&&p.state==='active'&&
+      previousTurn===prior.operation&&previousTurn!==x.operation&&isDeepStrictEqual(records,p.materialRecords)&&
+      isDeepStrictEqual({...prior,at,operation:x.operation},p.grant);
      p.state='active';break;
     }
     case 'pause':if(p.state!=='active')invalid();p.state='paused';break;
@@ -231,7 +239,7 @@ export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:s
    if(!p.auto)delete p.checks;
    if(!['experience','declineFormal','note','tips','auto','checks'].includes(x.type)){
     // A local receipt or a future turn's omission must not revoke other work.
-    if(x.type!=='omitOnce'&&x.type!=='riskResponse')p.epoch++;
+    if(!sameScope&&x.type!=='omitOnce'&&x.type!=='riskResponse')p.epoch++;
     record({at,object:x.type==='limit'?x.key:object,operation:x.type==='grant'?x.operation:'',recipient:'本机',purpose:x.type,
      state:'权限变更',passages:x.type==='memory'?[x.key,x.action]:[JSON.stringify(x)]});
    }
