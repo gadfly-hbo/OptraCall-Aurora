@@ -117,6 +117,7 @@ function BuddyDispatch({id,space,refresh}:{id:string;space:string;refresh:()=>vo
   {draft&&<MailReview opener={null} value={draft} busy={busy} close={()=>{if(!lock.current){discardMail(space,id,draft);close()}}} submit={()=>void send()}/>}</>;
 }
 
+import {PlanHistory} from './gsa-plans.tsx';
 export function TaskDesk({registered,checkingTask,verifyingSave,desk,detail,b,c,readonly,incoming,canNew,navigate,form,back,saved,retry}:Props){
  const t=detail.item,w=t.workspaceId,id=t.id,v=b.view,e=b.editor,s=v?.current;
  const self=useSelf(t),facts=self.view,actor=v?.actor.id;
@@ -281,6 +282,7 @@ export function TaskDesk({registered,checkingTask,verifyingSave,desk,detail,b,c,
   <TaskForm key={panel} directory={desk.directory} request={{mode:panel,task:detail}} onClose={close} back={()=>open('detail')}
    refreshDirectory={retry} onSaved={next=>{close();saved(next)}}/>}
  {parent&&<button className="td-meta" onClick={openParent}>{parent.name}</button>}
+ {parent&&t.caseId&&!editing&&!mode&&<PlanHistory key={w+id} w={w} actor={desk.directory.actor.id} caseId={t.caseId} task={id} go={navigate}/>}
  {parent&&!!meta.length&&'　'}
  {!!meta.length&&<button className="td-meta" onClick={()=>open('detail')}>{meta.join('　')}</button>}
  {readonly&&<p role="status">{uiText("正在核对任务信息 ")}<button onClick={retry}>{uiText("重新读取")}</button></p>}

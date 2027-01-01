@@ -1,5 +1,12 @@
 // English UI catalog. Keys are the original Simplified Chinese system copy.
 export const english:Readonly<Record<string,string>>={
+ "去任务办理": "Open task",
+ "查看日历": "View calendar",
+ "查看确认方案": "View confirmed plans",
+ "任务来源": "Task origin",
+ "当时确认": "At confirmation",
+ "当时依据": "Sources at confirmation",
+ "原依据待核，暂不显示受限内容。": "Some sources could not be verified. Restricted content is hidden.",
 
  "本人安排另列待办。本次不写日历、不交接、不触达客户。": "Personal plans stay pending. No calendar changes, handoffs or customer outreach.",
  "确认提交": "Confirm submission",

@@ -922,3 +922,61 @@ test('T12 17 撤权后原预览不得提交',async t=>{
  await a.call('policy-save',{revision:p.revision,change:{type:'revoke'}});
  await a.call('submit',request,409);assert.equal((await query()).state,'absent');
 });
+
+test('T13 08/11/15 本人原案与当前分栏，意向仅源于主任务，撤权和换身份不泄露',async t=>{
+ const {a,f,request}=await submission(t);
+ const {caseId,operationId,bindings}=await a.call('submit',request);
+ const taskId=bindings.find((b:{kind:string})=>b.kind==='action').id;
+ const read=(talk='')=>a.call('case-plans',{conversation:'',caseId,talk});
+ const modes=()=>a.call('plan-modes',{conversation:''});
+ await a.call('plan-origin',{conversation:'',caseId,taskId},400);
+ assert.equal((await a.call('plan-origin',{conversation:'',caseId,object:taskId})).origin,true);
+ await a.call('plan-origin',{conversation:'',caseId:randomUUID(),object:taskId},403);
+ const original=await read();
+ assert.equal(original.items[0].id,operationId);
+ assert.equal(original.items[0].nodes[0].basis,'次月按组比较');
+ assert(!JSON.stringify(original).includes('先查后分组'));
+ assert(JSON.stringify(await read(operationId)).includes('先查后分组'));
+ assert.equal((await modes()).modes[taskId],'self');
+ const r=f.host.management,w=f.host.workspace.id;
+ const task=r.get('task',w,taskId);
+ r.tasks.update({workspaceId:w,operationId:randomUUID(),id:taskId,expectedRevision:task.revision,name:'新范围',dueDate:'2091-11-10'});
+ const node=(await read()).items[0].nodes.find((n:{id:string})=>n.id===taskId);
+ assert.equal(node.title,'核查');assert.equal(node.due,'');assert.equal(node.current.title,'新范围');
+ assert.equal(node.current.due,'2091-11-10');
+ await a.call('case-plans',{conversation:'',caseId,talk:operationId,actorId:'other'},403);
+ const p=await a.call('policy');
+ await a.call('policy-save',{revision:p.revision,change:{type:'revoke'}});
+ const hidden=await read(operationId);
+ assert.equal(hidden.items.length,0);assert.equal(hidden.restricted,true);assert.deepEqual((await modes()).modes,{});
+ assert(!JSON.stringify(hidden).includes('核查'));
+ assert.equal((await a.call('case-receipt',{conversation:'',caseId})).operationId,operationId);
+});
+
+test('T13 09/15 复用的策略修订后仍可核对准确原版和分工，撤权仍隐藏',async t=>{
+ const f=await fixture(t),root=f.host.management,w=f.host.workspace.id,C=f.add('对照');
+ const base=()=>({workspaceId:w,operationId:randomUUID()});
+ const goal=root.goals.write({...base(),action:'create',name:'原目标',purpose:'',criterion:'月度比较',scope:'',period:''});
+ const link=root.goals.link({...base(),caseId:C.id,expectedRevision:C.revision,goalId:goal.definition.id,version:1});
+ const old=root.strategies.write({...base(),action:'create',caseId:C.id,expectedCaseRevision:link.item.revision,name:'试点',body:'原策略'});
+ const a=await f.open(old.item);await a.call('create',{target:a.target});await a.grant();
+ f.queue.push(proposal(a.draftId,[],{outline:impactOutline}));
+ const v=await a.call('generate',previewBase(await a.call('send',await a.prepare('沿用本案策略'))));
+ const preview=await a.call('preview',{...previewBase(v),key:'',picks:{}});
+ const picks={[preview.strategies[0].nodeId]:old.strategy.id};
+ const p=await a.call('preview',{...previewBase(v),key:preview.key,picks});
+ const saved=await a.call('submit',{...previewBase(v),key:p.key,picks:p.picks,draftId:a.draftId,operationId:randomUUID()});
+ const read=()=>a.call('case-plans',{caseId:C.id,conversation:'',talk:saved.operationId});
+ const modes=async()=>Object.keys((await a.call('plan-modes',{conversation:''})).modes);
+ const before=await modes();assert.equal(before.length,2);
+ root.strategies.write({...base(),caseId:C.id,action:'edit',strategyId:old.strategy.id,expectedCaseRevision:root.get('case',w,C.id).revision,
+  expectedStrategyRevision:old.strategy.revision,name:'核对修订',body:'新策略'});
+ const now=await read();
+ assert.equal(now.restricted,false);
+ const n=now.items[0].nodes.find((x:{id:string})=>x.id===old.strategy.id);
+ assert.deepEqual([n.effect,n.version,n.title,n.current.version,n.current.title],['reuse',1,'试点',2,'核对修订']);
+ assert.deepEqual(await modes(),before);
+ const policy=await a.call('policy');
+ await a.call('policy-save',{revision:policy.revision,change:{type:'revoke'}});
+ assert.deepEqual((await read()).items,[]);assert.deepEqual(await modes(),[]);
+});

@@ -7,6 +7,7 @@ import {MailTaskReader,type useMailbox} from './mail.tsx';
 import {dailyAction,useDay,DailyBar} from './daily.tsx';
 import {TaskHelp} from './memory-work.tsx';
 import {TaskReminders} from './task-reminders.tsx';
+import {useModes} from './gsa-plans.tsx';
 import {QuickNote} from './quick-note.tsx';
 import {Option,Sheet} from './six-layer.tsx';
 import {Icon} from './ui.tsx';
@@ -16,7 +17,7 @@ import {ReplyButton} from './dispatch-replies.tsx';
 import type {TaskFormRequest} from './task-forms.tsx';
 import {views,sorts,type Display} from './six-settings.tsx';
 
-const scopes={active:'未结束任务',inbox:'收件箱',drafts:'草稿箱',sent:'已外发',outside:'外部协作',archive:'已归档',all:'全部任务',today:'今日安排'};
+const scopes={active:'未结束任务',inbox:'收件箱',drafts:'草稿箱',sent:'已外发',outside:'外部协作',archive:'已归档',all:'全部任务',self:'自做',handoff:'拟外发',today:'今日安排'};
 type Scope=keyof typeof scopes;
 const entries=Object.keys(scopes) as Scope[];
 const empty={text:'',caseId:'',state:'',person:'',sort:''};
@@ -48,6 +49,8 @@ export function TaskHome({activeView,fromCalendar,target,directory,box,navigate,
  const returnToMore=useRef('');
  const summary=useRef<HTMLElement>(null),list=useRef<HTMLDivElement>(null),home=useRef<HTMLDivElement>(null);
  const w=directory.workspace.id;
+ const byPlan=scope==='self'||scope==='handoff';
+ const projection=useModes(w,directory.actor.id,!!activeView&&(byPlan||panel==='stats'));
  const threads=box.data?.threads??[];
  const date=useDay();
  const today=hub?.personal?.days?.find(x=>x.date===date)?.items??[];
@@ -87,10 +90,11 @@ export function TaskHome({activeView,fromCalendar,target,directory,box,navigate,
   document.addEventListener('keydown',key);return()=>document.removeEventListener('keydown',key);
  },[filter,selected,target]);
  function query(s:Scope,f:Filter){
-  const folder:MailFolder=s==='active'||s==='today'||s==='outside'?'all':s;
+  const folder:MailFolder=s==='active'||s==='today'||s==='outside'||s==='self'||s==='handoff'?'all':s;
   const result=queryMail(threads,{folder,caseId:f.caseId,query:f.text,needs:false});
   const rows=result.rows.filter(t=>{
    const task=t.task.item;
+   if((s==='self'||s==='handoff')&&projection?.item?.modes[task.id]!==s)return false;
    if(s==='active'&&inMailFolder(t,'archive')||s==='today'&&!today.some(x=>x.task===task.id)||
       s==='outside'&&!(t.mail||t.recipient||t.task.externalHistory==='recorded'||inMailFolder(t,'sent')))return false;
    return (!f.state||state(t)===f.state)&&(!f.person||[task.owner?.name,t.recipient].includes(f.person));
@@ -136,6 +140,7 @@ export function TaskHome({activeView,fromCalendar,target,directory,box,navigate,
  {box.failed||!complete?<p role="alert">{box.failed?uiText('读取失败，保留上次内容'):uiText('部分任务未核全')}　<button className="text-link" onClick={box.retry}>{uiText("重新读取")}</button></p>:null}
  {impacted&&alert&&<TaskHelp key={alert.id} w={w} actor={directory.actor.id} id={impacted.id} revision={impacted.revision} notice={impacted.name}/>}
  <QuickNote plan={scope==='today'?date:undefined} empty={!!box.data&&!threads.length&&!box.failed} directory={directory} navigate={navigate} changed={changed}/>
+ {byPlan&&(!projection?.item||projection.item.restricted)&&<p role="status">{uiText(projection?'原依据待核，暂不显示受限内容。':'正在读取…')}</p>}
  {filtered&&<button className="text-link" onClick={openSearch}>{[filter.text,filter.person,filter.state,filter.caseId==='none'?'独立任务':directory.cases.find(c=>c.id===filter.caseId)?.name,filter.sort].filter(Boolean).join(' · ')}</button>}
  {scope==='today'&&today.map((item,index)=>{
  const t=rows.find(r=>r.task.item.id===item.task);
@@ -145,7 +150,7 @@ export function TaskHome({activeView,fromCalendar,target,directory,box,navigate,
  {t&&<small>{today.filter(x=>x.task===item.task).length>1?dailyAction(item.action,t.daily)+' ':''}{t.daily?.completed.includes(item.action)?uiText('已办理 '):!t.daily?.choices.includes(item.action)?uiText('待复核 '):''}{needsMail(t)?state(t)+' ':''}{due(t.task.item.dueDate)}</small>}
  {index>0&&t?.daily?.choices.includes(item.action)&&<button className="sx-icon" aria-label={uiText("提前一位")} title={uiText("提前一位")} disabled={!hub?.personalReady} onClick={()=>void hub?.edit({kind:'daily',date,item,move:'up'})}>↑</button>}
  <button className="text-link" disabled={!hub?.personalReady} onClick={()=>void hub?.edit({kind:'daily',date,item,move:'remove'})}>{uiText("移出今日")}</button></div>})}
- {!rows.length&&(scope!=='today'||!!hub?.personalReady)&&complete&&box.data&&!box.failed&&(filtered||scope!=='active')&&<p className="sx-muted">{uiText("没有匹配的任务")}</p>}
+ {!rows.length&&(!byPlan||projection?.item&&!projection.item.restricted)&&(scope!=='today'||!!hub?.personalReady)&&complete&&box.data&&!box.failed&&(filtered||scope!=='active')&&<p className="sx-muted">{uiText("没有匹配的任务")}</p>}
  {scope!=='today'&&(view==='表格'&&rows.length?<table className="sx-table"><thead><tr><th>{uiText("任务")}</th><th>{uiText("负责人")}</th><th>{uiText("状态")}</th><th>{uiText("日期")}</th></tr></thead><tbody>
  {rows.map(t=><tr key={t.task.item.id}><td><button aria-pressed={selected===t.task.item.id} onClick={()=>read(t.task.item.id)}>{labelFor(t)}</button></td><td>{t.task.item.owner?.kind==='local'&&t.task.item.owner.id===directory.actor.id?uiText('我'):t.task.item.owner?.name}</td><td>{uiText(state(t))}</td><td>{due(t.task.item.dueDate)}</td></tr>)}</tbody></table>:
  view==='看板'&&rows.length?<div className="sx-board">{['需我处理','待推进','协作中','已归档'].map((name,i)=>{
@@ -172,7 +177,7 @@ export function TaskHome({activeView,fromCalendar,target,directory,box,navigate,
  {sorts.map(sort=><Option key={sort} name={uiText(sort)} selected={sort===(filter.sort||prefs.sort)} click={()=>{change({sort});setFilter({...filter,sort:''});close()}}/>)}</Sheet>}
  {panel==='stats'&&<Sheet title={uiText("任务统计")} style="panel" back={()=>show('view')} close={close}>
  <p className="sx-muted">{uiText("按当前筛选条件 · 各项可有重叠")}</p>{entries.filter(s=>s!=='today').map(s=>{
- const r=query(s,filter);return <Option key={s} name={uiLabel(scopes[s])} value={r.complete&&!box.failed&&box.data?String(r.rows.length):uiText('待核')} click={()=>setScope(s)}/>
+ const r=query(s,filter);return <Option key={s} name={uiLabel(scopes[s])} value={r.complete&&!box.failed&&box.data&&(!(s==='self'||s==='handoff')||projection?.item&&!projection.item.restricted)?String(r.rows.length):uiText('待核')} click={()=>setScope(s)}/>
  })}</Sheet>}
  {panel==='search'&&<Sheet title={uiText("搜索任务")} style="search" close={close}>
  <div className="sx-find"><Icon name="search"/><input data-focus aria-label={uiText("搜索关键词")} placeholder={uiText("名称、编号、负责人或 Case")} value={draft.text} onChange={e=>edit({...draft,text:e.target.value})} onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing){setFilter(draft);read('')}}}/>

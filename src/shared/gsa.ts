@@ -86,3 +86,17 @@ export interface Submission {
  intents:{nodeId:string;taskId:string;action:'self'|'prepare';day:string}[];
 }
 export type SubmissionStatus=Submission|{state:'pending'|'absent'};
+
+export interface FormalNode {
+ kind:PlanNode['kind'];nodeId:string;id:string;title:string;version:number;basis:string;
+ effect:'new'|'reuse'|'reference';mode:string;recipient:string;assignee:string;
+ due:string;day:string;condition:string;parent:string|null;dependencies:string[];
+ current:{title:string;version:number;due:string;status:string}|null;
+}
+export interface FormalPlan {
+ id:string;version:number;at:string;caseName:string;nodes:FormalNode[];
+ constraints:string[];questions:string[];
+ discussion?:{question:string;answer:string}[];
+ sources:{title:string;link:string}[];
+}
+export interface CasePlans {restricted:boolean;items:FormalPlan[]}
