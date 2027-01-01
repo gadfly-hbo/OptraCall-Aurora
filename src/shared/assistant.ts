@@ -4,7 +4,7 @@ export interface Topic {
  kind:'workspace'|'case'|'task'|'goal'|'knowledge';
  object:string;
  version:number;
- part?:'extract'|'reflection'|'library'|'interpret'|'check'|'writing'|'brief'|'draft'|'strategy'|'delivery'|'handoff'|'personal'|'plan'|'compose'|'goalDraft'|'portfolio'|'daily';
+ part?:'extract'|'reflection'|'library'|'interpret'|'check'|'writing'|'brief'|'draft'|'strategy'|'delivery'|'handoff'|'personal'|'plan'|'compose'|'goalDraft'|'portfolio'|'daily'|'gsa';
  record?:string;
  revision?:number;
 }

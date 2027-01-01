@@ -174,8 +174,12 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
  const selected=scope.eligible.find(x=>x.key.startsWith('brief:'));
  if(selection&&(t.kind!=='task'||t.part==='delivery'||t.part==='handoff'))conflict();
  if(selection)exactSelection(selected?.text??'',selection);
+ function verifyDispatch(signal?:AbortSignal){
+  if(signal?.aborted||processor!==api.modelSettings.read()?.revision)conflict();
+ }
  function verify(current:Context,signal?:AbortSignal){
-  if(processor!==api.modelSettings.read()?.revision||current.digest!==scope.digest||current.baseline!==scope.baseline||signal?.aborted)conflict();
+  verifyDispatch(signal);
+  if(current.digest!==scope.digest||current.baseline!==scope.baseline)conflict();
   current.verifyAccess();
   scope.verifyAccess(); // Also recheck sources discovered since the initial range.
  }
@@ -230,6 +234,8 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
     const continuation=scope.learning&&term.match(/^@experience\+(\d{1,8})\s+/u);
     const q=continuation?term.slice(continuation[0].length):scope.learning?term.replace(/^@experience\s+/u,''):term;
     const directory=q&&scope.learning?await scope.expand(q,start,signal,continuation?Number(continuation[1]):0):undefined;
+    // Expansion can yield after the initial authorization. Never record a late read.
+    if(q&&scope.learning)verifyDispatch(signal);
     scope.verifyAccess();
     const exact=scope.eligible.find(x=>x.key===query);
     if(scope.learning&&!exact&&/^(?:memory|record|brief|task):/u.test(q))
@@ -321,6 +327,9 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
     return message+'本轮候选 '+ref;
    }}
  ];
+ // The public topic validator stays closed until the Host can bind a personal draft.
+ if(t.part==='gsa')return t.kind==='case'||t.kind==='workspace'
+  ?tools.filter(tool=>tool.name==='aurora_search_sources'):[];
  if(writing)tools.push({name:'aurora_report_conflict',description:'准备候选前指出冲突的已读原文。若明确允许内部变通且用户要求例外，选 internal 只保留内部稿，否则选 compliant 仅准备合规方案。',fields:{key:'准确来源 key',quote:'已读原文中连续的要求',resolution:'compliant 或 internal'},
   async run({key,quote,resolution},signal){
    verify(await collectSources(api,w,thread,scope.omitted),signal);
