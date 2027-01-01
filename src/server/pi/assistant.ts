@@ -631,10 +631,11 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
    const review=action==='review',versions=action==='versions';
    keys('revision','expectedDraftRevision','range',...(review?['operationId','change']:versions?['key']:[]));
    const current=await view(c),thread=index.read(c);
-   // An in-flight edit can arrive after a newer turn. Only an older draft
-   // can take this path, where review() can append a private copy only.
+   // A discussion-only turn can advance the thread without changing the reviewed
+   // draft. Apply that edit normally. For an older draft review() only saves a copy.
    const olderEdit=review&&typeof x.revision==='number'&&Number.isSafeInteger(x.revision)&&x.revision>0&&
-    x.revision<thread.revision&&typeof x.expectedDraftRevision==='number'&&x.expectedDraftRevision<(current.draftRevision??0)&&
+    x.revision<thread.revision&&typeof x.expectedDraftRevision==='number'&&
+    (x.expectedDraftRevision<(current.draftRevision??0)||x.expectedDraftRevision===current.draftRevision&&!!current.planning?.generated)&&
     !!x.change&&typeof x.change==='object'&&'type' in x.change&&
     ['edit','add','strategy','transfer','remove'].includes(String(x.change.type));
    const last=current.turns.at(-1);

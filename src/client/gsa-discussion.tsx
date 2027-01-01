@@ -159,7 +159,7 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
    if(next.planning?.restricted||next.range!==view?.range||next.stale||next.historyUnavailable)hide(true);
    // An open editor still belongs to its original revision. On save the
    // Host records a private copy instead of overwriting a newer window.
-   else if(preview&&position.current.editing&&next.draftRevision!>view.draftRevision!&&!next.thread.input&&!next.active)return;
+   else if(preview&&position.current.editing&&next.draftRevision!>=view.draftRevision!&&!next.thread.input&&!next.active)return;
    else if(view.thread.revision!==next.thread.revision||view.draftRevision!==next.draftRevision)hold(true);
    else if(view.active&&!next.active)apply({...session,view:next});
    else hide(false);
