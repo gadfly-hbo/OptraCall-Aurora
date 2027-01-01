@@ -5,7 +5,7 @@ import {randomUUID} from 'node:crypto';
 import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {GSA_DRAFT_SCHEMA,gsaDrafts} from '../../src/server/gsa-drafts.ts';
+import {GSA_DRAFT_SCHEMA,gsaDrafts,validDraftStore} from '../../src/server/gsa-drafts.ts';
 
 const owner={workspaceId:randomUUID(),actorId:'local:901',generation:''};
 const initial={intent:'  明天\n先联系李经理。 ',constraints:['周末除外'],questions:['预算？']};
@@ -182,4 +182,30 @@ test('T06 field comparison is stable across reorder, identical values, competing
  for(const patch of [{...proposed,authorized:true},{edit:{...proposed.edit,approved:true}},
   {choices:[proposed.edit,{nodeId:randomUUID(),assignee:'甲'}]},{edit:{nodeId:base.nodes![0]!.nodeId,title:'改目标'}}])
   assert.throws(()=>suggestion(base,current,[],patch,true),/INVALID_INPUT/);
+});
+
+test('T07 restoring an absent day is an owner change, also after reopening',t=>{
+ t.mock.timers.enable({apis:['Date'],now:Date.parse('2027-01-02T12:00:00Z')});
+ const dir=mkdtempSync(join(tmpdir(),'aurora-gsa-day-')),file=join(dir,'state.sqlite');
+ let db=new DatabaseSync(file);
+ t.after(()=>{db.close();rmSync(dir,{recursive:true,force:true});});
+ db.exec(GSA_DRAFT_SCHEMA);
+ const bind=()=>gsaDrafts(db,owner,()=>'');
+ const c=randomUUID(),d=bind(),id=d.create(c,null,initial);
+ const propose=(n:number,patch:object)=>bind().propose(c,id,n,patch,{turn:randomUUID(),sources:[],range:'local'},
+  {question:'3'.repeat(64),linked:false,base:bind().read(id).content});
+ const action={title:'核查',mode:'self',assignee:'本人',brief:'',due:''};
+ propose(1,{outline:{goal:'试点',strategies:[{title:'复核',actions:[action]}]}});
+ const nodeId=d.read(id).content.nodes![2]!.nodeId;
+ d.generate(c,2,'local');propose(3,{edit:{nodeId,day:'2028-05-03'}});
+ d.restore(id,4,3);
+ db.close();db=new DatabaseSync(file);
+ const restored=bind().bound(c).history.at(-1)!;
+ assert.deepEqual(restored.changed,[nodeId+'.day']);
+ assert.ok(restored.manual.includes(nodeId+'.day'));
+ propose(5,{edit:{nodeId,day:'2028-05-06'}});
+ const result=bind().bound(c);
+ assert.equal(result.content.nodes![2]!.day,undefined);
+ assert.equal(result.history.at(-1)!.pending?.options[0]?.field,'day');
+ assert.equal(validDraftStore(db,owner.workspaceId),true);
 });

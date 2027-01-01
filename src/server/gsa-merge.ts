@@ -1,18 +1,21 @@
 import {createHash} from 'node:crypto';
 import {uuid} from '../shared/cloud-knowledge.ts';
-import {mergeField,complete,type Rewrite,type RewriteField,type Content} from '../shared/gsa.ts';
+import {proposalFields,mergeField,complete,type Rewrite,type RewriteField,type Content} from '../shared/gsa.ts';
 import {changes,exact,object,patchContent,type RevisionMeta} from './gsa-content.ts';
 import {RootCommandError} from './root-commands.ts';
 
 function invalid():never{throw new RootCommandError('INVALID_INPUT');}
-const fields:RewriteField[]=['title','brief','assignee','parent'];
-const hash=(value:string)=>createHash('sha256').update(value).digest('hex');
+const fields:RewriteField[]=['title','brief','assignee','parent','due',...proposalFields];
+// Every pre-existing required string keeps its original digest. A removed
+// optional field has its own marker, distinct from an explicitly empty string.
+const hash=(value:string|undefined)=>value===undefined?'absent':createHash('sha256').update(value).digest('hex');
 
 export function validOption(c:Content,x:Rewrite){
  if(!exact(x,['nodeId','field','value','before'])||!uuid(x.nodeId)||!fields.includes(x.field)||
     typeof x.value!=='string'||x.value.length>30000||typeof x.before!=='string')return false;
  const n=c.nodes?.find(y=>y.nodeId===x.nodeId);
- return !!n&&typeof n[x.field]==='string'&&n[x.field]!==x.value&&hash(n[x.field]!)===x.before&&
+ const current=n?.[x.field];
+ return !!n&&current!==null&&current!==x.value&&hash(current)===x.before&&
   (n.kind==='action'||x.field==='brief'||x.field==='title');
 }
 
@@ -26,9 +29,11 @@ export function suggestion(base:Content,current:Content,manual:string[],patch:un
  const eligible:Record<string,unknown>={...other};
  const select=(id:string,key:RewriteField,value:string)=>{
   const node=current.nodes?.find(n=>n.nodeId===id);
-  if(!node||linked&&node.kind==='goal'||typeof node[key]!=='string')invalid();
-  if(node[key]===value)return;
-  const option={nodeId:id,field:key,value,before:hash(node[key]!)};
+  if(!node||linked&&node.kind==='goal')invalid();
+  const prior=node[key];
+  if(prior===null)invalid();
+  if(prior===value)return;
+  const option={nodeId:id,field:key,value,before:hash(prior)};
   if(!validOption(current,option))invalid();
   if(!options.some(x=>x.nodeId===id&&x.field===key&&x.value===value))options.push(option);
  };
@@ -43,11 +48,11 @@ export function suggestion(base:Content,current:Content,manual:string[],patch:un
   const matches=current.nodes!.filter(n=>n.kind===node.kind&&n.title.trim().normalize('NFKC')===node.title.trim().normalize('NFKC'));
   for(const [key,value] of Object.entries(values)){
    if(!fields.includes(key as RewriteField)){
-    if(choices||!['dependencies','due'].includes(key)||protectedPaths.has(nodeId+'.'+key))invalid();
+    if(choices||key!=='dependencies'||protectedPaths.has(nodeId+'.'+key))invalid();
     direct[key]=value;continue;
    }
    const field=key as RewriteField;
-   if(typeof value!=='string'||node.kind!=='action'&&(field==='assignee'||field==='parent'))invalid();
+   if(typeof value!=='string'||node.kind!=='action'&&field!=='title'&&field!=='brief')invalid();
    const verdict=mergeField(original[field],node[field],value,protectedPaths.has(nodeId+'.'+key));
    if(verdict==='same')continue;
    if(choices)select(nodeId,field,value);

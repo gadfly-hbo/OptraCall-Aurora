@@ -285,7 +285,7 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
  {history&&content&&view?.draftRevision&&!waiting&&<VersionDialog entries={history.entries} selected={history.key}
  current={content} revision={view.draftRevision} busy={busy} close={()=>display(undefined)} select={key=>void run(()=>loadVersions(key))}
  restore={key=>void run(()=>revise({type:'restore',key}))}/>}
- {preview&&content?<DraftReview revision={view!.draftRevision!} savedCopy={!!plan.savedCopy} versions={()=>void run(()=>loadVersions(''))} content={content} linked={plan.linkedGoal} busy={busy} position={position}
+ {preview&&content?<DraftReview materials={view!.catalog.filter(s=>s.level==='full'&&s.key.startsWith('knowledge:')&&view!.authorized.includes(s.key))} revision={view!.draftRevision!} savedCopy={!!plan.savedCopy} versions={()=>void run(()=>loadVersions(''))} content={content} linked={plan.linkedGoal} busy={busy} position={position}
   save={saveReview} back={()=>resume(true)} later={home}/>:<div className="gs-grid"><div className="gs-chat"><div className="gs-messages" ref={messages}>
  {target&&<Coverage w={d.workspace.id} target={target}/>}
  {blocked&&original&&<p className="gs-mine">{original}</p>}

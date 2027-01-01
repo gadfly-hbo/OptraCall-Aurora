@@ -649,3 +649,67 @@ test('T06 A06/A07 field approval binds the exact turn and node, history and stal
  await f.draft({action:'revision',draftId:a.draftId,revision:4},409);
  assert.equal(f.calls.length,count);
 });
+
+test('T07 a scheduling constraint alone does not veto a draft, privacy and explicit deferrals still do',async t=>{
+ const f=await fixture(t),a=await f.open();
+ await a.call('create',{target:a.target});await a.grant();
+ for(const [q,offer] of [
+  ['请准备审阅稿。后两项暂不排期。',true],
+  ['后两项暂不排期，暂不改稿。',false],
+  ['后两项暂不排期。请不要保存。',false],
+  ['只读。后两项暂不排期。',false]
+ ] as const){
+  const i=f.calls.length;
+  await a.call('send',await a.prepare(q));
+  const tools=JSON.parse(f.calls[i]!).tools;
+  assert.equal(tools.some((t:{function:{name:string}})=>t.function.name==='aurora_propose_gsa_patch'),offer,q);
+ }
+});
+
+test('T07 invalid work fields report a definite rejection before staging and allow one corrected proposal',async t=>{
+ const f=await fixture(t),a=await f.open();
+ await a.call('create',{target:a.target});await a.grant();
+ const plan=(mode:string)=>({outline:{goal:'核对',strategies:[{title:'试验',actions:[
+  {title:'自查',assignee:'本人',brief:'列出范围',day:String(new Date().getFullYear()+1)+'-03-01',due:'',mode}]}]}});
+ f.queue.push(proposal(a.draftId,[],plan('')),proposal(a.draftId,[],plan('self')));
+ const v=await a.call('send',await a.prepare('准备初稿'));
+ assert.match(f.calls[1]!,/参数错误，未执行/);
+ assert.equal(v.draftRevision,2);assert.equal(v.planning.content.nodes[2].mode,'self');
+});
+
+test('T07 A12 only a live authorized full knowledge version can be selected for the Task',async t=>{
+ const f=await fixture(t),a=await f.open(),root=f.host.management;
+ const base=()=>({workspaceId:f.host.workspace.id,operationId:randomUUID()});
+ const id=randomUUID(),key='knowledge:'+id+':1';
+ await root.knowledge.confirm({...base(),id,baseVersion:0,expectedRevision:0,expectedVersion:0,
+  snapshot:{...emptyKnowledgeSnapshot(),name:'分组说明',body:'隔离文章不进入任务正文',source:'合成'},reason:''});
+ await a.call('create',{target:a.target});await a.grant([],true);
+ const action={title:'核查',assignee:'本人',due:'',brief:'独立说明',mode:'self'};
+ f.queue.push(proposal(a.draftId,[],{outline:{goal:'试点',strategies:[{title:'验证',actions:[action]}]}}));
+ const params=(v:{thread:{revision:number};range:string;draftRevision:number})=>({revision:v.thread.revision,range:v.range,expectedDraftRevision:v.draftRevision});
+ const generated=await a.call('generate',params(await a.call('send',await a.prepare('请整理草稿'))));
+ const {nodeId,parent}=generated.planning.content.nodes[2];
+ const review=(materials:string[])=>({...params(generated),operationId:randomUUID(),
+  change:{type:'edit',nodeId,parent,title:action.title,brief:action.brief,work:{materials}}});
+ await a.call('review',review([key+'0']),400);
+ const saved=await a.call('review',review([key]));
+ assert.deepEqual(saved.planning.content.nodes[2].materials,[key]);
+ assert.doesNotMatch(JSON.stringify(saved.planning.content),/隔离文章/);
+ root.knowledge.management.write({...base(),id,action:'restrict',expectedRevision:1,expectedVersion:1,baseVersion:1,text:''});
+ assert.equal((await a.view()).planning.restricted,true);
+ await a.call('review',review([key]),409);
+});
+
+test('T07 explicit unset deadline and omitted deadline in a new outline both keep work unscheduled',async t=>{
+ const f=await fixture(t),a=await f.open();
+ await a.call('create',{target:a.target});await a.grant();
+ const action={title:'核对',assignee:'本人',brief:'试点后',mode:'self'};
+ const bad=proposal(a.draftId);bad.args.patch='{"outline":';
+ f.queue.push(bad,proposal(a.draftId,[],{outline:{goal:'试点',strategies:[{title:'跟踪',actions:[action,{...action,title:'复核',due:''}]}]}}));
+ const sent=await a.call('send',await a.prepare('整理初稿'));
+ assert.match(f.calls[1]!,/参数错误，未执行/);
+ assert.equal(sent.draftRevision,2);
+ for(const node of sent.planning.content.nodes.slice(2)){
+  assert.equal(node.due,'');assert.equal(node.day,undefined);
+ }
+});

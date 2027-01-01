@@ -97,6 +97,10 @@ test('T04/05/06 unified Pi discussion, private generation, tree edits, recovery,
    ['核对门店执行及未触达情况','店长','外部审批与试点后，索取按组汇总的执行回执。'],
    ['复盘次月回流差异，提出下一步建议','自做','次月快照可用后核对 A3，缺项列为判断限制。']
   ].map(([title,assignee,brief])=>({title,assignee,brief,due:''}));
+  Object.assign(actions[0],{mode:'self',dayOffset:1});
+  Object.assign(actions[1],{mode:'handoff',recipient:'运营',dayOffset:2,deliverable:'分组方案'});
+  Object.assign(actions[2],{mode:'handoff',recipient:'店长',condition:'审批与试点后'});
+  Object.assign(actions[3],{mode:'self',condition:'次月快照可用后核对 A3'});
   patch({outline:{goal:'验证单店召回能否带来额外回流',criterion:'次月按原分组比较回流率，单列实际触达和重复打扰情况。',strategies:strategy.map((title,i)=>({title,actions:actions.slice(2*i,2*i+2)}))},questions:['试点门店待定']});
   await click('授权本讨论并发送');await wait(answer);await done();
   assert.deepEqual(await count(),[0,0]);assert.equal(events.filter(x=>x==='/api/assistant/send').length,1);
@@ -126,6 +130,8 @@ test('T04/05/06 unified Pi discussion, private generation, tree edits, recovery,
   await snap('preview');
   await historyJourney({page,more,patch,send,click,wait,snap,seen,postAssistant,reply:text=>{answer=text}});
   assert.equal(events.filter(x=>x==='/api/assistant/review').length,5);
+  await scheduleJourney({page,click,wait,snap,postAssistant});
+  assert.deepEqual(await formal(),original);
   // A cancelled follow-up must not lock the last valid review after clearing
   // the held input. Querying versions never replays it.
   await click('继续讨论');
@@ -398,4 +404,42 @@ async function historyJourney({page,more,patch,send,click,wait,snap,seen,postAss
  await dialog.getByRole('button',{name:new RegExp('^V'+original+' ')}).click();await restore();
  assert.deepEqual((await read()).planning.content,start.planning.content);
  assert.equal(seen.length,calls);
+}
+
+async function scheduleJourney({page,click,wait,snap,postAssistant}){
+ const rows=page.locator('.gr-action'),dialog=page.getByRole('dialog');
+ const ref=await page.request.post(new URL('/api/gsa/drafts',page.url()).href,{headers:{Origin:new URL(page.url()).origin,'X-Aurora-Request':'1'},
+  data:{action:'locate',draftId:new URL(page.url()).searchParams.get('draft')}});
+ const {conversation}=await ref.json(),read=()=>postAssistant('view',{conversation});
+ const start=await read(),nodes=start.planning.content.nodes;
+ assert.equal(nodes.filter(n=>n.day).length,2);assert.equal(nodes[5].condition,'审批与试点后');assert.equal(nodes[6].condition,'次月快照可用后核对 A3');
+ const field=name=>dialog.getByLabel(name,{exact:true});
+ await rows.nth(1).click();await field('拟交给（可稍后指定）').fill('李经理');
+ await field('我的日历安排').fill('2020-01-01');await field('任务截止日').fill('2020-01-02');
+ for(const date of ['我的日历安排','任务截止日'])assert.equal(await field(date).evaluate(el=>el.validity.rangeUnderflow),true);
+ await click('保存草稿');assert.equal((await read()).draftRevision,start.draftRevision);
+ const year=new Date().getFullYear()+1,day=year+'-03-01',due=year+'-03-04';
+ await field('我的日历安排').fill(day);await field('任务截止日').fill(due);await snap('work-dates');
+ await dialog.getByText(/开始条件与前提/).click();await dialog.getByRole('checkbox',{name:/A1 ·/}).check();
+ await dialog.locator('summary').last().click();await field('提交时').selectOption('task');
+ await click('保存草稿');await wait('请补齐工作要求、交付要求和验收方法。');await snap('work-missing');
+ await field('验收方法').fill('四组完整，保留 20% 对照');await snap('work-brief');
+ await click('保存草稿');await dialog.waitFor({state:'hidden'});
+ await page.reload();await rows.nth(1).waitFor();
+ const saved=(await read()).planning.content.nodes[3];
+ assert.equal(saved.scope,'task');assert.equal(saved.day,day);assert.equal(saved.due,due);
+ assert.equal(saved.recipient,'李经理');assert.equal(saved.assignee,nodes[3].assignee);
+ assert.deepEqual(saved.dependencies,[nodes[2].nodeId]);await snap('work-review');
+ await page.setViewportSize({width:390,height:844});await rows.nth(2).click();
+ assert.equal(await field('我的日历安排').inputValue(),'');
+ await dialog.locator('summary').first().click();await field('待核条件').scrollIntoViewIfNeeded();
+ assert.equal(await field('待核条件').inputValue(),'审批与试点后');
+ assert.equal(await field('提交时').inputValue(),'private');await snap('work-conditions');
+ await click('取消');await page.getByRole('button',{name:/^版本 /}).click();
+ await dialog.getByRole('button',{name:new RegExp('^V'+start.draftRevision+' ')}).click();
+ await dialog.getByText(day,{exact:false}).first().waitFor();
+ assert.ok((await dialog.innerText()).includes(day));await snap('work-restore');
+ await click('恢复为新版本');await dialog.waitFor({state:'hidden'});
+ assert.deepEqual((await read()).planning.content,start.planning.content);
+ await page.setViewportSize({width:1440,height:900});
 }
