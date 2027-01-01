@@ -2,7 +2,7 @@ import {uiText,uiLabel,inEnglish,calendarDate} from './language.ts';
 import {useEffect,useMemo,useRef,useState,type DragEvent} from 'react';
 import type {ManagementDirectory} from '../shared/management-contracts.ts';
 import type {MailThread,MailDirectory} from '../shared/mail-contracts.ts';
-import {type DailyItem,type DayPlan} from '../shared/daily.ts';
+import {plannedAction,type DailyItem,type DayPlan} from '../shared/daily.ts';
 import {inverse,localDate,monday,monthShift,move,realDate,shift,type CalendarChange} from '../shared/calendar.ts';
 import {useHub} from './workspace-hub-state.ts';
 import {dailyAction,useDay} from './daily.tsx';
@@ -111,7 +111,7 @@ export function TaskCalendar({directory,mail,failed,retry,menu,go,changed,path,f
  }
  function line({thread:t,actions}:EventRow){
   const task=t.task.item,x=selected(t,s,actions),[tag,color]=urgency(t,s,today);
-  const sub=[directory.cases.find(c=>c.id===task.caseId)?.name,task.dueDate&&task.dueDate!==s?(inEnglish()?'Due '+short(task.dueDate):short(task.dueDate)+'截止'):'',actions.length>1?actions.length+uiText(' 项办理'):''].filter(Boolean).join(' · ');
+  const sub=[...actions.filter(a=>plannedAction(a.action)).map(a=>dailyAction(a.action,t.daily)),directory.cases.find(c=>c.id===task.caseId)?.name,task.dueDate&&task.dueDate!==s?(inEnglish()?'Due '+short(task.dueDate):short(task.dueDate)+'截止'):'',actions.length>1?actions.length+uiText(' 项办理'):''].filter(Boolean).join(' · ');
   return <div className="vline" key={id(t)} {...draggable(x)}>
    <button className="vread" data-task={s+':'+id(t)} onClick={()=>read(t)}><span className="vtxt"><strong>{task.name}</strong>{sub&&<small>{sub}</small>}</span>{tag&&<span className={'vtag '+color}>{uiText(tag)}</span>}</button>
    <button className="sx-icon" aria-label={uiText('调整安排 · ')+task.name} onClick={()=>open(x)}>···</button></div>
@@ -127,7 +127,7 @@ export function TaskCalendar({directory,mail,failed,retry,menu,go,changed,path,f
    {list.slice(0,week?undefined:2).map(({thread:t,actions})=>{
     const x=selected(t,day,actions),[tag,color]=urgency(t,day,today),name=t.task.item.name;
     return <button key={id(t)} {...draggable(x)} className={'vchip '+color} data-task={day+':'+id(t)} title={name} onClick={()=>open(x)}>
-    {tag&&<small>{week&&actions.length>0&&t.task.item.dueDate===day?uiText('已排 · '):''}{uiText(tag)}</small>}<span>{name}</span></button>
+    {tag&&<small>{week&&actions.length>0&&t.task.item.dueDate===day?uiText('已排 · '):''}{uiText(tag)}</small>}<span>{actions.filter(a=>plannedAction(a.action)).map(a=>dailyAction(a.action,t.daily)+' · ')}{name}</span></button>
    })}
    {!week&&list.length>2&&<button className="vrest" onClick={()=>jump(day,'日')}>{uiText("另 ")}{list.length-2}{uiText(" 件")}</button>}
    {!week&&<button className={'vbrief '+(deadline?day<today?'red':'amber':'')} aria-label={inEnglish()?short(day)+', '+list.length+(list.length===1?' task':' tasks'):short(day)+'共'+list.length+'件'} onClick={()=>list.length||day<today?jump(day,'日'):add(day)}>{list.length?(deadline?'· ':'')+list.length+uiText(' 件'):''}</button>}

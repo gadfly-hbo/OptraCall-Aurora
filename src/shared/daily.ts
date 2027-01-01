@@ -1,3 +1,9 @@
+import {uuid} from './cloud-knowledge.ts';
+
+export function plannedAction(key:string){
+ const [kind,decision,node,...rest]=key.split(':');
+ return (kind==='self'||kind==='prepare')&&uuid(decision)&&uuid(node)&&!rest.length;
+}
 export interface DailyFacts {
  next:string;
  choices:string[];
@@ -22,6 +28,8 @@ export function actionName(key:string,facts?:DailyFacts){
  const label=d?d.title+(facts!.rounds.some(x=>x!==d&&x.title===d.title&&x.version===d.version)?' · '+d.id.slice(0,8):'')+' · ':'';
  const [action,ref,version]=key.split(':');
  switch(action){
+  case 'self':return '本人自做';
+  case 'prepare':return '准备交接';
   case 'adopt':return '保存采用知识 v'+version+' 的说明书';
   case 'brief':return '保存说明书 V'+ref;
   case 'send':return '交接说明书 V'+ref;
@@ -39,7 +47,7 @@ export function validDay(value:unknown):value is DayPlan{
  const plan=value as DayPlan;
  return !!plan&&Object.keys(plan).length===2&&typeof plan.date==='string'&&/^\d{4}-\d\d-\d\d$/u.test(plan.date)&&
   Array.isArray(plan.items)&&plan.items.every(x=>x&&Object.keys(x).length===2&&typeof x.task==='string'&&/^[a-f0-9-]{36}$/u.test(x.task)&&
-   typeof x.action==='string'&&format.test(x.action))&&new Set(plan.items.map(x=>x.task+':'+x.action)).size===plan.items.length;
+   typeof x.action==='string'&&(format.test(x.action)||uuid(x.task)&&plannedAction(x.action)))&&new Set(plan.items.map(x=>x.task+':'+x.action)).size===plan.items.length;
 }
 export function changeDay(days:DayPlan[],change:DayChange,today=workDay()){
  if(change.date!==today)throw Error('Work day has changed');

@@ -7,6 +7,7 @@ import {MailTaskReader,type useMailbox} from './mail.tsx';
 import {dailyAction,useDay,DailyBar} from './daily.tsx';
 import {TaskHelp} from './memory-work.tsx';
 import {TaskReminders} from './task-reminders.tsx';
+import {plannedAction} from '../shared/daily.ts';
 import {useModes} from './gsa-plans.tsx';
 import {QuickNote} from './quick-note.tsx';
 import {Option,Sheet} from './six-layer.tsx';
@@ -147,7 +148,7 @@ export function TaskHome({activeView,fromCalendar,target,directory,box,navigate,
  if(filtered&&!t)return null;
  return <div key={item.task+item.action} className="sx-today">
  <button aria-pressed={selected===item.task} onClick={()=>read(item.task)}>{t?labelFor(t):uiText('原任务暂不可读')}</button>
- {t&&<small>{today.filter(x=>x.task===item.task).length>1?dailyAction(item.action,t.daily)+' ':''}{t.daily?.completed.includes(item.action)?uiText('已办理 '):!t.daily?.choices.includes(item.action)?uiText('待复核 '):''}{needsMail(t)?state(t)+' ':''}{due(t.task.item.dueDate)}</small>}
+ {t&&<small>{plannedAction(item.action)||today.filter(x=>x.task===item.task).length>1?dailyAction(item.action,t.daily)+' ':''}{t.daily?.completed.includes(item.action)?uiText('已办理 '):!t.daily?.choices.includes(item.action)?uiText('待复核 '):''}{needsMail(t)?state(t)+' ':''}{due(t.task.item.dueDate)}</small>}
  {index>0&&t?.daily?.choices.includes(item.action)&&<button className="sx-icon" aria-label={uiText("提前一位")} title={uiText("提前一位")} disabled={!hub?.personalReady} onClick={()=>void hub?.edit({kind:'daily',date,item,move:'up'})}>↑</button>}
  <button className="text-link" disabled={!hub?.personalReady} onClick={()=>void hub?.edit({kind:'daily',date,item,move:'remove'})}>{uiText("移出今日")}</button></div>})}
  {!rows.length&&(!byPlan||projection?.item&&!projection.item.restricted)&&(scope!=='today'||!!hub?.personalReady)&&complete&&box.data&&!box.failed&&(filtered||scope!=='active')&&<p className="sx-muted">{uiText("没有匹配的任务")}</p>}

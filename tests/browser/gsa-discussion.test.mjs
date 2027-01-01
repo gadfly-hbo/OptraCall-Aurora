@@ -227,7 +227,8 @@ test('T04/05/06 unified Pi discussion, private generation, tree edits, recovery,
   await wait('新建任务');await click('放弃草稿');await click('确认放弃');await input.waitFor();
   assert.equal(await recent.filter({hasText:'核查现有回访'}).count(),0);assert.deepEqual(await count(),[2,2]);await snap('impact-discard');
   // Lose the response after the real Host transaction. A refresh must only query.
-  Object.assign(actions[1],{acceptance:'核对四组各 20% 对照并保留触达前审批。'});
+  delete actions[1].due;
+  Object.assign(actions[1],{dueOffset:3,acceptance:'核对四组各 20% 对照并保留触达前审批。'});
   const submissionOutline={goal:'试点确认',criterion:'按组比较',strategies:strategy.map((title,i)=>({title,actions:actions.slice(2*i,2*i+2)}))};
   patch({outline:submissionOutline});answer='方案待审阅。';
   await input.fill('规划复购试点安排');await input.press('Enter');await wait(answer);await done();
@@ -240,6 +241,9 @@ test('T04/05/06 unified Pi discussion, private generation, tree edits, recovery,
    const response=await route.fetch();assert.equal(response.status(),200);firstSubmission=await response.json();await route.abort();
   },{times:1});
   await click('确认提交');await wait('提交结果待核');await snap('submit-offline');
+  assert.deepEqual((await formal()).calendar,submittedBefore.calendar);
+  const {stopSecond,repairCalendar}=await import('./gsa-calendar.mjs');
+  await stopSecond(page);
   await page.reload();await click('查询原回执');await wait('已提交到 Case');
   await page.locator('.sc-row').first().waitFor();
   await page.locator('.gi-receipt summary').click();await snap('submit-receipt');
@@ -249,7 +253,8 @@ test('T04/05/06 unified Pi discussion, private generation, tree edits, recovery,
   await page.setViewportSize({width:1440,height:900});
   const after=await formal();
   assert.deepEqual(after.counts,submittedBefore.counts.map((n,i)=>n+[1,4,1,2,0][i]));
-  assert.deepEqual(after.calendar,submittedBefore.calendar);
+  await repairCalendar({page,receipt:firstSubmission,click,snap,wait,host,result});
+  await page.goto(draftURL);await wait('已提交到 Case');
   assert.equal(events.filter(x=>x==='/api/assistant/submit').length,1);
   assert.equal(seen.length,callsBeforeCommit);
   await click('讨论新意图');
