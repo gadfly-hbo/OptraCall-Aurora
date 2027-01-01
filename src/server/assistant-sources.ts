@@ -31,7 +31,7 @@ function validate(t:Topic,w:string){
 export type ReadSource=Source&{text:string};
 export function metadata({text:_text,...source}:ReadSource){return source;}
 export async function collectSources(api:AssistantAccess,w:string,thread:Thread,turnOmissions?:string[],
- sealed?:{draftId:string;conversation:string;content:{intent:string}}){
+ sealed?:{draftId:string;conversation:string;content:{intent:string};keys:ReadonlySet<string>}){
  const {target:t}=thread;
  let {scope}=thread;
  validate(t,w);
@@ -288,7 +288,14 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
     expectedOutcome:item.expectedOutcome,priority:item.priority,status:item.status,round:item.round});
    try{
     const view=api.strategies.view(w,id);
-    for(const s of view.strategies)add('strategy:'+s.id+':'+s.version,s.name+' v'+s.version,link+'?strategyId='+s.id+'&strategyVersion='+s.version,'full',{version:s.version,body:s.body,state:s.state});
+    for(const current of view.strategies){
+     const prefix='strategy:'+current.id+':';
+     // Only a sealed read may resolve prior versions actually used in this Case.
+     const old=sealed&&[...sealed.keys].some(k=>k.startsWith(prefix)&&k!==prefix+current.version)
+      ?api.strategies.history(w,id,current.id).filter(s=>s.version!==current.version&&sealed.keys.has(prefix+s.version)):[];
+     for(const s of [current,...old])add(prefix+s.version,s.name+' v'+s.version,link+'?strategyId='+s.id+'&strategyVersion='+s.version,'full',
+      {version:s.version,body:s.body,state:s.state});
+    }
     for(const {item:x} of view.tasks){
      const key='task:'+x.id;
      if(t.part!=='plan'&&!gsa){

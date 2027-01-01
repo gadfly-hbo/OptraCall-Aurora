@@ -278,6 +278,9 @@ test('T04/05/06 unified Pi discussion, private generation, tree edits, recovery,
   const exitScreen=page.getByRole('button',{name:'退出原生全屏',exact:true});
   if(await exitScreen.isVisible())await exitScreen.click();
   await page.locator('.sc-map[open] .sc-node').first().waitFor();await snap('case-star');await click('退出星图');
+  await click('查看日历');await page.locator('nav button[aria-current=page]').filter({hasText:'日历'}).waitFor();
+  await page.goto(draftURL);await wait('已提交到 Case');await click('去任务办理');
+  await page.waitForURL(u=>u.pathname==='/tasks/'+firstTask);
   await page.goto(host.origin+'/tasks/'+firstTask+'#gsa');
   await page.locator('.td-reader button.td-meta').filter({hasText:'试点确认'}).first().waitFor();
   await click('任务来源');await page.locator('.td-reader .gp-history').getByText('自做',{exact:true}).first().waitFor();

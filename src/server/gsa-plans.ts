@@ -30,9 +30,10 @@ export async function readPlans(api:AssistantAccess,w:string,store:Decisions,cas
    const stamp=planAccessStamp(api,c),content=store.original(id,stamp);
    if(!content){out.restricted=true;continue}
    const thread=api.assistant.read(c),turns=api.assistant.turns(c).filter(t=>t.state==='done'&&t.range===row.range);
-   const ctx=await collectSources(api,w,thread,undefined,{conversation:c,draftId,content});
-   const eligible=new Map(ctx.eligible.map(s=>[s.key,s]));
    const reads=turns.flatMap(t=>t.sources);
+   const keys=new Set([...row.sources,...reads.map(s=>s.key)]);
+   const ctx=await collectSources(api,w,thread,undefined,{conversation:c,draftId,content,keys});
+   const eligible=new Map(ctx.eligible.map(s=>[s.key,s]));
    if(ctx.locked||!turns.length||row.sources.some(k=>!eligible.has(k)&&!(k.startsWith('goal:')&&ctx.maySelectGoal(k)))||
       reads.some(s=>!eligible.has(s.key)||!['case','strategy','task','focus','goal'].includes(s.key.split(':')[0]!)&&eligible.get(s.key)?.digest!==s.digest)){
     out.restricted=true;continue;
@@ -45,7 +46,7 @@ export async function readPlans(api:AssistantAccess,w:string,store:Decisions,cas
    const discussion=id===talk?(await history(thread,api.assistant.turns(c)))
     .filter(x=>turns.some(t=>t.operationId===x.operationId)).map(({question,answer})=>({question,answer})):undefined;
    check();checks.push(check);
-   const sources=[...new Set([...row.sources,...reads.map(s=>s.key)])].flatMap(key=>{
+   const sources=[...keys].flatMap(key=>{
     const s=eligible.get(key);
     return s?[{title:s.title,link:key.startsWith('knowledge:')?s.link:''}]:[];
    });

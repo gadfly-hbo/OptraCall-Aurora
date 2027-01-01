@@ -126,3 +126,4 @@
 .gi-receipt ol{padding-left:22px;margin:6px 0}
 .gi-receipt button{text-align:left;white-space:normal}
 .gi-impact footer button:disabled{opacity:.55}
+.gi-next{display:flex;gap:16px;flex-wrap:wrap;margin:5px 0}
