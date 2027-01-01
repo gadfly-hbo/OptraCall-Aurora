@@ -699,3 +699,17 @@ test('T07 A12 only a live authorized full knowledge version can be selected for 
  assert.equal((await a.view()).planning.restricted,true);
  await a.call('review',review([key]),409);
 });
+
+test('T07 explicit unset deadline and omitted deadline in a new outline both keep work unscheduled',async t=>{
+ const f=await fixture(t),a=await f.open();
+ await a.call('create',{target:a.target});await a.grant();
+ const action={title:'核对',assignee:'本人',brief:'试点后',mode:'self'};
+ const bad=proposal(a.draftId);bad.args.patch='{"outline":';
+ f.queue.push(bad,proposal(a.draftId,[],{outline:{goal:'试点',strategies:[{title:'跟踪',actions:[action,{...action,title:'复核',due:''}]}]}}));
+ const sent=await a.call('send',await a.prepare('整理初稿'));
+ assert.match(f.calls[1]!,/参数错误，未执行/);
+ assert.equal(sent.draftRevision,2);
+ for(const node of sent.planning.content.nodes.slice(2)){
+  assert.equal(node.due,'');assert.equal(node.day,undefined);
+ }
+});

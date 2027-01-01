@@ -49,7 +49,12 @@ export function actionDates(patch:unknown,today:string){
   convert(data.edit);convert(data.add);
   if(Array.isArray(data.choices))data.choices.forEach(convert);
   if(record(data.outline)&&Array.isArray(data.outline.strategies))for(const s of data.outline.strategies)
-   if(record(s)&&Array.isArray(s.actions))s.actions.forEach(convert);
+   if(record(s)&&Array.isArray(s.actions))for(const a of s.actions){
+    convert(a);
+    // Omission in a new action denotes no deadline. An edit must never
+    // obtain this default or it would clear an existing deadline.
+    if(record(a)&&!('due' in a))a.due='';
+   }
  }
  return data;
 }

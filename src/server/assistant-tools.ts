@@ -370,7 +370,11 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
     verify(await collectSources(api,w,thread),signal);
     if(g.proposal||draftId!==g.draftId||expectedRevision!==String(g.revision)||!patch||!sources||
        !store.turns(c).some(turn=>turn.operationId===op&&turn.state==='unknown'))conflict();
-    const keys=parseGsa(Buffer.from(sources)),delta=actionDates(parseGsa(Buffer.from(patch)),today);
+    const parse=(value:string)=>{
+     try{return parseGsa(Buffer.from(value));}
+     catch(error){if(error instanceof SyntaxError)invalid();throw error;}
+    };
+    const keys=parse(sources),delta=actionDates(parse(patch),today);
     if(!strings(keys)||keys.length!==new Set(keys).size||keys.some(key=>!g.read.has(key)))invalid();
     const {content:next,changed,options}=suggestion(g.content,g.content,g.history.at(-1)!.manual,delta,
      !!g.target&&!!api.goals.caseView(w,g.target.caseId).definition);
