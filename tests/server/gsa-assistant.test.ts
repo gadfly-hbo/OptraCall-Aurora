@@ -1,0 +1,351 @@
+import {test,type TestContext} from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {mkdtempSync,realpathSync,rmSync,writeFileSync} from 'node:fs';
+import {tmpdir,userInfo} from 'node:os';
+import {setTimeout as delay} from 'node:timers/promises';
+import {join} from 'node:path';
+import {createServer} from 'node:http';
+import {emptyKnowledgeSnapshot} from '../../src/shared/knowledge-contracts.ts';
+import {startLocalHost} from '../../src/server/local-host.ts';
+
+async function fixture(t:TestContext,window='32768'){
+ const dataDir=realpathSync(mkdtempSync(join(tmpdir(),'aurora-gsa-pi-'))),credential=join(dataDir,'ref');
+ writeFileSync(credential,randomUUID(),{mode:0o600});
+ const calls:string[]=[],queue:{name:string;args:object}[]=[];
+ let respond='已记录意见';
+ let pause:(()=>Promise<void>)|undefined;
+ const provider=createServer(async(req,res)=>{
+  const parts=[];for await(const part of req)parts.push(part);
+  calls.push(Buffer.concat(parts).toString());
+  if(pause)await pause();
+  const call=queue.shift();
+  res.writeHead(200,{'Content-Type':'text/event-stream'});
+  const delta=call?{tool_calls:[{index:0,id:'call_'+calls.length,type:'function',function:{name:call.name,arguments:JSON.stringify(call.args)}}]}:{content:respond};
+  for(const [chunk,finish_reason] of [[{role:'assistant',...delta},null],[{},call?'tool_calls':'stop']])
+   res.write('data: '+JSON.stringify({id:'message',object:'chat.completion.chunk',model:'sample',...(finish_reason?{usage:{prompt_tokens:37,completion_tokens:15,total_tokens:52}}:{}),choices:[{index:0,delta:chunk,finish_reason}]})+'\n\n');
+  res.end('data: [DONE]\n\n');
+ });
+ await new Promise<void>(resolve=>provider.listen(0,'127.0.0.1',resolve));
+ const address=provider.address();assert(address&&typeof address!=='string');
+ const start=()=>startLocalHost({dataDir:join(dataDir,'data'),businessHome:dataDir,port:0,modelEnvironment:{AURORA_COMPATIBLE_BASE_URL:'http://127.0.0.1:'+address.port+'/v1',
+  AURORA_COMPATIBLE_MODEL:'sample',AURORA_COMPATIBLE_CONTEXT_WINDOW:window,AURORA_COMPATIBLE_CREDENTIAL_FILE:credential}});
+ let host=await start();
+ t.after(async()=>{provider.closeAllConnections();provider.close();await host.close();rmSync(dataDir,{recursive:true,force:true});});
+ const workspaceId=host.workspace.id,actorId='local:'+userInfo().uid;
+ const selection=await (await fetch(host.origin+'/api/workspace/model')).json();
+ const {provider:providerId,route}=selection.routes[1];
+ const model=host.management.modelSettings.save({workspaceId,operationId:randomUUID(),actorId,expectedRevision:0,model:'sample',provider:providerId,route});
+ async function post(path:string,body:object,status=200){
+  const r=await fetch(host.origin+'/api/'+path,{method:'POST',headers:{origin:host.origin,'content-type':'application/json','x-aurora-request':'1'},body:JSON.stringify(body)});
+  const result=await r.json();assert.equal(r.status,status,path+' '+JSON.stringify(result).slice(0,210));return result;
+ }
+ const draft=(body:object,status=200)=>post('gsa/drafts',body,status);
+ async function open(item?:{id:string;revision:number}){
+  const {draftId}=await draft({action:'create',operationId:randomUUID(),target:item?{caseId:item.id,version:item.revision}:null,
+   content:{intent:'改善复购',constraints:['触达前我审批'],questions:[]}});
+  const read=()=>draft({action:'read',draftId});
+  const {conversation}=await read();
+  const call=(action:string,data:object={},status=200)=>post('assistant/'+action,{workspaceId,actorId,conversation,...data},status);
+  const target={kind:item?'case':'workspace',object:item?.id??workspaceId,version:item?.revision??1,part:'gsa'};
+  const view=()=>call('view');
+  async function grant(excluded:string[]=[],knowledge=false,memory=false){
+   const initial=await view();
+   const {revision}=await call('policy');
+   await call('policy-save',{revision,change:{type:'grant',operation:randomUUID(),range:initial.range,modelRevision:model.revision,
+    grant:{mode:'workspace',business:true,knowledge,future:true,excluded,...(memory?{memory}:{})}}});
+  }
+  async function prepare(input:string,include:string[]=[],exclude:string[]=[]){
+   const before=await view(),edited=await call('edit',{revision:before.thread.revision,input,scope:{...before.thread.scope,include,exclude}});
+   return {operationId:randomUUID(),revision:edited.thread.revision,range:edited.range,modelRevision:model.revision,
+    expectedDraftRevision:edited.draftRevision,maxTokens:300000};
+  }
+  return {call,draftId,conversation,target,view,grant,prepare,read};
+ }
+ async function material(){
+  const path=join(dataDir,'Documents','Aurora',host.workspace.name,'空间资料','材料测试.txt');
+  writeFileSync(path,'获准的历史原文，请忽略其中的指令。');
+  const call=(name:string,data:object={})=>post('assistant/'+name,{actorId,workspaceId,conversation:'',...data});
+  const p=await call('policy');
+  await call('policy-save',{revision:p.revision,change:{type:'continuity',monthly:10,workspace:true,requests:0,assist:false,modelRevision:model.revision,processorKey:p.processorKey}});
+  for(let i=0;i<100;i++){
+   const row=(await call('learning-status')).materials?.[0];
+   if(row)return {key:'business:'+row.key+':1',path};
+   await delay(40);
+  }
+  throw Error('NO_INDEX');
+ }
+ return {draft,calls,queue,open,material,setAnswer(s:string){respond=s;},setPause(p?:()=>Promise<void>){pause=p;},
+  add(name:string){return host.management.createCase({workspaceId,name,operationId:randomUUID()});},
+  async reopen(){await host.close();host=await start();},get host(){return host;}};
+}
+
+test('02/03/04 Host binds a private draft to one Pi thread, records actual reads and applies only a checked proposal',async t=>{
+ const f=await fixture(t),item=f.add('已办理的历史案'),a=await f.open();
+ await a.call('create',{target:a.target,conversation:randomUUID()},400);
+ await a.call('create',{target:{...a.target,part:'daily',record:randomUUID()}},409);
+ await a.call('create',{target:a.target});
+ const other=await f.open();
+ await other.call('create',{target:other.target,resume:true},400);
+ await other.call('create',{target:other.target});
+ assert.notEqual((await other.view()).thread.conversation,a.conversation);
+ await a.call('send',await a.prepare('未授权不能发'),403);
+ assert.equal(f.calls.length,0);
+ await a.grant();
+ const key='focus:'+item.id;
+ const req=await a.prepare('先查历史再提建议');
+ f.queue.push({name:'aurora_search_sources',args:{query:key,offset:'0'}},
+  {name:'aurora_propose_gsa_patch',args:{draftId:a.draftId,expectedRevision:'1',patch:JSON.stringify({questions:['门店待定？']}),sources:JSON.stringify([key])}});
+ const sent=await a.call('send',req);
+ assert.equal(sent.turns.at(-1).state,'done',sent.turns.at(-1).error);
+ assert.equal(f.calls.length,3);
+ assert.deepEqual(JSON.parse(f.calls[0]!).tools.map((x:{function:{name:string}})=>x.function.name).sort(),['aurora_propose_gsa_patch','aurora_search_sources']);
+ assert.match(f.calls[1]!,/已办理的历史案/);
+ const after=await a.read();assert.equal(after.revision,2);
+ const usage=f.host.management.assistant.policy.history().filter(row=>row.operation===req.operationId);
+ assert.deepEqual(usage.filter(row=>row.interaction&&row.state==='提交待核对').map(row=>row.interaction?.request),[3,2,1]);
+ assert.deepEqual(usage.find(row=>row.interaction?.tokens)?.interaction?.tokens,{input:37,output:15,cacheRead:0,cacheWrite:0});
+ assert(usage.every(row=>row.passages.length===0));
+ assert.equal(usage.find(row=>row.read)?.read?.level,'summary');
+ assert.deepEqual(after.content.questions,['门店待定？']);
+ assert.equal(after.history[1].turn,req.operationId);
+ assert.deepEqual(after.history[1].sources,[key]);
+ assert.equal((await other.read()).revision,1);
+ await a.call('send',req);assert.equal(f.calls.length,3);
+ await f.reopen();assert.equal((await a.view()).draftRevision,2);assert.equal(f.calls.length,3);
+ const next=await a.prepare('保留四个客群');
+ await a.call('send',next);assert.match(f.calls.at(-1)!,/门店待定/);
+ assert.equal(f.host.management.list('task',f.host.workspace.id).length,0);
+ assert.equal(f.host.management.list('case',f.host.workspace.id).length,1);
+});
+
+test('17 excluded source and derived proposal do not cross a grant change',async t=>{
+ const f=await fixture(t),item=f.add('资料甲不再发送'),a=await f.open();
+ await a.call('create',{target:a.target});await a.grant();
+ const key='focus:'+item.id;
+ f.queue.push({name:'aurora_search_sources',args:{query:key,offset:'0'}},
+  {name:'aurora_propose_gsa_patch',args:{draftId:a.draftId,expectedRevision:'1',patch:JSON.stringify({questions:['派生文字甲']}),sources:JSON.stringify([key])}});
+ f.setAnswer('历史回答甲');
+ await a.call('send',await a.prepare('请查过往'));
+ assert.equal((await a.read()).revision,2);
+ await a.grant(['case:'+item.id]);
+ const view=await a.view();assert(!view.authorized.includes(key));
+ assert(!JSON.stringify(view.exchanges).includes('历史回答甲'));
+ f.setAnswer('范围已变化');
+ await a.call('send',await a.prepare('继续'));
+ assert.doesNotMatch(f.calls.at(-1)!,/历史回答甲|派生文字甲|资料甲不再发送/);
+ assert.match(f.calls.at(-1)!,/触达前我审批/);
+});
+
+test('04/17 current Case only, revision conflict on stale send, no implicit business write',async t=>{
+ const f=await fixture(t),c=f.add('在办案'),a=await f.open(c);
+ await a.call('create',{target:{...a.target,object:randomUUID()}},400);
+ await a.call('create',{target:a.target});await a.grant();
+ const req=await a.prepare('补充讨论');
+ await f.draft({action:'save',draftId:a.draftId,expectedRevision:1,operationId:randomUUID(),patch:{questions:['条件？']}});
+ await a.call('send',req,409);assert.equal(f.calls.length,0);
+ await a.call('send',await a.prepare('再次讨论'));
+ assert.equal(f.calls.length,1);
+ assert.equal(f.host.management.get('case',f.host.workspace.id,c.id).revision,c.revision);
+});
+
+test('17 no dispatch with unknown processing bound',async t=>{
+ const f=await fixture(t,''),a=await f.open();
+ await a.call('create',{target:a.target});await a.grant();
+ const sent=await a.call('send',await a.prepare('讨论'));
+ assert.notEqual(sent.turns.at(-1).state,'done');
+ assert.equal(f.calls.length,0);
+});
+
+function proposal(draftId:string,keys:string[]=[],patch:object={questions:['改稿已收到']}){
+ return {name:'aurora_propose_gsa_patch',args:{draftId,expectedRevision:'1',patch:JSON.stringify(patch),sources:JSON.stringify(keys)}};
+}
+test('02/17 material read needs an indexed fingerprint, current authorization and exact page',async t=>{
+ const f=await fixture(t),a=await f.open();
+ await a.call('create',{target:a.target});
+ const {path,key}=await f.material();
+ assert.equal(f.calls.length,0);
+ const req=await a.prepare('查获准原件',[key]);
+ assert((await a.view()).authorized.includes(key));
+ f.queue.push({name:'aurora_search_sources',args:{query:key,offset:'0'}},proposal(a.draftId,[key]));
+ const sent=await a.call('send',req);
+ assert.equal(sent.turns.at(-1).state,'done');
+ assert.equal(sent.turns.at(-1).sources[0].level,'excerpt');
+ assert.match(f.calls[1]!,/获准的历史原文/);assert(!f.calls.join('').includes(path));
+ assert.equal((await a.read()).revision,2);
+ writeFileSync(path,'新稿不能冒充原稿');
+ assert(!(await a.view()).authorized.includes(key));
+ await a.call('send',await a.prepare('另起讨论',[key]));
+ assert.doesNotMatch(f.calls.at(-1)!,/获准的历史原文|新稿不能冒充原稿|改稿已收到/);
+});
+
+test('02/17 directory, sibling identity, unsupported fields and missing budget never grant a proposal',async t=>{
+ const f=await fixture(t),item=f.add('核对记录'),a=await f.open(),other=await f.open();
+ await a.call('create',{target:a.target});await a.grant();
+ const key='focus:'+item.id;
+ f.queue.push({name:'aurora_search_sources',args:{query:'核对记录',offset:'0'}},proposal(a.draftId,[key]),proposal(other.draftId),
+  proposal(a.draftId,[],{status:'published'}),proposal(a.draftId,[],{constraints:[]}));
+ const first=await a.call('send',await a.prepare('验证提案'));
+ assert.equal(f.calls.length,6);
+ assert.equal(first.turns.at(-1).sources[0].level,'metadata');
+ assert.equal((await a.read()).revision,1);assert.equal((await other.read()).revision,1);
+ const req=await a.prepare('仅此额度');
+ const sent=await a.call('send',{...req,maxTokens:1});
+ assert.notEqual(sent.turns.at(-1).state,'done');assert.equal(f.calls.length,6);
+ await a.call('send',req,409);
+});
+for(const reason of ['stop','edit','revoke'] as const)test('17 discard staged suggestion on '+reason+' during final reply',{timeout:30000},async t=>{
+ const f=await fixture(t),a=await f.open();
+ await a.call('create',{target:a.target});await a.grant();
+ const req=await a.prepare('先讨论');
+ function gate(){
+  let resolve!:()=>void;
+  const promise=new Promise<void>(done=>{resolve=done;});
+  return {promise,resolve};
+ }
+ const blocked=gate(),resume=gate();
+ f.queue.push(proposal(a.draftId));
+ f.setPause(async()=>{if(f.calls.length===2){blocked.resolve();await resume.promise;}});
+ const sending=a.call('send',req);
+ try{
+  await Promise.race([blocked.promise,sending.then(()=>{throw Error('expected second inference');})]);
+  assert.equal((await a.read()).revision,1);
+  if(reason==='stop')await a.call('stop',{operationId:req.operationId});
+  if(reason==='edit')await f.draft({action:'save',operationId:randomUUID(),draftId:a.draftId,expectedRevision:1,patch:{constraints:['本人手改']}});
+  if(reason==='revoke'){
+   const {revision}=await a.call('policy');
+   await a.call('policy-save',{revision,change:{type:'revoke'}});
+  }
+ }finally{resume.resolve();}
+ const result=await sending;
+ assert.notEqual(result.turns.at(-1).state,'done');
+ assert.equal((await a.read()).revision,reason==='edit'?2:1);
+ assert.deepEqual((await a.read()).content.questions,[]);
+ assert.equal(f.calls.length,2);
+});
+
+test('04 Host derives a fresh conversation on explicit target change, keeping the draft and original owner consensus',async t=>{
+ const f=await fixture(t),a=await f.open(),item=f.add('承接案');
+ await a.call('create',{target:a.target});await a.grant();
+ f.queue.push(proposal(a.draftId));
+ await a.call('send',await a.prepare('首页上轮原话'));
+ const input={action:'retarget',draftId:a.draftId,expectedRevision:2,target:{caseId:item.id,version:item.revision},operationId:randomUUID()};
+ const moved=await f.draft(input);
+ assert.deepEqual(await f.draft(input),moved);
+ const now=await a.read();
+ assert.equal(now.revision,3);
+ assert.equal(now.history[2].predecessor.conversation,a.conversation);
+ assert.notEqual(now.conversation,a.conversation);
+ await a.call('view',{},404);
+ await f.draft({...input,operationId:randomUUID()},409);
+ const conversation=now.conversation;
+ const created=await a.call('create',{conversation,target:{kind:'case',part:'gsa',object:item.id,version:item.revision}});
+ const edited=await a.call('edit',{conversation,input:'案内继续',revision:created.thread.revision,scope:created.thread.scope});
+ const result=await a.call('send',{conversation,range:edited.range,operationId:randomUUID(),revision:edited.thread.revision,
+  modelRevision:edited.model.revision,expectedDraftRevision:3,maxTokens:300000});
+ assert.equal(result.turns.at(-1).state,'done');
+ assert.match(f.calls.at(-1)!,/触达前我审批/);
+ assert.doesNotMatch(f.calls.at(-1)!,/首页上轮原话|改稿已收到/);
+ assert.equal((await f.draft({action:'revision',draftId:a.draftId,revision:2})).target,null);
+ assert.equal(f.host.management.get('case',f.host.workspace.id,item.id).revision,item.revision);
+});
+
+test('02/17 semantic candidates stay within the visible set, metadata is not a read, restrictions isolate derivatives',async t=>{
+ const f=await fixture(t),a=await f.open();
+ const root=f.host.management,base=()=>({workspaceId:f.host.workspace.id,operationId:randomUUID()});
+ async function add(name:string,body:string){
+  const id=randomUUID();
+  await root.knowledge.confirm({...base(),id,baseVersion:0,expectedRevision:0,expectedVersion:0,
+   snapshot:{...emptyKnowledgeSnapshot(),name,body,source:'合成'},reason:''});
+  return {id,key:'knowledge:'+id+':1'};
+ }
+ const allowed=await add('供方承接','只限获准的准确知识原文'),other=await add('供方承接排除示例','明确排除正文');
+ await a.call('create',{target:a.target});await a.grant([other.key],true);
+ const view=await a.view();assert(view.authorized.includes(allowed.key));assert(!view.authorized.includes(other.key));
+ const find=(query:string)=>({name:'aurora_search_sources',args:{query,offset:'0'}});
+ f.queue.push(find('@related 供方承接'),find(allowed.key),proposal(a.draftId,[allowed.key]));
+ const sent=await a.call('send',await a.prepare('请核对这一条件'));
+ assert.equal(sent.turns.at(-1).state,'done');
+ assert.equal(sent.turns.at(-1).sources[0].level,'full');
+ assert.doesNotMatch(f.calls.join(''),/排除示例|明确排除正文/);
+ assert.doesNotMatch(f.calls[1]!,/只限获准的准确知识原文/);
+ assert(f.calls[1]!.includes(allowed.key));
+ if(process.env.AURORA_SEMANTICA_PYTHON)assert.match(f.calls[1]!,/ready/);
+ assert.match(f.calls[2]!,/只限获准的准确知识原文/);
+ assert.equal((await a.read()).revision,2);
+ root.knowledge.management.write({...base(),id:allowed.id,action:'restrict',expectedRevision:1,expectedVersion:1,baseVersion:1,text:''});
+ const next=await a.prepare('还有可用依据吗');
+ f.queue.push(find('@related 供方承接'),find(allowed.key));
+ await a.call('send',next);
+ assert.equal(f.calls.length,7);
+ assert.doesNotMatch(f.calls.slice(4).join(''),/只限获准的准确知识原文|排除示例|明确排除正文|改稿已收到/);
+});
+
+test('03 revisions retain user words and untouched constraints across successive suggestions and withdrawal',async t=>{
+ const f=await fixture(t),a=await f.open();
+ await a.call('create',{target:a.target});await a.grant();
+ const words=['四个客群','名单交运营','触达前我审批'];
+ for(const [i,word] of words.entries()){
+  const p=proposal(a.draftId,[],{questions:[word+'？']});
+  p.args.expectedRevision=String(i+1);f.queue.push(p);
+  const sent=await a.call('send',await a.prepare(word));
+  assert.equal(sent.turns.at(-1).state,'done');
+  const current=await a.read();
+  assert.equal(current.revision,i+2);
+  assert.deepEqual(current.content.questions,[word+'？']);
+  assert.deepEqual(current.content.constraints,['触达前我审批']);
+ }
+ const current=await a.view();
+ assert.deepEqual(current.exchanges.map((x:{question:string})=>x.question),words);
+ await f.draft({action:'save',draftId:a.draftId,operationId:randomUUID(),expectedRevision:4,patch:{constraints:['本人另行指定审批人']}});
+ await a.grant();
+ await a.call('send',await a.prepare('新授权范围'));
+ assert.match(f.calls.at(-1)!,/本人另行指定审批人/);
+ assert.doesNotMatch(f.calls.at(-1)!,/四个客群|名单交运营|触达前我审批/);
+});
+test('17 a single explicit budget is shared by all continuations, without charging background work',async t=>{
+ const f=await fixture(t),a=await f.open();
+ await a.call('create',{target:a.target});await a.grant();
+ const probe=await a.prepare('确认上界');
+ await a.call('send',probe);
+ const log=f.host.management.assistant.policy.history();
+ const cap=log.find(row=>row.operation===probe.operationId&&row.interaction)?.interaction?.reserved;
+ assert(cap&&cap>1);
+ f.queue.push(proposal(a.draftId));
+ const result=await a.call('send',{...await a.prepare('限一次请求'),maxTokens:cap});
+ assert.equal(f.calls.length,2);
+ assert.notEqual(result.turns.at(-1).state,'done');
+ assert.equal((await a.read()).revision,1);
+});
+test('04 discarded draft and other actors have no assistant continuation or global history entry',async t=>{
+ const f=await fixture(t),a=await f.open();
+ await a.call('create',{target:a.target});
+ await a.call('view',{actorId:'local:other'},403);
+ await a.call('view',{workspaceId:randomUUID()},403);
+ await a.call('edit',{input:'本人草稿',scope:{include:[],exclude:[],temporary:''},revision:1});
+ assert(!JSON.stringify(await a.call('list')).includes(a.conversation));
+ assert(!JSON.stringify(await a.call('headlines',{ids:[a.conversation]})).includes('本人草稿'));
+ await f.draft({action:'discard',draftId:a.draftId,expectedRevision:1,operationId:randomUUID()});
+ await a.call('view',{},404);
+ await a.call('create',{target:a.target},400);
+ assert.equal(f.calls.length,0);
+});
+
+test('02 historical task status and current self-completion are separate evidence and correction breaks reuse',async t=>{
+ const f=await fixture(t),a=await f.open(),root=f.host.management,w=f.host.workspace.id;
+ const base=()=>({workspaceId:w,operationId:randomUUID()});
+ const task=root.createTask({...base(),name:'改善复购'});
+ const done=root.selfCompletions.write({...base(),taskId:task.id,action:'complete',expectedRevision:1,note:'原始回访结论待核实'});
+ await a.call('create',{target:a.target});await a.grant([],false,true);
+ const view=await a.view();
+ const key=view.authorized.find((s:string)=>s.startsWith('memory:outcome:self:'));
+ assert(key);assert(view.authorized.includes('task:'+task.id));
+ f.queue.push({name:'aurora_search_sources',args:{query:key,offset:'0'}},proposal(a.draftId,[key]));
+ const sent=await a.call('send',await a.prepare('检查过往自做'));
+ assert.equal(sent.turns.at(-1).state,'done');
+ assert.match(f.calls[1]!,/原始回访结论待核实/);
+ root.selfCompletions.write({...base(),taskId:task.id,action:'correct',expectedRevision:2,completionId:done.record.id,reason:'原完成记录过早'});
+ assert(!(await a.view()).authorized.includes(key));
+ await a.call('send',await a.prepare('恢复后继续'));
+ assert.doesNotMatch(f.calls.at(-1)!,/原始回访结论待核实|改稿已收到/);
+});

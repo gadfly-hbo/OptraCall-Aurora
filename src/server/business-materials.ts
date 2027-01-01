@@ -67,10 +67,10 @@ export function businessMaterials(db:DatabaseSync,w:string,root:RootCommands,fol
  function entry(key:string){
   return db.prepare('SELECT * FROM library WHERE space=? AND key=?').get(space,key) as unknown as MaterialLog|undefined;
  }
- function access(processor:string,local=false){
+ function access(processor:string,local=false,excluded:string[]=[]){
   const p=policy.read(),c=authorized(p,processor);
   if(!c?.monthly||!local&&c.paused)return;
-  const deny=(key:string)=>!!p.limits[key]||p.grant?.excluded?.includes(key);
+  const deny=(key:string)=>excluded.includes(key)||!!p.limits[key]||p.grant?.excluded?.includes(key);
   function restricted(task:string,parent:string){
    if(task){
     if(deny('task:'+task))return true;
@@ -151,6 +151,24 @@ export function businessMaterials(db:DatabaseSync,w:string,root:RootCommands,fol
   if(!file||!c?.monthly||entry(key)?.status==='excluded'||!access(c.processor,true)?.allow(file)||
      folders.status('',true).waiting||!within(folders.folder(w),file.path)||version(file.path)!==file.version)throw Error('STALE');
   return file.path;
+ }
+ // An explicitly selected version only. No scan, learning receipt, file path or
+ // directory alias is exposed. Recheck all known origins after every await.
+ async function planningPage(key:string,page:number,processor:string,excluded:string[]){
+  const file=visible.get(key),auth=access(processor,false,excluded);
+  if(!file||!auth||!Number.isSafeInteger(page)||page<1||excluded.includes('business:'+key))return;
+  function current(){
+   const now=access(processor,false,excluded);
+   try{return !!file&&!!now&&now.id===auth?.id&&now.epoch===auth.epoch&&now.allow(file)&&
+    visible.get(key)?.version===file.version&&source(key)===file.path;}catch{return false;}
+  }
+  if(!current())return;
+  const data=await bytes(file.path,file.version);
+  if(hash(data)!==key||!current())return;
+  if(page!==1&&!/\.(pptx|xlsx)$/i.test(file.path))return;
+  const text=await extract(data,basename(file.path),page);
+  if(!text||text.includes('\0')||!current())return;
+  return {text,current};
  }
  function correct(key:string,prior:string,note:string){
   source(key);
@@ -252,5 +270,5 @@ export function businessMaterials(db:DatabaseSync,w:string,root:RootCommands,fol
   }
   return {tools,changed:changed.map(item),verify,start,finish};
  }
- return {scan,batch,entries,exclude,correct,source,errors:()=>errors};
+ return {scan,batch,planningPage,entries,exclude,correct,source,errors:()=>errors};
 }

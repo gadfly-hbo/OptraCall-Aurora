@@ -23,7 +23,7 @@ test('02/04 planning tool boundary never inherits ordinary writes or accepts an 
  const {w,api,home,thread}=fixture(t);
  for(const source of [home,thread]){
   const scope=await collectSources(api,w,source);
-  // Inject a proposed topic directly at the tool boundary. Public creation stays closed.
+  // Inject a proposed topic directly at the tool boundary. Public creation requires a bound draft.
   const planning={...source,target:{...source.target,part:'gsa' as const},input:'请帮我建立行动'};
   await assert.rejects(collectSources(api,w,planning),/INVALID_INPUT/);
   const tools=turnTools(api,w,planning,randomUUID(),scope);
