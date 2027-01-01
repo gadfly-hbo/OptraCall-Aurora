@@ -204,3 +204,29 @@ test('17 审阅后篡改稿件和过期来源在锁内中止',async t=>{
  assert.throws(()=>p.commit(),/REVISION_CONFLICT/);
  assert.equal(api.list('case',w).length,0);
 });
+
+test('T11 候选一反例，新增根、说明书事件与准确 V1 不能删除或改写',async t=>{
+ const {db,w,plans,start,b}=setup(t);
+ const out=(await plans.prepare(start().input,()=>true)).commit();
+ const task=out.bindings.find(x=>x.nodeId===b.nodeId)!;
+ for(const [table,trigger,sql] of [
+  ['root_events','no_delete',"DELETE FROM root_events WHERE kind='case' AND subject_id=?"],
+  ['root_events','no_delete','DELETE FROM root_events WHERE task_id=?'],
+  ['brief_events','no_delete','DELETE FROM brief_events WHERE task_id=?'],
+  ['brief_versions','immutable',"UPDATE brief_versions SET body='已改' WHERE document_id IN (SELECT id FROM brief_documents WHERE task_id=?)"],
+  ['brief_events','immutable',"UPDATE brief_events SET changes_json='{}' WHERE task_id=?"]
+ ] as const){
+  db.exec('SAVEPOINT defect');
+  const name=table+'_'+trigger;
+  const ddl=String(db.prepare('SELECT sql FROM sqlite_schema WHERE name=?').get(name)!.sql);
+  db.exec('DROP TRIGGER '+name);
+  assert.equal(db.prepare(sql).run(sql.includes('subject_id')?out.caseId:task.id).changes,1);
+  db.exec(ddl);
+  assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
+  assert(hasExpectedSchema(db,38));
+  assert.equal(validDecisionStore(db,w),false,sql);
+  assert.throws(()=>verifyDatabase(db,w,actor));
+  db.exec('ROLLBACK TO defect; RELEASE defect');
+ }
+ assert(validDecisionStore(db,w));
+});

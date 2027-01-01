@@ -6,6 +6,7 @@ import {uuid} from '../shared/cloud-knowledge.ts';
 import type {BackupCounts,WorkspacePersonal} from '../shared/backup.ts';
 import type {LocalActor} from '../shared/root-contracts.ts';
 import {verifyMailRecords,verifyMailFiles} from './agent-mail-backup.ts';
+import {validDecisionStore} from './gsa-decisions.ts';
 import {SCHEMA_VERSION} from './root-schema.ts';
 import {validateDatabase} from './core-storage.ts';
 import {snapshotOriginals} from './root-commands.ts';
@@ -179,6 +180,8 @@ export function protectOperations(current:DatabaseSync,incoming:DatabaseSync){
   retain('gsa_conflicts');
   if(Number(current.prepare('PRAGMA user_version').get()!.user_version)>=38&&current.prepare('SELECT 1 FROM gsa_decisions LIMIT 1').get()){
    if(Number(incoming.prepare('PRAGMA user_version').get()!.user_version)<38)throw new RequestError(409,'OPERATIONS_CHANGED');
+   const workspace=String(current.prepare('SELECT id FROM workspaces').get()!.id);
+   if(!validDecisionStore(incoming,workspace))throw new RequestError(409,'OPERATIONS_CHANGED');
    for(const table of ['gsa_decisions','gsa_bindings','gsa_intents'])retain(table);
    retain('root_operations','WHERE id IN (SELECT id FROM gsa_decisions UNION SELECT operation_id FROM gsa_bindings)');
   }

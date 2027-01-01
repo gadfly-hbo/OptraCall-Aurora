@@ -854,7 +854,18 @@ test('T11 v38 export and activation keep sealed history and never execute an int
   const prepared=await plan.prepare({conversation,range:'scope',operationId,impact,materials:[],previous:null,goal:'create'},()=>true);
   prepared.commit();
  }finally{db.close()}
- const data=await f.download(),v=await f.preview(data);
+ const data=await f.download();
+ for(const table of ['root_events','brief_events','brief_versions']){
+  const version=table==='brief_versions',name=table+(version?'_immutable':'_no_delete');
+  const source=new DatabaseSync(join(f.dataDir,'aurora.sqlite'),{readOnly:true});
+  let ddl:string;
+  try{ddl=String(source.prepare('SELECT sql FROM sqlite_schema WHERE name=?').get(name)!.sql);}finally{source.close()}
+  const mutation=version?"UPDATE brief_versions SET body='篡改'":"DELETE FROM "+table+" WHERE kind='task'";
+  const damaged=mailArchive(data,join(f.dataDir,'missing-'+table),'DROP TRIGGER '+name+';'+mutation+';'+ddl);
+  const refused=await f.post('preview',damaged);
+  assert.equal(refused.status,422,table);
+ }
+ const v=await f.preview(data);
  assert.equal(v.schema,38);
  assert.equal((await f.confirm(data,v.token)).status,200);
  await f.reopen();
