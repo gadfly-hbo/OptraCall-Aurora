@@ -314,7 +314,8 @@ test('17 a single explicit budget is shared by all continuations, without chargi
  f.queue.push(proposal(a.draftId));
  const result=await a.call('send',{...await a.prepare('限一次请求'),maxTokens:cap});
  assert.equal(f.calls.length,2);
- assert.notEqual(result.turns.at(-1).state,'done');
+ assert.equal(result.turns.at(-1).state,'failed');
+ assert.equal(result.turns.at(-1).error,'QUOTA');
  assert.equal((await a.read()).revision,1);
 });
 test('04 discarded draft and other actors have no assistant continuation or global history entry',async t=>{
@@ -348,4 +349,47 @@ test('02 historical task status and current self-completion are separate evidenc
  assert(!(await a.view()).authorized.includes(key));
  await a.call('send',await a.prepare('恢复后继续'));
  assert.doesNotMatch(f.calls.at(-1)!,/原始回访结论待核实|改稿已收到/);
+});
+
+test('17 single-turn permission is bound to the authorizing conversation, not a shared workspace target',async t=>{
+ const f=await fixture(t),a=await f.open(),b=await f.open();
+ await a.call('create',{target:a.target});await b.call('create',{target:b.target});
+ const view=await a.view(),policy=await a.call('policy'),operation=randomUUID();
+ await a.call('policy-save',{revision:policy.revision,change:{type:'grant',operation,range:view.range,modelRevision:view.model.revision,
+  grant:{mode:'once',business:true,knowledge:false,future:false}}});
+ await b.call('send',{...await b.prepare('另一个草稿'),operationId:operation},403);
+ assert.equal(f.calls.length,0);
+ const same=await a.call('send',{...await a.prepare('本轮讨论'),operationId:operation});
+ assert.equal(same.turns.at(-1).state,'done');assert.equal(f.calls.length,1);
+ assert.doesNotMatch(f.calls[0]!,/另一个草稿/);
+});
+test('02 partial knowledge page is an excerpt in the actual packet, activity and usage',async t=>{
+ const f=await fixture(t),a=await f.open(),id=randomUUID(),key='knowledge:'+id+':1';
+ await f.host.management.knowledge.confirm({workspaceId:f.host.workspace.id,operationId:randomUUID(),id,baseVersion:0,
+  expectedRevision:0,expectedVersion:0,snapshot:{...emptyKnowledgeSnapshot(),name:'长文',body:'a'.repeat(6300)+'正文结尾',source:'合成'},reason:''});
+ await a.call('create',{target:a.target});await a.grant([],true);
+ const req=await a.prepare('仅第一页');
+ f.queue.push({name:'aurora_search_sources',args:{query:key,offset:'0'}});
+ const sent=await a.call('send',req),turn=sent.turns.at(-1);
+ assert.equal(turn.sources[0].level,'excerpt');
+ const usage=f.host.management.assistant.policy.history().find(row=>row.operation===req.operationId&&row.read);
+ assert.equal(usage?.read?.level,'excerpt');assert.equal(usage?.read?.end,6000);
+ const activity=turn.activity.find((x:{label:string})=>x.label.includes('长文'));
+ assert.equal(activity.state,'excerpt');assert.deepEqual(activity.read,usage?.read);
+ assert.match(f.calls[1]!,/excerpt/);assert.doesNotMatch(f.calls[1]!,/正文结尾/);
+});
+
+for(const fromPlanning of [true,false])test('17 once grant cannot cross between planning and compose, planning first = '+fromPlanning,async t=>{
+ const f=await fixture(t),a=await f.open(),conversation=randomUUID();
+ await a.call('create',{target:a.target});
+ const compose=await a.call('create',{target:{...a.target,part:'compose',record:randomUUID()},conversation});
+ const current=fromPlanning?await a.view():compose;
+ const op=randomUUID(),policy=await a.call('policy');
+ await a.call('policy-save',{conversation:current.thread.conversation,revision:policy.revision,change:{type:'grant',operation:op,
+  range:current.range,modelRevision:current.model.revision,grant:{mode:'once',business:true,knowledge:false,future:false}}});
+ if(fromPlanning){
+  const edit=await a.call('edit',{conversation,revision:1,input:'普通讨论',scope:compose.thread.scope});
+  await a.call('send',{conversation,operationId:op,revision:edit.thread.revision,modelRevision:edit.model.revision,range:edit.range},403);
+ }else await a.call('send',{...await a.prepare('规划讨论'),operationId:op},403);
+ assert.equal(f.calls.length,0);
 });

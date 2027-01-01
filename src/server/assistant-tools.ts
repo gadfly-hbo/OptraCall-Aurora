@@ -270,7 +270,9 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
     const usage=t.kind==='task'&&exact?.key.startsWith('memory:')&&start===0?
      store.policy.memoryImpact(exact.key,thread.scope.exclude).filter(row=>row.id===t.object).slice(-3)
       .map(({draft,version,adoption,adoptedAt,businessEffect})=>({draft,version,adoption,adoptedAt,businessEffect})):undefined;
-    const result=exact?{...(usage?.length?{usage}:{}),...(exact.key==='guide:guide-settings'?{currentSettings}:{}),key:exact.key,title:exact.title,use:scope.use(exact),level:exact.level,start,total:exact.text.length,
+    const level=exact?.level==='full'&&(start>0||exact.text.length>6000)?'excerpt':exact?.level;
+    const read=scope.gsa&&exact&&level?{key:exact.key,digest:exact.digest,start,end:Math.min(start+6000,exact.text.length),level}:undefined;
+    const result=exact?{...(usage?.length?{usage}:{}),...(exact.key==='guide:guide-settings'?{currentSettings}:{}),key:exact.key,title:exact.title,use:scope.use(exact),level:scope.gsa?level:exact.level,start,total:exact.text.length,
        endExclusive:Math.min(exact.text.length,start+6000),complete:start===0&&exact.text.length<=6000,
        nextOffset:start+6000<exact.text.length?start+6000:null,text:exact.text.slice(start,start+6000)}
      :q==='@experience'&&directory?{notice:'仅为可探索线索，未经匹配。回读原文再判断条件和反例。',start,
@@ -284,21 +286,21 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
        ...(directory?.discovery&&!directory.discovery.complete?{
         notice:'仅为当前可核范围内的线索，补查不完整，不代表不存在。按需查阅原件或浏览 @experience。',
         ...(directory.discovery.next?{nextQuery:'@experience+'+directory.discovery.next+' '+q}:{})}:{}),
-       items:found.map(x=>({key:x.key,ref:reference(x.key),title:x.title,use:scope.use(x),level:x.level,basis:directory?.basis?.get(x.key)}))};
+       items:found.map(x=>({key:x.key,ref:reference(x.key),title:x.title,use:scope.use(x),level:scope.gsa?'metadata':x.level,basis:directory?.basis?.get(x.key)}))};
     store.amend(c,op,turn=>{
      requirePending(turn);
      for(const x of found){
       const src=metadata(x);
       if(!exact&&!['denied','unavailable','missing'].includes(src.level))src.level=q==='@experience'&&directory?'excerpt':'metadata';
-      if(exact&&src.level==='full'&&(start>0||exact.text.length>6000))src.level='excerpt';
+      if(exact&&level)src.level=level;
       const i=turn.sources.findIndex(s=>s.key===x.key);
       if(i<0)turn.sources.push(src);else if(exact)turn.sources[i]=src;
      }
-     turn.activity.push({label:exact?'读取 '+exact.title:'查找获准资料',state:exact?exact.level:'目录 '+found.length,at:now()});
+     turn.activity.push({...(read?{read}:{}),label:exact?'读取 '+exact.title:'查找获准资料',state:exact?read?.level??exact.level:'目录 '+found.length,at:now()});
     });
     const passage=JSON.stringify(result);
     store.policy.record({at:now(),operation:op,recipient:'本机',object:t.kind+':'+t.object,purpose:'资料查找',state:'本机检索',passages:scope.privateTurn||scope.gsa?[]:[passage],epoch:store.policy.read().epoch,grantId:store.policy.read().grant?.operation??'',processor:digest(api.processor?.()??''),
-     ...(scope.gsa&&exact?{read:{key:exact.key,digest:exact.digest,start,end:Math.min(start+6000,exact.text.length),level:exact.level}}:{}),
+     ...(read?{read}:{}),
      sources:[...scope.dependencyKeys,...found.filter(s=>scope.gsa||s.key.startsWith('knowledge:')||s.key.startsWith('task:')||s.key.startsWith('focus:')||s.key.startsWith('memory:')).map(s=>s.key)]});
     if(exact&&start<exact.text.length)scope.gsa?.read.add(exact.key);
     scope.passages.push(passage);

@@ -68,7 +68,6 @@ function category(error:unknown){
 }
 
 export function assistantHandler(api:AssistantAccess,w:string,actorId:string,sessions:ReturnType<typeof createManagementSessions>){
- const pending=new Map<string,{op:string;stopped:boolean}>();
  const watchers=new Set<ServerResponse>();
  // An invalidation carries no data or locators. Each refresh must pass
  // task-help's current authority and original-version checks again.
@@ -100,7 +99,7 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
  async function view(c:string):Promise<AssistantView>{
   const thread=index.read(c),ref=reference(thread);
   if(thread.target.part==='gsa'&&!api.drafts?.bound(c))reject();
-  const active=pending.get(c)?.op??sessions.active(ref)??null;
+  const active=sessions.active(ref)??null;
   let exchanges:AssistantView['exchanges']=[],historyUnavailable=false;
   const turns=index.turns(c);
   try{
@@ -165,7 +164,6 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
   if(!range||context.digest!==range)clash();
   const p=index.policy.read(),writing=thread.target.part==='writing';
   const draft=context.gsa;
-  const dispatch={op:operationId,stopped:false};
   if(gsa){
    if(!draft||draft.revision!==data.expectedDraftRevision)clash();
    if(!p.grant?.business||!processor()||p.state!=='active'||p.grant.mode==='case'||
@@ -188,7 +186,6 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
   const saved=api.modelSettings.read();
   if(!saved||saved.revision!==modelRevision)reject(409,'MODEL');
   function verify(){
-   if(dispatch.stopped)throw Error('CANCELLED');
    context.verifyAccess();
    if(automatic){
     const policy=index.policy.read();
@@ -256,7 +253,7 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
   const recipientProcessor=processor(),recipientLocation=api.location?.()??saved.route;
   const sourceKeys=gsa?[] as string[]:[...context.dependencyKeys,...context.eligible.filter(x=>x.key.startsWith('task:')).map(x=>x.key)];
   if(checking)sourceKeys.push(...context.catalog.filter(x=>/^(delivery|handoff|brief):/.test(x.key)).map(x=>x.key));
-  let requestNumber=0,reserved=0;
+  let requestNumber=0,reserved=0,exhausted=false;
   const record=(state:'提交待核对'|'确认接收'|'服务返回错误',tokens?:import('../../shared/assistant.ts').TokenParts)=>index.policy.record({
    ...(gsa?{interaction:{request:requestNumber,limit,reserved,...(tokens?{tokens}:{})}}:{}),
    at:new Date().toISOString(),object:thread.target.kind+':'+thread.target.object,operation:operationId,
@@ -271,7 +268,7 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
   const before=(payload:unknown,bound?:number)=>{
    if(gsa){
     verify();
-    if(!bound||!Number.isSafeInteger(bound)||bound<1||bound>limit-reserved)clash();
+    if(!bound||!Number.isSafeInteger(bound)||bound<1||bound>limit-reserved){exhausted=true;throw Error('QUOTA');}
     requestNumber++;reserved+=bound!;
    }
    const spans=new Map<number,number>();
@@ -335,34 +332,35 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
      turn.sources.push({...source,level:'metadata'});
    });
   }
-  if(draft)pending.set(c,dispatch);
   try{
+   if(draft){
+    // Remain inside the one management lease through async source validation.
+    // No yield between its final eligibility check and the SQLite receipt.
+    await sessions.port.withSession(token,operationId,async lease=>{
+     await lease.turn(thread.input);
+     const fresh=await collectSources(api,w,thread);
+     if(!lease.isCurrent())throw Error('CANCELLED');
+     if(fresh.stale||fresh.digest!==range||fresh.baseline!==context.baseline)clash();
+     fresh.verifyAccess();
+     verify();
+     const suggestion=draft.proposal;
+     index.finish(c,operationId,'done','',undefined,undefined,suggestion?()=>{
+      api.drafts!.propose(c,draft.draftId,draft.revision,suggestion.patch,{turn:operationId,sources:suggestion.sources,range});
+     }:undefined);
+    });
+    return;
+   }
    await sessions.port.start(token,operationId,unchanged?'提炼方法。':thread.input);
   }catch(error){
-   if(draft)pending.delete(c);
-   const code=dispatch.stopped?'CANCELLED':category(error);
+   const code=exhausted?'QUOTA':category(error);
    if(code==='CLEANUP_FAILED')reject(503,code);
    index.finish(c,operationId,code==='CANCELLED'?'cancelled':'failed',code);
    return;
   }
-  try{
-   if(draft){
-    const fresh=await collectSources(api,w,thread);
-    if(fresh.stale||fresh.digest!==range||fresh.baseline!==context.baseline)clash();
-    fresh.verifyAccess();
-   }
-   verify();
-   if(draft){
-    const suggestion=draft.proposal;
-    index.finish(c,operationId,'done','',undefined,undefined,suggestion?()=>{
-     api.drafts!.propose(c,draft.draftId,draft.revision,suggestion.patch,{turn:operationId,sources:suggestion.sources,range});
-    }:undefined);
-    return;
-   }
-  }catch{
-   index.finish(c,operationId,dispatch.stopped?'cancelled':'failed',dispatch.stopped?'CANCELLED':'SOURCE_CHANGED');
+  try{verify();}catch{
+   index.finish(c,operationId,'failed','SOURCE_CHANGED');
    return;
-  }finally{if(draft)pending.delete(c);}
+  }
   if(reading&&!context.carried.size){index.finish(c,operationId,'failed','EVIDENCE');return;}
   if(evidence){
    const now=await collectSources(api,w,thread,context.omitted).catch(()=>null);
@@ -546,12 +544,11 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
      for(const item of policyView().objects)if(item.version)keys.push(item.key+':'+item.version);
     if(!scoped&&change.grant.business&&(change.grant.mode==='workspace'||change.grant.mode==='custom'&&change.grant.source==='space'))
      for(const task of api.workspaceHub(w).tasks)keys.push('task:'+task.id);
-    index.policy.save(x.revision,change,processor(),thread.target.kind+':'+thread.target.object,keys);
+    const subject=context.gsa?'gsa:'+thread.conversation:thread.target.kind+':'+thread.target.object;
+    index.policy.save(x.revision,change,processor(),subject,keys);
    }else index.policy.save(x.revision,change,processor());
    if(index.policy.read().epoch!==epoch)for(const thread of index.list()){
     const ref=reference(thread),active=sessions.active(ref);
-    const dispatch=pending.get(thread.conversation);
-    if(dispatch)dispatch.stopped=true;
     if(active)await sessions.port.stop(ref,active);
    }
    if(change.type==='continuity'||change.type==='learningPause'&&!change.value||change.type==='resume'||change.type==='discovery'&&change.value)worker.wake();
@@ -608,7 +605,7 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
    if(typeof x.revision!=='number')clash();
    const ref=reference(thread),active=sessions.active(ref);
    if(thread.target.part==='gsa'&&!api.drafts?.bound(c))reject();
-   if(pending.has(c)||(thread.target.part==='check'||thread.target.part==='gsa')&&active)clash();
+   if((thread.target.part==='check'||thread.target.part==='gsa')&&active)clash();
    const changed=active&&digest(x.scope)!==digest(thread.scope);
    index.edit(c,x.revision as number,{scope:x.scope as Thread['scope'],input:x.input as string});
    if(active&&changed)await sessions.port.stop(ref,active);
@@ -619,7 +616,7 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
    keys('operationId');
    const thread=index.read(c),id=identity(thread);
    const turn=index.turns(c).find(t=>t.operationId===x.operationId);
-   if(!turn||pending.has(c)||sessions.port.busy(reference(thread)))return clash();
+   if(!turn||sessions.port.busy(reference(thread)))return clash();
    const op=turn.operationId;
    // Only a matching business receipt may resolve an interrupted write.
    if(turn.activity.some(a=>a.state==='unknown')||turn.suggestions.some(s=>s.state==='unknown')){
@@ -642,10 +639,7 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
    await settle(thread,turn);
   }else if(action==='stop'){
    keys('operationId');
-   const dispatch=pending.get(c);
-   if(typeof x.operationId!=='string'||dispatch&&dispatch.op!==x.operationId)reject(409,'NOT_ACTIVE');
-   if(dispatch)dispatch.stopped=true;
-   if(!await sessions.port.stop(reference(index.read(c)),x.operationId)&&!dispatch)reject(409,'NOT_ACTIVE');
+   if(typeof x.operationId!=='string'||!await sessions.port.stop(reference(index.read(c)),x.operationId))reject(409,'NOT_ACTIVE');
   }else if(action==='forget'){
    keys('revision');
    const thread=index.read(c);

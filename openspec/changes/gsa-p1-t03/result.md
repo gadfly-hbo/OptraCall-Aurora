@@ -20,3 +20,13 @@
 | A17 越权、停止、处理位置和额度 | 工具白名单、模型切换、撤权、超额、未知上界、材料变版、最终答复期间取消和手改。 | 通过。无真模型调用，后台学习额度独立。 |
 
 整合后 npm run typecheck、npm run check:boundaries、node --test --test-concurrency=3 tests/server/{gsa-*,assistant-*,pi-*,workspace-backup,four-iterations}.test.ts 通过，117 项无跳过。包含 GSA 两组工具与 Host 联验、旧助手契约和 Pi 回归。完整候选、非作者矩阵及主线证据见 [#340](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/340)。没有新增用户可操作入口，不启动 T04。M02–04、M17 与真实产品验收待另行授权。
+
+## 非作者首轮反例与更正
+
+7f5ecfef 初审 FAIL。作者本地全量虽通过，独立复核另发现三项阻塞。保留 review-7f5ecfef.md、首次检查回执、合成探针和失败输出，见本机工程交付 340 与 [工单更正记录](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/340#issuecomment-8280785643)。
+
+1. 一次授权以前只绑定对象，另一份稿及普通讨论能借用。限单次、当前工作和仅附带资料的授权改核本人规划 conversation。补同目标两稿、compose 双向隔离及原会话仍可用的断言。空间长期授权范围保持原规则。future=false 不自动纳入未列入授权目录的 Case。
+2. 长知识只读前 6000 字，旧活动和用量仍报全文。模型回包、回合来源、活动和读取回执统一按实际节选，保留字符范围。复现后验证尾文未送出。
+3. 按 IN03 去掉助手自建的占用与停止状态。直接在既有 management port.withSession 租约内完成推理、来源重查与同步事务，停止、配置失效与清理由公共域统一处理。额度不足或上界未知单列 QUOTA，保留未调用状态。
+
+修正后定向回归 121 项通过，无跳过。原全量与首评不作为修正候选通过依据。修正后的独立报告、全量与实际 CI 分别由 #340 索引。

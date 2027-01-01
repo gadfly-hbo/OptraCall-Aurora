@@ -622,7 +622,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
  // Local placeholders explain unavailable references. Never expose them as search hits.
  const parentExcluded=(t.kind==='case'||t.kind==='task')&&scope.exclude.includes(t.kind+':'+id);
  const locked=t.kind==='case'&&(grant?.excluded?.includes('focus:'+id)||grant?.excluded?.includes('case:'+id))||grant?.mode==='case'&&parentKey!=='case:'+grant.caseId||local(owner)||local(parentKey)||['paused','revoked'].includes(policy.state)||
-  (!!grant&&(grant.processor!==digest(processor??'')||(attachedOnly||['work','once'].includes(grant.mode))&&grant.object!==owner));
+  (!!grant&&(grant.processor!==digest(processor??'')||(attachedOnly||['work','once'].includes(grant.mode))&&grant.object!==(gsa?'gsa:'+thread.conversation:owner)));
  // Excluding a record in a different entry point excludes its aliases too.
  const withheldRecords=new Set<string>();
  for(const raw of [...scope.exclude,...grant?.excluded??[],...Object.keys(policy.limits).filter(k=>policy.limits[k])]){

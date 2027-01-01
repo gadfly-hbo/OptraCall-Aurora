@@ -29,6 +29,7 @@ export interface Suggestion {
  title:string;text:string;state:'pending'|'prepared'|'discarded'|'applied'|'unknown';baseline:string;reviewedBaseline?:string;operationId?:string;selection?:TextSelection;appliedDigest?:string;
 }
 export interface Activity {
+ read?:Usage['read'];
  label:string;state:string;field?:'name'|'priority'|'dueDate';operationId?:string;before?:string;after?:string;at:string;
 }
 export interface PlanChange {
