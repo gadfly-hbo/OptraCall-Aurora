@@ -232,9 +232,11 @@ test('T04/05/06 unified Pi discussion, private generation, tree edits, recovery,
   await input.fill('规划复购试点安排');await input.press('Enter');await wait(answer);await done();
   await generate.click();await click('查看影响');await wait('提交影响');
   const submittedBefore=await formal(),callsBeforeCommit=seen.length;
+  const draftURL=page.url();
+  let firstSubmission;
   await snap('submit-review');
   await page.route('**/api/assistant/submit',async route=>{
-   const response=await route.fetch();assert.equal(response.status(),200);await route.abort();
+   const response=await route.fetch();assert.equal(response.status(),200);firstSubmission=await response.json();await route.abort();
   },{times:1});
   await click('确认提交');await wait('提交结果待核');await snap('submit-offline');
   await page.reload();await click('查询原回执');await wait('已提交到 Case');
@@ -249,6 +251,21 @@ test('T04/05/06 unified Pi discussion, private generation, tree edits, recovery,
   assert.deepEqual(after.calendar,submittedBefore.calendar);
   assert.equal(events.filter(x=>x==='/api/assistant/submit').length,1);
   assert.equal(seen.length,callsBeforeCommit);
+  await click('讨论新意图');
+  patch({outline:{goal:'试点确认',strategies:[{title:'追加策略',actions:[{title:'核对人数',assignee:'本人',brief:'补充',due:''}]}]}});
+  answer='已准备追加。';await send('再加核对人数的任务');await wait(answer);await done();
+  await generate.click();await click('查看影响');await click('确认提交');await wait('已提交到 Case');
+  const banner=page.locator('.gi-receipt');
+  assert.match(await banner.innerText(),/V2/);
+  const afterAppend=seen.length;
+  await page.goto(draftURL);await wait('已提交到 Case');await banner.locator('summary').click();
+  assert.match(await banner.innerText(),/V1/);
+  assert((await banner.innerText()).includes(firstSubmission.operationId));
+  assert.equal(await banner.locator('li').count(),4);await snap('submit-first');
+  await page.reload();await wait('已提交到 Case');assert.match(await banner.innerText(),/V1/);
+  await click('返回 Case');await page.locator('.sc-row').getByText('试点确认',{exact:true}).first().click();
+  await wait('已提交到 Case');assert.match(await banner.innerText(),/V2/);
+  assert.equal(events.filter(x=>x==='/api/assistant/submit').length,2);assert.equal(seen.length,afterAppend);
   // Simulate a busy observation stream, never an unavailable write API.
   await page.route('**/api/personal-link',r=>r.fulfill({status:503}));
   async function revoke(){

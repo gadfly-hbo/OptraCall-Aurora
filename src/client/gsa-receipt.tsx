@@ -8,8 +8,14 @@ export function CaseReceipt({w,actor,id,go,names}:{w:string;actor:string;id:stri
  const [value,set]=useState<Submission>(),[failed,fail]=useState(false),[attempt,retry]=useState(0);
  useEffect(()=>{
   let live=true;
-  void assistantClient(w,actor).submission('','',id).then(v=>{
-   if(live){fail(false);set(v.state==='committed'?v:undefined)}
+  const ref=window.history.state?.gsaReceipt;
+  const api=assistantClient(w,actor),exact=ref?.caseId===id&&!!ref.draftId&&!!ref.operationId;
+  const read=exact?api.submission(ref.draftId,ref.operationId):api.submission('','',id);
+  void read.then(v=>{
+   if(live){
+    const saved=v.state==='committed'&&v.caseId===id?v:undefined;
+    fail(exact&&!saved);set(saved);
+   }
   },()=>{if(live){set(undefined);fail(true)}});
   return ()=>{live=false};
  },[w,actor,id,attempt]);

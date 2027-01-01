@@ -153,7 +153,7 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
    first.current='';
    try{
     const saved=await api.submission(draftId);
-    if(live&&saved.state==='committed'){go('/cases/'+saved.caseId);return}
+    if(live&&saved.state==='committed'){arrive(saved);return}
    }catch{/* An unverified draft remains hidden. */}
    if(live){hide(true);lock(false);warn('讨论暂不可读，请核对身份和当前空间。')}
   });
@@ -263,9 +263,15 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
   await api.dropPreview(conversation,impact.key);ticket.current='';
   inspect(undefined);if(later)home();
  }
- function arrive(caseId:string){
-  localStorage.removeItem(storage);
-  if(active.current){changed();go('/cases/'+caseId)}
+ function arrive(saved:import('../shared/gsa.ts').Submission){
+  if(!active.current)return;
+  const {caseId,operationId}=saved;
+  changed();go('/cases/'+caseId);
+  // A normal Case entry still opens the latest receipt. Refresh and Back
+  // on this history entry must retain the exact submission, even after V2.
+  const h=window.history;
+  h.replaceState({...h.state,gsaReceipt:{caseId,draftId,operationId}},'',location.href);
+  if(localStorage.getItem(storage)===operationId)localStorage.removeItem(storage);
  }
  async function commit(){
   if(!impact||!view||input||!preview||impact.counts.pending||pending)return;
@@ -279,13 +285,13 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
    try{
     const saved=await api.submit(conversation,draftId,op,{key:impact.key,picks:impact.picks,
      revision:view.thread.revision,expectedDraftRevision:impact.revision,range:view.range});
-    arrive(saved.caseId);
+    arrive(saved);
    }catch(e){
     if(!active.current)return;
     const code=e instanceof Error?e.message:'';
     if(['REVISION_CONFLICT','OPERATION_CONFLICT','INVALID_INPUT','INVALID_STATE','FORBIDDEN'].includes(code)){
      const result=await api.submission(draftId,'').catch(()=>null);
-     if(result?.state==='committed'){arrive(result.caseId);return}
+     if(result?.state==='committed'){arrive(result);return}
      if(result?.state==='absent'){
       localStorage.removeItem(storage);inspect(undefined);
       report(code==='INVALID_STATE'||code==='INVALID_INPUT'?'未提交，改动已回滚。请核对草稿。':'预览已失效，请重新核对。');
@@ -302,7 +308,7 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
    if(e instanceof Error&&e.message==='REVISION_CONFLICT')return api.submission(draftId);
    throw e;
   });
-  if(result.state==='committed')arrive(result.caseId);
+  if(result.state==='committed')arrive(result);
   else if(result.state==='absent'){
    localStorage.removeItem(storage);
    report('原操作未提交，请重新审阅。');
