@@ -48,6 +48,15 @@ export async function handleActions({page,host,receipt,post,click,wait,snap,resu
  await field('核对依据').selectOption('handoff:'+handoff.id);
  const submit=async (title,body)=>{
   await field('交付名称').fill(title);await field('成果正文').fill(body);await click('导入并校验本地材料');await close();
+  // Check the material and exact Brief displayed by the reader before evaluating it.
+  const card=page.locator('.delivery-card').filter({has:page.getByText(title,{exact:true})});
+  await card.getByRole('button',{name:'阅读交付与原件',exact:true}).click();
+  const reader=page.locator('.delivery-reader');
+  await reader.getByText(body,{exact:true}).waitFor();
+  await reader.getByText('阅读冻结要求与准确资料',{exact:true}).click();
+  const basis=await reader.locator('.delivery-basis').innerText();
+  assert(basis.includes('说明书 v2')&&basis.includes('20%')&&basis.includes('审批'));
+  await page.keyboard.press('Escape');await close();
  };
  await submit('候选分组方案','B1 至 B4 各留一成作对照，待审批，未触达。');
  await click('验收此份交付');await click('要求补充');
