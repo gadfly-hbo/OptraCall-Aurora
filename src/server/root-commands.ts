@@ -604,7 +604,8 @@ export async function prepareComposition(db:DatabaseSync,w:string,actor:LocalAct
  const ids=new Set(plan.children.map(uuid));
  if(ids.has(parent)||ids.size!==plan.children.length)fail('OPERATION_CONFLICT');
  const preparedIds=[...(plan.goal?[plan.goal.operationId]:[]),...plan.tasks.map(t=>t.operationId)];
- if(!ids.size||new Set(preparedIds).size!==preparedIds.length||preparedIds.some(id=>!ids.has(id)))fail('INVALID_INPUT');
+ // A confirmed all-reuse decision has a parent receipt but no domain mutations.
+ if(new Set(preparedIds).size!==preparedIds.length||preparedIds.some(id=>!ids.has(id)))fail('INVALID_INPUT');
  const exists=(id:string)=>db.prepare('SELECT 1 FROM root_operations WHERE id=?').get(id);
  let next:number|undefined;
  const child:typeof runOperation=(connection,space,owner,id,request,action,error)=>{
