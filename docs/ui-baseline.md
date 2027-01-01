@@ -12,6 +12,8 @@
 
 按受影响范围选用。后续获批增量仅覆盖明确变更的部分，版本号在各自产品和阶段内比较。
 
+**独立端 GSA 第一阶段 v0.1**　[冻结范围和原件](gsa-phase1/README.md) · [V2 意图讨论至确认提交](gsa-phase1/v0.1/demo-v2/Aurora-GSA-v2.html) · [V3 提交后接续](gsa-phase1/v0.1/demo-v3/Aurora-GSA-v3.html)。第一阶段按 V2 及获批方案核对，V3 用于后续衔接，不替换首轮首页。仅覆盖五入口中明确调整的交互。2027-01-01 正式冻结，暂不启动开发。
+
 **Aurora for Buddy 极简化 v0.1**　[冻结专题、方案与可点击 Demo](../openspec/changes/buddy-minimal/spec.md) · [执行清单](../openspec/changes/buddy-minimal/tasks.md)。仅覆盖个人及本机联用面板的明确增量。独立端、业务契约与其他宿主保持原范围。
 
 **独立端五入口 V1.2**　[冻结基准与覆盖范围](../openspec/changes/standalone-five-v12/spec.md) · [执行清单](../openspec/changes/standalone-five-v12/tasks.md)。首页、任务、日历、Case、知识；星图仍在 Case 内。运行采用另核。
