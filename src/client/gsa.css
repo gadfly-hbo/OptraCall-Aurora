@@ -1,0 +1,69 @@
+.six .vhome{padding:clamp(86px,26.8vh,320px) 26px 40px}
+.gs-title h1,.vbox h1{font-size:28px;letter-spacing:-.75px;line-height:1.36;margin:0}
+#vx .vbox h1{margin-bottom:20px}
+.six .gs-case button:focus-visible{outline-offset:0}
+.six .vbox .vfield,.gs-editor{display:block;height:auto;padding:13px 14px 11px;border-radius:16px;border:1px solid var(--edge);background:var(--paper);box-shadow:0 5px 22px #17315712}
+.six .vbox .vfield:focus-within,.gs-editor:focus-within{border-color:color-mix(in srgb,var(--accent) 50%,var(--edge))}
+#vx #vh,.six .gs-editor textarea{display:block;box-sizing:border-box;width:100%;height:70px;max-height:180px;font:inherit;line-height:1.6;resize:vertical;color:var(--ink);border:0;background:transparent;outline:none;padding:0;box-shadow:none}
+.gs-tools,.gs-short,.gs-case,.gs-flow,.gs-title,.gs-flow span,.gs-recent button{display:flex;align-items:center;gap:12px}
+.gs-tools{min-height:34px;flex-wrap:wrap;gap:6px}
+.gs-tools small,.gs-recent span,.gs-title h1{flex:1;min-width:0}
+.gs-tools small,.gs-page small,.gs-tools details,.gs-recent small{color:var(--muted);font-size:12px}
+.gs-tools details{max-width:100%}
+.gs-tools input[type=number]{width:98px}
+.six button.gs-send,.six button.gs-primary,.six button:is(.gs-send,.gs-primary):hover:not(:disabled){display:grid;place-items:center;border-radius:10px;background:var(--accent);color:var(--paper);font-weight:550}
+.six .gs-send{width:34px;height:34px}
+.gs-send svg{transform:rotate(-90deg)}
+.gs-send:disabled,.gs-primary:disabled{opacity:.45}
+.gs-short{margin:17px 0 38px}
+.gs-short button,.gs-case button{font-size:14px;color:var(--accent)}
+.gs-short button{padding:6px 11px;border:1px solid var(--edge);border-radius:9px}
+.gs-recent h2,.gs-recap h2{font-size:15px;margin:0 0 9px}
+.gs-recent button{width:100%;text-align:left;border-bottom:1px solid var(--line);padding:12px 4px}
+.gs-recent span,.gs-case button,.gs-title h1{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.gs-recent button:hover,.gs-short button:hover{background:var(--hover)}
+.gs-case{flex-wrap:wrap;margin:12px 0}
+.gs-case button{max-width:100%}
+.gs-wrap{width:min(924px,calc(100% - 90px));margin:auto;padding-bottom:20px;overflow-wrap:anywhere}
+.gs-flow{height:70px;color:var(--muted);font-size:13px}
+.gs-flow span{gap:7px}
+.gs-tools details[open]{order:1;flex-basis:100%}
+.gs-recent p{color:var(--muted);font-size:14px}
+.gs-recent button small{color:var(--muted)}
+.gs-flow span[aria-current],.gs-answer strong,.gs-panel button,.gs-page summary{color:var(--accent)}
+.gs-flow span+span:before{content:"";width:28px;height:1px;background:var(--edge);margin-right:6px}
+.gs-flow b{display:grid;place-items:center;border-radius:50%;border:1px solid var(--edge);height:21px;width:21px}
+.gs-flow [aria-current] b{background:var(--accent);color:var(--paper);border:none}
+.gs-title span{font-size:12px;background:#fff4da;color:#955800;padding:4px 10px;border-radius:20px}
+.gs-title span:before{content:"●";margin-right:6px}
+.gs-grid{display:grid;grid-template-columns:minmax(0,1fr) 270px;align-items:start;gap:38px;margin-top:28px}
+.gs-chat{min-width:0;display:flex;flex-direction:column;height:max(475px,calc(100dvh - 200px));gap:16px}
+.gs-messages{flex:1;overflow:auto;padding:2px 6px 5px 1px}
+.gs-page p{margin:6px 0;white-space:pre-wrap;line-height:1.7}
+.gs-page .gs-mine{width:fit-content;margin:3px 0 22px auto;padding:11px 16px;border-radius:16px 16px 4px 16px;background:var(--tint);max-width:88%}
+.gs-answer{margin:0 0 24px}
+.gs-answer strong{font-size:14px}
+.gs-page summary{cursor:pointer;font-size:13px}
+.gs-panel{border:1px solid var(--edge);border-radius:12px;padding:16px 18px;margin:10px 0 18px;font-size:14px}
+.gs-panel button{margin:10px 12px 0 0}
+.gs-panel label{display:block;margin:10px 0}
+.gs-recap{border:1px solid var(--line);background:var(--hover);border-radius:15px;padding:19px;font-size:14px}
+.gs-recap section{margin:18px 0}
+.gs-recap section+section{border-top:1px solid var(--line);padding-top:16px}
+.gs-recap details{margin:9px 0}
+.gs-recap small{display:block}
+.six .gs-primary{width:100%;margin:20px 0 10px;padding:10px}
+.gs-recap .text-link{margin-top:12px}
+@media(max-width:760px){
+ .six .vhome{padding:12vh 16px 20px}
+ .gs-wrap{width:calc(100% - 32px)}
+ .gs-grid{display:flex;flex-direction:column;gap:18px;margin-top:16px}
+ .gs-grid>*{width:100%}
+ .gs-chat{height:auto}
+ .gs-messages{max-height:45dvh;flex:auto}
+ .gs-recap{padding:15px}
+ .gs-flow{gap:6px;font-size:12px}
+ .gs-flow b{display:none}
+ .gs-flow span+span:before{width:8px;margin:0}
+ .gs-title h1,.vbox h1{font-size:22px}
+}

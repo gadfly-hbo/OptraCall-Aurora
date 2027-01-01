@@ -1,0 +1,302 @@
+import {useEffect,useRef,useState,type RefObject} from 'react';
+import {complete,type DraftTarget,type Content} from '../shared/gsa.ts';
+import type {ManagementDirectory} from '../shared/management-contracts.ts';
+import type {AssistantView,PolicyView} from '../shared/assistant.ts';
+import {assistantClient,levels} from './assistant-api.ts';
+import {begin,discussionPath,draftCommand,enter,recent,type DiscussionRef} from './gsa-api.ts';
+import {createCaseStrategyClient} from './case-strategy-api.ts';
+import {readCaseGoal} from './case-goal-api.ts';
+import {createTaskClient} from './task-api.ts';
+import {quickReceipt} from './task-forms.tsx';
+import {useLinkChanges} from './link-changes.ts';
+import {uiText} from './language.ts';
+import {Icon} from './ui.tsx';
+
+type Props={directory:ManagementDirectory;caseId:string;draftId:string;go(s:string):void;home():void;menu():void;changed():void;first:RefObject<string>};
+type Session=Awaited<ReturnType<typeof enter>>;
+export function CaseDiscussions({id,closed,go}:{id:string;closed:boolean;go:Props['go']}){
+ const [rows,set]=useState<DiscussionRef[]>([]);
+ useEffect(()=>{let live=true;void recent().then(x=>{if(live)set(x.filter(h=>h.target?.caseId===id))},()=>{});return ()=>{live=false}},[id]);
+ return <div className="gs-case"><button className="text-link" onClick={()=>go('/?view=discussion'+(closed?'':'&case='+id))}>
+ {uiText(closed?'另开讨论':'讨论新意图')}</button>
+ {rows.map(h=><button className="text-link" key={h.draftId} onClick={()=>go(discussionPath(h.draftId))}>{uiText('继续讨论')} · {h.intent}</button>)}</div>
+}
+
+function Coverage({w,target}:{w:string;target:NonNullable<DraftTarget>}){
+ const [lines,set]=useState<string[]>([]),[failed,fail]=useState(false);
+ useEffect(()=>{
+  const c=new AbortController(),id=target.caseId;
+  void Promise.all([readCaseGoal(w,id,c.signal),createCaseStrategyClient().view(w,id,c.signal)]).then(([goal,work])=>{
+   if(c.signal.aborted)return;
+   if(goal.item.revision!==target.version||work.item.revision!==target.version){fail(true);return}
+   const g=goal.definition;
+   set([g?g.name+' · V'+g.version:uiText('尚未关联主目标'),...work.strategies.map(s=>s.name),
+    ...work.tasks.map(({item:x})=>x.name+' · '+uiText(x.status==='done'?'已完成':x.status==='terminated'?'已终止':x.status==='review'?'待验收':'在办'))]);
+  },()=>{if(!c.signal.aborted)fail(true)});
+  return ()=>c.abort();
+ },[w,target.caseId,target.version]);
+ return <section className="gs-panel"><strong>{uiText('当前目标与已有工作')}</strong>
+ {failed?<p>{uiText('本案资料未核全，请返回原案核对。')}</p>:lines.map((s,i)=><p key={i}>{s}</p>)}</section>
+}
+
+function Outline({content:c}:{content:Content}){
+ const nodes=c.nodes??[],actions=nodes.filter(x=>x.kind==='action');
+ return <>
+ <section><small>{uiText('拟定目标')}</small><p>{nodes.find(x=>x.kind==='goal')?.title??uiText('待讨论')}</p></section>
+ <section><small>{uiText('策略方向')}</small>{nodes.filter(x=>x.kind==='strategy').map((s,i)=><div key={s.nodeId}><p>S{i+1}　{s.title}</p>
+ {actions.map((a,j)=>a.parent===s.nodeId&&<details key={a.nodeId}><summary>A{j+1}　{a.title} · {a.assignee||uiText('待分工')}</summary>
+ <p>{a.due||uiText('未排期')}</p><p>{a.brief||uiText('说明待补充')}</p></details>)}</div>)}</section>
+ {!!actions.length&&<small>{uiText('行动分工')} · {actions.length}</small>}
+ {!!c.constraints.length&&<section><small>{uiText('已记录的条件')}</small>{c.constraints.map((s,i)=><p key={i}>{s}</p>)}</section>}
+ {!!c.questions.length&&<section><small>{uiText('待定')}</small>{c.questions.map((s,i)=><p key={i}>{s}</p>)}</section>}
+ </>
+}
+
+function authorized(p:PolicyView,v:AssistantView){
+ const g=p.grant;
+ return !!(p.valid&&v.model?.revision===p.modelRevision&&p.state==='active'&&g?.business&&
+  (g.mode==='workspace'||g.mode==='custom'&&g.source==='space'||g.mode==='work'&&g.object==='gsa:'+v.thread.conversation));
+}
+
+export function Discussion({directory:d,draftId,caseId,first,go,menu,home,changed}:Props){
+ const api=assistantClient(d.workspace.id,d.actor.id);
+ const [fallback,watch]=useState(true);
+ const [session,set]=useState<Session>(),[input,edit]=useState(''),[busy,lock]=useState(!!draftId);
+ const [message,warn]=useState(''),[sending,track]=useState(''),[confirm,ask]=useState(false),[continuing,resume]=useState(false);
+ const [allowWork,work]=useState(false),[cap,limit]=useState(300000),[checking,check]=useState(false);
+ const [invalid,hide]=useState(false),[conflict,hold]=useState(false),[disconnected,offline]=useState(false);
+ const active=useRef(false),writing=useRef(false),messages=useRef<HTMLDivElement>(null);
+ const attempt=useRef({text:'',op:crypto.randomUUID()}),sequence=useRef(0),reading=useRef(0);
+ const view=session?.view,plan=view?.planning,policy=session?.policy,conversation=session?.ref.conversation??'';
+ const item=d.cases.find(x=>x.id===(session?.ref.target?.caseId??caseId));
+ const target=session?.ref.target??(item?{caseId:item.id,version:item.revision}:null);
+ const blocked=invalid||disconnected||conflict||!!plan?.restricted||!!view?.stale||!!view?.historyUnavailable||!!draftId&&!plan||
+  !!(target||caseId)&&(!item||item.status==='closed'||item.revision!==target?.version);
+ const preview=plan?.generated&&!continuing&&!blocked&&!input&&!view?.thread.input;
+ const last=view?.turns.at(-1),unknown=last?.state==='unknown';
+ const waiting=sending||view?.active;
+ const grant=!!(policy&&view&&view.model&&!authorized(policy,view));
+ const repeatOnce=policy?.grant?.mode==='once'&&policy.grant.object==='gsa:'+conversation&&!!last;
+ const content=!blocked?plan?.content:undefined;
+ const choices=content?.cases??[];
+ const single=content?.single;
+ const original=session?.ref.intent;
+ function apply(s:Session,keep=false){
+  set(s);hide(false);offline(false);hold(false);ask(false);
+  if(!keep)edit(s.view.thread.input||(!s.view.turns.length&&s.view.thread.revision===1?s.ref.intent:''));
+ }
+ async function run(fn:()=>Promise<void>){
+  if(writing.current)return;
+  writing.current=true;lock(true);warn('');sequence.current++;
+  try{await fn()}catch(e){
+   if(!active.current)return;
+   const code=e instanceof Error?e.message:'';
+   if(['REVISION_CONFLICT','OPERATION_CONFLICT','BUSY'].includes(code))hold(true);
+   else if(code==='FORBIDDEN')hide(true);
+   else offline(true)
+  }finally{writing.current=false;if(active.current){lock(false);track('')}}
+ }
+ async function send(s:Session,text:string,approve=false){
+  const c=s.ref.conversation;
+  let v=s.view,p=s.policy;
+  if(!v.model||!authorized(p,v)&&!approve||v.stale||v.historyUnavailable||!v.planning||v.planning.restricted||v.planning.content.cases?.length)return;
+  const operationId=crypto.randomUUID();
+  if(approve){
+   p=await api.savePolicy(p.revision,{type:'grant',operation:operationId,range:v.range,modelRevision:v.model.revision,
+    grant:{mode:allowWork?'work':'once',business:true,knowledge:false,future:false}},c);
+   v=await api.request(c);
+  }
+  if(!active.current||!v.model||v.thread.revision!==s.view.thread.revision||v.draftRevision!==s.view.draftRevision||
+     v.planning?.restricted||v.range!==s.view.range&&!approve||v.thread.target.part!=='gsa')throw Error('REVISION_CONFLICT');
+  if(v.thread.input!==text){
+   const before=v;
+   v=await api.request(c,'edit',{input:text,scope:v.thread.scope,revision:v.thread.revision});
+   if(v.range!==before.range||v.draftRevision!==before.draftRevision||v.model?.revision!==before.model?.revision)throw Error('REVISION_CONFLICT');
+  }
+  if(!active.current||!v.model)return;
+  set({...s,view:v,policy:p});track(operationId);ask(false);
+  const result=await api.request(c,'send',{revision:v.thread.revision,operationId,range:v.range,modelRevision:v.model.revision,
+   expectedDraftRevision:v.draftRevision,maxTokens:cap});
+  if(!active.current)return;
+  apply({...s,view:result,policy:p});
+  resume(true);
+ }
+ useEffect(()=>{
+  active.current=true;
+  let live=true;
+  if(draftId)void enter(d,draftId).then(s=>{
+   if(!live)return;
+   apply(s);lock(false);
+   // Only a fresh, explicit gesture owns this one-shot send. URL and reload never do.
+   if(first.current===draftId){
+    first.current='';
+    if(!s.view.turns.length&&!s.view.thread.input)void run(()=>send(s,s.ref.intent));
+   }
+  },()=>{if(live){first.current='';hide(true);lock(false);warn('讨论暂不可读，请核对身份和当前空间。')}});
+  return ()=>{active.current=false;live=false};
+ },[draftId]);
+ useEffect(()=>{const el=messages.current;if(el)el.scrollTop=el.scrollHeight},[view?.turns.length,view?.exchanges.length,sending]);
+ function recheck(change:string){
+  if(!session||writing.current||document.hidden)return;
+  // A slow read still owns the next fallback tick. A real access
+  // invalidation or user operation always supersedes that read.
+  if(change==='lost'&&reading.current&&reading.current===sequence.current)return;
+  const token=++sequence.current;
+  reading.current=token;
+  let expired=false;
+  const timeout=window.setTimeout(()=>{
+   expired=true;
+   if(active.current&&token===sequence.current)hide(true);
+  },6000);
+  if(change==='access')hide(true);
+  void api.request(conversation).then(next=>{
+   if(expired||!active.current||token!==sequence.current)return;
+   if(view?.thread.revision!==next.thread.revision||view.draftRevision!==next.draftRevision)hold(true);
+   else if(next.planning?.restricted||next.range!==view.range||next.stale||next.historyUnavailable)hide(true);
+   else if(view.active&&!next.active)apply({...session,view:next});
+   else hide(false);
+  },()=>{if(active.current&&token===sequence.current)hide(true)}).finally(()=>{
+   window.clearTimeout(timeout);
+   if(reading.current===token)reading.current=0;
+  });
+ }
+ useLinkChanges(!!view,change=>{
+  if(change==='lost')watch(true);
+  if(change==='ready')watch(false);
+  if(['access','ready','work','lost'].includes(change))recheck(change);
+ });
+ useEffect(()=>{
+  if(!view||!fallback||!view.turns.length)return;
+  // The change feed can be unavailable on older or busy Hosts. Never
+  // retry sends. Only refresh visibility while this discussion is open.
+  const timer=window.setInterval(()=>recheck('lost'),2000);
+  return ()=>window.clearInterval(timer);
+ },[fallback,session]);
+ function submit(){
+  if(!input.trim()||input.length>30000||busy||blocked||waiting||unknown||choices.length)return;
+  if(!session){
+   void run(async()=>{
+    if(attempt.current.text!==input)attempt.current={text:input,op:crypto.randomUUID()};
+    const id=await begin(input,target,attempt.current.op);
+    if(active.current){first.current=id;go(discussionPath(id))}
+   });
+  }else if(view?.model)void run(()=>send(session,input,grant));
+ }
+ async function refresh(){
+  const updated=await enter(d,draftId);
+  const pending=updated.view.turns.find(t=>t.state==='unknown');
+  if(pending&&!updated.view.active)updated.view=await api.request(updated.ref.conversation,'reconcile',{operationId:pending.operationId});
+  const done=updated.view.exchanges.some(x=>x.question===input&&!view?.exchanges.some(y=>y.operationId===x.operationId)&&
+   updated.view.turns.some(t=>t.operationId===x.operationId&&t.state==='done'));
+  apply(updated,!!input&&!done);
+ }
+ async function choose(destination:DraftTarget){
+  if(!session||!view)return;
+  const fresh=await api.request(conversation);
+  if(fresh.range!==view.range||fresh.planning?.restricted||fresh.thread.revision!==view.thread.revision)throw Error('REVISION_CONFLICT');
+  await draftCommand({action:'choose',operationId:crypto.randomUUID(),draftId,expectedRevision:view.draftRevision,target:destination});
+  const next=await enter(d,draftId);
+  apply(next);
+  if(destination)edit(next.ref.intent);
+ }
+ // A resumed composer can have a server-side value. Clearing it must be a
+ // revision-checked edit before the Host can bind a preview or quick action.
+ async function cleared(){
+  if(!view||input.trim())throw Error('REVISION_CONFLICT');
+  const current=view.thread.input?await api.request(conversation,'edit',{input:'',scope:view.thread.scope,revision:view.thread.revision}):view;
+  if(current.thread.input||current.range!==view.range||current.draftRevision!==view.draftRevision||
+     current.planning?.restricted||current.stale||current.active)throw Error('REVISION_CONFLICT');
+  return current;
+ }
+ async function generate(){
+  if(!session)return;
+  const current=await cleared();
+  const result=current.planning?.generated?current:await api.request(conversation,'generate',{
+   revision:current.thread.revision,range:current.range,expectedDraftRevision:current.draftRevision});
+  apply({...session,view:result});resume(false);
+ }
+ async function createTask(){
+  if(!single||!view||!session)return;
+  const current=await cleared(),fresh=await api.request(conversation);
+  if(fresh.thread.input||fresh.thread.revision!==current.thread.revision||fresh.draftRevision!==view.draftRevision||!fresh.planning?.content.single||
+    fresh.planning.restricted||fresh.range!==view.range||fresh.active)throw Error('REVISION_CONFLICT');
+  const task=createTaskClient(),payload={workspaceId:d.workspace.id,operationId:draftId,name:single.title.trim(),dueDate:single.due||null,caseId:null,priority:'normal',purpose:''};
+  const receipt=quickReceipt(payload,d.actor.id,{name:payload.name,dueDate:single.due,body:'',owner:'',caseId:'',priority:'normal',purpose:''});
+  const saved=await task.lookupCreation(payload);
+  if(!active.current)return;
+  if(saved){receipt.clear();go('/tasks/'+saved.id);return}
+  if(checking){check(false);warn('未查到保存记录，请核实后再确认。');return}
+  if(!receipt.protect()){warn('无法保全待核记录，未提交。请检查浏览器存储。');return}
+  check(true);
+  const result=await task.write('/api/tasks',payload);
+  receipt.clear();changed();go('/tasks/'+result.item.id);
+ }
+ const maySend=!busy&&!blocked&&!waiting&&!unknown&&!choices.length&&!!input.trim()&&input.length<=30000&&(!view||!!view.model)&&
+  Number.isSafeInteger(cap)&&cap>0&&cap<=1000000;
+ const heading=preview?'初稿':blocked?'待核对':waiting?'正在讨论…':'讨论中';
+ return <div className="gs-page"><div className="gs-wrap">
+ <header className="gs-flow"><button className="sx-icon sx-mobile" aria-label={uiText('打开导航')} onClick={menu}><Icon name="menu"/></button>
+ <button onClick={()=>go(target?'/cases/'+target.caseId:'/cases')}>Case</button>
+ {['讨论意图','审阅 GSA','提交办理'].map((x,i)=><span key={x} aria-current={i===(preview?1:0)?'step':undefined}><b>{i+1}</b>{uiText(x)}</span>)}</header>
+ <div className="gs-title"><h1>{item?.name||content?.nodes?.find(n=>n.kind==='goal')?.title||original||uiText('讨论新意图')}</h1><span>{uiText(heading)}</span></div>
+ <div className="gs-grid"><div className="gs-chat"><div className="gs-messages" ref={messages}>
+ {target&&<Coverage w={d.workspace.id} target={target}/>}
+ {blocked&&original&&<p className="gs-mine">{original}</p>}
+ {view?.exchanges.map(x=>{
+  const turn=view.turns.find(t=>t.operationId===x.operationId);
+  if(blocked||turn?.state!=='done')return x.question!==original&&x.question!==input?<p key={x.operationId} className="gs-mine">{x.question}</p>:null;
+  return <section key={x.operationId}><p className="gs-mine">{x.question}</p>
+   <div className="gs-answer"><strong>✦　Aurora</strong><p>{x.answer}</p>
+   {!!turn?.sources.length&&<details><summary>{uiText('查看依据')} · {turn.sources.length}</summary>
+   {turn.sources.map(s=><p key={s.key}>{s.link.startsWith('/')&&!s.link.startsWith('//')?<button className="text-link" onClick={()=>go(s.link)}>{s.title}</button>:s.title} · {uiText(levels[s.level])}</p>)}</details>}</div></section>
+ })}
+ {waiting&&<p className="gs-mine">{input}</p>}
+ {!blocked&&!!choices.length&&<div className="gs-panel"><strong>{uiText('这次讨论属于哪一案？')}</strong>
+ {d.cases.filter(c=>choices.includes(c.id)&&c.status!=='closed').map(c=><button key={c.id} disabled={busy} onClick={()=>void run(()=>choose({caseId:c.id,version:c.revision}))}>{c.name} · r{c.revision}</button>)}
+ <button disabled={busy} onClick={()=>void run(()=>choose(null))}>{uiText('独立讨论')}</button></div>}
+ {single&&!waiting&&<div className="gs-panel"><strong>{single.title}</strong><p>{single.due||uiText('未排期')} · {uiText('不关联 Case 或策略')}</p>
+ {confirm?<><button disabled={busy||!!input.trim()} onClick={()=>void run(createTask)}>{uiText(checking?'核对原操作':'确认新建独立任务')}</button>
+ <button disabled={busy} onClick={()=>ask(false)}>{uiText('取消')}</button></>:<button disabled={busy||!!input.trim()} onClick={()=>ask(true)}>{uiText('核对任务与日期')}</button>}</div>}
+ {!blocked&&view?.thread.input&&input!==view.thread.input&&<details><summary>{uiText('上次暂存的意见')}</summary><p>{view.thread.input}</p></details>}
+ {message&&<p role="alert">{uiText(message)}</p>}
+ {(blocked||unknown)&&!waiting&&!busy?<div className="gs-panel" role="status">
+ <strong>{uiText(conflict?'另一窗口已更新讨论':unknown||disconnected?'回执待核对':'部分资料或原案已不可读')}</strong>
+ <p>{uiText('保留本人输入，不自动重发。')}</p>
+ {draftId&&<button onClick={()=>void run(refresh)}>{uiText(conflict?'载入最新版':'核对进度')}</button>}
+ <button onClick={()=>go('/?view=discussion')}>{uiText('另开讨论')}</button></div>:
+ !blocked&&view&&!view.model?<div className="gs-panel"><strong>{uiText('没有可用模型')}</strong><p>{uiText('原话已保留。仍可从首页显式新建任务或目标。')}</p>
+ <button onClick={home}>{uiText('返回首页')}</button><button onClick={()=>void run(refresh)}>{uiText('核对进度')}</button></div>:
+ !blocked&&view&&policy&&grant&&!waiting&&!preview?<div className="gs-panel">
+ <strong>{uiText('本轮资料使用')}</strong><p>{policy.model}</p>
+ <p>{uiText(repeatOnce?'核对原讨论、当前输入和资料范围，仅允许下一次发送。':'授权会替换现有助手授权，并停止持续学习。仅允许本次输入与所列业务资料，不包含知识与记忆。')}</p>
+ <details><summary>{uiText('核对资料范围')} · {view.catalog.length}</summary>{view.catalog.map(s=><p key={s.key}>{s.title} · {uiText(levels[s.level])}</p>)}</details>
+ {!repeatOnce&&<label><input type="checkbox" checked={allowWork} onChange={e=>work(e.target.checked)}/> {uiText('在本讨论后续回合沿用此范围')}</label>}
+ <button disabled={!maySend} onClick={submit}>{uiText(allowWork?'授权本讨论并发送':'允许本次并发送')}</button>
+ </div>:null}
+ {!blocked&&last&&!waiting&&['cancelled','failed'].includes(last.state)&&<p role="status">{uiText(last.state==='cancelled'?'本轮已停止':'本轮未完成，输入已保留。')} {last.error==='QUOTA'&&uiText('本轮额度不足。')}</p>}
+ </div>
+ {!preview&&<div className="gs-editor">
+ <textarea aria-label={uiText('继续补充…')} placeholder={uiText('继续补充…')} value={input} readOnly={busy||!!waiting||!!unknown||blocked} onChange={e=>{edit(e.target.value);ask(false)}}
+ onKeyDown={e=>{if(e.key!=='Enter'||e.shiftKey||e.nativeEvent.isComposing||e.keyCode===229)return;e.preventDefault();if(!e.repeat&&!grant&&maySend)submit()}}/>
+ {input.length>30000&&<p role="alert">{uiText('请缩短至 30000 字以内，原文已保留。')}</p>}
+ <div className="gs-tools"><small>{uiText('仅本人可见')}</small>
+ {view?.model&&!blocked&&<details><summary>{uiText('本轮上限')} · {cap}</summary>
+ <label>{policy?.model} · Token <input type="number" disabled={busy} value={cap} min={1} max={1000000} onChange={e=>limit(Number(e.target.value))}/></label></details>}
+ {view?.active&&!sending&&<button className="text-link" onClick={()=>void run(refresh)}>{uiText('核对进度')}</button>}
+ {waiting?<button className="text-link" onClick={()=>void api.request(conversation,'stop',{operationId:waiting}).then(()=>{if(!sending)void run(refresh)},()=>warn('请核对本轮进度。'))}>{uiText('停止')}</button>:
+ <button aria-label={uiText('发送')} className="gs-send" disabled={!maySend||grant} onClick={submit}><Icon name="arrow" size={18}/></button>}</div></div>}
+ </div>
+ <section className="gs-recap"><h2>✦　{uiText(preview?'初稿内容':'当前讨论要点')}{view?.draftRevision?' · V'+view.draftRevision:''}</h2>
+ {content&&!single?<Outline content={content}/>:<p>{uiText('暂无可展示方案')}</p>}
+ {preview?<button className="gs-primary" onClick={()=>resume(true)}>{uiText('继续讨论')}</button>:
+ !single&&<button className="gs-primary" disabled={busy||blocked||!content||!complete(content)||!!waiting||!!input.trim()||last?.state!=='done'}
+ onClick={()=>void run(generate)}>{uiText(plan?.generated?'查看初稿':'确认讨论，生成初稿')}</button>}
+ <small>{uiText(input.trim()&&content&&complete(content)?'请先发送或清空意见。':'此时不会创建正式任务。')}</small>
+ <button className="text-link" disabled={busy||blocked&&!!input.trim()||!session&&!!input.trim()} onClick={()=>void run(async()=>{
+  if(session&&!blocked&&!unknown&&!preview&&(input!==view?.thread.input||!input&&view?.thread.revision===1)){
+   await api.request(conversation,'edit',{input,revision:session.view.thread.revision,scope:session.view.thread.scope});
+  }
+  home();
+ })}>{uiText(preview?'稍后提交':'稍后继续')}</button>
+ </section></div></div></div>
+}

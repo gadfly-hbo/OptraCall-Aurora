@@ -33,7 +33,7 @@ test('L01–04, L11 local language preserves input, route, preferences and busin
  assert.deepEqual(await p.getByRole('navigation',{name:'Main navigation'}).locator('button').allTextContents(),['Home','Tasks','Calendar','Cases','Knowledge']);
  await click('Switch to Chinese');
  assert.equal(await input.inputValue(),'设置');
- await input.press('Enter');
+ await input.press('ArrowUp');await input.press('ArrowUp');await input.press('Enter');
  await btn('返回列表').waitFor();
  await click('切换为英文');
  await p.getByText('设置',{exact:true}).first().waitFor();
@@ -62,7 +62,7 @@ test('L02, L03, L12 narrow navigation, blocked storage and keyboard toggle',asyn
 test('L05–08, L11 task draft, calendar lens, Case discussion and knowledge stay in context',async t=>{
  const {p,click,btn}=await start(t);
  const input=p.locator('#vh');
- await input.fill('今天');await input.press('Enter');
+ await input.fill('今天');await input.press('ArrowUp');await input.press('ArrowUp');await input.press('Enter');
  await click('写下工作要求');
  const draft=p.locator('[name=briefBody]:visible');
  await draft.fill('首页\n设置\n今天');
@@ -120,7 +120,7 @@ test('L08 English knowledge references and revision flags preserve exact source 
  });
  assert(r.ok());
  await click('切换为英文');
- await p.locator('#vh').fill('任务');await p.locator('#vh').press('Enter');await btn('Back to list').waitFor();
+ await p.locator('#vh').fill('任务');await p.locator('#vh').press('ArrowUp');await p.locator('#vh').press('ArrowUp');await p.locator('#vh').press('Enter');await btn('Back to list').waitFor();
  const read=async()=>{await click('Knowledge');await p.locator('.sk-row').first().click();await p.locator('.sk-reader h1').waitFor();assert.equal(await p.locator('.sk-reader h1').innerText(),'设置')};
  await read();
  await click('Use in task');

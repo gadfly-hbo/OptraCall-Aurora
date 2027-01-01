@@ -2,14 +2,13 @@ import {randomUUID} from 'node:crypto';
 import {uuid} from '../shared/cloud-knowledge.ts';
 import {RootCommandError} from './root-commands.ts';
 
-export interface PlanNode {
- nodeId:string;kind:'goal'|'strategy'|'action';parent:string|null;title:string;
- dependencies:string[];assignee:string;due:string;brief:string;
-}
-export interface Content {intent:string;constraints:string[];questions:string[];nodes?:PlanNode[]}
+import {realDate} from '../shared/calendar.ts';
+import type {Content,PlanNode,DraftTarget} from '../shared/gsa.ts';
+export type {Content,PlanNode,DraftTarget} from '../shared/gsa.ts';
 export interface Proposal {turn:string;sources:string[];range:string}
-export type DraftTarget={caseId:string;version:number}|null;
+
 export interface RevisionMeta {
+ generated?:true;
  predecessor?:{conversation:string;target:DraftTarget;next:string;destination:DraftTarget};
  author:'owner'|'agent';turn:string|null;range:string|null;sources:string[];changed:string[];manual:string[];
 }
@@ -23,8 +22,14 @@ export function exact(x:unknown,keys:string[]){
 const text=(x:unknown):x is string=>typeof x==='string'&&x.length<=30000;
 export function strings(x:unknown):x is string[]{return Array.isArray(x)&&x.every(text);}
 export function validContent(x:Content){
- if(!x||!exact(x,['intent','constraints','questions',...('nodes' in Object(x)?['nodes']:[])])||
+ if(!x||!exact(x,['intent','constraints','questions',...['nodes','single','cases'].filter(k=>Object.hasOwn(x,k))])||
     !text(x.intent)||!x.intent.trim()||!strings(x.constraints)||!strings(x.questions))return false;
+ if(x.cases!==undefined&&(!strings(x.cases)||x.cases.length>20||!x.cases.every(uuid)||new Set(x.cases).size!==x.cases.length))return false;
+ if(x.single!==undefined){
+  const task=x.single;
+  if(x.nodes?.length||x.cases?.length||!exact(task,['title','due'])||!text(task.title)||!task.title.trim()||
+     task.title.length>200||/[\r\n]/u.test(task.title)||typeof task.due!=='string'||task.due!==''&&!realDate(task.due))return false;
+ }
  if(x.nodes===undefined)return true;
  if(!Array.isArray(x.nodes)||x.nodes.length>500)return false;
  const nodes=new Map<string,PlanNode>();
@@ -50,11 +55,39 @@ export function validContent(x:Content){
 
 // One snapshot per atomic patch. Callers can name an existing node but never mint its key.
 export function patchContent(before:Content,patch:unknown){
- if(!object(patch)||!Object.keys(patch).length||Object.keys(patch).some(k=>!['constraints','questions','add','edit'].includes(k)))invalid();
+ if(!object(patch)||!Object.keys(patch).length||Object.keys(patch).some(k=>!['constraints','questions','add','edit','outline','single','cases'].includes(k)))invalid();
  const content=structuredClone(before);
  for(const key of ['constraints','questions'] as const)if(key in patch){
   const value=patch[key];if(!strings(value))invalid();
   content[key]=value;
+ }
+ if('cases' in patch){
+  if(!strings(patch.cases))invalid();
+  content.cases=patch.cases;
+ }
+ if('single' in patch)content.single=patch.single as NonNullable<Content['single']>;
+ // The first outline is atomic. Subsequent changes must reference the saved tree.
+ if('outline' in patch){
+  const tree=patch.outline;
+  if(content.nodes?.length||'add' in patch||'edit' in patch||!object(tree)||!exact(tree,['goal','strategies'])||
+     !Array.isArray(tree.strategies)||!tree.strategies.length)invalid();
+  const nodes:PlanNode[]=[];
+  function add(kind:PlanNode['kind'],parent:string|null,title:unknown){
+   if(!text(title)||nodes.length>=500)invalid();
+   const node={nodeId:randomUUID(),kind,parent,title,dependencies:[],assignee:'',due:'',brief:''};
+   nodes.push(node);return node.nodeId;
+  }
+  const goal=add('goal',null,tree.goal);
+  for(const s of tree.strategies){
+   if(!object(s)||!exact(s,['title','actions'])||!Array.isArray(s.actions)||!s.actions.length)invalid();
+   const parent=add('strategy',goal,s.title);
+   for(const a of s.actions){
+    if(!object(a)||!exact(a,['title','assignee','due','brief'])||typeof a.due!=='string'||a.due!==''&&!realDate(a.due))invalid();
+    add('action',parent,a.title);
+    Object.assign(nodes.at(-1)!,a);
+   }
+  }
+  content.nodes=nodes;
  }
  if('add' in patch){
   const add=patch.add;
@@ -75,7 +108,7 @@ export function patchContent(before:Content,patch:unknown){
 
 export function changes(before:Content|undefined,after:Content){
  const changed:string[]=[];
- for(const field of ['intent','constraints','questions'] as const)
+ for(const field of ['intent','constraints','questions','single','cases'] as const)
   if(JSON.stringify(before?.[field])!==JSON.stringify(after[field]))changed.push(field);
  const old=new Map(before?.nodes?.map(n=>[n.nodeId,n]));
  for(const node of after.nodes??[]){
