@@ -56,10 +56,19 @@ export async function handleActions({page,host,receipt,post,click,wait,snap,resu
  await click('登记人工传达／回复');await field('实际人工行为').selectOption('reply');
  await field('传达／回复事实与证据').fill('隔离接收端回复，按原要求补齐各组比例。');
  await click('登记实际人工行为');await close();
+ // The modal closes before the collaboration and delivery projections reconcile.
+ // Read the actual gap and wait for its response on screen before importing against it.
+ const original=(await get(b,'deliveries')).deliveries.find(d=>d.version===1);
+ assert.equal(original.review.decision,'supplement');
+ const gap=await get(b,'deliveries/'+original.id+'/1/reviews');
+ assert.equal(gap.communications[0].kind,'reply');assert.equal(gap.responses.length,0);
+ await page.locator('.delivery-card').getByText('收到人工回复 · 隔离接收端回复，按原要求补齐各组比例。',{exact:false}).waitFor();
  await click('导入此缺口的补交');
  assert.equal(await field('核对依据').inputValue(),'handoff:'+handoff.id);
  await submit('候选分组方案补正','四组各五十人，合成样本每组十人作 20% 对照。待本人审批，未触达。');
- await click('验收此份交付');await page.getByRole('button',{name:'通过并完成',exact:true}).waitFor();await snap('duty-accept');
+ const latest=page.locator('.delivery-card').filter({hasText:'候选分组方案补正'});
+ await latest.getByRole('button',{name:'验收此份交付',exact:true}).click();
+ await page.getByRole('button',{name:'通过并完成',exact:true}).waitFor();await snap('duty-accept');
  await click('通过并完成');await close();
  const delivered=await get(b,'deliveries'),rows=delivered.deliveries;
  assert.equal(delivered.item.status,'done');assert.equal(rows.length,2);
