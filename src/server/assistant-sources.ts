@@ -1270,5 +1270,5 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
    background.push(...selected.filter(x=>!adjacent.includes(x)));
   }
  }
- return {gsa,historicalReads,omitted,use,background,decisionReferences,coveredCase,privateTurn,restore,focus:focus?.key,expand,staleHistory,learning,associations:new Map<string,'background'|'conflict'>(),carried:new Set<string>(),dependencyKeys,passages:[] as string[],locked,title,stale,catalog,allowed,eligible,manualOnly,verifyAccess,reviewedBaseline,mirrorsSaved,baseline:digest([t,baseline]),digest:range};
+ return {maySelectGoal:(key:string)=>!!gsa&&!scope.exclude.includes(key)&&permitted(key),gsa,historicalReads,omitted,use,background,decisionReferences,coveredCase,privateTurn,restore,focus:focus?.key,expand,staleHistory,learning,associations:new Map<string,'background'|'conflict'>(),carried:new Set<string>(),dependencyKeys,passages:[] as string[],locked,title,stale,catalog,allowed,eligible,manualOnly,verifyAccess,reviewedBaseline,mirrorsSaved,baseline:digest([t,baseline]),digest:range};
 }

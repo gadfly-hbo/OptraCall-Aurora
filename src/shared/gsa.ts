@@ -72,8 +72,17 @@ export interface PreviewTask {
 export interface Impact {
  key:string;draftId:string;revision:number;target:{id:string;name:string;revision:number}|null;
  goal:{id:string|null;name:string;version:number|null;criterion:string};
+ alternatives?:{id:string;name:string;version:number;criterion:string}[];
+ goalNode?:string;needsDate?:boolean;
  strategies:{nodeId:string;title:string;pick:string;candidates:{id:string;name:string;version:number;revision:number;body:string}[]}[];
  actions:{nodeId:string;pick:string;effect:'new'|'reuse'|'reference'|'pending';candidates:PreviewTask[]}[];
  counts:Record<'new'|'reuse'|'reference'|'scheduled'|'unscheduled'|'pending',number>;
  picks:Picks;
 }
+
+export interface Submission {
+ state:'committed';operationId:string;caseId:string;draftId:string;version:number;newCase:boolean;
+ bindings:{nodeId:string;kind:PlanNode['kind'];id:string;version:number;effect:'new'|'reuse'|'reference'}[];
+ intents:{nodeId:string;taskId:string;action:'self'|'prepare';day:string}[];
+}
+export type SubmissionStatus=Submission|{state:'pending'|'absent'};

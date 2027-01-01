@@ -13,9 +13,14 @@ function invalid():never{throw new RootCommandError('INVALID_INPUT')}
 function conflict():never{throw new RootCommandError('REVISION_CONFLICT')}
 const name=(s:string)=>s.trim().normalize('NFKC').toLowerCase();
 
+export interface PlanningPort {
+ decisions:import('./gsa-decisions.ts').Decisions;
+ goals:Pick<import('../shared/goal-contracts.ts').GoalCommands,'list'|'state'>;
+}
+
 // The handler belongs to one local actor and generation. Retain only fingerprints,
 // never an extra copy of a private draft, source, or planning conversation.
-export function previewStore(api:AssistantAccess,w:string){
+export function previewStore(api:AssistantAccess,w:string,port?:PlanningPort){
  const active=new Map<string,{key:string;basis:string;selection:string;until:number}>();
  function drop(c:string,key:unknown){
   if(!uuid(key))invalid();
@@ -43,8 +48,18 @@ export function previewStore(api:AssistantAccess,w:string){
   if(target&&(!base||base.item.revision!==target.version||base.item.status==='closed'||linked?.item.revision!==target.version||
      !rights.has('case:'+target.caseId)))conflict();
   const definition=linked?.definition;
-  const goal={id:definition?.id??null,name:definition?.name??tree.goal.title,
+  // Local selector only. These options are not sources for the conversation.
+  const alternatives=definition||!port?[]:port.goals.list(w).filter(g=>{
+   if(!ctx.maySelectGoal('goal:'+g.id+':'+g.version))return false;
+   const item=port.goals.state(w,g.id);
+   return item.tracking==='active'&&!item.archived&&item.currentVersion===g.version;
+  }).map(({id,name,version,criterion})=>({id,name,version,criterion}));
+  const goalNode=tree.goal.nodeId;
+  const selectedGoal=Object.hasOwn(input,goalNode)?choose(goalNode,alternatives):'new';
+  const original={id:definition?.id??null,name:definition?.name??tree.goal.title,
    version:definition?.version??null,criterion:definition?.criterion??tree.goal.brief};
+  const goal=alternatives.find(g=>g.id===selectedGoal)??original;
+  const previous=target&&port?port.decisions.latest(target.caseId):null;
   const counts={new:0,reuse:0,reference:0,scheduled:0,unscheduled:0,pending:0};
   const strategies=tree.groups.map(({strategy:s})=>{
    const candidates=(base?.strategies??[]).filter(x=>x.state==='active'&&name(x.name)===name(s.title)&&
@@ -91,14 +106,41 @@ export function previewStore(api:AssistantAccess,w:string){
   });
   if(Object.keys(picks).length!==Object.keys(input).length)invalid();
   const destination=base?{id:base.item.id,name:base.item.name,revision:base.item.revision}:null;
-  const basis=digest([d.ownerBinding,d.revision,revision,ctx.digest,today,d.content,destination,goal,
+  const basis=digest([d.ownerBinding,d.revision,revision,ctx.digest,today,d.content,destination,original,alternatives,previous,
    strategies.map(s=>s.candidates),actions.map(a=>a.candidates)]);
   if(key&&old?.basis!==basis)conflict();
   const selection=digest(picks);
   const ticket=key&&old?.selection===selection?old:{key:randomUUID(),basis,selection,until:now+15*60_000};
   for(const [id,value] of active)if(value.until<=now)active.delete(id);
   active.set(c,ticket);
-  return {key:ticket.key,draftId:d.draftId,revision:d.revision,target:destination,goal,strategies,actions,picks,counts};
+  const needsDate=d.content.nodes!.some(n=>actions.some(a=>a.nodeId===n.nodeId&&a.effect==='new')&&
+   [n.day,n.due].some(date=>date&&date<today));
+  return {goalNode,alternatives,needsDate,key:ticket.key,draftId:d.draftId,revision:d.revision,target:destination,goal,strategies,actions,picks,counts};
  }
- return {preview,drop};
+ async function submit(ctx:Context,v:Impact,operationId:string,request:string,idle:()=>boolean){
+  if(!port||v.counts.pending||!ctx.gsa||v.needsDate)conflict();
+  const conversation=ctx.gsa.conversation;
+  const chosen=v.goalNode&&v.picks[v.goalNode];
+  const goal=!v.goal.id?'create':chosen?'current':'linked';
+  const picks={...v.picks};
+  if(v.goalNode)delete picks[v.goalNode];
+  const {alternatives,goalNode,needsDate,...impact}=v;
+  const keys=new Set(ctx.gsa.content.nodes!.flatMap(n=>v.actions.some(a=>n.nodeId===a.nodeId&&a.effect==='new')?n.materials??[]:[]));
+  const materials=[...keys].map(key=>{
+   const [,id,number]=key.split(':'),version=Number(number);
+   if(!id||!ctx.eligible.some(s=>s.key===key&&s.level==='full'))conflict();
+   return {kind:'knowledge' as const,workspaceId:w,id,version,fingerprint:api.knowledge.version(w,id,version).version.fingerprint};
+  });
+  const {decisions}=port;
+  const plan=await decisions.prepare({conversation,operationId,range:ctx.digest,impact:{...impact,picks},goal,materials,request,
+   previous:v.target?decisions.latest(v.target.id):null},()=>{
+    ctx.verifyAccess();
+    const ticket=active.get(conversation);
+    return ticket?.key===v.key&&ticket.until>Date.now()&&idle();
+   });
+  plan.commit();
+  active.delete(conversation);
+  return decisions.submission(v.draftId,operationId,request)??conflict();
+ }
+ return {preview,drop,submit};
 }

@@ -47,7 +47,7 @@ import type { RootCommands, CoreCommands, RecordBinder } from './root-commands.t
 import type { LocalActor } from '../shared/root-contracts.ts';
 import {migrateTaskAlignmentSchema} from './task-alignment-schema.ts';
 
-import {validDecisionStore} from './gsa-decisions.ts';
+import {validDecisionStore,gsaDecisions} from './gsa-decisions.ts';
 import {GSA_DECISION_SCHEMA} from './gsa-decision-schema.ts';
 import {GSA_DRAFT_SCHEMA} from './gsa-draft-schema.ts';
 import {gsaDrafts,validDraftStore} from './gsa-drafts.ts';
@@ -186,6 +186,7 @@ export function prepareWorkspaceRoot(dataDir: string): string {
 // and the active-generation check stay with the existing local Host.
 type CoreStore=WorkspaceStorage<CoreCommands>;
 export interface IndependentStore extends WorkspaceStorage<RootCommands>{
+  decisionsForActor(actor:LocalActor,token:string,active:()=>string):ReturnType<typeof gsaDecisions>;
   draftsForActor(actor:LocalActor,token:string,active:()=>string):ReturnType<typeof gsaDrafts>;
   team:ReturnType<typeof teamJournal>;
   linkForActor(actor:LocalActor,commands:RootCommands):ReturnType<typeof linkWork>;
@@ -313,7 +314,8 @@ export function openCoreStore(dataDir:string,records?:HostRecords):CoreStore {
         return records ? createRootCommands(openedDatabase,workspace.id,actor,contents,records.bind)
           : createRootCommands(openedDatabase,workspace.id,actor,contents,{deviceBusy:id=>pendingDeviceJob(rootDir,dataDir,workspace.id,id)});
       },
-      ...(records&&{draftsForActor:(actor:LocalActor,token:string,active:()=>string)=>
+      ...(records&&{decisionsForActor:(actor:LocalActor,token:string,active:()=>string)=>gsaDecisions(openedDatabase,workspace.id,actor,token,active),
+        draftsForActor:(actor:LocalActor,token:string,active:()=>string)=>
         gsaDrafts(openedDatabase,{workspaceId:workspace.id,actorId:actor.id,generation:token},active,actor),
         team:teamJournal(openedDatabase,workspace.id),linkForActor:(actor:LocalActor,commands:RootCommands)=>linkWork(openedDatabase,workspace.id,actor,commands,contentsForActor(actor)),mailForActor:(actor:LocalActor)=>records.mail(openedDatabase,workspace.id,actor.id)}),
       receptionsForActor(actor){return packages(actor).receptions();},

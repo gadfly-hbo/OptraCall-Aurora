@@ -226,6 +226,29 @@ test('T04/05/06 unified Pi discussion, private generation, tree edits, recovery,
   await click('返回审阅');await click('查看影响');await wait('另建不同工作');await click('另建不同工作');
   await wait('新建任务');await click('放弃草稿');await click('确认放弃');await input.waitFor();
   assert.equal(await recent.filter({hasText:'核查现有回访'}).count(),0);assert.deepEqual(await count(),[2,2]);await snap('impact-discard');
+  // Lose the response after the real Host transaction. A refresh must only query.
+  const submissionOutline={goal:'试点确认',criterion:'按组比较',strategies:strategy.map((title,i)=>({title,actions:actions.slice(2*i,2*i+2)}))};
+  patch({outline:submissionOutline});answer='方案待审阅。';
+  await input.fill('规划复购试点安排');await input.press('Enter');await wait(answer);await done();
+  await generate.click();await click('查看影响');await wait('提交影响');
+  const submittedBefore=await formal(),callsBeforeCommit=seen.length;
+  await snap('submit-review');
+  await page.route('**/api/assistant/submit',async route=>{
+   const response=await route.fetch();assert.equal(response.status(),200);await route.abort();
+  },{times:1});
+  await click('确认提交');await wait('提交结果待核');await snap('submit-offline');
+  await page.reload();await click('查询原回执');await wait('已提交到 Case');
+  await page.locator('.sc-row').first().waitFor();
+  await page.locator('.gi-receipt summary').click();await snap('submit-receipt');
+  assert.equal(await page.locator('.gi-receipt li').count(),4);
+  await page.setViewportSize({width:390,height:844});await snap('submit-narrow');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=390&&document.querySelector('.sc-body').scrollWidth<=390));
+  await page.setViewportSize({width:1440,height:900});
+  const after=await formal();
+  assert.deepEqual(after.counts,submittedBefore.counts.map((n,i)=>n+[1,4,1,2,0][i]));
+  assert.deepEqual(after.calendar,submittedBefore.calendar);
+  assert.equal(events.filter(x=>x==='/api/assistant/submit').length,1);
+  assert.equal(seen.length,callsBeforeCommit);
   // Simulate a busy observation stream, never an unavailable write API.
   await page.route('**/api/personal-link',r=>r.fulfill({status:503}));
   async function revoke(){

@@ -12,7 +12,7 @@ import {nativeManager,listRoutes,openRuntime,type BoundModel} from './sdk.ts';
 const states:Record<string,Exclude<CheckState,'unknown'>>={
  BALANCE:'balance',ORGANIZATION:'organization',SUMMARY:'summary',PARAMETER:'parameter',AUTH:'auth',MODEL:'model',CREDENTIAL:'credential',NETWORK:'network',QUOTA:'quota',CANCELLED:'cancelled'
 };
-export function createPiHost(dataDir:string,workspaceId:string,actorId:string,settings:RootCommands['modelSettings'],env:NodeJS.ProcessEnv,commands?:AssistantAccess){
+export function createPiHost(dataDir:string,workspaceId:string,actorId:string,settings:RootCommands['modelSettings'],env:NodeJS.ProcessEnv,commands?:AssistantAccess,planning?:import('../gsa-preview.ts').PlanningPort){
  const routes=hostRoutes(env);
  function capture():BoundModel{
   const saved=settings.read();
@@ -35,7 +35,7 @@ export function createPiHost(dataDir:string,workspaceId:string,actorId:string,se
   if(!r)return '处理位置待配置';
   const url=new URL(r.baseUrl);
   return (['127.0.0.1','localhost','[::1]'].includes(url.hostname)?'本机服务 · ':'网络服务 · ')+url.host;
- },processor},workspaceId,actorId,management);
+ },processor},workspaceId,actorId,management,planning);
  const checks=createDomain<string,BoundModel>({key:x=>x,capture,open:(_owner,config,ctx)=>openRuntime(config,ctx)});
  const ref=checks.ref(JSON.stringify([workspaceId,actorId]));
  let verified:string|undefined;

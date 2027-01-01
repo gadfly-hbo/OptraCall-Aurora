@@ -2,6 +2,7 @@ import type {DatabaseSync,SQLOutputValue} from 'node:sqlite';
 import type {LocalActor} from '../shared/root-contracts.ts';
 import type {Content,PlanNode} from '../shared/gsa.ts';
 import {briefForAction} from '../shared/gsa.ts';
+import {storageAvailable} from './reliable-operations.ts';
 import {sqlText} from './sql-text.ts';
 import {exact,strings} from './gsa-content.ts';
 import {uuid} from '../shared/cloud-knowledge.ts';
@@ -10,7 +11,7 @@ import {RootCommandError} from './root-commands.ts';
 import {gsaDrafts} from './gsa-drafts.ts';
 import {preparePlanObjects,type ObjectPlan,type ObjectBinding,type ObjectReceipt} from './gsa-objects.ts';
 
-type Confirmed=Omit<ObjectPlan,'authorization'|'content'>&{conversation:string;range:string;previous:string|null};
+type Confirmed=Omit<ObjectPlan,'authorization'|'content'>&{conversation:string;range:string;previous:string|null;request?:string};
 type Access={draftId:string;range:string;conversation:string;caseId:string;sources:string[]};
 type Row=Record<string,SQLOutputValue>;
 function conflict():never{throw new RootCommandError('REVISION_CONFLICT')}
@@ -74,6 +75,7 @@ function originalsDigest(db:DatabaseSync,w:string,actorId:string,out:ObjectRecei
 }
 
 interface Snapshot {
+ request?:string;
  newCase:boolean;evidence:string;
  actor:LocalActor;at:string;caseName:string;range:string;conversation:string;
  key:string;confirmation:string;revisionDigest:string;sources:string[];
@@ -81,7 +83,8 @@ interface Snapshot {
 }
 function decision(row:Row,receipt:ObjectReceipt,content:Content){
  const raw=parse<Snapshot>(row.snapshot);
- if(!exact(raw,['newCase','evidence','actor','at','caseName','range','conversation','key','confirmation','revisionDigest','sources','originals'])||
+ if(!exact(raw,['newCase','evidence','actor','at','caseName','range','conversation','key','confirmation','revisionDigest','sources','originals',...('request' in raw?['request']:[])])||
+    'request' in raw&&(typeof raw.request!=='string'||!/^[a-f0-9]{64}$/u.test(raw.request))||
     !strings(raw.sources)||!uuid(raw.conversation)||!exact(raw.actor,['id','name','kind']))invalid();
  const {originals,...snapshot}=raw,nodes=projection(content,receipt.bindings,originals);
  return {id:String(row.id),draftId:String(row.draft_id),revision:Number(row.revision),caseId:String(row.case_id),
@@ -107,7 +110,10 @@ function readDecision(db:DatabaseSync,w:string,row:Row){
 export function gsaDecisions(db:DatabaseSync,w:string,identity:LocalActor,epoch:string,current:()=>string){
  const actor=structuredClone(identity),owner=[w,actor.id];
  const drafts=gsaDrafts(db,{workspaceId:w,actorId:actor.id,generation:epoch},current,actor);
- function active(){if(current()!==epoch)conflict()}
+ function active(){
+  if(!storageAvailable(db))throw new RootCommandError('STORAGE_UNKNOWN');
+  if(current()!==epoch)conflict();
+ }
  function prior(caseId:string){
   active();
   return db.prepare('SELECT id,round_id,version FROM gsa_decisions WHERE workspace_id=? AND case_id=? ORDER BY version DESC LIMIT 1').get(w,caseId);
@@ -116,6 +122,25 @@ export function gsaDecisions(db:DatabaseSync,w:string,identity:LocalActor,epoch:
  function byDraft(id:string){
   active();
   return db.prepare('SELECT id FROM gsa_decisions WHERE workspace_id=? AND actor_id=? AND draft_id=?').get(...owner,id)?.id as string|undefined??null;
+ }
+ function submission(draftId:string,operationId:string,request?:string):import('../shared/gsa.ts').Submission|null{
+  active();
+  const row=db.prepare('SELECT * FROM gsa_decisions WHERE workspace_id=? AND actor_id=? AND '+(operationId?'id=?':'draft_id=?'))
+   .get(...owner,operationId||draftId);
+  if(!row){
+   if(operationId&&byDraft(draftId))conflict();
+   return null;
+  }
+  const d=readDecision(db,w,row);
+  if(draftId!==d.draftId||request!==undefined&&d.request!==request)conflict();
+  return {state:'committed',draftId,operationId:d.id,version:d.version,caseId:d.caseId,newCase:d.newCase,
+   bindings:d.nodes.map(({nodeId,kind,id,version,effect})=>({nodeId,kind,id,version,effect})),intents:d.intents};
+ }
+ function lastSubmission(caseId:string){
+  active();
+  const id=db.prepare('SELECT draft_id FROM gsa_decisions WHERE workspace_id=? AND actor_id=? AND case_id=? ORDER BY version DESC LIMIT 1')
+   .get(...owner,caseId)?.draft_id;
+  return id?submission(String(id),''):null;
  }
  function receipt(id:string){
   active();
@@ -177,7 +202,7 @@ export function gsaDecisions(db:DatabaseSync,w:string,identity:LocalActor,epoch:
     }
     const inherited=out.bindings.filter(b=>b.effect!=='new').map(b=>
      b.kind==='action'?'task:'+b.id:b.kind+':'+b.id+':'+b.version);
-    const snapshot:Snapshot={newCase:!v.target,evidence:originalsDigest(db,w,actor.id,out,content,!v.target),actor,at:new Date().toISOString(),caseName:v.target?.name??v.goal.name.trim(),range,conversation,
+    const snapshot:Snapshot={...(x.request?{request:x.request}:{}),newCase:!v.target,evidence:originalsDigest(db,w,actor.id,out,content,!v.target),actor,at:new Date().toISOString(),caseName:v.target?.name??v.goal.name.trim(),range,conversation,
      key:v.key,confirmation,revisionDigest:String(revision.digest),originals,
      sources:[...new Set([...draft.history.flatMap(h=>h.sources),...inherited,...x.materials.map(m=>'knowledge:'+m.id+':'+m.version)])]};
     const row=db.prepare('INSERT INTO gsa_decisions VALUES (?,?,?,?,?,?,?,?,?,?) RETURNING *').get(
@@ -192,7 +217,7 @@ export function gsaDecisions(db:DatabaseSync,w:string,identity:LocalActor,epoch:
   }
   return {commit};
  }
- return {prepare,latest,byDraft,receipt,history,forTask};
+ return {prepare,latest,byDraft,receipt,history,forTask,submission,lastSubmission};
 }
 export type Decisions=ReturnType<typeof gsaDecisions>;
 
