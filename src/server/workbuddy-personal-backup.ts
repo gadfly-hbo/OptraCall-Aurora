@@ -19,7 +19,7 @@ const archive=(folder:string)=>join(folder,'records.aurora');
 
 function manifest(folder:string,w:string){
  const info=JSON.parse(privateText(join(folder,'manifest.json')));
- valid(info.product===product&&info.workspace===w&&(info.schema===SCHEMA_VERSION||info.schema===35)&&
+ valid(info.product===product&&info.workspace===w&&(info.schema===SCHEMA_VERSION||info.schema===36||info.schema===35)&&
   typeof info.createdAt==='string'&&new Date(info.createdAt).toISOString()===info.createdAt);
  return info;
 }

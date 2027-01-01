@@ -52,13 +52,14 @@ export function counts(db:DatabaseSync,personal?:WorkspacePersonal):BackupCounts
 }
 export function verifyDatabase(db:DatabaseSync,w:string,actor:LocalActor,expected=SCHEMA_VERSION){
  const {version,workspace}=validateDatabase(db);
- ensure((expected===32||expected===33||expected===34||expected===35||expected===SCHEMA_VERSION)&&version===expected&&workspace.id===w&&db.prepare('PRAGMA integrity_check(1)').get()?.integrity_check==='ok');
+ ensure((expected===32||expected===33||expected===34||expected===35||expected===36||expected===SCHEMA_VERSION)&&version===expected&&workspace.id===w&&db.prepare('PRAGMA integrity_check(1)').get()?.integrity_check==='ok');
  // No personal archive may supply even a self-attributed team operation.
  ensure(!db.prepare("SELECT 1 FROM root_operations WHERE id GLOB 'team/v1/*' LIMIT 1").get());
  // A local archive may not give the importing operator another user's history.
  for(const table of ['root_operations','content_intents','assistant_threads','local_settings','cloud_knowledge','market_intents']){
   ensure(!db.prepare('SELECT 1 FROM '+table+' WHERE workspace_id<>? OR actor_id<>? LIMIT 1').get(w,actor.id));
  }
+ if(version>=37)ensure(!db.prepare('SELECT 1 FROM gsa_drafts WHERE workspace_id<>? OR actor_id<>? LIMIT 1').get(w,actor.id));
  if(version>=35)for(const table of ['assistant_preferences','assistant_usage']){
   ensure(!db.prepare('SELECT 1 FROM '+table+' WHERE workspace_id<>? OR actor_id<>? LIMIT 1').get(w,actor.id));
  }

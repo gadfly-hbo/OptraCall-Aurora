@@ -9,6 +9,7 @@ import {mountChannels} from './channel-host.ts';
 import {restrictedAccess,type HostGrant,type Grant,type ReadGrant,type DecisionGrant} from './core-access.ts';
 import {savedReportsHttp} from './saved-reports-http.ts';
 import {backupHttp,backupRoute} from './backup-http.ts';
+import {draftHttp} from './gsa-http.ts';
 import {activate,generation,regular} from './workspace-generation.ts';
 import {join} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
@@ -108,11 +109,12 @@ export async function startLocalHost(options: { running?:Running; businessHome?:
   if (options.host !== undefined && options.host !== '127.0.0.1') throw new Error('Aurora local host must bind to 127.0.0.1.');
   const localUser = userInfo();
   const actor = { kind: 'local' as const, id: `local:${localUser.uid}`, name: localUser.username };
-  function mount(path:string){
+  function mount(path:string,epoch:string){
    const store=openWorkspaceStore(path);
    try{
     const dataDir=store.dataDir;
     const management = store.forActor(actor);
+    const drafts=store.draftsForActor(actor,epoch,()=>generation(root).token);
     const business=options.businessHome?createBusiness(options.businessHome,root,store.workspace.id,management):undefined;
     if(business)localBusiness.set(management.assistant.policy,business);
     const pi=createPiHost(dataDir,store.workspace.id,actor.id,management.modelSettings,options.modelEnvironment??process.env,assistantAccess(management));
@@ -149,7 +151,7 @@ export async function startLocalHost(options: { running?:Running; businessHome?:
     const knowledgeSourceHttp={read:management.knowledge.sources.read,directory:management.knowledge.sources.directory};
     const handleAccounts=accountHttp(management,store.workspace.id,actor.id,dataDir,process.env,store.rootDir,
       (id,to,epoch)=>runtime.store===store&&link?.allowsMail(id,to,epoch)===true);
-    return {business,team,copies,work:store.linkForActor(actor,management),handleAccounts,acceptanceHttp,knowledgeSourceHttp,deliveryHttp,store,management,http:managementAccess(management),legacyBusy,legacy,cloud,pi,semantic,contents,handlePackages};
+    return {drafts,business,team,copies,work:store.linkForActor(actor,management),handleAccounts,acceptanceHttp,knowledgeSourceHttp,deliveryHttp,store,management,http:managementAccess(management),legacyBusy,legacy,cloud,pi,semantic,contents,handlePackages};
    }catch(error){store.close();throw error;}
   }
   // A restored generation belongs to its parent, including while it is being prepared.
@@ -192,7 +194,7 @@ export async function startLocalHost(options: { running?:Running; businessHome?:
         throw Error('Missing workspace database.');
       }
     }
-    runtime=mount(root);
+    runtime=mount(root,token);
     runtime.copies.sweep();
   }catch(error){lease.close();throw error;}
   const backup=backupHttp(root);
@@ -226,7 +228,7 @@ export async function startLocalHost(options: { running?:Running; businessHome?:
   }
   async function switchTo(path:string,id:string){
    if(stopping||requests!==1||runtime.legacyBusy()||!runnerFree())throw new RequestError(503,'BUSY');
-   const next=mount(path),old=runtime;
+   const next=mount(path,id),old=runtime;
    let durable:boolean;
    try{
     if(next.store.workspace.id!==old.store.workspace.id)throw Error('Workspace changed');
@@ -324,6 +326,7 @@ export async function startLocalHost(options: { running?:Running; businessHome?:
       if(await runtime.handleAccounts(request,response))return;
       if(runtime.legacy(request,response))return;
       if(await cloud.handle(request,response))return;
+      if(await draftHttp(request,response,runtime.drafts,management,store.workspace.id))return;
       if(await pi.handle(request,response))return;
       if(await handleSemanticRequest(request,response,semantic))return;
       if(await handleContentRequest(request,response,{contents,workspace:store.workspace}))return;

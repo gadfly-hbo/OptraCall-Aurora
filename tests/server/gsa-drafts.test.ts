@@ -83,3 +83,30 @@ test('04 malformed owner or changed binding must not expose a valid revision und
  db.prepare('UPDATE gsa_drafts SET conversation=?').run(randomUUID());
  assert.throws(()=>drafts.read(id),/INVALID_STATE/);
 });
+
+test('03 stable nodes, provenance and manual edits survive later proposals and reject invalid references',t=>{
+ const db=new DatabaseSync(':memory:');t.after(()=>db.close());db.exec(GSA_DRAFT_SCHEMA);
+ const drafts=gsaDrafts(db,owner,()=>''),conversation=randomUUID(),id=drafts.create(conversation,null,initial);
+ const source={turn:randomUUID(),sources:['case:one'],range:'range-1'};
+ const propose=(revision:number,patch:unknown)=>drafts.propose(conversation,id,revision,patch,source);
+ assert.throws(()=>drafts.propose(randomUUID(),id,1,{questions:[]},source),/REVISION_CONFLICT/);
+ assert.throws(()=>propose(1,{add:{kind:'goal',title:'目标',parent:null,nodeId:randomUUID()}}),/INVALID_INPUT/);
+ assert.equal(propose(1,{add:{kind:'goal',title:'目标',parent:null}}),2);
+ const goal=drafts.read(id).content.nodes![0]!.nodeId;
+ assert.equal(propose(2,{add:{kind:'strategy',title:'分组',parent:goal}}),3);
+ assert.throws(()=>propose(3,{add:{kind:'action',title:'无归属',parent:randomUUID()}}),/INVALID_INPUT/);
+ const strategy=drafts.read(id).content.nodes![1]!.nodeId;
+ assert.equal(propose(3,{add:{kind:'action',title:'核对',parent:strategy}}),4);
+ const current=drafts.read(id).content;
+ const action=current.nodes![2]!;
+ assert.throws(()=>propose(4,{edit:{nodeId:action.nodeId,dependencies:[action.nodeId]}}),/INVALID_INPUT/);
+ action.assignee='李经理';
+ drafts.save(id,4,current);
+ assert.throws(()=>propose(5,{edit:{nodeId:action.nodeId,assignee:'运营'}}),/REVISION_CONFLICT/);
+ assert.equal(propose(5,{questions:['门店？']}),6);
+ const detail=drafts.bound(conversation);
+ assert.deepEqual(detail.content.nodes,current.nodes);
+ assert.deepEqual(detail.history.at(-1)?.sources,source.sources);
+ assert.deepEqual(detail.history.at(-1)?.manual,[action.nodeId+'.assignee']);
+ assert.equal(detail.history.at(-1)?.turn,source.turn);
+});

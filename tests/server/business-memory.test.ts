@@ -24,7 +24,7 @@ test('B2 schema 36 protects newer restrictions even when restore has the same or
  const {dir,w,m,taskId}=fixture(t);
  const db=new DatabaseSync(join(dir,'aurora.sqlite'));
  t.after(()=>db.close());
- assert.equal(db.prepare('PRAGMA user_version').get()!.user_version,36);
+ assert.equal(db.prepare('PRAGMA user_version').get()!.user_version,37);
  const id=key();
  m.save(w,key(),{id,expected:0,kind:'observation',taskId,text:'180 元'});
  const copy=join(dir,'prior.sqlite');
@@ -77,7 +77,7 @@ test('B2 旧空间 35 原位升级，退出重试和原号回查，缺失保护�
  mkdirSync(before,{mode:0o700});
  db.prepare('VACUUM INTO ?').run(join(before,'aurora.sqlite'));
  const prior=new DatabaseSync(join(before,'aurora.sqlite'));
- prior.exec('DROP TABLE memory_links; DROP TABLE memory_versions; PRAGMA user_version=35');
+ prior.exec('DROP TABLE gsa_conflicts;DROP TABLE gsa_revisions;DROP TABLE gsa_drafts;DROP TABLE memory_links; DROP TABLE memory_versions; PRAGMA user_version=35');
  prior.close();
  const upgraded=openWorkspaceStore(before);
  assert.equal(upgraded.workspace.id,w);

@@ -7,3 +7,9 @@
 3. 运行 `node --test --test-concurrency=2 tests/server/{gsa-drafts,storage,goal-management-migration,workspace-backup}.test.ts`，共 45 通过、无跳过。npm run typecheck 和 npm run check:boundaries 通过。日志在 Mac mini 工程交付目录 339，含首次失败。
 
 schema 36 仍在使用。backup-archive、backup-snapshot 现按 32–35 及当前版本识别，workbuddy-personal-backup 识别 35 和当前版。未来升版前必须显式保留 36 并校验恢复后新代际、完整修订链、会话重绑及旧库兼容。此次既有备份回归不含新表。稳定节点、逐字段手改及来源、幂等回执、正式迁移、接口和实际并发仍待办。未运行完整工程、浏览器或模型验收。
+
+## #339 集成交付验证
+
+- A03、04、17 存储部分。先测 HTTP 405 与缺表，再接控制器、迁移与恢复。初测断链夹具被外键拦住，旧档预览期望误写为 37，修正测试准备。保留原始日志。空库表清单补三张表，外键检查仍优先于工作空间内容检查，未放宽损坏断言。
+- 216 项定向回归通过，涉及真实临时 Host、原文回读、操作重试、异主拒绝、手改与稳定键、冲突、备份变造和 32–36 兼容。另测 36 升级注入中断，首次因临时路径别名未命中，改为本测试中磁盘连接后确认回滚、快照可读和重试原回执通过。
+- 最终完整候选、独立矩阵、工程回执与 PR、主线结果在 [#339](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/339) 更新。仅工程，未操作日常库或设备，未执行真模型和讨论页产品验收。
