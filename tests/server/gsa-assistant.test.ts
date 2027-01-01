@@ -831,3 +831,31 @@ test('T08 05/10/17 复用本案准确目标与策略，排除案不可穿透，�
  assert.equal(final.strategies.length,1);assert.equal(final.tasks.length,0);
  assert.equal(final.item.revision,strategy.item.revision);
 });
+
+test('T08 无关旁案不冻结本稿，手改撤销原依据，已用来源更新须隔离',async t=>{
+ const f=await fixture(t),r=f.host.management,w=f.host.workspace.id,local=f.add('本案'),other=f.add('另一案');
+ const base=()=>({workspaceId:w,operationId:randomUUID()});
+ const prior=r.createTask({...base(),name:'校对样本',caseId:other.id,summary:'客群样本核验'});
+ const a=await f.open(local);await a.call('create',{target:a.target});await a.grant();
+ const key='task:'+prior.id;
+ f.queue.push({name:'aurora_search_sources',args:{query:key,offset:'0'}},proposal(a.draftId,[key],{outline:impactOutline,
+  matches:[{action:'核查',key,reason:'同为核验样本'}]}));
+ const v=await a.call('generate',previewBase(await a.call('send',await a.prepare('核对样本'))));
+ const p=await a.call('preview',{...previewBase(v),key:'',picks:{}});
+ assert.equal(p.actions[0].candidates.length,1);
+ const {nodeId,parent}=v.planning.content.nodes[2];
+ const changed=await a.call('review',{...previewBase(v),operationId:randomUUID(),change:{type:'edit',nodeId,parent,title:'改查预算',brief:'核对采购费用'}});
+ const req={...previewBase(changed),key:'',picks:{}};
+ const updated=await a.call('preview',req);
+ assert.equal(updated.actions[0].candidates.length,0);
+ await a.call('preview',{...req,key:updated.key,picks:{[nodeId]:prior.id}},400);
+ r.createTask({...base(),caseId:other.id,name:'无关项'});
+ assert.equal((await a.view()).planning.generated,true);
+ assert.deepEqual(await a.call('preview',{...req,key:updated.key}),updated);
+ r.tasks.update({...base(),id:prior.id,expectedRevision:prior.revision,name:'历史口径失效'});
+ assert.equal((await a.view()).planning.restricted,true);
+ await a.call('preview',{...req,key:updated.key},409);
+ const next=await a.call('send',await a.prepare('重读现有范围'));
+ assert.doesNotMatch(f.calls.at(-1)!,/客群样本核验|同为核验样本|查客群/);
+ assert.equal(next.planning.restricted,true);
+});

@@ -54,10 +54,18 @@ export function previewStore(api:AssistantAccess,w:string){
    return {nodeId:s.nodeId,title:s.title,pick,candidates};
   });
   const hints=new Map<string,Map<string,string>>();
-  for(const row of d.history)for(const hint of row.matches??[]){
-   if(row.range!==ctx.digest||rights.get(hint.key)?.level!=='summary')conflict();
-   const group=hints.get(hint.nodeId)??new Map<string,string>();
-   group.set(hint.key,hint.reason);hints.set(hint.nodeId,group);
+  for(const row of d.history){
+   // A later change to the work itself supersedes the comparison. A date or
+   // assignee adjustment alone must not silence the duplicate warning.
+   for(const path of row.changed){
+    const [node,field]=path.split('.');
+    if(!field||['title','brief','parent','deliverable','acceptance'].includes(field))hints.delete(node!);
+   }
+   for(const hint of row.matches??[]){
+    if(row.range!==ctx.digest||rights.get(hint.key)?.level!=='summary')conflict();
+    const group=hints.get(hint.nodeId)??new Map<string,string>();
+    group.set(hint.key,hint.reason);hints.set(hint.nodeId,group);
+   }
   }
   const tasks=ctx.eligible.filter(s=>s.level==='summary'&&s.key.startsWith('task:')).map(s=>{
    const x=api.get('task',w,s.key.slice(5));

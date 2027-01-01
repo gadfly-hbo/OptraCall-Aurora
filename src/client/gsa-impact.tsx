@@ -7,9 +7,9 @@ import {WorkSummary,type Available} from './gsa-work.tsx';
 const progress:Record<PreviewTask['status'],string>={draft:'草稿',ready:'待办理',queued:'已排队',running:'办理中',
  review:'待验收',changes:'待修改',done:'已完成',terminated:'已终止'};
 const outcome={new:'新建任务',reuse:'复用任务',reference:'只读参考',pending:'待选择'};
-type Props={value:Impact;content:Content;materials:Available;busy:boolean;
+type Props={occupied:boolean;reset():void;value:Impact;content:Content;materials:Available;busy:boolean;
  choose(id:string,value:string):void;back():void;later():void;discard():void};
-export function ImpactReview({value:v,content,materials,busy,choose,back,later,discard}:Props){
+export function ImpactReview({occupied,reset,value:v,content,materials,busy,choose,back,later,discard}:Props){
  const [confirm,ask]=useState(false),top=useRef<HTMLHeadingElement>(null);
  useLayoutEffect(()=>{top.current?.focus();top.current?.scrollIntoView({block:'start'})},[]);
  const {labels}=reviewTree(content.nodes!),nodes=new Map(content.nodes!.map(n=>[n.nodeId,n]));
@@ -60,10 +60,11 @@ export function ImpactReview({value:v,content,materials,busy,choose,back,later,d
  {content.constraints.map((x,i)=><p key={i}>{x}</p>)}
  <p className="gr-hint">{t('只核对本次获准的资料。正式提交尚未开放，不写日历、不交接、不触达客户。')}</p>
  <footer><button disabled={busy} onClick={back}>{t('返回审阅')}</button>
- <button disabled={busy} className="text-link" onClick={()=>ask(true)}>{t('放弃草稿')}</button>
+ <button disabled={busy} className="text-link" onClick={()=>{reset();ask(true)}}>{t('放弃草稿')}</button>
  <button disabled={busy} onClick={later}>{t('稍后提交')}</button></footer>
  {confirm&&<Dialog className="gr-dialog" title={t('放弃这份草稿？')} busy={busy} isolateCancel onClose={()=>ask(false)}>
  <p>{t('将从本人讨论列表移除，不能继续编辑。已有任务不变，未创建 Case。')}</p>
+ {occupied&&<p role="alert">{t(navigator.locks?'另一窗口正在编辑，请先处理那里的内容。':'无法核对其他窗口，草稿已保留。')}</p>}
  <div className="gr-controls"><button disabled={busy} onClick={()=>ask(false)}>{t('取消')}</button>
  <button disabled={busy} onClick={discard}>{t('确认放弃')}</button></div></Dialog>}
  </section>

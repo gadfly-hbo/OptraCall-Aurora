@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState,type RefObject} from 'react';
+import {useEditing,whileAlone} from './gsa-presence.ts';
 import {ImpactReview} from './gsa-impact.tsx';
 import type {Impact} from '../shared/gsa.ts';
 import {VersionDialog,RewritePanel} from './gsa-versions.tsx';
@@ -65,6 +66,7 @@ function authorized(p:PolicyView,v:AssistantView){
 
 export function Discussion({directory:d,draftId,caseId,first,go,menu,home,changed}:Props){
  const api=assistantClient(d.workspace.id,d.actor.id);
+ const [occupied,notify]=useState(false);
  const [impact,inspect]=useState<Impact>();
  const [history,display]=useState<{entries:Versions;key:string}>();
  const [fallback,watch]=useState(true);
@@ -81,6 +83,7 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
   !!(target||caseId)&&(!item||item.status==='closed'||item.revision!==target?.version);
  const position=useRef<ReviewPosition>({scroll:0,selected:''});
  const preview=plan?.generated&&!continuing&&!blocked&&!input&&!view?.thread.input&&!view?.active;
+ const mayType=useEditing(draftId,!!session&&!preview);
  const last=view?.turns.at(-1),unknown=last?.state==='unknown';
  const waiting=sending||view?.active;
  const grant=!!(policy&&view&&view.model&&!authorized(policy,view));
@@ -250,9 +253,13 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
  }
  async function discard(){
   if(!impact||!view||input||!preview)return;
-  const result=await draftCommand({action:'discard',operationId:crypto.randomUUID(),draftId,
-   expectedRevision:impact.revision,threadRevision:view.thread.revision});
-  if(result.discarded!==true)throw Error('UNKNOWN');
+  notify(false);
+  const done=await whileAlone(draftId,async()=>{
+   const result=await draftCommand({action:'discard',operationId:crypto.randomUUID(),draftId,
+    expectedRevision:impact.revision,threadRevision:view.thread.revision});
+   if(result.discarded!==true)throw Error('UNKNOWN');
+  });
+  if(!done){notify(true);return}
   inspect(undefined);home();
  }
  async function loadVersions(key:string){
@@ -317,11 +324,11 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
  {history&&content&&view?.draftRevision&&!waiting&&<VersionDialog entries={history.entries} selected={history.key}
  current={content} revision={view.draftRevision} busy={busy} close={()=>display(undefined)} select={key=>void run(()=>loadVersions(key))}
  restore={key=>void run(()=>revise({type:'restore',key}))}/>}
- {preview&&impact&&content?<ImpactReview value={impact} content={content} busy={busy}
+ {preview&&impact&&content?<ImpactReview occupied={occupied} reset={()=>notify(false)} value={impact} content={content} busy={busy}
   materials={view!.catalog.filter(s=>s.level==='full'&&s.key.startsWith('knowledge:')&&view!.authorized.includes(s.key))}
   choose={(id,x)=>void run(()=>calculate({...impact.picks,[id]:x}))}
   back={()=>void run(()=>leaveImpact())} later={()=>void run(()=>leaveImpact(true))} discard={()=>void run(discard)}/>:
-  preview&&content?<DraftReview materials={view!.catalog.filter(s=>s.level==='full'&&s.key.startsWith('knowledge:')&&view!.authorized.includes(s.key))} revision={view!.draftRevision!} savedCopy={!!plan.savedCopy} versions={()=>void run(()=>loadVersions(''))} content={content} linked={plan.linkedGoal} busy={busy} position={position}
+  preview&&content?<DraftReview draftId={draftId} materials={view!.catalog.filter(s=>s.level==='full'&&s.key.startsWith('knowledge:')&&view!.authorized.includes(s.key))} revision={view!.draftRevision!} savedCopy={!!plan.savedCopy} versions={()=>void run(()=>loadVersions(''))} content={content} linked={plan.linkedGoal} busy={busy} position={position}
   save={saveReview} back={()=>resume(true)} later={home} impact={()=>void run(()=>calculate())}/>:<div className="gs-grid"><div className="gs-chat"><div className="gs-messages" ref={messages}>
  {target&&<Coverage w={d.workspace.id} target={target}/>}
  {blocked&&original&&<p className="gs-mine">{original}</p>}
@@ -364,7 +371,7 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
  {!blocked&&last&&!waiting&&['cancelled','failed'].includes(last.state)&&<p role="status">{uiText(last.state==='cancelled'?'本轮已停止':'本轮未完成，输入已保留。')} {last.error==='QUOTA'&&uiText('本轮额度不足。')}</p>}
  </div>
  <div className="gs-editor">
- <textarea aria-label={uiText('继续补充…')} placeholder={uiText('继续补充…')} value={input} readOnly={busy||!!waiting||!!unknown||blocked} onChange={e=>{edit(e.target.value);ask(false)}}
+ <textarea aria-label={uiText('继续补充…')} placeholder={uiText('继续补充…')} value={input} readOnly={!mayType||busy||!!waiting||!!unknown||blocked} onChange={e=>{edit(e.target.value);ask(false)}}
  onKeyDown={e=>{if(e.key!=='Enter'||e.shiftKey||e.nativeEvent.isComposing||e.keyCode===229)return;e.preventDefault();if(!e.repeat&&!grant&&maySend)submit()}}/>
  {input.length>30000&&<p role="alert">{uiText('请缩短至 30000 字以内，原文已保留。')}</p>}
  <div className="gs-tools"><small>{uiText('仅本人可见')}</small>

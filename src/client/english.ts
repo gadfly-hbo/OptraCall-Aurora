@@ -1,5 +1,7 @@
 // English UI catalog. Keys are the original Simplified Chinese system copy.
 export const english:Readonly<Record<string,string>>={
+ "另一窗口正在编辑，请先处理那里的内容。": "Finish editing in the other window first.",
+ "无法核对其他窗口，草稿已保留。": "Unable to check other windows. Draft retained.",
  "提交影响": "Submission preview",
  "新建策略": "New strategy",
  "查看影响": "Preview changes",

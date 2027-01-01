@@ -343,7 +343,7 @@ async function reviewJourney({page,actions,strategy,click,wait,snap,events,postA
  assert.ok(await page.evaluate(()=>document.querySelector('.sx-main-area').scrollWidth<=innerWidth));
  const end=await read();assert.equal(end.draftRevision,start.draftRevision+8);assert.ok(end.planning.generated);
  const bottom=rows.last();
- await bottom.click();await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
+ await bottom.click();await dialog.waitFor();await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
  const scroll=()=>page.locator('.sx-main-area').evaluate(e=>e.scrollTop);
  await bottom.evaluate(e=>e.scrollIntoView({block:'center'}));
  const y=await scroll();assert.ok(y>0);
@@ -451,7 +451,16 @@ async function scheduleJourney({page,click,wait,snap,postAssistant}){
  assert.ok((await impact.innerText()).includes(due));await snap('impact-full');
  await page.setViewportSize({width:390,height:844});await snap('impact-narrow');
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=390&&document.querySelector('.gs-wrap').scrollWidth<=390));
- await click('放弃草稿');await snap('impact-cancel');await click('取消');
+ await click('放弃草稿');await snap('impact-cancel');
+ const peer=await page.context().newPage();
+ await peer.goto(page.url());
+ await peer.getByRole('button',{name:'继续讨论'}).click();
+ const unsent=peer.getByPlaceholder('继续补充…');
+ await unsent.fill('另一窗口正在输入，不能放弃');
+ await click('确认放弃');await wait('另一窗口正在编辑，请先处理那里的内容。');await snap('impact-blocked');
+ assert.equal(await unsent.inputValue(),'另一窗口正在输入，不能放弃');
+ assert.equal((await read()).draftRevision,start.draftRevision+1);
+ await peer.close();await click('取消');
  await click('稍后提交');await page.locator('.gs-recent button').first().click();await wait('稍后提交');
  assert.equal(await impact.count(),0);await rows.nth(2).click();
  assert.equal(await field('我的日历安排').inputValue(),'');

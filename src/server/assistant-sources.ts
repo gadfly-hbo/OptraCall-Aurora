@@ -74,6 +74,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
  const allowed:ReadSource[]=[],catalog:Source[]=[];
  let title=workspace.name,stale=false,baseline:unknown=null;
  let reviewedBaseline:string|undefined,mirrorsSaved=false;
+ const discoveryTasks=new Set<string>();
  const seen=new Set<string>();
  const decisionReferences=new Map<string,string>();
  function restrictedCaseRef(r:{caseId:string;recordId?:string;version:number}){
@@ -792,6 +793,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
   for(const x of hub.tasks){
    const key='task:'+x.id;
    if(t.kind==='case'&&x.caseId===id||!permitted(key)||scope.exclude.includes(key)||x.caseId&&restrictedCaseRef({caseId:x.caseId,version:1}))continue;
+   if(t.kind==='case'&&!seen.has(key))discoveryTasks.add(key);
    add(key,x.name+' r'+x.revision,'/tasks/'+x.id,'summary',
     {name:x.name,revision:x.revision,status:x.status,summary:x.summary,purpose:x.purpose});
    verifySources.push(()=>api.get('task',w,x.id).revision===x.revision);
@@ -868,7 +870,17 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
  // selected reference. Keep linked methods bound and validate actual reads
  // by key and digest, including when continuing a previous turn.
  const bound=writing&&learning?eligible.filter(x=>!x.key.startsWith('memory:insight:')||linkedMethods.has(x.key)):eligible;
- const range=digest([t,scope,processor,policy.epoch,...(gsa?[gsa.draftId,gsa.conversation,api.modelSettings.read()?.revision]:[]),...(t.part==='check'?[baseline]:[]),[...provided],bound.map(x=>[x.key,x.digest,x.title])]);
+ // Cross-case discovery is optional. Bind all task locators actually returned
+ // to Pi (including title-only hits), not unrelated directory churn.
+ const changedTasks=new Map<string,string>();
+ if(gsa&&t.kind==='case'&&thread.revision>1){
+  const live=new Map(eligible.map(x=>[x.key,x.digest]));
+  for(const turn of api.assistant.turns(thread.conversation))if(turn.state==='done'){
+   for(const source of turn.sources)if(source.key.startsWith('task:')&&live.get(source.key)!==source.digest)
+    changedTasks.set(source.key,live.get(source.key)??'unavailable');
+  }
+ }
+ const range=digest([t,scope,processor,policy.epoch,...(gsa?[gsa.draftId,gsa.conversation,api.modelSettings.read()?.revision]:[]),...(t.part==='check'?[baseline]:[]),[...provided],...(changedTasks.size?[[...changedTasks]]:[]),bound.filter(x=>!discoveryTasks.has(x.key)).map(x=>[x.key,x.digest,x.title])]);
  // On-demand reads keep the original authorization boundary. Rehydrate
  // only prior locators from the same range, checking the live original.
  function attach(hit:Pick<ReadSource,'key'|'title'|'link'|'text'>|undefined){
