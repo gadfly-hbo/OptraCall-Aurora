@@ -48,6 +48,11 @@ export function assistantClient(workspaceId:string,actorId:string){
    if(!sameTopic(value.thread.target,target))throw Error('UNKNOWN');
    return value;
   },
+  async versions(c:string,data:object):Promise<import('../shared/gsa.ts').Versions>{
+   const value=await post(c,'versions',data);
+   if(!Array.isArray(value?.items))throw Error('UNKNOWN');
+   return value;
+  },
   async request(c:string,action='view',data:object={}):Promise<AssistantView>{
    const value=await post(c,action,data);
    if(value?.contract!=='aurora.assistant/1'||!value.thread?.conversation||value.thread.conversation!==c&&!(action==='create'&&'resume' in data)||!Array.isArray(value.turns)||

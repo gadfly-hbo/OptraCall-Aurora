@@ -4,7 +4,21 @@ export interface PlanNode {
 }
 export interface Content {intent:string;constraints:string[];questions:string[];nodes?:PlanNode[];single?:{title:string;due:string};cases?:string[]}
 export type DraftTarget={caseId:string;version:number}|null;
+export type RewriteField='title'|'brief'|'assignee'|'parent';
+export type Rewrite={nodeId:string;field:RewriteField;value:string;before:string};
+export type Decision={turn:string;options:Rewrite[]};
+export type VersionRow={key:string;at:string;base:number|null;source:string};
+export type Versions={items:VersionRow[];content?:Content;previous?:Content};
+export type RevisionChange={type:'resolve';turn:string;index:number|null}|{type:'restore';key:string};
+
+// The comparison is field-local. Callers decide how to present a conflict.
+export function mergeField<T>(base:T,current:T,suggested:T,manual:boolean){
+ if(current===suggested)return 'same';
+ return manual||base!==current?'choose':'apply';
+}
+
 export interface Planning {
+ decision?:Decision;savedCopy?:boolean;
  draftId:string;content:Content;restricted:boolean;generated:boolean;linkedGoal?:{name:string;criterion:string;version:number};
 }
 export function complete(content:Content){
@@ -14,7 +28,7 @@ export function complete(content:Content){
 }
 
 export type ReviewChange=
- | {type:'edit';nodeId:string;title:string;brief:string;parent:string|null}
+ | {type:'edit';nodeId:string;title:string;brief:string;parent:string|null;assignee?:string}
  | {type:'add';parent:string;title:string;brief:string}
  | {type:'strategy';title:string;first:string}
  | {type:'remove';nodeId:string}

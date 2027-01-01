@@ -1,4 +1,6 @@
 import {useEffect,useRef,useState,type RefObject} from 'react';
+import {VersionDialog,RewritePanel} from './gsa-versions.tsx';
+import type {Versions,RevisionChange} from '../shared/gsa.ts';
 import {DraftReview,type ReviewPosition} from './gsa-review.tsx';
 import {complete,type DraftTarget,type Content,type ReviewChange} from '../shared/gsa.ts';
 import type {ManagementDirectory} from '../shared/management-contracts.ts';
@@ -61,6 +63,7 @@ function authorized(p:PolicyView,v:AssistantView){
 
 export function Discussion({directory:d,draftId,caseId,first,go,menu,home,changed}:Props){
  const api=assistantClient(d.workspace.id,d.actor.id);
+ const [history,display]=useState<{entries:Versions;key:string}>();
  const [fallback,watch]=useState(true);
  const [session,set]=useState<Session>(),[input,edit]=useState(''),[busy,lock]=useState(!!draftId);
  const [message,warn]=useState(''),[sending,track]=useState(''),[confirm,ask]=useState(false),[continuing,resume]=useState(false);
@@ -84,7 +87,7 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
  const single=content?.single;
  const original=session?.ref.intent;
  function apply(s:Session,keep=false){
-  set(s);hide(false);offline(false);hold(false);ask(false);
+  display(undefined);set(s);hide(false);offline(false);hold(false);ask(false);
   if(!keep)edit(s.view.thread.input||(!s.view.turns.length&&s.view.thread.revision===1?s.ref.intent:''));
  }
  async function run(fn:()=>Promise<void>){
@@ -153,8 +156,11 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
   if(change==='access')hide(true);
   void api.request(conversation).then(next=>{
    if(expired||!active.current||token!==sequence.current)return;
-   if(view?.thread.revision!==next.thread.revision||view.draftRevision!==next.draftRevision)hold(true);
-   else if(next.planning?.restricted||next.range!==view.range||next.stale||next.historyUnavailable)hide(true);
+   if(next.planning?.restricted||next.range!==view?.range||next.stale||next.historyUnavailable)hide(true);
+   // An open editor still belongs to its original revision. On save the
+   // Host records a private copy instead of overwriting a newer window.
+   else if(view.thread.revision!==next.thread.revision||
+    view.draftRevision!==next.draftRevision&&!(preview&&position.current.editing))hold(true);
    else if(view.active&&!next.active)apply({...session,view:next});
    else hide(false);
   },()=>{if(active.current&&token===sequence.current)hide(true)}).finally(()=>{
@@ -217,6 +223,25 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
    revision:current.thread.revision,range:current.range,expectedDraftRevision:current.draftRevision});
   apply({...session,view:result});resume(false);
  }
+ async function loadVersions(key:string){
+  if(!session||!view||input.trim())return;
+  const current=await cleared();
+  const entries=await api.versions(conversation,{key,revision:current.thread.revision,range:current.range,expectedDraftRevision:current.draftRevision});
+  if(!active.current)return;
+  if(current!==view)set({...session,view:current});
+  display({entries,key});
+ }
+ async function revise(change:RevisionChange){
+  if(!session||!view||input.trim())return;
+  const current=await cleared();
+  const result=await api.request(conversation,'review',{operationId:crypto.randomUUID(),change,
+   revision:current.thread.revision,range:current.range,expectedDraftRevision:current.draftRevision});
+  if(!active.current)return;
+  if(result.draftRevision!==current.draftRevision!+1)throw Error('REVISION_CONFLICT');
+  apply({...session,view:result});
+  if(change.type==='restore'){position.current={scroll:0,selected:''};resume(false);}
+  else warn(change.index===null?'已保留原值。':'已按你的选择修改。');
+ }
  async function saveReview(change:ReviewChange){
   if(!session||!view||!preview||!view.draftRevision)return false;
   let saved=false;
@@ -225,7 +250,7 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
     const next=await api.request(conversation,'review',{operationId:crypto.randomUUID(),
      revision:view.thread.revision,range:view.range,expectedDraftRevision:view.draftRevision,change});
     if(!active.current)return;
-    if(next.draftRevision!==view.draftRevision&&next.draftRevision!==view.draftRevision!+1)throw Error('REVISION_CONFLICT');
+    if(!next.planning?.savedCopy&&next.draftRevision!==view.draftRevision&&next.draftRevision!==view.draftRevision!+1)throw Error('REVISION_CONFLICT');
     apply({...session,view:next});saved=true;
    }catch(e){
     if(!(e instanceof Error&&e.message==='INVALID_INPUT'))throw e;
@@ -257,7 +282,10 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
  <button onClick={()=>go(target?'/cases/'+target.caseId:'/cases')}>Case</button>
  {['讨论意图','审阅 GSA','提交办理'].map((x,i)=><span key={x} aria-current={i===(preview?1:0)?'step':undefined}><b>{i+1}</b>{uiText(x)}</span>)}</header>
  <div className="gs-title"><h1>{item?.name||content?.nodes?.find(n=>n.kind==='goal')?.title||original||uiText('讨论新意图')}</h1><span>{uiText(heading)}{preview?' V'+view?.draftRevision:''}</span></div>
- {preview&&content?<DraftReview content={content} linked={plan.linkedGoal} busy={busy} position={position}
+ {history&&content&&view?.draftRevision&&!waiting&&<VersionDialog entries={history.entries} selected={history.key}
+ current={content} revision={view.draftRevision} busy={busy} close={()=>display(undefined)} select={key=>void run(()=>loadVersions(key))}
+ restore={key=>void run(()=>revise({type:'restore',key}))}/>}
+ {preview&&content?<DraftReview revision={view!.draftRevision!} savedCopy={!!plan.savedCopy} versions={()=>void run(()=>loadVersions(''))} content={content} linked={plan.linkedGoal} busy={busy} position={position}
   save={saveReview} back={()=>resume(true)} later={home}/>:<div className="gs-grid"><div className="gs-chat"><div className="gs-messages" ref={messages}>
  {target&&<Coverage w={d.workspace.id} target={target}/>}
  {blocked&&original&&<p className="gs-mine">{original}</p>}
@@ -269,6 +297,8 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
    {!!turn?.sources.length&&<details><summary>{uiText('查看依据')} · {turn.sources.length}</summary>
    {turn.sources.map(s=><p key={s.key}>{s.link.startsWith('/')&&!s.link.startsWith('//')?<button className="text-link" onClick={()=>go(s.link)}>{s.title}</button>:s.title} · {uiText(levels[s.level])}</p>)}</details>}</div></section>
  })}
+ {content&&plan?.decision&&!waiting&&<RewritePanel content={content} decision={plan.decision} busy={busy||!!input.trim()}
+ choose={index=>void run(()=>revise({type:'resolve',turn:plan.decision!.turn,index}))}/>}
  {waiting&&<p className="gs-mine">{input}</p>}
  {!blocked&&!!choices.length&&<div className="gs-panel"><strong>{uiText('这次讨论属于哪一案？')}</strong>
  {d.cases.filter(c=>choices.includes(c.id)&&c.status!=='closed').map(c=><button key={c.id} disabled={busy} onClick={()=>void run(()=>choose({caseId:c.id,version:c.revision}))}>{c.name} · r{c.revision}</button>)}
@@ -311,6 +341,8 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
  {content&&!single?<Outline content={content}/>:<p>{uiText('暂无可展示方案')}</p>}
  {!single&&<button className="gs-primary" disabled={busy||blocked||!content||!complete(content)||!!waiting||!!input.trim()||last?.state!=='done'}
  onClick={()=>void run(generate)}>{uiText(plan?.generated?'查看初稿':'确认讨论，生成初稿')}</button>}
+ {content?.nodes?.length&&view?.draftRevision?<button className="text-link" disabled={busy||!!waiting||!!input.trim()||last?.state!=='done'}
+ onClick={()=>void run(()=>loadVersions(''))}>{uiText('版本')} {view.draftRevision}</button>:null}
  <small>{uiText(input.trim()&&content&&complete(content)?'请先发送或清空意见。':'此时不会创建正式任务。')}</small>
  <button className="text-link" disabled={busy||blocked&&!!input.trim()||!session&&!!input.trim()} onClick={()=>void run(async()=>{
   if(session&&!blocked&&!unknown&&(input!==view?.thread.input||!input&&view?.thread.revision===1)){

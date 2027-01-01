@@ -66,3 +66,22 @@
  .gr footer button{font-size:13px;padding:9px}
  .six dialog.gr-dialog{padding:18px}
 }
+
+.gr footer .text-link{margin:0;border-color:transparent;white-space:nowrap}
+.gr [role=status]{padding:12px;background:var(--hover);border-radius:10px;color:var(--accent)}
+.gv-list,.gv-detail,.gv-rewrite>div{display:grid;gap:10px;grid-template-columns:minmax(0,1fr);margin:18px 0}
+.gv-list button,.gv-rewrite>div button{border:1px solid var(--edge);border-radius:9px;padding:12px 14px;text-align:left;line-height:1.5;white-space:normal}
+.gv-list button{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.gv-list button[aria-current=true],.gv-list button:hover{border-color:var(--accent);color:var(--accent);background:var(--hover)}
+.gv-list small,.gv-detail small{color:var(--muted)}
+.gv-detail details{padding:12px;background:var(--hover);border-radius:9px}
+.gv-detail summary{color:var(--accent);cursor:pointer}
+.gv-detail details p{margin-top:10px}
+.gv-detail p,.gv-rewrite p{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);font-size:14px;line-height:1.6}
+.gv-rewrite>div button{margin:0;text-align:center;width:100%}
+.gv-rewrite>div p{margin:0}
+@media(max-width:600px){
+ .gr footer{flex-wrap:wrap;justify-content:space-between}
+ .gr footer small{display:none}
+ .gs-messages:has(.gv-rewrite){max-height:58dvh}
+}

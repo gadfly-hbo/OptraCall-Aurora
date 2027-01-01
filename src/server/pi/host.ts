@@ -101,7 +101,7 @@ export function createPiHost(dataDir:string,workspaceId:string,actorId:string,se
   }
   return true;
  }
- return {handle,management,processor,received:assistant?.received,changed:assistant?.changed,wake:assistant?.worker.wake,backup:{sessionKey,async validate(dir:string,id:string,file:string){await nativeManager(dir,id,file);}},async close(){
+ return {handle,management,processor,draftView:assistant?.draftView,received:assistant?.received,changed:assistant?.changed,wake:assistant?.worker.wake,backup:{sessionKey,async validate(dir:string,id:string,file:string){await nativeManager(dir,id,file);}},async close(){
   assistant?.disconnect();
   assistant?.worker.close();
   const result=await Promise.allSettled([checks.close(),management.close()]);

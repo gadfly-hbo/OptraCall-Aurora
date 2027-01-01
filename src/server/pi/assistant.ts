@@ -141,10 +141,15 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
   }
   const draft=context?.gsa,projected=draft?.project(context!.digest);
   const restricted=!!projected||!!draft&&(historyUnavailable||!!context?.stale||
-   draft.history.some(h=>h.turn&&!readable.has(h.turn)&&(!!draft.content.cases?.length||h.changed.some(k=>k!=='cases'))));
+   draft.history.some(h=>h.turn&&!readable.has(h.turn)&&(!!h.pending||!!draft.content.cases?.length||h.changed.some(k=>k!=='cases'))));
+  const latest=draft?.history.at(-1),last=turns.at(-1);
+  const request=latest?.pending&&last?.operationId===latest.turn&&readable.has(last.operationId)?
+   exchanges.find(x=>x.operationId===last.operationId):undefined;
+  const decision=!restricted&&latest?.pending&&request&&latest.pending.question===digest(request.question)?
+   {turn:request.operationId,options:latest.pending.options}:undefined;
   const linked=draft?.reviewing&&draft.target&&!restricted?api.goals.caseView(w,draft.target.caseId).definition:null;
   return {contract:'aurora.assistant/1',...(draft?{draftRevision:draft.revision,planning:{
-   draftId:draft.draftId,restricted,generated:draft.reviewing&&!restricted,
+   draftId:draft.draftId,...(decision?{decision}:{}),restricted,generated:draft.reviewing&&!restricted,
    ...(linked?{linkedGoal:{name:linked.name,criterion:linked.criterion,version:linked.version}}:{}),
    content:restricted?{intent:draft.content.intent,constraints:[],questions:[]}:draft.content}}:{}),thread,title:context?.title??'原对象不可读',stale:context?.stale??true,model,
    coveredCase:context?.coveredCase??false,range:context?.digest??'',manualOnly:context?.manualOnly??true,catalog,authorized:context?.eligible.map(x=>x.key)??[],turns,exchanges:exchanges.map(x=>
@@ -354,7 +359,8 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
      verify();
      const suggestion=draft.proposal;
      index.finish(c,operationId,'done','',undefined,undefined,suggestion?()=>{
-      api.drafts!.propose(c,draft.draftId,draft.revision,suggestion.patch,{turn:operationId,sources:suggestion.sources,range});
+      api.drafts!.propose(c,draft.draftId,draft.revision,suggestion.patch,{turn:operationId,sources:suggestion.sources,range},
+       {base:draft.content,question:digest(thread.input),linked:!!draft.target&&!!api.goals.caseView(w,draft.target.caseId).definition});
      }:undefined);
     });
     return;
@@ -621,23 +627,29 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
    const changed=active&&digest(x.scope)!==digest(thread.scope);
    index.edit(c,x.revision as number,{scope:x.scope as Thread['scope'],input:x.input as string});
    if(active&&changed)await sessions.port.stop(ref,active);
-  }else if(action==='generate'||action==='review'){
-   const review=action==='review';
-   keys('revision','expectedDraftRevision','range',...(review?['operationId','change']:[]));
+  }else if(action==='generate'||action==='review'||action==='versions'){
+   const review=action==='review',versions=action==='versions';
+   keys('revision','expectedDraftRevision','range',...(review?['operationId','change']:versions?['key']:[]));
    const current=await view(c),thread=index.read(c);
    if(!current.planning||!api.drafts||current.planning.restricted||thread.input.trim()||thread.revision!==x.revision||
       current.active||current.range!==x.range||!current.draftRevision||(!review&&current.draftRevision!==x.expectedDraftRevision)||
       current.turns.at(-1)?.state!=='done'||current.turns.some(t=>t.state==='unknown'))clash();
    const fresh=await collectSources(api,w,thread);
    fresh.verifyAccess();
-   if(fresh.stale||fresh.locked||fresh.digest!==current.range||sessions.port.busy(reference(thread)))clash();
+   if(fresh.stale||fresh.locked||fresh.digest!==current.range||fresh.gsa?.revision!==current.draftRevision||sessions.port.busy(reference(thread)))clash();
+   if(versions)return api.drafts!.versions(c,x.key);
    if(review){
-    if(!current.planning?.generated||typeof x.operationId!=='string'||!Number.isSafeInteger(x.expectedDraftRevision))return clash();
+    if(typeof x.operationId!=='string'||!Number.isSafeInteger(x.expectedDraftRevision))return clash();
     const result=api.drafts!.review(c,x.operationId,x.expectedDraftRevision as number,current.range,x.change,()=>{
      fresh.verifyAccess();
      const target=fresh.gsa?.target;
      return !!target&&!!api.goals.caseView(w,target.caseId).definition;
-    });
+    },current.planning?.decision?.turn);
+    if(result.savedCopy){
+     const updated=await view(c);
+     if(updated.planning&&!updated.planning.restricted)updated.planning.savedCopy=true;
+     return updated;
+    }
     if(result.revision<current.draftRevision!)clash();
    }else api.drafts!.generate(c,current.draftRevision!,current.range);
   }else if(action==='send'){
@@ -761,5 +773,5 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
   }
   return true;
  }
- return Object.assign(handle,{changed,disconnect(){for(const res of watchers)res.end();watchers.clear();},received:(r:DeliveryReceipt)=>worker.prioritize(()=>received(r)),worker});
+ return Object.assign(handle,{changed,draftView:view,disconnect(){for(const res of watchers)res.end();watchers.clear();},received:(r:DeliveryReceipt)=>worker.prioritize(()=>received(r)),worker});
 }
