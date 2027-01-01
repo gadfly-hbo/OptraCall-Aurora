@@ -5,7 +5,7 @@ import {validDay,workDay,actionName} from '../../src/shared/daily.ts';
 import {validPersonal} from '../../src/shared/backup.ts';
 import {shift,inverse,move} from '../../src/shared/calendar.ts';
 import {editWorkspacePersonal,loadWorkspacePersonal} from '../../src/client/workspace-personal.ts';
-import {allowInitialApply,reconcile,markOrigin} from '../../src/client/gsa-calendar.ts';
+import {allowInitialApply,takeInitialApply,reconcile,markOrigin} from '../../src/client/gsa-calendar.ts';
 import type {Submission} from '../../src/shared/gsa.ts';
 
 const id=randomUUID,today=workDay(),w=id(),actor='owner';
@@ -21,7 +21,8 @@ function context(){
  const items=receipt.intents.map(i=>({task:i.taskId,action:[i.action,receipt.operationId,i.nodeId].join(':')}));
  const lock=async<T>(_key:string,fn:()=>T|Promise<T>)=>fn();
  const inspect=async()=>new Map(items.map(item=>[item.action,'ready' as const]));
- const run=(how:'enter'|'repair'|'read')=>reconcile(w,actor,receipt,how,storage,lock,inspect);
+ const run=(how:'enter'|'repair'|'read')=>reconcile(w,actor,receipt,
+  how==='enter'&&!takeInitialApply(receipt.operationId)?'read':how,storage,lock,inspect);
  const read=()=>loadWorkspacePersonal(w,actor,storage,lock);
  const edit=(m:ReturnType<typeof move>)=>editWorkspacePersonal(w,actor,m,storage,lock,async()=>{});
  return {items,read,edit,receipt,storage,run,values,inspect,limit(n:number){quota=n},total:()=>writes};
@@ -68,6 +69,7 @@ test('T15 busy entry is not an authorization to silently retry, lost eligibility
  markOrigin(w,actor,receipt.draftId,receipt.operationId,storage);
  allowInitialApply(receipt.operationId);
  const busy=async<T>():Promise<T>=>{throw Error('busy')};
+ assert(takeInitialApply(receipt.operationId));
  await reconcile(w,actor,receipt,'enter',storage,busy,inspect);
  assert.deepEqual((await run('enter')).map(x=>x.state),['missing','missing']);
  const lock=async<T>(_k:string,f:()=>T|Promise<T>)=>f();
@@ -111,4 +113,14 @@ test('T15 carry preserves yesterday and moving future to today leaves only one a
  const removed=await edit(move((await read()).days!,one,today,null));
  assert.deepEqual(removed.removedPlans,[one]);
  assert.equal((await run('repair'))[0]?.state,'removed');
+});
+
+test('T15 failed receipt lookup consumes the entry before Back and before retry',async()=>{
+ const {receipt,run,storage,total}=context();
+ markOrigin(w,actor,receipt.draftId,receipt.operationId,storage);
+ allowInitialApply(receipt.operationId);
+ assert(takeInitialApply(receipt.operationId));
+ // Simulate a failed lookup. No scheduling component mounted on that entry.
+ assert.deepEqual((await run('enter')).map(i=>i.state),['missing','missing']);
+ assert.equal(total(),0);
 });

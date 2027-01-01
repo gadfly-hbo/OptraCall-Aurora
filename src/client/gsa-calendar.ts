@@ -19,7 +19,25 @@ const marker=(w:string,a:string,draft:string)=>['aurora.gsa.calendar',w,a,genera
 // Only the live transition from a pending submission may attempt an automatic write.
 // Refresh, Back and other tabs can inspect the receipt but never regain that permission.
 let arrival='';
-export function allowInitialApply(operationId:string){arrival=operationId}
+function expire(){
+ arrival='';
+ if(typeof window!=='undefined'){
+  window.removeEventListener('popstate',expire);
+  window.removeEventListener('pagehide',expire);
+ }
+}
+export function allowInitialApply(operationId:string){
+ arrival=operationId;
+ if(typeof window!=='undefined'){
+  window.addEventListener('popstate',expire);
+  window.addEventListener('pagehide',expire);
+ }
+}
+export function takeInitialApply(operationId:string){
+ const allowed=!!arrival&&arrival===operationId;
+ expire();
+ return allowed;
+}
 
 // Origin is a local recovery hint only. It is not transferred with the personal archive.
 export function markOrigin(w:string,a:string,draft:string,operation:string,storage:Storage=localStorage){
@@ -42,14 +60,12 @@ async function facts(w:string,a:string,r:Submission){
 export async function reconcile(w:string,a:string,r:Submission,how:'enter'|'repair'|'read',storage:Storage=localStorage,
  lock:PersonalLock=native,inspect:typeof facts=facts):Promise<ScheduleRow[]>{
  const rows:ScheduleRow[]=r.intents.map(i=>({action:[i.action,r.operationId,i.nodeId].join(':'),day:i.day,state:'unknown'}));
- const first=how==='enter'&&arrival===r.operationId;
- if(first)arrival='';
  if(!rows.length)return rows;
  const key=marker(w,a,r.draftId),checked='seen/'+r.operationId;
  try{
   const origin=storage.getItem(key);
   if(origin!==r.operationId&&origin!==checked)return rows;
-  const write=how==='repair'||first&&origin===r.operationId;
+  const write=how==='repair'||how==='enter'&&origin===r.operationId;
   // Consume the automatic attempt even if the personal calendar is already busy.
   if(write&&origin!==checked)storage.setItem(key,checked);
   return await lock(personalKey(w,a),async()=>{

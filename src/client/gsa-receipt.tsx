@@ -1,4 +1,4 @@
-import {reconcile,type ScheduleRow} from './gsa-calendar.ts';
+import {reconcile,takeInitialApply,type ScheduleRow} from './gsa-calendar.ts';
 import {useEffect,useRef,useState} from 'react';
 import type {Submission} from '../shared/gsa.ts';
 import {assistantClient} from './assistant-api.ts';
@@ -6,16 +6,19 @@ import {uiText as t} from './language.ts';
 
 const effects={new:'新建任务',reuse:'复用任务',reference:'只读参考'};
 export function CaseReceipt({w,actor,id,go,names,planned}:{planned():void;w:string;actor:string;id:string;go(path:string):void;names:Map<string,string>}){
- const [value,set]=useState<Submission>(),[failed,fail]=useState(false),[attempt,retry]=useState(0);
+ const [value,set]=useState<Submission&{initial:boolean}>(),[failed,fail]=useState(false),[attempt,retry]=useState(0);
  useEffect(()=>{
   let live=true;
   const ref=window.history.state?.gsaReceipt;
   const api=assistantClient(w,actor),exact=ref?.caseId===id&&!!ref.draftId&&!!ref.operationId;
+  // Claim the one-time operation before any asynchronous read.
+  // A failed lookup, retry, restored entry or abandoned view cannot inherit the claim.
+  const initial=takeInitialApply(exact?ref.operationId:'');
   const read=exact?api.submission(ref.draftId,ref.operationId):api.submission('','',id);
   void read.then(v=>{
    if(live){
     const saved=v.state==='committed'&&v.caseId===id?v:undefined;
-    fail(exact&&!saved);set(saved);if(saved)planned();
+    fail(exact&&!saved);set(saved?{...saved,initial}:undefined);if(saved)planned();
    }
   },()=>{if(live){set(undefined);fail(true)}});
   return ()=>{live=false};
@@ -36,7 +39,7 @@ export function CaseReceipt({w,actor,id,go,names,planned}:{planned():void;w:stri
 }
 
 const states={placed:'已安排',unknown:'本机待核',missing:'待恢复',removed:'已移出',expired:'日期已过',done:'已办'};
-function ScheduleReceipt({w,actor,value}:{w:string;actor:string;value:Submission}){
+function ScheduleReceipt({w,actor,value}:{w:string;actor:string;value:Submission&{initial:boolean}}){
  const [rows,set]=useState<ScheduleRow[]>(),busy=useRef(false);
  const tasks=value.bindings.filter(n=>n.kind==='action');
  async function check(how:'enter'|'read'|'repair'){
@@ -49,7 +52,7 @@ function ScheduleReceipt({w,actor,value}:{w:string;actor:string;value:Submission
  useEffect(()=>{
   const read=()=>{if(!document.hidden)void check('read')};
   const changed=(e:StorageEvent)=>{if(!e.key||e.key.startsWith('aurora.wh.personal:'))read()};
-  void check('enter');
+  void check(value.initial?'enter':'read');
   window.addEventListener('focus',read);
   window.addEventListener('storage',changed);
   document.addEventListener('visibilitychange',read);
