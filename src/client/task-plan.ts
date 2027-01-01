@@ -1,3 +1,4 @@
+import {mergeField} from '../shared/gsa.ts';
 import type {PlanChange} from '../shared/assistant.ts';
 import type {CaseRoot,CreateTaskInput,TaskRoot} from '../shared/root-contracts.ts';
 
@@ -53,8 +54,9 @@ export function mergePlan(rows:Candidate[],changes:PlanChange[],existing:TaskRoo
   for(const key of Object.keys(patch) as Field[]){
    if(full.length?key!=='body':key==='body')continue;
    const value=patch[key]!;
-   if(x[key]===value)continue;
-   if(x.touched.includes(key)){
+   const result=mergeField(x[key],x[key],value,x.touched.includes(key));
+   if(result==='same')continue;
+   if(result==='choose'){
     issues.push(x.name+' · '+labels[key]+'已由你修改，保留原值');continue;
    }
    x=change(x,key,value,false);

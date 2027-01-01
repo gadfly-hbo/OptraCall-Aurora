@@ -160,3 +160,26 @@ test('T05 05/07 shuffled tree groups by stable parent, rejects orphan and cyclic
  assert.equal(a.parent,s.nodeId);
  a.parent=randomUUID();assert.equal(validContent(content),false);
 });
+
+test('T06 field comparison is stable across reorder, identical values, competing versions and ambiguous titles',async()=>{
+ const {suggestion}=await import('../../src/server/gsa-merge.ts');
+ const {patchContent}=await import('../../src/server/gsa-content.ts');
+ const a={title:'核查',assignee:'运营',due:'',brief:'保留'};
+ const base=patchContent(initial,{outline:{goal:'试点',strategies:[{title:'核对',actions:[a,{...a,title:'拟定'}]}]}});
+ const nodeId=base.nodes![3]!.nodeId;
+ const current=patchContent(base,{edit:{nodeId,assignee:'李经理'}});
+ current.nodes!.reverse();
+ const proposed={edit:{nodeId,assignee:'店长'}};
+ const v=suggestion(base,current,[],proposed,false);
+ assert.deepEqual(v.changed,[]);assert.equal(v.options[0]?.nodeId,nodeId);
+ assert.equal(v.options[0]?.before.length,64);
+ assert.deepEqual(suggestion(base,current,[],{edit:{nodeId,assignee:'李经理'}},false).options,[]);
+ const duplicate=patchContent(current,{edit:{nodeId,title:'核查'}});
+ assert.equal(suggestion(duplicate,duplicate,[],proposed,false).options.length,2);
+ const same=suggestion(duplicate,duplicate,[],{edit:{nodeId,assignee:'李经理'}},false);
+ assert.deepEqual(same.options,[]);
+ assert.deepEqual(same.changed,[]);
+ for(const patch of [{...proposed,authorized:true},{edit:{...proposed.edit,approved:true}},
+  {choices:[proposed.edit,{nodeId:randomUUID(),assignee:'甲'}]},{edit:{nodeId:base.nodes![0]!.nodeId,title:'改目标'}}])
+  assert.throws(()=>suggestion(base,current,[],patch,true),/INVALID_INPUT/);
+});

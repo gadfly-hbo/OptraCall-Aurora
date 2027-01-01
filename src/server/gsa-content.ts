@@ -9,6 +9,9 @@ export type {Content,PlanNode,DraftTarget} from '../shared/gsa.ts';
 export interface Proposal {turn:string;sources:string[];range:string}
 
 export interface RevisionMeta {
+ pending?:{question:string;options:import('../shared/gsa.ts').Rewrite[]};
+ resolved?:{turn:string;index:number|null};
+ copyOf?:number;
  generated?:true;
  predecessor?:{conversation:string;target:DraftTarget;next:string;destination:DraftTarget};
  author:'owner'|'agent';turn:string|null;range:string|null;sources:string[];changed:string[];manual:string[];
@@ -143,7 +146,11 @@ export function reviewChange(before:Content,x:unknown,linked:boolean){
  }else if(x.type==='add'&&exact(x,['type','parent','title','brief'])){
   add('action',x.parent,x.title,x.brief);
  }else if(!node)invalid();
- else if(x.type==='edit'&&exact(x,['type','nodeId','title','brief','parent'])){
+ else if(x.type==='edit'&&exact(x,['type','nodeId','title','brief','parent',...('assignee' in x?['assignee']:[])])){
+  if('assignee' in x){
+   if(node.kind!=='action'||!text(x.assignee))invalid();
+   node.assignee=x.assignee;
+  }
   if(!text(x.title)||!text(x.brief)||node.kind==='goal'&&linked)invalid();
   if(node.kind==='action'&&text(x.parent))node.parent=x.parent;
   else if(x.parent!==node.parent)invalid();

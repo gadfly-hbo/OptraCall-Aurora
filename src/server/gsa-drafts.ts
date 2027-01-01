@@ -7,11 +7,14 @@ import {runTransaction} from './reliable-operations.ts';
 export {GSA_DRAFT_SCHEMA} from './gsa-draft-schema.ts';
 import type {LocalActor} from '../shared/root-contracts.ts';
 import {runOperation} from './reliable-operations.ts';
-import {complete} from '../shared/gsa.ts';
+import {object} from './gsa-content.ts';
+import {applyOption,suggestion,validDecision} from './gsa-merge.ts';
+import {complete,type Versions} from '../shared/gsa.ts';
 import {type Content,type RevisionMeta,type Proposal,changes,validContent,patchContent,reviewChange,exact,strings} from './gsa-content.ts';
 
 interface Owner {workspaceId:string;actorId:string;generation:string}
 type Target=import('./gsa-content.ts').DraftTarget;
+type DecisionMeta=Pick<RevisionMeta,'pending'|'resolved'|'copyOf'>;
 type Predecessor=RevisionMeta['predecessor'];
 
 function fail(code:RootErrorCode):never{throw new RootCommandError(code);}
@@ -39,7 +42,10 @@ function validMeta(m:RevisionMeta){
     !uuid(prior.conversation)||!uuid(prior.next)||prior.conversation===prior.next||!validTarget(prior.target)||
     !validTarget(prior.destination)||sameTarget(prior.target,prior.destination)))return false;
  if(m?.generated!==undefined&&(m.generated!==true||prior||m.author!=='owner'))return false;
- return exact(m,[...(m?.generated?['generated']:[]),'author','turn','range','sources','changed','manual',...(prior?['predecessor']:[])])&&strings(m.changed)&&strings(m.sources)&&strings(m.manual)&&
+ if(m?.pending!==undefined&&(!object(m.pending)||m.author!=='agent')||
+    m?.resolved!==undefined&&(!object(m.resolved)||m.author!=='owner'||prior||m.generated)||
+    m?.copyOf!==undefined&&(!positive(m.copyOf)||m.author!=='owner'||prior||m.generated||m.resolved))return false;
+ return exact(m,[...(m?.pending?['pending']:[]),...(m?.resolved?['resolved']:[]),...(m?.copyOf?['copyOf']:[]),...(m?.generated?['generated']:[]),'author','turn','range','sources','changed','manual',...(prior?['predecessor']:[])])&&strings(m.changed)&&strings(m.sources)&&strings(m.manual)&&
   (m.author==='owner'?m.turn===null&&m.range===null&&!m.sources.length:m.author==='agent'&&uuid(m.turn)&&typeof m.range==='string'&&!!m.range);
 }
 function unpack(id:string,n:number,row:Record<string,unknown>){
@@ -73,16 +79,16 @@ export function gsaDrafts(db:DatabaseSync,owner:Owner,currentGeneration:()=>stri
   return db.prepare('SELECT * FROM gsa_revisions WHERE draft_id=? ORDER BY revision').all(id)
    .map(row=>unpack(id,Number(row.revision),row));
  }
- function insert(id:string,n:number,content:Content,from:number|null,proposal?:Proposal,predecessor?:Predecessor,generated=false){
+ function insert(id:string,n:number,content:Content,from:number|null,proposal?:Proposal,predecessor?:Predecessor,generated=false,details?:DecisionMeta){
   const previous=n>1?unpack(id,n-1,db.prepare('SELECT * FROM gsa_revisions WHERE draft_id=? AND revision=?').get(id,n-1)!):undefined;
   const changed=changes(previous?.content,content);
   const protectedFields=new Set(previous?.manual);
   if(proposal&&previous?.content.constraints.some(c=>!content.constraints.includes(c)))fail('REVISION_CONFLICT');
   if(proposal&&changed.some(k=>protectedFields.has(k)))fail('REVISION_CONFLICT');
   if(!proposal&&n>1)for(const key of changed)protectedFields.add(key);
-  const meta:RevisionMeta={...(generated?{generated:true}:{}),...(predecessor?{predecessor}:{}),author:proposal?'agent':'owner',turn:proposal?.turn??null,range:proposal?.range??null,
+  const meta:RevisionMeta={...details,...(generated?{generated:true}:{}),...(predecessor?{predecessor}:{}),author:proposal?'agent':'owner',turn:proposal?.turn??null,range:proposal?.range??null,
    sources:proposal?.sources??[],changed,manual:[...protectedFields]};
-  if(!validMeta(meta))fail('INVALID_INPUT');
+  if(!validMeta(meta)||!validDecision(meta,content,previous))fail('INVALID_INPUT');
   const metadata=JSON.stringify(meta),at=new Date().toISOString();
   const raw=JSON.stringify(content);
   db.prepare('INSERT INTO gsa_revisions(draft_id,revision,restored_from,metadata,content,digest,created_at) VALUES(?,?,?,?,?,?,?)')
@@ -113,9 +119,9 @@ export function gsaDrafts(db:DatabaseSync,owner:Owner,currentGeneration:()=>stri
   if(actor&&target&&!db.prepare("SELECT 1 FROM cases WHERE workspace_id=? AND id=? AND revision=? AND status<>'closed'")
     .get(workspaceId,target.caseId,target.version))fail('REVISION_CONFLICT');
  }
- function advance(id:string,head:number,content:Content,from:number|null,proposal?:Proposal,predecessor?:Predecessor,generated=false){
+ function advance(id:string,head:number,content:Content,from:number|null,proposal?:Proposal,predecessor?:Predecessor,generated=false,details?:DecisionMeta){
   if(!positive(head+1))fail('INVALID_STATE');
-  insert(id,head+1,content,from,proposal,predecessor,generated);
+  insert(id,head+1,content,from,proposal,predecessor,generated,details);
   const update=db.prepare('UPDATE gsa_drafts SET head=head+1 WHERE id=? AND head=? AND discarded=0').run(id,head);
   if(update.changes!==1)fail('REVISION_CONFLICT');
   return head+1;
@@ -147,7 +153,9 @@ export function gsaDrafts(db:DatabaseSync,owner:Owner,currentGeneration:()=>stri
   return write(()=>{
    const item=read(id);writable(item.target);
    if(item.revision!==expected||!positive(from)||from>=expected)fail('REVISION_CONFLICT');
-   return advance(id,expected,read(id,from).content,from);
+   const selected=read(id,from);
+   if(item.conversation!==selected.conversation)fail('REVISION_CONFLICT');
+   return advance(id,expected,selected.content,from);
   });
  }
  function discard(id:string,expected:number){
@@ -193,19 +201,25 @@ export function gsaDrafts(db:DatabaseSync,owner:Owner,currentGeneration:()=>stri
    if([...hidden].some(k=>k.includes('.')))delete safe.nodes;
    return safe;
   }
-  // A manual node edit keeps a generated draft in review without forging a
-  // second generation marker. A new proposal or restore ends this sequence.
-  const anchor=item.history.findLast(h=>h.generated||h.author!=='owner'||h.predecessor||h.from!==null||
+  // An explicit restore of a complete snapshot reopens the review.
+  const anchor=item.history.findLast(h=>h.copyOf||h.generated||h.author!=='owner'||h.predecessor||h.from!==null||
    h.changed.some(k=>!k.includes('.')&&!uuid(k)));
-  return {...item,project,reviewing:!!anchor?.generated&&complete(item.content)};
+  return {...item,project,reviewing:!!(anchor?.generated||anchor?.from||anchor?.copyOf)&&complete(item.content)};
  }
- function propose(conversation:string,id:string,expected:number,patch:unknown,proposal:Proposal){
+ function propose(conversation:string,id:string,expected:number,patch:unknown,proposal:Proposal,request?:{question:string;linked:boolean;base:Content}){
   // Assistant completion already owns BEGIN IMMEDIATE. A failed turn receipt
   // must also roll back the proposal. Direct callers still get their own lock.
   const commit=()=>{
    active();
    const current=read(id);writable(current.target);
    if(current.conversation!==conversation||current.revision!==expected)fail('REVISION_CONFLICT');
+   if(request){
+    const previous=history(id).at(-1)!;
+    const {content,changed,options}=suggestion(request.base,current.content,previous.manual,patch,request.linked);
+    if(!changed.length&&!options.length)return expected;
+    return advance(id,expected,content,null,proposal,undefined,false,
+     options.length?{pending:{options,question:request.question}}:undefined);
+   }
    const content=patchContent(current.content,patch);
    if(!changes(current.content,content).length)fail('INVALID_INPUT');
    return advance(id,expected,content,null,proposal);
@@ -220,17 +234,70 @@ export function gsaDrafts(db:DatabaseSync,owner:Owner,currentGeneration:()=>stri
    return advance(item.draftId,expected,item.content,null,undefined,undefined,true);
   });
  }
- function review(conversation:string,operationId:string,expected:number,range:string,change:unknown,verify:()=>boolean){
+ function versions(conversation:string,key:unknown):Versions{
+  const item=bound(conversation),id=item.draftId;
+  const first=item.history.findLast(x=>x.predecessor)?.revision??1;
+  const rows=history(id),items:Versions['items']=[];
+  let content:Content|undefined,previous:Content|undefined;
+  for(const row of rows){
+   if(row.revision<first)continue;
+   const base=row.revision>first?row.parent:null;
+   const reference='v'+row.revision;
+   items.push({key:reference,base,at:row.at,source:row.from?'v'+row.from:row.copyOf?'c'+row.copyOf:
+    row.resolved?'resolved':row.generated?'generated':row.pending?'pending':row.author});
+   if(reference===key){content=row.content;if(base)previous=rows[base-1]!.content;}
+  }
+  for(const [i,copy] of item.conflicts.entries()){
+   if(copy.base<first)continue;
+   const reference='c'+(i+1);
+   items.push({key:reference,base:copy.base,at:'',source:'conflict'});
+   if(reference===key){content=copy.content;previous=rows[copy.base-1]!.content;}
+  }
+  if(key!==''&&!content)fail('REVISION_CONFLICT');
+  return {items:items.reverse(),...(content?{content}:{}),...(previous?{previous}:{})};
+ }
+ function review(conversation:string,operationId:string,expected:number,range:string,change:unknown,verify:()=>boolean,turn?:string){
   active();
   if(!actor||actor.id!==actorId)fail('NOT_FOUND');
   return runOperation(db,workspaceId,actor,operationId,{action:'gsa-review',generation,conversation,expected,range,change},()=>{
-   const item=bound(conversation);
+   const item=bound(conversation),id=item.draftId;
    writable(item.target);
-   if(!item.reviewing||item.revision!==expected||item.project(range))fail('REVISION_CONFLICT');
+   if(item.project(range)||!positive(expected)||expected>item.revision)fail('REVISION_CONFLICT');
    const linked=verify();
+   if(!object(change))fail('INVALID_INPUT');
+   const receipt=(revision:number,savedCopy=false)=>({contract:'aurora.gsa-review/1',revision,savedCopy});
+   if(change.type==='resolve'){
+    const last=item.history.at(-1)!,index=change.index;
+    if(!exact(change,['type','turn','index'])||expected!==item.revision||!last.pending||!turn||
+       change.turn!==turn||turn!==last.turn||last.range!==range)fail('REVISION_CONFLICT');
+    if(index!==null&&(typeof index!=='number'||!Number.isSafeInteger(index)||!last.pending.options[index]))fail('REVISION_CONFLICT');
+    const choice=index===null?null:last.pending.options[index]!;
+    if(choice&&linked&&item.content.nodes?.find(n=>n.nodeId===choice.nodeId)?.kind==='goal')fail('REVISION_CONFLICT');
+    const content=choice?applyOption(item.content,choice):item.content;
+    return receipt(advance(id,expected,content,null,undefined,undefined,false,{resolved:{turn,index}}));
+   }
+   if(change.type==='restore'){
+    if(!exact(change,['type','key'])||expected!==item.revision||typeof change.key!=='string'||change.key==='v'+expected)fail('REVISION_CONFLICT');
+    const content=versions(conversation,change.key).content;
+    if(!content||!complete(content))fail('REVISION_CONFLICT');
+    const source=Number(change.key.slice(1));
+    return receipt(change.key.startsWith('c')?
+     advance(id,expected,content,null,undefined,undefined,false,{copyOf:source}):
+     advance(id,expected,content,source));
+   }
+   if(expected!==item.revision){
+    const prior=read(id,expected);
+    if(prior.conversation!==conversation)fail('REVISION_CONFLICT');
+    const copy=reviewChange(prior.content,change,linked);
+    if(!changes(item.content,copy).length||!changes(prior.content,copy).length)fail('REVISION_CONFLICT');
+    const raw=JSON.stringify(copy);
+    db.prepare('INSERT INTO gsa_conflicts(draft_id,base,content,digest,created_at) VALUES(?,?,?,?,?)')
+     .run(id,expected,raw,digest(id,expected,raw),new Date().toISOString());
+    return receipt(item.revision,true);
+   }
+   if(!item.reviewing)fail('REVISION_CONFLICT');
    const next=reviewChange(item.content,change,linked);
-   const revision=changes(item.content,next).length?advance(item.draftId,expected,next,null):expected;
-   return {contract:'aurora.gsa-review/1',revision};
+   return receipt(changes(item.content,next).length?advance(id,expected,next,null):expected);
   },fail);
  }
  function command(x:Record<string,unknown>,checkCase:(target:NonNullable<Target>)=>void){
@@ -292,7 +359,7 @@ export function gsaDrafts(db:DatabaseSync,owner:Owner,currentGeneration:()=>stri
   return runOperation(db,workspaceId,actor,operationId,{action:'gsa-draft',generation,input:x},
    ()=>({contract:'aurora.gsa-draft/1',...mutate()}),fail);
  }
- return {create,read,save,conflicts,restore,discard,command,bound,propose,generate,review};
+ return {create,read,save,conflicts,restore,discard,command,bound,propose,generate,review,versions};
 }
 
 export type DraftStore=ReturnType<typeof gsaDrafts>;
@@ -300,12 +367,19 @@ export type DraftStore=ReturnType<typeof gsaDrafts>;
 function validChain(db:DatabaseSync,id:string,head:number){
  const entries=db.prepare('SELECT * FROM gsa_revisions WHERE draft_id=? ORDER BY revision').all(id);
  if(entries.length!==head)return false;
- let previous:Content|undefined;
+ let previous:Content|undefined,meta:RevisionMeta|undefined;
  const manual=new Set<string>(),seen=new Set<string>();
  let last:Predecessor;
  for(const [i,r] of entries.entries()){
   if(r.revision!==i+1)return false;
   const entry=unpack(id,i+1,r);
+  if(!validDecision(entry,entry.content,meta)||entry.resolved&&entry.from!==null)return false;
+  if(entry.copyOf){
+   const row=db.prepare('SELECT content FROM gsa_conflicts WHERE draft_id=? AND base<? ORDER BY id LIMIT 1 OFFSET ?')
+    .get(id,i+1,entry.copyOf-1);
+   if(!row||row.content!==r.content||entry.from!==null)return false;
+  }
+  meta=entry;
   if(entry.generated&&(!i||entry.from!==null||entry.changed.length||!complete(entry.content)))return false;
   if(entry.predecessor){
    const p=entry.predecessor;

@@ -326,7 +326,7 @@ export async function startLocalHost(options: { running?:Running; businessHome?:
       if(await runtime.handleAccounts(request,response))return;
       if(runtime.legacy(request,response))return;
       if(await cloud.handle(request,response))return;
-      if(await draftHttp(request,response,runtime.drafts,management,store.workspace.id))return;
+      if(await draftHttp(request,response,runtime.drafts,management,store.workspace.id,runtime.pi.draftView))return;
       if(await pi.handle(request,response))return;
       if(await handleSemanticRequest(request,response,semantic))return;
       if(await handleContentRequest(request,response,{contents,workspace:store.workspace}))return;

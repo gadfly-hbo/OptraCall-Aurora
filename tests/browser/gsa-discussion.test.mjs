@@ -9,7 +9,7 @@ import {chromium} from 'playwright';
 import {DatabaseSync} from 'node:sqlite';
 import {mailHost} from './mail-host.mjs';
 
-test('T04/05 unified Pi discussion, private generation, tree edits, recovery, Case and standalone task',async t=>{
+test('T04/05/06 unified Pi discussion, private generation, tree edits, recovery, Case and standalone task',async t=>{
  const dir=realpathSync(mkdtempSync(join(tmpdir(),'aurora-t04-'))),path=join(dir,'ref'),seen=[];
  writeFileSync(path,randomUUID(),{mode:0o600});
 
@@ -36,7 +36,7 @@ test('T04/05 unified Pi discussion, private generation, tree edits, recovery, Ca
  const host=await mailHost(join(dir,'workspace'));
  const browser=await chromium.launch({executablePath:process.env.AURORA_BROWSER_EXECUTABLE,headless:true});
  t.after(async()=>{await browser.close();await host.close();provider.closeAllConnections();provider.close();rmSync(dir,{recursive:true,force:true});});
- const evidence=process.env.AURORA_T05_EVIDENCE??process.env.AURORA_T04_EVIDENCE;
+ const evidence=process.env.AURORA_T06_EVIDENCE??process.env.AURORA_T05_EVIDENCE??process.env.AURORA_T04_EVIDENCE;
  const context=await browser.newContext({viewport:{width:1440,height:900}});
  const page=await context.newPage();page.setDefaultTimeout(6000);
  const {workspace,actor}=await (await page.request.get(host.origin+'/api/management')).json();
@@ -123,7 +123,21 @@ test('T04/05 unified Pi discussion, private generation, tree edits, recovery, Ca
   const original=await formal();
   assert.deepEqual(original.counts,[0,0,0,0,0]);
   await generate.click();await wait('稍后提交');assert.deepEqual(await count(),[0,0]);
-  await snap('preview');const before=seen.length;
+  await snap('preview');
+  await historyJourney({page,more,patch,send,click,wait,snap,seen,postAssistant,reply:text=>{answer=text}});
+  assert.equal(events.filter(x=>x==='/api/assistant/review').length,5);
+  // A cancelled follow-up must not lock the last valid review after clearing
+  // the held input. Querying versions never replays it.
+  await click('继续讨论');
+  let resume;hold=new Promise(r=>{resume=r});
+  const dispatchedFollowUp=new Promise(r=>provider.once('request',r));
+  try{await send('本轮停止');await wait('停止');await dispatchedFollowUp;await click('停止');}
+  finally{resume();hold=undefined}
+  await done();await wait('本轮已停止');assert.equal(await more.inputValue(),'本轮停止');
+  await more.fill('');await click('稍后继续');await page.locator('.gs-recent button').first().click();await wait('稍后提交');
+  const before=seen.length;
+  await page.getByRole('button',{name:/^版本 /}).click();await wait('草稿版本');
+  await snap('after-stop');await page.keyboard.press('Escape');
   assert.deepEqual(await formal(),original);
   await reviewJourney({page,actions,strategy,click,wait,snap,events,postAssistant,evidence});
   assert.deepEqual(await formal(),original);
@@ -243,7 +257,7 @@ async function reviewJourney({page,actions,strategy,click,wait,snap,events,postA
  const ref=await page.request.post(new URL('/api/gsa/drafts',page.url()).href,{headers:{Origin:new URL(page.url()).origin,'X-Aurora-Request':'1'},
   data:{action:'locate',draftId:new URL(page.url()).searchParams.get('draft')}});
  const {conversation}=await ref.json(),read=()=>postAssistant('view',{conversation});
- const start=await read(),writes=()=>events.filter(x=>x==='/api/assistant/review').length;
+ const start=await read(),offset=events.length,writes=()=>events.slice(offset).filter(x=>x==='/api/assistant/review').length;
  await first.focus();await page.keyboard.press('Enter');await click('删除策略');
  await wait('删除策略并改挂行动');
  for(const [i,x] of actions.slice(0,2).entries()){
@@ -273,10 +287,13 @@ async function reviewJourney({page,actions,strategy,click,wait,snap,events,postA
  try{await click('修改目标');await page.getByLabel('判断标准',{exact:true}).fill('次月按原分组比较回流率，另核对重复打扰情况。');
  await click('保存修改');await dialog.waitFor({state:'hidden'});
  }finally{release()}
- await old.getByText('另一窗口已更新讨论',{exact:true}).waitFor();
- assert.ok((await old.locator('main').innerText()).includes('请载入最新草稿。编辑框中未保存的修改不会恢复。'));
+ await old.getByText('另一窗口已更新。你的修改已另存为副本。',{exact:true}).waitFor();
+ await old.getByRole('button',{name:/^版本 /}).click();
+ await old.getByRole('button',{name:/旧窗口副本/}).first().click();
+ await old.getByRole('dialog').getByText(/旧窗口未保存/).first().waitFor();
+ assert.ok((await old.getByRole('dialog').innerText()).includes('另核对重复打扰情况'));
  if(evidence)await old.screenshot({path:join(evidence,'review-conflict.png')});
- await old.getByRole('button',{name:'载入最新版'}).click();
+ await old.keyboard.press('Escape');
  await old.getByText('次月按原分组比较回流率，另核对重复打扰情况。',{exact:true}).waitFor();
  await old.close();
  await first.click();await page.getByLabel('策略说明',{exact:true}).fill('在一家门店验证');
@@ -321,4 +338,64 @@ async function reviewJourney({page,actions,strategy,click,wait,snap,events,postA
  assert.equal((await read()).draftRevision,end.draftRevision+1);
  await page.reload();await wait('稍后提交');assert.equal(await rows.count(),5);await snap('restored-narrow');
  await page.setViewportSize({width:1440,height:900});await snap('edited');
+}
+
+async function historyJourney({page,more,patch,send,click,wait,snap,seen,postAssistant,reply}){
+ const rows=page.locator('.gr-action'),dialog=page.getByRole('dialog');
+ const ref=await page.request.post(new URL('/api/gsa/drafts',page.url()).href,{headers:{Origin:new URL(page.url()).origin,'X-Aurora-Request':'1'},
+  data:{action:'locate',draftId:new URL(page.url()).searchParams.get('draft')}});
+ const {conversation}=await ref.json(),read=()=>postAssistant('view',{conversation});
+ const start=await read(),original=start.draftRevision;
+ const [,,a1,a2]=start.planning.content.nodes;
+ const versions=()=>page.getByRole('button',{name:/^版本 /});
+ const select=async n=>{await versions().click();await dialog.getByRole('button',{name:new RegExp('^V'+n+' ')}).click()};
+ const restore=async()=>{await click('恢复为新版本');await dialog.waitFor({state:'hidden'});await rows.first().waitFor()};
+ await rows.nth(1).click();await page.getByLabel('负责人',{exact:true}).fill('李经理');await snap('owner');
+ await click('保存草稿');await wait('李经理');
+ await click('继续讨论');await more.fill('留待我发送');
+ assert.ok(await versions().isDisabled());await snap('held');await more.fill('');
+ reply('核查已追加，负责人保持原样。');patch({add:{kind:'action',title:'重复触达核查',parent:a2.parent}});
+ const other=await page.context().newPage();
+ other.setDefaultTimeout(6000);
+ await other.goto(page.url());await other.locator('.gr-action').nth(1).click();
+ await other.getByLabel('负责人',{exact:true}).fill('旧窗负责人');
+ let release;
+ const endpoint='**/api/assistant/review',held=new Promise(r=>{release=r});
+ await other.route(endpoint,async r=>{await held;await r.continue()});
+ const submitting=other.waitForRequest(endpoint);
+ await other.getByRole('button',{name:'保存草稿'}).click();await submitting;
+ try{await send('增加一项重复触达核查');await wait('核查已追加，负责人保持原样。');}
+ finally{release()}
+ await other.getByText('另一窗口已更新。你的修改已另存为副本。',{exact:true}).waitFor();
+ await other.getByRole('button',{name:/^版本 /}).click();
+ await other.getByRole('button',{name:/旧窗口副本/}).first().click();
+ const copy=other.getByRole('dialog');
+ await copy.getByText(/旧窗负责人/).first().waitFor();
+ assert.ok((await copy.innerText()).includes('重复触达核查'));await other.close();
+ const added=await read();
+ assert.equal(added.planning.content.nodes[3].assignee,'李经理');assert.equal(added.planning.content.nodes.length,start.planning.content.nodes.length+1);
+ assert.equal(added.planning.content.nodes.at(-1).title,'重复触达核查');
+ assert.ok(!seen.join('').includes('留待我发送'));
+ reply('请核对要改回的负责人。');patch({edit:{nodeId:a2.nodeId,assignee:'运营'}});
+ await send('把刚才那项改回运营');await wait('仅改 A2 负责人');await snap('rewrite');
+ assert.equal((await read()).planning.content.nodes[3].assignee,'李经理');
+ await click('仅改 A2 负责人');await wait('已按你的选择修改。');
+ const applied=await read();assert.equal(applied.planning.content.nodes[3].assignee,'运营');
+ reply('请选定一项。');patch({choices:[a1,a2].map(n=>({nodeId:n.nodeId,assignee:'店长'}))});
+ await page.setViewportSize({width:390,height:844});
+ await send('把那一项交给店长');await wait('你想改哪一项？');
+ await snap('ambiguity');
+ await click('保留原值');await wait('已保留原值。');
+ assert.deepEqual((await read()).planning.content,applied.planning.content);
+ const calls=seen.length;
+ await select(original+1);await dialog.getByText(/李经理/).first().waitFor();await snap('version-narrow');
+ await dialog.locator('summary').click();await snap('version-expanded');await click('取消');await dialog.waitFor({state:'hidden'});
+ await page.setViewportSize({width:1440,height:900});
+ await select(original+1);await snap('version');await restore();
+ assert.equal(await rows.count(),4);await wait('李经理');await snap('recovered');
+ await page.reload();await wait('李经理');
+ await versions().click();await snap('history');
+ await dialog.getByRole('button',{name:new RegExp('^V'+original+' ')}).click();await restore();
+ assert.deepEqual((await read()).planning.content,start.planning.content);
+ assert.equal(seen.length,calls);
 }
