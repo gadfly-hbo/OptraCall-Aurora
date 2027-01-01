@@ -415,7 +415,11 @@ async function scheduleJourney({page,click,wait,snap,postAssistant}){
  assert.equal(nodes.filter(n=>n.day).length,2);assert.equal(nodes[5].condition,'审批与试点后');assert.equal(nodes[6].condition,'次月快照可用后核对 A3');
  const field=name=>dialog.getByLabel(name,{exact:true});
  await rows.nth(1).click();await field('拟交给（可稍后指定）').fill('李经理');
- await field('我的日历安排').fill('2028-03-01');await field('任务截止日').fill('2028-03-04');await snap('work-dates');
+ await field('我的日历安排').fill('2020-01-01');await field('任务截止日').fill('2020-01-02');
+ for(const date of ['我的日历安排','任务截止日'])assert.equal(await field(date).evaluate(el=>el.validity.rangeUnderflow),true);
+ await click('保存草稿');assert.equal((await read()).draftRevision,start.draftRevision);
+ const year=new Date().getFullYear()+1,day=year+'-03-01',due=year+'-03-04';
+ await field('我的日历安排').fill(day);await field('任务截止日').fill(due);await snap('work-dates');
  await dialog.getByText(/开始条件与前提/).click();await dialog.getByRole('checkbox',{name:/A1 ·/}).check();
  await dialog.locator('summary').last().click();await field('提交时').selectOption('task');
  await click('保存草稿');await wait('请补齐工作要求、交付要求和验收方法。');await snap('work-missing');
@@ -423,7 +427,7 @@ async function scheduleJourney({page,click,wait,snap,postAssistant}){
  await click('保存草稿');await dialog.waitFor({state:'hidden'});
  await page.reload();await rows.nth(1).waitFor();
  const saved=(await read()).planning.content.nodes[3];
- assert.equal(saved.scope,'task');assert.equal(saved.day,'2028-03-01');assert.equal(saved.due,'2028-03-04');
+ assert.equal(saved.scope,'task');assert.equal(saved.day,day);assert.equal(saved.due,due);
  assert.equal(saved.recipient,'李经理');assert.equal(saved.assignee,nodes[3].assignee);
  assert.deepEqual(saved.dependencies,[nodes[2].nodeId]);await snap('work-review');
  await page.setViewportSize({width:390,height:844});await rows.nth(2).click();
@@ -433,8 +437,8 @@ async function scheduleJourney({page,click,wait,snap,postAssistant}){
  assert.equal(await field('提交时').inputValue(),'private');await snap('work-conditions');
  await click('取消');await page.getByRole('button',{name:/^版本 /}).click();
  await dialog.getByRole('button',{name:new RegExp('^V'+start.draftRevision+' ')}).click();
- await dialog.getByText(/2028-03-01/).first().waitFor();
- assert.match(await dialog.innerText(),/2028-03-01/);await snap('work-restore');
+ await dialog.getByText(day,{exact:false}).first().waitFor();
+ assert.ok((await dialog.innerText()).includes(day));await snap('work-restore');
  await click('恢复为新版本');await dialog.waitFor({state:'hidden'});
  assert.deepEqual((await read()).planning.content,start.planning.content);
  await page.setViewportSize({width:1440,height:900});

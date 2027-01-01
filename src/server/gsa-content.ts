@@ -4,6 +4,7 @@ import {RootCommandError} from './root-commands.ts';
 
 import {validWork,applyWork} from './gsa-work.ts';
 import {complete,proposalFields,workFields} from '../shared/gsa.ts';
+import {workDay} from '../shared/daily.ts';
 import {realDate} from '../shared/calendar.ts';
 import type {Content,PlanNode,DraftTarget} from '../shared/gsa.ts';
 export type {Content,PlanNode,DraftTarget} from '../shared/gsa.ts';
@@ -39,9 +40,9 @@ export function validContent(x:Content){
  if(!Array.isArray(x.nodes)||x.nodes.length>500)return false;
  const nodes=new Map<string,PlanNode>();
  for(const n of x.nodes){
-  if(!n||!exact(n,['nodeId','kind','parent','title','dependencies','assignee','due','brief',...workFields.filter(k=>Object.hasOwn(n,k))])||!validWork(n)||
+  if(!n||!exact(n,['nodeId','kind','parent','title','dependencies','assignee','due','brief',...workFields.filter(k=>Object.hasOwn(n,k))])||
     !uuid(n.nodeId)||nodes.has(n.nodeId)||!['goal','strategy','action'].includes(n.kind)||
-    !text(n.title)||!n.title.trim()||!text(n.assignee)||!text(n.due)||!text(n.brief)||
+    !text(n.title)||!n.title.trim()||!text(n.assignee)||!text(n.due)||!text(n.brief)||!validWork(n)||
     !strings(n.dependencies)||new Set(n.dependencies).size!==n.dependencies.length)return false;
   nodes.set(n.nodeId,n);
  }
@@ -56,6 +57,18 @@ export function validContent(x:Content){
  }
  return x.nodes.every(n=>(n.kind==='goal'?n.parent===null:!!n.parent&&
   nodes.get(n.parent)?.kind===(n.kind==='strategy'?'goal':'strategy'))&&visit(n.nodeId));
+}
+
+// A snapshot can age. Only a newly assigned date must be today or later.
+function checkNewDates(before:Content,after:Content){
+ const today=workDay(),old=new Map(before.nodes?.map(n=>[n.nodeId,n]));
+ for(const n of after.nodes??[])if(n.kind==='action'){
+  const prev=old.get(n.nodeId);
+  for(const key of ['day','due'] as const){
+   const date=n[key];
+   if(date&&date!==prev?.[key]&&date<today)invalid();
+  }
+ }
 }
 
 // One snapshot per atomic patch. Callers can name an existing node but never mint its key.
@@ -125,6 +138,7 @@ export function patchContent(before:Content,patch:unknown){
   Object.assign(node,edit);
  }
  if(!validContent(content))invalid();
+ checkNewDates(before,content);
  if('edit' in patch||'add' in patch){
   const actions=new Set(content.nodes?.filter(n=>n.kind==='action').map(n=>n.nodeId));
   for(const n of content.nodes??[])if(n.kind==='action'&&n.dependencies.some(id=>!actions.has(id)))invalid();
@@ -140,7 +154,8 @@ export function changes(before:Content|undefined,after:Content){
  const old=new Map(before?.nodes?.map(n=>[n.nodeId,n]));
  for(const node of after.nodes??[]){
   const prev=old.get(node.nodeId);
-  for(const key of Object.keys(node) as (keyof PlanNode)[])
+  const keys=new Set([...Object.keys(node),...Object.keys(prev??{})] as (keyof PlanNode)[]);
+  for(const key of keys)
    if(JSON.stringify(prev?.[key])!==JSON.stringify(node[key]))changed.push(node.nodeId+'.'+key);
   old.delete(node.nodeId);
  }
@@ -196,5 +211,6 @@ export function reviewChange(before:Content,x:unknown,linked:boolean,allowed:Rea
  }else invalid();
  // The final graph must still be complete, including all dependency edges.
  if(!validContent(content)||!complete(content)||Buffer.byteLength(JSON.stringify(content))>512*1024)invalid();
+ checkNewDates(before,content);
  return content;
 }

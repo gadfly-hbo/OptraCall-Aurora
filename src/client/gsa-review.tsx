@@ -72,7 +72,7 @@ function EditorDialog({editor,tree,save,busy,close,materials}:{materials:Availab
  {fields&&action&&<label>{uiText('负责人')}
  <textarea aria-label={uiText('负责人')} rows={1} maxLength={30000} value={assignee} onChange={e=>assign(e.target.value)}/>
  <small>{uiText('仅修改草稿，不发起交接。')}</small></label>}
- {fields&&action&&<WorkEditor value={value} actions={tree.groups.flatMap(g=>g.actions)} labels={tree.labels}
+ {fields&&action&&<WorkEditor original={editing?node:undefined} value={value} actions={tree.groups.flatMap(g=>g.actions)} labels={tree.labels}
   materials={materials} change={x=>{amend(old=>({...old,...x}));warn('')}}/>}
  {fields&&editing&&!goal&&<button type="button" className="text-link" onClick={()=>{
   warn('');move('');setStep(action?'remove':'transfer');

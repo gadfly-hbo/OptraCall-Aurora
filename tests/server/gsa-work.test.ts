@@ -1,4 +1,4 @@
-import {test} from 'node:test';
+import {beforeEach,test} from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {patchContent,reviewChange,validContent} from '../../src/server/gsa-content.ts';
@@ -6,6 +6,10 @@ import {suggestion} from '../../src/server/gsa-merge.ts';
 import {actionDates} from '../../src/server/gsa-work.ts';
 import {briefForAction} from '../../src/shared/gsa.ts';
 
+beforeEach(t=>{
+ assert('mock' in t);
+ t.mock.timers.enable({apis:['Date'],now:Date.parse('2027-01-02T12:00:00Z')});
+});
 const initial={intent:'门店试点',constraints:['触达需审批'],questions:[]};
 const base={title:'核查',assignee:'本人',brief:'工作要求',due:''};
 const outline={goal:'核对',strategies:[{title:'试点',actions:[
@@ -47,4 +51,19 @@ test('T07 A05/06/12 owner scope, no private note, exact materials, stable depend
  const decision=suggestion(item,item,[b!.nodeId+'.recipient'],{edit:{nodeId:b!.nodeId,recipient:'运营'}},false);
  assert.equal(decision.options[0]?.field,'recipient');assert.deepEqual(decision.content,item);
  assert.throws(()=>patchContent(initial,{outline:{...outline,strategies:[{title:'试点',actions:[{...base,after:['missing']}]}]}}));
+});
+
+test('T07 rejects a newly entered past day or deadline, not an aged snapshot or unrelated change',()=>{
+ const d=plan(),a=d.nodes![2]!;
+ a.day='2020-02-29';a.due='2020-03-02';
+ assert.equal(validContent(d),true);
+ const edit=(work:object)=>reviewChange(d,{type:'edit',nodeId:a.nodeId,title:'修改名称',parent:a.parent,brief:a.brief,work},false);
+ assert.equal(edit({}).nodes![2]!.day,a.day);
+ for(const k of ['day','due']){
+  assert.throws(()=>edit({[k]:'2020-02-28'}),/INVALID_INPUT/);
+  assert.throws(()=>patchContent(d,{edit:{nodeId:a.nodeId,[k]:'2020-02-28'}}),/INVALID_INPUT/);
+ }
+});
+test('T07 malformed proposal with mode and a null brief reports a definite validation error',()=>{
+ assert.throws(()=>patchContent(initial,{outline:{goal:'检查',strategies:[{title:'复核',actions:[{...base,mode:'self',brief:null}]}]}}),/INVALID_INPUT/);
 });

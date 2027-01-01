@@ -670,7 +670,7 @@ test('T07 invalid work fields report a definite rejection before staging and all
  const f=await fixture(t),a=await f.open();
  await a.call('create',{target:a.target});await a.grant();
  const plan=(mode:string)=>({outline:{goal:'核对',strategies:[{title:'试验',actions:[
-  {title:'自查',assignee:'本人',brief:'列出范围',day:'2028-03-01',due:'',mode}]}]}});
+  {title:'自查',assignee:'本人',brief:'列出范围',day:String(new Date().getFullYear()+1)+'-03-01',due:'',mode}]}]}});
  f.queue.push(proposal(a.draftId,[],plan('')),proposal(a.draftId,[],plan('self')));
  const v=await a.call('send',await a.prepare('准备初稿'));
  assert.match(f.calls[1]!,/参数错误，未执行/);

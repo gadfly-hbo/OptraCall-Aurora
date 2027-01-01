@@ -1,16 +1,17 @@
+import {workDay} from '../shared/daily.ts';
 import {type PlanNode,type ActionEdit} from '../shared/gsa.ts';
 import {uiText as t} from './language.ts';
 import {actionBriefEditor} from './brief-editor-model.ts';
 
 export type Available=ReadonlyArray<{key:string;title:string}>;
-type Params={value:PlanNode;change(x:ActionEdit):void;actions:PlanNode[];materials:Available;labels:Map<string,string>};
+type Params={original:PlanNode|undefined;value:PlanNode;change(x:ActionEdit):void;actions:PlanNode[];materials:Available;labels:Map<string,string>};
 
-export function WorkEditor({value:n,change,actions,materials,labels}:Params){
+export function WorkEditor({original,value:n,change,actions,materials,labels}:Params){
  const field=(k:'recipient'|'condition'|'deliverable'|'acceptance'|'providedBy',caption:string,rows=1)=>
   <label>{t(caption)}<textarea aria-label={t(caption)} rows={rows} value={n[k]??''} maxLength={k==='providedBy'?200:30000}
     onChange={e=>change({[k]:e.target.value})}/></label>;
  const date=(key:'day'|'due',caption:string)=>
-  <label>{t(caption)}<input aria-label={t(caption)} type="date" value={n[key]??''} onChange={e=>change({[key]:e.target.value})}/></label>;
+  <label>{t(caption)}<input aria-label={t(caption)} type="date" min={original?.[key]&&original[key]===n[key]?undefined:workDay()} value={n[key]??''} onChange={e=>change({[key]:e.target.value})}/></label>;
  function choice(k:'dependencies'|'materials',id:string,title:string){
   const items=n[k]??[],checked=items.includes(id);
   return <label key={id} className="gw-check"><input type="checkbox" checked={checked} onChange={()=>
