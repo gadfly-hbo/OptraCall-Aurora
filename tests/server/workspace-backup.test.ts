@@ -893,3 +893,31 @@ test('T11 v38 export and activation keep sealed history and never execute an int
   assert.equal(restored.history(r.list('case',w)[0]!.id,()=>true)[0]?.intents.length,1);
  }finally{active.close()}
 });
+
+test('O5 backup checks single receipt and task, restores old and new drafts, no replay',async t=>{
+ const {gsaDrafts}=await import('../../src/server/gsa-drafts.ts');
+ const {workDay}=await import('../../src/shared/daily.ts');
+ const f=await fixture(t),w=f.w,actor={kind:'local' as const,id:'local:'+userInfo().uid,name:'合成操作者'};
+ const c=randomUUID(),db=new DatabaseSync(join(f.dataDir,'aurora.sqlite'));
+ const content={intent:'核对',constraints:[],questions:[],single:{title:'单项',due:''}};
+ const day='2099-05-08';
+ let draftId:string,task:string,old:string;
+ try{
+  const d=gsaDrafts(db,{workspaceId:w,actorId:actor.id,generation:''},()=>'',actor);
+  old=d.create(randomUUID(),null,content);
+  draftId=d.create(c,null,{...content,single:{...content.single,day}});
+  task=d.confirmSingle(c,1,{draftId,day,due:'',origin:randomUUID(),today:workDay()},()=>{}).receipt.taskId;
+ }finally{db.close()}
+ const action='solo:'+draftId,days=[{date:day,items:[{task,action}]}];
+ for(const item of [{task:randomUUID(),action},{task,action:'solo:'+old}]){
+  Object.assign(f.personal,{days:[{date:day,items:[item]}]});
+  const rejected=await f.post('export');await rejected.arrayBuffer();assert.equal(rejected.status,422);
+ }
+ Object.assign(f.personal,{days});
+ const data=await f.download(),v=await f.preview(data);
+ assert.equal((await f.confirm(data,v.token)).status,200);await f.reopen();
+ assert.deepEqual((await draftCall(f,{action:'read',draftId:old},v.token)).content,content);
+ assert.deepEqual((await draftCall(f,{action:'read',draftId},v.token)).content.single,{...content.single,day});
+ const prefs=await fetch(f.host.origin+'/api/workspace/backup/status').then(x=>x.json());
+ assert.deepEqual(prefs.personal.days,days);assert.equal(f.host.management.list('task',w).length,1);
+});

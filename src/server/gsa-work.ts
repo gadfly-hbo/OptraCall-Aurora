@@ -55,6 +55,8 @@ export function actionDates(patch:unknown,today:string){
   if(Array.isArray(data.edit))data.edit.forEach(convert);
   else convert(data.edit);
   convert(data.add);
+  convert(data.single);
+  if(record(data.single)&&!('due' in data.single))data.single.due='';
   if(Array.isArray(data.choices))data.choices.forEach(convert);
   if(record(data.outline)&&Array.isArray(data.outline.strategies))for(const s of data.outline.strategies)
    if(record(s)&&Array.isArray(s.actions))for(const a of s.actions){

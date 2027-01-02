@@ -39,6 +39,7 @@ function Differences({before,after,caseLabel}:{before:Content;after:Content;case
  compare(uiText('已记录的条件'),before.constraints,after.constraints);
  compare(uiText('待定'),before.questions,after.questions);
  compare(uiText('独立任务'),before.single?.title,after.single?.title);
+ compare(uiText('本人安排'),before.single?.day||'',after.single?.day||'');
  compare(uiText('截止日期'),before.single?.due||'',after.single?.due||'');
  if(JSON.stringify(before.cases)!==JSON.stringify(after.cases)){
   const labels=(items?:string[])=>items?.map(id=>caseLabel(id)??uiText('待核对')).join(' · ')||'—';
@@ -57,7 +58,7 @@ function Differences({before,after,caseLabel}:{before:Content;after:Content;case
 function Snapshot({value,caseLabel}:{value:Content;caseLabel:CaseLabel}){
  const labels=names(value);
  return <details><summary>{uiText('查看这份草稿')}</summary><p>{value.intent}</p>
- {value.single&&<p>{uiText('独立任务')} · {value.single.title}<br/>{uiText('截止日期')} · {value.single.due||'—'}</p>}
+ {value.single&&<p>{uiText('独立任务')} · {value.single.title}<br/>{uiText('本人安排')} · {value.single.day||'—'}<br/>{uiText('截止日期')} · {value.single.due||'—'}</p>}
  {!!value.cases?.length&&<p>{uiText('归属候选')} · {value.cases.map(id=>caseLabel(id)??uiText('待核对')).join(' · ')}</p>}
  {value.nodes?.map(x=><p key={x.nodeId}><strong>{labels.get(x.nodeId)} · {x.title}</strong>
  {x.parent&&' · '+labels.get(x.parent)}{x.kind==='action'&&' · '+(x.assignee||uiText('待分工'))}

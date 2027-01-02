@@ -10,7 +10,7 @@ export interface PlanNode extends WorkFields {
  nodeId:string;kind:'goal'|'strategy'|'action';parent:string|null;title:string;
  dependencies:string[];assignee:string;due:string;brief:string;
 }
-export interface Content {intent:string;constraints:string[];questions:string[];nodes?:PlanNode[];single?:{title:string;due:string};cases?:string[]}
+export interface Content {intent:string;constraints:string[];questions:string[];nodes?:PlanNode[];single?:{title:string;due:string;day?:string};cases?:string[]}
 export type DraftTarget={caseId:string;version:number}|null;
 export type RewriteField='title'|'brief'|'assignee'|'parent'|'due'|typeof proposalFields[number];
 export type Rewrite={nodeId:string;field:RewriteField;value:string;before:string};
@@ -25,7 +25,11 @@ export function mergeField<T>(base:T,current:T,suggested:T,manual:boolean){
  return manual||base!==current?'choose':'apply';
 }
 
+export interface SingleReceipt {
+ contract:'aurora.single/1';draftId:string;revision:number;taskId:string;day:string;due:string;origin:string;
+}
 export interface Planning {
+ singleReceipt?:SingleReceipt;localDay?:string;
  decision?:Decision;savedCopy?:boolean;
  draftId:string;content:Content;restricted:boolean;generated:boolean;linkedGoal?:{name:string;criterion:string;version:number};
 }

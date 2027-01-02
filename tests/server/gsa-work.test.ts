@@ -128,3 +128,13 @@ test('O4 batch limit and conflicts at the end cannot leave a partially changed p
  const twin=structuredClone(value);twin.nodes![21]!.title=twin.nodes![20]!.title;
  assert.throws(()=>suggestion(twin,twin,[],{edit:legal},false));
 });
+
+test('O5 independent plan and deadline bind to the turn day without changing legacy snapshots',()=>{
+ const single={title:'联系',due:''};
+ assert(validContent({...initial,single}));
+ const patch=actionDates({single:{title:'联系',dayOffset:1,dueOffset:6}},'2027-01-02');
+ assert.deepEqual(patchContent(initial,patch).single,{title:'联系',day:'2027-01-03',due:'2027-01-08'});
+ assert.deepEqual(patchContent(initial,actionDates({single:{title:'联系',dayOffset:1}},'2027-01-31')).single,{...single,day:'2027-02-01'});
+ for(const day of [1,null,'2099-02-29','tomorrow'])assert(!validContent({...initial,single:{...single,day:day as string}}));
+ assert.throws(()=>actionDates({single:{...single,dayOffset:1,day:''}},'2027-01-02'));
+});

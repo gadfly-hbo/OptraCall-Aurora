@@ -124,3 +124,19 @@ test('T15 failed receipt lookup consumes the entry before Back and before retry'
  assert.deepEqual((await run('enter')).map(i=>i.state),['missing','missing']);
  assert.equal(total(),0);
 });
+
+test('O5 same-device missing only, moved and removed are final even after stale automatic entry',async()=>{
+ const {read,edit,storage,total}=context(),draftId=id(),origin=id(),taskId=id(),day=shift(today,1);
+ const {singleSchedule,markSingle}=await import('../../src/client/gsa-calendar.ts');
+ const receipt={contract:'aurora.single/1' as const,draftId,origin,taskId,day,due:'',revision:3};
+ const item={task:taskId,action:'solo:'+draftId};
+ const run=(how:'read'|'enter'|'repair')=>singleSchedule(w,actor,receipt,how,storage,async(_k,f)=>f(),async()=>'ready');
+ assert.equal((await run('repair')).state,'unknown');
+ markSingle(w,actor,draftId,origin,storage);
+ assert.equal((await run('read')).state,'missing');assert.equal(total(),0);
+ assert.equal((await run('repair')).state,'placed');
+ const later=shift(day,32);await edit(move((await read()).days!,item,day,later));
+ assert.equal((await run('enter')).day,later);
+ await edit(move((await read()).days!,item,later,null));
+ assert.equal((await run('repair')).state,'removed');assert(validPersonal(await read(),w,actor));
+});

@@ -13,8 +13,9 @@ import {assistantClient,levels} from './assistant-api.ts';
 import {begin,discussionPath,draftCommand,enter,recent,type DiscussionRef} from './gsa-api.ts';
 import {createCaseStrategyClient} from './case-strategy-api.ts';
 import {readCaseGoal} from './case-goal-api.ts';
-import {createTaskClient} from './task-api.ts';
-import {quickReceipt} from './task-forms.tsx';
+import {workDay} from '../shared/daily.ts';
+import {markSingle,singleFact,singleSchedule,type ScheduleRow} from './gsa-calendar.ts';
+import type {SingleReceipt} from '../shared/gsa.ts';
 import {useLinkChanges} from './link-changes.ts';
 import {uiText} from './language.ts';
 
@@ -90,7 +91,7 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
  const [fallback,watch]=useState(true);
  const [session,set]=useState<Session>(),[input,edit]=useState(''),[busy,lock]=useState(!!draftId);
  const [message,warn]=useState(''),[sending,track]=useState(''),[confirm,ask]=useState(false),[continuing,resume]=useState(false);
- const [allowWork,work]=useState(false),[cap,limit]=useState(300000),[checking,check]=useState(false);
+ const [allowWork,work]=useState(false),[cap,limit]=useState(300000);
  const [invalid,hide]=useState(false),[conflict,hold]=useState(false),[disconnected,offline]=useState(false);
  const active=useRef(false),writing=useRef(false),messages=useRef<HTMLDivElement>(null);
  const attempt=useRef({text:'',op:crypto.randomUUID()}),sequence=useRef(0),reading=useRef(0);
@@ -108,7 +109,17 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
  const repeatOnce=policy?.grant?.mode==='once'&&policy.grant.object==='gsa:'+conversation&&!!last;
  const content=!blocked?plan?.content:undefined;
  const choices=content?.cases??[];
- const single=content?.single;
+ const single=content?.single,receipt=plan?.singleReceipt;
+ const [dates,chooseDates]=useState({day:'',due:'',today:''});
+ const [schedule,showSchedule]=useState<ScheduleRow>();
+ const past=[dates.day,dates.due].some(date=>date&&date<workDay());
+ const w=d.workspace.id,a=d.actor.id;
+ useEffect(()=>{
+  let live=true;
+  showSchedule(undefined);
+  if(receipt?.day&&single)void singleSchedule(w,a,receipt,'read').then(row=>{if(live)showSchedule(row)});
+  return ()=>{live=false};
+ },[receipt,single,w,a]);
  const original=session?.ref.intent;
  function apply(s:Session,keep=false){
   inspect(undefined);display(undefined);set(s);hide(false);offline(false);hold(false);ask(false);
@@ -388,21 +399,51 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
   });
   return saved;
  }
+ async function arrange(r:SingleReceipt,how:'enter'|'repair'){
+  const result=await singleSchedule(w,a,r,how,localStorage,undefined,async()=>{
+   const current=await api.request(conversation);
+   if(!active.current||current.stale||current.active||current.historyUnavailable||current.planning?.restricted||
+      current.planning?.singleReceipt?.origin!==r.origin||current.draftRevision!==r.revision||
+      current.planning.localDay!==workDay())return;
+   const fact=await singleFact(w,a,r);
+   if(active.current&&current.planning.localDay===workDay())return fact;
+  });
+  if(active.current)showSchedule(result);
+ }
  async function createTask(){
-  if(!single||!view||!session)return;
+  if(!single||!view||!session||past)return;
+  if(dates.today!==workDay()){ask(false);warn('日期已变化，请重新核对。');return}
   const current=await cleared(),fresh=await api.request(conversation);
   if(fresh.thread.input||fresh.thread.revision!==current.thread.revision||fresh.draftRevision!==view.draftRevision||!fresh.planning?.content.single||
     fresh.planning.restricted||fresh.range!==view.range||fresh.active)throw Error('REVISION_CONFLICT');
-  const task=createTaskClient(),payload={workspaceId:d.workspace.id,operationId:draftId,name:single.title.trim(),dueDate:single.due||null,caseId:null,priority:'normal',purpose:''};
-  const receipt=quickReceipt(payload,d.actor.id,{name:payload.name,dueDate:single.due,body:'',owner:'',caseId:'',priority:'normal',purpose:''});
-  const saved=await task.lookupCreation(payload);
   if(!active.current)return;
-  if(saved){receipt.clear();go('/tasks/'+saved.id);return}
-  if(checking){check(false);warn('未查到保存记录，请核实后再确认。');return}
-  if(!receipt.protect()){warn('无法保全待核记录，未提交。请检查浏览器存储。');return}
-  check(true);
-  const result=await task.write('/api/tasks',payload);
-  receipt.clear();changed();go('/tasks/'+result.item.id);
+  if(fresh.planning.singleReceipt){apply({...session,view:fresh});return}
+  const origin=crypto.randomUUID();
+  if(dates.day)markSingle(w,a,draftId,origin);
+  let result;
+  try{
+   result=await api.single(conversation,{draftId,revision:fresh.thread.revision,expectedDraftRevision:fresh.draftRevision,
+    range:fresh.range,origin,...dates});
+   const r=result.receipt;
+   if(r.draftId!==draftId||r.origin!==origin||r.day!==dates.day||r.due!==dates.due||r.revision!==fresh.draftRevision)throw Error('UNKNOWN');
+  }catch(error){
+   // Unknown POST outcome. Only read the original operation, never resend.
+   const read=await api.request(conversation);
+   if(!active.current)return;
+   apply({...session,view:read});
+   if(!read.planning?.singleReceipt&&!read.planning?.restricted){
+    if(read.stale||read.historyUnavailable)throw error;
+    warn('未查到建单回执，请核对日期、时钟和当前版本。');
+   }
+   return;
+  }
+  if(!active.current)return;
+  const r=result.receipt;
+  if(!r.day){changed();go('/tasks/'+r.taskId);return}
+  if(result.created)await arrange(r,'enter');
+  const after=await api.request(conversation);
+  if(!active.current)return;
+  apply({...session,view:after});changed();
  }
  if(pending)return <div className="gs-page"><div className="gs-wrap"><section className="gs-panel">
   <h2>{uiText('提交结果待核')}</h2><p>{uiText('操作号')} · {pending}</p>
@@ -452,9 +493,22 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
  {!blocked&&!!choices.length&&<div className="gs-panel"><strong>{uiText('这次讨论属于哪一案？')}</strong>
  {d.cases.filter(c=>choices.includes(c.id)&&c.status!=='closed').map(c=><button key={c.id} disabled={busy} onClick={()=>void run(()=>choose({caseId:c.id,version:c.revision}))}>{c.name} · r{c.revision}</button>)}
  <button disabled={busy} onClick={()=>void run(()=>choose(null))}>{uiText('独立讨论')}</button></div>}
- {single&&!waiting&&<div className="gs-panel"><strong>{single.title}</strong><p>{single.due||uiText('未排期')} · {uiText('不关联 Case 或策略')}</p>
- {confirm?<><button disabled={busy||!!input.trim()} onClick={()=>void run(createTask)}>{uiText(checking?'核对原操作':'确认新建独立任务')}</button>
- <button disabled={busy} onClick={()=>ask(false)}>{uiText('取消')}</button></>:<button disabled={busy||!!input.trim()} onClick={()=>ask(true)}>{uiText('核对任务与日期')}</button>}</div>}
+ {single&&!waiting&&<div className="gs-panel"><strong>{receipt&&receipt.revision!==view?.draftRevision?uiText('原独立任务'):single.title}</strong>
+ {receipt?<><p>{uiText('任务已建')} · {receipt.due?uiText('截止日期')+' '+receipt.due:uiText('无截止')}</p>
+ <p role="status">{!receipt.day?uiText('未排期'):schedule?.state==='placed'?uiText('已安排')+' · '+schedule.day:
+  schedule?.state==='removed'?uiText('安排已移除'):schedule?.state==='expired'?uiText('安排日期已过'):
+  schedule?.state==='done'?uiText('已完成'):uiText('安排待核')+' · '+receipt.day}</p>
+ {schedule?.state==='missing'&&receipt.revision===view?.draftRevision&&<button disabled={busy} onClick={()=>void run(()=>arrange(receipt,'repair'))}>{uiText('补办安排')}</button>}
+ {receipt.day&&<button disabled={busy} onClick={()=>void run(async()=>showSchedule(await singleSchedule(w,a,receipt,'read')))}>{uiText('核对安排')}</button>}
+ <button onClick={()=>go('/tasks/'+receipt.taskId)}>{uiText('查看任务')}</button></>:<>
+ <p>{uiText('不关联 Case 或策略')}</p>
+ {confirm?<><label>{uiText('本人安排')} <input type="date" min={workDay()} value={dates.day} disabled={busy} onChange={e=>chooseDates({...dates,day:e.target.value})}/></label>
+ <label>{uiText('截止日期')} <input type="date" min={workDay()} value={dates.due} disabled={busy} onChange={e=>chooseDates({...dates,due:e.target.value})}/></label>
+ <p>{uiText(past?'日期已过，请核对日期。':dates.day?'确认后建单并尝试写入本人日历。':'只建任务，未排期。')}</p>
+ <button disabled={busy||!!input.trim()||past||unknown} onClick={()=>void run(createTask)}>{uiText('确认新建独立任务')}</button>
+ <button disabled={busy} onClick={()=>ask(false)}>{uiText('取消')}</button></>:<>
+ <p>{single.day?uiText('本人安排')+' '+single.day:uiText('未排期')} · {single.due?uiText('截止日期')+' '+single.due:uiText('无截止')}</p>
+ <button disabled={busy||!!input.trim()||unknown} onClick={()=>{chooseDates({day:single.day||'',due:single.due,today:workDay()});ask(true)}}>{uiText('核对任务与日期')}</button></>}</>}</div>}
  {!blocked&&view?.thread.input&&input!==view.thread.input&&<details><summary>{uiText('上次暂存的意见')}</summary><p>{view.thread.input}</p></details>}
  {message&&<p role="alert">{uiText(message)}</p>}
  {(blocked||unknown)&&!waiting&&!busy?<div className="gs-panel" role="status">
@@ -487,12 +541,13 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
  <button aria-label={uiText('发送')} className="gs-send" disabled={!maySend||grant} onClick={submit}><Icon name="arrow" size={18}/></button>}</div></div>
  </div>
  <section className="gs-recap"><h2>✦　{uiText('当前讨论要点')}{view?.draftRevision?' · V'+view.draftRevision:''}</h2>
- {content&&!single?<Outline content={content}/>:<p>{uiText('暂无可展示方案')}</p>}
+ {single?<p>{uiText('独立任务')} · {single.title}</p>:content?<Outline content={content}/>:<p>{uiText('暂无可展示方案')}</p>}
  {!single&&<button className="gs-primary" disabled={busy||blocked||!content||!complete(content)||!!waiting||!!input.trim()||unknown||!plan?.generated&&last?.state!=='done'}
  onClick={()=>void run(generate)}>{uiText(plan?.generated?'查看初稿':'确认讨论，生成初稿')}</button>}
  {content&&view?.draftRevision&&view.draftRevision>1?<button className="text-link" disabled={busy||!!waiting||!!input.trim()||unknown}
  onClick={()=>void run(()=>loadVersions(''))}>{uiText('版本')} {view.draftRevision}</button>:null}
- <small>{uiText(input.trim()&&content&&complete(content)?'请先发送或清空意见。':'此时不会创建正式任务。')}</small>
+ <small>{uiText(single?receipt?'后续讨论不会更改已建任务。':'确认后才会创建独立任务。':
+  input.trim()&&content&&complete(content)?'请先发送或清空意见。':'此时不会创建正式任务。')}</small>
  <button className="text-link" disabled={busy||blocked&&!!input.trim()||!session&&!!input.trim()} onClick={()=>void run(async()=>{
   if(session&&!blocked&&!unknown&&(input!==view?.thread.input||!input&&view?.thread.revision===1)){
    await api.request(conversation,'edit',{input,revision:session.view.thread.revision,scope:session.view.thread.scope});

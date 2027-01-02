@@ -4,7 +4,7 @@ import {readMail} from './mail-api.ts';
 import {editWorkspacePersonal,loadWorkspacePersonal,personalKey,type PersonalLock} from './workspace-personal.ts';
 import {move,realDate} from '../shared/calendar.ts';
 import {plannedAction,sameAction,workDay} from '../shared/daily.ts';
-import type {Submission} from '../shared/gsa.ts';
+import type {SingleReceipt,Submission} from '../shared/gsa.ts';
 
 type Fact='ready'|'done';
 type State='unknown'|'missing'|'placed'|'removed'|'expired'|'done';
@@ -74,33 +74,73 @@ export async function reconcile(w:string,a:string,r:Submission,how:'enter'|'repa
    for(const [index,i] of r.intents.entries()){
     const row=rows[index]!,item={task:i.taskId,action:row.action};
     if(!plannedAction(row.action)||!realDate(i.day)||!r.bindings.some(b=>b.kind==='action'&&b.effect==='new'&&b.nodeId===i.nodeId&&b.id===i.taskId))continue;
-    const read=()=>loadWorkspacePersonal(w,a,storage,lock);
-    try{
-     const state=await read(),days=state.days??[];
-     const latest=(list:typeof days)=>list.filter(d=>d.items.some(x=>sameAction(x,item)))
-      .sort((a,b)=>b.date.localeCompare(a.date))[0];
-     const actual=latest(days);
-     if(available.get(row.action)==='done'){row.state='done';continue}
-     if(state.removedPlans?.some(x=>sameAction(x,item))){row.state='removed';continue}
-     if(available.get(row.action)!=='ready')continue;
-     if(actual){row.state=actual.date<workDay()?'expired':'placed';row.day=actual.date;continue}
-     if(i.day<workDay()){row.state='expired';continue}
-     row.state='missing';
-     if(!write||storage.getItem(key)!==checked)continue;
-     try{
-      // Recheck action eligibility and use the existing day CAS, without re-entering our own lock.
-      await editWorkspacePersonal(w,a,move(days,item,null,i.day),storage,held,async()=>{
-       row.state='unknown';
-       const current=await inspect(w,a,{...r,intents:[i]});
-       if(current.get(row.action)!=='ready'||storage.getItem(key)!==checked)throw Error('Action changed');
-       row.state='missing';
-      });
-     }catch{ /* A failed write may still have reached the store. Read the exact key. */ }
-     const after=await read(),present=latest(after.days??[]);
-     if(present){row.state='placed';row.day=present.date}
-    }catch{row.state='unknown'}
+    await place(w,a,row,item,i.day,storage,lock,write,()=>storage.getItem(key)===checked,
+     available.get(row.action),async()=>(await inspect(w,a,{...r,intents:[i]})).get(row.action));
    }
    return rows;
   });
  }catch{return rows}
+}
+
+
+// Both flows use the same eligibility recheck, removal history, day CAS and readback.
+// The caller holds the personal lock. A single task has no composition or node id.
+async function place(w:string,a:string,row:ScheduleRow,item:{action:string;task:string},day:string,
+ storage:Storage,lock:PersonalLock,write:boolean,owned:()=>boolean,fact:Fact|undefined,recheck:()=>Promise<Fact|undefined>){
+ const read=()=>loadWorkspacePersonal(w,a,storage,lock);
+ try{
+  const state=await read(),days=state.days??[];
+  const latest=(list:typeof days)=>list.filter(d=>d.items.some(x=>sameAction(x,item)))
+   .sort((a,b)=>b.date.localeCompare(a.date))[0];
+  const actual=latest(days);
+  if(fact==='done'){row.state='done';return}
+  if(state.removedPlans?.some(x=>sameAction(x,item))){row.state='removed';return}
+  if(fact!=='ready')return;
+  if(actual){row.state=actual.date<workDay()?'expired':'placed';row.day=actual.date;return}
+  if(day<workDay()){row.state='expired';return}
+  row.state='missing';
+  if(!write||!owned())return;
+  try{
+   // Recheck action eligibility and use the existing day CAS, without re-entering our own lock.
+   await editWorkspacePersonal(w,a,move(days,item,null,day),storage,held,async()=>{
+    row.state='unknown';
+    const current=await recheck();
+    if(current!=='ready'||!owned())throw Error('Action changed');
+    row.state='missing';
+   });
+  }catch{ /* A failed write may still have reached the store. Read the exact key. */ }
+  const after=await read(),present=latest(after.days??[]);
+  if(present){row.state='placed';row.day=present.date}
+ }catch{row.state='unknown'}
+}
+
+const singleKey=(w:string,a:string,id:string,origin:string)=>marker(w,a,id)+'/single/'+origin;
+export function markSingle(w:string,a:string,id:string,origin:string,storage:Storage=localStorage){
+ const key=singleKey(w,a,id,origin);
+ storage.setItem(key,'pending');
+ if(storage.getItem(key)!=='pending')throw Error('Storage unavailable');
+}
+export async function singleFact(w:string,a:string,r:SingleReceipt):Promise<Fact|undefined>{
+ const box=await readMail(new AbortController().signal);
+ const t=box.threads.find(x=>x.task.item.id===r.taskId),key='solo:'+r.draftId;
+ if(box.workspace.id!==w||box.actor.id!==a||!t?.daily||t.task.item.caseId!==null||t.collaboration!=='ready')return;
+ if(t.daily.completed.includes(key))return 'done';
+ if(t.daily.choices.includes(key))return 'ready';
+}
+export async function singleSchedule(w:string,a:string,r:SingleReceipt,how:'enter'|'repair'|'read',
+ storage:Storage=localStorage,lock:PersonalLock=native,inspect:typeof singleFact=singleFact){
+ const row:ScheduleRow={state:'unknown',day:r.day,action:'solo:'+r.draftId};
+ const key=singleKey(w,a,r.draftId,r.origin);
+ try{
+  const prior=storage.getItem(key);
+  if(!realDate(r.day)||!plannedAction(row.action)||prior!=='pending'&&prior!=='seen')return row;
+  const write=how==='repair'||how==='enter'&&prior==='pending';
+  if(write)storage.setItem(key,'seen');
+  await lock(personalKey(w,a),async()=>{
+   const check=()=>inspect(w,a,r);
+   await place(w,a,row,{action:row.action,task:r.taskId},r.day,storage,lock,write,
+    ()=>storage.getItem(key)==='seen',await check(),check);
+  });
+ }catch{row.state='unknown'}
+ return row;
 }

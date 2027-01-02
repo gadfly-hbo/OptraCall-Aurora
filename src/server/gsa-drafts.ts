@@ -1,7 +1,10 @@
 import {createHash,randomUUID} from 'node:crypto';
 import type {DatabaseSync} from 'node:sqlite';
 import {uuid} from '../shared/cloud-knowledge.ts';
-import {RootCommandError,type RootErrorCode} from './root-commands.ts';
+import {realDate} from '../shared/calendar.ts';
+import {workDay} from '../shared/daily.ts';
+import type {SingleReceipt} from '../shared/gsa.ts';
+import {createIndependentTask,RootCommandError,type RootErrorCode} from './root-commands.ts';
 import {runTransaction} from './reliable-operations.ts';
 
 export {GSA_DRAFT_SCHEMA} from './gsa-draft-schema.ts';
@@ -365,7 +368,36 @@ export function gsaDrafts(db:DatabaseSync,owner:Owner,currentGeneration:()=>stri
   return runOperation(db,workspaceId,actor,operationId,{action:'gsa-draft',generation,input:x},
    ()=>({contract:'aurora.gsa-draft/1',...mutate()}),fail);
  }
- return {create,read,save,conflicts,restore,discard,command,bound,propose,generate,review,versions};
+ function singleReceipt(draftId:string):SingleReceipt|undefined{
+  active();
+  const row=db.prepare('SELECT result_json FROM root_operations WHERE id=? AND workspace_id=? AND actor_id=?')
+   .get(draftId,workspaceId,actorId);
+  if(!row)return;
+  const r=JSON.parse(String(row.result_json));
+  // A legacy independent creation used the draft id directly for the task operation.
+  if(r?.kind==='task'&&uuid(r.id)&&!r.caseId)return {contract:'aurora.single/1',draftId,taskId:r.id,day:'',due:r.dueDate??'',revision:0,origin:''};
+  if(r?.contract!=='aurora.single/1'||r.draftId!==draftId||!uuid(r.taskId)||!uuid(r.origin))fail('OPERATION_CONFLICT');
+  return r;
+ }
+ function confirmSingle(conversation:string,revision:number,input:{draftId:string;origin:string;day:string;due:string;today:string},verify:()=>void){
+  const {draftId,origin,day,due,today}=input;
+  if(!actor||actor.id!==actorId||!uuid(draftId)||!uuid(origin)||!positive(revision)||
+   ![due,day].every(date=>typeof date==='string'&&(!date||realDate(date))))fail('INVALID_INPUT');
+  active();
+  let created=false;
+  const receipt=runOperation<SingleReceipt>(db,workspaceId,actor,draftId,
+   {action:'independent',generation,conversation,revision,...input},()=>{
+    verify();
+    const item=read(draftId),single=item.content.single;
+    if(!single||item.target||item.conversation!==conversation||item.revision!==revision||
+       today!==workDay()||day&&day<today||due&&due<today)fail('REVISION_CONFLICT');
+    const task=createIndependentTask(db,workspaceId,actor,single.title.trim(),due);
+    created=true;
+    return {contract:'aurora.single/1',draftId,revision,taskId:task.id,day,due,origin};
+   },fail);
+  return {created,receipt};
+ }
+ return {singleReceipt,confirmSingle,create,read,save,conflicts,restore,discard,command,bound,propose,generate,review,versions};
 }
 
 export type DraftStore=ReturnType<typeof gsaDrafts>;
