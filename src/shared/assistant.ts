@@ -38,6 +38,7 @@ export interface PlanChange {
 }
 export interface Turn {
  localBudget?:true;
+ draftEffect?:{state:'unchanged'}|{state:'saved'|'choice'|'matched';revision:number};
  daily?:{task:string;action:string;reason:string}[];
  plans?:PlanChange[];
  operationId:string;revision:number;model:ModelSelection&{revision:number};

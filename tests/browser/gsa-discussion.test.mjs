@@ -104,6 +104,8 @@ test('T04/05/06 unified Pi discussion, private generation, tree edits, recovery,
   patch({outline:{goal:'验证单店召回能否带来额外回流',criterion:'次月按原分组比较回流率，单列实际触达和重复打扰情况。',strategies:strategy.map((title,i)=>({title,actions:actions.slice(2*i,2*i+2)}))},questions:['试点门店待定']});
   await click('授权本讨论并发送');await wait(answer);await done();
   assert.deepEqual(await count(),[0,0]);assert.equal(events.filter(x=>x==='/api/assistant/send').length,1);
+  await wait('草稿已保存 · V2');
+  await click('查看更改');await wait('与前版相比 · V1');await snap('saved-diff');await click('关闭');
   await snap('first');
   const constraints=[];
   for(const text of ['四个客群','名单交运营','触达前我审批']){
@@ -364,6 +366,22 @@ test('T04/05/06 unified Pi discussion, private generation, tree edits, recovery,
   await page.getByText('剩余额度不足以发出下一次请求。',{exact:false}).first().waitFor();
   assert.equal(seen.length,afterFirst+2);await snap('budget');
   assert.equal(await more.inputValue(),'核对交互额度');
+  await click('首页');await input.fill('整理新安排');await input.press('Enter');await wait('本轮资料使用');
+  await page.getByRole('checkbox',{name:'在本讨论后续回合沿用此范围'}).check();
+  answer='建议先明确范围。';await click('授权本讨论并发送');await wait(answer);await done();
+  await wait('尚未写入草稿，可继续补充。');await snap('no-write');
+  patch({outline:{goal:'敏感建议须隐藏',criterion:'核对分类',strategies:[{title:'梳理',actions:[{title:'分类核对',brief:'核对现有项目',due:'',assignee:'本人'}]}]}});
+  answer='首版供参考。';await send('先给个草稿');await wait(answer);await done();
+  await generate.click();await click('查看影响');await wait('提交影响');
+  const before409=await formal(),n409=seen.length;
+  await page.route('**/api/assistant/submit',async r=>{await revoke();await r.continue()},{times:1});
+  assert.ok(await page.getByRole('button',{name:'确认提交',exact:true}).isEnabled());
+  const denied=page.waitForResponse(host.origin+'/api/assistant/submit');
+  await click('确认提交');assert.equal((await denied).status(),409);
+  await wait('部分资料或原案已不可读');
+  assert.equal(await page.getByText(/敏感建议须隐藏|首版供参考/).count(),0);
+  assert.match(await page.locator('main').innerText(),/整理新安排/);await snap('submit-revoked');
+  assert.deepEqual(await formal(),before409);assert.equal(seen.length,n409);
   assert.deepEqual(errors,[]);
   if(evidence)writeFileSync(join(evidence,'events.json'),JSON.stringify({events,runtime:(await result('health')).runtime.commit,time:new Date(),browser:browser.version()},null,2));
  }catch(e){
@@ -507,7 +525,7 @@ async function historyJourney({page,more,patch,send,click,wait,snap,seen,postAss
  assert.equal(added.planning.content.nodes.at(-1).title,'重复触达核查');
  assert.ok(!seen.join('').includes('留待我发送'));
  reply('请核对要改回的负责人。');patch({edit:{nodeId:a2.nodeId,assignee:'运营'}});
- await send('把刚才那项改回运营');await wait('仅改 A2 负责人');await snap('rewrite');
+ await send('把刚才那项改回运营');await wait('仅改 A2 负责人');await wait('建议待本人选择');await snap('rewrite');
  assert.equal((await read()).planning.content.nodes[3].assignee,'李经理');
  await click('仅改 A2 负责人');await wait('已按你的选择修改。');
  const applied=await read();assert.equal(applied.planning.content.nodes[3].assignee,'运营');

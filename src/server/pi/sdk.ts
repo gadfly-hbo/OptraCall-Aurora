@@ -3,7 +3,7 @@ import {mkdtempSync,rmSync,readFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import type {Context,Runtime} from './domain.ts';
 import type {Route} from './routes.ts';
-import {InvalidDraftReference,type ModelSnapshot,type TurnResult} from './port.ts';
+import {InvalidPlanField,InvalidDraftReference,type ModelSnapshot,type TurnResult} from './port.ts';
 import type {ModelRoute} from '../../shared/model-settings.ts';
 
 export interface BoundModel extends ModelSnapshot {connection:Route;credential:string}
@@ -218,6 +218,12 @@ export function managementTool(tool:import('./port.ts').ManagementTool,ctx:Conte
    let text:string;
    try{text=await tool.run(data,signal??ctx.signal);}catch(error){
     if(signal?.aborted||!ctx.isCurrent())throw Error('CANCELLED');
+    if(error instanceof InvalidPlanField){
+     const hint=error.message==='expectedRevision'?'原样填写当前草稿数据的 revision，不加一。':
+      error.message==='nodeId'?'只能使用当前稿可用节点的稳定标识。':
+      error.message==='constraints'?'逐条保留旧约束再追加，未改时省略。':'只列本轮已按键实读的资料，无则填 []。';
+     throw Error('参数错误，未执行。'+error.message+' '+hint);
+    }
     if(error instanceof InvalidDraftReference)throw Error('参数错误，未执行。摘要或条件可用完整文字，引用正文时该字段只能填 @text。');
     if(error instanceof Error&&error.name==='RootCommandError'&&'code' in error){
      if(error.code==='INVALID_INPUT'){

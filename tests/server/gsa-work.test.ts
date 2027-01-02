@@ -112,3 +112,19 @@ test('T16 06 singleton edit requires the same owner choice, even with a wrapper'
  assert.throws(()=>propose([[edit]]));
  assert.throws(()=>propose([edit,{nodeId:current.nodes![3]!.nodeId,title:'附带修改'}]));
 });
+
+test('O4 batch limit and conflicts at the end cannot leave a partially changed plan',()=>{
+ const value=patchContent(initial,{outline:{goal:'归档',strategies:[{title:'分类',
+  actions:Array.from({length:21},(_,i)=>({...base,title:'记录'+i}))}]}});
+ const snapshot=structuredClone(value),rows=value.nodes!.slice(2);
+ const edits=rows.map((n,i)=>({nodeId:n.nodeId,title:'调整'+i}));
+ const revise=(edit:object[],manual:string[]=[])=>suggestion(value,value,manual,{edit},false);
+ const legal=edits.slice(0,20);
+ assert.equal(revise(legal).content.nodes![21]!.title,'调整19');
+ assert.throws(()=>revise(edits));
+ assert.throws(()=>revise(legal,[edits[19]!.nodeId+'.title']));
+ assert.throws(()=>revise([{...edits[0],dependencies:[rows[1]!.nodeId]},{...edits[1],dependencies:[rows[0]!.nodeId]}]));
+ assert.deepEqual(value,snapshot);
+ const twin=structuredClone(value);twin.nodes![21]!.title=twin.nodes![20]!.title;
+ assert.throws(()=>suggestion(twin,twin,[],{edit:legal},false));
+});

@@ -311,10 +311,17 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
     if(!active.current)return;
     const code=e instanceof Error?e.message:'';
     if(['REVISION_CONFLICT','OPERATION_CONFLICT','INVALID_INPUT','INVALID_STATE','FORBIDDEN'].includes(code)){
+     // A rejected preview can have lost its sources. Mask it before the
+     // receipt read, even when the read fails or is delayed.
+     hide(true);inspect(undefined);
      const result=await api.submission(draftId,'').catch(()=>null);
      if(result?.state==='committed'){arrive(result);return}
      if(result?.state==='absent'){
-      localStorage.removeItem(storage);inspect(undefined);
+      localStorage.removeItem(storage);
+      const live=await api.request(conversation);
+      if(!active.current)return;
+      if(session&&live.range===view.range&&!live.planning?.restricted&&!live.stale&&!live.historyUnavailable)
+       apply({...session,view:live},true);
       report(code==='INVALID_STATE'||code==='INVALID_INPUT'?'未提交，改动已回滚。请核对草稿。':'预览已失效，请重新核对。');
       return;
      }
@@ -426,8 +433,15 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
  {view?.exchanges.map(x=>{
   const turn=view.turns.find(t=>t.operationId===x.operationId);
   if(blocked||turn?.state!=='done')return x.question!==original&&x.question!==input?<p key={x.operationId} className="gs-mine">{x.question}</p>:null;
+  const effect=turn.draftEffect;
+  const version=effect&&effect.state!=='unchanged'?effect.revision:undefined;
   return <section key={x.operationId}><p className="gs-mine">{x.question}</p>
    <div className="gs-answer"><strong>✦　Aurora</strong><p>{x.answer}</p>
+   {effect&&<div><small>{effect.state==='unchanged'?uiText('尚未写入草稿，可继续补充。'):
+    effect.state==='choice'?uiText(plan?.decision?.turn===x.operationId?'建议待本人选择':'当时仅提出建议'):
+    uiText(effect.state==='matched'?'候选已记录':'草稿已保存')+' · V'+effect.revision}</small>
+    {effect.state==='saved'&&version&&content?.nodes?.length?<button className="text-link" disabled={busy||!!waiting||!!input.trim()||unknown}
+     onClick={()=>void run(()=>loadVersions('v'+version))}>{uiText('查看更改')}</button>:null}</div>}
    {!!turn?.sources.length&&<details><summary>{uiText('查看依据')} · {turn.sources.length}</summary>
    {turn.sources.map(s=><p key={s.key}>{s.link.startsWith('/')&&!s.link.startsWith('//')?<button className="text-link" onClick={()=>go(s.link)}>{s.title}</button>:s.title} · {uiText(levels[s.level])}</p>)}</details>}</div></section>
  })}

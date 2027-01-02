@@ -5,7 +5,7 @@ import {slideText} from './decision-material.ts';
 import {annualScope,sourceKey} from './case-insights.ts';
 import {currentSettings} from '../shared/product-guides.ts';
 import {randomUUID,createHash} from 'node:crypto';
-import type {ManagementTool} from './pi/port.ts';
+import {InvalidPlanField,type ManagementTool} from './pi/port.ts';
 import type {Thread,Topic,Suggestion,TextSelection,Turn} from '../shared/assistant.ts';
 import {briefSelection} from '../shared/brief-contracts.ts';
 import {RootCommandError,type RootCommands} from './root-commands.ts';
@@ -379,14 +379,26 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
    fields:{draftId:'当前草稿 ID',expectedRevision:'原样填写本轮当前草稿数据的 revision 数字字符串，不加一，不用会话版本',patch:'JSON 对象。可含 constraints 或 questions 字符串数组，add 含 kind (goal/strategy/action)、title、parent (根为 null)，或 edit 含 nodeId 和改动字段。一次修订多个不同节点可用 edit 数组（最多20项，不混用新增、查重或需本人确认的改写）。未改约束省略 constraints；补充约束须逐字保留每条原文再追加，不得改写旧条目。手改值只能提议由本人选择，不能代确认。指代不清用 choices 数组列出候选，每项只含 nodeId 和一个具体改动。首份方案使用 outline:{goal:标题,criterion:判断标准（可省略）,strategies:[{title,actions:[{title,assignee,due,brief}]}]}。分工明确的行动填写 mode(self 自做、handoff 拟外发)，仅 handoff 可填 recipient(拟接收人)。day 是本人安排，填写时须有 mode，拟外发仅记本人准备交接的日期。due 仅限明确的任务截止，不能照抄 day。未排期的 day 及无截止的 due 分别填空串。condition 记录待核前提，deliverable 交付要求，acceptance 验收方法。相对日可用非负整数 dayOffset 或 dueOffset 替代相应日期，按本轮今天换算。首稿可用本稿唯一字符串 key 和 after 键数组表示行动依赖，已有稿用 dependencies 稳定 ID 数组。说明书仅含工作所需内容，保留未定条件，不推测日期。独立单任务用 single:{title,due}。日期为 YYYY-MM-DD，未知用空串。发现可能重复的工作时，在 patch 顶层加 matches:[{action:首稿唯一行动 key 或标题，已有行动用 nodeId,key:本轮已读并列入 sources 的 task:键,reason:按工作内容和进度说明相似点与区别}]。不能替用户选择或重派。归属待定时只用 cases:[已读的 Case UUID]。',sources:'实际按 key 读取的依据键 JSON 数组，无则 []'},
    async run({draftId,expectedRevision,patch,sources},signal){
     verify(await collectSources(api,w,thread),signal);
-    if(g.proposal||draftId!==g.draftId||expectedRevision!==String(g.revision)||!patch||!sources||
-       !store.turns(c).some(turn=>turn.operationId===op&&turn.state==='unknown'))conflict();
+    if(g.proposal||draftId!==g.draftId||!store.turns(c).some(turn=>turn.operationId===op&&turn.state==='unknown'))conflict();
+    if(expectedRevision!==String(g.revision))throw new InvalidPlanField('expectedRevision');
+    if(!patch||!sources)invalid();
     const parse=(value:string)=>{
      try{return parseGsa(Buffer.from(value));}
      catch(error){if(error instanceof SyntaxError)invalid();throw error;}
     };
     const keys=parse(sources),delta=actionDates(parse(patch),today);
-    if(!strings(keys)||keys.length!==new Set(keys).size||keys.some(key=>!g.read.has(key)))invalid();
+    if(!strings(keys)||keys.length!==new Set(keys).size||keys.some(key=>!g.read.has(key)))throw new InvalidPlanField('sources');
+    // Give a field rule without echoing a rejected value or disclosing any hidden node.
+    if(delta&&typeof delta==='object'&&!g.project(scope.digest)){
+     if('constraints' in delta){
+      const list=delta.constraints;
+      if(!strings(list)||g.content.constraints.some(s=>!list.includes(s)))throw new InvalidPlanField('constraints');
+     }
+     if('edit' in delta){
+      const edits=Array.isArray(delta.edit)?delta.edit:[delta.edit];
+      if(edits.some(e=>!e||!g.content.nodes?.some(n=>n.nodeId===e.nodeId)))throw new InvalidPlanField('nodeId');
+     }
+    }
     const {content:next,changed,options,matches}=suggestion(g.content,g.content,g.history.at(-1)!.manual,delta,
      !!g.target&&!!api.goals.caseView(w,g.target.caseId).definition);
     if(matches.length&&(!validMatches(matches,keys,next)||matches.some(m=>

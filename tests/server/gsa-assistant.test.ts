@@ -595,6 +595,7 @@ test('T06 A06/A07 field approval binds the exact turn and node, history and stal
  await a.call('review',review(v4,{type:'restore',key:'v3'}),409);
  await a.call('review',review(v4,{type:'resolve',turn:v5.turns.at(-1).operationId,index:0}),409);
  const v6=await propose('把刚才那项改回运营',{edit:{nodeId:two.nodeId,assignee:'运营'}});
+ assert.deepEqual(v6.turns.at(-1).draftEffect,{state:'choice',revision:v6.draftRevision});
  const suggestion=v6.planning.decision;
  assert.equal(suggestion.turn,v6.exchanges.at(-1).operationId);
  assert.equal(suggestion.options.length,1);
@@ -1311,4 +1312,28 @@ test('O3 17 an excluded locator is unavailable like an unknown one, never a text
  assert.deepEqual(x,resultAt(f.calls,2));assert.equal(x.total,0);assert.match(x.notice,/不可用/);
  assert.equal(v.draftRevision,1);assert.equal(v.turns.at(-1).sources.length,0);
  assert.doesNotMatch(f.calls.join(''),/已撤材料|正文提到旧定位/);
+});
+
+test('O4 03/05/17 receipts match completed turns, not promises, and correction stays in the original turn',async t=>{
+ const f=await fixture(t),a=await f.open();
+ await a.call('create',{target:a.target});await a.grant();
+ f.setAnswer('已修改。');
+ const only=await a.call('send',await a.prepare('先谈谈'));
+ assert.deepEqual(only.turns.at(-1).draftEffect,{state:'unchanged'});
+ const wrong=proposal(a.draftId);wrong.args.expectedRevision='2';
+ f.queue.push(wrong,proposal(a.draftId,[],{constraints:[]}),
+  proposal(a.draftId,[],{edit:{nodeId:randomUUID(),title:'新标题'}}),proposal(a.draftId,[],{outline:impactOutline}));
+ const saved=await a.call('send',await a.prepare('拟稿'));
+ assert.equal(saved.draftRevision,2);
+ assert.match(resultError(2),/expectedRevision/);assert.match(resultError(3),/constraints/);assert.match(resultError(4),/nodeId/);
+ function resultError(n:number){
+  return JSON.parse(f.calls[n]!).messages.filter((m:{role:string})=>m.role==='tool').at(-1).content;
+ }
+ assert.deepEqual(saved.turns.at(-1).draftEffect,{state:'saved',revision:2});
+ await f.reopen();
+ const fresh=await a.view();assert.deepEqual(fresh.turns.map((v:{draftEffect:object})=>v.draftEffect),
+  [{state:'unchanged'},{state:'saved',revision:2}]);
+ const p=await a.call('policy');await a.call('policy-save',{revision:p.revision,change:{type:'revoke'}});
+ const denied=await a.view();assert.equal(denied.planning.restricted,true);
+ assert.ok(denied.turns.every((x:{draftEffect?:object})=>!x.draftEffect));
 });
