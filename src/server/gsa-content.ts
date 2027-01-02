@@ -20,6 +20,17 @@ export interface RevisionMeta {
  predecessor?:{conversation:string;target:DraftTarget;next:string;destination:DraftTarget};
  author:'owner'|'agent';turn:string|null;range:string|null;sources:string[];changed:string[];manual:string[];
 }
+// Record only the failed validation layer, never the value. Consumers outside
+// the Pi adapter still receive an ordinary INVALID_INPUT.
+type Reason='dependency'|'actionFields'|'matches';
+const reasons=new WeakMap<RootCommandError,Reason>();
+export function failureLayer(error:unknown){return error instanceof RootCommandError?reasons.get(error):undefined;}
+export function rejectField(reason:Reason):never{
+ const error=new RootCommandError('INVALID_INPUT');
+ reasons.set(error,reason);
+ throw error;
+}
+function dependency():never{return rejectField('dependency');}
 function invalid():never{throw new RootCommandError('INVALID_INPUT');}
 export function object(x:unknown):x is Record<string,unknown>{
  return !!x&&typeof x==='object'&&!Array.isArray(x);
@@ -29,7 +40,8 @@ export function exact(x:unknown,keys:string[]){
 }
 const text=(x:unknown):x is string=>typeof x==='string'&&x.length<=30000;
 export function strings(x:unknown):x is string[]{return Array.isArray(x)&&x.every(text);}
-export function validContent(x:Content){
+export function validContent(x:Content){return validate(x,()=>false);}
+function validate(x:Content,badEdge:()=>false){
  if(!x||!exact(x,['intent','constraints','questions',...['nodes','single','cases'].filter(k=>Object.hasOwn(x,k))])||
     !text(x.intent)||!x.intent.trim()||!strings(x.constraints)||!strings(x.questions))return false;
  if(x.cases!==undefined&&(!strings(x.cases)||x.cases.length>20||!x.cases.every(uuid)||new Set(x.cases).size!==x.cases.length))return false;
@@ -45,15 +57,15 @@ export function validContent(x:Content){
  for(const n of x.nodes){
   if(!n||!exact(n,['nodeId','kind','parent','title','dependencies','assignee','due','brief',...workFields.filter(k=>Object.hasOwn(n,k))])||
     !uuid(n.nodeId)||nodes.has(n.nodeId)||!['goal','strategy','action'].includes(n.kind)||
-    !text(n.title)||!n.title.trim()||!text(n.assignee)||!text(n.due)||!text(n.brief)||!validWork(n)||
-    !strings(n.dependencies)||new Set(n.dependencies).size!==n.dependencies.length)return false;
+    !text(n.title)||!n.title.trim()||!text(n.assignee)||!text(n.due)||!text(n.brief)||!validWork(n))return false;
+  if(!strings(n.dependencies)||new Set(n.dependencies).size!==n.dependencies.length)return badEdge();
   nodes.set(n.nodeId,n);
  }
  const done=new Set<string>(),visiting=new Set<string>();
  function visit(id:string):boolean{
   if(done.has(id))return true;
   const n=nodes.get(id);
-  if(!n||visiting.has(id))return false;
+  if(!n||visiting.has(id))return badEdge();
   visiting.add(id);
   if(n.dependencies.some(dep=>!visit(dep)))return false;
   visiting.delete(id);done.add(id);return true;
@@ -108,23 +120,27 @@ export function patchContent(before:Content,patch:unknown,aliases=new Map<string
    if(!object(s)||!exact(s,['title','actions'])||!Array.isArray(s.actions)||!s.actions.length)invalid();
    const parent=add('strategy',goal,s.title);
    for(const a of s.actions){
-    if(!object(a))invalid();
+    if(!object(a))rejectField('actionFields');
     const {key,after,...action}=a;
     if(!exact(action,['title','assignee','due','brief',...proposalFields.filter(k=>k in action)])||
-       typeof action.due!=='string'||action.due!==''&&!realDate(action.due))invalid();
+       typeof action.due!=='string'||action.due!==''&&!realDate(action.due)){
+     if(!['title','assignee','due','brief'].every(k=>typeof a[k]==='string'))rejectField('actionFields');
+     if('dependencies' in a)dependency();
+     invalid();
+    }
     const id=add('action',parent,action.title),node=nodes.at(-1)!;
     Object.assign(node,action);
     if(key!==undefined){
-     if(!text(key)||!key.trim()||aliases.has(key))invalid();
+     if(!text(key)||!key.trim()||aliases.has(key))dependency();
      aliases.set(key,id);
     }
     if(after!==undefined){
-     if(!strings(after))invalid();
+     if(!strings(after))dependency();
      edges.set(node,after);
     }
    }
   }
-  for(const [node,keys] of edges)node.dependencies=keys.map(k=>aliases.get(k)??invalid());
+  for(const [node,keys] of edges)node.dependencies=keys.map(k=>aliases.get(k)??dependency());
   content.nodes=nodes;
  }
  if('add' in patch){
@@ -140,11 +156,11 @@ export function patchContent(before:Content,patch:unknown,aliases=new Map<string
   if(!node)invalid();
   Object.assign(node,edit);
  }
- if(!validContent(content))invalid();
+ if(!validate(content,dependency))invalid();
  checkNewDates(before,content);
  if('edit' in patch||'add' in patch){
   const actions=new Set(content.nodes?.filter(n=>n.kind==='action').map(n=>n.nodeId));
-  for(const n of content.nodes??[])if(n.kind==='action'&&n.dependencies.some(id=>!actions.has(id)))invalid();
+  for(const n of content.nodes??[])if(n.kind==='action'&&n.dependencies.some(id=>!actions.has(id)))dependency();
  }
  if(Buffer.byteLength(JSON.stringify(content))>512*1024)invalid();
  return content;

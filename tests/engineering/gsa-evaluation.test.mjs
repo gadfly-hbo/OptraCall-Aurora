@@ -114,3 +114,10 @@ test('U1 malformed history or cross-tool outputs never become an answer or a fir
   [[propose],[propose,propose,accepted]], [[],[propose,{output:'参数错误，未执行。查询须为文本，起点为非负整数字符串。'}]]
  ]) assert.throws(()=>evaluation.replayTurn(trace));
 });
+
+test('U3 distinguish a rejected inner field, reject unknown receipts',()=>{
+ const call={name:'aurora_propose_gsa_patch',args:'{}'};
+ const replay=output=>evaluation.replayTurn([[],[call,{output}]]);
+ assert.deepEqual(replay('参数错误，未执行。patchJSON 位置 6。请提供一个完整 JSON 字符串，不能有重复键或尾随内容。'),['patchJSON']);
+ assert.throws(()=>replay('参数错误，未执行。anyField 未知。'));
+});

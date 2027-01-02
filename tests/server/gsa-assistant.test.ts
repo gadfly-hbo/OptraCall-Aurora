@@ -1528,3 +1528,120 @@ test('U2 a shared negative requires every transfer verb to describe an external 
   }
  }
 });
+
+test('U3 same-turn correction separates JSON layers and current revision from prior proposals',async t=>{
+ const f=await fixture(t),a=await f.open();
+ await a.call('create',{target:a.target});await a.grant();
+ function raw(patch:string,sources='[]',expectedRevision='1'){
+  const p=proposal(a.draftId);Object.assign(p.args,{patch,sources,expectedRevision});return p;
+ }
+ const token='不应出现在错误回执中';
+ const outline=JSON.stringify({outline:impactOutline});
+ function check(start:number,patterns:RegExp[]){
+  for(const [i,re] of patterns.entries()){
+   const result=JSON.parse(f.calls[start+i+1]!).messages.filter((m:{role:string})=>m.role==='tool').at(-1).content;
+   assert.doesNotMatch(result,new RegExp(token));assert.match(result,re);
+  }
+ }
+ f.queue.push(raw('{"'+token+'":1}}'),raw('{}','["'+token+'",]'),raw('{"a":2,"a":3}'),raw('[]'),raw(outline));
+ const v=await a.call('send',await a.prepare('请拟方案。'));
+ assert.equal(v.draftRevision,2);
+ check(0,[/patchJSON.*位置 [0-9]+/,/sourcesJSON/,/patchJSON/,/patchShape/]);
+ assert.match(f.calls[0]!,/首稿可用 outline/);
+ const start=f.calls.length,id=v.planning.content.nodes[2].nodeId;
+ const edit=JSON.stringify({edit:{nodeId:id,title:'重读后修改'}});
+ f.queue.push(raw(edit),raw(outline,'[]','2'),raw(JSON.stringify({edit:[{nodeId:id,title:'甲'},{nodeId:id,title:'乙'}]}),'[]','2'),
+  raw(edit,JSON.stringify([token]),'2'),raw(edit,'[]','2'));
+ const next=await a.call('send',await a.prepare('请修改当前稿。'));
+ check(start,[/expectedRevision.*当前草稿数据/,/existingTree/,/batch/,/sources .*本轮/]);
+ assert.match(f.calls[start]!,/历史.*expectedRevision.*2/);
+ assert.equal(next.draftRevision,3);assert.equal(next.planning.content.nodes[2].title,'重读后修改');
+});
+
+test('U3 first-outline hints identify missing data, unusable IDs, invalid dependencies and match shape',async t=>{
+ const f=await fixture(t),a=await f.open();
+ await a.call('create',{target:a.target});await a.grant();
+ const tree=(x:object)=>({outline:{goal:'可审',strategies:[{title:'研究',actions:[x]}]}});
+ const item={title:'检查',assignee:'本人',brief:'证据'};
+ for(const [changes,patterns] of [
+  [[{edit:{nodeId:'失效',title:'改'}},{add:{kind:'action',title:'行动',parent:null}},
+    tree({title:'检查',assignee:'本人'}),tree({...item,dependencies:[randomUUID()]}),tree({...item,after:['失效']})],
+    [/nodeIdEmpty.*outline/,/nodeIdEmpty/,/actionFields.*brief/,/dependency.*after/,/dependency/]],
+  [[{cases:[randomUUID()],matches:[{key:'失效',action:'空'}]}, {outline:[]},{add:[{},{}]},
+    tree({...item,dayOffset:2,day:'重复'}),tree(item)],
+    [/matches.*action/,/outlineShape/,/addShape/,/dates/]]
+ ] as const){
+  const start=f.calls.length;
+  for(const x of changes)f.queue.push(proposal(a.draftId,[],x));
+  const v=await a.call('send',await a.prepare('拟稿'));
+  assert.equal(v.draftRevision,patterns.length===5?1:2);
+  for(const [i,re] of patterns.entries()){
+   const result=JSON.parse(f.calls[start+i+1]!).messages.filter((m:{role:string})=>m.role==='tool').at(-1).content;
+   assert.match(result,re);assert.doesNotMatch(result,/失效|重复日期原值/);
+  }
+ }
+});
+
+test('U3 safe rejected shapes do not disclose hidden structure, and a bad dependency precedes suggested matches',async()=>{
+ const {checkProposal}=await import('../../src/server/gsa-feedback.ts');
+ const empty={intent:'初稿',questions:[],constraints:[]};
+ const verify=(patch:object,masked=false)=>checkProposal(JSON.stringify(patch),'[]',new Set(),'2027-01-02',empty,[],false,masked);
+ const a={title:'检查',assignee:'本人',brief:'核范围',after:['不存在']};
+ assert.throws(()=>verify({outline:{goal:'复核',strategies:[{title:'清点',actions:[a]}]},matches:[{}]}),{message:'dependency'});
+ const edit={edit:{nodeId:randomUUID(),title:'不可带出'}};
+ assert.throws(()=>verify(edit,true),{message:'patchShape'});
+ assert.throws(()=>verify(edit),{message:'nodeIdEmpty'});
+});
+
+test('U3 valid matches cannot hide an earlier cycle or produce a false match failure',async()=>{
+ const {checkProposal}=await import('../../src/server/gsa-feedback.ts');
+ const key='task:'+randomUUID(),matches=[{action:'a',key,reason:'相同任务'}];
+ const empty={intent:'项目',constraints:[],questions:[]};
+ const check=(p:object)=>checkProposal(JSON.stringify(p),JSON.stringify([key]),new Set([key]),'2027-01-02',empty,[],false,false);
+ const item=(key:string,after:string[])=>({key,title:key,assignee:'本人',brief:'对比',after});
+ for(const withMatch of [false,true]){
+  const patch=(cycle:boolean)=>({outline:{goal:'项目',strategies:[{title:'策略',
+   actions:[item('a',cycle?['b']:[]),item('b',['a'])]}]},...(withMatch?{matches}:{})});
+  assert.equal(check(patch(false)).matches.length,Number(withMatch));
+  assert.throws(()=>check(patch(true)),{message:'dependency'});
+ }
+});
+
+test('U3 no suggestion to create an outline over a single or a pending Case choice',async()=>{
+ const {checkProposal}=await import('../../src/server/gsa-feedback.ts');
+ const empty={intent:'项目',constraints:[],questions:[]};
+ const single={title:'明天办理',due:''};
+ const check=(extra:object,p:object,hidden=false)=>checkProposal(JSON.stringify(p),'[]',new Set(),'2027-01-02',{...empty,...extra},[],false,hidden);
+ for(const [extra,field] of [[{single},'existingSingle'],[{cases:[randomUUID()]},'pendingCase']] as const){
+  const edit={edit:{nodeId:randomUUID(),title:'修订'}};
+  for(const p of [edit,{add:{kind:'action',parent:null,title:'起稿'}}]){
+   assert.throws(()=>check(extra,p),{message:field});
+   assert.throws(()=>check(extra,p,true),{message:'patchShape'});
+  }
+ }
+ assert.throws(()=>check({single},{outline:impactOutline}),{message:'existingSingle'});
+ assert(check({single},{single:{...single,title:'今天办理'}}).changed.length);
+ assert(check({},{outline:impactOutline}).changed.length);
+});
+
+test('U3 legal dependencies never obscure invalid outline, add or batch structure',async()=>{
+ const {checkProposal}=await import('../../src/server/gsa-feedback.ts');
+ const start={intent:'核查',constraints:[],questions:[]};
+ const check=(p:object,c:import('../../src/shared/gsa.ts').Content=start)=>
+  checkProposal(JSON.stringify(p),'[]',new Set(),'2027-01-02',c,[],false,false).content;
+ for(const edges of [true,false]){
+  const first={key:'a',title:'a',assignee:'本人',brief:'先核对'};
+  const second={...first,title:'b',key:'b',...(edges?{after:['a']}:{})};
+  const make=(item:object)=>({outline:{goal:'试办',strategies:[{title:'讨论',actions:[first,item]}]}});
+  assert.throws(()=>check(make({...second,note:'误填'})),{message:'outlineShape'});
+  const current=check(make(second)),[,parent,a,b]=current.nodes!;
+  const link=edges?{dependencies:[a!.nodeId]}:{};
+  const add={kind:'action',title:'新项',parent:parent!.nodeId,...link};
+  assert.throws(()=>check({add:{...add,note:'误填'}},current),{message:'addShape'});
+  assert.equal(check({add},current).nodes!.length,5);
+  const edit={nodeId:b!.nodeId,title:'更新',...link};
+  assert.throws(()=>check({edit:[edit,edit]},current),{message:'batch'});
+  assert.equal(check({edit:[{nodeId:a!.nodeId,title:'核验'},edit]},current).nodes![3]!.title,'更新');
+  assert.throws(()=>check({edit:{...edit,dependencies:[b!.nodeId]}},current),{message:'dependency'});
+ }
+});
