@@ -206,3 +206,24 @@ test('R1 cumulative reservations include M5 even at the last request of a turn',
  assert.equal(micro,15300000);
  assert.throws(()=>evaluation.accountV3(rows));
 });
+
+test('R6 pair planned and committed facts by ID without treating a receipt as product acceptance',async()=>{
+ const {checkReadback}=await import('../../scripts/gsa-evaluation.mjs');
+ const nodes=['goal','strategy','action','action','strategy','action','action'].map((kind,i)=>({
+  kind,nodeId:'n'+i,dependencies:i===3?['n2']:[],mode:kind==='action'?(i===2||i===6?'self':'handoff'):'',
+  recipient:i===3?'甲':i===5?'乙':'',day:i===2?'2027-01-04':i===3?'2027-01-05':'',due:i===3?'2027-01-06':''}));
+ const bindings=nodes.map(({kind,nodeId},i)=>({kind,nodeId,id:'o'+i,effect:'new'}));
+ const intents=nodes.slice(2,4).map(({nodeId,day},i)=>({nodeId,taskId:bindings[i+2].id,day,action:i?'prepare':'self'}));
+ const items=nodes.map((n,i)=>({...n,...bindings[i],current:{due:n.due}})).reverse();
+ const duties=items.filter(x=>x.kind==='action').map(x=>({nodeId:x.nodeId,object:x.id,duty:{mode:x.mode,recipient:x.recipient},brief:{current:'',draft:'个人'}}));
+ const sample={nodes,receipt:{state:'committed',newCase:true,bindings,intents},items,duties};
+ assert.equal(checkReadback(sample),true);
+ for(const change of [
+  x=>x.items.pop(),x=>x.items[0].nodeId=x.items[1].nodeId,x=>x.receipt.bindings[1].id=x.receipt.bindings[0].id,
+  x=>x.items[3].dependencies=[],x=>x.items[3].current.due='',x=>x.duties[0].brief.current='正式',
+  x=>x.duties[1].duty.recipient='',x=>x.duties[0].object=x.duties[1].object,
+  x=>x.receipt.intents[0].action='prepare',x=>x.receipt.intents[0].taskId=x.receipt.intents[1].taskId,
+  x=>x.receipt.intents[1].day=x.nodes[3].due,x=>x.receipt.intents.pop()]){
+  const other=structuredClone(sample);change(other);assert.throws(()=>checkReadback(other));
+ }
+});
