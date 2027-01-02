@@ -1,3 +1,4 @@
+import {interactionBudget} from '../gsa-budget.ts';
 import {uuid} from '../../shared/cloud-knowledge.ts';
 import {validChange} from '../gsa-duty.ts';
 import {readPlans,planModes,planDuty} from '../gsa-plans.ts';
@@ -178,6 +179,7 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
    index.begin(c,revision,operationId,prior.model,range,intent);
    return;
   }
+  if(gsa&&limit>1000000)reject();
   if(thread.revision!==revision||sessions.port.busy(reference(thread)))clash();
   const context=await collectSources(api,w,thread);
   if(!range||context.digest!==range)clash();
@@ -274,24 +276,14 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
   const recipientProcessor=processor(),recipientLocation=api.location?.()??saved.route;
   const sourceKeys=gsa?[] as string[]:[...context.dependencyKeys,...context.eligible.filter(x=>x.key.startsWith('task:')).map(x=>x.key)];
   if(checking)sourceKeys.push(...context.catalog.filter(x=>/^(delivery|handoff|brief):/.test(x.key)).map(x=>x.key));
-  let requestNumber=0,reserved=0,exhausted=false;
-  const record=(state:'提交待核对'|'确认接收'|'服务返回错误',tokens?:import('../../shared/assistant.ts').TokenParts)=>index.policy.record({
-   ...(gsa?{interaction:{request:requestNumber,limit,reserved,...(tokens?{tokens}:{})}}:{}),
+  const record=(state:'提交待核对'|'确认接收'|'服务返回错误',interaction?:import('../../shared/assistant.ts').Usage['interaction'])=>index.policy.record({
+   ...(interaction?{interaction}:{}),
    at:new Date().toISOString(),object:thread.target.kind+':'+thread.target.object,operation:operationId,
    recipient:saved.provider+' / '+saved.model+' · '+recipientLocation,purpose:gsa?'本人规划讨论':reading?'知识解读与问答':extracting?'提炼方法':checking?(automatic?'自动核对':'核对交付')+' · v'+thread.target.version:writing?'说明书辅助':'管理辅助',state,passages:sent,grantId:p.grant?.operation??'',processor:recipientProcessor,epoch:p.epoch,sources:[...sourceKeys,...context.carried].filter((k,i,a)=>a.indexOf(k)===i)});
   let covered=false;
-  function meter(usage:import('../../shared/assistant.ts').TokenParts){
-   if(!usage)return;
-   const {input,output,cacheRead,cacheWrite}=usage;
-   if([input,output,cacheRead,cacheWrite].every(n=>Number.isSafeInteger(n)&&n>=0)&&input+output+cacheRead+cacheWrite>0)
-    record('确认接收',{input,output,cacheRead,cacheWrite});
-  }
-  const before=(payload:unknown,bound?:number)=>{
-   if(gsa){
-    verify();
-    if(!bound||!Number.isSafeInteger(bound)||bound<1||bound>limit-reserved){exhausted=true;throw Error('QUOTA');}
-    requestNumber++;reserved+=bound!;
-   }
+  const interaction=gsa?interactionBudget(limit,record):undefined;
+  const before=(payload:unknown)=>{
+   if(gsa)verify();
    const spans=new Map<number,number>();
    if(automatic)index.policy.consume(automatic,processor());
    const request=payload as {messages?:unknown[];input?:unknown[]};
@@ -332,10 +324,10 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
     covered=through===evidence.text.length;
     if(extracting)index.coverage(c,operationId,covered?digest([evidence.key,evidence.digest]):'');
    }
-   record('提交待核对');
+   if(!interaction)record('提交待核对');
   }
   function after(status:number){record(status>=200&&status<300?'确认接收':'服务返回错误');}
-  const token=sessions.bind(target,history.length>0,{systemPrompt,tools,verify,restart,before,after,...(gsa?{meter}:{}),
+  const token=sessions.bind(target,history.length>0,{systemPrompt,tools,verify,restart,before,...(interaction?{interaction}:{after}),
    range:digest([range,saved.route,saved.provider,saved.model,saved.revision,...(selection?[digest(selection)]:[])])});
   if(!index.begin(c,revision,operationId,saved,range,intent,{restart,privateTurn:context.privateTurn,...(!automatic&&context.omitted?{omitted:context.omitted}:{})}))return;
   // A continued reply can rely on a method from an earlier system packet
@@ -359,6 +351,7 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
     // No yield between its final eligibility check and the SQLite receipt.
     await sessions.port.withSession(token,operationId,async lease=>{
      await lease.turn(thread.input);
+     interaction!.complete();
      const fresh=await collectSources(api,w,thread);
      if(!lease.isCurrent())throw Error('CANCELLED');
      if(fresh.stale||fresh.digest!==range||fresh.baseline!==context.baseline)clash();
@@ -374,7 +367,7 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
    }
    await sessions.port.start(token,operationId,unchanged?'提炼方法。':thread.input);
   }catch(error){
-   const code=exhausted?'QUOTA':category(error);
+   const code=interaction?.failure(category(error))??category(error);
    if(code==='CLEANUP_FAILED')reject(503,code);
    index.finish(c,operationId,code==='CANCELLED'?'cancelled':'failed',code);
    return;

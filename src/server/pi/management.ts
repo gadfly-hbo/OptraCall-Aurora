@@ -7,7 +7,7 @@ import {createDomain} from './domain.ts';
 import {contextTool,managementTool,volatileManager,nativeManager,openRuntime,type BoundModel} from './sdk.ts';
 
 interface Identity {conversation:string;kind:'case'|'task'|'knowledge'|'goal'|'workspace';object:string;version:number}
-interface Scope {volatile?:boolean;before?(payload:unknown,bound?:number):void;meter?(usage:import('../../shared/assistant.ts').TokenParts):void;after?(status:number):void;restart?:boolean;verify?():void;systemPrompt:string;range?:string;tools?:ManagementTool[];readContext?():Promise<string>}
+interface Scope {interaction?:import('../gsa-budget.ts').InteractionBudget;volatile?:boolean;before?(payload:unknown,bound?:number):void;meter?(usage:import('../../shared/assistant.ts').TokenParts):void;after?(status:number):void;restart?:boolean;verify?():void;systemPrompt:string;range?:string;tools?:ManagementTool[];readContext?():Promise<string>}
 interface Binding {key:string;conversation:string;resume:boolean;scope:Scope}
 function privateDirectory(path:string,create:boolean){
  if(create)mkdirSync(path,{mode:0o700,recursive:true});
@@ -116,7 +116,7 @@ export function createManagementSessions(dataDir:string,workspaceId:string,actor
      model:config.model,revision:config.revision,route:config.connection.route});
     const tools=(owner.scope.tools??[]).map(tool=>managementTool(tool,ctx));
     if(readContext)tools.push(contextTool(readContext,ctx));
-    const runtime=await openRuntime(config,ctx,{manager,systemPrompt,tools,...(owner.scope.meter?{meter:owner.scope.meter}:{}),...(owner.scope.before?{before:owner.scope.before}:{}),...(owner.scope.after?{after:owner.scope.after}:{}),...(owner.scope.verify?{verify:owner.scope.verify}:{})});
+    const runtime=await openRuntime(config,ctx,{manager,systemPrompt,tools,...(owner.scope.interaction?{interaction:owner.scope.interaction}:{}),...(owner.scope.meter?{meter:owner.scope.meter}:{}),...(owner.scope.before?{before:owner.scope.before}:{}),...(owner.scope.after?{after:owner.scope.after}:{}),...(owner.scope.verify?{verify:owner.scope.verify}:{})});
     return {turn:runtime.turn,async close(){await runtime.close();releaseEmpty();}};
    }catch(error){releaseEmpty();throw error;}
   }});

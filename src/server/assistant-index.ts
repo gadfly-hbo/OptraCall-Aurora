@@ -34,7 +34,8 @@ function asTurn(row:Row):Turn{
  const daily=proposals.filter((x:{daily?:unknown})=>x.daily).map((x:{daily:unknown})=>x.daily);
  const plans=proposals.filter((x:{plan?:unknown})=>x.plan).map((x:{plan:unknown})=>x.plan);
  return {operationId:String(row.operation_id),revision:Number(row.revision),state:row.state as Turn['state'],
-  startedAt:String(row.started_at),finishedAt:row.finished_at as string|null,error:String(row.error),range:String(row.range_key),
+  startedAt:String(row.started_at),finishedAt:row.finished_at as string|null,range:String(row.range_key),
+  ...(row.error==='GSA_LIMIT'?{error:'QUOTA',localBudget:true as const}:{error:String(row.error)}),
   model:publicModel(String(row.model)),sources:JSON.parse(String(row.sources)),
   ...(daily.length?{daily}:{}),suggestions:daily.length||plans.length?proposals.filter((x:{plan?:unknown;daily?:unknown})=>!x.plan&&!x.daily):proposals,...(plans.length?{plans}:{}),activity:JSON.parse(String(row.activity))};
 }
