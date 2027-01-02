@@ -12,13 +12,18 @@ function predicate(clause:string){
 }
 const refusal=/(?:不要|不得|不准|不许|不能|不必|不用|不再|不想|不同意|不允许|不需要|不希望|暂不|先不|不|(?<![分区识特类性个差])别|勿|禁止|无需|拒绝)/u;
 const draft=/(?:稿|原文|草案|方案|计划|版本|提案|建议|内容|文档|起草|写|拟|动笔|修订|生成|保[存留]|落盘|留痕|存|入库|记录)/u;
-const external=/^(?:实际|正式|直接|对外|立即|代我|替我)*(?:(?:向|给|对).{1,12}?)?(?:执行|生效|提交|发布|发出|外发|发送|发货|发邮件|发消息|发给|联系|触达|排期|办理|下单|付款|采购|通知)/u;
+const external=/^(?:实际|正式|直接|对外|立即|代我|替我)*(?:(?:向|给|对).{1,12}?)?(?:执行|生效|提交|发布|发出|外发|发送|发货|发邮件|发消息|交给|发给|联系|触达|排期|办理|下单|付款|采购|通知)/u;
 const change=/^(?:再|先|直接|实际)?(?:改动|修改|调整|变更|改|更新|动|碰|调)/u;
 const unclear=/^(?:它|这|那|原有|任何|现有|一下|了|动|东西|什么|当前|之前|一切|全部|所有|原来|本次|本轮|啊|呀|吧|哦|哈|呢|嘛|啦|哟|噢|一动|一改|一碰)/u;
 
 function limitedToBusiness(clause:string,tail:string){
- if(draft.test(clause)||refusal.test(tail))return false;
- if(external.test(tail)||/^重复(?:做|处理|办理)/u.test(tail))return true;
+ if(refusal.test(tail))return false;
+ // In a transfer prohibition the draft can itself be the object, in either
+ // word order. Never exempt a second editing, recording or saving operation.
+ const objectOfTransfer=tail.replace(/^(?:将|把)(?:这份|那份|当前|该|本次|这个|最终)?(?:草稿|稿子|草案|方案|计划|提案|文稿|审阅稿|初稿|稿件)/u,'');
+ if(external.test(objectOfTransfer)&&!/(?:存|写|落盘|留|修改|改动|更新|起草|拟|记录|入库|修订|动笔|创建|生成)/u.test(clause))return true;
+ if(draft.test(clause))return false;
+ if(/^重复(?:做|处理|办理)/u.test(tail))return true;
  const subject=clause.replace(/^(?:但|现在|先|暂时|目前|请|还是|这次|仍然|暂)*/u,'')
   .replace(/(?:先|暂时|暂|保持|维持)?不(?:动|变|改|调整|修改|变更)$/u,'');
  if(subject&&subject!==clause&&!unclear.test(subject)&&/不(?:动|变|改|调整|修改|变更)$/u.test(clause))return true;

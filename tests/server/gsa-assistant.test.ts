@@ -1499,3 +1499,19 @@ test('U2 punctuation cannot turn parallel business limits into a veto or conceal
   }
  }
 });
+
+test('U2 distinguish the object of external delivery from a refusal to write or retain',async()=>{
+ const {allowsDraft}=await import('../../src/server/gsa-permission.ts');
+ for(const obj of ['草稿','稿子','方案','这份草案','当前计划','审阅稿']){
+  for(const action of ['发给客户','正式提交','发出','直接发送','对外发布','外发','交给对方']){
+   for(const limit of ['不要把'+obj+action,'先别将'+obj+action,obj+'暂不'+action]){
+    const q='请拟个方案，'+limit;
+    assert(allowsDraft(q),q);
+    assert(!allowsDraft(q+'也不要保存'),q);
+   }
+  }
+  for(const verb of ['写入系统','保存','留存','改掉','更新','传入草稿箱'])assert(!allowsDraft('请拟个方案，不要把'+obj+verb));
+ }
+ assert(allowsDraft('请拟个方案，不要向客户发送草稿。'));
+ assert(!allowsDraft('请拟个方案，不要提交或保存草稿。'));
+});
