@@ -1774,3 +1774,73 @@ test('U4 optional first read may be unavailable but must not swallow a conflict 
  for(const code of ['REVISION_CONFLICT','FORBIDDEN'] as const)
   assert.throws(()=>optionalProgress(()=>{throw new RootCommandError(code);}),{code});
 });
+
+test('U5 concurrent planning and resource limits do not remove private drafting or weaken a veto',async()=>{
+ const {allowsDraft}=await import('../../src/server/gsa-permission.ts');
+ for(const s of ['我只看最终报告作决定。请起一份工作草稿，费用和物料都别动。','请拟稿，别替我发通知。',
+  '材料不能共用，不能移给别组。请改到之前那份里。','只看《项目甲》，把原稿按此改好。',
+  '帮我拟个草稿。能不能参加另议，别让现场空着。','请修订，别凭一次检查就作决定。']){
+  assert(allowsDraft(s),s);
+  for(const veto of ['不要起草','请别保存','也不要改稿','不要把原文改掉','暂时不要动','本轮只核对资料'])assert(!allowsDraft(s+veto),s+veto);
+ }
+ for(const s of ['请拟稿，我只看原稿。','别让他帮我改稿。','别靠猜测起草。','这次只看。','请拟稿，不能修改这份。','不要动。'])assert(!allowsDraft(s),s);
+});
+
+test('U5 consistent fields in Pi, coordinated edits survive preview, original decision and restart',async t=>{
+ const f=await fixture(t),a=await f.open();
+ await a.call('create',{target:a.target});await a.grant();
+ async function send(n:number,input:string,p:object){
+  const attempt=proposal(a.draftId,[],p);attempt.args.expectedRevision=String(n);
+  f.queue.push(attempt);
+  return a.call('send',await a.prepare(input));
+ }
+ const v=await send(1,'拟定一份抽样计划',{outline:impactOutline});
+ const start=JSON.parse(f.calls[0]!);
+ const field=start.tools.find((x:{function:{name:string}})=>x.function.name==='aurora_propose_gsa_patch').function.parameters.properties.patch.description;
+ assert.match(field,/criterion.*新建目标/);
+ assert.match(field,/首稿与增项.*assignee.*brief.*deliverable.*acceptance/);
+ assert.match(start.messages[0].content,/受影响.*办理/);
+ const [goal,strategy,first,second,last]=v.planning.content.nodes;
+ const add={kind:'action',title:'检查错发',parent:strategy.nodeId,brief:'核对编号',assignee:'运营',mode:'handoff',recipient:'运营',
+  condition:'交付后',deliverable:'差异表',acceptance:'逐条对照，不确定项暂停',dependencies:[second.nodeId]};
+ const next=await send(2,'在原策略下新增一项核查。',{add});
+ assert.deepEqual(next.planning.content.nodes.slice(0,-1),v.planning.content.nodes);
+ const amend={edit:[{nodeId:goal.nodeId,title:'仅检查首批',brief:'首批逐条可核对'},{nodeId:strategy.nodeId,title:'首批试点'},
+  {nodeId:first.nodeId,brief:'核对首批范围'},{nodeId:second.nodeId,brief:'仅对首批抽样',assignee:'质检',mode:'handoff',recipient:'质检'},
+  {nodeId:last.nodeId,brief:'只核对首批结果',dependencies:[second.nodeId]},
+  {nodeId:next.planning.content.nodes.at(-1).nodeId,brief:'核对首批编号'}]};
+ const changed=await send(3,'请修订，只处理第一批。',amend);
+ assert.equal(changed.draftRevision,4);assert.deepEqual(changed.planning.content.constraints,['触达前我审批']);
+ const older=await f.draft({action:'revision',draftId:a.draftId,revision:3});
+ assert.equal(older.content.nodes[0].title,goal.title);
+ const g=await a.call('generate',previewBase(changed)),p=await a.call('preview',{...previewBase(g),key:'',picks:{}});
+ assert.equal(p.counts.new,4);assert.equal(p.goal.name,'仅检查首批');
+ const receipt=await a.call('submit',{...previewBase(g),picks:p.picks,key:p.key,draftId:a.draftId,operationId:randomUUID()});
+ await f.reopen();
+ const plan=await a.call('case-plans',{conversation:'',caseId:receipt.caseId,talk:receipt.operationId});
+ const nodes=plan.items[0].nodes;
+ assert.equal(nodes[3].recipient,'质检');
+ assert.equal(nodes[3].mode,'handoff');
+ assert.deepEqual(nodes.at(-1).dependencies,[second.nodeId]);
+ assert.equal(nodes.at(-1).condition,add.condition);
+ assert.equal(f.host.management.collaboration.view(f.host.workspace.id,nodes.at(-1).id).handoffs.length,0);
+});
+
+test('U5 an unspecified object or a request to leave the contents alone is not a resource limit',async()=>{
+ const {allowsDraft}=await import('../../src/server/gsa-permission.ts');
+ for(const text of ['你们都别动','谁都别动','别让它删掉','所有东西都别动','前面的文字都别动','别凭印象就删掉','只看原文决定','别替我编辑'])assert(!allowsDraft('拟稿，'+text),text);
+});
+
+test('U5 refusal verbs and questions cannot be mistaken for a resource or an instruction',async t=>{
+ const f=await fixture(t),a=await f.open();await a.call('create',{target:a.target});await a.grant();
+ const {allowsDraft}=await import('../../src/server/gsa-permission.ts');
+ for(const input of ['别处理草稿。','别处理和保存草稿','请拟稿，别处理或改写草稿。','能不能起草','能不能写个方案','请问现在能不能存稿','帮我看看能不能起草']){
+  const at=f.calls.length;
+  f.queue.push(proposal(a.draftId));
+  const v=await a.call('send',await a.prepare(input));
+  assert.equal(v.draftRevision,1,input);
+  assert(!JSON.parse(f.calls[at]!).tools.some((p:{function:{name:string}})=>p.function.name==='aurora_propose_gsa_patch'));
+  assert(!allowsDraft(input),input);
+ }
+ await f.reopen();assert.equal((await a.read()).revision,1);
+});
