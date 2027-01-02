@@ -1,6 +1,6 @@
 # 开发方案与原件总索引
 
-**Aurora 独立端 GSA 第一阶段 v0.1**　[正式冻结记录与验收对应](gsa-phase1/README.md) · [完整阅读件](gsa-phase1/v0.1/plan.md) · [V2 首轮规划](gsa-phase1/v0.1/demo-v2/Aurora-GSA-v2.html) · [V3 提交后接续](gsa-phase1/v0.1/demo-v3/Aurora-GSA-v3.html)。2027-01-01 产品方案、交互基准和[详细开发计划 v0.1](gsa-phase1/development-v0.1/development-plan.md) 已冻结。2027-01-02 T01–T16 工程交付已确认，产品验收待定。[真模型优化方案 v0.1](gsa-phase1/optimization-v0.1/optimization.md) 正式冻结，归档后连续推进 O1–O6，暂不启动第二阶段。
+**Aurora 独立端 GSA 第一阶段 v0.1**　[正式冻结记录与验收对应](gsa-phase1/README.md) · [完整阅读件](gsa-phase1/v0.1/plan.md) · [V2 首轮规划](gsa-phase1/v0.1/demo-v2/Aurora-GSA-v2.html) · [V3 提交后接续](gsa-phase1/v0.1/demo-v3/Aurora-GSA-v3.html)。2027-01-01 产品方案、交互基准和[详细开发计划 v0.1](gsa-phase1/development-v0.1/development-plan.md) 已冻结。2027-01-02 T01–T16 工程交付已确认，产品验收待定。[真模型优化方案 v0.1](gsa-phase1/optimization-v0.1/optimization.md) 已冻结，O1–O6 工程交付已确认。[真模型优化方案 v0.2](gsa-phase1/optimization-v0.2/optimization.md) 已正式冻结，按专题入口的决定连续推进六项改进，产品验收待定，暂不启动第二阶段。
 
 **Aurora 四项产品迭代方案 v0.2**　[正式冻结记录及验收对应](four-iterations/README.md) · [完整阅读件](four-iterations/v0.2/plan.md) · [原件](four-iterations/v0.2/aurora-v0.2.docx)。任务详情、附件与自主学习、工作空间目录及品牌主张。2026-12-31 已授权启动开发，见[工程工单 #302](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/302)及[执行清单](../openspec/changes/four-iterations-v02/tasks.md)。
 
