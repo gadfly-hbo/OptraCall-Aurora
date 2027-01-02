@@ -6,13 +6,33 @@ import {actionDates} from './gsa-work.ts';
 import {suggestion} from './gsa-merge.ts';
 import {RootCommandError} from './root-commands.ts';
 
+// Only describe a mismatched closer *at* the strict parser's offset.
+// Do not infer a field name, quote source text, or try a corrected document.
+function unclosed(text:string,position:number){
+ if(text[position]!=='}'&&text[position]!==']')return;
+ const stack:string[]=[];
+ let quoted=false;
+ for(let i=0;i<position;i++){
+  const ch=text[i];
+  if(quoted&&ch==='\\'){i++;continue;}
+  if(ch==='"')quoted=!quoted;
+  if(quoted)continue;
+  if(ch==='['||ch==='{')stack.push(ch);
+  if(ch===']'||ch==='}')stack.pop();
+ }
+ const open=stack.at(-1);
+ if(!quoted&&(open==='['&&text[position]==='}'||open==='{'&&text[position]===']'))
+  return {depth:stack.length,array:open==='['};
+}
+
 function parse(value:string,code:'patchJSON'|'sourcesJSON'){
  try{return parseStrictJson(Buffer.from(value));}
  catch(error){
   if(!(error instanceof SyntaxError))throw error;
   // Never forward the parser message: it can contain part of the input.
   const position=/ at position (\d+) \(line \d+ column \d+\)$/u.exec(error.message)?.[1];
-  throw new InvalidPlanField(code,position===undefined?undefined:Number(position));
+  const offset=position===undefined?undefined:Number(position);
+  throw new InvalidPlanField(code,offset,offset===undefined?undefined:unclosed(value,offset));
  }
 }
 
