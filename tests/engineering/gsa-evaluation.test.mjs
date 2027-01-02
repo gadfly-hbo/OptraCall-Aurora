@@ -121,3 +121,16 @@ test('U3 distinguish a rejected inner field, reject unknown receipts',()=>{
  assert.deepEqual(replay('参数错误，未执行。patchJSON 位置 6。请提供一个完整 JSON 字符串，不能有重复键或尾随内容。'),['patchJSON']);
  assert.throws(()=>replay('参数错误，未执行。anyField 未知。'));
 });
+
+test('U6 the exact proposal conflict is a rejection, never a saved draft or a search result',()=>{
+ const propose={name:'aurora_propose_gsa_patch',args:'{}'};
+ const search={name:'aurora_search_sources',args:'{}'};
+ const conflict={output:'依据或许可已变化。停用旧依据，只能在当前许可内重新核实。'};
+ const accepted={output:'{"pending":true,"changed":[],"newNodes":0,"requiresOwner":[]}'};
+ const prior=[propose,conflict];
+ const current=[...prior,propose,conflict];
+ assert.deepEqual(evaluation.replayTurn([prior,current]),['revisionConflict']);
+ assert.deepEqual(evaluation.replayTurn([prior,current,[...current,propose,accepted]]),['revisionConflict','accepted']);
+ assert.throws(()=>evaluation.replayTurn([[],[search,conflict]]));
+ assert.throws(()=>evaluation.replayTurn([[],[propose,{output:conflict.output+' 已保存'}]]));
+});

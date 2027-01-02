@@ -31,6 +31,8 @@
 
 [U5 · 增项、办理字段与整稿联动](../../openspec/changes/gsa-p1-u5/spec.md) · [结果](../../openspec/changes/gsa-p1-u5/result.md) · [#393](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/393)
 
+[U6 · 隔离真模型对照、按组止损及集中交回](../../openspec/changes/gsa-p1-u6/spec.md) · [结果](../../openspec/changes/gsa-p1-u6/result.md) · [#395](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/395)。首组候选首轮 5/7、最终 2/7，未达标止损。后两组与两道新题未验，产品验收暂缓。
+
 ## 真模型优化方案 v0.1 冻结决定（历史）
 
 **2027-01-02，独立端第一阶段真模型优化方案 v0.1 正式冻结。** 产品负责人已确认 T01–T16 工程交付，暂不确认产品验收通过。基线 [#368](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/368) 合并于 `dfdf3bbc713c22147b97f698280a7dae836cc9b3`。[T16 逐项记录](../../openspec/changes/gsa-p1-t16/result.md)保留真实模型首判、补救和未验证项。本次[归档工单 #369](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/369)承接上述结果。
