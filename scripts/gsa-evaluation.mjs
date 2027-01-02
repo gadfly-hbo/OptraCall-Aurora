@@ -4,11 +4,15 @@ import assert from 'node:assert/strict';
 
 const hold = 1800000;
 export function account(events) {
+  return ledger(events, 72);
+}
+
+function ledger(events, limit) {
   const turns = new Map(), rounds = new Map(), pending = new Set();
   let tokens = 0, micro = 0, requests = 0;
   for (const {kind, id, label, round, key, tokens: used, micro: reported} of events) {
     if (kind === 'turn') {
-      assert(typeof id === 'string' && id && !turns.has(id) && turns.size < 72);
+      assert(typeof id === 'string' && id && !turns.has(id) && turns.size < limit);
       assert(typeof label === 'string' && label.trim());
       assert.equal(round, (rounds.get(label) ?? 0) + 1);
       rounds.set(label, round);
@@ -151,4 +155,55 @@ function proposalResult(text) {
   assert(Array.isArray(x.requiresOwner) && x.requiresOwner.every(pair =>
     Array.isArray(pair) && pair.length === 2 && pair.every(value => typeof value === 'string')));
   return 'accepted';
+}
+
+// R1. Keep the historical accounting entry point unchanged. Only an explicit
+// M5 verdict can separate the extra turn from the 72 scored turns. Group
+// quality gates remain independent of this offline accounting check.
+const journeyLengths = {
+  single: 1, source: 2, manual: 3, reuse: 2, recall: 5, new: 2, rework: 2
+};
+const journeys = Object.keys(journeyLengths);
+const order = [
+  'M5',
+  ...journeys.flatMap((name, i) => (i % 2 ? ['C1', 'base'] : ['base', 'C1']).map(g => g + '-' + name)),
+  ...['C2', 'C3'].flatMap(g => journeys.map(name => g + '-' + name)),
+  'blind-A', 'blind-B'
+];
+
+export function accountV3(events) {
+  const charges = [], held = new Set();
+  let current, group = -1, decision, tokens = 0, requests = 0;
+  for (const event of events) {
+    const {kind, id, label, round, key} = event;
+    if (kind === 'm5') {
+      assert(group === 0 && decision === undefined && current.id === id);
+      assert(typeof event.pass === 'boolean' && requests > 0 && held.size === 0);
+      assert.equal(event.micro, charges.at(-1).micro);
+      decision = event.pass;
+      continue;
+    }
+    if (kind === 'turn') {
+      if (current) assert(decision === true && requests > 0 && held.size === 0);
+      // A failed journey may omit later questions but cannot be reopened.
+      if (current?.label !== label) group++;
+      assert(group >= 0 && group < order.length && order[group] === label);
+      const max = group === 0 ? 1 : label.startsWith('blind-') ? 2 : journeyLengths[label.split('-')[1]];
+      assert(round <= max);
+      current = event;
+      tokens = requests = 0;
+    } else if (kind === 'reserve') {
+      assert(current && current.id === id && (group !== 0 || decision === undefined));
+      held.add(key);
+      requests++;
+    } else {
+      assert(kind === 'settle' && held.delete(key));
+      tokens += event.tokens;
+      assert(tokens <= 300000);
+    }
+    charges.push(event);
+  }
+  const sum = ledger(charges, 73);
+  const m5 = current ? 1 : 0;
+  return {...sum, m5, main: sum.turns - m5};
 }

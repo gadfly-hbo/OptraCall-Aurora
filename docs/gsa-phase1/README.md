@@ -23,6 +23,8 @@
 
 逐项工单、分支、OpenSpec、SDD/TDD、适用增量制作与实操、真实截图及差异、独立完整复核、快检、全量、PR、合并、实际 CI 与归档。仅免本轮逐项 Demo 和 PR 前截图人工确认。集中交回后等待工程确认。无真实业务外发、设备采用、代签产品验收或第二阶段授权。
 
+[R1 · 证据、判据与独立计数](../../openspec/changes/gsa-p1-r1/spec.md) · [结果](../../openspec/changes/gsa-p1-r1/result.md) · [#399](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/399)
+
 ## 真模型优化方案 v0.2 冻结决定（历史）
 
 **2027-01-02，第一阶段真模型优化方案 v0.2 正式冻结。** [归档工单 #383](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/383)。O1–O6 工程已由产品负责人确认，产品验收暂未通过。接续 [O6 原始结论](../../openspec/changes/gsa-p1-o6/result.md)，基线 aa7ebf71fe0d65a7a9b86ec83c0635cdd8827cde，上一轮产品 406817d05ef6c732e4e200153dd10af9a17d5aba。
