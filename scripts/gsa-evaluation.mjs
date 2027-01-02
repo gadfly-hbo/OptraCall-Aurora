@@ -137,6 +137,7 @@ function checkSearch(text) {
 }
 
 function proposalResult(text) {
+  if (text === '依据或许可已变化。停用旧依据，只能在当前许可内重新核实。') return 'revisionConflict';
   if (text.startsWith('参数错误')) {
     const failure = text.match(/^参数错误，未执行。(expectedRevision|nodeId|sources|constraints|nodeIdEmpty|patchJSON|sourcesJSON|patchShape|dates|existingSingle|pendingCase|existingTree|outlineShape|actionFields|dependency|batch|linkedGoal|addShape|matches) .+。$/u);
     if (failure) return failure[1];
