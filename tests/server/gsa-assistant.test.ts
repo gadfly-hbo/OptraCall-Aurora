@@ -126,7 +126,7 @@ test('17 excluded source and derived proposal do not cross a grant change',async
  f.queue.push({name:'aurora_search_sources',args:{query:key,offset:'0'}},
   {name:'aurora_propose_gsa_patch',args:{draftId:a.draftId,expectedRevision:'1',patch:JSON.stringify({questions:['派生文字甲']}),sources:JSON.stringify([key])}});
  f.setAnswer('历史回答甲');
- await a.call('send',await a.prepare('请查过往'));
+ await a.call('send',await a.prepare('请查过往，请拟稿'));
  assert.equal((await a.read()).revision,2);
  await a.grant(['case:'+item.id]);
  const view=await a.view();assert(!view.authorized.includes(key));
@@ -165,7 +165,7 @@ test('02/17 material read needs an indexed fingerprint, current authorization an
  await a.call('create',{target:a.target});
  const {path,key}=await f.material();
  assert.equal(f.calls.length,0);
- const req=await a.prepare('查获准原件',[key]);
+ const req=await a.prepare('查获准原件，请拟稿',[key]);
  assert((await a.view()).authorized.includes(key));
  f.queue.push({name:'aurora_search_sources',args:{query:key,offset:'0'}},proposal(a.draftId,[key]));
  const sent=await a.call('send',req);
@@ -264,7 +264,7 @@ test('02/17 semantic candidates stay within the visible set, metadata is not a r
  const view=await a.view();assert(view.authorized.includes(allowed.key));assert(!view.authorized.includes(other.key));
  const find=(query:string)=>({name:'aurora_search_sources',args:{query,offset:'0'}});
  f.queue.push(find('@related 供方承接'),find(allowed.key),proposal(a.draftId,[allowed.key]));
- const sent=await a.call('send',await a.prepare('请核对这一条件'));
+ const sent=await a.call('send',await a.prepare('请核对这一条件，请拟稿'));
  assert.equal(sent.turns.at(-1).state,'done');
  assert.equal(sent.turns.at(-1).sources[0].level,'full');
  assert.doesNotMatch(f.calls.join(''),/排除示例|明确排除正文/);
@@ -429,7 +429,7 @@ test('T04 multiple read candidates require one explicit choice, rebind only the 
  const patch=JSON.stringify({cases:cases.map(x=>x.id)});
  for(const key of keys)f.queue.push({name:'aurora_search_sources',args:{query:key,offset:'0'}});
  f.queue.push({name:'aurora_propose_gsa_patch',args:{draftId:a.draftId,expectedRevision:'1',patch,sources:JSON.stringify(keys)}});
- const reply=await a.call('send',await a.prepare('继续回访，属于哪一案？'));
+ const reply=await a.call('send',await a.prepare('继续回访，属于哪一案？请拟稿'));
  assert.deepEqual(reply.planning.content.cases,cases.map(x=>x.id));
  const choose={action:'choose',draftId:a.draftId,expectedRevision:2,operationId:randomUUID(),target:{caseId:cases[1]!.id,version:cases[1]!.revision}};
  await f.draft({...choose,target:{caseId:randomUUID(),version:1}},409);
@@ -490,7 +490,7 @@ test('T05 05/07 同稿审阅仅由本人在有效授权和准确版本下原子�
  const make=(title:string)=>({title,assignee:'我',due:'',brief:'仅为草稿'});
  const outline={goal:'验收返工',strategies:[{title:'核对',actions:[make('样本'),make('原件')]},{title:'核对',actions:[make('修订')]}]};
  f.queue.push({name:'aurora_propose_gsa_patch',args:{draftId:a.draftId,expectedRevision:'1',patch:JSON.stringify({outline}),sources:'[]'}});
- const v=await a.call('send',await a.prepare('核对交付'));
+ const v=await a.call('send',await a.prepare('核对交付，请拟稿'));
  const request={revision:v.thread.revision,range:v.range,expectedDraftRevision:2};
  const [goal,s1,a1,a2,s2,a3]=v.planning.content.nodes;
  const change={type:'transfer',nodeId:s1.nodeId,to:s2.nodeId,children:[a1.nodeId,a2.nodeId]};
@@ -549,7 +549,7 @@ test('T06 withdrawn partial suggestions are not available through draft history'
  const f=await fixture(t),a=await f.open();
  await a.call('create',{target:a.target});await a.grant();
  f.queue.push(proposal(a.draftId));
- await a.call('send',await a.prepare('有哪些待定项？'));
+ await a.call('send',await a.prepare('有哪些待定项？请拟稿'));
  assert.equal((await a.read()).revision,2);
  const {revision}=await a.call('policy');
  await a.call('policy-save',{revision,change:{type:'revoke'}});
@@ -841,7 +841,7 @@ test('T08 无关旁案不冻结本稿，手改撤销原依据，已用来源更�
  const key='task:'+prior.id;
  f.queue.push({name:'aurora_search_sources',args:{query:key,offset:'0'}},proposal(a.draftId,[key],{outline:impactOutline,
   matches:[{action:'核查',key,reason:'同为核验样本'}]}));
- const v=await a.call('generate',previewBase(await a.call('send',await a.prepare('核对样本'))));
+ const v=await a.call('generate',previewBase(await a.call('send',await a.prepare('核对样本，请拟稿'))));
  const p=await a.call('preview',{...previewBase(v),key:'',picks:{}});
  assert.equal(p.actions[0].candidates.length,1);
  const {nodeId,parent}=v.planning.content.nodes[2];
@@ -856,7 +856,7 @@ test('T08 无关旁案不冻结本稿，手改撤销原依据，已用来源更�
  r.tasks.update({...base(),id:prior.id,expectedRevision:prior.revision,name:'历史口径失效'});
  assert.equal((await a.view()).planning.restricted,true);
  await a.call('preview',{...req,key:updated.key},409);
- const next=await a.call('send',await a.prepare('重读现有范围'));
+ const next=await a.call('send',await a.prepare('重读现有范围，请拟稿'));
  assert.doesNotMatch(f.calls.at(-1)!,/客群样本核验|同为核验样本|查客群/);
  assert.equal(next.planning.restricted,true);
 });
@@ -1073,7 +1073,7 @@ test('T16 03/18 Pi multi-node revision commits one private snapshot and rejects 
  await a.call('create',{target:a.target});await a.grant();
  const send=async (rev:number,patch:object)=>{
   const p=proposal(a.draftId,[],patch);p.args.expectedRevision=String(rev);
-  f.queue.push(p);await a.call('send',await a.prepare('核对草稿 '+rev));
+  f.queue.push(p);await a.call('send',await a.prepare('核对草稿 '+rev+'，请拟稿'));
   return a.read();
  };
  const act={assignee:'本人',due:'',brief:'按原口径'};
@@ -1108,7 +1108,7 @@ test('O1 02/07/17 distinguish role from names in GSA, drop previous Pi tools on 
  const a=await f.open(r.get('case',w,c.id));await a.call('create',{target:a.target});await a.grant();
  const key='task:'+task.id,other='task:'+peer.id;
  for(const query of [key,other])f.queue.push({name:'aurora_search_sources',args:{query,offset:'0'}});
- const v=await a.call('send',await a.prepare('林同负责什么'));
+ const v=await a.call('send',await a.prepare('林同负责什么，请拟稿'));
  assert.equal(v.turns.at(-1).state,'done');assert.equal(f.calls.length,3);
  const output=(i:number)=>JSON.parse(f.calls[i]!).messages.filter((x:{role:string})=>x.role==='tool').map((x:{content:string})=>JSON.parse(x.content).text).join(' ');
  assert.ok(output(1).includes('获准旧摘要标记'));
@@ -1356,6 +1356,34 @@ test('U2 actual Pi tool presence, suggestion and readback follow the current own
   ['只讨论，别把建议写进当前版本。',false],
   ['拟一份计划，先别发给外部。',true],
   ['暂不改价。',false],
+  ['请拟稿，价格先不动。',true],
+  ['不要写入草稿。',false],
+  ['请拟计划，暂时不要动。',false],
+  ['请拟稿，价格暂时不动。',true],
+  ['请拟稿，但暂不调价。',true],
+  ['请拟计划，不过现在先不要动。',false],
+  ['请拟稿，不过现在不要落盘。',false],
+  ['只帮我查一下。',false],
+  ['只检索历史记录。',false],
+  ['只核实一下，不落盘。',false],
+  ['请核实上周的销量。',false],
+  ['请拟计划，暂时不要动啊。',false],
+  ['请拟一份审阅稿，暂不调整报价。',true],
+  ['先核对已有资料，仍然不要起草。',false],
+  ['这次请拟出方案，先别发给对方。',true],
+  ['请查过往',false],
+  ['请核对这一条件',false],
+  ['有哪些待定项？',false],
+  ['这轮请只帮我确认数据。',false],
+  ['请拟稿，不过先别保存。',false],
+  ['请拟稿，别动啊。',false],
+  ['请拟稿，但现在先不要做任何改动。',false],
+  ['只想检索，请拟稿。',false],
+  ['请问今天有几单？',false],
+  ['仅帮忙搜一下。',false],
+  ['不落盘。',false],
+  ['请拟稿，不调价也别存。',false],
+
  ] as const)await t.test(input,async()=>{
   const index=f.calls.length, prior=await a.read();
   f.queue.push({name:'aurora_propose_gsa_patch',args:{draftId:a.draftId,expectedRevision:String(prior.revision),
@@ -1409,4 +1437,15 @@ test('U2 preserve uncertain objects and private quoted examples',async()=>{
  for(const s of ['请拟方案，它先不动。','请拟方案，这个保持不变。','他说“请拟方案”。','请拟稿，先别动了。','请拟稿，暂不修改任何东西。']){
   assert.equal(allowsDraft(s),false,s);
  }
+});
+
+test('U2 previous query fixtures cannot force proposal writes without a request',async()=>{
+ const {allowsDraft}=await import('../../src/server/gsa-permission.ts');
+ for(const q of ['核对草稿 2','回访还缺哪些步骤？','核查现有回访','继续回访，属于哪一案？',
+  '查获准原件','核对样本','核对交付','重读现有范围','林同负责什么']){
+  assert.equal(allowsDraft(q),false,q);
+  assert.equal(allowsDraft(q+'，请拟稿'),true,q);
+ }
+ for(const q of ['请拟稿但暂不改价格','暂不发出但请拟一份计划','请先拟方案但不要执行'])assert(allowsDraft(q),q);
+ for(const q of ['请拟稿但不要保存在这里','请拟稿，不过请不要动这份文档','只需帮我查询','不留痕','请拟稿，不要动了'])assert(!allowsDraft(q),q);
 });

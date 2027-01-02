@@ -214,7 +214,7 @@ test('T04/05/06 unified Pi discussion, private generation, tree edits, recovery,
   const cases=(await result('management')).cases,keys=cases.map(c=>'focus:'+c.id);
   for(const key of keys)queue.push(['aurora_search_sources',{query:key,offset:'0'}]);
   patch({cases:cases.map(c=>c.id)},keys);answer='请确认回访所属的案子。';
-  await input.fill('回访还缺哪些步骤？');await input.press('Enter');await wait('这次讨论属于哪一案？');await done();
+  await input.fill('回访还缺哪些步骤？请拟稿');await input.press('Enter');await wait('这次讨论属于哪一案？');await done();
   await click('查看更改');
   await page.getByRole('dialog').getByText(/归属候选.*→.*初夏回访/).waitFor();
   await snapshot.locator('summary').click();
@@ -222,14 +222,14 @@ test('T04/05/06 unified Pi discussion, private generation, tree edits, recovery,
   await snap('case-diff');await click('关闭');
   await snap('choices');
   await page.locator('.gs-panel button').filter({hasText:'春季回访'}).click();
-  await wait('核对旧口径 · 在办');assert.equal(await more.inputValue(),'回访还缺哪些步骤？');
+  await wait('核对旧口径 · 在办');assert.equal(await more.inputValue(),'回访还缺哪些步骤？请拟稿');
   assert.deepEqual(await count(),[2,2]);assert.deepEqual(errors,[]);
   await click('首页');answer='核对是否已有安排。';
   const oldKey='task:'+tasks[0].item.id;
   queue.push(['aurora_search_sources',{query:oldKey,offset:'0'}]);
   patch({outline:{goal:'核查回访',strategies:[{title:'核查一次',actions:[{title:'联络李经理',assignee:'本人',brief:'询问回访情况',due:''}]}]},
    matches:[{action:'联络李经理',key:oldKey,reason:'同为联系李经理，需核对是否同一次'}]},[oldKey]);
-  await input.fill('核查现有回访');await input.press('Enter');await wait(answer);await done();await generate.click();await wait('稍后提交');
+  await input.fill('核查现有回访，请拟稿');await input.press('Enter');await wait(answer);await done();await generate.click();await wait('稍后提交');
   await click('查看影响');await wait('同为联系李经理，需核对是否同一次');await snap('impact-choice');
   await click('只读参考');await wait('保留原归属，不改写或重派。');
   const chosen=page.locator('.gi-impact button[aria-pressed=true]');
