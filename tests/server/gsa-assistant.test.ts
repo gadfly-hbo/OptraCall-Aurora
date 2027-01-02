@@ -1997,3 +1997,31 @@ test('R4 expose whole-draft consequences without assigning on a mention or addin
  assert.match(declaration.properties.patch.description,/资料.*办理/u);
  assert.doesNotMatch(JSON.stringify(declaration),/门店|触达|名单|客群|留样|盘点/);
 });
+
+test('R5 identify limits of comparisons without a domain script and preserve independent prerequisites',async t=>{
+ const f=await fixture(t),a=await f.open();
+ await a.call('create',{target:a.target});await a.grant();
+ const step=(key:string,after:string[]=[])=>({key,after,title:'检查'+key,assignee:'本人',mode:'self',brief:'仅核获准部分',due:''});
+ const outline={goal:'核对版本',criterion:'核实覆盖差异',strategies:[
+  {title:'原范围',actions:[step('a'),step('b',['a']),{...step('c',['b']),condition:'收到修订件后'}]},
+  {title:'新增范围',actions:[step('d'),step('e',['d'])]}]};
+ f.queue.push(proposal(a.draftId,[],{outline}));
+ const initial=await a.call('send',await a.prepare('请拟一份检查方案。'));
+ const d=initial.planning.content;
+ const actions=d.nodes.filter((x:{kind:string})=>x.kind==='action');
+ const ids=actions.map((x:{nodeId:string})=>x.nodeId);
+ assert.deepEqual(actions.map((x:{dependencies:string[]})=>x.dependencies),[[],[ids[0]],[ids[1]],[],[ids[3]]]);
+ const p=proposal(a.draftId,[],{edit:[
+  {nodeId:ids[2],acceptance:'原件和新版同一范围逐项核对，缺依据暂停。'},
+  {nodeId:ids[4],acceptance:'只报备选项，不阻塞另一分支。'}]});
+ p.args.expectedRevision='2';f.queue.push(p);
+ await a.call('send',await a.prepare('请修订验法。'));
+ await f.reopen();
+ const revised=(await a.read()).content;
+ assert.equal(revised.nodes[4].condition,'收到修订件后');
+ assert.deepEqual(revised.nodes.map((v:{dependencies:string[]})=>v.dependencies),d.nodes.map((v:{dependencies:string[]})=>v.dependencies));
+ assert.equal(revised.nodes[7].acceptance,'只报备选项，不阻塞另一分支。');
+ const system=JSON.parse(f.calls[0]!).messages.find((m:{role:string})=>m.role==='system').content;
+ assert.match(system,/覆盖.*遗漏.*可比.*不能下结论/u);
+ assert.doesNotMatch(system,/柜台|流失|候队|经销|逐日趋势|估价|月报|套餐/u);
+});
