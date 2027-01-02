@@ -165,6 +165,9 @@ test('T04/05/06 unified Pi discussion, private generation, tree edits, recovery,
   await page.reload();await wait('部分资料或原案已不可读');await snap('restricted');
   await click('首页');patch({single:{title:'联系李经理',due:'2027-01-02'}});answer='可作为独立任务。';
   await input.fill('明天联系李经理');await input.press('Enter');await wait(answer);await done();
+  await click('查看更改');
+  await page.getByRole('dialog').getByText(/独立任务.*联系李经理/).waitFor();
+  await snap('single-diff');await click('关闭');
   await click('核对任务与日期');await snap('single');assert.deepEqual(await count(),[0,0]);
   await click('确认新建独立任务');await wait('返回列表');
   const tasks=(await result('tasks')).tasks;assert.equal(tasks.length,1);
@@ -209,6 +212,9 @@ test('T04/05/06 unified Pi discussion, private generation, tree edits, recovery,
   for(const key of keys)queue.push(['aurora_search_sources',{query:key,offset:'0'}]);
   patch({cases:cases.map(c=>c.id)},keys);answer='请确认回访所属的案子。';
   await input.fill('回访还缺哪些步骤？');await input.press('Enter');await wait('这次讨论属于哪一案？');await done();
+  await click('查看更改');
+  await page.getByRole('dialog').getByText(/归属候选.*初夏回访/).waitFor();
+  await snap('case-diff');await click('关闭');
   await snap('choices');
   await page.locator('.gs-panel button').filter({hasText:'春季回访'}).click();
   await wait('核对旧口径 · 在办');assert.equal(await more.inputValue(),'回访还缺哪些步骤？');
@@ -342,6 +348,8 @@ test('T04/05/06 unified Pi discussion, private generation, tree edits, recovery,
   await click('允许本次并发送');await wait(answer);await done();
   assert.equal(seen.length,afterFirst+2);
   await wait('时间待定');await snap('once');
+  await page.getByRole('button',{name:'查看更改'}).last().click();
+  await page.getByRole('dialog').getByText(/人数待定.*时间待定/).waitFor();await snap('question-diff');await click('关闭');
   let inFlight=0,peak=0;
   await page.route('**/api/assistant/view',async r=>{
    peak=Math.max(peak,++inFlight);

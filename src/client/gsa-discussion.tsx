@@ -418,7 +418,7 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
  <button onClick={()=>go(target?'/cases/'+target.caseId:'/cases')}>Case</button>
  {['讨论意图','审阅 GSA','提交办理'].map((x,i)=><span key={x} aria-current={i===(preview&&impact?2:preview?1:0)?'step':undefined}><b>{i+1}</b>{uiText(x)}</span>)}</header>
  <div className="gs-title"><h1>{item?.name||content?.nodes?.find(n=>n.kind==='goal')?.title||original||uiText('讨论新意图')}</h1><span>{uiText(heading)}{preview?' V'+view?.draftRevision:''}</span></div>
- {history&&content&&view?.draftRevision&&!waiting&&<VersionDialog entries={history.entries} selected={history.key}
+ {history&&content&&view?.draftRevision&&!waiting&&<VersionDialog caseLabel={id=>view.authorized.includes('focus:'+id)?d.cases.find(c=>c.id===id)?.name:undefined} entries={history.entries} selected={history.key}
  current={content} revision={view.draftRevision} busy={busy} close={()=>display(undefined)} select={key=>void run(()=>loadVersions(key))}
  restore={key=>void run(()=>revise({type:'restore',key}))}/>}
  {notice&&<p role="alert">{uiText(notice)}</p>}
@@ -440,7 +440,7 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
    {effect&&<div><small>{effect.state==='unchanged'?uiText('尚未写入草稿，可继续补充。'):
     effect.state==='choice'?uiText(plan?.decision?.turn===x.operationId?'建议待本人选择':'当时仅提出建议'):
     uiText(effect.state==='matched'?'候选已记录':'草稿已保存')+' · V'+effect.revision}</small>
-    {effect.state==='saved'&&version&&content?.nodes?.length?<button className="text-link" disabled={busy||!!waiting||!!input.trim()||unknown}
+    {effect.state==='saved'&&version&&content?<button className="text-link" disabled={busy||!!waiting||!!input.trim()||unknown}
      onClick={()=>void run(()=>loadVersions('v'+version))}>{uiText('查看更改')}</button>:null}</div>}
    {!!turn?.sources.length&&<details><summary>{uiText('查看依据')} · {turn.sources.length}</summary>
    {turn.sources.map(s=><p key={s.key}>{s.link.startsWith('/')&&!s.link.startsWith('//')?<button className="text-link" onClick={()=>go(s.link)}>{s.title}</button>:s.title} · {uiText(levels[s.level])}</p>)}</details>}</div></section>

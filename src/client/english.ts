@@ -1,5 +1,6 @@
 // English UI catalog. Keys are the original Simplified Chinese system copy.
 export const english:Readonly<Record<string,string>>={
+ "归属候选": "Possible cases",
  "尚未写入草稿，可继续补充。": "No draft changes saved. You can continue here.",
  "建议待本人选择": "Awaiting your choice",
  "当时仅提出建议": "Proposed at the time",

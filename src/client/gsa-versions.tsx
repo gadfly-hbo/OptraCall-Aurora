@@ -29,7 +29,8 @@ export function RewritePanel({decision,content,busy,choose}:{
  <button disabled={busy} onClick={()=>choose(null)}>{uiText('保留原值')}</button></section>;
 }
 
-function Differences({before,after}:{before:Content;after:Content}){
+type CaseLabel=(id:string)=>string|undefined;
+function Differences({before,after,caseLabel}:{before:Content;after:Content;caseLabel:CaseLabel}){
  const old=new Map(before.nodes?.map(x=>[x.nodeId,x])),left=names(before),right=names(after);
  const lines:string[]=[];
  function compare(key:string,a:string|string[]|null|undefined,b:string|string[]|null|undefined,reference=false,field=''){
@@ -37,6 +38,12 @@ function Differences({before,after}:{before:Content;after:Content}){
  }
  compare(uiText('已记录的条件'),before.constraints,after.constraints);
  compare(uiText('待定'),before.questions,after.questions);
+ compare(uiText('独立任务'),before.single?.title,after.single?.title);
+ compare(uiText('截止日期'),before.single?.due,after.single?.due);
+ if(JSON.stringify(before.cases)!==JSON.stringify(after.cases)){
+  const labels=(items?:string[])=>items?.map(id=>caseLabel(id)??uiText('待核对')).join(' · ')||'—';
+  lines.push(uiText('归属候选')+'　'+labels(before.cases)+' → '+labels(after.cases));
+ }
  for(const n of after.nodes??[]){
   const prior=old.get(n.nodeId),id=right.get(n.nodeId);
   if(!prior){lines.push(uiText('新增')+' '+id+' · '+n.title);continue;}
@@ -64,7 +71,8 @@ function Snapshot({value}:{value:Content}){
 const sources:Record<string,string>={owner:'本人修改',agent:'讨论建议',generated:'生成初稿',pending:'待选择的建议',resolved:'本人选择'};
 const source=(s:string)=>sources[s]?uiText(sources[s]!):uiText('恢复自')+' '+reference(s);
 const reference=(key:string)=>key.startsWith('c')?uiText('旧窗口副本')+' '+key.slice(1):key.toUpperCase();
-export function VersionDialog({entries,selected,current,revision,busy,close,select,restore}:{
+export function VersionDialog({entries,selected,current,revision,busy,close,select,restore,caseLabel}:{
+ caseLabel:CaseLabel;
  entries:Versions;selected:string;current:Content;revision:number;busy:boolean;
  close():void;select(key:string):void;restore(key:string):void;
 }){
@@ -73,10 +81,10 @@ export function VersionDialog({entries,selected,current,revision,busy,close,sele
  return <Dialog key={selected} title={row?reference(row.key):uiText('草稿版本')} busy={busy} className="gr-dialog gv-dialog" isolateCancel onClose={close}>
  {row&&entries.content?<section className="gv-detail">
  {entries.previous&&<><strong>{uiText('与前版相比')} · V{row.base}</strong>
- <Differences before={entries.previous} after={entries.content}/></>}
+ <Differences caseLabel={caseLabel} before={entries.previous} after={entries.content}/></>}
  <Snapshot value={entries.content}/>
  {old&&<><strong>{uiText('恢复后相对当前版本的变化')} · V{revision}</strong>
- <Differences before={current} after={entries.content}/><small>{uiText('当前版本会保留，不重发讨论。')}</small></>}
+ <Differences caseLabel={caseLabel} before={current} after={entries.content}/><small>{uiText('当前版本会保留，不重发讨论。')}</small></>}
  <button className="text-link" disabled={busy} onClick={()=>select('')}>{uiText('返回版本列表')}</button>
  </section>:<div className="gv-list">{entries.items.map(r=>
  <button key={r.key} aria-current={r.key===head} disabled={busy} onClick={()=>select(r.key)}>
