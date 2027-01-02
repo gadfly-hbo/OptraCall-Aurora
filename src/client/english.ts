@@ -1,5 +1,12 @@
 // English UI catalog. Keys are the original Simplified Chinese system copy.
 export const english:Readonly<Record<string,string>>={
+ "归属候选": "Possible cases",
+ "尚未写入草稿，可继续补充。": "No draft changes saved. You can continue here.",
+ "建议待本人选择": "Awaiting your choice",
+ "当时仅提出建议": "Proposed at the time",
+ "候选已记录": "Candidates recorded",
+ "草稿已保存": "Draft saved",
+ "查看更改": "View changes",
  "剩余额度不足以发出下一次请求。": "The remaining turn budget cannot cover another request.",
  "无法核实请求上限，已停止发送。": "Request bound unknown. Sending stopped.",
  "本轮已达六次请求，已停止发送。": "This turn reached six requests. Sending stopped.",

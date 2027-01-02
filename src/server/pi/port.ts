@@ -20,6 +20,9 @@ export interface AgentSessionPort<Owner>{
 }
 
 export class InvalidDraftReference extends Error {}
+export class InvalidPlanField extends Error {
+ constructor(field:'expectedRevision'|'nodeId'|'constraints'|'sources'){super(field);}
+}
 export interface ManagementTool {
  name:'aurora_workspace_disposition'|'aurora_workspace_read'|'aurora_workspace_note'|'aurora_workspace_find'|'aurora_compare_result'|'aurora_record_finding'|'aurora_flag_impact'|'aurora_keep_evidence'|'aurora_derive_method'|'aurora_qualify_method'|'aurora_case_insight'|'aurora_recommend_action'|'aurora_plan_task'|'aurora_propose_gsa_patch'|'aurora_search_sources'|'aurora_cite_source'|'aurora_report_conflict'|'aurora_withdraw_draft'|'aurora_prepare_draft'|'aurora_update_attribute';
  description:string;

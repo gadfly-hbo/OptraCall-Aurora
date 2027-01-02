@@ -149,6 +149,14 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
   const draft=context?.gsa,projected=draft?.project(context!.digest);
   const restricted=!!projected||!!draft&&(historyUnavailable||!!context?.stale||
    draft.history.some(h=>h.turn&&!readable.has(h.turn)&&(!!h.pending||!!h.matches||!!draft.content.cases?.length||h.changed.some(k=>k!=='cases'))));
+  // A tool's provisional result and the model's wording are not commit receipts.
+  if(draft&&!restricted){
+   const records=new Map(draft.history.map(h=>[h.turn,h]));
+   for(const t of turns)if(readable.has(t.operationId)){
+    const row=records.get(t.operationId);
+    t.draftEffect=row?{revision:row.revision,state:row.changed.length?'saved':row.pending?'choice':'matched'}:{state:'unchanged'};
+   }
+  }
   const latest=draft?.history.at(-1),last=turns.at(-1);
   const request=latest?.pending&&last?.operationId===latest.turn&&readable.has(last.operationId)?
    exchanges.find(x=>x.operationId===last.operationId):undefined;

@@ -311,10 +311,17 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
     if(!active.current)return;
     const code=e instanceof Error?e.message:'';
     if(['REVISION_CONFLICT','OPERATION_CONFLICT','INVALID_INPUT','INVALID_STATE','FORBIDDEN'].includes(code)){
+     // A rejected preview can have lost its sources. Mask it before the
+     // receipt read, even when the read fails or is delayed.
+     hide(true);inspect(undefined);
      const result=await api.submission(draftId,'').catch(()=>null);
      if(result?.state==='committed'){arrive(result);return}
      if(result?.state==='absent'){
-      localStorage.removeItem(storage);inspect(undefined);
+      localStorage.removeItem(storage);
+      const live=await api.request(conversation);
+      if(!active.current)return;
+      if(session&&live.range===view.range&&!live.planning?.restricted&&!live.stale&&!live.historyUnavailable)
+       apply({...session,view:live},true);
       report(code==='INVALID_STATE'||code==='INVALID_INPUT'?'未提交，改动已回滚。请核对草稿。':'预览已失效，请重新核对。');
       return;
      }
@@ -411,7 +418,7 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
  <button onClick={()=>go(target?'/cases/'+target.caseId:'/cases')}>Case</button>
  {['讨论意图','审阅 GSA','提交办理'].map((x,i)=><span key={x} aria-current={i===(preview&&impact?2:preview?1:0)?'step':undefined}><b>{i+1}</b>{uiText(x)}</span>)}</header>
  <div className="gs-title"><h1>{item?.name||content?.nodes?.find(n=>n.kind==='goal')?.title||original||uiText('讨论新意图')}</h1><span>{uiText(heading)}{preview?' V'+view?.draftRevision:''}</span></div>
- {history&&content&&view?.draftRevision&&!waiting&&<VersionDialog entries={history.entries} selected={history.key}
+ {history&&content&&view?.draftRevision&&!waiting&&<VersionDialog caseLabel={id=>view.authorized.includes('focus:'+id)?d.cases.find(c=>c.id===id)?.name:undefined} entries={history.entries} selected={history.key}
  current={content} revision={view.draftRevision} busy={busy} close={()=>display(undefined)} select={key=>void run(()=>loadVersions(key))}
  restore={key=>void run(()=>revise({type:'restore',key}))}/>}
  {notice&&<p role="alert">{uiText(notice)}</p>}
@@ -426,8 +433,15 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
  {view?.exchanges.map(x=>{
   const turn=view.turns.find(t=>t.operationId===x.operationId);
   if(blocked||turn?.state!=='done')return x.question!==original&&x.question!==input?<p key={x.operationId} className="gs-mine">{x.question}</p>:null;
+  const effect=turn.draftEffect;
+  const version=effect&&effect.state!=='unchanged'?effect.revision:undefined;
   return <section key={x.operationId}><p className="gs-mine">{x.question}</p>
    <div className="gs-answer"><strong>✦　Aurora</strong><p>{x.answer}</p>
+   {effect&&<div><small>{effect.state==='unchanged'?uiText('尚未写入草稿，可继续补充。'):
+    effect.state==='choice'?uiText(plan?.decision?.turn===x.operationId?'建议待本人选择':'当时仅提出建议'):
+    uiText(effect.state==='matched'?'候选已记录':'草稿已保存')+' · V'+effect.revision}</small>
+    {effect.state==='saved'&&version&&content?<button className="text-link" disabled={busy||!!waiting||!!input.trim()||unknown}
+     onClick={()=>void run(()=>loadVersions('v'+version))}>{uiText('查看更改')}</button>:null}</div>}
    {!!turn?.sources.length&&<details><summary>{uiText('查看依据')} · {turn.sources.length}</summary>
    {turn.sources.map(s=><p key={s.key}>{s.link.startsWith('/')&&!s.link.startsWith('//')?<button className="text-link" onClick={()=>go(s.link)}>{s.title}</button>:s.title} · {uiText(levels[s.level])}</p>)}</details>}</div></section>
  })}
@@ -476,7 +490,7 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
  {content&&!single?<Outline content={content}/>:<p>{uiText('暂无可展示方案')}</p>}
  {!single&&<button className="gs-primary" disabled={busy||blocked||!content||!complete(content)||!!waiting||!!input.trim()||unknown||!plan?.generated&&last?.state!=='done'}
  onClick={()=>void run(generate)}>{uiText(plan?.generated?'查看初稿':'确认讨论，生成初稿')}</button>}
- {content?.nodes?.length&&view?.draftRevision?<button className="text-link" disabled={busy||!!waiting||!!input.trim()||unknown}
+ {content&&view?.draftRevision&&view.draftRevision>1?<button className="text-link" disabled={busy||!!waiting||!!input.trim()||unknown}
  onClick={()=>void run(()=>loadVersions(''))}>{uiText('版本')} {view.draftRevision}</button>:null}
  <small>{uiText(input.trim()&&content&&complete(content)?'请先发送或清空意见。':'此时不会创建正式任务。')}</small>
  <button className="text-link" disabled={busy||blocked&&!!input.trim()||!session&&!!input.trim()} onClick={()=>void run(async()=>{
