@@ -29,6 +29,15 @@ function validate(t:Topic,w:string){
  if(t.part==='draft'?!positive(t.revision):t.revision!==undefined)invalid();
 }
 export type ReadSource=Source&{text:string};
+// Only the initial optional projection can be absent. Preserve command and
+// access failures; verification after a successful read must still fail closed.
+export function optionalProgress(read:()=>ReturnType<AssistantAccess['collaboration']['view']>){
+ try{return read();}
+ catch(error){
+  if(error instanceof RootCommandError)throw error;
+  return undefined;
+ }
+}
 export function metadata({text:_text,...source}:ReadSource){return source;}
 export async function collectSources(api:AssistantAccess,w:string,thread:Thread,turnOmissions?:string[],
  sealed?:{draftId:string;conversation:string;content:{intent:string};keys:ReadonlySet<string>}){
@@ -1058,7 +1067,8 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
     !x.key.startsWith('task:')||discoveryTasks.has(x.key)||grant?.mode!=='workspace'||!grant.future)return unknown;
   const task=x.key.slice(5),key='progress:'+task;
   if(!permitted(key)||scope.exclude.includes(key)||api.assistant.policy.omissions(task).length)return unknown;
-  const facts=api.collaboration.view(w,task);
+  const facts=optionalProgress(()=>api.collaboration.view(w,task));
+  if(!facts)return unknown;
   if(facts.item.caseId!==id||facts.item.revision!==JSON.parse(x.text).revision)throw new RootCommandError('REVISION_CONFLICT');
   const h=facts.handoffs.find(row=>row.id===facts.currentHandoffId);
   if(!h||!permitted('handoff:'+h.id)||!permitted('brief:'+task+':'+h.briefVersion)||

@@ -1764,3 +1764,13 @@ test('U4 actual task authorization mirror, progress changes and revocation exclu
  await a.call('policy-save',{revision:p.revision,change:{type:'revoke'}});
  const count=f.calls.length;await a.call('send',late,409);assert.equal(f.calls.length,count);
 });
+
+test('U4 optional first read may be unavailable but must not swallow a conflict or withdrawal',async t=>{
+ const {optionalProgress}=await import('../../src/server/assistant-sources.ts');
+ const {RootCommandError}=await import('../../src/server/root-commands.ts');
+ const {two}=await handoffPair(t);
+ assert.deepEqual(optionalProgress(two.view),two.view());
+ assert.equal(optionalProgress(()=>{throw Error('合成进展不可用');}),undefined);
+ for(const code of ['REVISION_CONFLICT','FORBIDDEN'] as const)
+  assert.throws(()=>optionalProgress(()=>{throw new RootCommandError(code);}),{code});
+});
