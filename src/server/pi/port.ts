@@ -43,9 +43,10 @@ const planHints={
 };
 export class InvalidPlanField extends Error {
  readonly hint:string;
- constructor(field:keyof typeof planHints,position?:number){
+ constructor(field:keyof typeof planHints,position?:number,open?:{depth:number;array:boolean}){
   super(field);
-  this.hint=(position===undefined?'':'位置 '+position+'。')+planHints[field];
+  this.hint=(position===undefined?'':'位置 '+position+'。')+
+   (open?'第 '+open.depth+' 层'+(open.array?'数组':'对象')+'未闭合，请核对嵌套顺序。':'')+planHints[field];
  }
 }
 export interface ManagementTool {

@@ -1945,3 +1945,24 @@ test('R2 a later business recommendation does not turn the owner instruction int
  assert(explicitlyDrafts('请今天直接拟一份在这里审阅的行动方案，分两部分。之后我提下一步建议，缺项列为限制。不要发送。'));
  for(const text of ['同事建议，请拟方案。','对方的原话：请拟方案。','举例：起草行动方案。'])assert(!explicitlyDrafts(text));
 });
+
+test('R3 malformed nested strings report only an unclosed container at the failed boundary and never auto-repair',async t=>{
+ const f=await fixture(t),a=await f.open();
+ await a.call('create',{target:a.target});await a.grant();
+ const word='内部标志',outline=JSON.stringify({outline:{...impactOutline,goal:word+'} [ " \\'}});
+ const malformed=outline.slice(0,-3)+ '}}';
+ const patch=proposal(a.draftId);
+ patch.args.patch=malformed;
+ f.queue.push(patch,proposal(a.draftId,[],{outline:impactOutline}));
+ const v=await a.call('send',await a.prepare('请拟方案。'));
+ const tool=JSON.parse(f.calls[1]!).messages.filter((m:{role:string})=>m.role==='tool').at(-1).content;
+ assert.match(tool,/patchJSON.*位置 \d+.*第 3 层数组未闭合/u);
+ assert(!tool.includes(word));
+ assert.equal(v.draftRevision,2);
+ assert.equal(v.planning.content.nodes[0].title,impactOutline.goal);
+ const {checkProposal}=await import('../../src/server/gsa-feedback.ts');
+ const check=(text:string,re:RegExp)=>assert.throws(()=>checkProposal(text,'[]',new Set(),'2027-01-02',
+  {intent:'合成',constraints:[],questions:[]},[],false,false),(e:Error&{hint:string})=>e.message==='patchJSON'&&re.test(e.hint)&&!e.hint.includes(word));
+ check('{"a":[{"b":1]}',/第 3 层对象未闭合/u);
+ for(const text of ['{}]','{"a":1,"a":2}','{"a":"]未完','{"a":bad}'])check(text,/^(?!.*未闭合)/u);
+});
