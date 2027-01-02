@@ -138,7 +138,7 @@ function checkSearch(text) {
 
 function proposalResult(text) {
   if (text.startsWith('参数错误')) {
-    const failure = text.match(/^参数错误，未执行。(expectedRevision|nodeId|sources|constraints) .+。$/u);
+    const failure = text.match(/^参数错误，未执行。(expectedRevision|nodeId|sources|constraints|nodeIdEmpty|patchJSON|sourcesJSON|patchShape|dates|existingTree|outlineShape|actionFields|dependency|batch|linkedGoal|addShape|matches) .+。$/u);
     if (failure) return failure[1];
     assert(/^参数错误，未执行。先核对 patch 与 sources .+。$/u.test(text));
     return 'invalid';

@@ -25,6 +25,8 @@
 
 [U2 · 草稿权限与本人意图](../../openspec/changes/gsa-p1-u2/spec.md) · [结果](../../openspec/changes/gsa-p1-u2/result.md) · [#387](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/387)
 
+[U3 · 本轮草稿与安全可纠错回执](../../openspec/changes/gsa-p1-u3/spec.md) · [结果](../../openspec/changes/gsa-p1-u3/result.md) · [#389](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/389)
+
 ## 真模型优化方案 v0.1 冻结决定（历史）
 
 **2027-01-02，独立端第一阶段真模型优化方案 v0.1 正式冻结。** 产品负责人已确认 T01–T16 工程交付，暂不确认产品验收通过。基线 [#368](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/368) 合并于 `dfdf3bbc713c22147b97f698280a7dae836cc9b3`。[T16 逐项记录](../../openspec/changes/gsa-p1-t16/result.md)保留真实模型首判、补救和未验证项。本次[归档工单 #369](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/369)承接上述结果。

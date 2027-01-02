@@ -219,10 +219,7 @@ export function managementTool(tool:import('./port.ts').ManagementTool,ctx:Conte
    try{text=await tool.run(data,signal??ctx.signal);}catch(error){
     if(signal?.aborted||!ctx.isCurrent())throw Error('CANCELLED');
     if(error instanceof InvalidPlanField){
-     const hint=error.message==='expectedRevision'?'原样填写当前草稿数据的 revision，不加一。':
-      error.message==='nodeId'?'只能使用当前稿可用节点的稳定标识。':
-      error.message==='constraints'?'逐条保留旧约束再追加，未改时省略。':'只列本轮已按键实读的资料，无则填 []。';
-     throw Error('参数错误，未执行。'+error.message+' '+hint);
+     throw Error('参数错误，未执行。'+error.message+' '+error.hint);
     }
     if(error instanceof InvalidDraftReference)throw Error('参数错误，未执行。摘要或条件可用完整文字，引用正文时该字段只能填 @text。');
     if(error instanceof Error&&error.name==='RootCommandError'&&'code' in error){

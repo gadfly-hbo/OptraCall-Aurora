@@ -250,7 +250,10 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
     '今天为 '+today+'。只追问实质歧义。'+
     (mayPropose?'用 aurora_propose_gsa_patch 给出可核对的建议，简单独立事项用 single，归属待选用 cases，规划用完整 outline，已有方案用局部修改，保留既有约束。对可能重复的工作，先按键读任务，按内容和进度在 matches 提供依据，不以标题判断。':'本轮只能查证和答复，未写入草稿。仅在确实需要确认写稿意图时集中问一次。')+
     (isolated?'旧建议来源待重核，只提供可独立核实的内容，不沿用混合文字。':'')+
-    '\n当前草稿数据 '+JSON.stringify({draftId:draft.draftId,revision:draft.revision,manual:draft.history.at(-1)?.manual,content});
+    (mayPropose?'历史调用不作本轮依据。expectedRevision 原样填写「'+draft.revision+'」。'+
+     (isolated?'仅用可见字段。':content.nodes?.length?'已有结构，仅使用下列 nodeId。':content.single?'已有单任务。':'尚无结构，首稿可用 outline。')+
+     (draft.target?'已归属，不提交 cases 或 single。'+(context.eligible.some(s=>s.key.startsWith('goal:'))?'绑定目标只读。':'若目标已绑定则只读。'):''):'')+
+    '\n当前草稿数据 '+JSON.stringify({draftId:draft.draftId,revision:draft.revision,manual:isolated?undefined:draft.history.at(-1)?.manual,content});
   }
   const background=selection?[]:context.background;
   // An applicable method and its limits form one unit. Keep identifiers
