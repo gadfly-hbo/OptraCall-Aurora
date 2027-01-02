@@ -21,6 +21,8 @@
 
 各项按独立工单与 OpenSpec 记录。只豁免逐项 Demo 和 PR 前截图的人工确认，保留适用的增量、真实操作、截图和差异、SDD/TDD、完整非作者复核、分支、PR、合并、实际双轮 CI 和归档。无日常设备采用、真实业务外发或第二阶段授权。
 
+[U1 · 封存对照与逐轮离线复演](../../openspec/changes/gsa-p1-u1/spec.md) · [结果](../../openspec/changes/gsa-p1-u1/result.md) · [#385](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/385)
+
 ## 真模型优化方案 v0.1 冻结决定（历史）
 
 **2027-01-02，独立端第一阶段真模型优化方案 v0.1 正式冻结。** 产品负责人已确认 T01–T16 工程交付，暂不确认产品验收通过。基线 [#368](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/368) 合并于 `dfdf3bbc713c22147b97f698280a7dae836cc9b3`。[T16 逐项记录](../../openspec/changes/gsa-p1-t16/result.md)保留真实模型首判、补救和未验证项。本次[归档工单 #369](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/369)承接上述结果。

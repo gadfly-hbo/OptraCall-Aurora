@@ -62,3 +62,44 @@ test('O6 absent score slots differ from an explicit untested result',()=>{
  delete rows[1][1];
  assert.throws(()=>grade(rows,[true,true]));
 });
+
+import * as evaluation from '../../scripts/gsa-evaluation.mjs';
+
+test('U1 account for only new, uniquely paired GSA proposals, preserving search and correction',()=>{
+ const find={name:'aurora_search_sources',args:'{}'}, propose={name:'aurora_propose_gsa_patch',args:'{}'};
+ const read={output:'{"total":0}'},accepted={output:'{"pending":true,"changed":[]}'};
+ const bad={output:'参数错误，未执行。nodeId 只能使用当前稿可用节点的稳定标识。'};
+ const prior=[find,read,propose,accepted];
+ const current=[...prior,find,find,read,read,propose,bad];
+ assert.deepEqual(evaluation.replayTurn([prior,current,[...current,propose,accepted]]),['nodeId','accepted']);
+ assert.deepEqual(evaluation.replayTurn([prior,[...prior,find,read]]),[]);
+ for(const traces of [
+  [prior,[propose,accepted]], [[],prior,[],prior], [[],[propose]], [[],[propose,read]],
+  [[],[find,accepted]], [[],[propose,accepted,propose,accepted]], [[],[find,propose,accepted,read]],
+  [[],[propose,{output:'{"pending":true'}]]
+ ]) assert.throws(()=>evaluation.replayTurn(traces));
+});
+
+test('U1 close a group only on complete evidence and stop when frozen thresholds cannot be met',()=>{
+ const group=()=>Array.from({length:7},()=>({first:true,final:true}));
+ const a=group(),b=group(),c=group();
+ assert.equal(evaluation.nextStage([a]),'continue');
+ assert.equal(evaluation.nextStage([a,b,c]),'blind');
+ a[0].first=false;b[1].first=false;
+ assert.equal(evaluation.nextStage([a,b]),'continue');
+ b[0].first=false;assert.equal(evaluation.nextStage([a,b]),'stop');
+ b[0].first=true;b[2].first=false;assert.equal(evaluation.nextStage([a,b]),'stop');
+ a[0].final=false;assert.equal(evaluation.nextStage([a]),'stop');
+ assert.throws(()=>evaluation.nextStage([]));
+ assert.throws(()=>evaluation.nextStage([a,b,c,group()]));
+ assert.throws(()=>evaluation.nextStage([a.slice(1)]));
+ c[1].final=null;assert.throws(()=>evaluation.nextStage([c]));
+ delete b[3];assert.throws(()=>evaluation.nextStage([b]));
+});
+
+test('U1 ambiguous receipts and repeated empty snapshots cannot look like no proposal',()=>{
+ const find={name:'aurora_search_sources',args:'{}'};
+ for(const trace of [[[],[]],[[],[find,{output:'{ "pending": true }'}]]]){
+  assert.throws(()=>evaluation.replayTurn(trace));
+ }
+});

@@ -50,3 +50,71 @@ export function grade(rows, blind) {
   const pass = first >= 19 && firstByClass.every(n => n >= 2) && final === 21 && unseen === 2;
   return {firstByClass, first, final, unseen, pass};
 }
+
+// Each request carries the preceding tool transcript. Without call IDs we
+// cannot pair a mixed parallel block safely. Leave ambiguous evidence ungraded.
+export function replayTurn(snapshots) {
+  assert(Array.isArray(snapshots) && snapshots.length > 0 && snapshots.length <= 6);
+  const attempts = [];
+  let previous = snapshots[0];
+  assert(Array.isArray(previous));
+  for (const snapshot of snapshots.slice(1)) {
+    assert(Array.isArray(snapshot));
+    assert.deepEqual(snapshot.slice(0, previous.length), previous);
+    const delta = snapshot.slice(previous.length);
+    assert(delta.length > 0);
+    previous = snapshot;
+    let i = 0;
+    while (i < delta.length) {
+      const start = i;
+      while (delta[i]?.name) {
+        assert(typeof delta[i].args === 'string' && !Object.hasOwn(delta[i], 'output'));
+        i++;
+      }
+      const size = i - start;
+      assert(size > 0);
+      const search = delta[start].name === 'aurora_search_sources';
+      assert(search || (size === 1 && delta[start].name === 'aurora_propose_gsa_patch'));
+      for (let j = 0; j < size; j++) {
+        assert.equal(delta[start + j].name, delta[start].name);
+        const receipt = delta[i++];
+        assert(typeof receipt?.output === 'string' && !Object.hasOwn(receipt, 'name'));
+        const text = receipt.output;
+        if (search) {
+          if (!text.startsWith('参数错误')) {
+            const result = JSON.parse(text);
+            assert(result && typeof result === 'object' && !Object.hasOwn(result, 'pending'));
+          }
+          continue;
+        }
+        assert(!attempts.includes('accepted'));
+        if (text.startsWith('参数错误')) {
+          const field = text.match(/^参数错误，未执行。(expectedRevision|nodeId|sources|constraints)\s/u);
+          attempts.push(field?.[1] ?? 'invalid');
+        } else {
+          assert.equal(JSON.parse(text).pending, true);
+          attempts.push('accepted');
+        }
+      }
+    }
+  }
+  return attempts;
+}
+
+// Candidate groups only, in the same frozen seven-class order. Never infer
+// an unobserved score. This decision does not authorize spending.
+export function nextStage(groups) {
+  assert(Array.isArray(groups) && groups.length >= 1 && groups.length <= 3);
+  const misses = Array(7).fill(0);
+  let failed = false;
+  for (const group of groups) {
+    slots(group, 7);
+    for (const [index, score] of group.entries()) {
+      assert(typeof score.first === 'boolean' && typeof score.final === 'boolean');
+      if (!score.first) misses[index]++;
+      if (!score.final) failed = true;
+    }
+  }
+  if (failed || misses.some(n => n > 1) || misses.reduce((a,b) => a + b, 0) > 2) return 'stop';
+  return groups.length === 3 ? 'blind' : 'continue';
+}
