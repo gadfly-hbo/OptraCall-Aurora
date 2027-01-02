@@ -1,5 +1,13 @@
 // English UI catalog. Keys are the original Simplified Chinese system copy.
 export const english:Readonly<Record<string,string>>={
+ "剩余额度不足以发出下一次请求。": "The remaining turn budget cannot cover another request.",
+ "无法核实请求上限，已停止发送。": "Request bound unknown. Sending stopped.",
+ "本轮已达六次请求，已停止发送。": "This turn reached six requests. Sending stopped.",
+ "服务限流，请稍后再试。": "Service rate limit reached. Try later.",
+ "服务要求核对付款状态。": "Check payment status with the service.",
+ "服务账户余额不足。": "Insufficient service credits.",
+ "用量待核对，未自动重发。": "Usage unconfirmed. No automatic retry.",
+ "额度受限，具体原因待核对。": "Quota reached. Cause unconfirmed.",
  "项安排待恢复": "items need recovery",
  "只补缺项": "Restore missing only",
  "重新核对本机安排": "Recheck on this device",

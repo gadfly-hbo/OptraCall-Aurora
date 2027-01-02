@@ -354,6 +354,16 @@ test('T04/05/06 unified Pi discussion, private generation, tree edits, recovery,
   assert.equal(await page.getByText(answer,{exact:true}).count(),0);
   assert.equal(await page.getByText('时间待定',{exact:true}).count(),0);
   assert.equal(seen.length,afterFirst+2);await snap('revoked');
+  await page.unroute('**/api/assistant/view');
+  await click('首页');await input.fill('核对交互额度');await input.press('Enter');await wait('本轮资料使用');
+  await page.locator('summary').filter({hasText:'本轮上限'}).click();
+  const cap=page.getByRole('spinbutton');
+  assert.equal(await cap.inputValue(),'300000');
+  await cap.fill('1000001');assert.ok(await page.getByRole('button',{name:'允许本次并发送'}).isDisabled());
+  await cap.fill('1');await click('允许本次并发送');await done();
+  await page.getByText('剩余额度不足以发出下一次请求。',{exact:false}).first().waitFor();
+  assert.equal(seen.length,afterFirst+2);await snap('budget');
+  assert.equal(await more.inputValue(),'核对交互额度');
   assert.deepEqual(errors,[]);
   if(evidence)writeFileSync(join(evidence,'events.json'),JSON.stringify({events,runtime:(await result('health')).runtime.commit,time:new Date(),browser:browser.version()},null,2));
  }catch(e){

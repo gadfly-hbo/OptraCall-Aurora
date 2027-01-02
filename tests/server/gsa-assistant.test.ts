@@ -9,7 +9,7 @@ import {createServer} from 'node:http';
 import {emptyKnowledgeSnapshot} from '../../src/shared/knowledge-contracts.ts';
 import {startLocalHost} from '../../src/server/local-host.ts';
 
-async function fixture(t:TestContext,window='32768'){
+async function fixture(t:TestContext,window='32768',official=false){
  const dataDir=realpathSync(mkdtempSync(join(tmpdir(),'aurora-gsa-pi-'))),credential=join(dataDir,'ref');
  writeFileSync(credential,randomUUID(),{mode:0o600});
  const calls:string[]=[],queue:{name:string;args:object}[]=[];
@@ -28,14 +28,14 @@ async function fixture(t:TestContext,window='32768'){
  });
  await new Promise<void>(resolve=>provider.listen(0,'127.0.0.1',resolve));
  const address=provider.address();assert(address&&typeof address!=='string');
- const start=()=>startLocalHost({dataDir:join(dataDir,'data'),businessHome:dataDir,port:0,modelEnvironment:{AURORA_COMPATIBLE_BASE_URL:'http://127.0.0.1:'+address.port+'/v1',
+ const start=()=>startLocalHost({dataDir:join(dataDir,'data'),businessHome:dataDir,port:0,modelEnvironment:official?{AURORA_OPENAI_CREDENTIAL_FILE:credential}:{AURORA_COMPATIBLE_BASE_URL:'http://127.0.0.1:'+address.port+'/v1',
   AURORA_COMPATIBLE_MODEL:'sample',AURORA_COMPATIBLE_CONTEXT_WINDOW:window,AURORA_COMPATIBLE_CREDENTIAL_FILE:credential}});
  let host=await start();
  t.after(async()=>{provider.closeAllConnections();provider.close();await host.close();rmSync(dataDir,{recursive:true,force:true});});
  const workspaceId=host.workspace.id,actorId='local:'+userInfo().uid;
  const selection=await (await fetch(host.origin+'/api/workspace/model')).json();
- const {provider:providerId,route}=selection.routes[1];
- const model=host.management.modelSettings.save({workspaceId,operationId:randomUUID(),actorId,expectedRevision:0,model:'sample',provider:providerId,route});
+ const {provider:providerId,route}=selection.routes[official?0:1];
+ const model=host.management.modelSettings.save({workspaceId,operationId:randomUUID(),actorId,expectedRevision:0,model:official?'gpt-6-luna':'sample',provider:providerId,route});
  async function post(path:string,body:object,status=200){
   const r=await fetch(host.origin+'/api/'+path,{method:'POST',headers:{origin:host.origin,'content-type':'application/json','x-aurora-request':'1'},body:JSON.stringify(body)});
   const result=await r.json();assert.equal(r.status,status,path+' '+JSON.stringify(result).slice(0,210));return result;
@@ -1127,4 +1127,90 @@ test('O1 02/07/17 distinguish role from names in GSA, drop previous Pi tools on 
  await a.call('send',await a.prepare('重新核对分工'));
  assert.equal(f.calls.length,5);
  assert.ok(!/获准旧摘要标记|不再发送的旧版本|未发编辑专用标记/.test(f.calls.at(-1)!));
+});
+
+test('O2 Host caps new GSA requests, preflight failure and replay do not dispatch',async t=>{
+ const f=await fixture(t),a=await f.open();
+ await a.call('create',{target:a.target});await a.grant();
+ const data=await a.prepare('给个建议');
+ await a.call('send',{...data,maxTokens:1000001},400);
+ const low={...data,maxTokens:1};
+ for(let i=0;i<2;i++){
+  const result=await a.call('send',low);
+  assert.equal(result.turns.at(-1).localBudget,true);assert.equal(result.turns.at(-1).error,'QUOTA');
+  assert.equal(f.calls.length,0);await f.reopen();
+ }
+ await a.call('send',{...await a.prepare('再次请求'),maxTokens:1000000});
+ assert.equal(f.calls.length,1);
+});
+
+// Real Pi session and Responses adapter. No provider transport or real credential.
+for(const issue of ['ok','missing','over','rate','payment','balance','repeat','short','cancel','broken','six'] as const)
+test('O2 official Responses interaction '+issue,async t=>{
+ let calls=0;
+ let started!:()=>void,release!:()=>void;
+ const pause=new Promise<void>(r=>{release=r;}),ready=new Promise<void>(r=>{started=r;});
+ const original=globalThis.fetch;
+ t.after(()=>{globalThis.fetch=original;});
+ globalThis.fetch=async(resource,init)=>{
+  const url=typeof resource==='string'?resource:resource instanceof URL?resource.href:resource.url;
+  if(url.startsWith('http://127.0.0.1:'))return original(resource,init);
+  assert.equal(url,'https://api.openai.com/v1/responses');
+  calls++;
+  const packet=JSON.parse(typeof init?.body==='string'?init.body:await (resource as Request).clone().text());
+  assert.equal(packet.max_output_tokens,1536);assert.equal(packet.store,false);
+  if(['rate','payment','balance'].includes(issue))return Response.json({error:{message:issue==='balance'?'insufficient_quota':'service limit'}},{status:issue==='payment'?402:429});
+  const id='resp_'+(issue==='repeat'?1:calls),model=packet.model;
+  if(issue==='cancel'){
+   const signal=init?.signal??(resource as Request).signal;
+   assert.ok(signal);signal.addEventListener('abort',release,{once:true});started();await pause;signal.throwIfAborted();
+  }
+  const tool=calls===1||issue==='six',item=tool?{type:'function_call',id:'fc_'+calls,call_id:'call_'+calls,name:'aurora_search_sources',arguments:'{"query":"材料","offset":"0"}'}:
+   {type:'message',role:'assistant',id:'msg_1',content:[{type:'output_text',text:'未提交。',annotations:[]}]};
+  const input=issue==='over'?273536:1000;
+  const usage={input_tokens:input,input_tokens_details:{cached_tokens:25,cache_write_tokens:5},output_tokens:17,total_tokens:input+17};
+  if(issue==='missing')Reflect.deleteProperty(usage,'input_tokens');
+  const events=[
+   {type:'response.created',response:{id,model,status:'in_progress'}},
+   {type:'response.output_item.added',output_index:0,item:{...item,...(tool?{arguments:''}:{content:[]})}},
+   {type:'response.output_item.done',output_index:0,item},
+   {type:'response.completed',response:{id,model,status:'completed',output:[item],usage}}
+  ];
+  if(issue==='broken')events.pop();
+  return new Response(events.map(e=>'event: '+e.type+'\ndata: '+JSON.stringify(e)+'\n\n').join(''),{headers:{'Content-Type':'text/event-stream'}});
+ };
+ const f=await fixture(t,'32768',true),a=await f.open();
+ await a.call('create',{target:a.target});await a.grant();
+ const req={...await a.prepare('查核'),maxTokens:issue==='short'?274552:issue==='six'?300000:274553};
+ const pending=a.call('send',req);
+ if(issue==='cancel'){
+  try{
+   await Promise.race([ready,pending.then(()=>{throw Error('Expected request');})]);
+   await a.call('stop',{operationId:req.operationId});
+  }finally{release();}
+ }
+ const sent=await pending,turn=sent.turns.at(-1);
+ if(issue==='cancel'||issue==='broken'||issue==='six'){
+  assert.equal(turn.error,issue==='cancel'?'CANCELLED':issue==='six'?'REQUEST_LIMIT':'UNSETTLED');
+  assert.equal(turn.state,issue==='cancel'?'cancelled':'failed');
+  const rows=f.host.management.assistant.policy.history().filter(x=>x.operation===req.operationId&&x.interaction);
+  assert.equal(rows.filter(x=>x.interaction?.tokens).length,issue==='six'?6:0);
+  await f.reopen();await a.call('send',req);
+  assert.equal(calls,issue==='six'?6:1);assert.equal((await a.read()).revision,1);
+  return;
+ }
+ assert.equal(turn.error,({ok:'',short:'QUOTA',rate:'RATE_LIMIT',payment:'PAYMENT',balance:'BALANCE',repeat:'UNSETTLED',over:'UNSETTLED',missing:'UNSETTLED'})[issue]);
+ assert.equal(calls,issue==='ok'||issue==='repeat'?2:1);
+ assert.equal(turn.state,issue==='ok'?'done':'failed');
+ const reads=f.host.management.assistant.policy.history().filter(x=>x.operation===req.operationId&&x.interaction);
+ if(issue==='ok'){
+  const rows=reads.filter(x=>x.interaction?.tokens);
+  assert.equal(rows.length,2);
+  assert.ok(rows.some(x=>x.interaction?.request===2&&x.interaction.reserved===547072&&
+   (x.interaction as {settled?:number}).settled===2034));
+  assert.deepEqual(rows[0]!.interaction!.tokens,{input:970,output:17,cacheRead:25,cacheWrite:5});
+ }else if(issue!=='short'&&issue!=='repeat')assert.equal(reads.filter(x=>x.interaction?.tokens).length,0);
+ await f.reopen();await a.call('send',req);
+ assert.equal(calls,issue==='ok'||issue==='repeat'?2:1);
+ assert.equal((await a.read()).revision,1);
 });

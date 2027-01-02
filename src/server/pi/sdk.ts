@@ -10,6 +10,7 @@ export interface BoundModel extends ModelSnapshot {connection:Route;credential:s
 type Pi=typeof import('@earendil-works/pi-coding-agent');
 type Tools=NonNullable<Parameters<Pi['createAgentSession']>[0]>['customTools'];
 export interface NativeSession {
+ interaction?:import('../gsa-budget.ts').InteractionBudget;
  verify?():void;before?(payload:unknown,bound?:number):void;meter?(usage:import('../../shared/assistant.ts').TokenParts):void;after?(status:number):void;
  manager:ReturnType<Pi['SessionManager']['create']>;
  systemPrompt:string;
@@ -77,9 +78,12 @@ export async function openRuntime(config:BoundModel,ctx:Context,native?:NativeSe
   await models.setRuntimeApiKey(provider,config.credential);
   const auth=(await models.getAuth(model))?.auth;
   if(auth?.apiKey!==config.credential||(auth.baseUrl&&auth.baseUrl!==connection.baseUrl))throw Error('CREDENTIAL');
+  const interaction=native?.interaction;
+  const eligible=connection.route==='official'&&!connection.customModel&&provider==='openai'&&
+   connection.baseUrl==='https://api.openai.com/v1'&&id==='gpt-6-luna'&&model.api==='openai-responses'&&model.contextWindow===272000;
   const cwd=native?.manager.getCwd()??dir;
   const settingsManager=pi.SettingsManager.inMemory({cacheWarming:'off',defaultProjectTrust:'never',
-   retry:{enabled:false,provider:{maxRetries:0,timeoutMs:45000}},compaction:{enabled:!!native&&!native.meter}});
+   retry:{enabled:false,provider:{maxRetries:0,timeoutMs:45000}},compaction:{enabled:!!native&&!native.meter&&!interaction}});
   let providerFailure:Error|undefined;
   const systemPrompt=native?.systemPrompt??'Reply only OK. Connection check. No tools.';
   const resourceLoader=new pi.DefaultResourceLoader({cwd,agentDir:dir,settingsManager,
@@ -88,26 +92,38 @@ export async function openRuntime(config:BoundModel,ctx:Context,native?:NativeSe
    appendSystemPromptOverride:()=>[],
    extensionFactories:[api=>{
     api.on('before_agent_start',()=>({systemPrompt}));
+    if(interaction&&eligible)api.on('provider_stream_event',event=>{
+     try{interaction.stream(event.data);}catch{ctx.cancel();}
+    });
     api.on('message_end',({message})=>{
+     if(message.role==='assistant'&&interaction&&!ctx.signal.aborted){
+      try{interaction.end(message.usage,message.stopReason,message.responseId);}catch{ctx.cancel();}
+     }
      if(message.role==='assistant'&&native?.meter)native.meter(message.usage);
      if(message.role!=='assistant'||!message.errorMessage)return;
      providerFailure=failure(status,message.errorMessage);
      return {message:{...message,errorMessage:providerFailure.message}};
     });
-    api.on('after_provider_response',event=>{status=event.status;native?.after?.(status);});
+    api.on('after_provider_response',event=>{
+     status=event.status;native?.after?.(status);
+     try{interaction?.after(status);}catch{ctx.cancel();}
+    });
     api.on('before_provider_request',event=>{
      // Recheck every native provider round, including follow-up after a tool.
      // Extension errors alone need not abort dispatch. Cancel the owner as well.
      if(native?.verify){
       try{
+       ctx.signal.throwIfAborted();
        native.verify();
        const window=connection.customModel?connection.enforcedWindow:model.contextWindow;
        const output=model.api==='openai-responses'?1536:model.maxTokens;
        // A compatible endpoint must also fit the actual serialized request
        // within its declared window. Never rely on Pi's output clamp alone.
-       const oversized=native.meter&&connection.customModel&&window&&
+       const oversized=(interaction||native.meter&&connection.customModel)&&window&&
         Buffer.byteLength(JSON.stringify(event.payload),'utf8')+output>window;
-       native.before?.(event.payload,window&&!oversized?window+output:undefined);
+       const bound=window&&!oversized?window+output:undefined;
+       native.before?.(event.payload,bound);
+       interaction?.reserve(bound,eligible);
       }catch{ctx.cancel();return {};}
      }
      if(model.api==='openai-responses'&&event.payload&&typeof event.payload==='object')

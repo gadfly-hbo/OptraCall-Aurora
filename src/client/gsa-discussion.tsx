@@ -17,6 +17,20 @@ import {createTaskClient} from './task-api.ts';
 import {quickReceipt} from './task-forms.tsx';
 import {useLinkChanges} from './link-changes.ts';
 import {uiText} from './language.ts';
+
+function turnIssue(code:string){
+ switch(code){
+  case 'GSA_LIMIT':return uiText('剩余额度不足以发出下一次请求。');
+  case 'UNBOUNDED':return uiText('无法核实请求上限，已停止发送。');
+  case 'REQUEST_LIMIT':return uiText('本轮已达六次请求，已停止发送。');
+  case 'RATE_LIMIT':return uiText('服务限流，请稍后再试。');
+  case 'PAYMENT':return uiText('服务要求核对付款状态。');
+  case 'BALANCE':return uiText('服务账户余额不足。');
+  case 'UNSETTLED':return uiText('用量待核对，未自动重发。');
+  case 'QUOTA':return uiText('额度受限，具体原因待核对。');
+  default:return '';
+ }
+}
 import {Icon} from './ui.tsx';
 
 type Props={directory:ManagementDirectory;caseId:string;draftId:string;go(s:string):void;home():void;menu():void;changed():void;first:RefObject<string>};
@@ -445,7 +459,7 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
  {!repeatOnce&&<label><input type="checkbox" checked={allowWork} onChange={e=>work(e.target.checked)}/> {uiText('在本讨论后续回合沿用此范围')}</label>}
  <button disabled={!maySend} onClick={submit}>{uiText(allowWork?'授权本讨论并发送':'允许本次并发送')}</button>
  </div>:null}
- {!blocked&&last&&!waiting&&['cancelled','failed'].includes(last.state)&&<p role="status">{uiText(last.state==='cancelled'?'本轮已停止':'本轮未完成，输入已保留。')} {last.error==='QUOTA'&&uiText('本轮额度不足。')}</p>}
+ {!blocked&&last&&!waiting&&['cancelled','failed'].includes(last.state)&&<p role="status">{uiText(last.state==='cancelled'?'本轮已停止':'本轮未完成，输入已保留。')} {last.state==='failed'&&turnIssue(last.localBudget?'GSA_LIMIT':last.error)}</p>}
  </div>
  <div className="gs-editor">
  <textarea aria-label={uiText('继续补充…')} placeholder={uiText('继续补充…')} value={input} readOnly={!mayType||busy||!!waiting||!!unknown||blocked} onChange={e=>{edit(e.target.value);ask(false)}}

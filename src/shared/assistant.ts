@@ -37,6 +37,7 @@ export interface PlanChange {
  selected?:boolean;notes?:string;body?:string;
 }
 export interface Turn {
+ localBudget?:true;
  daily?:{task:string;action:string;reason:string}[];
  plans?:PlanChange[];
  operationId:string;revision:number;model:ModelSelection&{revision:number};
@@ -96,7 +97,8 @@ export type PolicyChange=
  |{type:'grant';grant:Grant;operation:string;range:string;modelRevision:number};
 export interface Usage {
  read?:{key:string;digest:string;start:number;end:number;level:Source['level']};
- interaction?:{request:number;limit:number;reserved:number;tokens?:TokenParts};
+ interaction?:{request:number;limit:number;reserved:number;tokens?:TokenParts;
+  accounting?:'receipts-v1'|'gross';settled?:number;held?:number};
  requestId?:string;
  retained?:{start:number;end:number}[];priorCharacters?:number;background?:string[];adoption?:'unchanged'|'edited'|'preexisting';
  at:string;object:string;operation:string;recipient:string;purpose:string;
