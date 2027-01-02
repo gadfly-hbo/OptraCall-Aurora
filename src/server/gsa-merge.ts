@@ -37,8 +37,15 @@ export function suggestion(base:Content,current:Content,manual:string[],patch:un
   if(!validOption(current,option))invalid();
   if(!options.some(x=>x.nodeId===id&&x.field===key&&x.value===value))options.push(option);
  };
- if('choices' in patch||'edit' in patch)for(const item of Array.isArray(choices)?choices:[edit]){
-  if(!object(item)||!uuid(item.nodeId))invalid();
+ // A single Pi turn can describe a coordinated revision of existing nodes.
+ // Check each against the same base. Never partially save an ambiguous batch.
+ const batch=Array.isArray(edit);
+ if(batch&&(!edit.length||edit.length>20||Object.keys(patch).some(k=>!['edit','questions','constraints'].includes(k))))invalid();
+ const ids=new Set<string>(),edits:Record<string,unknown>[]=[];
+ const items=Array.isArray(choices)?choices:batch?edit:[edit];
+ if('choices' in patch||'edit' in patch)for(const item of items){
+  if(!object(item)||!uuid(item.nodeId)||batch&&ids.has(item.nodeId))invalid();
+  ids.add(item.nodeId);
   const node=current.nodes?.find(n=>n.nodeId===item.nodeId);
   const original=base.nodes?.find(n=>n.nodeId===item.nodeId);
   if(!node||!original||linked&&node.kind==='goal')invalid();
@@ -61,10 +68,16 @@ export function suggestion(base:Content,current:Content,manual:string[],patch:un
    else if(verdict==='apply')direct[key]=value;
   }
   // Never bundle unrelated edits to the same item with a request to override it.
-  if(!options.length&&Object.keys(direct).length)eligible.edit={nodeId,...direct};
+  if(batch&&options.length)invalid();
+  if(!options.length&&Object.keys(direct).length){
+   if(batch)edits.push({nodeId,...direct});
+   else eligible.edit={nodeId,...direct};
+  }
  }
  const aliases=new Map<string,string>();
- const content=Object.keys(eligible).length?patchContent(current,eligible,aliases):current;
+ let content=Object.keys(eligible).length?patchContent(current,eligible,aliases):current;
+ // Only immutable draft copies are built here. The caller advances the revision once.
+ for(const entry of edits)content=patchContent(content,{edit:entry});
  const changed=changes(current,content);
  if(options.length>20||current.constraints.some(s=>!content.constraints.includes(s))||
     changed.some(k=>protectedPaths.has(k))||complete(current)&&!complete(content))invalid();

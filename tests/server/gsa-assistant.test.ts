@@ -1066,3 +1066,35 @@ test('T14 12 旧确认保护、断链和错配回执拒收，当前意向不可�
   assert(validDecisionStore(db,w));
  }finally{db.close()}
 });
+
+test('T16 03/18 Pi multi-node revision commits one private snapshot and rejects partial writes',async t=>{
+ const f=await fixture(t),a=await f.open();
+ await a.call('create',{target:a.target});await a.grant();
+ const send=async (rev:number,patch:object)=>{
+  const p=proposal(a.draftId,[],patch);p.args.expectedRevision=String(rev);
+  f.queue.push(p);await a.call('send',await a.prepare('核对草稿 '+rev));
+  return a.read();
+ };
+ const act={assignee:'本人',due:'',brief:'按原口径'};
+ const first=await send(1,{outline:{goal:'核对库存',strategies:[{title:'盘点',actions:[
+  {...act,title:'核账'},{...act,title:'复盘'}]}]}});
+ assert.equal(first.revision,2);
+ const [,,a1,a2]=first.content.nodes;
+ // Preview and commit each allocate identifiers. Never teach a later turn the preview's IDs.
+ const receipt=f.calls.at(-1)!;
+ assert.doesNotMatch(receipt,/[0-9a-f-]{36}\.nodeId/);
+ assert.match(receipt,/newNodes.{1,5}4/);
+ const one={nodeId:a1.nodeId,title:'核对出入库记录'},two={nodeId:a2.nodeId,title:'复核差异'};
+ const future=await send(3,{edit:[one,two]});
+ assert.deepEqual(future.content,first.content);assert.equal(future.revision,2);
+ assert.match(f.calls.at(-1)!,/当前草稿数据.{1,150}revision.{1,5}2/);
+ assert.match(f.calls.at(-1)!,/原样填写/);
+ const bad=await send(2,{edit:[one,{...two,nodeId:randomUUID()}]});
+ assert.deepEqual(bad.content,first.content);assert.equal(bad.revision,2);
+ assert.ok(f.calls.at(-1)!.includes(a1.nodeId));
+ const next=await send(2,{edit:[one,two]});
+ assert.equal(next.revision,3);
+ assert.equal(next.content.nodes[2].title,one.title);assert.equal(next.content.nodes[3].title,two.title);
+ assert.equal(f.host.management.list('task',f.host.workspace.id).length,0);
+ assert.equal(f.host.management.list('case',f.host.workspace.id).length,0);
+});

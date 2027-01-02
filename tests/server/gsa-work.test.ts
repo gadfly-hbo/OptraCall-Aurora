@@ -67,3 +67,48 @@ test('T07 rejects a newly entered past day or deadline, not an aged snapshot or 
 test('T07 malformed proposal with mode and a null brief reports a definite validation error',()=>{
  assert.throws(()=>patchContent(initial,{outline:{goal:'检查',strategies:[{title:'复核',actions:[{...base,mode:'self',brief:null}]}]}}),/INVALID_INPUT/);
 });
+
+test('T16 03/18 one suggestion may revise distinct existing nodes, all or nothing',()=>{
+ const current=plan(),[goal,,a,b]=current.nodes!,snapshot=structuredClone(current);
+ const x={nodeId:a!.nodeId,title:'核对范围'},y={nodeId:b!.nodeId,brief:'仅补差异'};
+ const valid=actionDates({edit:[x,{...y,dayOffset:1}],questions:['范围待核']},'2028-04-01');
+ const result=suggestion(current,current,[],valid,false);
+ assert.equal(result.content.nodes![2]!.title,x.title);assert.equal(result.content.nodes![3]!.brief,y.brief);
+ assert.equal(result.content.nodes![3]!.day,'2028-04-02');
+ assert.deepEqual(result.content.constraints,initial.constraints);
+ assert.equal(result.options.length,0);assert.deepEqual(result.content.questions,['范围待核']);
+ for(const bad of [{edit:[]},{edit:[x,x]},{edit:[x,{...y,nodeId:randomUUID()}]},
+  {edit:[x,{...y,authorized:true}]},{edit:[x,{...y,title:''}]},{edit:[x,{...y,dependencies:[b!.nodeId]}]},
+  {edit:[x,{...y,nodeId:goal!.nodeId}]},{edit:[x,y],constraints:[]},{edit:[x,y],choices:[x,y]},
+  {edit:[x,y],matches:[]},{edit:[x,y],add:{...base,kind:'action',parent:b!.parent}},
+  {edit:[x,{...y,scope:'task'}]},{edit:[x,{...y,materials:[]}]}])
+  assert.throws(()=>suggestion(current,current,[],bad,true),/INVALID_INPUT/);
+ assert.throws(()=>suggestion(current,current,[b!.nodeId+'.brief'],{edit:[x,y]},false));
+ assert.throws(()=>patchContent(current,valid));
+ assert.deepEqual(current,snapshot);
+});
+
+test('T16 06 a single proposed addition keeps the original validation and manual fields',()=>{
+ const current=plan(),a=current.nodes![2]!;
+ const item={kind:'action',parent:a.parent,title:'补验台账',mode:'self',dayOffset:1};
+ const apply=(add:unknown)=>suggestion(current,current,[a.nodeId+'.assignee'],actionDates({add},'2028-04-01'),false);
+ const added=apply([item]).content;
+ assert.equal(added.nodes!.length,current.nodes!.length+1);
+ assert.equal(added.nodes!.at(-1)!.day,'2028-04-02');
+ assert.deepEqual(added.nodes!.slice(0,-1),current.nodes);
+ for(const bad of [[],[item,item],[null],[{...item,scope:'task'}],[{...item,parent:randomUUID()}],[{...item,authorized:true}]])
+  assert.throws(()=>apply(bad),/INVALID_INPUT/);
+ assert.throws(()=>patchContent(current,{add:[item]}));
+});
+
+test('T16 06 singleton edit requires the same owner choice, even with a wrapper',()=>{
+ const current=plan(),a=current.nodes![2]!;
+ const edit={nodeId:a.nodeId,assignee:'拟议负责人'};
+ const propose=(value:unknown)=>suggestion(current,current,[a.nodeId+'.assignee'],actionDates({edit:value},'2028-04-01'),false);
+ const result=propose([edit]);
+ assert.deepEqual(result,propose(edit));
+ assert.equal(result.options.length,1);
+ assert.deepEqual(result.content,current);
+ assert.throws(()=>propose([[edit]]));
+ assert.throws(()=>propose([edit,{nodeId:current.nodes![3]!.nodeId,title:'附带修改'}]));
+});

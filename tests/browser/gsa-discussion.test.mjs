@@ -235,6 +235,10 @@ test('T04/05/06 unified Pi discussion, private generation, tree edits, recovery,
   await generate.click();await click('查看影响');await wait('提交影响');
   const submittedBefore=await formal(),callsBeforeCommit=seen.length;
   const draftURL=page.url();
+  const {reviewModes}=await import('./gsa-acceptance.mjs');
+  await reviewModes(browser,draftURL,evidence);
+  assert.deepEqual(await formal(),submittedBefore);
+  assert.equal(seen.length,callsBeforeCommit);
   let firstSubmission;
   await snap('submit-review');
   await page.route('**/api/assistant/submit',async route=>{

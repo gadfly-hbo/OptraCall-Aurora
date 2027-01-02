@@ -46,7 +46,15 @@ export function actionDates(patch:unknown,today:string){
   }
  }
  if(record(data)){
-  convert(data.edit);convert(data.add);
+  // Some Pi proposals wrap a single change. Keep it on the single-item
+  // path so a manual override still produces an explicit owner choice.
+  for(const key of ['add','edit']){
+   const value=data[key];
+   if(Array.isArray(value)&&value.length===1&&record(value[0]))data[key]=value[0];
+  }
+  if(Array.isArray(data.edit))data.edit.forEach(convert);
+  else convert(data.edit);
+  convert(data.add);
   if(Array.isArray(data.choices))data.choices.forEach(convert);
   if(record(data.outline)&&Array.isArray(data.outline.strategies))for(const s of data.outline.strategies)
    if(record(s)&&Array.isArray(s.actions))for(const a of s.actions){
