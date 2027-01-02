@@ -1356,6 +1356,33 @@ test('U2 actual Pi tool presence, suggestion and readback follow the current own
   ['只讨论，别把建议写进当前版本。',false],
   ['拟一份计划，先别发给外部。',true],
   ['暂不改价。',false],
+  ['请查询各分组的销量。',false],
+  ['查一下这份计划交给谁了？',false],
+  ['请核查上次拟定的计划。',false],
+  ['上次拟稿是何时？',false],
+  ['麻烦你核实上周销量。',false],
+  ['请查询本周销量。',false],
+  ['请查询各分组的销量，再拟一份计划。',true],
+  ['只查各分组的销量。',false],
+  ['别改草稿，只查上次的计划。',false],
+  ['请拟一份计划，暂不提交或发送。',true],
+  ['报价保持不变，请拟稿。',true],
+  ['先拟计划，不要联系客户或发邮件。',true],
+  ['请拟稿，暂不发货。',true],
+  ['请拟方案，不要向客户发送。',true],
+  ['请拟稿，先别改订单。',true],
+  ['请查一下起草进度',false],
+  ['只看各分组的销量',false],
+  ['你觉得拟稿如何？',false],
+  ['请问他拟了几份方案？',false],
+  ['能帮我看一下他上次写了什么吗？',false],
+  ['上周拟定的方案进度怎样',false],
+  ['能否帮我查查数据',false],
+  ['只是核实分组结果',false],
+  ['能查下之前的提交时间么',false],
+  ['请核对后告诉我拟稿进度。',false],
+  ['请拟稿，价格不变，也别存到草稿里。',false],
+
   ['请拟稿，价格先不动。',true],
   ['不要写入草稿。',false],
   ['请拟计划，暂时不要动。',false],
@@ -1448,4 +1475,12 @@ test('U2 previous query fixtures cannot force proposal writes without a request'
  }
  for(const q of ['请拟稿但暂不改价格','暂不发出但请拟一份计划','请先拟方案但不要执行'])assert(allowsDraft(q),q);
  for(const q of ['请拟稿但不要保存在这里','请拟稿，不过请不要动这份文档','只需帮我查询','不留痕','请拟稿，不要动了'])assert(!allowsDraft(q),q);
+});
+
+test('U2 read-only intent survives fillers, separate explicit changes can follow a read',async()=>{
+ const {allowsDraft}=await import('../../src/server/gsa-permission.ts');
+ for(const q of ['给我讲一下草稿的内容','我想核对上周的销售','只做事实核查','只做资料检索','仅供参考','只需要你来核对','只帮忙做个对比']){
+  assert.equal(allowsDraft(q),false,q);
+ }
+ for(const q of ['请拟稿，价格不调整。','明天核对收入','在原稿上增加一项核查','核对库存后再拟稿'])assert(allowsDraft(q),q);
 });
