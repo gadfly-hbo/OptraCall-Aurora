@@ -47,7 +47,6 @@ function limitedToBusiness(clause:string,tail:string){
 export function allowsDraft(input:string){return check(input,false);}
 export function explicitlyDrafts(input:string){
  // Local separation needs an independent owner instruction, not a reported wish.
- if(/(?:说|讲|要求|让|建议|留言|提出|指示|转述|转达|原话|举例|示例|比如|例如)\s*[:：,，]|(?:他说|她说|对方说|同事说)|[:：]\s*请/u.test(input))return false;
  return check(input,true);
 }
 function check(input:string,explicit:boolean){
@@ -61,7 +60,10 @@ function check(input:string,explicit:boolean){
  // A verb inside a search object is not an instruction. A separate imperative may
  // follow a question, but an interrogative does not authorize its own answer.
  const clauses=own.split(/[,。.!;:、]|(?<=\?)|但是?|不过/u).map(predicate);
- const asks=clauses.some(s=>(!explicit||/^(?:今天)?(?:直接)?(?:请|帮我)?(?:起草|拟|草拟|修订|写|制定|生成|调整|改稿|准备|设计|更新|补充|整理|新增|追加)/u.test(s))&&!question.test(s)&&!refusal.test(s)&&(
+ // For a local exception require the request to lead its own sentence.
+ // A comma or colon in reported speech cannot start that sentence.
+ const instructions=explicit?own.split(/[。.!;\n]|(?<=\?)/u).map(s=>predicate(s.split(/[,:、]/u)[0]!)):clauses;
+ const asks=instructions.some(s=>(!explicit||/^(?:今天)?(?:直接)?(?:请|帮我)?(?:起草|拟|草拟|修订|写|制定|生成|调整|改稿|准备|设计|更新|补充|整理|新增|追加)/u.test(s))&&!question.test(s)&&!refusal.test(s)&&(
   !inquiry.test(s)&&request.test(s)||
   /(?:再|并|后)(?:请|帮我)?(?:起草|拟|写|修订|提建议|分组|安排|预留|规划|追加|新增)/u.test(s)
  ));

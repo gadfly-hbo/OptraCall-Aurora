@@ -1939,3 +1939,9 @@ test('R2 reported request and reordered or partial private statements cannot aut
  assert(!d.unresolved);
  for(const s of ['暂停春杏南桥门店试点','春杏南桥','春杏南桥门店'])assert(!d.permits({questions:[s]}));
 });
+
+test('R2 a later business recommendation does not turn the owner instruction into a report',async()=>{
+ const {explicitlyDrafts}=await import('../../src/server/gsa-permission.ts');
+ assert(explicitlyDrafts('请今天直接拟一份在这里审阅的行动方案，分两部分。之后我提下一步建议，缺项列为限制。不要发送。'));
+ for(const text of ['同事建议，请拟方案。','对方的原话：请拟方案。','举例：起草行动方案。'])assert(!explicitlyDrafts(text));
+});
