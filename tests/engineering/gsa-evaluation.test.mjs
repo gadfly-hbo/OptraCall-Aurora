@@ -67,7 +67,7 @@ import * as evaluation from '../../scripts/gsa-evaluation.mjs';
 
 test('U1 account for only new, uniquely paired GSA proposals, preserving search and correction',()=>{
  const find={name:'aurora_search_sources',args:'{}'}, propose={name:'aurora_propose_gsa_patch',args:'{}'};
- const read={output:'{"total":0}'},accepted={output:'{"pending":true,"changed":[]}'};
+ const read={output:'{"scope":"authorized","total":0,"start":0,"textHits":0,"complete":true,"nextOffset":null,"items":[]}'},accepted={output:'{"pending":true,"changed":[],"newNodes":0,"requiresOwner":[]}'};
  const bad={output:'参数错误，未执行。nodeId 只能使用当前稿可用节点的稳定标识。'};
  const prior=[find,read,propose,accepted];
  const current=[...prior,find,find,read,read,propose,bad];
@@ -102,4 +102,15 @@ test('U1 ambiguous receipts and repeated empty snapshots cannot look like no pro
  for(const trace of [[[],[]],[[],[find,{output:'{ "pending": true }'}]]]){
   assert.throws(()=>evaluation.replayTurn(trace));
  }
+});
+
+test('U1 malformed history or cross-tool outputs never become an answer or a first hit',()=>{
+ const search={name:'aurora_search_sources',args:'{}'}, propose={name:'aurora_propose_gsa_patch',args:'{}'};
+ const rejection={output:'参数错误，未执行。expectedRevision 原样填写当前草稿数据的 revision，不加一。'};
+ const accepted={output:'{"pending":true,"changed":[],"newNodes":0,"requiresOwner":[]}'};
+ for(const trace of [
+  [[],[search,rejection]], [[],[search,rejection,propose,accepted]], [[],[search,{output:'{}'}]],
+  [[],[propose,{output:'参数错误'}]], [[],[propose,{output:'{"pending":true,"total":0}'}]],
+  [[propose],[propose,propose,accepted]], [[],[propose,{output:'参数错误，未执行。查询须为文本，起点为非负整数字符串。'}]]
+ ]) assert.throws(()=>evaluation.replayTurn(trace));
 });

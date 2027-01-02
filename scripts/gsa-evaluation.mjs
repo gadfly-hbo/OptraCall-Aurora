@@ -56,13 +56,12 @@ export function grade(rows, blind) {
 export function replayTurn(snapshots) {
   assert(Array.isArray(snapshots) && snapshots.length > 0 && snapshots.length <= 6);
   const attempts = [];
-  let previous = snapshots[0];
-  assert(Array.isArray(previous));
-  for (const snapshot of snapshots.slice(1)) {
+  let previous = [];
+  for (const [step, snapshot] of snapshots.entries()) {
     assert(Array.isArray(snapshot));
     assert.deepEqual(snapshot.slice(0, previous.length), previous);
     const delta = snapshot.slice(previous.length);
-    assert(delta.length > 0);
+    if (step) assert(delta.length > 0);
     previous = snapshot;
     let i = 0;
     while (i < delta.length) {
@@ -81,19 +80,14 @@ export function replayTurn(snapshots) {
         assert(typeof receipt?.output === 'string' && !Object.hasOwn(receipt, 'name'));
         const text = receipt.output;
         if (search) {
-          if (!text.startsWith('参数错误')) {
-            const result = JSON.parse(text);
-            assert(result && typeof result === 'object' && !Object.hasOwn(result, 'pending'));
-          }
+          checkSearch(text);
           continue;
         }
-        assert(!attempts.includes('accepted'));
-        if (text.startsWith('参数错误')) {
-          const field = text.match(/^参数错误，未执行。(expectedRevision|nodeId|sources|constraints)\s/u);
-          attempts.push(field?.[1] ?? 'invalid');
-        } else {
-          assert.equal(JSON.parse(text).pending, true);
-          attempts.push('accepted');
+        const result = proposalResult(text);
+        // The first request can include several previously completed turns.
+        if (step) {
+          assert(!attempts.includes('accepted'));
+          attempts.push(result);
         }
       }
     }
@@ -117,4 +111,43 @@ export function nextStage(groups) {
   }
   if (failed || misses.some(n => n > 1) || misses.reduce((a,b) => a + b, 0) > 2) return 'stop';
   return groups.length === 3 ? 'blind' : 'continue';
+}
+
+const searchError = '参数错误，未执行。查询须为文本，起点为非负整数字符串。';
+const count = n => Number.isSafeInteger(n) && n >= 0;
+function checkSearch(text) {
+  if (text === searchError) return;
+  const x = JSON.parse(text);
+  assert(count(x.total) && !Object.hasOwn(x, 'pending'));
+  if (Array.isArray(x.items)) {
+    assert(x.items.length <= x.total);
+    if (x.start === undefined) {
+      assert(x.total === 0 && typeof x.notice === 'string' && x.notice.length > 0);
+    } else {
+      assert(x.scope === 'authorized' && count(x.start) && count(x.textHits));
+      assert(typeof x.complete === 'boolean' && (x.nextOffset === null || count(x.nextOffset)));
+    }
+  } else {
+    assert(typeof x.key === 'string' && x.key && typeof x.text === 'string');
+    assert(typeof x.title === 'string' && typeof x.level === 'string' && typeof x.complete === 'boolean');
+    assert(count(x.start) && count(x.endExclusive) && x.endExclusive <= x.total);
+    assert(x.text.length === Math.max(0, x.endExclusive - x.start));
+    assert(x.nextOffset === null || count(x.nextOffset));
+  }
+}
+
+function proposalResult(text) {
+  if (text.startsWith('参数错误')) {
+    const failure = text.match(/^参数错误，未执行。(expectedRevision|nodeId|sources|constraints) .+。$/u);
+    if (failure) return failure[1];
+    assert(/^参数错误，未执行。先核对 patch 与 sources .+。$/u.test(text));
+    return 'invalid';
+  }
+  const x = JSON.parse(text);
+  assert.deepEqual(Object.keys(x).sort(), ['changed','newNodes','pending','requiresOwner']);
+  assert(x.pending === true && count(x.newNodes));
+  assert(Array.isArray(x.changed) && x.changed.every(key => typeof key === 'string'));
+  assert(Array.isArray(x.requiresOwner) && x.requiresOwner.every(pair =>
+    Array.isArray(pair) && pair.length === 2 && pair.every(value => typeof value === 'string')));
+  return 'accepted';
 }
