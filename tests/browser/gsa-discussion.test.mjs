@@ -163,18 +163,18 @@ test('T04/05/06 unified Pi discussion, private generation, tree edits, recovery,
   await postAssistant('policy-save',{revision:policy.revision,conversation,change:{type:'grant',operation:randomUUID(),range:v.range,modelRevision:v.model.revision,
    grant:{mode:'workspace',future:true,business:true,knowledge:false}}});
   await page.reload();await wait('部分资料或原案已不可读');await snap('restricted');
-  await click('首页');patch({single:{title:'联系李经理',due:'2027-01-02'}});answer='可作为独立任务。';
+  await click('首页');patch({single:{title:'联系李经理',due:'2099-01-02'}});answer='可作为独立任务。';
   await input.fill('明天联系李经理');await input.press('Enter');await wait(answer);await done();
   await click('查看更改');
   await page.getByRole('dialog').getByText(/独立任务.*→.*联系李经理/).waitFor();
   const snapshot=page.getByRole('dialog').locator('details');
   await snapshot.locator('summary').click();
-  assert.match(await snapshot.innerText(),/联系李经理.*2027-01-02/s);
+  assert.match(await snapshot.innerText(),/联系李经理.*2099-01-02/s);
   await snap('single-diff');await click('关闭');
   await click('核对任务与日期');await snap('single');assert.deepEqual(await count(),[0,0]);
   await click('确认新建独立任务');await wait('返回列表');
   const tasks=(await result('tasks')).tasks;assert.equal(tasks.length,1);
-  assert.equal(tasks[0].item.caseId,null);assert.equal(tasks[0].item.dueDate,'2027-01-02');
+  assert.equal(tasks[0].item.caseId,null);assert.equal(tasks[0].item.dueDate,'2099-01-02');
   await click('Case');const name=page.getByPlaceholder('新建 Case，输入名称');
   await name.fill('春季回访');await name.press('Enter');
   const note=page.getByPlaceholder('在本案记一件事');await note.fill('核对旧口径');await note.press('Enter');
@@ -395,10 +395,50 @@ test('T04/05/06 unified Pi discussion, private generation, tree edits, recovery,
   assert.equal(await page.getByText(/敏感建议须隐藏|首版供参考/).count(),0);
   assert.match(await page.locator('main').innerText(),/整理新安排/);await snap('submit-revoked');
   assert.deepEqual(await formal(),before409);assert.equal(seen.length,n409);
+  const initialTotals=await count();
+  for(const lose of [false,true]){
+   const title=lose?'复核材料':'联系对方';
+   await click('首页');await input.fill('明天'+title);await input.press('Enter');await wait('本轮资料使用');
+   patch({single:{title,dayOffset:1,due:''}});answer='建议独立办理。';
+   await click('允许本次并发送');await wait(answer);await done();
+   const requests=seen.length;
+   await click('核对任务与日期');
+   const day=page.getByLabel('本人安排',{exact:true}),due=page.getByLabel('截止日期',{exact:true});
+   assert.match(await day.inputValue(),/^20/);assert.equal(await due.inputValue(),'');
+   await day.fill('2000-02-03');assert.ok(await page.getByRole('button',{name:'确认新建独立任务'}).isDisabled());
+   await click('取消');await click('核对任务与日期');assert.notEqual(await day.inputValue(),'2000-02-03');
+   await day.fill('2099-01-31');if(lose)await due.fill('2099-02-05');
+   if(!lose){await page.setViewportSize({width:390,height:844});await page.getByRole('button',{name:'确认新建独立任务'}).scrollIntoViewIfNeeded();await snap('solo-narrow');
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=390));await page.setViewportSize({width:1440,height:900});}
+   else{await snap('solo-dates');await page.route('**/api/assistant/single',async r=>{
+    const committed=await r.fetch();assert.equal(committed.status(),200);await r.abort();
+   },{times:1})}
+   await click('确认新建独立任务');
+   if(lose){
+    await wait('补办安排');await snap('solo-missing');await page.reload();await click('补办安排');
+   }
+   await wait('已安排 · 2099-01-31');await page.reload();await wait('已安排 · 2099-01-31');
+   if(!lose)await snap('solo-placed');
+   const [task]=(await result('tasks')).tasks.filter(x=>x.item.name===title);
+   assert.equal(task.item.caseId,null);assert.equal(task.item.dueDate,lose?'2099-02-05':null);
+   assert.equal(seen.length,requests);
+   assert.deepEqual(await count(),[initialTotals[0],initialTotals[1]+(lose?2:1)]);
+  }
+  assert.equal(events.filter(x=>x==='/api/assistant/single').length,3);
+  await click('首页');await input.fill('明天核对试点');await input.press('Enter');await wait('本轮资料使用');
+  patch({single:{title:'仅在授权内可见',dayOffset:1,due:''}});answer='可以单独创建。';
+  await click('允许本次并发送');await wait(answer);await done();await click('核对任务与日期');
+  const beforeSolo=await formal(),beforeCalls=seen.length;
+  await page.route('**/api/assistant/single',async r=>{await revoke();await r.continue()},{times:1});
+  const blockedSolo=page.waitForResponse(host.origin+'/api/assistant/single');
+  await click('确认新建独立任务');assert.equal((await blockedSolo).status(),409);
+  await wait('部分资料或原案已不可读');
+  assert.equal(await page.getByText(/仅在授权内可见/).count(),0);await snap('solo-revoked');
+  assert.deepEqual(await formal(),beforeSolo);assert.equal(seen.length,beforeCalls);
   assert.deepEqual(errors,[]);
   if(evidence)writeFileSync(join(evidence,'events.json'),JSON.stringify({events,runtime:(await result('health')).runtime.commit,time:new Date(),browser:browser.version()},null,2));
  }catch(e){
-  console.log('Diagnostic',errors,await page.locator('main').first().innerText().then(s=>s.slice(-480)),events.slice(-12));
+  console.log('Diagnostic',errors,await page.locator('body').innerText().then(s=>s.slice(-480)).catch(()=>null),events.slice(-12));
   throw e;
  }finally{await context.close()}
 });

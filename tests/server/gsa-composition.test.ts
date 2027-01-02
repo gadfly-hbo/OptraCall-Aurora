@@ -210,3 +210,29 @@ test('T09 无异步取材的老入口保留原写入顺序，旧回执不重新�
  assert.deepEqual(await r.createTaskWithMaterials(task),first);
  assert.deepEqual(await r.goals.confirm(plan.goal),goal);
 });
+
+test('O5 single confirmation rolls back with receipt, binds the version and never makes a decision',async t=>{
+ const {db,w,r}=fixture(t),c=key(),origin=key();
+ const {gsaDrafts}=await import('../../src/server/gsa-drafts.ts');
+ const {workDay}=await import('../../src/shared/daily.ts');
+ let generation='';
+ const d=gsaDrafts(db,{workspaceId:w,actorId:actor.id,generation},()=>generation,actor);
+ const content={intent:'核对',constraints:[],questions:[],single:{title:'核对进度',due:'',day:'2099-03-01'}};
+ const id=d.create(c,null,content),input={draftId:id,origin,day:'2099-03-02',due:'2099-03-04',today:workDay()};
+ const save=()=>d.confirmSingle(c,1,input,()=>{});
+ assert.throws(()=>d.confirmSingle(c,2,input,()=>{}));
+ assert.throws(()=>d.confirmSingle(c,1,{...input,today:'1999-01-01'},()=>{}));
+ assert.throws(()=>d.confirmSingle(c,1,{...input,day:'1999-01-01'},()=>{}));
+ assert.throws(()=>d.confirmSingle(c,1,input,()=>{throw Error('revoked')}),/revoked/);
+ generation=key();assert.throws(save);generation='';
+ db.exec("CREATE TRIGGER fail_single BEFORE INSERT ON root_operations WHEN json_extract(new.result_json,'$.contract')='aurora.single/1' BEGIN SELECT RAISE(ABORT,'stop');END");
+ assert.throws(save);assert.equal(r.list('task',w).length,0);db.exec('DROP TRIGGER fail_single');
+ const first=save();assert.equal(first.created,true);assert.equal(first.receipt.day,input.day);
+ assert.equal(save().created,false);
+ assert.throws(()=>d.confirmSingle(c,1,{...input,origin:key()},()=>{}));
+ assert.deepEqual(d.singleReceipt(id),first.receipt);
+ const [task]=r.list('task',w);assert.equal(task!.caseId,null);assert.equal(task!.dueDate,input.due);
+ assert.equal(r.list('task',w).length,1);assert.equal(r.list('case',w).length,0);
+ assert.equal(db.prepare('SELECT count(*) n FROM gsa_decisions').get()!.n,0);
+ assert(r.mailbox(w).threads[0]!.daily?.choices.includes('solo:'+id));
+});

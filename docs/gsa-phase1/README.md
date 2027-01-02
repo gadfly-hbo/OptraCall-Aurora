@@ -28,6 +28,8 @@
 
 [O4 · 修订与保存回显](../../openspec/changes/gsa-p1-o4/spec.md) · [分项记录](../../openspec/changes/gsa-p1-o4/result.md) · [#377](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/377)
 
+[O5 · 独立任务与本人安排](../../openspec/changes/gsa-p1-o5/spec.md) · [分项记录](../../openspec/changes/gsa-p1-o5/result.md) · [#379](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/379)
+
 ## 详细开发计划冻结时的决定（历史）
 
 **2027-01-01，详细开发计划 v0.1 正式冻结。** 产品负责人确认“第一阶段详细开发计划 v0.1 审阅通过，请正式冻结并归档，完成后按计划启动第一批 T01–T03 开发。”[计划归档工单 #335](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/335) 承接[产品方案归档 #333](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/333)。

@@ -588,6 +588,13 @@ interface CompositionInput {
  tasks:CreateTaskInput[];
  backgrounds?:(Background&{operationId:string})[];
 }
+// Only called inside the authenticated independent-task confirmation transaction.
+export function createIndependentTask(db:DatabaseSync,w:string,actor:LocalActor,name:string,due:string){
+ if(!db.isTransaction)fail('INVALID_STATE');
+ const {business}=assembleBusiness(db,w,actor,undefined,runOperationInTransaction);
+ return business.createTask({workspaceId:w,operationId:randomUUID(),name,dueDate:due||null,caseId:null,priority:'normal',purpose:''});
+}
+
 type Placement=Pick<CreateTaskInput,'caseId'|'strategyId'|'expectedCaseRevision'|'expectedStrategyRevision'>;
 interface CompositionWrites {
  confirmGoal():GoalReceipt;

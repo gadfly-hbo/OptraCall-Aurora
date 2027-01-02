@@ -1,4 +1,5 @@
 import type {DeliverySummary} from '../shared/delivery-contracts.ts';
+import {independentPlans} from './gsa-single.ts';
 import {dutyLog} from './gsa-duty.ts';
 import {mailSignals} from './mail-receipts.ts';
 import {restrictedMethod} from './knowledge-impact.ts';
@@ -15,13 +16,14 @@ export function readMailbox(c:Pick<RootCommands,'briefs'|'acceptance'|'tasks'|'d
  const hub=c.workspaceHub(workspace.id);
  let signals:ReturnType<typeof mailSignals>|undefined;
  try{signals=mailSignals(db,workspace.id,actor.id)}catch{/* Missing receipts must not imply no outstanding mail. */}
- const planned=new Map<string,{caseId:string;key:string;self:boolean}>();
+ const planned=new Map<string,{caseId:string|null;key:string;self:boolean}>();
  let duties:ReturnType<typeof dutyLog>|undefined;
  if(Number(db.prepare('PRAGMA user_version').get()?.user_version)>=38){
   for(const i of db.prepare(`SELECT i.*,d.case_id FROM gsa_intents i JOIN gsa_decisions d ON i.decision_id=d.id
     WHERE d.workspace_id=? AND d.actor_id=?`).iterate(workspace.id,actor.id)){
    planned.set(String(i.task_id),{key:[i.action,i.decision_id,i.node_id].join(':'),caseId:String(i.case_id),self:i.action==='self'});
   }
+  for(const [task,key] of independentPlans(db,workspace.id,actor.id))planned.set(task,{key,caseId:null,self:true});
   if(planned.size)duties=dutyLog(db,workspace.id,actor.id);
  }
  const threads:MailThread[]=c.list('task',workspace.id).map(item=>{

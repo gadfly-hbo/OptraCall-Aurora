@@ -7,6 +7,7 @@ import type {BackupCounts,WorkspacePersonal} from '../shared/backup.ts';
 import type {LocalActor} from '../shared/root-contracts.ts';
 import {verifyMailRecords,verifyMailFiles} from './agent-mail-backup.ts';
 import {plannedAction} from '../shared/daily.ts';
+import {independentPlans} from './gsa-single.ts';
 import {validDecisionStore} from './gsa-decisions.ts';
 import {SCHEMA_VERSION} from './root-schema.ts';
 import {validateDatabase} from './core-storage.ts';
@@ -112,9 +113,11 @@ export function resources(db:DatabaseSync,w:string,actor:LocalActor,pi:SessionBa
  return {contents,sessions};
 }
 export async function inspect(dir:string,db:DatabaseSync,w:string,actor:LocalActor,pi:SessionBackup|undefined,personal?:WorkspacePersonal,current=false){
+ const independent=Number(db.prepare('PRAGMA user_version').get()!.user_version)>=38?independentPlans(db,w,actor.id):new Map<string,string>();
  for(const item of [...personal?.removedPlans??[],...personal?.days?.flatMap(d=>d.items)??[]]){
   if(!plannedAction(item.action))continue;
   const [action,decision,node]=item.action.split(':');
+  if(action==='solo'){ensure(independent.get(item.task)===item.action);continue}
   ensure(Number(db.prepare('PRAGMA user_version').get()!.user_version)>=38&&!!db.prepare(`SELECT 1 FROM gsa_intents i
    JOIN gsa_decisions d ON d.id=i.decision_id WHERE d.workspace_id=? AND d.actor_id=? AND i.decision_id=?
    AND i.node_id=? AND i.task_id=? AND i.action=?`).get(w,actor.id,decision!,node!,item.task,action!));

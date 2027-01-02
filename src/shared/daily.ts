@@ -2,6 +2,7 @@ import {uuid} from './cloud-knowledge.ts';
 
 export function plannedAction(key:string){
  const [kind,decision,node,...rest]=key.split(':');
+ if(kind==='solo')return uuid(decision)&&node===undefined&&!rest.length;
  return (kind==='self'||kind==='prepare')&&uuid(decision)&&uuid(node)&&!rest.length;
 }
 export interface DailyFacts {
@@ -28,6 +29,7 @@ export function actionName(key:string,facts?:DailyFacts){
  const label=d?d.title+(facts!.rounds.some(x=>x!==d&&x.title===d.title&&x.version===d.version)?' · '+d.id.slice(0,8):'')+' · ':'';
  const [action,ref,version]=key.split(':');
  switch(action){
+  case 'solo':
   case 'self':return '本人自做';
   case 'prepare':return '准备交接';
   case 'adopt':return '保存采用知识 v'+version+' 的说明书';

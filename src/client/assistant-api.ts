@@ -77,6 +77,11 @@ export function assistantClient(workspaceId:string,actorId:string){
   async submit(c:string,draftId:string,operationId:string,data:object){
    return checked(await post(c,'submit',{...data,draftId,operationId}),draftId,operationId,'');
   },
+  async single(c:string,data:object):Promise<{created:boolean;receipt:import('../shared/gsa.ts').SingleReceipt}>{
+   const r=await post(c,'single',data);
+   if(typeof r?.created!=='boolean'||r.receipt?.contract!=='aurora.single/1'||!r.receipt.taskId)throw Error('UNKNOWN');
+   return r;
+  },
   async dropPreview(c:string,key:string){
    if(!(await post(c,'drop-preview',{key})).dropped)throw Error('UNKNOWN');
   },

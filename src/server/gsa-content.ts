@@ -35,7 +35,8 @@ export function validContent(x:Content){
  if(x.cases!==undefined&&(!strings(x.cases)||x.cases.length>20||!x.cases.every(uuid)||new Set(x.cases).size!==x.cases.length))return false;
  if(x.single!==undefined){
   const task=x.single;
-  if(x.nodes?.length||x.cases?.length||!exact(task,['title','due'])||!text(task.title)||!task.title.trim()||
+  if(x.nodes?.length||x.cases?.length||!object(task)||!exact(task,['title','due',...('day' in task?['day']:[])])||
+     'day' in task&&(typeof task.day!=='string'||task.day!==''&&!realDate(task.day))||!text(task.title)||!task.title.trim()||
      task.title.length>200||/[\r\n]/u.test(task.title)||typeof task.due!=='string'||task.due!==''&&!realDate(task.due))return false;
  }
  if(x.nodes===undefined)return true;

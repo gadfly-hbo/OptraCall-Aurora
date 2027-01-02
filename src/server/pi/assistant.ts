@@ -162,9 +162,10 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
    exchanges.find(x=>x.operationId===last.operationId):undefined;
   const decision=!restricted&&latest?.pending&&request&&latest.pending.question===digest(request.question)?
    {turn:request.operationId,options:latest.pending.options}:undefined;
+  const independent=!restricted&&draft?.content.single?api.drafts?.singleReceipt(draft.draftId):undefined;
   const linked=draft?.reviewing&&draft.target&&!restricted?api.goals.caseView(w,draft.target.caseId).definition:null;
   return {contract:'aurora.assistant/1',...(draft?{draftRevision:draft.revision,planning:{
-   draftId:draft.draftId,...(decision?{decision}:{}),restricted,generated:draft.reviewing&&!restricted,
+   draftId:draft.draftId,...(independent?{singleReceipt:independent,localDay:workDay()}:{}),...(decision?{decision}:{}),restricted,generated:draft.reviewing&&!restricted,
    ...(linked?{linkedGoal:{name:linked.name,criterion:linked.criterion,version:linked.version}}:{}),
    content:restricted?{intent:draft.content.intent,constraints:[],questions:[]}:draft.content}}:{}),thread,title:context?.title??'原对象不可读',stale:context?.stale??true,model,
    coveredCase:context?.coveredCase??false,range:context?.digest??'',manualOnly:context?.manualOnly??true,catalog,authorized:context?.eligible.map(x=>x.key)??[],turns,exchanges:exchanges.map(x=>
@@ -688,9 +689,9 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
    if(active&&changed)await sessions.port.stop(ref,active);
   }else if(action==='drop-preview'){
    keys('key');return previews.drop(c,x.key);
-  }else if(action==='generate'||action==='review'||action==='versions'||action==='preview'||action==='submit'){
+  }else if(action==='single'||action==='generate'||action==='review'||action==='versions'||action==='preview'||action==='submit'){
    const review=action==='review',versions=action==='versions',submit=action==='submit',preview=submit||action==='preview';
-   keys('revision','expectedDraftRevision','range',...(review?['operationId','change']:versions?['key']:submit?['key','picks','operationId','draftId']:preview?['key','picks']:[]));
+   keys('revision','expectedDraftRevision','range',...(action==='single'?['draftId','origin','day','due','today']:review?['operationId','change']:versions?['key']:submit?['key','picks','operationId','draftId']:preview?['key','picks']:[]));
    const current=await view(c),thread=index.read(c);
    // A discussion-only turn can advance the thread without changing the reviewed
    // draft. Apply that edit normally. For an older draft review() only saves a copy.
@@ -709,6 +710,12 @@ export function assistantHandler(api:AssistantAccess,w:string,actorId:string,ses
    const fresh=await collectSources(api,w,thread);
    fresh.verifyAccess();
    if(fresh.stale||fresh.locked||fresh.digest!==current.range||fresh.gsa?.revision!==current.draftRevision||sessions.port.busy(reference(thread)))clash();
+   if(action==='single'){
+    if(!current.planning?.content.single||current.planning.decision||current.historyUnavailable||thread.input||
+       fresh.gsa?.draftId!==x.draftId||!uuid(x.draftId)||!uuid(x.origin)||
+       typeof x.day!=='string'||typeof x.due!=='string'||typeof x.today!=='string')return clash();
+    return api.drafts!.confirmSingle(c,current.draftRevision!,{draftId:x.draftId,origin:x.origin,day:x.day,due:x.due,today:x.today},fresh.verifyAccess);
+   }
    if(preview){
     if(!current.planning?.generated||current.planning.decision||current.historyUnavailable||thread.input)clash();
     const impact=previews.preview(fresh,thread.revision,x.key,x.picks);
