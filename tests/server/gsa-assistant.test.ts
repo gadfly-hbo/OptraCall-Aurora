@@ -1830,3 +1830,17 @@ test('U5 an unspecified object or a request to leave the contents alone is not a
  const {allowsDraft}=await import('../../src/server/gsa-permission.ts');
  for(const text of ['你们都别动','谁都别动','别让它删掉','所有东西都别动','前面的文字都别动','别凭印象就删掉','只看原文决定','别替我编辑'])assert(!allowsDraft('拟稿，'+text),text);
 });
+
+test('U5 refusal verbs and questions cannot be mistaken for a resource or an instruction',async t=>{
+ const f=await fixture(t),a=await f.open();await a.call('create',{target:a.target});await a.grant();
+ const {allowsDraft}=await import('../../src/server/gsa-permission.ts');
+ for(const input of ['别处理草稿。','别处理和保存草稿','请拟稿，别处理或改写草稿。','能不能起草','能不能写个方案','请问现在能不能存稿','帮我看看能不能起草']){
+  const at=f.calls.length;
+  f.queue.push(proposal(a.draftId));
+  const v=await a.call('send',await a.prepare(input));
+  assert.equal(v.draftRevision,1,input);
+  assert(!JSON.parse(f.calls[at]!).tools.some((p:{function:{name:string}})=>p.function.name==='aurora_propose_gsa_patch'));
+  assert(!allowsDraft(input),input);
+ }
+ await f.reopen();assert.equal((await a.read()).revision,1);
+});
