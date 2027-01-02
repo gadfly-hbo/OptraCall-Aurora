@@ -1623,3 +1623,25 @@ test('U3 no suggestion to create an outline over a single or a pending Case choi
  assert(check({single},{single:{...single,title:'今天办理'}}).changed.length);
  assert(check({},{outline:impactOutline}).changed.length);
 });
+
+test('U3 legal dependencies never obscure invalid outline, add or batch structure',async()=>{
+ const {checkProposal}=await import('../../src/server/gsa-feedback.ts');
+ const start={intent:'核查',constraints:[],questions:[]};
+ const check=(p:object,c:import('../../src/shared/gsa.ts').Content=start)=>
+  checkProposal(JSON.stringify(p),'[]',new Set(),'2027-01-02',c,[],false,false).content;
+ for(const edges of [true,false]){
+  const first={key:'a',title:'a',assignee:'本人',brief:'先核对'};
+  const second={...first,title:'b',key:'b',...(edges?{after:['a']}:{})};
+  const make=(item:object)=>({outline:{goal:'试办',strategies:[{title:'讨论',actions:[first,item]}]}});
+  assert.throws(()=>check(make({...second,note:'误填'})),{message:'outlineShape'});
+  const current=check(make(second)),[,parent,a,b]=current.nodes!;
+  const link=edges?{dependencies:[a!.nodeId]}:{};
+  const add={kind:'action',title:'新项',parent:parent!.nodeId,...link};
+  assert.throws(()=>check({add:{...add,note:'误填'}},current),{message:'addShape'});
+  assert.equal(check({add},current).nodes!.length,5);
+  const edit={nodeId:b!.nodeId,title:'更新',...link};
+  assert.throws(()=>check({edit:[edit,edit]},current),{message:'batch'});
+  assert.equal(check({edit:[{nodeId:a!.nodeId,title:'核验'},edit]},current).nodes![3]!.title,'更新');
+  assert.throws(()=>check({edit:{...edit,dependencies:[b!.nodeId]}},current),{message:'dependency'});
+ }
+});

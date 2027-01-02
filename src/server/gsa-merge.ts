@@ -1,14 +1,10 @@
 import {createHash} from 'node:crypto';
 import {uuid} from '../shared/cloud-knowledge.ts';
 import {proposalFields,mergeField,complete,type Rewrite,type RewriteField,type Content} from '../shared/gsa.ts';
-import {changes,exact,object,patchContent,type RevisionMeta} from './gsa-content.ts';
+import {rejectField,changes,exact,object,patchContent,type RevisionMeta} from './gsa-content.ts';
 import {RootCommandError} from './root-commands.ts';
 
 function invalid():never{throw new RootCommandError('INVALID_INPUT');}
-// Keep the same command failure and mark only errors reached in match validation.
-export class InvalidMatch extends RootCommandError {
- constructor(){super('INVALID_INPUT');}
-}
 const fields:RewriteField[]=['title','brief','assignee','parent','due',...proposalFields];
 // Every pre-existing required string keeps its original digest. A removed
 // optional field has its own marker, distinct from an explicitly empty string.
@@ -88,14 +84,14 @@ export function suggestion(base:Content,current:Content,manual:string[],patch:un
  for(const option of options)applyOption(content,option);
  const matches:import('./gsa-content.ts').Match[]=[];
  if('matches' in patch){
-  if(!Array.isArray(hints)||!hints.length||hints.length>50||options.length)throw new InvalidMatch();
+  if(!Array.isArray(hints)||!hints.length||hints.length>50||options.length)rejectField('matches');
   for(const item of hints){
    if(!object(item)||!exact(item,['action','key','reason'])||typeof item.action!=='string'||
-      typeof item.key!=='string'||typeof item.reason!=='string')throw new InvalidMatch();
+      typeof item.key!=='string'||typeof item.reason!=='string')rejectField('matches');
    const alias=aliases.get(item.action);
    const actions=content.nodes?.filter(n=>n.kind==='action'&&
     (n.nodeId===item.action||n.nodeId===alias||!current.nodes?.length&&n.title===item.action));
-   if(actions?.length!==1)throw new InvalidMatch();
+   if(actions?.length!==1)rejectField('matches');
    matches.push({nodeId:actions[0]!.nodeId,key:item.key,reason:item.reason});
   }
  }
