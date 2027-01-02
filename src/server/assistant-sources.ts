@@ -29,6 +29,15 @@ function validate(t:Topic,w:string){
  if(t.part==='draft'?!positive(t.revision):t.revision!==undefined)invalid();
 }
 export type ReadSource=Source&{text:string};
+// Only the initial optional projection can be absent. Preserve command and
+// access failures; verification after a successful read must still fail closed.
+export function optionalProgress(read:()=>ReturnType<AssistantAccess['collaboration']['view']>){
+ try{return read();}
+ catch(error){
+  if(error instanceof RootCommandError)throw error;
+  return undefined;
+ }
+}
 export function metadata({text:_text,...source}:ReadSource){return source;}
 export async function collectSources(api:AssistantAccess,w:string,thread:Thread,turnOmissions?:string[],
  sealed?:{draftId:string;conversation:string;content:{intent:string};keys:ReadonlySet<string>}){
@@ -1048,6 +1057,26 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
   if(x.key.startsWith('memory:insight:'))return JSON.parse(x.text).caseOnly;
   if(/^memory:[a-f0-9-]{36}:/.test(x.key)&&JSON.parse(x.text).kind==='decision')return x.key.split(':')[1];
  }
+ // The task view already exposes progress:<task> as separate business
+ // metadata. A grant for today's task summary alone does not cover that key.
+ // Resolve on exact read only. A collaboration change revises the task and
+ // therefore its existing fingerprint and any dependent preview.
+ function localProgress(x:ReadSource){
+  const unknown='当前资料不能核实交接';
+  if(!draft||t.kind!=='case'||stale||privateTurn||!eligible.includes(x)||x.level!=='summary'||
+    !x.key.startsWith('task:')||discoveryTasks.has(x.key)||grant?.mode!=='workspace'||!grant.future)return unknown;
+  const task=x.key.slice(5),key='progress:'+task;
+  if(!permitted(key)||scope.exclude.includes(key)||api.assistant.policy.omissions(task).length)return unknown;
+  const facts=optionalProgress(()=>api.collaboration.view(w,task));
+  if(!facts)return unknown;
+  if(facts.item.caseId!==id||facts.item.revision!==JSON.parse(x.text).revision)throw new RootCommandError('REVISION_CONFLICT');
+  const h=facts.handoffs.find(row=>row.id===facts.currentHandoffId);
+  if(!h||!permitted('handoff:'+h.id)||!permitted('brief:'+task+':'+h.briefVersion)||
+    scope.exclude.includes('handoff:'+h.id)||scope.exclude.includes('brief:'+task+':'+h.briefVersion))return unknown;
+  verifySources.push(()=>!api.assistant.policy.omissions(task).length&&api.collaboration.view(w,task).revision===facts.revision);
+  return {scope:'本机交接记录',stage:h.state.external,version:facts.revision,briefVersion:h.briefVersion,
+   blocked:h.state.blocked,paused:h.state.paused};
+ }
  function use(x:ReadSource){
   if(gsa&&t.kind==='case'&&x.key.startsWith('task:')&&x.level==='summary')
    return discoveryTasks.has(x.key)?'非本案任务，仅参考，主归属不变':'本案任务，是否沿用由本人选择';
@@ -1284,5 +1313,5 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
    background.push(...selected.filter(x=>!adjacent.includes(x)));
   }
  }
- return {maySelectGoal:(key:string)=>!!gsa&&!scope.exclude.includes(key)&&permitted(key),gsa:draft,historicalReads,omitted,use,background,decisionReferences,coveredCase,privateTurn,restore,focus:focus?.key,expand,staleHistory,learning,associations:new Map<string,'background'|'conflict'>(),carried:new Set<string>(),dependencyKeys,passages:[] as string[],locked,title,stale,catalog,allowed,eligible,manualOnly,verifyAccess,reviewedBaseline,mirrorsSaved,baseline:digest([t,baseline]),digest:range};
+ return {maySelectGoal:(key:string)=>!!gsa&&!scope.exclude.includes(key)&&permitted(key),gsa:draft,historicalReads,omitted,use,localProgress,background,decisionReferences,coveredCase,privateTurn,restore,focus:focus?.key,expand,staleHistory,learning,associations:new Map<string,'background'|'conflict'>(),carried:new Set<string>(),dependencyKeys,passages:[] as string[],locked,title,stale,catalog,allowed,eligible,manualOnly,verifyAccess,reviewedBaseline,mirrorsSaved,baseline:digest([t,baseline]),digest:range};
 }

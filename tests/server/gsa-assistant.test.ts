@@ -1645,3 +1645,132 @@ test('U3 legal dependencies never obscure invalid outline, add or batch structur
   assert.throws(()=>check({edit:{...edit,dependencies:[b!.nodeId]}},current),{message:'dependency'});
  }
 });
+
+async function handoffPair(t:TestContext){
+ const f=await fixture(t),r=f.host.management,w=f.host.workspace.id;
+ const base=()=>({workspaceId:w,operationId:randomUUID()});
+ const create=async(name:string,accept:boolean)=>{
+  const c=f.add(name);
+  const {definition}=r.goals.write({...base(),action:'create',name:'原目标'+name,purpose:'',criterion:'月末核对',scope:'',period:''});
+  r.goals.link({...base(),caseId:c.id,expectedRevision:c.revision,goalId:definition.id,version:1});
+  const x=r.createTask({...base(),caseId:c.id,name:'保留数据',summary:'留出一部分作为参照',
+   initialBrief:{body:'保密说明书',references:[],providedBy:'本人'}});
+  const h=(await r.collaboration.prepare({...base(),id:x.id,expectedRevision:x.revision,expectedCollaborationRevision:0,
+   expectedBriefVersion:1,kind:'initial',predecessorId:null,recipient:'保密承接人',visibility:'restricted',publicSummary:'',
+   referenceKeys:[],contentIds:[],requirementsConfirmed:true,note:'保密备注'})).handoff!;
+  const view=()=>r.collaboration.view(w,x.id);
+  const fact=async(kind:'sent'|'accepted'|'started')=>{
+   const v=view();
+   await r.collaboration.fact({...base(),id:x.id,expectedRevision:v.item.revision,expectedCollaborationRevision:v.revision,
+    handoffId:h.id,kind,evidence:'保密证据',occurredAt:null,materialsProvided:true,rightsDisposition:'',priorStateBasis:''});
+  };
+  await fact('sent');if(accept)await fact('accepted');
+  const a=await f.open(r.get('case',w,c.id));await a.call('create',{target:a.target});
+  return {a,c,x,h,fact,view,key:'task:'+x.id,definition};
+ };
+ return {f,r,w,base,one:await create('甲',false),two:await create('乙',true)};
+}
+
+test('U4 case task progress is a dual-authorized metadata subset, never a directory hit or cross-case detail',async t=>{
+ const {f,one,two}=await handoffPair(t);
+ assert.equal(one.view().item.status,two.view().item.status);
+ for(const [local,other] of [[one,two],[two,one]] as const){
+  const {a,key,view}=local;await a.grant();
+  const start=f.calls.length;
+  f.queue.push(search(''),search(key),search(other.key));
+  await a.call('send',await a.prepare('核对原交接。'));
+  const directory=resultAt(f.calls,start+1),read=resultAt(f.calls,start+2),cross=resultAt(f.calls,start+3);
+  assert(!JSON.stringify(directory).includes('localProgress'));
+  assert.deepEqual(read.localProgress,{scope:'本机交接记录',stage:local===one?'sent':'accepted',version:view().revision,
+   briefVersion:1,blocked:false,paused:false});
+  assert.equal(cross.localProgress,'当前资料不能核实交接');
+  assert.doesNotMatch(f.calls.slice(start).join(''),/保密承接人|保密说明书|保密备注|保密证据/);
+  assert(!f.calls.slice(start).join('').includes(local.h.id));
+ }
+ for(const excluded of [['progress:'+two.x.id],['handoff:'+two.h.id],['brief:'+two.x.id+':1']]){
+  await two.a.grant(excluded);
+  const start=f.calls.length;
+  f.queue.push(search(two.key));await two.a.call('send',await two.a.prepare('核对业务进展'));
+  assert.equal(resultAt(f.calls,start+1).localProgress,'当前资料不能核实交接');
+  assert.doesNotMatch(f.calls.slice(start).join(''),/本机交接记录|保密承接人/);
+ }
+});
+
+test('U4 original handoff survives one reuse and one actual addition with a dependency; changed facts expire preview',async t=>{
+ const {f,one,two,w,r}=await handoffPair(t);
+ for(const record of [one,two]){
+  const {a,key,x,view,c}=record;await a.grant();
+  const original=view();
+  const data={outline:{goal:'沿用目标',strategies:[{title:'抽查',actions:[
+   {key:'prior',title:'保留参照',brief:'按原定方案',assignee:'在办'},
+   {key:'review',title:'核对比例',brief:'对照清单',condition:'收到保留结果后',assignee:'本人',mode:'self',after:['prior']}]}]},
+   matches:[{action:'prior',key,reason:'核对本案已交接的参照工作'}]};
+  f.queue.push(search(key),proposal(a.draftId,[key],data));
+  const sent=await a.call('send',await a.prepare('根据本案交接拟稿。'));
+  const v=await a.call('generate',previewBase(sent)),args=previewBase(v);
+  const p=await a.call('preview',{...args,key:'',picks:{}});
+  assert.equal(p.counts.pending,1);
+  const picks={[p.actions[0].nodeId]:x.id};
+  const chose=await a.call('preview',{...args,key:p.key,picks});
+  assert.equal(chose.counts.new,1);assert.equal(chose.counts.reuse,1);
+  const request={...args,key:chose.key,picks,operationId:randomUUID(),draftId:a.draftId};
+  if(record===one){
+   const late=await a.view();await one.fact('accepted');
+   assert.notEqual((await a.view()).range,late.range);
+   await a.call('submit',request,409);assert.equal(r.strategies.view(w,c.id).tasks.length,1);
+   continue;
+  }
+  const receipt=await a.call('submit',request);
+  assert.deepEqual(await a.call('submit',request),receipt);
+  assert.equal(r.goals.caseView(w,c.id).definition?.id,record.definition.id);
+  assert.deepEqual(original,view());assert.equal(r.strategies.view(w,c.id).tasks.length,2);
+  await f.reopen();
+  assert.deepEqual(await a.call('submission',{conversation:'',draftId:a.draftId,operationId:request.operationId}),receipt);
+  const plan=await a.call('case-plans',{conversation:'',caseId:c.id,talk:receipt.operationId});
+  assert.equal(plan.items[0].nodes.find((z:{id:string})=>z.id===x.id).effect,'reuse');
+  const follow=plan.items[0].nodes.find((z:{effect:string;kind:string})=>z.kind==='action'&&z.effect==='new');
+  assert.equal(follow.condition,'收到保留结果后');
+  assert.deepEqual(follow.dependencies,[p.actions[0].nodeId]);
+ }
+});
+
+test('U4 actual task authorization mirror, progress changes and revocation exclude old reads',async t=>{
+ const {f,two}=await handoffPair(t);
+ const {a,x,key,view}=two;
+ const taskView=()=>a.call('create',{conversation:randomUUID(),target:{kind:'task',object:x.id,version:view().item.revision}});
+ const progress='progress:'+x.id;
+ await a.grant();
+ assert((await taskView()).authorized.includes(progress));
+ const read=async()=>{
+  const at=f.calls.length;f.queue.push(search(key));
+  await a.call('send',await a.prepare('核实进度'));
+  return resultAt(f.calls,at+1).localProgress;
+ };
+ assert.equal((await read()).stage,'accepted');
+ const before=await a.prepare('请核查');
+ await two.fact('started');
+ const at=f.calls.length;await a.call('send',before,409);assert.equal(f.calls.length,at);
+ assert.equal((await read()).stage,'running');
+ assert(!f.calls[at]!.includes('本机交接记录'));
+ await a.grant([progress]);
+ assert(!(await taskView()).authorized.includes(progress));
+ assert.equal(await read(),'当前资料不能核实交接');
+ const previous=await a.view(),policy=await a.call('policy');
+ await a.call('policy-save',{revision:policy.revision,change:{type:'grant',operation:randomUUID(),range:previous.range,
+  modelRevision:previous.model.revision,grant:{mode:'workspace',business:true,knowledge:false,future:false}}});
+ assert(!(await taskView()).authorized.includes(progress));
+ assert.equal(await read(),'当前资料不能核实交接');
+ const late=await a.prepare('核对交接'),p=await a.call('policy');
+ await a.call('policy-save',{revision:p.revision,change:{type:'revoke'}});
+ const count=f.calls.length;await a.call('send',late,409);assert.equal(f.calls.length,count);
+});
+
+test('U4 optional first read may be unavailable but must not swallow a conflict or withdrawal',async t=>{
+ const {optionalProgress}=await import('../../src/server/assistant-sources.ts');
+ const {RootCommandError}=await import('../../src/server/root-commands.ts');
+ const {two}=await handoffPair(t);
+ assert.deepEqual(optionalProgress(two.view),two.view());
+ assert.equal(optionalProgress(()=>{throw Error('合成进展不可用');}),undefined);
+ for(const code of ['REVISION_CONFLICT','FORBIDDEN'] as const)
+  assert.throws(()=>optionalProgress(()=>{throw new RootCommandError(code);}),{code});
+});
