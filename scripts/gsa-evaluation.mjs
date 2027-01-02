@@ -207,3 +207,40 @@ export function accountV3(events) {
   const m5 = current ? 1 : 0;
   return {...sum, m5, main: sum.turns - m5};
 }
+
+// Evidence consistency only. The independent reader still has to judge
+// authorization, content, dates relative to the run, and required dependencies.
+export function checkReadback({nodes,receipt,items,duties}) {
+  assert.equal(receipt.state,'committed');
+  assert.equal(receipt.newCase,true);
+  const index=(rows,n)=>{
+    slots(rows,n);
+    const result=new Map(rows.map(x=>[x.nodeId,x]));
+    assert.equal(result.size,n);
+    return result;
+  };
+  const plan=index(nodes,7),bindings=index(receipt.bindings,7),actual=index(items,7);
+  const assignments=index(duties,4),schedule=index(receipt.intents,2);
+  assert.equal(new Set(receipt.bindings.map(b=>b.id)).size,7);
+  assert.deepEqual(nodes.map(n=>n.kind).sort(),['action','action','action','action','goal','strategy','strategy']);
+  for(const [key,n] of plan){
+    const b=bindings.get(key),a=actual.get(key);
+    assert(key&&b?.id&&a?.current);
+    for(const k of ['id','kind','effect'])assert.equal(b[k],a[k]);
+    assert.equal(b.kind,n.kind);
+    assert.equal(b.effect,'new');
+    if(n.kind!=='action')continue;
+    const d=assignments.get(key),i=schedule.get(key);
+    assert(d&&d.object===b.id&&d.brief.current===''&&d.brief.draft.trim());
+    assert(n.mode==='self'||n.mode==='handoff');
+    assert.deepEqual(a.dependencies,n.dependencies);
+    for(const k of ['day','due','mode','recipient'])assert.equal(a[k],n[k]??'');
+    assert.equal(a.current.due,n.due);
+    assert.equal(d.duty.mode,n.mode);
+    assert.equal(d.duty.recipient,n.recipient??'');
+    if(n.day)assert(i&&i.taskId===b.id&&i.day===n.day&&i.action===(n.mode==='self'?'self':'prepare'));
+    else assert.equal(i,undefined);
+  }
+  for(const key of schedule.keys())assert(assignments.has(key));
+  return true;
+}
