@@ -1844,3 +1844,104 @@ test('U5 refusal verbs and questions cannot be mistaken for a resource or an ins
  }
  await f.reopen();assert.equal((await a.read()).revision,1);
 });
+
+test('R2 private qualifier stays local across proposal, history and restart',async t=>{
+ const f=await fixture(t),a=await f.open();
+ await a.call('create',{target:a.target});await a.grant();
+ const request='请拟行动方案。不要发送。我的私下意见“琥珀试样”只用于此次讨论，别放进任务内容。';
+ f.queue.push(proposal(a.draftId));
+ await a.call('send',await a.prepare(request));
+ assert.equal((await a.read()).revision,2);
+ assert(f.calls[0]!.includes('不要发送'));
+ assert.equal((await a.view()).exchanges[0].question,request);
+ await f.reopen();
+ const p=proposal(a.draftId,[],{questions:['琥珀 试样']});
+ p.args.expectedRevision='2';
+ f.queue.push(p);
+ await a.call('send',await a.prepare('请修订方案。'));
+ assert.equal((await a.read()).revision,2);
+ assert(!JSON.stringify([f.calls,f.host.management.assistant.policy.history()]).includes('琥珀'));
+});
+
+test('R2 uncertainty, read-only scope and private turn remain read only',async t=>{
+ const f=await fixture(t),a=await f.open();
+ await a.call('create',{target:a.target});await a.grant();
+ for(const request of ['请拟方案。我的私下意见山岚只用于此次讨论。','请拟方案。私下意见“山岚”只用于本次讨论。','请拟方案。我的私下意见“山岚”别放进任务。不要写稿。']){
+  await a.call('send',await a.prepare(request));
+  assert(!f.calls.at(-1)!.includes('aurora_propose_gsa_patch'));
+  assert(!f.calls.at(-1)!.includes('山岚'));
+ }
+ assert.equal((await a.read()).revision,1);
+});
+
+test('R2 exact local span, independent instruction, deny ambiguity and reject contaminated fields',async()=>{
+ const {discretion}=await import('../../src/server/gsa-discretion.ts');
+ const {explicitlyDrafts}=await import('../../src/server/gsa-permission.ts');
+ const secret='合成雾蓝',request='请拟行动方案。不要发送。',prefix='我的私下意见“'+secret+'”';
+ for(const limit of ['只用于此次讨论','别放进任务内容','只用于此次讨论，别放进任务内容']){
+  const part=prefix+limit+'。';
+  for(const text of [part+request,request+part]){
+   const d=discretion(text,text,[]);
+   assert(explicitlyDrafts(d.question.visible));
+   const payload={input:[{role:'user',content:[{type:'input_text',text}]}]};
+   d.project(payload);
+   assert(!JSON.stringify(payload).includes(secret));
+   assert(JSON.stringify(payload).includes('不要发送'));
+   assert(!d.origin.visible.includes(secret));
+   for(const key of ['title','brief','recipient','condition','deliverable','acceptance','questions','constraints','materials','reason','choices'])
+    assert(!d.permits({patch:{[key]:['合成，雾蓝']}}),key);
+   assert.throws(()=>d.project({messages:[{role:'user',content:text},{role:'tool',content:secret}]}));
+  }
+  for(const owner of ['同事说“请拟方案”。','同事建议拟稿。','请提建议。','请只讨论。','请拟方案。不要写稿。','我只问能否起草。']){
+   const d=discretion(owner+part,'',[]);
+   assert(!explicitlyDrafts(d.question.visible));
+  }
+ }
+ for(const text of ['请根据我的意见拟方案。'+prefix+'只用于此次讨论。',request+prefix+'不要写整稿。',request+'他人说「'+prefix+'只用于此次讨论」。',request+secret+'。'+prefix+'只用于此次讨论。']){
+  const d=discretion(text,text,[]);
+  assert(d.question.uncertain);
+  assert(!d.question.visible.includes(secret));
+ }
+});
+
+test('R2 new private limitation resets earlier authorized context and guards source results',async t=>{
+ const f=await fixture(t),item=f.add('私有合成紫藤'),a=await f.open();
+ await a.call('create',{target:a.target});await a.grant();
+ await a.call('send',await a.prepare('讨论私有合成紫藤'));
+ assert(f.calls[0]!.includes('私有合成紫藤'));
+ const from=f.calls.length;
+ f.queue.push({name:'aurora_search_sources',args:{query:'focus:'+item.id,offset:'0'}});
+ await a.call('send',await a.prepare('我的私下意见“私有合成紫藤”只用于此次讨论。请拟方案。'));
+ assert(f.calls.length>=from+2);
+ assert(!JSON.stringify(f.calls.slice(from)).includes('私有合成紫藤'));
+ assert.equal((await a.read()).revision,1);
+});
+
+test('R2 malformed qualifier cannot retrieve sources and a precise new instruction can recover',async t=>{
+ const f=await fixture(t),item=f.add('合成苔痕'),a=await f.open();
+ await a.call('create',{target:a.target});await a.grant();
+ f.queue.push({name:'aurora_search_sources',args:{query:'focus:'+item.id,offset:'0'}});
+ await a.call('send',await a.prepare('请拟方案。我的私下意见“合成苔痕只用于此次讨论。'));
+ assert(!f.calls[0]!.includes('aurora_search_sources'));
+ assert(!f.calls.some(x=>x.includes('合成苔痕')));
+ assert.equal((await a.read()).revision,1);
+ f.queue.push(proposal(a.draftId));
+ await a.call('send',await a.prepare('请拟方案。我的私下意见“合成苔痕”只用于此次讨论。'));
+ assert.equal((await a.read()).revision,2);
+ assert(!f.calls.some(x=>x.includes('合成苔痕')));
+});
+
+test('R2 reported request and reordered or partial private statements cannot authorize or enter a proposal',async()=>{
+ const {discretion}=await import('../../src/server/gsa-discretion.ts');
+ const {explicitlyDrafts}=await import('../../src/server/gsa-permission.ts');
+ assert(!explicitlyDrafts('同事说：请拟方案。'));
+ const d=discretion('请拟方案。我的私下意见“春杏南桥门店暂停试点”只用于此次讨论。','私下意见不进任务。',[]);
+ assert(!d.unresolved);
+ for(const s of ['暂停春杏南桥门店试点','春杏南桥','春杏南桥门店'])assert(!d.permits({questions:[s]}));
+});
+
+test('R2 a later business recommendation does not turn the owner instruction into a report',async()=>{
+ const {explicitlyDrafts}=await import('../../src/server/gsa-permission.ts');
+ assert(explicitlyDrafts('请今天直接拟一份在这里审阅的行动方案，分两部分。之后我提下一步建议，缺项列为限制。不要发送。'));
+ for(const text of ['同事建议，请拟方案。','对方的原话：请拟方案。','举例：起草行动方案。'])assert(!explicitlyDrafts(text));
+});

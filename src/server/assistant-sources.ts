@@ -1,3 +1,4 @@
+import {privateScope,type discretion} from './gsa-discretion.ts';
 import {localBusiness} from './business.ts';
 import {outcomeKey} from '../shared/knowledge-impact.ts';
 import {memoryDocument} from './memory-document.ts';
@@ -50,7 +51,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
   let draft;
   try{draft=api.drafts.bound(thread.conversation);}catch{invalid();}
   if(draft.target?t.kind!=='case'||id!==draft.target.caseId||v!==draft.target.version:t.kind!=='workspace')invalid();
-  return {...draft,read:new Set<string>(),proposal:undefined as {patch:unknown;sources:string[]}|undefined};
+  return {...draft,privacy:undefined as ReturnType<typeof discretion>|undefined,read:new Set<string>(),proposal:undefined as {patch:unknown;sources:string[]}|undefined};
  }
  // A sealed discussion is read-only. Never expose it as an editable draft.
  const draft=t.part==='gsa'&&!sealed?bind():undefined;
@@ -833,7 +834,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
   }
   if(grant.memory&&grant.future&&grant.mode==='workspace'){
    // Stable framing survives the turn clearing the editor. No learning writes.
-   const query=gsa.content.intent.trim().toLowerCase();
+   const query=privateScope(gsa.content.intent).visible.trim().toLowerCase();
    for(const hit of api.assistant.policy.recall(query,id,scope.exclude)){
     if(!permitted(hit.key))continue;
     memories.push(hit.key);add(hit.key,hit.title,hit.link,'full',hit.text);
