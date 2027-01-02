@@ -1515,3 +1515,16 @@ test('U2 distinguish the object of external delivery from a refusal to write or 
  assert(allowsDraft('请拟个方案，不要向客户发送草稿。'));
  assert(!allowsDraft('请拟个方案，不要提交或保存草稿。'));
 });
+
+test('U2 a shared negative requires every transfer verb to describe an external act',async()=>{
+ const {allowsDraft}=await import('../../src/server/gsa-permission.ts');
+ for(const first of ['不要提交','暂不发送','不向客户发送','不要把草稿发给客户']){
+  for(const join of ['或','或者','和','及','以及','并且','、','并','同时','且','再']){
+   const q='请拟稿，'+first+join;
+   for(const next of ['改稿','调整草稿','编辑草稿','更改草稿','保存草稿','起草','修改草稿','记录','更动','落盘','更新','处理它']){
+    assert(!allowsDraft(q+next),q+next);
+   }
+   for(const next of ['提交','发送草稿','联系对方','外发'])assert(allowsDraft(q+next),q+next);
+  }
+ }
+});
