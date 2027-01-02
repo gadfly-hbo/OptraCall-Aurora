@@ -250,6 +250,8 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
     const exact=scope.eligible.find(x=>x.key===query);
     if(scope.learning&&!exact&&/^(?:memory|record|brief|task):/u.test(q))
      return JSON.stringify({total:0,items:[],notice:'此引用在当前范围不可用。可按业务词或目录中的本轮引用查找。'});
+    if(scope.gsa&&!exact&&/^(?:task|case|focus|record|knowledge|goal|strategy|plan|business|memory|material):/u.test(q))
+     return JSON.stringify({scope:'authorized',total:0,items:[],notice:'此引用在当前范围不可用，可查看获准目录。'});
     if(scope.gsa&&exact&&start>=exact.text.length)invalid();
     // Local semantic projection sees only eligible knowledge locators.
     // Its output can order the directory, never widen the readable set.
@@ -257,6 +259,7 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
     const termQuery=related?related[1]!:q;
     let semantic:{state:string;complete:boolean}|undefined;
     let matches=scope.eligible.filter(x=>!termQuery||x.title.toLowerCase().includes(termQuery)||x.text.toLowerCase().includes(termQuery));
+    const textHits=matches.length;
     if(related){
      const candidates=scope.eligible.filter(x=>x.level==='full'&&x.key.startsWith('knowledge:'));
      const rows=candidates.map(x=>{
@@ -278,6 +281,14 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
       .map(({draft,version,adoption,adoptedAt,businessEffect})=>({draft,version,adoption,adoptedAt,businessEffect})):undefined;
     const level=exact?.level==='full'&&(start>0||exact.text.length>6000)?'excerpt':exact?.level;
     const read=scope.gsa&&exact&&level?{key:exact.key,digest:exact.digest,start,end:Math.min(start+6000,exact.text.length),level}:undefined;
+    // Directory completeness concerns only this authorized query. A page
+    // never proves that the underlying materials have been read.
+    const next=start+found.length;
+    const listing=scope.gsa&&!exact?{
+     scope:'authorized',textHits,nextOffset:next<matches.length?next:null,
+     complete:start<=matches.length&&next>=matches.length&&(semantic?.complete??true),
+     ...(semantic||termQuery&&!matches.length?{notice:'仅限当前获准范围。未命中不代表不存在，空查询可查业务目录。'}:{})
+    }:undefined;
     const result=exact?{...(usage?.length?{usage}:{}),...(exact.key==='guide:guide-settings'?{currentSettings}:{}),key:exact.key,title:exact.title,use:scope.use(exact),level:scope.gsa?level:exact.level,start,total:exact.text.length,
        endExclusive:Math.min(exact.text.length,start+6000),complete:start===0&&exact.text.length<=6000,
        nextOffset:start+6000<exact.text.length?start+6000:null,text:exact.text.slice(start,start+6000)}
@@ -288,7 +299,7 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
         const preview=[data.ownerCorrection,data.inference?.method??data.quote??data.observation,data.inference?.boundary??data.condition??data.context].filter(Boolean).join(' · ');
         return {key:x.key,ref:reference(x.key),title:x.title,use:scope.use(x),preview:[...preview].slice(0,96).join(''),truncated:[...preview].length>96};
        })}
-     :{total:directory?.total??matches.length,start,...(semantic?{semantic}:{}),
+     :{total:directory?.total??matches.length,start,...listing,...(semantic?{semantic}:{}),
        ...(directory?.discovery&&!directory.discovery.complete?{
         notice:'仅为当前可核范围内的线索，补查不完整，不代表不存在。按需查阅原件或浏览 @experience。',
         ...(directory.discovery.next?{nextQuery:'@experience+'+directory.discovery.next+' '+q}:{})}:{}),

@@ -1049,6 +1049,8 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
   if(/^memory:[a-f0-9-]{36}:/.test(x.key)&&JSON.parse(x.text).kind==='decision')return x.key.split(':')[1];
  }
  function use(x:ReadSource){
+  if(gsa&&t.kind==='case'&&x.key.startsWith('task:')&&x.level==='summary')
+   return discoveryTasks.has(x.key)?'非本案任务，仅参考，主归属不变':'本案任务，是否沿用由本人选择';
   if(x.key.startsWith('impact:'))return '旧依据不可新用。仅列有记录的去向，未列出不代表无影响';
   if(x.key.includes(':supplement:'))return '退回事实与当时要求，未验收';
   if(linkedMethods.has(x.key))return '源自当前引用资料的既有方法及适用条件';
