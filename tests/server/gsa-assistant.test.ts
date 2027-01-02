@@ -1484,3 +1484,18 @@ test('U2 read-only intent survives fillers, separate explicit changes can follow
  }
  for(const q of ['请拟稿，价格不调整。','明天核对收入','在原稿上增加一项核查','核对库存后再拟稿'])assert(allowsDraft(q),q);
 });
+
+test('U2 punctuation cannot turn parallel business limits into a veto or conceal a draft refusal',async()=>{
+ const {allowsDraft}=await import('../../src/server/gsa-permission.ts');
+ for(const first of ['不调整价格','暂不调整价格','价格不动','暂不提交','不向客户发送']){
+  for(const join of ['，','，也','也','且','并且','同时','又','和','或']){
+   for(const [allow,limits] of [[true,['不发给客户','不要联系客户','不外发','先不改报价']],
+    [false,['别动它','不要改稿','不要保存','暂不写入','不留存','先不要动']]] as const){
+    for(const last of limits){
+     const s='请拟稿，'+first+join+last;
+     assert.equal(allowsDraft(s),allow,s);
+    }
+   }
+  }
+ }
+});

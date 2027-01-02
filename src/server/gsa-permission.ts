@@ -27,7 +27,9 @@ function limitedToBusiness(clause:string,tail:string){
 }
 
 export function allowsDraft(input:string){
- const text=input.normalize('NFKC').replace(/\s+/gu,'');
+ // Parallel limits must each pass, with or without a comma.
+ const text=input.normalize('NFKC').replace(/\s+/gu,'')
+  .replace(/(?:并且|而且|同时|以及|也|且|又|和|或|并)(?=(?:暂时?|先|仍然)?(?:不|别|勿|拒绝|禁止|无需))/gu,',');
  if(!text||onlyRead.test(text))return false;
  // Quoted examples cannot supply the positive request. A read alone never implies a change.
  const own=text.replace(/“[^”]*”|「[^」]*」|"[^"]*"|‘[^’]*’|『[^』]*』/gu,'');
