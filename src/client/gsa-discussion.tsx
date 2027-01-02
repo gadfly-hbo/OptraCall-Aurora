@@ -490,7 +490,7 @@ export function Discussion({directory:d,draftId,caseId,first,go,menu,home,change
  {content&&!single?<Outline content={content}/>:<p>{uiText('暂无可展示方案')}</p>}
  {!single&&<button className="gs-primary" disabled={busy||blocked||!content||!complete(content)||!!waiting||!!input.trim()||unknown||!plan?.generated&&last?.state!=='done'}
  onClick={()=>void run(generate)}>{uiText(plan?.generated?'查看初稿':'确认讨论，生成初稿')}</button>}
- {content?.nodes?.length&&view?.draftRevision?<button className="text-link" disabled={busy||!!waiting||!!input.trim()||unknown}
+ {content&&view?.draftRevision&&view.draftRevision>1?<button className="text-link" disabled={busy||!!waiting||!!input.trim()||unknown}
  onClick={()=>void run(()=>loadVersions(''))}>{uiText('版本')} {view.draftRevision}</button>:null}
  <small>{uiText(input.trim()&&content&&complete(content)?'请先发送或清空意见。':'此时不会创建正式任务。')}</small>
  <button className="text-link" disabled={busy||blocked&&!!input.trim()||!session&&!!input.trim()} onClick={()=>void run(async()=>{

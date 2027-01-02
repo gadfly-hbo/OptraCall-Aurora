@@ -39,7 +39,7 @@ function Differences({before,after,caseLabel}:{before:Content;after:Content;case
  compare(uiText('已记录的条件'),before.constraints,after.constraints);
  compare(uiText('待定'),before.questions,after.questions);
  compare(uiText('独立任务'),before.single?.title,after.single?.title);
- compare(uiText('截止日期'),before.single?.due,after.single?.due);
+ compare(uiText('截止日期'),before.single?.due||'',after.single?.due||'');
  if(JSON.stringify(before.cases)!==JSON.stringify(after.cases)){
   const labels=(items?:string[])=>items?.map(id=>caseLabel(id)??uiText('待核对')).join(' · ')||'—';
   lines.push(uiText('归属候选')+'　'+labels(before.cases)+' → '+labels(after.cases));
@@ -54,9 +54,11 @@ function Differences({before,after,caseLabel}:{before:Content;after:Content;case
  for(const x of old.values())lines.push(uiText('移除')+' '+left.get(x.nodeId)+' · '+x.title);
  return <>{lines.length?lines.map((line,i)=><p key={i}>{line}</p>):<p>{uiText('方案内容相同')}</p>}</>;
 }
-function Snapshot({value}:{value:Content}){
+function Snapshot({value,caseLabel}:{value:Content;caseLabel:CaseLabel}){
  const labels=names(value);
  return <details><summary>{uiText('查看这份草稿')}</summary><p>{value.intent}</p>
+ {value.single&&<p>{uiText('独立任务')} · {value.single.title}<br/>{uiText('截止日期')} · {value.single.due||'—'}</p>}
+ {!!value.cases?.length&&<p>{uiText('归属候选')} · {value.cases.map(id=>caseLabel(id)??uiText('待核对')).join(' · ')}</p>}
  {value.nodes?.map(x=><p key={x.nodeId}><strong>{labels.get(x.nodeId)} · {x.title}</strong>
  {x.parent&&' · '+labels.get(x.parent)}{x.kind==='action'&&' · '+(x.assignee||uiText('待分工'))}
  {x.due&&' · '+uiText('截止日期')+' '+x.due}
@@ -82,7 +84,7 @@ export function VersionDialog({entries,selected,current,revision,busy,close,sele
  {row&&entries.content?<section className="gv-detail">
  {entries.previous&&<><strong>{uiText('与前版相比')} · V{row.base}</strong>
  <Differences caseLabel={caseLabel} before={entries.previous} after={entries.content}/></>}
- <Snapshot value={entries.content}/>
+ <Snapshot value={entries.content} caseLabel={caseLabel}/>
  {old&&<><strong>{uiText('恢复后相对当前版本的变化')} · V{revision}</strong>
  <Differences caseLabel={caseLabel} before={current} after={entries.content}/><small>{uiText('当前版本会保留，不重发讨论。')}</small></>}
  <button className="text-link" disabled={busy} onClick={()=>select('')}>{uiText('返回版本列表')}</button>
