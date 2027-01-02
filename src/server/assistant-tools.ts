@@ -285,7 +285,8 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
      complete:start<=matches.length&&next>=matches.length&&(semantic?.complete??true),
      ...(semantic||termQuery&&!matches.length?{notice:'仅限当前获准范围。未命中不代表不存在，空查询可查业务目录。'}:{})
     }:undefined;
-    const result=exact?{...(usage?.length?{usage}:{}),...(exact.key==='guide:guide-settings'?{currentSettings}:{}),key:exact.key,title:exact.title,use:scope.use(exact),level:scope.gsa?level:exact.level,start,total:exact.text.length,
+    const progress=scope.gsa&&exact?.key.startsWith('task:')&&start===0?{localProgress:scope.localProgress(exact)}:{};
+    const result=exact?{...progress,...(usage?.length?{usage}:{}),...(exact.key==='guide:guide-settings'?{currentSettings}:{}),key:exact.key,title:exact.title,use:scope.use(exact),level:scope.gsa?level:exact.level,start,total:exact.text.length,
        endExclusive:Math.min(exact.text.length,start+6000),complete:start===0&&exact.text.length<=6000,
        nextOffset:start+6000<exact.text.length?start+6000:null,text:exact.text.slice(start,start+6000)}
      :q==='@experience'&&directory?{notice:'仅为可探索线索，未经匹配。回读原文再判断条件和反例。',start,
