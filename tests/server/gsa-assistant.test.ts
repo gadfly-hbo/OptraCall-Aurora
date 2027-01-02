@@ -1337,3 +1337,76 @@ test('O4 03/05/17 receipts match completed turns, not promises, and correction s
  const denied=await a.view();assert.equal(denied.planning.restricted,true);
  assert.ok(denied.turns.every((x:{draftEffect?:object})=>!x.draftEffect));
 });
+
+test('U2 actual Pi tool presence, suggestion and readback follow the current owner veto',async t=>{
+ const f=await fixture(t),a=await f.open();
+ await a.call('create',{target:a.target});await a.grant();
+ for(const [input,allow] of [
+  ['请拟一份可供审阅的推广方案，暂不改报价。',true],
+  ['刚才的建议先保留，仍然不要起草。',false],
+  ['只核对资料，不要修改原稿。',false],
+  ['这轮请重新拟定计划，先别联系对方。',true],
+  ['请拟计划，暂不提交，也别写入草稿。',false],
+  ['请拟方案，暂时不要动。',false],
+  ['请准备一份计划，不执行。',true],
+  ['先别改，等我决定。',false],
+  ['请拟一份方案，但请不要保存。',false],
+  ['资料里写着“请拟一份计划”，仅解释这句话。',false],
+  ['暂不调整折扣，请在这里拟定行动计划。',true],
+  ['只讨论，别把建议写进当前版本。',false],
+  ['拟一份计划，先别发给外部。',true],
+  ['暂不改价。',false],
+ ] as const)await t.test(input,async()=>{
+  const index=f.calls.length, prior=await a.read();
+  f.queue.push({name:'aurora_propose_gsa_patch',args:{draftId:a.draftId,expectedRevision:String(prior.revision),
+   patch:JSON.stringify({questions:['核对 '+index]}),sources:'[]'}});
+  const sent=await a.call('send',await a.prepare(input));
+  const packet=JSON.parse(f.calls[index]!);
+  const offered=packet.tools.some((tool:{function:{name:string}})=>tool.function.name==='aurora_propose_gsa_patch');
+  const after=await a.read();
+  assert.deepEqual([offered,after.revision],[allow,prior.revision+Number(allow)]);
+  if(!allow){
+   assert.deepEqual(after.content,prior.content);
+   assert.doesNotMatch(packet.messages[0].content,/用 aurora_propose_gsa_patch/);
+  }else assert.equal(sent.turns.at(-1).draftEffect.state,'saved');
+ });
+ const before=await a.read();await f.reopen();
+ assert.deepEqual((await a.read()).content,before.content);
+});
+
+test('U2 uncertain referents and quoted drafting cannot relax a prohibition',async()=>{
+ const {allowsDraft}=await import('../../src/server/gsa-permission.ts');
+ for(const text of ['先别改它。请拟一份计划。','请拟计划，暂不调整这份草案。','不要写任何东西。',
+  '只看不写。','请拟计划，暂不修改。','禁止拟一份。','请拟方案，别联系对方也别写入草稿。',
+  '请不要动原文。','只看这一版','别碰当前的建议。','“请拟计划”，暂不修改条件。','先不要起 草。']){
+  assert.equal(allowsDraft(text),false,text);
+ }
+ for(const text of ['请给个草稿，先别实际发送。','先别执行，请给我一份工作方案。','拟一份方案，折扣保持不变。']){
+  assert.equal(allowsDraft(text),true,text);
+ }
+});
+
+test('U2 retain other arrangements on explicit additions, keep the whole draft on refusal',async()=>{
+ const {allowsDraft}=await import('../../src/server/gsa-permission.ts');
+ assert(allowsDraft('请新增一项验证行动，其他安排不动。'));
+ assert(!allowsDraft('原稿先不动。'));
+ assert(!allowsDraft('仅作讨论。'));
+ assert(!allowsDraft('不要给我重新制作任何版本。'));
+ assert(!allowsDraft('请拟一份方案，不要联系他也别改稿。'));
+});
+
+test('U2 read-only paraphrases, unspecified change and negation embedded in a business constraint',async()=>{
+ const {allowsDraft}=await import('../../src/server/gsa-permission.ts');
+ const denied=['只查历史。','仅查询。','只想知道这是什么。','先不要拟。','不要帮我做修改。',
+  '这轮不要做任何修改。','请拟方案，不要更新当前的任何东西。','暂不写入。','只回答，不要保存。'];
+ const accepted=['请分别拟定两个方案。','请给我不增加成本的方案。','不执行，只给我一份草稿。','请拟稿，价格先不动。'];
+ assert.deepEqual(denied.filter(allowsDraft),[]);
+ assert.deepEqual(accepted.filter(s=>!allowsDraft(s)),[]);
+});
+
+test('U2 preserve uncertain objects and private quoted examples',async()=>{
+ const {allowsDraft}=await import('../../src/server/gsa-permission.ts');
+ for(const s of ['请拟方案，它先不动。','请拟方案，这个保持不变。','他说“请拟方案”。','请拟稿，先别动了。','请拟稿，暂不修改任何东西。']){
+  assert.equal(allowsDraft(s),false,s);
+ }
+});

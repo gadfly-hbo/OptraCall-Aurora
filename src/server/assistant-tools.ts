@@ -82,6 +82,7 @@ export function assistantAccess(root:RootCommands){
 type AssistantPort=ReturnType<typeof assistantAccess>;
 import {rankMemory} from './memory-projection.ts';
 import {workDay} from '../shared/daily.ts';
+import {allowsDraft,postponesChanges} from './gsa-permission.ts';
 import {actionDates} from './gsa-work.ts';
 import {suggestion,validMatches} from './gsa-merge.ts';
 import {changes as changedFields,strings} from './gsa-content.ts';
@@ -175,11 +176,7 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
  // input, not quoted source content or an assistant interpretation.
  const ownerText=thread.input.trim();
  const readOnly=/(?:只|仅)(?:是|想|需|需要|要)?(?:问|读|解释|咨询|了解|回答)/u.test(ownerText);
- // Deferring a schedule does not defer a private plan proposal. Keep all
- // other vetoes intact, including a second refusal in the same turn.
- const vetoText=t.part==='gsa'?ownerText.replace(/暂不排期(?=[，,。；;！？\s]|$)/gu,''):ownerText;
- const deferred=/(?:先别|暂不|先不执行|不执行|不要执行|别执行|不生效|不要生效|未决定|没决定|不确定|保持不变|不变更|仅限本次|只限本次|只限这次|仅本次|仅这次|只在本次|只在这次|暂时不要|先不改|不要改|不用改|不要调整|不修改)/u.test(vetoText);
- const noLearning=scope.privateTurn||readOnly||deferred;
+ const noLearning=scope.privateTurn||readOnly||postponesChanges(ownerText);
  const changes=writing?null:explicitAttribute(t,thread.input),options:Suggestion['kind'][]=writing&&selection?['selection']:writing?kinds(t,selection).filter(x=>x!=='task'):kinds(t,selection);
  const selected=scope.eligible.find(x=>x.key.startsWith('brief:'));
  if(selection&&(t.kind!=='task'||t.part==='delivery'||t.part==='handoff'))conflict();
@@ -374,7 +371,7 @@ export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,s
  if(t.part==='gsa'){
   if(t.kind!=='case'&&t.kind!=='workspace')return [];
   const planning=tools.filter(tool=>tool.name==='aurora_search_sources'),g=scope.gsa;
-  if(!g||noLearning||selection)return planning;
+  if(!g||scope.privateTurn||selection||!allowsDraft(ownerText))return planning;
   planning.push({name:'aurora_propose_gsa_patch',description:'本轮可提交一次本人的局部草稿建议，保留约束和手改。成功结束讨论后才核准保存。无正式业务写入。',
    fields:{draftId:'当前草稿 ID',expectedRevision:'原样填写本轮当前草稿数据的 revision 数字字符串，不加一，不用会话版本',patch:'JSON 对象。可含 constraints 或 questions 字符串数组，add 含 kind (goal/strategy/action)、title、parent (根为 null)，或 edit 含 nodeId 和改动字段。一次修订多个不同节点可用 edit 数组（最多20项，不混用新增、查重或需本人确认的改写）。未改约束省略 constraints；补充约束须逐字保留每条原文再追加，不得改写旧条目。手改值只能提议由本人选择，不能代确认。指代不清用 choices 数组列出候选，每项只含 nodeId 和一个具体改动。首份方案使用 outline:{goal:标题,criterion:判断标准（可省略）,strategies:[{title,actions:[{title,assignee,due,brief}]}]}。分工明确的行动填写 mode(self 自做、handoff 拟外发)，仅 handoff 可填 recipient(拟接收人)。day 是本人安排，填写时须有 mode，拟外发仅记本人准备交接的日期。due 仅限明确的任务截止，不能照抄 day。未排期的 day 及无截止的 due 分别填空串。condition 记录待核前提，deliverable 交付要求，acceptance 验收方法。相对日可用非负整数 dayOffset 或 dueOffset 替代相应日期，按本轮今天换算。首稿可用本稿唯一字符串 key 和 after 键数组表示行动依赖，已有稿用 dependencies 稳定 ID 数组。说明书仅含工作所需内容，保留未定条件，不推测日期。独立单任务用 single:{title,day,due}，本人计划日 day 与截止日 due 分开，无需 mode，也可用相应 Offset。日期为 YYYY-MM-DD，未知用空串。发现可能重复的工作时，在 patch 顶层加 matches:[{action:首稿唯一行动 key 或标题，已有行动用 nodeId,key:本轮已读并列入 sources 的 task:键,reason:按工作内容和进度说明相似点与区别}]。不能替用户选择或重派。归属待定时只用 cases:[已读的 Case UUID]。',sources:'实际按 key 读取的依据键 JSON 数组，无则 []'},
    async run({draftId,expectedRevision,patch,sources},signal){
