@@ -30,6 +30,8 @@ const planHints={
  sourcesJSON:'请提供完整的 JSON 字符串数组，无则填 []。',
  patchShape:'核对 patch 对象、操作和日期、办理字段，不得改写受保护内容。',
  dates:'日期与对应 Offset 二选一，偏移量是非负整数。',
+ existingSingle:'已有单任务，按 single 给出完整任务，保留未改字段，不可用节点或 outline 覆盖。',
+ pendingCase:'归属待选择，不能代替本人选择或按不存在的节点改稿。',
  existingTree:'已有结构，用 add 或 edit，不要用 outline 覆盖。',
  outlineShape:'核对 outline 的 goal、strategies，每项策略有 title 和非空 actions。',
  actionFields:'每个首稿行动须含 title、assignee、brief 字符串，due 无截止可空。',

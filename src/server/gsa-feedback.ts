@@ -3,7 +3,7 @@ import {InvalidPlanField} from './pi/port.ts';
 import {parseStrictJson} from './json-input.ts';
 import {object,strings,type Content} from './gsa-content.ts';
 import {actionDates} from './gsa-work.ts';
-import {suggestion} from './gsa-merge.ts';
+import {InvalidMatch,suggestion} from './gsa-merge.ts';
 import {RootCommandError} from './root-commands.ts';
 
 function parse(value:string,code:'patchJSON'|'sourcesJSON'){
@@ -20,7 +20,13 @@ function invalid(error:unknown){
  if(!(error instanceof RootCommandError&&error.code==='INVALID_INPUT'))throw error;
 }
 
+function missingTree(c:Content){
+ return c.single?'existingSingle':c.cases?.length?'pendingCase':'nodeIdEmpty';
+}
+
 function shape(p:Record<string,unknown>,current:Content,linked:boolean){
+ if(current.single)return 'existingSingle';
+ if(current.cases?.length)return 'pendingCase';
  if('outline' in p){
   if(current.nodes?.length)return 'existingTree';
   if(!object(p.outline)||!Array.isArray(p.outline.strategies))return 'outlineShape';
@@ -54,7 +60,6 @@ function shape(p:Record<string,unknown>,current:Content,linked:boolean){
   if(edits.some(x=>object(x)&&'dependencies' in x))return 'dependency';
   if(Array.isArray(p.edit))return 'batch';
  }
- if('matches' in p)return 'matches';
  if(object(p.outline)&&Array.isArray(p.outline.strategies)&&p.outline.strategies.some(s=>
   Array.isArray(s.actions)&&s.actions.some((a:unknown)=>object(a)&&'after' in a)))return 'dependency';
  return 'outline' in p?'outlineShape':'patchShape';
@@ -77,12 +82,12 @@ export function checkProposal(patch:string,sources:string,read:ReadonlySet<strin
   if('edit' in delta){
    const edits=Array.isArray(delta.edit)?delta.edit:[delta.edit];
    if(edits.some(e=>!e||!current.nodes?.some(n=>n.nodeId===e.nodeId)))
-    throw new InvalidPlanField(current.nodes?.length?'nodeId':'nodeIdEmpty');
+    throw new InvalidPlanField(current.nodes?.length?'nodeId':missingTree(current));
   }
  }
  try{return {keys,delta,...suggestion(current,current,manual,delta,linked)};}
  catch(error){
   invalid(error);
-  throw new InvalidPlanField(restricted?'patchShape':shape(delta,current,linked));
+  throw new InvalidPlanField(restricted?'patchShape':error instanceof InvalidMatch?'matches':shape(delta,current,linked));
  }
 }

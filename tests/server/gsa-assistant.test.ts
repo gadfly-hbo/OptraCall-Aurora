@@ -1592,3 +1592,34 @@ test('U3 safe rejected shapes do not disclose hidden structure, and a bad depend
  assert.throws(()=>verify(edit,true),{message:'patchShape'});
  assert.throws(()=>verify(edit),{message:'nodeIdEmpty'});
 });
+
+test('U3 valid matches cannot hide an earlier cycle or produce a false match failure',async()=>{
+ const {checkProposal}=await import('../../src/server/gsa-feedback.ts');
+ const key='task:'+randomUUID(),matches=[{action:'a',key,reason:'相同任务'}];
+ const empty={intent:'项目',constraints:[],questions:[]};
+ const check=(p:object)=>checkProposal(JSON.stringify(p),JSON.stringify([key]),new Set([key]),'2027-01-02',empty,[],false,false);
+ const item=(key:string,after:string[])=>({key,title:key,assignee:'本人',brief:'对比',after});
+ for(const withMatch of [false,true]){
+  const patch=(cycle:boolean)=>({outline:{goal:'项目',strategies:[{title:'策略',
+   actions:[item('a',cycle?['b']:[]),item('b',['a'])]}]},...(withMatch?{matches}:{})});
+  assert.equal(check(patch(false)).matches.length,Number(withMatch));
+  assert.throws(()=>check(patch(true)),{message:'dependency'});
+ }
+});
+
+test('U3 no suggestion to create an outline over a single or a pending Case choice',async()=>{
+ const {checkProposal}=await import('../../src/server/gsa-feedback.ts');
+ const empty={intent:'项目',constraints:[],questions:[]};
+ const single={title:'明天办理',due:''};
+ const check=(extra:object,p:object,hidden=false)=>checkProposal(JSON.stringify(p),'[]',new Set(),'2027-01-02',{...empty,...extra},[],false,hidden);
+ for(const [extra,field] of [[{single},'existingSingle'],[{cases:[randomUUID()]},'pendingCase']] as const){
+  const edit={edit:{nodeId:randomUUID(),title:'修订'}};
+  for(const p of [edit,{add:{kind:'action',parent:null,title:'起稿'}}]){
+   assert.throws(()=>check(extra,p),{message:field});
+   assert.throws(()=>check(extra,p,true),{message:'patchShape'});
+  }
+ }
+ assert.throws(()=>check({single},{outline:impactOutline}),{message:'existingSingle'});
+ assert(check({single},{single:{...single,title:'今天办理'}}).changed.length);
+ assert(check({},{outline:impactOutline}).changed.length);
+});
