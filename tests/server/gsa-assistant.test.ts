@@ -1966,3 +1966,34 @@ test('R3 malformed nested strings report only an unclosed container at the faile
  check('{"a":[{"b":1]}',/第 3 层对象未闭合/u);
  for(const text of ['{}]','{"a":1,"a":2}','{"a":"]未完','{"a":bad}'])check(text,/^(?!.*未闭合)/u);
 });
+
+test('R4 expose whole-draft consequences without assigning on a mention or adding a review step',async t=>{
+ const f=await fixture(t),a=await f.open();
+ await a.call('create',{target:a.target});await a.grant();
+ f.queue.push(proposal(a.draftId,[],{outline:impactOutline,questions:['原范围？']}));
+ const v=await a.call('send',await a.prepare('请拟一份在这里可审阅的方案。'));
+ const [g,s,x,y,z]=v.planning.content.nodes;
+ const patch={questions:['新范围？'],edit:[
+  {nodeId:g.nodeId,title:'收窄目标'},{nodeId:s.nodeId,title:'小范围'},
+  {nodeId:x.nodeId,brief:'按许可检查依据，资料由运营提供。'},
+  {nodeId:y.nodeId,mode:'handoff',assignee:'运营',recipient:'运营',condition:'只办理获准部分。',dependencies:[x.nodeId]},
+  {nodeId:z.nodeId,acceptance:'本人按新范围核准，缺件即停。',dependencies:[y.nodeId]}]};
+ const q=proposal(a.draftId,[],patch);q.args.expectedRevision='2';f.queue.push(q);
+ const r=await a.call('send',await a.prepare('收窄范围，请修订方案。'));
+ assert.equal(r.draftRevision,3);
+ const content=r.planning.content;
+ assert.deepEqual(content.questions,patch.questions);
+ assert.deepEqual(content.constraints,v.planning.content.constraints);
+ for(const [i,{nodeId,...change}] of patch.edit.entries()){
+  assert.deepEqual(content.nodes[i],{...v.planning.content.nodes[i],...change,nodeId});
+ }
+ assert.equal(content.nodes[2].mode,'self');
+ const packet=JSON.parse(f.calls[0]!);
+ const system=packet.messages.find((m:{role:string})=>m.role==='system').content;
+ const declaration=packet.tools.find((t:{function:{name:string}})=>t.function.name==='aurora_propose_gsa_patch').function.parameters;
+ assert.match(system,/每项行动.*提交影响.*整稿.*新增/u);
+ assert.match(system,/问题.*审批.*验法/u);
+ assert.match(declaration.properties.patch.description,/首稿与增项.*依据.*判断.*无法核实/u);
+ assert.match(declaration.properties.patch.description,/资料.*办理/u);
+ assert.doesNotMatch(JSON.stringify(declaration),/门店|触达|名单|客群|留样|盘点/);
+});
