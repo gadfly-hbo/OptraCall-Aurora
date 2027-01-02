@@ -44,7 +44,12 @@ function limitedToBusiness(clause:string,tail:string){
  return change.test(tail)&&!!object&&!unclear.test(object);
 }
 
-export function allowsDraft(input:string){
+export function allowsDraft(input:string){return check(input,false);}
+export function explicitlyDrafts(input:string){
+ // Local separation needs an independent owner instruction, not a reported wish.
+ return check(input,true);
+}
+function check(input:string,explicit:boolean){
  // Parallel limits must each pass, with or without a comma.
  const text=input.normalize('NFKC').replace(/\s+/gu,'')
   .replace(/(?:并且|而且|同时|以及|也|且|又|和|或|并|、)(?=(?:暂时?|先|仍然)?(?:不|别|勿|拒绝|禁止|无需))/gu,',');
@@ -55,7 +60,7 @@ export function allowsDraft(input:string){
  // A verb inside a search object is not an instruction. A separate imperative may
  // follow a question, but an interrogative does not authorize its own answer.
  const clauses=own.split(/[,。.!;:、]|(?<=\?)|但是?|不过/u).map(predicate);
- const asks=clauses.some(s=>!question.test(s)&&!refusal.test(s)&&(
+ const asks=clauses.some(s=>(!explicit||/^(?:今天)?(?:直接)?(?:请|帮我)?(?:起草|拟|草拟|修订|写|制定|生成|调整|改稿|准备|设计|更新|补充|整理|新增|追加)/u.test(s))&&!question.test(s)&&!refusal.test(s)&&(
   !inquiry.test(s)&&request.test(s)||
   /(?:再|并|后)(?:请|帮我)?(?:起草|拟|写|修订|提建议|分组|安排|预留|规划|追加|新增)/u.test(s)
  ));
@@ -63,7 +68,7 @@ export function allowsDraft(input:string){
  // drafting request. A read-only instruction to the assistant still vetoes it.
  const access=asks?text.replace(/(?:只|仅)看《[^》]{1,60}》|我(?:只|仅)看[^,。.!?;:、]{1,16}(?:决定|定.{1,6}(?=[,。.!?;:、]|$))/gu,
   s=>draft.test(s)?s:''):text;
- if(onlyRead.test(access))return false;
+ if(explicit&&!asks||onlyRead.test(access))return false;
  if(!asks&&(clauses.some(s=>question.test(s)||inquiry.test(s))||own!==text&&draft.test(text)))return false;
  return text.split(split).every(clause=>{
   const resource=asks&&!draft.test(clause);
