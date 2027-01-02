@@ -1098,3 +1098,33 @@ test('T16 03/18 Pi multi-node revision commits one private snapshot and rejects 
  assert.equal(f.host.management.list('task',f.host.workspace.id).length,0);
  assert.equal(f.host.management.list('case',f.host.workspace.id).length,0);
 });
+
+test('O1 02/07/17 distinguish role from names in GSA, drop previous Pi tools on loss of scope',async t=>{
+ const f=await fixture(t),r=f.host.management,w=f.host.workspace.id,c=f.add('角色隔离');
+ const base=()=>({workspaceId:w,caseId:c.id,operationId:randomUUID()});
+ const task=r.createTask({...base(),name:'查材料',owner:{kind:'local',id:c.creator.id,name:'林同'},summary:'获准旧摘要标记'});
+ const peer=r.createTask({...base(),name:'分工核对',owner:{kind:'person',name:'林同'},summary:'正文的林同保留'});
+ const a=await f.open(r.get('case',w,c.id));await a.call('create',{target:a.target});await a.grant();
+ const key='task:'+task.id,other='task:'+peer.id;
+ for(const query of [key,other])f.queue.push({name:'aurora_search_sources',args:{query,offset:'0'}});
+ const v=await a.call('send',await a.prepare('林同负责什么'));
+ assert.equal(v.turns.at(-1).state,'done');assert.equal(f.calls.length,3);
+ const output=(i:number)=>JSON.parse(f.calls[i]!).messages.filter((x:{role:string})=>x.role==='tool').map((x:{content:string})=>JSON.parse(x.content).text).join(' ');
+ assert.ok(output(1).includes('获准旧摘要标记'));
+ assert.ok(output(1).includes('"owner":"本人"'));
+ assert.ok(output(2).includes('"owner":"林同"')&&output(2).includes('正文的林同保留'));
+ assert.ok(!f.calls.some(body=>body.includes('local:'+userInfo().uid)||body.includes(f.dataDir)||body.includes('/Users/')));
+ assert.equal(r.get('task',w,task.id).owner?.name,'林同');
+ await a.prepare('未发编辑专用标记');await f.reopen();
+ await a.call('send',await a.prepare('林同的工作继续讨论'));
+ assert.ok(f.calls.at(-1)!.includes('获准旧摘要标记'));
+ assert.ok(!f.calls.some(body=>body.includes('未发编辑专用标记')));
+ const stale=await a.prepare('不再发送的旧版本');
+ const p=await a.call('policy');
+ await a.call('policy-save',{revision:p.revision,change:{type:'revoke'}});
+ await a.call('send',stale,409);assert.equal(f.calls.length,4);
+ await a.grant([key]);
+ await a.call('send',await a.prepare('重新核对分工'));
+ assert.equal(f.calls.length,5);
+ assert.ok(!/获准旧摘要标记|不再发送的旧版本|未发编辑专用标记/.test(f.calls.at(-1)!));
+});

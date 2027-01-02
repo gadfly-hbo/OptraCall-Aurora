@@ -311,7 +311,7 @@ export async function collectSources(api:AssistantAccess,w:string,thread:Thread,
         superseded:!!d.supersededBy,recordedAt:d.recordedAt
        })):[];
      add(key,x.name,'/tasks/'+x.id,'summary',{name:x.name,code:x.code,status:x.status,dueDate:x.dueDate,revision:x.revision,
-      summary:x.summary,purpose:x.purpose,owner:x.owner?.name,results});
+      summary:x.summary,purpose:x.purpose,owner:gsa&&x.owner?.kind==='local'?'本人':x.owner?.name,results});
     }
    }catch(e){unavailable('case-actions','策略与行动',e);}
    try{
