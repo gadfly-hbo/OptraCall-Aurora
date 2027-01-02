@@ -134,3 +134,75 @@ test('U6 the exact proposal conflict is a rejection, never a saved draft or a se
  assert.throws(()=>evaluation.replayTurn([[],[search,conflict]]));
  assert.throws(()=>evaluation.replayTurn([[],[propose,{output:conflict.output+' 已保存'}]]));
 });
+
+test('R1 original 72 plus a separate first M5 share one budget and cannot be relabelled',()=>{
+ const events=[];
+ let micro=0;
+ const one=(label,round=1)=>{
+  const id=String(events.length),key=id+'-1';
+  events.push({kind:'turn',id,label,round,micro},
+   {kind:'reserve',id,label,round,key,micro:micro+1800000},
+   {kind:'settle',key,tokens:2,micro:micro+=3});
+ };
+ one('M5');events.push({kind:'m5',id:'0',pass:true,micro});
+ const classes=['single','source','manual','reuse','recall','new','rework'];
+ for(const g of [1,2,3])for(const [i,c] of classes.entries()){
+  for(const tag of g===1?(i%2?['C1','base']:['base','C1']):['C'+g]){
+   for(let j=1;j<=[1,2,3,2,5,2,2][i];j++)one(tag+'-'+c,j);
+  }
+ }
+ for(const l of ['blind-A','blind-B']){one(l);one(l,2);}
+ const check=evaluation.accountV3;
+ assert.deepEqual(check(events),{turns:73,m5:1,main:72,requests:73,pending:0,tokens:146,micro:219});
+ assert.throws(()=>account(events.filter(x=>x.kind!=='m5')));
+ const head=events.slice(0,4),first=head[0],decision=head[3];
+ for(const [i,delta] of [[0,{label:'base-single'}],[3,{pass:false}],[3,{pass:1}],[3,{id:'4'}],[4,{round:2}],[4,{label:'M5'}],[4,{label:'blind-A'}],[4,{label:'C1-single'}],[4,{id:'0'}],[5,{micro:1800000}],[6,{tokens:300001}]]){
+  assert.throws(()=>check(events.with(i,{...events[i],...delta})));
+ }
+ for(const bad of [[first,{...decision,micro:0}],head.slice(0,2).concat({...decision,micro:1800000}),
+  head.concat(decision),events.filter(x=>x.kind!=='m5'),events.concat({...first,id:'extra',label:'blind-B',round:3,micro}),
+  events.slice(0,7).concat({...head[1],key:'0-2',micro:1800006})])assert.throws(()=>check(bad));
+ assert.equal(check(head.slice(0,2)).micro,1800000);
+ assert.equal(check(head.slice(0,3).concat({...decision,pass:false})).main,0);
+});
+
+test('R1 settlements cannot reset the cumulative cap or spend beyond the per-turn token limit',()=>{
+ const rows=[];
+ let total=0;
+ for(const [i,label] of ['M5','base-single','C1-single','C1-source','base-source'].entries()){
+  const id=String(i),round=1;
+  rows.push({kind:'turn',label,id,round,micro:total});
+  const calls=i===4?6:1;
+  for(let j=1;j<=calls;j++){
+   const key=id+'-'+j;
+   rows.push({kind:'reserve',id,key,label,round,micro:total+=1800000});
+   if(i!==4)rows.push({kind:'settle',key,tokens:300000,micro:total+=450000-1800000});
+  }
+  if(!i)rows.push({kind:'m5',id,pass:true,micro:total});
+ }
+ const check=evaluation.accountV3;
+ assert.equal(check(rows).micro,12600000);
+ assert.throws(()=>check(rows.slice(0,2).concat({kind:'settle',key:'0-1',tokens:300001,micro:450002})));
+ assert.throws(()=>check(rows.concat({kind:'turn',id:'late',label:'base-source',round:2,micro:total})));
+});
+
+test('R1 cumulative reservations include M5 even at the last request of a turn',()=>{
+ const rows=[];
+ let micro=0;
+ for(const [label,n] of [['M5',1],['base-single',1],['C1-single',1],['C1-source',2],['base-source',2],
+  ['base-manual',3],['C1-manual',1]]){
+  for(let round=1;round<=n;round++){
+   const id=label+round;
+   rows.push({kind:'turn',id,label,round,micro});
+   for(let j=1;j<=(id==='C1-manual1'?6:1);j++){
+    const key=id+'-'+j;
+    rows.push({kind:'reserve',id,label,round,key,micro:micro+=1800000});
+    if(id!=='C1-manual1')rows.push({kind:'settle',key,tokens:300000,micro:micro+=450000-1800000});
+   }
+   if(label==='M5')rows.push({kind:'m5',id,pass:true,micro});
+  }
+ }
+ assert.equal(evaluation.accountV3(rows.slice(0,-1)).micro,13500000);
+ assert.equal(micro,15300000);
+ assert.throws(()=>evaluation.accountV3(rows));
+});
