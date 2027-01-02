@@ -47,6 +47,7 @@ function limitedToBusiness(clause:string,tail:string){
 export function allowsDraft(input:string){return check(input,false);}
 export function explicitlyDrafts(input:string){
  // Local separation needs an independent owner instruction, not a reported wish.
+ if(/(?:说|讲|要求|让|建议|留言|提出|指示|转述|转达|原话|举例|示例|比如|例如)\s*[:：,，]|(?:他说|她说|对方说|同事说)|[:：]\s*请/u.test(input))return false;
  return check(input,true);
 }
 function check(input:string,explicit:boolean){

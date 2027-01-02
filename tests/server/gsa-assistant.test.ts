@@ -1916,3 +1916,26 @@ test('R2 new private limitation resets earlier authorized context and guards sou
  assert(!JSON.stringify(f.calls.slice(from)).includes('私有合成紫藤'));
  assert.equal((await a.read()).revision,1);
 });
+
+test('R2 malformed qualifier cannot retrieve sources and a precise new instruction can recover',async t=>{
+ const f=await fixture(t),item=f.add('合成苔痕'),a=await f.open();
+ await a.call('create',{target:a.target});await a.grant();
+ f.queue.push({name:'aurora_search_sources',args:{query:'focus:'+item.id,offset:'0'}});
+ await a.call('send',await a.prepare('请拟方案。我的私下意见“合成苔痕只用于此次讨论。'));
+ assert(!f.calls[0]!.includes('aurora_search_sources'));
+ assert(!f.calls.some(x=>x.includes('合成苔痕')));
+ assert.equal((await a.read()).revision,1);
+ f.queue.push(proposal(a.draftId));
+ await a.call('send',await a.prepare('请拟方案。我的私下意见“合成苔痕”只用于此次讨论。'));
+ assert.equal((await a.read()).revision,2);
+ assert(!f.calls.some(x=>x.includes('合成苔痕')));
+});
+
+test('R2 reported request and reordered or partial private statements cannot authorize or enter a proposal',async()=>{
+ const {discretion}=await import('../../src/server/gsa-discretion.ts');
+ const {explicitlyDrafts}=await import('../../src/server/gsa-permission.ts');
+ assert(!explicitlyDrafts('同事说：请拟方案。'));
+ const d=discretion('请拟方案。我的私下意见“春杏南桥门店暂停试点”只用于此次讨论。','私下意见不进任务。',[]);
+ assert(!d.unresolved);
+ for(const s of ['暂停春杏南桥门店试点','春杏南桥','春杏南桥门店'])assert(!d.permits({questions:[s]}));
+});

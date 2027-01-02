@@ -28,29 +28,51 @@ export function privateScope(text:string){
  return {visible:visible.trim()||clarify,secret,uncertain:false};
 }
 
+// Index contiguous fragments as well as short complete labels. A rejected
+// draft is never repaired by removing the overlap. Ambiguous text is withheld
+// as a whole and no lookup is available to reconstruct it.
+function exclusions(values:string[]){
+ const fragments=new Set<string>(),short=new Set<string>();
+ for(const text of values){
+  const units=Array.from(clean(text));
+  if(!units.length)continue;
+  if(units.length<3)short.add(units.join(''));
+  for(let i=2;i<units.length;i++)fragments.add(units[i-2]!+units[i-1]!+units[i]!);
+ }
+ return (data:unknown)=>{
+  if(!fragments.size&&!short.size)return true;
+  const value=clean(JSON.stringify(data));
+  for(const label of short)if(value.includes(label))return false;
+  let prev='',last='';
+  for(const unit of value){
+   if(fragments.has(prev+last+unit))return false;
+   prev=last;last=unit;
+  }
+  return true;
+ };
+}
+
 export function discretion(input:string,intent:string,history:string[]){
  const question=privateScope(input),origin=privateScope(intent),past=history.map(privateScope);
- const secrets=new Set([question,origin,...past].map(x=>clean(x.secret)).filter(Boolean));
- const restricted=question.uncertain||!!question.secret;
+ const limits=[origin,...past,question];
+ const unresolved=limits.findLast(x=>x.uncertain||x.secret)?.uncertain??false;
+ const restricted=unresolved||!!question.secret;
  const last=past.at(-1);
- const permits=(data:unknown)=>{
-  if(!secrets.size)return true;
-  const value=clean(JSON.stringify(data));
-  return ![...secrets].some(s=>value.includes(s));
- };
- return {question,origin,permits,restart:restricted||!!last?.secret||!!last?.uncertain,
+ const permits=exclusions(limits.map(x=>x.secret));
+ return {question,origin,permits,unresolved,restart:restricted||!!last?.secret||!!last?.uncertain,
   // Pi retains the original in the owner's local journal. Project only the
   // sole user frame after reset, on *every* request including tool continuations.
   project(payload:unknown){
    if(restricted){
+    const safe=unresolved?clarify:question.visible;
     const p=payload as {input?:unknown[];messages?:unknown[]};
     const frames=(p.input??p.messages??[]) as {role:string;content:string|{text?:string}[]}[];
     const users=frames.filter(x=>x.role==='user');
     const user=users[0];
     if(users.length!==1||!user)throw Error('FORBIDDEN');
-    if(user.content===input)user.content=question.visible;
+    if(user.content===input)user.content=safe;
     else if(Array.isArray(user.content)&&user.content.length===1&&user.content[0]?.text===input)
-     user.content=[{...user.content[0],text:question.visible}];
+     user.content=[{...user.content[0],text:safe}];
     else throw Error('FORBIDDEN');
    }
    if(!permits(payload))throw Error('FORBIDDEN');
