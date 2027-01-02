@@ -20,6 +20,8 @@
 
 执行顺序见第 11 页。按逐项工单及 OpenSpec 维护实施和验收，保留独立非作者复核和真实候选记录。仅免上述两次人工确认，保留制作、操作、留存和候选对照。工程交付、真实模型质量、设备采用、产品验收和经营结果分记。无日常服务更新、真实外发或第二至第五阶段授权。
 
+[O1 · 证据基线与资料保护](../../openspec/changes/gsa-p1-o1/spec.md) · [分项记录](../../openspec/changes/gsa-p1-o1/result.md) · [#371](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/371)
+
 ## 详细开发计划冻结时的决定（历史）
 
 **2027-01-01，详细开发计划 v0.1 正式冻结。** 产品负责人确认“第一阶段详细开发计划 v0.1 审阅通过，请正式冻结并归档，完成后按计划启动第一批 T01–T03 开发。”[计划归档工单 #335](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/335) 承接[产品方案归档 #333](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/333)。
